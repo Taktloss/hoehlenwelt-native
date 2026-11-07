@@ -17,7 +17,10 @@
 //   +0x345 byte     height
 //   +0x34A longint  origin subtracted from the position
 //   +0x35C byte     masked (0 = opaque copy)
-//   +0x35D longint  scale; non-zero: scaled drawing (BlitSpriteMasked)
+//   +0x35D int16    left clip, +0x35F int16 right clip; non-zero: clipped
+//                   drawing (BlitSpriteMasked and friends)
+//   +0x361 word     horizontal step (per 100), +0x363 word vertical step
+//   +0x365 byte     pixels dropped per line, +0x366 byte lines dropped
 #include "native.h"
 
 namespace native {
@@ -128,8 +131,110 @@ void DrawObject(Ctx &c) {
 	} while (--rows != 0);
 }
 
+// procedure DrawObjectScaled(var obj)   (24:1CC6)
+// Masked drawing with perspective scaling: per line `hdrop` pixels and in
+// total `vdrop` lines are left out, spread by step counters in units of 100.
+void DrawObjectScaled(Ctx &c) {
+	Ptr objPtr = c.argP(6);
+	ObjView o = readObject(c, objPtr);
+	if (o.scale != 0) {
+		c.callNear(24, 0x06A0, Args().p(objPtr)); // clipped at the screen edge
+		return;
+	}
+	uint16_t hstep = c.rw(objPtr, 0x361), vstep = c.rw(objPtr, 0x363);
+	uint8_t hdrop = c.rb(objPtr, 0x365), vdrop = c.rb(objPtr, 0x366);
+
+	int32_t rel = (int32_t)(o.pos - o.origin) + (int32_t)vdrop * 640;
+	rel += (hdrop & 1) ? (hdrop >> 1) : (int32_t)(hdrop >> 1) - 1;
+	uint16_t band = (uint16_t)((uint32_t)(rel / BAND_SIZE) << 2);
+	uint16_t bandOff = (uint16_t)(rel % BAND_SIZE);
+	uint16_t backStep = (uint16_t)(o.width - hdrop);
+
+	Machine &m = c.m;
+	Ptr maskP = c.gp((uint16_t)(G_MASK_BANDS + band));
+	Ptr dstP = c.gp((uint16_t)(G_BACK_BANDS + band));
+	uint32_t dstBase = m.selBase(dstP.sel), maskBase = m.selBase(maskP.sel), srcBase = m.selBase(o.frame.sel);
+	uint16_t di = (uint16_t)(dstP.off + bandOff), si = o.frame.off;
+	uint16_t lineSkip = (uint16_t)(640 - o.width);
+	lineSkip = (uint16_t)((lineSkip & 0xFF00) | (uint8_t)(lineSkip + hdrop)); // "add dl, hdrop"
+
+	auto bandCheck = [&]() {
+		if (di > 0xF9FF) {
+			di = (uint16_t)(di - BAND_SIZE);
+			band += 4;
+			maskBase = m.selBase(c.g16((uint16_t)(G_MASK_BANDS + band + 2)));
+			dstBase = m.selBase(c.g16((uint16_t)(G_BACK_BANDS + band + 2)));
+		}
+	};
+	auto src8 = [&](uint16_t o2) { return m.read8(srcBase + (uint16_t)(si + o2)); };
+
+	uint16_t vacc = vstep;
+	uint8_t vrem = vdrop;
+	uint8_t rows = o.height;
+	// leading empty lines
+	while (src8(2) == 0) {
+		si += 2;
+		di = (uint16_t)(di + 640);
+		bandCheck();
+		rows--;
+	}
+	do {
+		uint16_t hacc = hstep;
+		uint8_t hrem = hdrop;
+		// true when the next pixel is left out
+		auto drop = [&]() {
+			if (hrem == 0)
+				return false;
+			hacc = (uint16_t)(hacc - 100);
+			if (hacc > 100)
+				return false;
+			hrem--;
+			hacc = (uint16_t)(hacc + hstep);
+			return true;
+		};
+		uint16_t cx = o.width;
+		do {
+			uint8_t b = src8(0);
+			if (b != 0) {
+				if (drop()) {
+					si++;
+				} else if ((m.read8(maskBase + di) & 0x7F) < o.depth) {
+					di++;
+					si++;
+				} else {
+					m.write8(dstBase + di, b);
+					di++;
+					si++;
+				}
+			} else {
+				uint16_t n = src8(1);
+				si += 2;
+				uint16_t k = n;
+				do {
+					if (!drop())
+						di++;
+				} while (--k != 0);
+				cx = (uint16_t)(cx - n + 1);
+			}
+		} while (--cx != 0);
+
+		bool dropLine = false;
+		if (vrem != 0) {
+			vacc = (uint16_t)(vacc - 100);
+			if (vacc <= 100) {
+				vrem--;
+				vacc = (uint16_t)(vacc + vstep);
+				dropLine = true;
+			}
+		}
+		di = dropLine ? (uint16_t)(di - backStep) : (uint16_t)(di + lineSkip);
+		bandCheck();
+	} while (--rows != 0);
+}
+
 Register reg({
 	{"DrawObject", 24, 0x17EA, 4, FAR, DrawObject},
+	{"DrawObjectScaled", 24, 0x1CC6, 4, FAR, DrawObjectScaled},
 });
 
 } // namespace
