@@ -85,6 +85,9 @@ public:
 	uint8_t argB(int bp) const { return (uint8_t)argW(bp); }
 	uint32_t argD(int bp) const { return argW(bp) | ((uint32_t)argW(bp + 2) << 16); }
 	Ptr argP(int bp) const { return {argW(bp), argW(bp + 2)}; }
+	// some originals modify their (by-value) arguments on the stack
+	void setArgW(int bp, uint16_t v) { m.write16(frame_ + (uint16_t)(bp - 2), v); }
+	void setArgB(int bp, uint8_t v) { m.write8(frame_ + (uint16_t)(bp - 2), v); }
 
 	// ---- guest memory (offsets wrap at 64 KB like the original)
 	uint32_t lin(Ptr p) const { return m.selBase(p.sel) + p.off; }

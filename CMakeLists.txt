@@ -50,6 +50,7 @@ set(HWSAGA_SOURCES
 	src/native/native.cpp
 	src/native/sys.cpp
 	src/native/gfx.cpp
+	src/native/anim.cpp
 	src/native/resource.cpp
 )
 
