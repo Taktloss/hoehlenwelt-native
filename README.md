@@ -1,13 +1,17 @@
-# hwsaga – Die Höhlenwelt-Saga für Linux, macOS und Windows
+# hwsaga – nativer Port von „Die Höhlenwelt-Saga“
 
 `hwsaga` lässt „Die Höhlenwelt-Saga – Das leuchtende Kristall“ (Software 2000, 1994) als
-natives Programm laufen. Spieldaten sind **nicht** enthalten. Du brauchst die Original-CD bzw.
-ein Abbild davon.
+natives Programm für Linux, macOS und Windows laufen. Spieldaten sind **nicht** enthalten. Du
+brauchst die Original-CD bzw. ein Abbild davon.
 
-Technisch ist `hwsaga` eine eigene Laufzeitumgebung: Sie führt die Spiellogik aus der
-originalen `HW.EXE` mit einem eingebauten 16-Bit-x86-Interpreter aus. Alles, was das Spiel von
-DOS und der PC-Hardware braucht, bildet `hwsaga` selbst nach, ohne DOSBox und ohne
-DOS-Installation:
+Dieses Repository ist der **native Port**. Ausgangspunkt ist die Laufzeitumgebung aus
+`hoehlenwelt-saga`: Sie führt die originale `HW.EXE` mit einem eingebauten x86-Interpreter aus
+und bildet DOS und die PC-Hardware nach. Von dort aus wird das Spiel Funktion für Funktion in
+C++ neu geschrieben. Jede neue Funktion wird automatisch gegen das Original geprüft, und das
+Spiel bleibt in jedem Zwischenstand spielbar. Vorgehen und Stand stehen in
+[PORTING.md](PORTING.md). Den Fortschritt zeigt `tools/progress.py`.
+
+Noch nicht portierte Teile laufen über die Laufzeitumgebung:
 
 * DOS-Extender (DPMI/RTM)
 * Dateizugriffe
@@ -110,7 +114,7 @@ angeben.
 `.github/workflows/build.yml` baut alle drei Plattformen in GitHub Actions und legt fertige
 Pakete als Artefakte ab. Ein Tag `vX.Y.Z` erzeugt zusätzlich ein Release mit den drei Paketen:
 
-    git tag v0.2.0 && git push origin v0.2.0
+    git tag v0.1.0 && git push origin v0.1.0
 
 ## Aufbau des Quelltexts
 
@@ -125,6 +129,10 @@ Pakete als Artefakte ab. Ein Tag `vX.Y.Z` erzeugt zusätzlich ein Release mit de
 | `src/vfs.*` | Zuordnung der DOS-Dateinamen zu Spieldaten- und Spielstandverzeichnis |
 | `src/host.*` | SDL2: Fenster, Skalierung, Eingabe, Audio-Mischer |
 | `src/midi.*` | MIDI-Bytestrom des MPU-401 (Anschluss für einen Software-Synthesizer) |
+| `src/native/native.*` | Rahmen für native Funktionen: Hooks, Argumente, Aufrufe ins Original, Verifier |
+| `src/native/*.cpp` | portierte Funktionen, nach Bereichen (System-Unit, Grafik, Animation, Ressourcen) |
+| `docs/functions.tsv` | alle 810 Funktionen von HW.EXE (Adresse, Name, Größe) |
+| `tests/regress.sh` | Vergleich Original gegen nativen Code (Verifier und Bildschirmfotos) |
 
 ## Bekannte Einschränkungen
 
@@ -146,5 +154,6 @@ Diese Umgebungsvariablen sind für automatische Tests gedacht:
 | `HWSAGA_BREAK=21:0D77,…` | Prozessorzustand an diesen Stellen ausgeben (NE-Segment:Offset) |
 | `HWSAGA_PROFILE=1` | am Ende die meistbenutzten Codestellen ausgeben |
 | `--trace` | Dateizugriffe, CD- und Sound-Blaster-Befehle protokollieren |
+| `HWSAGA_NATIVE`, `HWSAGA_VERIFY`, `HWSAGA_DETERMINISTIC` | native Funktionen schalten und prüfen, siehe [PORTING.md](PORTING.md) |
 
 Mit `SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy` läuft das Programm ohne Fenster.

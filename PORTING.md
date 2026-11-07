@@ -1,0 +1,97 @@
+# Nativer Port: Vorgehen
+
+Ziel: Die Höhlenwelt-Saga läuft vollständig als C++-Programm. HW.EXE und der x86-Interpreter
+werden am Ende nicht mehr gebraucht. Gelesen werden dann nur noch die Datendateien
+(`HW.001` … `HW.015`) von der CD des Spielers.
+
+Der Weg dorthin führt Funktion für Funktion über die Laufzeitumgebung aus `hoehlenwelt-saga`:
+
+1. Eine Funktion aus HW.EXE wird in C++ neu geschrieben und registriert.
+2. Beim Laden bekommt ihr Einsprungpunkt einen Host-Trap. Jeder Aufruf aus dem Originalcode
+   landet damit im C++-Code.
+3. Die C++-Funktion arbeitet auf denselben Daten im Gastspeicher wie das Original. Noch nicht
+   portierte Funktionen ruft sie über `callFar`/`callNear` auf.
+4. Der Verifier lässt bei jedem Aufruf zuerst das Original auf einer Kopie des
+   Maschinenzustands laufen und vergleicht danach Speicher, Videospeicher, Palette und
+   Rückgaberegister.
+
+Das Spiel bleibt in jedem Zwischenstand spielbar. Jede Funktion lässt sich einzeln ein- und
+ausschalten.
+
+Insgesamt hat HW.EXE 810 Funktionen mit rund 157 000 Befehlen (`docs/functions.tsv`).
+Stand anzeigen:
+
+    tools/progress.py            # Anteil pro Segment
+    tools/progress.py --todo 5   # offene Funktionen in Segment 5
+
+## Eine Funktion portieren
+
+1. Die Funktion in `re/hw.asm` lesen (Disassembly mit Namen der Globals). Die
+   Ghidra-Ausgabe in `re/decomp/segNN.c` ist eine Orientierungshilfe, verschluckt aber
+   Registerdetails (INT-Aufrufe, Flags, Seiteneffekte auf Argumente).
+2. In `src/native/<bereich>.cpp` implementieren und registrieren:
+
+       {"LoadBackground", 5, 0x1AEC, 4, FAR, LoadBackground},
+       //  Name           Seg Offset pop Flags  Funktion
+
+   * `pop`: Operand von `retf N` / `ret N`, also die Zahl der Argument-Bytes.
+   * `NEAR` für Funktionen, die mit `ret` zurückkehren.
+   * `RET_AL`, `RET_AX`, `RET_DXAX`, `RET_BXCX`, `RET_FLAGS`: Was der Verifier als
+     Ergebnis vergleicht.
+   * `NO_VERIFY` nur für Funktionen, deren Ergebnis von Zeit oder Ein-/Ausgabe abhängt.
+3. Argumente werden so adressiert wie im Original nach `push bp; mov bp,sp`:
+   `c.argW(6)` entspricht `[bp+6]` einer far-Funktion. Bei near-Funktionen beginnen die
+   Argumente bei `[bp+4]`.
+4. Globale Variablen im Datensegment (DS = Segment 26) liest `c.g16(0xFB72)` und schreibt
+   `c.s16(...)`. Namen der Adressen stehen in `re/globals.txt`. Im Code bekommen sie
+   Konstanten wie `G_VESA_WRITE_WIN`.
+5. Warteschleifen (Retrace, Timer) ersetzt `m.waitUntilUs()`. Dabei laufen Timer-Interrupt
+   und Maus-Callback weiter.
+6. Seltene Sonderfälle dürfen an das Original zurückgehen: `c.callOriginal()`.
+7. Prüfen:
+
+       tests/regress.sh build/hwsaga /pfad/zu/HW.CUE
+
+   Das Skript spielt `tests/smoke.txt` zweimal mit virtueller Uhr ab: einmal nur mit
+   Originalcode, einmal mit allen nativen Funktionen und dem Verifier. Abweichungen im
+   Verifier oder auf Bildschirmfotos von ruhigen Stellen lassen den Test scheitern.
+   Bildschirmfotos mitten in Animationen (`t*`) dürfen abweichen, weil nativer Code
+   schneller ist und sich das Timing dadurch leicht verschiebt.
+
+## Schalter
+
+| Variable | Wirkung |
+|---|---|
+| `HWSAGA_NATIVE=none` | nur Originalcode |
+| `HWSAGA_NATIVE=-Name,-Name2` | alle außer diesen |
+| `HWSAGA_NATIVE=Name,Name2` | nur diese |
+| `HWSAGA_VERIFY=all` bzw. `=Name,…` | gegen das Original prüfen |
+| `HWSAGA_VERIFY_MAX=N` | höchstens N geprüfte Aufrufe pro Funktion (Standard 200) |
+| `HWSAGA_DETERMINISTIC=1` | virtuelle Uhr: gleiche Eingabe ergibt gleiche Bilder; läuft schneller als Echtzeit |
+| `HWSAGA_NATIVE_STATUS=1` | Liste der registrierten Funktionen |
+
+## Reihenfolge
+
+Portiert wird von unten nach oben. Was viele Aufrufer hat oder viel Rechenzeit braucht,
+kommt zuerst.
+
+1. **Laufzeit und Grafik-Grundfunktionen** (Segmente 25, 5, 24, 4, 20). Dazu gehören
+   Pascal-RTL, Bankumschaltung, Paletten, Hintergründe, Masken, Sprites, Blitter,
+   Delta-Animationen und Textausgabe.
+2. **Ton und CD** (Segment 23): MIDI, Samples, MSCDEX. Danach braucht der native Code die
+   Sound-Blaster- und MSCDEX-Nachbildung nicht mehr und spricht direkt mit dem Mixer.
+3. **Engine** (Segmente 4, 21, 22, 24): Raumschleife, Eingabe, Verb-Menü, Wegfindung,
+   Objekte, Inventar, Dialoge, Laden und Speichern.
+4. **Raumskripte** (Segmente 1–3, 6–18): Setup- und Aktionsfunktionen der 62 Räume.
+5. **Hauptprogramm** (`Main` 1:03C0) und Initialisierung. Danach ruft das Programm keinen
+   Originalcode mehr auf. Interpreter, NE-Lader und die DOS/DPMI-Nachbildung können
+   entfallen. Konstanten aus dem Datensegment (Tabellen, Texte) werden dann aus der
+   HW.EXE des Spielers gelesen oder als Datendatei vorausgesetzt.
+
+## Stand
+
+| Bereich | Funktionen |
+|---|---|
+| System-Unit (25) | Move, LongMul, LongDivMod, LongShr/Shl, StrLoad, StrStore, Copy, StrConcat, Pos, StrCmp, CharToStr |
+| Grafik (5) | VesaSetBank, WaitVSync, SetDacPalette, LoadBackground |
+| Animation (4) | AnimDecodeFrame (4:2C36) |
