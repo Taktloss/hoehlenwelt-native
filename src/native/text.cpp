@@ -189,7 +189,105 @@ void RemoveSayText(Ctx &c) {
 	c.s8(0xFA5A, 0); // g_lastSay
 }
 
+// procedure MarkSayText(var obj)   (24:4C56)
+void MarkSayText(Ctx &c) {
+	Ptr o = c.argP(6);
+	c.wb(o, 0x002, 3);
+	c.wd(o, 0x35D, 0);
+	c.wb(o, 0x003, 4);
+	c.wb(o, 0x352, 1);
+	c.s8(0xFBD5, 1);
+}
+
+// procedure Say(l1, l2, l3, l4, l5: String[70])   (22:32CB)
+// stores up to five lines of speech for ShowSayText (4:0002)
+void Say(Ctx &c) {
+	constexpr uint16_t G_SAY_LINE1 = 0xF78A, LINE_SIZE = 0x48;
+	std::string l[5];
+	for (int i = 0; i < 5; i++) {
+		l[i] = c.pstr(c.argP(0x16 - i * 4));
+		if (l[i].size() > 0x46)
+			l[i].resize(0x46);
+	}
+	c.s8(0xFBD4, 1); // g_sayActive
+	for (int i = 0; i < 5; i++)
+		c.setPstr(c.ds((uint16_t)(G_SAY_LINE1 + i * LINE_SIZE)), l[i], 0x46);
+}
+
+// procedure ShowSayText(l1, l2, l3, l4, l5: String[70])   (4:0002)
+// Nested in RoomLoop (frame link at [bp+6], unused). Shows the lines above
+// the hero unless the same text is already on screen.
+void ShowSayText(Ctx &c) {
+	constexpr uint16_t G_SAY_LINE1 = 0xF78A, LINE_SIZE = 0x48, G_LAST_SAY = 0xFA5A;
+	constexpr uint16_t HERO = 0x3D21; // object 2
+	std::string l[5];
+	for (int i = 0; i < 5; i++) {
+		l[i] = c.pstr(c.argP(0x18 - i * 4));
+		if (l[i].size() > 0x46)
+			l[i].resize(0x46);
+	}
+	for (int i = 0; i < 5; i++)
+		c.setPstr(c.ds((uint16_t)(G_SAY_LINE1 + i * LINE_SIZE)), l[i], 0x46);
+	if (c.pstr(c.ds(G_SAY_LINE1)) == c.pstr(c.ds(G_LAST_SAY)))
+		return;
+	if (c.g8(0xFBD5))
+		c.callFar(24, 0x5351); // RemoveSayText
+	c.s8(G_CLIPPED_RIGHT, 0);
+	c.s8(G_CLIPPED_LEFT, 0);
+	uint16_t lens[6] = {};
+	for (int i = 1; i <= 5; i++) {
+		Ptr line = c.ds((uint16_t)(G_SAY_LINE1 + (i - 1) * LINE_SIZE));
+		if (i == 1 || c.rb(line, 0) != 0)
+			c.callFar(22, 0x52C2, Args().b((uint8_t)i).p(c.ds(HERO)).p(line).b(0x3F)); // RenderTextLine
+		lens[i] = c.rb(line, 0);
+	}
+	uint8_t k = c.g8(G_SAY_LINES);
+	auto lineObj = [&](int i) {
+		return c.ds((uint16_t)(0x3633 + (uint16_t)(c.g8(G_NUM_OBJECTS) - (k - i)) * 0x377));
+	};
+	if (c.g8(G_CLIPPED_LEFT))
+		for (int i = 1; i <= k; i++)
+			c.ww(lineObj(i), 0x346, 0);
+	if (c.g8(G_CLIPPED_RIGHT))
+		for (int i = 1; i <= k; i++) {
+			Ptr o = lineObj(i);
+			uint16_t tw = (uint16_t)(c.rw(o, 0x343) - (lens[i] - 1) * 2);
+			c.ww(o, 0x346, (uint16_t)(0x27F - tw));
+		}
+	for (int i = 1; i <= k; i++) {
+		Ptr o = lineObj(i);
+		if (i == 1) {
+			uint16_t above = (uint16_t)((k - 1) * 15);
+			uint16_t heroY = c.g16(0x4069);
+			if (c.g8(0xFC0C) == 5) { // g_room
+				c.ww(o, 0x348, (uint16_t)(heroY - 0x36 - above));
+			} else {
+				uint16_t y = (uint16_t)(heroY - 0xA4 - above);
+				switch (c.g8(0xFBFD)) { // g_heroScale: smaller hero, lower text
+				case 3: case 4: y = (uint16_t)(y + 0x1E); break;
+				case 5: case 6: y = (uint16_t)(y + 0x3C); break;
+				case 7: case 8: y = (uint16_t)(y + 0x5A); break;
+				}
+				c.ww(o, 0x348, y);
+			}
+			if ((int16_t)c.rw(o, 0x348) < 0)
+				c.ww(o, 0x348, 0);
+		} else {
+			c.ww(o, 0x348, (uint16_t)(c.rw(lineObj(1), 0x348) + (i - 1) * 15));
+		}
+		int32_t pos = (int32_t)(int16_t)c.rw(o, 0x348) * 640 + (int16_t)c.rw(o, 0x346);
+		c.wd(o, 0x008, (uint32_t)pos);
+		c.wd(o, 0x00C, (uint32_t)pos);
+	}
+	if (c.g8(G_KEEP_STATE) && (int16_t)c.rw(c.ds((uint16_t)(0x3633 + c.g8(G_TEXT_FIRST_OBJ) * 0x377)), 0x348) < 0x32)
+		c.callFar(22, 0x2CA6); // HideHotspotName
+	c.setPstr(c.ds(G_LAST_SAY), c.pstr(c.ds(G_SAY_LINE1)), 0x46);
+}
+
 Register reg({
+	{"ShowSayText", 4, 0x0002, 0x16, FAR, ShowSayText},
+	{"MarkSayText", 24, 0x4C56, 4, FAR, MarkSayText},
+	{"Say", 22, 0x32CB, 0x14, FAR, Say},
 	{"RenderText", 24, 0x494C, 12, FAR, RenderText},
 	{"RenderTextLine", 22, 0x52C2, 12, FAR, RenderTextLine},
 	{"RemoveSayText", 24, 0x5351, 0, FAR, RemoveSayText},
