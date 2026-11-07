@@ -92,7 +92,59 @@ void LoadBackground(Ctx &c) {
 	}
 }
 
+// ---- palette fades --------------------------------------------------------
+// The current palette is at DS:041A (256 RGB entries, 0..63). A fade writes
+// palette * level / 63 into DS:071A, sets it and waits `vsyncs` retraces per
+// step. Byte DS:0B1A remembers that the screen is faded out.
+
+constexpr uint16_t G_PALETTE = 0x041A, G_FADE_PAL = 0x071A, G_FADED_OUT = 0x0B1A;
+
+void fadeStep(Ctx &c, uint8_t level, uint8_t vsyncs) {
+	for (int i = 0; i < 0x300; i++)
+		c.s8((uint16_t)(G_FADE_PAL + i), (uint8_t)((c.g8((uint16_t)(G_PALETTE + i)) * level) / 63));
+	c.callFar(5, 0x36A9, Args().p(c.ds(G_FADE_PAL)));
+	for (int i = 1; i <= vsyncs; i++)
+		c.callFar(5, 0x369B);
+}
+
+// procedure FadeOut(step, vsyncs: Byte)   (5:3744)
+void FadeOut(Ctx &c) {
+	if (c.g8(G_FADED_OUT))
+		return;
+	uint8_t step = c.argB(8), vsyncs = c.argB(6);
+	uint8_t level = 63;
+	for (bool more = true; more;) {
+		if (level >= step) {
+			level = (uint8_t)(level - step);
+		} else {
+			more = false;
+			level = 0;
+		}
+		fadeStep(c, level, vsyncs);
+	}
+	c.s8(G_FADED_OUT, 1);
+}
+
+// procedure FadeIn(pal: TPalette; step, vsyncs: Byte)   (5:382A)
+// fades the current palette in; the palette argument is copied but unused
+void FadeIn(Ctx &c) {
+	uint8_t step = c.argB(8), vsyncs = c.argB(6);
+	uint8_t level = 0;
+	for (bool more = true; more;) {
+		if (level + step < 63) {
+			level = (uint8_t)(level + step);
+		} else {
+			more = false;
+			level = 63;
+		}
+		fadeStep(c, level, vsyncs);
+	}
+	c.s8(G_FADED_OUT, 0);
+}
+
 Register reg({
+	{"FadeOut", 5, 0x3744, 4, FAR, FadeOut},
+	{"FadeIn", 5, 0x382A, 8, FAR, FadeIn},
 	{"VesaSetBank", 5, 0x1A82, 4, FAR, VesaSetBank},
 	{"WaitVSync", 5, 0x369B, 0, FAR | NO_VERIFY, WaitVSync},
 	{"SetDacPalette", 5, 0x36A9, 4, FAR | NO_VERIFY, SetDacPalette},
