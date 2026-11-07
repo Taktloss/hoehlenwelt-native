@@ -338,7 +338,162 @@ void HeroWalkUpdate(Ctx &c) {
 		}
 }
 
+// procedure HandleInput   (4:0C4A)
+// Nested in RoomLoop (frame link at [bp+6], passed on to VerbMenu). Opens
+// the inventory bar when the mouse reaches the top edge, handles clicks on
+// its buttons (menu, map, scroll left/right) and right clicks on items.
+void HandleInput(Ctx &c) {
+	constexpr uint16_t G_HOTSPOT = 0xFBF6, G_MOUSE_BUTTON = 0xFBF9, G_SCROLL = 0xFBF8;
+	constexpr uint16_t G_BAR_OPEN = 0xFBCC, G_LEFT_PRESSED = 0xFBD2, G_RIGHT_PRESSED = 0xFBD3;
+	constexpr uint16_t G_PRESS_TIME = 0xFC11, G_INVENTORY = 0xE197;
+	constexpr uint16_t BTN_LEFT = 0x9080, BTN_RIGHT = 0x93F7; // UI sprite objects
+	uint16_t link = c.argW(6);
+	auto sub39BD = [&](uint16_t a, uint16_t b) { c.callFar(22, 0x39BD, Args().w(a).w(b)); };
+	auto uiSprite = [&](uint16_t obj) { c.callFar(24, 0x3B16, Args().p(c.ds(obj)).w(3)); };
+	auto textY = [&]() { return (int16_t)c.rw(object(c, c.g8(0xFC13)), 0x348); };
+
+	if (c.g8(G_BAR_OPEN) == 0 && c.g8(G_HOTSPOT) == 1) {
+		// the mouse is in the top strip: open the bar unless the hero or a
+		// speech text is up there
+		int32_t heroTop = (int32_t)(int16_t)c.g16(0x4069) - (int32_t)c.g32(0x406B) / 640;
+		if (heroTop <= 0x32)
+			return;
+		if (c.g8(0xFBD5) && textY() < 0x32)
+			return;
+		if (c.g8(0xFC0C) == 5) {
+			c.callFar(22, 0x7546, Args().w(0).w(1)); // ScrollInventory
+			if (c.g8(G_HERO_WALKING))
+				return;
+			Args a;
+			for (int i = 0; i < 10; i++)
+				a.w(0);
+			a.p(codeStr(c, 4, 0x0C3C)); // "Globales Menu"
+			a.w(1).w(1).w(0).w(0).w(0x280).w(0x28).w(1).w(0).w(0).w(0);
+			c.callFar(22, 0x0A4F, a); // DefineHotspot
+		}
+		cursorHide(c);
+		c.s8(G_LEFT_PRESSED, 0);
+		c.s8(G_RIGHT_PRESSED, 0);
+		for (int i = 4; i <= 0x10; i++) {
+			Ptr o = object(c, i);
+			c.s8((uint16_t)(0xDD8F + i), c.rb(o, 2));
+			if ((int16_t)c.rw(o, 0x348) < 0x32)
+				c.wb(o, 2, 0xFF); // hide objects under the bar
+		}
+		c.callFar(22, 0x2C39);
+		c.callFar(22, 0x2E07, Args().w(0));
+		c.s8(0xFBC4, 0); // g_cursorVisible
+		c.callFar(5, 0x1A82, Args().w(0).w(c.g16(G_VESA_WRITE_WIN))); // VesaSetBank
+		Ptr win = c.gp(0xF6AE), back = c.gp(0xF696);
+		for (uint16_t i = 0; i < 0x7800; i += 4)
+			c.wd(win, i, c.rd(back, i));
+		cursorShow(c);
+		c.s8(G_BAR_OPEN, 1);
+		c.s8(0xFC15, 0x1E);
+		for (int i = 2; i <= 0x11; i++)
+			c.s8((uint16_t)(G_HOTSPOTS + i * 15), 1);
+		c.s8(G_MOUSE_BUTTON, 0xFF);
+	}
+	if (c.g8(G_BAR_OPEN) == 0)
+		return;
+
+	uint8_t h = c.g8(G_HOTSPOT);
+	if (h > 0x11) { // left the bar
+		if (c.g8(0xFBD4) == 0 || textY() > 0x32)
+			c.callFar(22, 0x2CA6); // HideHotspotName
+	}
+	h = c.g8(G_HOTSPOT);
+	if (h >= 2 && h <= 0x0D && c.g8(G_MOUSE_BUTTON) == 2) {
+		// right click on an inventory item: name and verb menu
+		uint8_t item = c.g8((uint16_t)(G_INVENTORY + h + c.g8(G_SCROLL) - 2));
+		c.setPstr(c.ds(0xF6E4), c.pstr(c.ds((uint16_t)(0xC3FF + item * 0x29))), 0x14);
+		c.callFar(24, 0x42A9, Args().p(c.ds(0xF6E4)).b(0x3F)); // DrawHotspotName
+		uint16_t base = (uint16_t)((h - 1) * 0x377);
+		c.callFar(24, 0x3DAB, Args().p(c.ds(0x39AA)).w(c.g16((uint16_t)(0x973D + base)))
+		                          .w((uint16_t)(c.g16((uint16_t)(0x973F + base)) + 0x2E))); // ObjectSetPos
+		c.s32(0x39B6, c.g32(0x39B2));
+		c.s8(0xFBCD, 1);
+		c.callFar(4, 0x0447, Args().b(c.g8(G_HOTSPOT)).w(link)); // VerbMenu
+	}
+	h = c.g8(G_HOTSPOT);
+	auto menuCursor = [&]() {
+		c.s8(0xFBE9, 0);
+		c.s32(0x7F38, c.g32(0xF6C2));
+	};
+	if (h == 0) {
+		sub39BD(c.g8(0xFC16), 0);
+		if (c.g8(0xFBD4) == 0 || textY() > 0x32)
+			c.callFar(22, 0x2CA6); // HideHotspotName
+	} else if (h == 0x0E) { // game menu
+		sub39BD(0, 0);
+		if (c.g8(0xFC0C) == 5)
+			sub39BD(0, 0);
+		if (c.g8(G_MOUSE_BUTTON) == 1) {
+			menuCursor();
+			c.callFar(6, 0x3D29); // GameMenu
+		}
+	} else if (h == 0x0F) { // map
+		sub39BD(0, 0);
+		if (c.g8(G_MOUSE_BUTTON) == 1 && c.g8(0x241A)) {
+			menuCursor();
+			c.callFar(5, 0x0C3C); // MapScreen
+		}
+	} else if (h == 0x10) { // scroll left
+		sub39BD(0, 0);
+		if (c.g8(G_MOUSE_BUTTON) == 1) {
+			c.s8(0x93C0, 1);
+			uiSprite(BTN_LEFT);
+			if (c.g8(G_RIGHT_PRESSED)) {
+				c.s8(0x9737, 2);
+				uiSprite(BTN_RIGHT);
+				c.s8(G_RIGHT_PRESSED, 0);
+			}
+			c.s8(G_PRESS_TIME, 4);
+			c.s8(G_LEFT_PRESSED, 1);
+			if (c.g8(G_SCROLL) > 1) {
+				c.s8(G_SCROLL, (uint8_t)(c.g8(G_SCROLL) - 1));
+				c.callFar(22, 0x0508); // HotspotsEnable
+				c.callFar(22, 0x2E07, Args().w(1));
+			}
+		}
+	} else if (h == 0x11) { // scroll right
+		sub39BD(0, 0);
+		if (c.g8(G_MOUSE_BUTTON) == 1) {
+			c.s8(0x9737, 1);
+			uiSprite(BTN_RIGHT);
+			if (c.g8(G_LEFT_PRESSED)) {
+				c.s8(0x9737, 2);
+				uiSprite(BTN_RIGHT);
+				c.s8(G_LEFT_PRESSED, 0);
+			}
+			c.s8(G_PRESS_TIME, 5);
+			c.s8(G_RIGHT_PRESSED, 1);
+			if (c.g8((uint16_t)(G_INVENTORY + c.g8(G_SCROLL) + 0x0C)) != 1) {
+				c.s8(G_SCROLL, (uint8_t)(c.g8(G_SCROLL) + 1));
+				c.callFar(22, 0x0508); // HotspotsEnable
+				c.callFar(22, 0x2E07, Args().w(1));
+			}
+		}
+	} else {
+		sub39BD(c.g8(0xFC16), 0);
+	}
+	// release the pressed scroll button after a few frames
+	if (c.g8(G_LEFT_PRESSED) || c.g8(G_RIGHT_PRESSED))
+		c.s8(G_PRESS_TIME, (uint8_t)(c.g8(G_PRESS_TIME) - 1));
+	if (c.g8(G_LEFT_PRESSED) && c.g8(G_PRESS_TIME) == 0) {
+		c.s8(0x93C0, 2);
+		uiSprite(BTN_LEFT);
+		c.s8(G_LEFT_PRESSED, 0);
+	}
+	if (c.g8(G_RIGHT_PRESSED) && c.g8(G_PRESS_TIME) == 0) {
+		c.s8(0x9737, 2);
+		uiSprite(BTN_RIGHT);
+		c.s8(G_RIGHT_PRESSED, 0);
+	}
+}
+
 Register reg({
+	{"HandleInput", 4, 0x0C4A, 2, FAR, HandleInput},
 	{"HeroWalkUpdate", 22, 0x28BB, 0, FAR, HeroWalkUpdate},
 	{"AnimateObjects", 22, 0x33DA, 0, FAR, AnimateObjects},
 	{"EndFrame", 22, 0x339D, 0, FAR, EndFrame},
