@@ -232,8 +232,79 @@ void DrawObjectScaled(Ctx &c) {
 	} while (--rows != 0);
 }
 
+// procedure DrawObjectInset(var obj)   (24:1BB5)
+// Opaque drawing for objects with draw mode 0x7B. Code 0, n skips n pixels;
+// code 0x63 steps one pixel back and moves the next line 2 pixels right.
+void DrawObjectInset(Ctx &c) {
+	ObjView o = readObject(c, c.argP(6));
+	int32_t rel = (int32_t)(o.pos - o.origin);
+	uint16_t band = (uint16_t)((uint32_t)(rel / BAND_SIZE) << 2);
+	uint16_t bandOff = (uint16_t)(rel % BAND_SIZE);
+	Machine &m = c.m;
+	Ptr dstP = c.gp((uint16_t)(G_BACK_BANDS + band));
+	uint32_t dstBase = m.selBase(dstP.sel), srcBase = m.selBase(o.frame.sel);
+	uint16_t di = (uint16_t)(dstP.off + bandOff), si = o.frame.off;
+	uint16_t lineSkip = (uint16_t)(640 - o.width);
+	uint8_t rows = o.height;
+	do {
+		uint16_t cx = o.width, extra = 0;
+		do {
+			uint8_t b = m.read8(srcBase + si);
+			if (b == 0) {
+				uint16_t n = (uint8_t)(m.read8(srcBase + (uint16_t)(si + 1)) - 1);
+				si += 2;
+				di = (uint16_t)(di + n + 1);
+				cx = (uint16_t)(cx - n);
+			} else if (b == 0x63) {
+				si++;
+				extra += 2;
+				di--;
+			} else {
+				m.write8(dstBase + di, b);
+				si++;
+				di++;
+			}
+		} while (--cx != 0);
+		di = (uint16_t)(di + lineSkip + extra);
+		if (di > 0xF9FF) {
+			di = (uint16_t)(di - BAND_SIZE);
+			// the original always takes the band after the first one
+			dstBase = m.selBase(c.g16((uint16_t)(G_BACK_BANDS + band + 4 + 2)));
+		}
+	} while (--rows != 0);
+}
+
+// procedure DrawObjects   (24:28B0)
+// draws all objects of the draw list into the back buffer
+void DrawObjects(Ctx &c) {
+	constexpr uint16_t G_DRAW_MODE = 0xFC2F;
+	constexpr uint16_t G_DRAW_COUNT = 0xFC05, G_DRAW_LIST = 0xE187;
+	uint8_t mode = c.g8(G_DRAW_MODE);
+	if (mode == 3) {
+		c.callOriginal(); // colour-remapped drawing (water etc.), not ported yet
+		return;
+	}
+	if (mode != 0)
+		return;
+	uint8_t n = c.g8(G_DRAW_COUNT);
+	for (int k = 1; k <= n; k++) {
+		uint8_t num = c.g8((uint16_t)(G_DRAW_LIST + k));
+		Ptr o = c.ds((uint16_t)(0x3633 + num * 0x377));
+		if (c.rb(o, 2) == 1)
+			continue;
+		uint16_t fn;
+		if (c.rd(o, 0x34A) != 0)
+			fn = c.rw(o, 0x363) == 0 ? 0x17EA : 0x1CC6;
+		else
+			fn = c.rb(o, 0x35C) == 0x7B ? 0x1BB5 : 0x17EA;
+		c.callFar(24, fn, Args().p(o));
+	}
+}
+
 Register reg({
 	{"DrawObject", 24, 0x17EA, 4, FAR, DrawObject},
+	{"DrawObjectInset", 24, 0x1BB5, 4, FAR, DrawObjectInset},
+	{"DrawObjects", 24, 0x28B0, 0, FAR, DrawObjects},
 	{"DrawObjectScaled", 24, 0x1CC6, 4, FAR, DrawObjectScaled},
 });
 
