@@ -139,11 +139,23 @@ void verifyCall(Machine &m, Entry &e) {
 	m.syncWindow();
 	before.take(m, top);
 
-	// original
-	{
+	// original, with every other native function switched off as well, so
+	// the whole call tree below runs as original code
+	for (auto &x : entries)
+		if (x.installed && &x != &e)
+			unpatch(m, x);
+	try {
 		Ctx c(m, *e.fn);
 		c.callOriginal();
+	} catch (...) {
+		for (auto &x : entries)
+			if (x.installed && &x != &e)
+				patch(m, x, x.trapId);
+		throw;
 	}
+	for (auto &x : entries)
+		if (x.installed && &x != &e)
+			patch(m, x, x.trapId);
 	m.syncWindow();
 	orig.take(m, top);
 
