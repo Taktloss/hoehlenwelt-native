@@ -124,7 +124,146 @@ void ClearStatusLine(Ctx &c) {
 	c.callFar(22, 0x39BD, Args().w(0).w(1));
 }
 
+// procedure AnimateObjects   (22:33DA)
+// Advances the object animations, last object first. Mode (+3):
+//   5  play frames forward once     10  play frames backward once
+//   15 sequence from table 0xE539   8   random frame
+//   1  loop with sounds             2   loop started at random, with sounds
+//   17 sequence (table 0xDB5F + n*0x50) started at random
+//   4  speech text: count down the display time, then remove it
+// Fields: +0x340 frame, +0x341 frames, +0x34E period (in frames),
+// +0x350 start chance (per 10000), +0x352 running, +0x354.. sounds,
+// +0x358.. frames that trigger them, +0x367 sequence position,
+// +0x376 sequence table.
+void AnimateObjects(Ctx &c) {
+	uint8_t n = c.g8(G_NUM_OBJECTS);
+	for (int i = n; i >= 1; i--) {
+		uint8_t mode = c.rb(object(c, i), 3);
+		if ((mode == 1 || mode == 2 || mode == 5 || mode == 8 || mode == 10 || mode == 15 || mode == 17) &&
+		    c.rw(object(c, i), 0x34E) == 0) {
+			c.callOriginal(); // division by zero in the original
+			return;
+		}
+	}
+	uint16_t frameCounter = c.g16(0xFB36);
+	auto random = [&](uint16_t m) { return (uint16_t)c.callFar(25, 0x19E7, Args().w(m)); };
+	auto sounds = [&](Ptr o) {
+		for (int k = 1; k <= 4; k++)
+			if (c.rb(o, 0x340) == c.rb(o, 0x357 + k))
+				c.callFar(23, 0x2789, Args().b(c.rb(o, 0x353 + k)).w(0)); // SamplePlay
+	};
+	for (int i = n; i >= 1; i--) {
+		Ptr o = object(c, i);
+		uint8_t mode = c.rb(o, 3);
+		auto due = [&]() { return frameCounter % c.rw(o, 0x34E) == 0; };
+		bool running = c.rb(o, 0x352) != 0;
+		auto frame = [&]() { return c.rb(o, 0x340); };
+		auto setFrame = [&](uint8_t f) { c.wb(o, 0x340, f); };
+		auto dirty = [&]() { c.wb(o, 1, 1); };
+		switch (mode) {
+		case 5:
+			if (due() && running) {
+				dirty();
+				setFrame((uint8_t)(frame() + 1));
+				if (frame() > c.rb(o, 0x341)) {
+					setFrame((uint8_t)(frame() - 1));
+					c.wb(o, 0x352, 0);
+				}
+			}
+			break;
+		case 10:
+			if (due() && running) {
+				dirty();
+				setFrame((uint8_t)(frame() - 1));
+				if (frame() == 0) {
+					setFrame(1);
+					c.wb(o, 0x352, 0);
+				}
+			}
+			break;
+		case 15:
+			if (due() && running) {
+				dirty();
+				uint8_t pos = (uint8_t)(c.rb(o, 0x367) + 1);
+				c.wb(o, 0x367, pos);
+				uint8_t v = c.g8((uint16_t)(0xE539 + pos));
+				if (v == 0)
+					c.wb(o, 0x352, 0);
+				else
+					setFrame(v);
+			}
+			break;
+		case 8:
+			if (due() && running) {
+				dirty();
+				setFrame((uint8_t)(random(c.rb(o, 0x341)) + 1));
+			}
+			break;
+		case 1:
+			if (due() && running && c.rb(o, 2) != 0xFF) {
+				dirty();
+				sounds(o);
+				setFrame((uint8_t)(frame() + 1));
+				if (frame() > c.rb(o, 0x341))
+					setFrame(1);
+			}
+			break;
+		case 2:
+			if (!due())
+				break;
+			if (running && c.rb(o, 2) != 0xFF) {
+				dirty();
+				setFrame((uint8_t)(frame() + 1));
+				sounds(o);
+				if (frame() > c.rb(o, 0x341)) {
+					setFrame(1);
+					c.wb(o, 0x352, 0);
+				}
+			} else if (c.rw(o, 0x350) > random(10000)) {
+				c.wb(o, 0x352, 1);
+				setFrame(1);
+				dirty();
+			}
+			break;
+		case 17: {
+			if (!due())
+				break;
+			uint16_t table = (uint16_t)(0xDB5F + c.rb(o, 0x376) * 0x50);
+			if (running && c.rb(o, 2) != 0xFF) {
+				dirty();
+				uint8_t pos = (uint8_t)(c.rb(o, 0x367) + 1);
+				c.wb(o, 0x367, pos);
+				uint8_t v = c.g8((uint16_t)(table + pos));
+				if (v == 0)
+					c.wb(o, 0x352, 0);
+				else
+					setFrame(v);
+			} else if (c.rw(o, 0x350) > random(10000)) {
+				c.wb(o, 0x352, 1);
+				c.wb(o, 0x367, 1);
+				dirty();
+				setFrame(c.g8((uint16_t)(table + 1)));
+			}
+			break;
+		}
+		case 4:
+			if (c.g8(0xFBD5) == 0)
+				break;
+			if (i == c.g8(G_NUM_OBJECTS))
+				c.s16(0xFB96, (uint16_t)(c.g16(0xFB96) - 1));
+			if ((int16_t)c.g16(0xFB96) <= 0) {
+				dirty();
+				c.callFar(24, 0x5351); // RemoveSayText
+				c.wb(o, 1, 0);
+				c.s8(0xFA5A, 0); // g_lastSay
+			}
+			break;
+		}
+	}
+}
+
 Register reg({
+	{"AnimateObjects", 22, 0x33DA, 0, FAR, AnimateObjects},
 	{"EndFrame", 22, 0x339D, 0, FAR, EndFrame},
 	{"CursorHide", 5, 0x2DB6, 0, FAR, CursorHide},
 	{"HotspotAtCursor", 22, 0x0423, 2, FAR | RET_AL, HotspotAtCursor},
