@@ -263,15 +263,49 @@ void AnimateObjects(Ctx &c) {
 	}
 }
 
+constexpr uint16_t G_HERO_X = 0x4067, G_HERO_Y = 0x4069, G_TO_X = 0x4089, G_TO_Y = 0x408B;
+constexpr uint16_t G_FROM_X = 0x408D, G_FROM_Y = 0x408F, G_DIR = 0x4092, G_DIR_CLASS = 0x0196;
+constexpr uint16_t G_WAYPOINT = 0xFBFF, G_PATH_POS = 0xFC00;
+
+// walking direction for the segment walkFrom -> walkTo: the angle in
+// degrees selects one of eight hero directions and the step table class
+// (1 sideways, 2 straight, 3 diagonal)
+void chooseDirection(Ctx &c) {
+	Real48 dy = realFromLong(c, (int16_t)(c.g16(G_FROM_Y) - c.g16(G_TO_Y)));
+	Real48 dx = realFromLong(c, (int16_t)(c.g16(G_FROM_X) - c.g16(G_TO_X)));
+	if (realCmp(c, dy, Real48{}) == 0)
+		dy = Real48{0x717A, 0x0A3D, 0xA3D7}; // tiny value instead of 0
+	bool up = realCmp(c, dy, Real48{}) > 0;
+	// angle in degrees: arctan(dx/dy) / 2 / (pi/4) * 90
+	Real48 a = realArcTan(c, realDiv(c, dx, dy));
+	a = realDiv(c, a, Real48{0x0082, 0, 0});
+	a = realDiv(c, a, Real48{0x2182, 0xDAA2, 0x490F});
+	a = realMul(c, a, Real48{0x0089, 0, 0x3400});
+	uint16_t angle = (uint16_t)(realRound(c, a) + (up ? 0x5A : 0x10E));
+	struct Range {
+		uint16_t from, to;
+		uint8_t dir, cls;
+	};
+	static const Range upRanges[] = {
+	    {0x00, 0x13, 0x00, 1}, {0x14, 0x3A, 0x77, 3}, {0x3B, 0x78, 0x66, 2},
+	    {0x79, 0xA0, 0x55, 3}, {0xA1, 0xB5, 0x44, 1}};
+	static const Range downRanges[] = {
+	    {0xB4, 0xCA, 0x44, 1}, {0xCB, 0xEE, 0x33, 3}, {0xEF, 0x12C, 0x22, 2},
+	    {0x12D, 0x154, 0x11, 3}, {0x155, 0x169, 0x00, 1}};
+	for (const Range &r : up ? upRanges : downRanges)
+		if (angle >= r.from && angle <= r.to) {
+			c.s8(G_DIR, r.dir);
+			c.s8(G_DIR_CLASS, r.cls);
+			break;
+		}
+}
+
 // procedure HeroWalkUpdate   (22:28BB)
 // Moves the hero along the waypoint path: at a waypoint the next one is
 // taken and the walking direction is chosen from the angle of the segment;
 // then one step is made with the step table of the direction class
 // (1 sideways, 2 straight, 3 diagonal) and the hero's scale.
 void HeroWalkUpdate(Ctx &c) {
-	constexpr uint16_t G_HERO_X = 0x4067, G_HERO_Y = 0x4069, G_TO_X = 0x4089, G_TO_Y = 0x408B;
-	constexpr uint16_t G_FROM_X = 0x408D, G_FROM_Y = 0x408F, G_DIR = 0x4092, G_DIR_CLASS = 0x0196;
-	constexpr uint16_t G_WAYPOINT = 0xFBFF, G_PATH_POS = 0xFC00;
 	c.s8(0xFBC9, 0);
 	if (c.g8(G_HERO_WALKING) == 0)
 		return;
@@ -299,33 +333,7 @@ void HeroWalkUpdate(Ctx &c) {
 			c.s8(G_WAYPOINT, wp);
 			c.s16(G_TO_X, c.g16((uint16_t)(0xE10C + wp * 4)));
 			c.s16(G_TO_Y, c.g16((uint16_t)(0xE10E + wp * 4)));
-			Real48 dy = realFromLong(c, (int16_t)(c.g16(G_FROM_Y) - c.g16(G_TO_Y)));
-			Real48 dx = realFromLong(c, (int16_t)(c.g16(G_FROM_X) - c.g16(G_TO_X)));
-			if (realCmp(c, dy, Real48{}) == 0)
-				dy = Real48{0x717A, 0x0A3D, 0xA3D7}; // tiny value instead of 0
-			bool up = realCmp(c, dy, Real48{}) > 0;
-			// angle in degrees: arctan(dx/dy) / 2 / (pi/4) * 90
-			Real48 a = realArcTan(c, realDiv(c, dx, dy));
-			a = realDiv(c, a, Real48{0x0082, 0, 0});
-			a = realDiv(c, a, Real48{0x2182, 0xDAA2, 0x490F});
-			a = realMul(c, a, Real48{0x0089, 0, 0x3400});
-			uint16_t angle = (uint16_t)(realRound(c, a) + (up ? 0x5A : 0x10E));
-			struct Range {
-				uint16_t from, to;
-				uint8_t dir, cls;
-			};
-			static const Range upRanges[] = {
-			    {0x00, 0x13, 0x00, 1}, {0x14, 0x3A, 0x77, 3}, {0x3B, 0x78, 0x66, 2},
-			    {0x79, 0xA0, 0x55, 3}, {0xA1, 0xB5, 0x44, 1}};
-			static const Range downRanges[] = {
-			    {0xB4, 0xCA, 0x44, 1}, {0xCB, 0xEE, 0x33, 3}, {0xEF, 0x12C, 0x22, 2},
-			    {0x12D, 0x154, 0x11, 3}, {0x155, 0x169, 0x00, 1}};
-			for (const Range &r : up ? upRanges : downRanges)
-				if (angle >= r.from && angle <= r.to) {
-					c.s8(G_DIR, r.dir);
-					c.s8(G_DIR_CLASS, r.cls);
-					break;
-				}
+			chooseDirection(c);
 		}
 	}
 	if (c.g8(G_HERO_WALKING) == 0)
@@ -492,7 +500,106 @@ void HandleInput(Ctx &c) {
 	}
 }
 
+// function IsWalkable(x, y: Integer): Boolean   (22:1F97, nested in WalkTo)
+// mask byte >= 0x80: the hero may stand there
+bool isWalkable(Ctx &c, uint16_t x, uint16_t y) {
+	uint32_t lin = (uint32_t)y * 640 + x;
+	uint16_t band = (uint16_t)((lin / 64000) << 2);
+	Ptr p = c.gp((uint16_t)(0xF686 + band));
+	p.off = (uint16_t)(p.off + lin % 64000);
+	return c.rb(p, 0) >= 0x80;
+}
+
+// procedure WalkTo   (22:1FCE)
+// After a click: find a walkable target near the mouse (or the hotspot's
+// walk position), plan the path and start walking.
+void WalkTo(Ctx &c) {
+	constexpr uint16_t G_MOUSE_BUTTON = 0xFBF9, G_HOTSPOT = 0xFBF6;
+	uint8_t mb = c.g8(G_MOUSE_BUTTON);
+	if (mb != 1 && mb != 2)
+		return;
+	if (mb == 1)
+		c.s8(G_MOUSE_BUTTON, 0xFF);
+	int16_t x, y;
+	if (c.g8(0xFBE0)) {
+		x = (int16_t)c.g16(G_MOUSE_X);
+		y = (int16_t)c.g16(G_MOUSE_Y);
+	} else {
+		x = (int16_t)(c.g8(0xFC26) + c.g16(G_MOUSE_X));
+		y = (int16_t)(c.g8(0xFC27) + c.g16(G_MOUSE_Y));
+	}
+	auto walk = [&](int16_t px, int16_t py) { return isWalkable(c, (uint16_t)px, (uint16_t)py); };
+	if (!walk(x, y) && y < 400 && y > 0) {
+		// nearest walkable point straight above or below
+		int16_t up = 1, dn = 1;
+		while (!walk(x, (int16_t)(y - up)) && y > up)
+			up++;
+		while (!walk(x, (int16_t)(y + dn)) && (int16_t)(y + dn) < 400)
+			dn++;
+		bool okUp = walk(x, (int16_t)(y - up)), okDn = walk(x, (int16_t)(y + dn));
+		if (okUp && okDn)
+			y = up < dn ? (int16_t)(y - up) : (int16_t)(y + dn);
+		else if (okUp)
+			y = (int16_t)(y - up);
+		else if (okDn)
+			y = (int16_t)(y + dn);
+	}
+	uint8_t h = c.g8(G_HOTSPOT);
+	if (!(walk(x, y) && y > 0 && y < 400) && h == 0)
+		return;
+	c.s16(G_FROM_X, c.g16(G_HERO_X));
+	c.s16(G_FROM_Y, c.g16(G_HERO_Y));
+	if (h == 0) {
+		c.s16(G_TO_X, (uint16_t)x);
+		c.s16(G_TO_Y, (uint16_t)y);
+		c.s8(0xFBCB, 0);
+		c.callFar(22, 0x3068); // ClearStatusLine
+	} else {
+		uint16_t hs = (uint16_t)(G_HOTSPOTS + h * 15);
+		if (c.g8((uint16_t)(hs + 1)) == 2 && c.g16(0xFB66) == 1) { // g_verb
+			c.s8(0xFC01, (uint8_t)(c.g8(G_DIR) + 0x11));
+			return;
+		}
+		if (c.g16((uint16_t)(hs + 0xA)))
+			c.s16(G_TO_X, c.g16((uint16_t)(hs + 0xA)));
+		if (c.g16((uint16_t)(hs + 0xC)))
+			c.s16(G_TO_Y, c.g16((uint16_t)(hs + 0xC)));
+		c.s8(0xFC01, c.g8((uint16_t)(hs + 0xE)));
+		c.s8(0xFC02, h);
+		c.s8(0xFBCB, 1);
+		if (h != c.g8(0xFC10) && c.g8(0xFC12) == 0) // g_selectedHotspot, g_useState
+			c.callFar(22, 0x3068); // ClearStatusLine
+	}
+	if (!walk((int16_t)c.g16(G_FROM_X), (int16_t)c.g16(G_FROM_Y)) ||
+	    !walk((int16_t)c.g16(G_TO_X), (int16_t)c.g16(G_TO_Y)))
+		return;
+	c.s16(0xE110, c.g16(G_FROM_X));
+	c.s16(0xE112, c.g16(G_FROM_Y));
+	c.s16(0xE114, c.g16(G_TO_X));
+	c.s16(0xE116, c.g16(G_TO_Y));
+	uint8_t direct = (uint8_t)c.callFar(22, 0x1838, // LineOfSight
+	                                    Args().w(c.g16(G_FROM_X)).w(c.g16(G_FROM_Y)).w(c.g16(G_TO_X))
+	                                        .w(c.g16(G_TO_Y)).p(c.ds(0x017A)));
+	if (direct) {
+		c.s8(0xC102, 3); // path: start, end
+		c.s8(0xC103, 1);
+		c.s8(0xC104, 2);
+	} else {
+		c.callFar(22, 0x1CBB); // LinkStartEnd
+		c.callNear(22, 0x1EF8); // FindPath
+	}
+	c.wb(c.ds(HERO), 1, 1);
+	c.s8(G_HERO_WALKING, 1);
+	c.s8(G_PATH_POS, 1);
+	uint8_t wp = c.g8(0xC104);
+	c.s8(G_WAYPOINT, wp);
+	c.s16(G_TO_X, c.g16((uint16_t)(0xE10C + wp * 4)));
+	c.s16(G_TO_Y, c.g16((uint16_t)(0xE10E + wp * 4)));
+	chooseDirection(c);
+}
+
 Register reg({
+	{"WalkTo", 22, 0x1FCE, 0, FAR, WalkTo},
 	{"HandleInput", 4, 0x0C4A, 2, FAR, HandleInput},
 	{"HeroWalkUpdate", 22, 0x28BB, 0, FAR, HeroWalkUpdate},
 	{"AnimateObjects", 22, 0x33DA, 0, FAR, AnimateObjects},
