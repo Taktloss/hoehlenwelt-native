@@ -92,16 +92,26 @@ kommt zuerst.
 
 | Bereich | Funktionen |
 |---|---|
-| System-Unit (25) | Move, LongMul, LongDivMod, LongShr/Shl, StrLoad, StrStore, Copy, StrConcat, Pos, StrCmp, CharToStr |
+| System-Unit (25) | Move, LongMul, LongDivMod, LongShr/Shl, StrLoad, StrStore, Copy, StrConcat, Pos, StrCmp, CharToStr, Random |
 | CRT (20) | Delay |
 | Speicher (9) | MemMove |
-| Grafik (5) | VesaSetBank, WaitVSync, SetDacPalette, LoadBackground |
+| Grafik (5) | VesaSetBank, WaitVSync, SetDacPalette, LoadBackground, FadeIn, FadeOut, CursorHide |
 | Animation (4) | AnimDecodeFrame (4:2C36) |
-| Bildaufbau (24) | RenderFrame, DrawObjects, DrawObject, DrawObjectScaled (Held mit Perspektive), DrawObjectInset, RestoreBackgrounds/RestoreObjectBackground, PresentObjects/PresentObjectRect |
+| Bildaufbau (24) | RenderFrame, BuildDrawList, DrawObjects, DrawObject, DrawObjectScaled (Held mit Perspektive), DrawObjectInset, RestoreBackgrounds/RestoreObjectBackground, PresentObjects/PresentObjectRect |
+| Text (4, 22, 24) | RenderText, RenderTextLine, Say, ShowSayText, RemoveSayText, MarkSayText, DrawStatusLine, DrawHotspotName, UpdateStatusLine |
+| Engine (22) | AnimateObjects, HeroWalkUpdate, EndFrame, HotspotAtCursor, HideHotspotName, ClearStatusLine |
 
-Noch Original im Bildaufbau: Aufbau der Zeichenliste (24:354D mit der Überlappungsprüfung
-24:2BD0), Objekte am Bildrand (24:06A0, 24:00E4, 24:23C0, 24:0F8F), Zeichenmodus 3
-(Farbumsetzung, 24:1451/1F35/5438/552F) und die Statuszeile (24:369A).
+Noch Original im Bildaufbau: Objekte am Bildrand (24:06A0, 24:00E4, 24:23C0, 24:0F8F),
+Zeichenmodus 3 (Farbumsetzung, 24:1451/1F35/5438/552F) und die Statuszeile (24:369A).
+
+6-Byte-Reals (Turbo-Pascal `Real`) rechnet vorerst die Original-Laufzeit: `src/native/real.h`
+übergibt sie in Registern (`AX:BX:DX`, zweiter Operand `CX:SI:DI`).
 
 Der Verifier schaltet beim Vergleichslauf alle nativen Funktionen ab. Eine Prüfung von
-`RenderFrame` vergleicht also den kompletten Bildaufbau mit reinem Originalcode.
+`RenderFrame` vergleicht also den kompletten Bildaufbau mit reinem Originalcode. Zum
+Maschinenzustand gehören auch Deskriptortabelle und Speicherverwaltung der DPMI-Nachbildung.
+Funktionen, die nur verschachtelt aufgerufen werden, prüft man einzeln, indem man den
+Aufrufer abschaltet, z. B. `HWSAGA_NATIVE=-AnimateObjects HWSAGA_VERIFY=SYS_Random`.
+
+Testszenarien: `tests/smoke.txt` (Intro, Raumwechsel), `tests/ui.txt` (Inventar, Laufen,
+Objektnamen, Menü), `tests/talk.txt` (Verb-Menü, „Untersuche Konsolen“, Sprechtext).
