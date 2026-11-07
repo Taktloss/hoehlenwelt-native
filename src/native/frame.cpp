@@ -49,6 +49,122 @@ void statusTextPos(Ctx &c) {
 	c.s16(0x43E6, 1);
 }
 
+// ---- draw list ----------------------------------------------------------
+
+constexpr uint16_t G_NUM_OBJECTS = 0xFC04;
+constexpr uint16_t G_DRAW_COUNT = 0xFC05, G_DRAW_LIST = 0xE187;
+
+Ptr object(Ctx &c, int n) { return c.ds((uint16_t)(0x3633 + n * 0x377)); }
+
+int32_t minNonZero(int32_t a, int32_t b) {
+	if (a == 0)
+		return b;
+	if (b == 0)
+		return a;
+	return a < b ? a : b;
+}
+
+// screen rectangle of an object (old and new position), relative to its
+// origin and clamped at 0, as computed by 24:2BD0
+struct Extent {
+	int16_t x1, x2, y1, y2;
+};
+
+Extent objectExtent(Ctx &c, Ptr o) {
+	int32_t pos = (int32_t)c.rd(o, 0x008), old = (int32_t)c.rd(o, 0x00C);
+	int32_t px = pos % 640, ox = old % 640, py = pos / 640, oy = old / 640;
+	int32_t start = (int32_t)((uint32_t)minNonZero(py, oy) * 640u + (uint32_t)minNonZero(px, ox));
+	auto abs16 = [](int32_t v) { int16_t w = (int16_t)v; return (int32_t)(w < 0 ? (int16_t)-w : w); };
+	uint8_t rows = (uint8_t)(abs16(oy - py) + c.rb(o, 0x345));
+	uint16_t width = (uint16_t)(abs16(ox - px) + c.rw(o, 0x343));
+	if (c.rb(o, 0x35C) == 0x7B)
+		width = (uint16_t)(width - c.rw(o, 0x350) * 2);
+	int32_t origin = (int32_t)c.rd(o, 0x34A);
+	int32_t sx = start % 640, sy = start / 640, gx = origin % 640, gy = origin / 640;
+	auto clamp = [](int32_t v) { int16_t w = (int16_t)v; return w < 0 ? (int16_t)0 : w; };
+	Extent e;
+	e.x1 = clamp(sx - gx);
+	e.x2 = clamp(sx + width - gx);
+	e.y1 = clamp(sy - gy);
+	e.y2 = clamp(sy + rows - gy);
+	return e;
+}
+
+bool overlaps1(int16_t a1, int16_t a2, int16_t b1, int16_t b2) {
+	return (b2 >= a1 && b2 <= a2) || (b1 >= a1 && b1 <= a2) || (a2 >= b1 && a2 <= b2) ||
+	       (a1 >= b1 && a1 <= b2);
+}
+
+// first visible, not yet listed object overlapping object n; 0xFF if none
+// (24:2BD0, searches n+1..count first, then 1..n)
+uint8_t findOverlapping(Ctx &c, uint8_t n) {
+	Extent a = objectExtent(c, object(c, n));
+	uint8_t count = c.g8(G_NUM_OBJECTS);
+	auto test = [&](int p) {
+		Ptr o = object(c, p);
+		if (c.rb(o, 2) == 0xFF || c.rb(o, 1) != 0)
+			return false;
+		Extent b = objectExtent(c, o);
+		return overlaps1(a.x1, a.x2, b.x1, b.x2) && overlaps1(a.y1, a.y2, b.y1, b.y2);
+	};
+	if (n < count)
+		for (int p = n + 1; p <= count; p++)
+			if (test(p))
+				return (uint8_t)p;
+	if (n > 1)
+		for (int p = 1; p <= n; p++)
+			if (test(p))
+				return (uint8_t)p;
+	return 0xFF;
+}
+
+// adds every object touching object n (transitively) to the draw list
+// (SortObjects 24:34F4)
+void addOverlapping(Ctx &c, uint8_t n) {
+	for (;;) {
+		uint8_t p = findOverlapping(c, n);
+		if (p == 0xFF)
+			return;
+		c.wb(object(c, p), 1, 1);
+		uint8_t k = (uint8_t)(c.g8(G_DRAW_COUNT) + 1);
+		c.s8(G_DRAW_COUNT, k);
+		c.s8((uint16_t)(G_DRAW_LIST + k), p);
+		addOverlapping(c, p);
+	}
+}
+
+// procedure BuildDrawList   (24:354D)
+// Lists the active objects, adds the objects they overlap (those must be
+// redrawn as well) and sorts the list by depth, farthest first.
+void BuildDrawList(Ctx &c) {
+	c.s8(G_DRAW_COUNT, 0);
+	uint8_t num = c.g8(G_NUM_OBJECTS);
+	auto listed = [&](int i) {
+		Ptr o = object(c, i);
+		return c.rb(o, 1) != 0 && c.rb(o, 2) != 0xFF;
+	};
+	for (int i = 1; i <= num; i++)
+		if (listed(i)) {
+			uint8_t k = (uint8_t)(c.g8(G_DRAW_COUNT) + 1);
+			c.s8(G_DRAW_COUNT, k);
+			c.s8((uint16_t)(G_DRAW_LIST + k), (uint8_t)i);
+		}
+	for (int i = 1; i <= num; i++)
+		if (listed(i))
+			addOverlapping(c, (uint8_t)i);
+	uint8_t count = c.g8(G_DRAW_COUNT);
+	auto depth = [&](int k) { return c.rb(object(c, c.g8((uint16_t)(G_DRAW_LIST + k))), 0x342); };
+	for (int i = 1; i <= count; i++) {
+		uint8_t last = (uint8_t)(count - i);
+		for (int j = 1; j <= last; j++)
+			if (depth(j + 1) > depth(j)) {
+				uint8_t t = c.g8((uint16_t)(G_DRAW_LIST + j));
+				c.s8((uint16_t)(G_DRAW_LIST + j), c.g8((uint16_t)(G_DRAW_LIST + j + 1)));
+				c.s8((uint16_t)(G_DRAW_LIST + j + 1), t);
+			}
+	}
+}
+
 // procedure RenderFrame   (24:384E)
 // One frame: restore the background under the objects, draw them, draw the
 // mouse cursor into the back buffer, copy the changed rectangles to the
@@ -164,6 +280,7 @@ void RenderFrame(Ctx &c) {
 
 Register reg({
 	{"RenderFrame", 24, 0x384E, 0, FAR, RenderFrame},
+	{"BuildDrawList", 24, 0x354D, 0, FAR, BuildDrawList},
 });
 
 } // namespace
