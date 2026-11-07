@@ -13,6 +13,7 @@
 #include "cdaudio.h"
 #include "host.h"
 #include "machine.h"
+#include "native/native.h"
 #include "midi.h"
 #include "vfs.h"
 
@@ -222,7 +223,9 @@ int main(int argc, char **argv) {
 		writeFile(saveDir / "HW.CFG", cfg, sizeof(cfg));
 	}
 
-	host.attachAudio(&cd, &midi);
+	bool deterministic = getenv("HWSAGA_DETERMINISTIC") != nullptr;
+	if (!deterministic)
+		host.attachAudio(&cd, &midi);
 
 	if (const char *d = getenv("HWSAGA_SHOTS")) {
 		host.shotDir = d;
@@ -234,24 +237,38 @@ int main(int argc, char **argv) {
 
 	Machine m(host, vfs, cd, midi);
 	m.trace = trace;
+	if (deterministic)
+		m.setDeterministic(true);
 	if (!m.loadNE("HW.EXE")) {
 		host.showError("Die Höhlenwelt-Saga", "HW.EXE konnte nicht geladen werden.");
 		host.shutdown();
 		return 1;
 	}
 
+	{
+		const char *nat = getenv("HWSAGA_NATIVE");
+		const char *ver = getenv("HWSAGA_VERIFY");
+		native::install(m, nat ? nat : "", ver ? ver : "");
+		if (getenv("HWSAGA_NATIVE_STATUS"))
+			native::printStatus(m);
+	}
+
 	m.profile = getenv("HWSAGA_PROFILE") != nullptr;
 	if (const char *bp = getenv("HWSAGA_BREAK"))
 		m.addBreakpoints(bp);
 
-	while (!m.quit) {
-		bool idle = m.runSlice(20000);
-		m.service();
-		if (idle)
-			host.sleepMicros(1000);
-		if (host.quitRequested)
-			m.quit = true;
+	try {
+		while (!m.quit) {
+			bool idle = m.runSlice(20000);
+			m.service();
+			if (idle)
+				m.waitIdle(1000);
+			if (host.quitRequested)
+				m.quit = true;
+		}
+	} catch (const GuestQuit &) {
 	}
+	native::printVerifyReport();
 	if (m.profile)
 		m.printProfile();
 	host.shutdown();

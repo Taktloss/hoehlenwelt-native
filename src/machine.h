@@ -6,6 +6,7 @@
 #include <array>
 #include <cstdarg>
 #include <cstdint>
+#include <ctime>
 #include <cstring>
 #include <deque>
 #include <functional>
@@ -17,6 +18,9 @@
 #include "cpu.h"
 
 class Host;
+
+// thrown to unwind native code when the program ends
+struct GuestQuit {};
 class Vfs;
 class CdAudio;
 class Midi;
@@ -125,6 +129,10 @@ public:
 	// ---- program
 	bool loadNE(const std::string &path);
 	uint16_t segSel[64] = {};
+	bool segCode[64] = {};
+	uint32_t segLen[64] = {};
+	// NE segment number for a selector (or its alias), 0 if none
+	int segOfSel(uint16_t sel) const;
 	int numSegs = 0;
 	uint16_t pspSel = 0, envSel = 0;
 	std::vector<uint8_t> exeImage;
@@ -157,6 +165,22 @@ public:
 	uint16_t callbackRetOff = 0;
 	void callGuestFar(uint16_t sel, uint16_t off);
 
+	// ---- synchronous calls from native code into guest code
+	// Pushes the words in order, calls sel:off (far, or near when the target
+	// is in a code segment and far == false) and runs the guest until it
+	// returns. Returns DX:AX. BP, DS, ES and SS:SP are restored.
+	uint32_t callGuest(uint16_t sel, uint16_t off, bool far, const std::vector<uint16_t> &words);
+	int nestDepth = 0;
+	bool nestStop = false;
+	uint16_t nestRetTrap = 0;  // trap id of the return stubs
+	uint16_t nestRetFarOff = 0; // far return stub in the trap segment
+	void runNested();
+	void installNearReturnStubs();
+	// IRQs and mouse callbacks are held back while native code is verified
+	bool holdInterrupts = false;
+	// highest linear address in use (for snapshots)
+	uint32_t memTop() const;
+
 	// ---- hardware state
 	// PIC
 	uint8_t picMask[2] = {0, 0};
@@ -178,6 +202,18 @@ public:
 	uint64_t lastServiceUs = 0;
 	uint64_t startUs = 0;
 	uint64_t nowUs() const;
+	// deterministic mode: time is derived from the instruction count plus
+	// the time skipped while the guest waits, so a run with the same input
+	// script produces the same frames (used to compare native code with the
+	// original)
+	bool deterministic = false;
+	static constexpr uint64_t INSTR_PER_US = 100;
+	uint64_t idleUs = 0;
+	uint64_t cdFrameAccum = 0;
+	// the guest is waiting: sleep (real time) or skip time (deterministic)
+	void waitIdle(uint32_t us);
+	void setDeterministic(bool on);
+	struct tm *wallClock(struct tm &out) const;
 
 	// keyboard
 	std::deque<uint8_t> kbdQueue;

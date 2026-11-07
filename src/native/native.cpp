@@ -1,0 +1,367 @@
+#include "native.h"
+
+#include <algorithm>
+#include <cstdio>
+#include <cstring>
+#include <map>
+#include <set>
+#include <sstream>
+
+#include "../host.h"
+
+namespace native {
+
+namespace {
+
+std::vector<Fn> &registry() {
+	static std::vector<Fn> fns;
+	return fns;
+}
+
+struct Entry {
+	const Fn *fn;
+	uint32_t entryLin = 0; // linear address of the patched entry
+	uint8_t orig[3] = {};
+	bool installed = false;
+	bool verify = false;
+	uint16_t trapId = 0;
+	uint64_t calls = 0;
+	uint64_t verified = 0;
+	uint64_t mismatches = 0;
+};
+
+std::vector<Entry> entries;
+uint64_t verifyLimit = 200;
+
+std::set<std::string> splitList(const std::string &s) {
+	std::set<std::string> out;
+	std::stringstream ss(s);
+	std::string item;
+	while (std::getline(ss, item, ','))
+		if (!item.empty())
+			out.insert(item);
+	return out;
+}
+
+void patch(Machine &m, Entry &e, uint16_t trapId) {
+	m.write8(e.entryLin, 0xF1);
+	m.write16(e.entryLin + 1, trapId);
+}
+
+void unpatch(Machine &m, Entry &e) {
+	for (int i = 0; i < 3; i++)
+		m.write8(e.entryLin + i, e.orig[i]);
+}
+
+// return to the caller of the replaced function: pop the return address and
+// the arguments
+void doReturn(Machine &m, const Fn &f) {
+	Cpu &c = m.cpu;
+	uint16_t ip = c.pop16();
+	uint16_t cs = (f.flags & NEAR) ? c.s[S_CS].sel : c.pop16();
+	c.set16(R_SP, (uint16_t)(c.sp() + f.pop));
+	c.loadSeg(S_CS, cs);
+	c.eip = ip;
+}
+
+// ---- verification snapshots
+struct Snapshot {
+	std::vector<uint8_t> mem, vram;
+	uint8_t dac[256][3];
+	int vesaBank, dacWriteIdx, dacComp;
+	uint32_t r[8];
+	SegReg s[6];
+	uint32_t eip, flags;
+	uint64_t icount;
+	uint32_t top;
+
+	void take(Machine &m, uint32_t memTop) {
+		top = memTop;
+		mem.assign(m.mem.begin(), m.mem.begin() + top);
+		vram = m.vram;
+		memcpy(dac, m.dac, sizeof(dac));
+		vesaBank = m.vesaBank;
+		dacWriteIdx = m.dacWriteIdx;
+		dacComp = m.dacComp;
+		memcpy(r, m.cpu.r, sizeof(r));
+		for (int i = 0; i < 6; i++)
+			s[i] = m.cpu.s[i];
+		eip = m.cpu.eip;
+		flags = m.cpu.flags;
+		icount = m.cpu.icount;
+	}
+	void restore(Machine &m) const {
+		std::copy(mem.begin(), mem.end(), m.mem.begin());
+		m.vram = vram;
+		memcpy(m.dac, dac, sizeof(dac));
+		m.vesaBank = vesaBank;
+		m.dacWriteIdx = dacWriteIdx;
+		m.dacComp = dacComp;
+		memcpy(m.cpu.r, r, sizeof(r));
+		for (int i = 0; i < 6; i++)
+			m.cpu.s[i] = s[i];
+		m.cpu.eip = eip;
+		m.cpu.flags = flags;
+		m.cpu.icount = icount;
+	}
+};
+
+std::string describeLinear(Machine &m, uint32_t a) {
+	for (int i = 1; i <= m.numSegs; i++) {
+		uint32_t b = m.selBase(m.segSel[i]);
+		if (a >= b && a < b + 0x10000) {
+			char buf[32];
+			snprintf(buf, sizeof(buf), "seg%d:%04X", i, a - b);
+			return buf;
+		}
+	}
+	char buf[32];
+	snprintf(buf, sizeof(buf), "lin %06X", a);
+	return buf;
+}
+
+void report(Machine &m, Entry &e, const std::string &what) {
+	if (e.mismatches <= 5)
+		m.log("VERIFY %s (call %llu): %s", e.fn->name, (unsigned long long)e.calls, what.c_str());
+}
+
+void runNative(Machine &m, Entry &e) {
+	Ctx c(m, *e.fn);
+	e.fn->impl(c);
+}
+
+void verifyCall(Machine &m, Entry &e) {
+	static Snapshot before, orig;
+	uint32_t top = m.memTop();
+	bool hold = m.holdInterrupts;
+	m.holdInterrupts = true;
+	m.syncWindow();
+	before.take(m, top);
+
+	// original
+	{
+		Ctx c(m, *e.fn);
+		c.callOriginal();
+	}
+	m.syncWindow();
+	orig.take(m, top);
+
+	// native, from the same state
+	before.restore(m);
+	runNative(m, e);
+	m.syncWindow();
+	m.holdInterrupts = hold;
+	e.verified++;
+
+	// compare; the stack below the caller's frame is scratch space
+	uint32_t ssBase = before.s[S_SS].base;
+	uint32_t scratchEnd = ssBase + (uint16_t)before.r[R_SP];
+	std::string diff;
+	int ndiff = 0;
+	for (uint32_t a = 0; a < top && ndiff < 6;) {
+		if (a >= ssBase && a < scratchEnd) {
+			a = scratchEnd;
+			continue;
+		}
+		uint32_t end = (a < ssBase && ssBase < top) ? ssBase : top;
+		if (memcmp(&m.mem[a], &orig.mem[a], end - a) == 0) {
+			a = end;
+			continue;
+		}
+		while (a < end && m.mem[a] == orig.mem[a])
+			a++;
+		if (a < end) {
+			char buf[96];
+			snprintf(buf, sizeof(buf), " %s=%02X(orig %02X)", describeLinear(m, a).c_str(), m.mem[a], orig.mem[a]);
+			diff += buf;
+			ndiff++;
+			a++;
+		}
+	}
+	if (m.vram != orig.vram) {
+		for (size_t i = 0; i < m.vram.size(); i++)
+			if (m.vram[i] != orig.vram[i]) {
+				char buf[64];
+				snprintf(buf, sizeof(buf), " vram[%zu]=%02X(orig %02X)", i, m.vram[i], orig.vram[i]);
+				diff += buf;
+				break;
+			}
+	}
+	if (memcmp(m.dac, orig.dac, sizeof(orig.dac)) != 0)
+		diff += " dac";
+	if (m.vesaBank != orig.vesaBank)
+		diff += " bank";
+	uint32_t fl = e.fn->flags;
+	auto reg = [&](const char *name, int r, uint32_t mask) {
+		if ((m.cpu.r[r] & mask) != (orig.r[r] & mask)) {
+			char buf[64];
+			snprintf(buf, sizeof(buf), " %s=%04X(orig %04X)", name, m.cpu.r[r] & mask, orig.r[r] & mask);
+			diff += buf;
+		}
+	};
+	if (fl & RET_AL)
+		reg("al", R_AX, 0xFF);
+	if (fl & (RET_AX | RET_DXAX))
+		reg("ax", R_AX, 0xFFFF);
+	if (fl & RET_DXAX)
+		reg("dx", R_DX, 0xFFFF);
+	if (fl & RET_BXCX) {
+		reg("bx", R_BX, 0xFFFF);
+		reg("cx", R_CX, 0xFFFF);
+	}
+	if (fl & RET_FLAGS) {
+		uint32_t mask = F_CF | F_ZF | F_SF | F_OF;
+		if ((m.cpu.flags & mask) != (orig.flags & mask)) {
+			char buf[64];
+			snprintf(buf, sizeof(buf), " flags=%03X(orig %03X)", m.cpu.flags & mask, orig.flags & mask);
+			diff += buf;
+		}
+	}
+	if (!diff.empty()) {
+		e.mismatches++;
+		report(m, e, diff);
+	}
+}
+
+} // namespace
+
+Register::Register(std::initializer_list<Fn> fns) {
+	for (const Fn &f : fns)
+		registry().push_back(f);
+}
+
+Ctx::Ctx(Machine &mm, const Fn &f) : m(mm), cpu(mm.cpu), fn(f) {
+	frame_ = cpu.s[S_SS].base + cpu.sp();
+	memcpy(entryR, cpu.r, sizeof(entryR));
+	entryFlags = cpu.flags;
+}
+
+std::string Ctx::pstr(Ptr p) const {
+	std::string s;
+	int n = rb(p);
+	for (int i = 1; i <= n; i++)
+		s += (char)rb(p, i);
+	return s;
+}
+
+void Ctx::setPstr(Ptr p, const std::string &s, int maxLen) {
+	int n = std::min<int>((int)s.size(), maxLen);
+	wb(p, 0, (uint8_t)n);
+	for (int i = 0; i < n; i++)
+		wb(p, i + 1, (uint8_t)s[i]);
+}
+
+uint32_t Ctx::callFar(int seg, uint16_t off, const Args &a) {
+	return m.callGuest(m.segSel[seg], off, true, a.words);
+}
+
+uint32_t Ctx::callNear(int seg, uint16_t off, const Args &a) {
+	return m.callGuest(m.segSel[seg], off, false, a.words);
+}
+
+void Ctx::callOriginal() {
+	Entry *e = nullptr;
+	for (auto &x : entries)
+		if (x.fn == &fn)
+			e = &x;
+	if (!e)
+		return;
+	// run the original in place: its return address is redirected to the
+	// host's return stub, afterwards the real one is put back
+	uint16_t sp0 = (uint16_t)(frame_ - cpu.s[S_SS].base);
+	bool nearFn = fn.flags & NEAR;
+	uint16_t ret0 = m.read16(frame_), ret1 = m.read16(frame_ + 2);
+	int seg = m.segOfSel(cpu.s[S_CS].sel);
+	if (nearFn) {
+		m.write16(frame_, (uint16_t)m.segLen[seg]);
+	} else {
+		m.write16(frame_, m.nestRetFarOff);
+		m.write16(frame_ + 2, m.trapSel);
+	}
+	unpatch(m, *e);
+	memcpy(cpu.r, entryR, sizeof(entryR));
+	cpu.flags = entryFlags;
+	cpu.set16(R_SP, sp0);
+	cpu.loadSeg(S_CS, m.segSel[fn.seg]);
+	cpu.eip = fn.off;
+	try {
+		m.runNested();
+	} catch (...) {
+		patch(m, *e, e->trapId);
+		throw;
+	}
+	patch(m, *e, e->trapId);
+	cpu.set16(R_SP, sp0);
+	m.write16(frame_, ret0);
+	m.write16(frame_ + 2, ret1);
+	cpu.loadSeg(S_CS, m.segSel[fn.seg]);
+}
+
+void install(Machine &m, const std::string &spec, const std::string &verifySpec) {
+	m.installNearReturnStubs();
+	if (const char *lim = getenv("HWSAGA_VERIFY_MAX"))
+		verifyLimit = strtoull(lim, nullptr, 10);
+	std::set<std::string> list = splitList(spec), vlist = splitList(verifySpec);
+	bool none = spec == "none";
+	bool all = spec.empty() || spec == "all" || list.count("all");
+	bool onlyList = !all && !none;
+	for (const auto &n : list)
+		if (n[0] == '-')
+			onlyList = false, all = true;
+	bool verifyAll = verifySpec == "all" || verifySpec == "1";
+
+	entries.clear();
+	entries.reserve(registry().size());
+	for (const Fn &f : registry()) {
+		Entry e;
+		e.fn = &f;
+		e.entryLin = m.selBase(m.segSel[f.seg]) + f.off;
+		for (int i = 0; i < 3; i++)
+			e.orig[i] = m.read8(e.entryLin + i);
+		bool on = !none && (all ? !list.count(std::string("-") + f.name) : (onlyList && list.count(f.name)));
+		e.installed = on;
+		e.verify = on && !(f.flags & NO_VERIFY) && (verifyAll || vlist.count(f.name));
+		entries.push_back(e);
+	}
+	for (size_t i = 0; i < entries.size(); i++) {
+		Entry &e = entries[i];
+		if (!e.installed)
+			continue;
+		uint16_t id = (uint16_t)m.traps.size();
+		e.trapId = id;
+		m.traps.push_back([&m, i]() {
+			Entry &en = entries[i];
+			en.calls++;
+			if (en.verify && en.verified < verifyLimit)
+				verifyCall(m, en);
+			else
+				runNative(m, en);
+			doReturn(m, *en.fn);
+		});
+		patch(m, e, id);
+	}
+	int n = 0;
+	for (auto &e : entries)
+		n += e.installed;
+	m.log("native: %d of %zu registered functions active", n, entries.size());
+}
+
+void printStatus(Machine &m) {
+	for (auto &e : entries)
+		m.log("  %-28s %2d:%04X  %s", e.fn->name, e.fn->seg, e.fn->off, e.installed ? "native" : "original");
+}
+
+void printVerifyReport() {
+	bool any = false;
+	for (auto &e : entries) {
+		if (!e.verify)
+			continue;
+		if (!any)
+			fprintf(stderr, "[hw] verification:\n");
+		any = true;
+		fprintf(stderr, "[hw]   %-28s calls %8llu  verified %6llu  mismatches %llu\n", e.fn->name,
+		        (unsigned long long)e.calls, (unsigned long long)e.verified, (unsigned long long)e.mismatches);
+	}
+}
+
+} // namespace native

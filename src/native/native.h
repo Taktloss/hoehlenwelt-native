@@ -1,0 +1,147 @@
+// Native replacements for functions of HW.EXE.
+//
+// The port proceeds function by function: a replaced function gets a host
+// trap at its entry point, so every call from the original code lands in the
+// C++ implementation. Native code reads its arguments from the original stack
+// frame, works on the original data in guest memory and may call functions
+// that are not ported yet (callFar/callNear). Once every function is native,
+// the interpreter and HW.EXE are no longer needed.
+//
+// Each implementation is registered with the NE segment:offset of the
+// original, its calling convention and the number of argument bytes it
+// removes from the stack (the operand of "retf N"/"ret N").
+//
+// Verification: with HWSAGA_VERIFY the original is executed on a snapshot of
+// the machine before each native call and the results are compared (memory,
+// video memory, palette and the result registers).
+#pragma once
+
+#include <cstdint>
+#include <initializer_list>
+#include <string>
+#include <vector>
+
+#include "../machine.h"
+
+namespace native {
+
+struct Ptr {
+	uint16_t off = 0, sel = 0;
+	bool null() const { return off == 0 && sel == 0; }
+	Ptr operator+(int d) const { return {(uint16_t)(off + d), sel}; }
+};
+
+class Ctx;
+using Impl = void (*)(Ctx &);
+
+enum Flags : uint32_t {
+	FAR = 0,
+	NEAR = 1 << 0,
+	// do not verify against the original (I/O, timing or waiting functions)
+	NO_VERIFY = 1 << 1,
+	// result registers compared by the verifier
+	RET_AL = 1 << 2,
+	RET_AX = 1 << 3,
+	RET_DXAX = 1 << 4,
+	RET_BXCX = 1 << 5,
+	RET_FLAGS = 1 << 6, // CF, ZF, SF, OF
+};
+
+struct Fn {
+	const char *name;
+	uint16_t seg, off;
+	uint16_t pop; // argument bytes removed on return
+	uint32_t flags;
+	Impl impl;
+};
+
+// static registration: native::Register reg({ {...}, {...} });
+struct Register {
+	Register(std::initializer_list<Fn> fns);
+};
+
+// arguments for calls into guest code, pushed in Pascal order
+class Args {
+public:
+	Args &w(uint16_t v) { words.push_back(v); return *this; }
+	Args &b(uint8_t v) { return w(v); }
+	Args &d(uint32_t v) { return w((uint16_t)(v >> 16)).w((uint16_t)v); }
+	Args &p(Ptr v) { return w(v.sel).w(v.off); }
+	std::vector<uint16_t> words;
+};
+
+class Ctx {
+public:
+	Ctx(Machine &m, const Fn &f);
+
+	Machine &m;
+	Cpu &cpu;
+	const Fn &fn;
+
+	// ---- arguments, addressed like the original after "push bp; mov bp,sp":
+	// the first word above the return address is [bp+4] (near) or [bp+6] (far)
+	uint16_t argW(int bp) const { return m.read16(frame_ + (uint16_t)(bp - 2)); }
+	int16_t argI(int bp) const { return (int16_t)argW(bp); }
+	uint8_t argB(int bp) const { return (uint8_t)argW(bp); }
+	uint32_t argD(int bp) const { return argW(bp) | ((uint32_t)argW(bp + 2) << 16); }
+	Ptr argP(int bp) const { return {argW(bp), argW(bp + 2)}; }
+
+	// ---- guest memory (offsets wrap at 64 KB like the original)
+	uint32_t lin(Ptr p) const { return m.selBase(p.sel) + p.off; }
+	uint8_t rb(Ptr p, int o = 0) const { return m.read8(m.selBase(p.sel) + (uint16_t)(p.off + o)); }
+	uint16_t rw(Ptr p, int o = 0) const { return m.read16(m.selBase(p.sel) + (uint16_t)(p.off + o)); }
+	uint32_t rd(Ptr p, int o = 0) const { return m.read32(m.selBase(p.sel) + (uint16_t)(p.off + o)); }
+	Ptr rp(Ptr p, int o = 0) const { return {rw(p, o), rw(p, o + 2)}; }
+	void wb(Ptr p, int o, uint8_t v) { m.write8(m.selBase(p.sel) + (uint16_t)(p.off + o), v); }
+	void ww(Ptr p, int o, uint16_t v) { m.write16(m.selBase(p.sel) + (uint16_t)(p.off + o), v); }
+	void wd(Ptr p, int o, uint32_t v) { m.write32(m.selBase(p.sel) + (uint16_t)(p.off + o), v); }
+	// Pascal string (length byte + characters)
+	std::string pstr(Ptr p) const;
+	void setPstr(Ptr p, const std::string &s, int maxLen = 255);
+
+	// ---- globals in the data segment (DS = segment 26)
+	Ptr ds(uint16_t off) const { return {off, m.segSel[26]}; }
+	uint8_t g8(uint16_t off) const { return rb(ds(off)); }
+	uint16_t g16(uint16_t off) const { return rw(ds(off)); }
+	int16_t gi16(uint16_t off) const { return (int16_t)rw(ds(off)); }
+	uint32_t g32(uint16_t off) const { return rd(ds(off)); }
+	Ptr gp(uint16_t off) const { return rp(ds(off)); }
+	void s8(uint16_t off, uint8_t v) { wb(ds(off), 0, v); }
+	void s16(uint16_t off, uint16_t v) { ww(ds(off), 0, v); }
+	void s32(uint16_t off, uint32_t v) { wd(ds(off), 0, v); }
+
+	// ---- results
+	void retW(uint16_t v) { cpu.set16(R_AX, v); }
+	void retB(uint8_t v) { cpu.setAL(v); }
+	void retD(uint32_t v) { cpu.set16(R_AX, (uint16_t)v); cpu.set16(R_DX, (uint16_t)(v >> 16)); }
+	void retP(Ptr p) { cpu.set16(R_AX, p.off); cpu.set16(R_DX, p.sel); }
+
+	// ---- calls into functions that are still original code (NE seg:off)
+	uint32_t callFar(int seg, uint16_t off, const Args &a = Args());
+	uint32_t callNear(int seg, uint16_t off, const Args &a = Args());
+	// run the original implementation of this function with the same
+	// arguments and registers (fallback for rare cases)
+	void callOriginal();
+
+	// ---- I/O ports (VGA DAC, ...)
+	void out8(uint16_t port, uint8_t v) { m.out8(port, v); }
+	uint8_t in8(uint16_t port) { return m.in8(port); }
+
+	// register state at entry (for register-convention helpers)
+	uint32_t entryR[8];
+	uint32_t entryFlags;
+
+private:
+	uint32_t frame_; // linear address of the return address
+};
+
+// install all registered functions into the loaded program
+// spec (HWSAGA_NATIVE): "" or "all" = everything, "none", or a comma list
+// of names; "-name" disables single functions
+void install(Machine &m, const std::string &spec, const std::string &verifySpec);
+// summary of the port (names, counts)
+void printStatus(Machine &m);
+// verification statistics at exit
+void printVerifyReport();
+
+} // namespace native
