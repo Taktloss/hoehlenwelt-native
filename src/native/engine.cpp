@@ -1,3 +1,4 @@
+#include <cstring>
 // Room engine: per-frame bookkeeping, hotspots, status line (segments 5, 22).
 #include "native.h"
 #include "real.h"
@@ -265,7 +266,7 @@ void AnimateObjects(Ctx &c) {
 
 constexpr uint16_t G_HERO_X = 0x4067, G_HERO_Y = 0x4069, G_TO_X = 0x4089, G_TO_Y = 0x408B;
 constexpr uint16_t G_FROM_X = 0x408D, G_FROM_Y = 0x408F, G_DIR = 0x4092, G_DIR_CLASS = 0x0196;
-constexpr uint16_t G_WAYPOINT = 0xFBFF, G_PATH_POS = 0xFC00;
+constexpr uint16_t G_WAYPOINT = 0xFBFF, G_PATH_POS = 0xFC00, G_NUM_WAYPOINTS = 0xFBF7;
 
 // walking direction for the segment walkFrom -> walkTo: the angle in
 // degrees selects one of eight hero directions and the step table class
@@ -299,6 +300,138 @@ void chooseDirection(Ctx &c) {
 			break;
 		}
 }
+
+// procedure HeroLoadScale(scale: Byte)   (22:718B)
+// copies the 136 frame pointers of the sprite set for this scale (two
+// scales share one set; sets are stored as objects at DS:2863 + n*0x377)
+void heroLoadScale(Ctx &c, uint8_t scale) {
+	if (scale < 1 || scale > 8) { // the original then reads an uninitialised local
+		c.callOriginal();
+		return;
+	}
+	uint8_t set = (uint8_t)((scale + 1) / 2);
+	for (int i = 1; i <= 0x88; i++) {
+		uint16_t src = (uint16_t)(set * 0x377 + i * 4 + 0x2863);
+		c.s16((uint16_t)(0x3D2D + i * 4), c.g16(src));
+		c.s16((uint16_t)(0x3D2F + i * 4), c.g16((uint16_t)(src + 2)));
+	}
+}
+
+void HeroLoadScale(Ctx &c) { heroLoadScale(c, c.argB(6)); }
+
+// procedure HeroScaleByY(y: Integer)   (22:5638)
+// Picks the hero scale (1..8) from the y thresholds at DS:E178, loads the
+// matching sprite set when it changes, and for the even (intermediate)
+// scales sets up the drop counters used by DrawObjectScaled.
+void HeroScaleByY(Ctx &c) {
+	constexpr uint16_t G_SCALE = 0xFBFD, G_LOADED_SCALE = 0xFBFE, G_SCALE_Y = 0xE176;
+	int32_t y = (int16_t)c.argW(6);
+	uint8_t scale = 8;
+	for (uint8_t k = 1; k <= 7; k++)
+		if (y > (int32_t)c.g16((uint16_t)(G_SCALE_Y + k * 2))) {
+			scale = k;
+			break;
+		}
+	c.s8(G_SCALE, scale);
+	if (scale != c.g8(G_LOADED_SCALE)) {
+		heroLoadScale(c, scale);
+		c.s8(G_LOADED_SCALE, c.g8(G_SCALE));
+	}
+	if (scale & 1) {
+		c.s16(0x4082, 0);
+		c.s16(0x4084, 0);
+		c.s8(0x4086, 0);
+		c.s8(0x4087, 0);
+		return;
+	}
+	auto ylim = [&](int k) { return c.g16((uint16_t)(G_SCALE_Y + k * 2)); };
+	uint16_t span = (uint16_t)(ylim(scale - 1) - ylim(scale));
+	Real48 r = realDiv(c, Real48{0x0085, 0, 0x7000}, realFromLong(c, span)); // 30 / span
+	int32_t into = (int32_t)ylim(scale - 1) - y;
+	c.s8(0x4087, (uint8_t)realRound(c, realMul(c, realFromLong(c, into), r)));
+	// per-scale divisors (Real48 constants of the original)
+	static const Real48 hdiv[9] = {{}, {}, {0x9B81, 0xCFC4, 0x7128}, {}, {0x5881, 0xDAE5, 0x3981},
+	                               {}, {0x3B81, 0xE608, 0x01DA}, {}, {0xA480, 0xE24D, 0x1467}};
+	static const Real48 vnum[9] = {{}, {}, {0x0088, 0, 0x0200}, {}, {0x0087, 0, 0x4800},
+	                               {}, {0x0087, 0, 0x0C00}, {}, {0x0086, 0, 0x2000}};
+	const Real48 hundred{0x0087, 0, 0x4800};
+	c.s8(0x4086, (uint8_t)realRound(c, realDiv(c, realFromLong(c, c.g8(0x4087)), hdiv[scale])));
+	c.s16(0x4082, (uint16_t)realRound(c, realMul(c, realDiv(c, Real48{0x0087, 0, 0x0A00},
+	                                                         realFromLong(c, c.g8(0x4086) + 1)), hundred)));
+	c.s16(0x4084, (uint16_t)realRound(c, realMul(c, realDiv(c, vnum[scale],
+	                                                         realFromLong(c, c.g8(0x4087) + 1)), hundred)));
+}
+
+// procedure StepTowards(var obj: TObject)   (22:24AF)
+// one pixel along the line walkFrom (+0x36C) -> walkTo (+0x368), stepping
+// the longer axis and computing the other from the slope
+void stepTowards(Ctx &c, Ptr o) {
+	auto w = [&](int off) { return (int16_t)c.rw(o, off); };
+	int16_t dx = (int16_t)(w(0x368) - w(0x36C)), dy = (int16_t)(w(0x36A) - w(0x36E));
+	Real48 m{};
+	if (dx != 0)
+		m = realDiv(c, realFromLong(c, dy), realFromLong(c, dx));
+	int16_t adx = dx < 0 ? (int16_t)-dx : dx, ady = dy < 0 ? (int16_t)-dy : dy;
+	if (adx > ady) {
+		c.ww(o, 0x346, (uint16_t)(w(0x346) + (w(0x368) < w(0x36C) ? -1 : 1)));
+		Real48 y = realAdd(c, realMul(c, realFromLong(c, (int16_t)(w(0x346) - w(0x36C))), m), realFromLong(c, w(0x36E)));
+		c.ww(o, 0x348, (uint16_t)realRound(c, y));
+	} else {
+		c.ww(o, 0x348, (uint16_t)(w(0x348) + (w(0x36A) < w(0x36E) ? -1 : 1)));
+		if (realCmp(c, m, Real48{}) != 0) {
+			Real48 x = realAdd(c, realDiv(c, realFromLong(c, (int16_t)(w(0x348) - w(0x36E))), m), realFromLong(c, w(0x36C)));
+			c.ww(o, 0x346, (uint16_t)realRound(c, x));
+		}
+	}
+}
+
+void StepTowards(Ctx &c) { stepTowards(c, c.argP(4)); }
+
+// procedure HeroStep(period: Byte; speed: Real)   (22:26C1, nested in HeroWalkUpdate)
+// Moves the hero by the integer part of acc+speed pixels (the fraction is
+// carried in the accumulator at DS:FAEE), keeps the depth band in step with
+// y and advances the walk animation every period frames.
+void heroStep(Ctx &c, uint8_t period, Real48 speed) {
+	constexpr uint16_t G_ACC = 0xFAEE, G_DEPTH = 0x4063, G_DEPTH_TABLE = 0xE15E;
+	Ptr hero = c.ds(HERO);
+	auto acc = [&]() { return Real48{c.g16(G_ACC), c.g16(G_ACC + 2), c.g16(G_ACC + 4)}; };
+	auto bound = [&](int d) { return (int32_t)c.g16((uint16_t)(G_DEPTH_TABLE + (uint16_t)((c.g8(G_DEPTH) + d) * 2))); };
+	uint8_t n = (uint8_t)realTrunc(c, realAdd(c, acc(), speed));
+	do {
+		if (n >= 1)
+			stepTowards(c, hero);
+		int32_t y = (int16_t)c.g16(G_HERO_Y);
+		if (c.g16(0x406B) | c.g16(0x406D)) {
+			if (y < bound(1))
+				c.s8(G_DEPTH, (uint8_t)(c.g8(G_DEPTH) + 2));
+			if (y > bound(-1))
+				c.s8(G_DEPTH, (uint8_t)(c.g8(G_DEPTH) - 2));
+		} else {
+			int32_t v = y + (int32_t)((c.g16(0x4093) | (uint32_t)c.g16(0x4095) << 16)) / 640;
+			if (bound(1) > v)
+				c.s8(G_DEPTH, (uint8_t)(c.g8(G_DEPTH) + 2));
+			if (bound(-1) < v)
+				c.s8(G_DEPTH, (uint8_t)(c.g8(G_DEPTH) - 2));
+		}
+		if (n >= 1)
+			n--;
+	} while (n != 0 && (c.g16(G_HERO_X) != c.g16(G_TO_X) || c.g16(G_HERO_Y) != c.g16(G_TO_Y)));
+	Real48 a = realAdd(c, acc(), speed);
+	if (realCmp(c, a, Real48{0x0081, 0, 0}) >= 0)
+		a = realSub(c, a, realFromLong(c, realTrunc(c, a)));
+	c.s16(G_ACC, a.lo);
+	c.s16(G_ACC + 2, a.mid);
+	c.s16(G_ACC + 4, a.hi);
+	c.callFar(22, 0x5638, Args().w(c.g16(G_HERO_Y))); // HeroScaleByY (has other callers)
+	c.callFar(24, 0x3DAB, Args().p(hero).w(c.g16(G_HERO_X)).w(c.g16(G_HERO_Y))); // ObjectSetPos
+	if (period && c.g16(0xFB36) % period == 0) // g_frameCounter
+		c.s8(0x4091, (uint8_t)(c.g8(0x4091) + 1));
+	if (c.g8(0x4091) >= 0x11)
+		c.s8(0x4091, 1);
+	c.s8(0x4061, (uint8_t)(c.g8(G_DIR) + c.g8(0x4091)));
+}
+
+void HeroStep(Ctx &c) { heroStep(c, c.argB(4), Real48{c.argW(6), c.argW(8), c.argW(0xA)}); }
 
 // procedure HeroWalkUpdate   (22:28BB)
 // Moves the hero along the waypoint path: at a waypoint the next one is
@@ -342,7 +475,7 @@ void HeroWalkUpdate(Ctx &c) {
 	for (int cls = 1; cls <= 3; cls++)
 		if (c.g8(G_DIR_CLASS) == cls) {
 			uint16_t t = (uint16_t)(stepTables[cls] + c.g8(0xFBFD) * 6); // g_heroScale
-			c.callNear(22, 0x26C1, Args().w(c.g16((uint16_t)(t + 4))).w(c.g16((uint16_t)(t + 2))).w(c.g16(t)).w(1));
+			heroStep(c, 1, Real48{c.g16(t), c.g16((uint16_t)(t + 2)), c.g16((uint16_t)(t + 4))});
 		}
 }
 
@@ -510,6 +643,181 @@ bool isWalkable(Ctx &c, uint16_t x, uint16_t y) {
 	return c.rb(p, 0) >= 0x80;
 }
 
+// function LineOfSight(x1, y1, x2, y2: Integer; var dist: Word): Boolean   (22:1838)
+// Walks the straight line between two points through the walk mask; dist
+// receives the rounded length. The line is sampled along its longer axis.
+void LineOfSight(Ctx &c) {
+	int16_t x1 = (int16_t)c.argW(0x10), y1 = (int16_t)c.argW(0xE);
+	int16_t x2 = (int16_t)c.argW(0xC), y2 = (int16_t)c.argW(0xA);
+	Ptr dist = c.argP(6);
+	auto ret = [&](bool v) { c.retB(v ? 1 : 0); };
+	c.ww(dist, 0, 0);
+	int32_t ddx = (int32_t)x2 - x1, ddy = (int32_t)y2 - y1;
+	int32_t sq = (int32_t)((uint32_t)(ddy * ddy) + (uint32_t)(ddx * ddx));
+	c.ww(dist, 0, (uint16_t)realRound(c, realSqrt(c, realFromLong(c, sq))));
+	int16_t dx = (int16_t)(x2 - x1), dy = (int16_t)(y2 - y1);
+	Real48 m{};
+	if (dx != 0)
+		m = realDiv(c, realFromLong(c, dy), realFromLong(c, dx));
+	auto walk = [&](int16_t x, int16_t y) { return isWalkable(c, (uint16_t)x, (uint16_t)y); };
+	int16_t adx = dx < 0 ? (int16_t)-dx : dx, ady = dy < 0 ? (int16_t)-dy : dy;
+	if (adx > ady) {
+		// y as a function of x
+		Real48 y;
+		int16_t from, to;
+		if (x2 < x1) {
+			y = realFromLong(c, y2);
+			from = x2, to = x1;
+		} else {
+			y = realAdd(c, realFromLong(c, y2), realMul(c, realFromLong(c, (int16_t)(x1 - x2)), m));
+			from = x1, to = x2;
+		}
+		for (int32_t i = from; i <= to; i++) {
+			if (!walk((int16_t)i, (int16_t)realRound(c, y)))
+				return ret(false);
+			y = realAdd(c, y, m);
+		}
+	} else {
+		// x as a function of y
+		Real48 b = realSub(c, realMul(c, realFromLong(c, x2), m), realFromLong(c, y2));
+		int16_t from = y2 < y1 ? y2 : y1, to = y2 < y1 ? y1 : y2;
+		for (int32_t i = from; i <= to; i++) {
+			bool ok;
+			if (realCmp(c, m, Real48{}) == 0)
+				ok = walk(x1, (int16_t)i);
+			else
+				ok = walk((int16_t)realRound(c, realDiv(c, realAdd(c, realFromLong(c, (int16_t)i), b), m)), (int16_t)i);
+			if (!ok)
+				return ret(false);
+		}
+	}
+	ret(true);
+}
+
+// procedure PathSearch(node: Byte; cost: Word; path: TPath; visited: TVisited)
+// (22:1D97, nested in FindPath; inline assembler)
+// Depth-first search over the waypoint distance matrix for the cheapest
+// path to the target waypoint. Path and visited set are value parameters;
+// path[0] is the next free index. The best path goes to DS:C102.
+void pathSearch(Ctx &c, uint8_t node, uint16_t cost, const uint8_t *pathIn, const uint8_t *visIn) {
+	constexpr uint16_t G_BEST = 0x015E, G_TARGET = 0x015C, G_SCRATCH = 0x0164, G_MATRIX = 0xDDA0;
+	uint8_t path[256] = {}, vis[256] = {};
+	memcpy(path, pathIn, 22);
+	memcpy(vis, visIn, 20);
+	c.s16(0x017E, G_SCRATCH);
+	c.s16(0x017A, G_MATRIX);
+	c.s16(0x017C, 0xC102);
+	uint8_t n = 0;
+	do {
+		n++;
+		if (n == node || vis[(uint8_t)(n - 1)])
+			continue;
+		uint16_t idx = (uint16_t)(0x28 * node - 0x28 + (uint8_t)((n - 1) << 1));
+		uint16_t d = c.g16((uint16_t)(G_MATRIX + idx));
+		if (d == 0)
+			continue;
+		if (n == c.g8(G_TARGET)) {
+			cost = (uint16_t)(cost + d);
+			vis[(uint8_t)(n - 1)] = 1;
+			path[path[0]] = n;
+			if (cost < c.g16(G_BEST)) {
+				c.s16(G_BEST, cost);
+				for (int i = 0; i < 22; i++)
+					c.s8((uint16_t)(0xC102 + i), path[i]);
+			}
+			return;
+		}
+		uint16_t t = (uint16_t)(d + cost);
+		if (t >= c.g16(G_BEST))
+			continue;
+		c.s16(0x0162, t);
+		vis[(uint8_t)(n - 1)] = 1;
+		uint8_t scr[256] = {};
+		memcpy(scr, path, 22);
+		uint8_t len = scr[0];
+		scr[0] = (uint8_t)(len + 1);
+		scr[len] = n;
+		for (int i = 0; i < 22; i++)
+			c.s8((uint16_t)(G_SCRATCH + i), scr[i]);
+		pathSearch(c, n, t, scr, vis);
+	} while (n != c.g8(G_NUM_WAYPOINTS));
+}
+
+void PathSearch(Ctx &c) {
+	uint8_t path[22], vis[20];
+	Ptr pp = c.argP(0xA), vp = c.argP(6);
+	for (int i = 0; i < 22; i++)
+		path[i] = c.rb(pp, i);
+	for (int i = 0; i < 20; i++)
+		vis[i] = c.rb(vp, i);
+	pathSearch(c, c.argB(0x10), c.argW(0xE), path, vis);
+}
+
+// distance between waypoints a and b into the matrix at DS:DD76 (20x20
+// words, 0 = no line of sight), mirrored to [b][a]
+void linkWaypoints(Ctx &c, uint8_t a, uint8_t b) {
+	uint16_t ab = (uint16_t)(0xDD76 + a * 0x28 + b * 2), ba = (uint16_t)(0xDD76 + b * 0x28 + a * 2);
+	uint8_t ok = (uint8_t)c.callFar(22, 0x1838, // LineOfSight
+	                                Args().w(c.g16((uint16_t)(0xE10C + a * 4))).w(c.g16((uint16_t)(0xE10E + a * 4)))
+	                                    .w(c.g16((uint16_t)(0xE10C + b * 4))).w(c.g16((uint16_t)(0xE10E + b * 4)))
+	                                    .p(c.ds(ab)));
+	if (!ok)
+		c.s16(ab, 0);
+	c.s16(ba, c.g16(ab));
+}
+
+// procedure BuildWaypointGraph   (22:1BC6)
+// links the room's fixed waypoints (3..n) with each other
+void BuildWaypointGraph(Ctx &c) {
+	uint8_t n = c.g8(G_NUM_WAYPOINTS);
+	for (uint8_t a = 3; a <= n && a >= 3; a++) {
+		uint8_t m = c.g8(G_NUM_WAYPOINTS);
+		for (uint8_t b = a; b <= m && b >= a; b++)
+			linkWaypoints(c, a, b);
+	}
+}
+
+// procedure LinkStartEnd   (22:1CBB)
+// links waypoint 1 (hero) and 2 (target) with every waypoint
+void LinkStartEnd(Ctx &c) {
+	for (uint8_t a = 1; a <= 2; a++) {
+		uint8_t n = c.g8(G_NUM_WAYPOINTS);
+		for (uint8_t b = 1; b <= n && b != 0; b++)
+			linkWaypoints(c, a, b);
+	}
+}
+
+// procedure FindPath   (22:1EF8, nested in WalkTo)
+// cheapest route from waypoint 1 (start) to waypoint 2 (target)
+void FindPath(Ctx &c) {
+	c.s8(0x015C, 2);
+	c.s8(0x015D, 1);
+	c.s16(0x015E, 0xFFFF);
+	c.s8(0xC102, 2);
+	c.s8(0xC103, 1);
+	for (int i = 2; i <= 0x15; i++)
+		c.s8((uint16_t)(0xC102 + i), 0);
+	c.s16(0x0160, 0);
+	c.s16(0x0194, 0);
+	for (int i = 1; i <= 0x14; i++)
+		c.s8((uint16_t)(0x017F + i), 0);
+	c.s8(0x0180, 1);
+	uint8_t direct = (uint8_t)c.callFar(22, 0x1838, // LineOfSight
+	                                    Args().w(c.g16(0xE110)).w(c.g16(0xE112)).w(c.g16(0xE114))
+	                                        .w(c.g16(0xE116)).p(c.ds(0x0160)));
+	if (direct) {
+		c.s8(0xC102, 3);
+		c.s8(0xC104, 2);
+		return;
+	}
+	uint8_t path[22], vis[20];
+	for (int i = 0; i < 22; i++)
+		path[i] = c.g8((uint16_t)(0xC102 + i));
+	for (int i = 0; i < 20; i++)
+		vis[i] = c.g8((uint16_t)(0x0180 + i));
+	pathSearch(c, c.g8(0x015D), c.g16(0x0160), path, vis);
+}
+
 // procedure WalkTo   (22:1FCE)
 // After a click: find a walkable target near the mouse (or the hotspot's
 // walk position), plan the path and start walking.
@@ -585,8 +893,8 @@ void WalkTo(Ctx &c) {
 		c.s8(0xC103, 1);
 		c.s8(0xC104, 2);
 	} else {
-		c.callFar(22, 0x1CBB); // LinkStartEnd
-		c.callNear(22, 0x1EF8); // FindPath
+		LinkStartEnd(c);
+		FindPath(c);
 	}
 	c.wb(c.ds(HERO), 1, 1);
 	c.s8(G_HERO_WALKING, 1);
@@ -600,6 +908,15 @@ void WalkTo(Ctx &c) {
 
 Register reg({
 	{"WalkTo", 22, 0x1FCE, 0, FAR, WalkTo},
+	{"LineOfSight", 22, 0x1838, 0xC, FAR | RET_AL, LineOfSight},
+	{"StepTowards", 22, 0x24AF, 4, NEAR, StepTowards},
+	{"HeroScaleByY", 22, 0x5638, 2, FAR, HeroScaleByY},
+	{"HeroLoadScale", 22, 0x718B, 2, FAR, HeroLoadScale},
+	{"HeroStep", 22, 0x26C1, 8, NEAR, HeroStep},
+	{"PathSearch", 22, 0x1D97, 0xE, NEAR, PathSearch},
+	{"FindPath", 22, 0x1EF8, 0, NEAR, FindPath},
+	{"LinkStartEnd", 22, 0x1CBB, 0, FAR, LinkStartEnd},
+	{"BuildWaypointGraph", 22, 0x1BC6, 0, FAR, BuildWaypointGraph},
 	{"HandleInput", 4, 0x0C4A, 2, FAR, HandleInput},
 	{"HeroWalkUpdate", 22, 0x28BB, 0, FAR, HeroWalkUpdate},
 	{"AnimateObjects", 22, 0x33DA, 0, FAR, AnimateObjects},

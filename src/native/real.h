@@ -28,6 +28,9 @@ inline Real48 realFromLong(Ctx &c, int32_t v) {
 	c.callFar(25, 0x154E); // SYS_LongToReal
 	return {c.cpu.ax(), (uint16_t)c.cpu.r[R_BX], c.cpu.dx()};
 }
+inline Real48 realAdd(Ctx &c, Real48 a, Real48 b) { return realCall(c, 0x1528, a, b); }
+inline Real48 realSub(Ctx &c, Real48 a, Real48 b) { return realCall(c, 0x152E, a, b); }
+inline Real48 realSqrt(Ctx &c, Real48 a) { return realCall(c, 0x1601, a); }
 inline Real48 realMul(Ctx &c, Real48 a, Real48 b) { return realCall(c, 0x153A, a, b); }
 inline Real48 realDiv(Ctx &c, Real48 a, Real48 b) { return realCall(c, 0x1540, a, b); }
 inline Real48 realArcTan(Ctx &c, Real48 a) { return realCall(c, 0x184A, a); }
@@ -37,6 +40,10 @@ inline int realCmp(Ctx &c, Real48 a, Real48 b) {
 	if (c.cpu.flags & F_ZF)
 		return 0;
 	return (c.cpu.flags & F_CF) ? -1 : 1;
+}
+inline int32_t realTrunc(Ctx &c, Real48 a) {
+	realCall(c, 0x1552, a);
+	return (int32_t)(((uint32_t)c.cpu.dx() << 16) | c.cpu.ax());
 }
 inline int32_t realRound(Ctx &c, Real48 a) {
 	realCall(c, 0x155A, a);

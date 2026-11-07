@@ -99,7 +99,9 @@ kommt zuerst.
 | Animation (4) | AnimDecodeFrame (4:2C36) |
 | Bildaufbau (24) | RenderFrame, BuildDrawList, DrawObjects, DrawObject, DrawObjectScaled (Held mit Perspektive), DrawObjectInset, RestoreBackgrounds/RestoreObjectBackground, PresentObjects/PresentObjectRect |
 | Text (4, 22, 24) | RenderText, RenderTextLine, Say, ShowSayText, RemoveSayText, MarkSayText, DrawStatusLine, DrawHotspotName, UpdateStatusLine |
-| Engine (22) | AnimateObjects, HeroWalkUpdate, EndFrame, HotspotAtCursor, HideHotspotName, ClearStatusLine |
+| Engine (22) | AnimateObjects, HeroWalkUpdate, HeroStep, StepTowards, HeroScaleByY, HeroLoadScale, EndFrame, HotspotAtCursor, HideHotspotName, ClearStatusLine |
+| Wegfindung (22) | WalkTo, LineOfSight, BuildWaypointGraph, LinkStartEnd, FindPath, PathSearch (rekursive Tiefensuche, Inline-Assembler) |
+| Eingabe (4) | HandleInput |
 
 Noch Original im Bildaufbau: Objekte am Bildrand (24:06A0, 24:00E4, 24:23C0, 24:0F8F),
 Zeichenmodus 3 (Farbumsetzung, 24:1451/1F35/5438/552F) und die Statuszeile (24:369A).
@@ -110,8 +112,13 @@ Zeichenmodus 3 (Farbumsetzung, 24:1451/1F35/5438/552F) und die Statuszeile (24:3
 Der Verifier schaltet beim Vergleichslauf alle nativen Funktionen ab. Eine Prüfung von
 `RenderFrame` vergleicht also den kompletten Bildaufbau mit reinem Originalcode. Zum
 Maschinenzustand gehören auch Deskriptortabelle und Speicherverwaltung der DPMI-Nachbildung.
+Originale, die auf Eingaben warten (Verb-Menü, Spielmenü), kehren mit angehaltenen
+Interrupts nie zurück. Nach 150 Mio. Befehlen bricht der Verifier sie ab, stellt den Zustand
+wieder her und lässt nur die native Fassung laufen. Im Bericht erscheint das als „interactive“.
 Funktionen, die nur verschachtelt aufgerufen werden, prüft man einzeln, indem man den
 Aufrufer abschaltet, z. B. `HWSAGA_NATIVE=-AnimateObjects HWSAGA_VERIFY=SYS_Random`.
 
 Testszenarien: `tests/smoke.txt` (Intro, Raumwechsel), `tests/ui.txt` (Inventar, Laufen,
-Objektnamen, Menü), `tests/talk.txt` (Verb-Menü, „Untersuche Konsolen“, Sprechtext).
+Objektnamen, Menü), `tests/talk.txt` (Verb-Menü, „Untersuche Konsolen“, Sprechtext), `tests/inv.txt`
+(Inventarleiste, Blättern, Verb-Menü auf einem Gegenstand), `tests/walk.txt` (Laufen mit
+Wegfindung zu mehreren Zielen). Screenshots, die mitten in eine Bewegung fallen, heißen `t*`.
