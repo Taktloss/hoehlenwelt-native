@@ -56,6 +56,7 @@ set(HWSAGA_SOURCES
 	src/native/rects.cpp
 	src/native/frame.cpp
 	src/native/mem.cpp
+	src/native/text.cpp
 	src/native/resource.cpp
 )
 

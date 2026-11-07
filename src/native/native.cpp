@@ -75,6 +75,7 @@ struct Snapshot {
 	uint32_t eip, flags;
 	uint64_t icount;
 	uint32_t top;
+	Machine::AllocState alloc;
 
 	void take(Machine &m, uint32_t memTop) {
 		top = memTop;
@@ -90,6 +91,7 @@ struct Snapshot {
 		eip = m.cpu.eip;
 		flags = m.cpu.flags;
 		icount = m.cpu.icount;
+		alloc = m.allocState();
 	}
 	void restore(Machine &m) const {
 		std::copy(mem.begin(), mem.end(), m.mem.begin());
@@ -104,19 +106,26 @@ struct Snapshot {
 		m.cpu.eip = eip;
 		m.cpu.flags = flags;
 		m.cpu.icount = icount;
+		m.setAllocState(alloc);
 	}
 };
 
 std::string describeLinear(Machine &m, uint32_t a) {
+	// the segment with the nearest base below the address
+	int best = 0;
+	uint32_t bestBase = 0;
 	for (int i = 1; i <= m.numSegs; i++) {
 		uint32_t b = m.selBase(m.segSel[i]);
-		if (a >= b && a < b + 0x10000) {
-			char buf[32];
-			snprintf(buf, sizeof(buf), "seg%d:%04X", i, a - b);
-			return buf;
+		if (a >= b && a < b + 0x10000 && (best == 0 || b > bestBase)) {
+			best = i;
+			bestBase = b;
 		}
 	}
 	char buf[32];
+	if (best != 0) {
+		snprintf(buf, sizeof(buf), "seg%d:%04X", best, a - bestBase);
+		return buf;
+	}
 	snprintf(buf, sizeof(buf), "lin %06X", a);
 	return buf;
 }
@@ -204,6 +213,15 @@ void verifyCall(Machine &m, Entry &e) {
 		diff += " dac";
 	if (m.vesaBank != orig.vesaBank)
 		diff += " bank";
+	{
+		Machine::AllocState a = m.allocState();
+		bool same = a.ldt.size() == orig.alloc.ldt.size();
+		for (size_t i = 0; same && i < a.ldt.size(); i++)
+			same = a.ldt[i].used == orig.alloc.ldt[i].used && a.ldt[i].base == orig.alloc.ldt[i].base &&
+			       a.ldt[i].limit == orig.alloc.ldt[i].limit;
+		if (!same)
+			diff += " descriptors";
+	}
 	uint32_t fl = e.fn->flags;
 	auto reg = [&](const char *name, int r, uint32_t mask) {
 		if ((m.cpu.r[r] & mask) != (orig.r[r] & mask)) {

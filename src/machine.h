@@ -319,6 +319,24 @@ private:
 		uint32_t addr, size;
 		bool used;
 	};
+
+public:
+	// host-side allocation state (descriptors, memory blocks), so that the
+	// verifier can run a function twice from the same state
+	struct AllocState {
+		std::vector<Descriptor> ldt;
+		std::vector<Block> heap, dosHeap;
+		std::map<uint16_t, uint16_t> realSelCache;
+	};
+	AllocState allocState() const { return {ldt, heap, dosHeap, realSelCache}; }
+	void setAllocState(const AllocState &a) {
+		ldt = a.ldt;
+		heap = a.heap;
+		dosHeap = a.dosHeap;
+		realSelCache = a.realSelCache;
+	}
+
+private:
 	std::vector<Block> heap;
 	std::vector<Block> dosHeap;
 	std::map<uint16_t, uint16_t> realSelCache;
