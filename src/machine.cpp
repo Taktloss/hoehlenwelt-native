@@ -593,7 +593,7 @@ void Machine::printProfile() {
 		total += p.second;
 	}
 	std::sort(v.rbegin(), v.rend());
-	for (size_t i = 0; i < v.size() && i < 25; i++)
+	for (size_t i = 0; i < v.size() && i < 200; i++)
 		log("%5.1f%%  %s:%04X", 100.0 * v[i].first / total, selName((uint16_t)(v[i].second >> 16)).c_str(),
 		    v[i].second & 0xFFFF);
 }
