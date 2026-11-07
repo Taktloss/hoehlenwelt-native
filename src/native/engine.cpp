@@ -1,5 +1,6 @@
 // Room engine: per-frame bookkeeping, hotspots, status line (segments 5, 22).
 #include "native.h"
+#include "real.h"
 
 namespace native {
 namespace {
@@ -262,7 +263,83 @@ void AnimateObjects(Ctx &c) {
 	}
 }
 
+// procedure HeroWalkUpdate   (22:28BB)
+// Moves the hero along the waypoint path: at a waypoint the next one is
+// taken and the walking direction is chosen from the angle of the segment;
+// then one step is made with the step table of the direction class
+// (1 sideways, 2 straight, 3 diagonal) and the hero's scale.
+void HeroWalkUpdate(Ctx &c) {
+	constexpr uint16_t G_HERO_X = 0x4067, G_HERO_Y = 0x4069, G_TO_X = 0x4089, G_TO_Y = 0x408B;
+	constexpr uint16_t G_FROM_X = 0x408D, G_FROM_Y = 0x408F, G_DIR = 0x4092, G_DIR_CLASS = 0x0196;
+	constexpr uint16_t G_WAYPOINT = 0xFBFF, G_PATH_POS = 0xFC00;
+	c.s8(0xFBC9, 0);
+	if (c.g8(G_HERO_WALKING) == 0)
+		return;
+	c.wb(c.ds(HERO), 1, 1);
+	if (c.g16(G_HERO_X) == c.g16(G_TO_X) && c.g16(G_HERO_Y) == c.g16(G_TO_Y)) {
+		if (c.g8(G_WAYPOINT) == 2) { // arrived
+			c.s8(G_HERO_WALKING, 0);
+			c.s8(0xFBC9, 1);
+			if (c.g8(0xFBCB)) {
+				c.s8(0xFBC8, 1);
+				if (c.g8(0xFC01) == 0)
+					c.s8(0xFC01, (uint8_t)(c.g8(G_DIR) + 0x11));
+				c.s8(0x4061, c.g8(0xFC01)); // g_heroFrame
+				c.s8(0xFBFC, c.g8(0xFC01));
+			} else {
+				c.s8(0x4061, (uint8_t)(c.g8(G_DIR) + 0x11));
+				c.s8(0xFBFC, (uint8_t)(c.g8(G_DIR) + 1));
+			}
+		} else {
+			uint8_t pos = (uint8_t)(c.g8(G_PATH_POS) + 1);
+			c.s8(G_PATH_POS, pos);
+			c.s16(G_FROM_X, c.g16(G_TO_X));
+			c.s16(G_FROM_Y, c.g16(G_TO_Y));
+			uint8_t wp = c.g8((uint16_t)(0xC102 + pos + 1));
+			c.s8(G_WAYPOINT, wp);
+			c.s16(G_TO_X, c.g16((uint16_t)(0xE10C + wp * 4)));
+			c.s16(G_TO_Y, c.g16((uint16_t)(0xE10E + wp * 4)));
+			Real48 dy = realFromLong(c, (int16_t)(c.g16(G_FROM_Y) - c.g16(G_TO_Y)));
+			Real48 dx = realFromLong(c, (int16_t)(c.g16(G_FROM_X) - c.g16(G_TO_X)));
+			if (realCmp(c, dy, Real48{}) == 0)
+				dy = Real48{0x717A, 0x0A3D, 0xA3D7}; // tiny value instead of 0
+			bool up = realCmp(c, dy, Real48{}) > 0;
+			// angle in degrees: arctan(dx/dy) / 2 / (pi/4) * 90
+			Real48 a = realArcTan(c, realDiv(c, dx, dy));
+			a = realDiv(c, a, Real48{0x0082, 0, 0});
+			a = realDiv(c, a, Real48{0x2182, 0xDAA2, 0x490F});
+			a = realMul(c, a, Real48{0x0089, 0, 0x3400});
+			uint16_t angle = (uint16_t)(realRound(c, a) + (up ? 0x5A : 0x10E));
+			struct Range {
+				uint16_t from, to;
+				uint8_t dir, cls;
+			};
+			static const Range upRanges[] = {
+			    {0x00, 0x13, 0x00, 1}, {0x14, 0x3A, 0x77, 3}, {0x3B, 0x78, 0x66, 2},
+			    {0x79, 0xA0, 0x55, 3}, {0xA1, 0xB5, 0x44, 1}};
+			static const Range downRanges[] = {
+			    {0xB4, 0xCA, 0x44, 1}, {0xCB, 0xEE, 0x33, 3}, {0xEF, 0x12C, 0x22, 2},
+			    {0x12D, 0x154, 0x11, 3}, {0x155, 0x169, 0x00, 1}};
+			for (const Range &r : up ? upRanges : downRanges)
+				if (angle >= r.from && angle <= r.to) {
+					c.s8(G_DIR, r.dir);
+					c.s8(G_DIR_CLASS, r.cls);
+					break;
+				}
+		}
+	}
+	if (c.g8(G_HERO_WALKING) == 0)
+		return;
+	static const uint16_t stepTables[4] = {0, 0xE4D4, 0xE4A4, 0xE504};
+	for (int cls = 1; cls <= 3; cls++)
+		if (c.g8(G_DIR_CLASS) == cls) {
+			uint16_t t = (uint16_t)(stepTables[cls] + c.g8(0xFBFD) * 6); // g_heroScale
+			c.callNear(22, 0x26C1, Args().w(c.g16((uint16_t)(t + 4))).w(c.g16((uint16_t)(t + 2))).w(c.g16(t)).w(1));
+		}
+}
+
 Register reg({
+	{"HeroWalkUpdate", 22, 0x28BB, 0, FAR, HeroWalkUpdate},
 	{"AnimateObjects", 22, 0x33DA, 0, FAR, AnimateObjects},
 	{"EndFrame", 22, 0x339D, 0, FAR, EndFrame},
 	{"CursorHide", 5, 0x2DB6, 0, FAR, CursorHide},
