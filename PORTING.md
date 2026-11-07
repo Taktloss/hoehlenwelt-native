@@ -93,5 +93,15 @@ kommt zuerst.
 | Bereich | Funktionen |
 |---|---|
 | System-Unit (25) | Move, LongMul, LongDivMod, LongShr/Shl, StrLoad, StrStore, Copy, StrConcat, Pos, StrCmp, CharToStr |
+| CRT (20) | Delay |
+| Speicher (9) | MemMove |
 | Grafik (5) | VesaSetBank, WaitVSync, SetDacPalette, LoadBackground |
 | Animation (4) | AnimDecodeFrame (4:2C36) |
+| Bildaufbau (24) | RenderFrame, DrawObjects, DrawObject, DrawObjectScaled (Held mit Perspektive), DrawObjectInset, RestoreBackgrounds/RestoreObjectBackground, PresentObjects/PresentObjectRect |
+
+Noch Original im Bildaufbau: Aufbau der Zeichenliste (24:354D mit der Überlappungsprüfung
+24:2BD0), Objekte am Bildrand (24:06A0, 24:00E4, 24:23C0, 24:0F8F), Zeichenmodus 3
+(Farbumsetzung, 24:1451/1F35/5438/552F) und die Statuszeile (24:369A).
+
+Der Verifier schaltet beim Vergleichslauf alle nativen Funktionen ab. Eine Prüfung von
+`RenderFrame` vergleicht also den kompletten Bildaufbau mit reinem Originalcode.
