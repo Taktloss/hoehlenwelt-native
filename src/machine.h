@@ -21,6 +21,8 @@ class Host;
 
 // thrown to unwind native code when the program ends
 struct GuestQuit {};
+// thrown when a nested run exceeds nestBudgetEnd (see the verifier)
+struct NestBudgetExceeded {};
 class Vfs;
 class CdAudio;
 class Midi;
@@ -172,6 +174,7 @@ public:
 	uint32_t callGuest(uint16_t sel, uint16_t off, bool far, const std::vector<uint16_t> &words);
 	int nestDepth = 0;
 	bool nestStop = false;
+	uint64_t nestBudgetEnd = 0; // instruction count limit for nested runs, 0 = none
 	uint16_t nestRetTrap = 0;  // trap id of the return stubs
 	uint16_t nestRetFarOff = 0; // far return stub in the trap segment
 	void runNested();

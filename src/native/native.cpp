@@ -28,6 +28,7 @@ struct Entry {
 	uint64_t calls = 0;
 	uint64_t verified = 0;
 	uint64_t mismatches = 0;
+	uint64_t interactive = 0; // original waited for input: not comparable
 };
 
 std::vector<Entry> entries;
@@ -153,18 +154,37 @@ void verifyCall(Machine &m, Entry &e) {
 	for (auto &x : entries)
 		if (x.installed && &x != &e)
 			unpatch(m, x);
+	// With interrupts held an original that waits for input (a menu, a
+	// key) never returns. Such calls are given up after a budget of
+	// instructions and only run natively.
+	int depth = m.nestDepth;
+	m.nestBudgetEnd = m.cpu.icount + 150000000;
+	bool gaveUp = false;
 	try {
 		Ctx c(m, *e.fn);
 		c.callOriginal();
+	} catch (NestBudgetExceeded &) {
+		gaveUp = true;
 	} catch (...) {
+		m.nestBudgetEnd = 0;
 		for (auto &x : entries)
 			if (x.installed && &x != &e)
 				patch(m, x, x.trapId);
 		throw;
 	}
+	m.nestBudgetEnd = 0;
 	for (auto &x : entries)
 		if (x.installed && &x != &e)
 			patch(m, x, x.trapId);
+	if (gaveUp) {
+		m.nestDepth = depth;
+		m.nestStop = false;
+		before.restore(m);
+		m.holdInterrupts = hold;
+		e.interactive++;
+		runNative(m, e);
+		return;
+	}
 	m.syncWindow();
 	orig.take(m, top);
 
@@ -397,8 +417,9 @@ void printVerifyReport() {
 		if (!any)
 			fprintf(stderr, "[hw] verification:\n");
 		any = true;
-		fprintf(stderr, "[hw]   %-28s calls %8llu  verified %6llu  mismatches %llu\n", e.fn->name,
-		        (unsigned long long)e.calls, (unsigned long long)e.verified, (unsigned long long)e.mismatches);
+		fprintf(stderr, "[hw]   %-28s calls %8llu  verified %6llu  mismatches %llu%s\n", e.fn->name,
+		        (unsigned long long)e.calls, (unsigned long long)e.verified, (unsigned long long)e.mismatches,
+		        e.interactive ? ("  interactive " + std::to_string(e.interactive)).c_str() : "");
 	}
 }
 

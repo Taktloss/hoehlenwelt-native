@@ -448,6 +448,8 @@ void Machine::runNested() {
 		bool idle = runSlice(20000);
 		if (nestDepth < depth)
 			break;
+		if (nestBudgetEnd && cpu.icount > nestBudgetEnd)
+			throw NestBudgetExceeded();
 		if (!holdInterrupts) {
 			service();
 			if (idle)
