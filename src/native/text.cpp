@@ -110,8 +110,89 @@ void RenderText(Ctx &c) {
 		c.s8((uint16_t)(G_SAVED_STATE + objNo), c.rb(obj, 2));
 }
 
+constexpr uint16_t G_SAY_LINES = 0xFC14;      // number of text lines on screen
+constexpr uint16_t G_SAY_TIME = 0xFB96;       // display time of the lines
+constexpr uint16_t G_TEXT_SPEED = 0xFB5E;
+constexpr uint16_t G_CLIPPED_LEFT = 0xFBEE, G_CLIPPED_RIGHT = 0xFBED;
+
+// procedure RenderTextLine(slot: Byte; speaker: TObject; s: String; colour: Byte)   (22:52C2)
+// one line of speech, centred above the speaker and kept on the screen
+void RenderTextLine(Ctx &c) {
+	uint8_t slot = c.argB(16);
+	Ptr spk = c.argP(12);
+	std::string s = c.pstr(c.argP(8));
+	if (s.size() > 0x46)
+		s.resize(0x46);
+	uint8_t len = (uint8_t)s.size();
+	uint8_t colour = c.argB(6);
+	// the speaker is passed by value: read it before anything can change it
+	int32_t origin = (int32_t)c.rd(spk, 0x34A);
+	uint16_t spkX = c.rw(spk, 0x346), spkW = c.rw(spk, 0x343);
+	uint8_t originX = origin > 0 ? (uint8_t)(origin % 640) : 0;
+
+	// the string goes in as a local copy, as in the original
+	Machine &m = c.m;
+	uint32_t savedSp = m.cpu.r[R_SP];
+	m.cpu.r[R_SP] = (uint16_t)(m.cpu.sp() - 0x100); // room for the copy
+	Ptr tmp{m.cpu.sp(), m.cpu.s[S_SS].sel};
+	c.setPstr(tmp, s);
+	c.callFar(24, 0x494C, Args().b(slot).w(1).w(1).p(tmp).b(colour)); // RenderText
+	m.cpu.r[R_SP] = savedSp;
+
+	Ptr obj = c.ds((uint16_t)(0x3633 + c.g8(0xFC04) * 0x377));
+	uint16_t tw = (uint16_t)(c.rw(obj, 0x343) - (len - 1) * 2);
+	int16_t x = (int16_t)(int32_t)((int32_t)(int16_t)(spkX - originX) + (spkW >> 1) - (tw >> 1));
+	if (x < 0) {
+		x = 0;
+		c.s8(G_CLIPPED_LEFT, 1);
+	}
+	if (x + (int16_t)tw > 0x27F) {
+		x = (int16_t)(x - (x + (int16_t)tw - 0x27F));
+		c.s8(G_CLIPPED_RIGHT, 1);
+	}
+	c.ww(obj, 0x346, (uint16_t)x);
+	int16_t pos = (int16_t)(c.rw(obj, 0x348) * 0x280 + x);
+	c.wd(obj, 0x008, (uint32_t)(int32_t)pos);
+	c.wd(obj, 0x00C, (uint32_t)(int32_t)pos);
+	c.s8(G_SAY_LINES, slot);
+
+	uint8_t t = len < 15 ? 15 : len;
+	uint8_t speed = (uint8_t)((uint16_t)(c.g16(G_TEXT_SPEED) - 0x1AC) / 10);
+	t = (uint8_t)((t >> 2) * speed + 2);
+	c.callFar(24, 0x4C56, Args().p(obj));
+	if (slot == 1)
+		c.s16(G_SAY_TIME, t);
+	else
+		c.s16(G_SAY_TIME, (uint16_t)(c.g16(G_SAY_TIME) + t));
+	if (len == 1)
+		c.s16(G_SAY_TIME, 1);
+}
+
+// procedure RemoveSayText   (24:5351)
+void RemoveSayText(Ctx &c) {
+	if (c.g8(0xFBD6) == 0)
+		return;
+	uint8_t k = c.g8(G_SAY_LINES);
+	for (int i = k; i >= 1; i--) {
+		Ptr o = c.ds((uint16_t)(0x3633 + (uint8_t)(c.g8(G_TEXT_FIRST_OBJ) + i - 1) * 0x377));
+		c.wb(o, 2, 1);
+		c.wb(o, 1, 1);
+	}
+	c.callFar(24, 0x384E); // RenderFrame: erase the texts
+	for (int i = k; i >= 1; i--) {
+		Ptr o = c.ds((uint16_t)(0x3633 + c.g8((uint16_t)(G_TEXT_SLOTS + i * 3 + 2)) * 0x377));
+		c.callFar(9, 0x3EF6, Args().p(c.rp(o, 0x10))); // MemFree
+	}
+	c.s8(G_NUM_OBJECTS, (uint8_t)(c.g8(G_NUM_OBJECTS) - k));
+	c.s8(0xFBD5, 0);
+	c.s8(0xFBD4, 0); // g_sayActive
+	c.s8(0xFA5A, 0); // g_lastSay
+}
+
 Register reg({
 	{"RenderText", 24, 0x494C, 12, FAR, RenderText},
+	{"RenderTextLine", 22, 0x52C2, 12, FAR, RenderTextLine},
+	{"RemoveSayText", 24, 0x5351, 0, FAR, RemoveSayText},
 });
 
 } // namespace
