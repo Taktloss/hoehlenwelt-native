@@ -147,7 +147,16 @@ void CharToStr(Ctx &c) {
 	c.wb(dst, 1, c.argB(6));
 }
 
+// function Random(n: Word): Word   (25:19E7)
+// RandSeed (DS:0126) := RandSeed * $08088405 + 1; result = RandSeed * n shr 32
+void Random(Ctx &c) {
+	uint32_t seed = c.g32(0x0126) * 0x08088405u + 1;
+	c.s32(0x0126, seed);
+	c.retW((uint16_t)(((uint64_t)seed * c.argW(6)) >> 32));
+}
+
 Register reg({
+	{"SYS_Random", 25, 0x19E7, 2, FAR | RET_AX, Random},
 	{"SYS_Move", 25, 0x0C88, 10, FAR, Move},
 	{"SYS_LongMul", 25, 0x0CA0, 0, FAR | RET_DXAX, LongMul},
 	{"SYS_LongDivMod", 25, 0x0CDD, 0, FAR | RET_DXAX | RET_BXCX, LongDivMod},
