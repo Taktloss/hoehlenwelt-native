@@ -2,6 +2,7 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -47,6 +48,12 @@ public:
 
 	bool quitRequested = false;
 
+	// time base for scripts and screenshots (ms); the machine installs its
+	// own clock so that a deterministic run uses virtual time
+	std::function<uint32_t()> clockMs;
+	uint32_t nowMs() const;
+	void setVsync(bool on);
+
 	// testing aids: periodic screenshots and scripted input
 	std::string shotDir;
 	int shotIntervalMs = 0;
@@ -72,6 +79,7 @@ private:
 	bool pcmPaused_ = false;
 
 	uint32_t lastShotMs_ = 0;
+	uint32_t lastRealPresent_ = 0;
 	int shotCount_ = 0;
 	struct ScriptEvent {
 		uint32_t ms;

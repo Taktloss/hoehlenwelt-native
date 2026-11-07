@@ -130,11 +130,19 @@ void Host::present(const uint8_t *vram, const uint8_t dac[256][3], bool blank) {
 		for (int i = 0; i < 640 * 480; i++)
 			pixels_[i] = pal[vram[i]];
 	}
-	if (!shotDir.empty() && shotIntervalMs > 0 && SDL_GetTicks() - lastShotMs_ >= (uint32_t)shotIntervalMs) {
-		lastShotMs_ = SDL_GetTicks();
+	if (!shotDir.empty() && shotIntervalMs > 0 && nowMs() - lastShotMs_ >= (uint32_t)shotIntervalMs) {
+		lastShotMs_ = nowMs();
 		char name[64];
 		snprintf(name, sizeof(name), "/shot%04d.bmp", shotCount_++);
 		saveShot(shotDir + name);
+	}
+	// with a virtual clock the machine may run faster than real time: show
+	// at most 60 frames per real second instead of blocking on vsync
+	if (clockMs) {
+		uint32_t real = SDL_GetTicks();
+		if (real - lastRealPresent_ < 16)
+			return;
+		lastRealPresent_ = real;
 	}
 	SDL_UpdateTexture(texture_, nullptr, pixels_.data(), 640 * 4);
 	SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255);
@@ -150,6 +158,15 @@ void Host::presentText(const uint8_t *textMem) {
 	SDL_RenderClear(renderer_);
 	SDL_RenderCopy(renderer_, texture_, nullptr, nullptr);
 	SDL_RenderPresent(renderer_);
+}
+
+void Host::setVsync(bool on) {
+	if (renderer_)
+		SDL_RenderSetVSync(renderer_, on ? 1 : 0);
+}
+
+uint32_t Host::nowMs() const {
+	return clockMs ? clockMs() : SDL_GetTicks();
 }
 
 void Host::sleepMicros(uint32_t us) {
@@ -317,11 +334,11 @@ void Host::loadInputScript(const std::string &path) {
 			script_.back().kind = "shot:" + inputScript;
 	}
 	inputScript.clear();
-	startMs_ = SDL_GetTicks();
+	startMs_ = 0;
 }
 
 void Host::runScript(Machine &m) {
-	uint32_t now = SDL_GetTicks() - startMs_;
+	uint32_t now = nowMs() - startMs_;
 	while (scriptPos_ < script_.size() && script_[scriptPos_].ms <= now) {
 		const ScriptEvent &e = script_[scriptPos_++];
 		if (e.kind == "move") {

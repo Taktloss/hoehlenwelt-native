@@ -83,6 +83,8 @@ public:
 	void setAH(uint8_t v) { r[R_AX] = (r[R_AX] & ~0xFF00u) | (v << 8); }
 	void setCF(bool c) { flags = c ? (flags | F_CF) : (flags & ~F_CF); }
 	void setZF(bool c) { flags = c ? (flags | F_ZF) : (flags & ~F_ZF); }
+	// set the arithmetic flags like "cmp a, b" (size 1, 2 or 4)
+	void cmpFlags(int size, uint32_t a, uint32_t b) { alu(7, size, a, b); }
 
 	// stack (16-bit stack segment)
 	void push16(uint16_t v);

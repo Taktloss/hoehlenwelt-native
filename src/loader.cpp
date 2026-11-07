@@ -59,7 +59,10 @@ bool Machine::loadNE(const std::string &path) {
 		if (s.minAlloc == 0)
 			s.minAlloc = 0x10000;
 		bool data = s.flags & 1;
-		uint32_t size = data ? 0x10000 : std::max(s.len, s.minAlloc);
+		// code segments get 16 spare bytes for the host's near-call return stub
+		uint32_t size = data ? 0x10000 : std::min<uint32_t>(std::max(s.len, s.minAlloc) + 16, 0x10000);
+		segCode[i] = !data;
+		segLen[i] = s.len;
 		s.linear = allocLinear(size);
 		uint16_t sel = allocSelectors(2);
 		segSel[i] = sel;

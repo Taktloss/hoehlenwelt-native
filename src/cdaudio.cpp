@@ -375,3 +375,8 @@ void CdAudio::render(int16_t *out, int frames, int volume) {
 		posFrames_ += (uint64_t)n;
 	}
 }
+
+void CdAudio::advance(int frames) {
+	std::vector<int16_t> tmp((size_t)frames * 2);
+	render(tmp.data(), frames, 0);
+}

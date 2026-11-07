@@ -42,6 +42,8 @@ public:
 
 	// mix 44.1 kHz stereo into out (adds)
 	void render(int16_t *out, int frames, int volume);
+	// advance playback without output (deterministic runs)
+	void advance(int frames);
 
 private:
 	struct Track {

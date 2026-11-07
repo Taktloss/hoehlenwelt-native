@@ -4,6 +4,7 @@
 #include <chrono>
 #include <cstdio>
 
+#include "cdaudio.h"
 #include "host.h"
 #include "vfs.h"
 
@@ -30,6 +31,8 @@ Machine::~Machine() {
 }
 
 uint64_t Machine::nowUs() const {
+	if (deterministic)
+		return 1000000 + cpu.icount / INSTR_PER_US + idleUs;
 	using namespace std::chrono;
 	return (uint64_t)duration_cast<microseconds>(steady_clock::now().time_since_epoch()).count();
 }
@@ -340,6 +343,87 @@ void Machine::setupTraps() {
 		cpu.flags = st.flags;
 		mouseInHandler = false;
 	}, {});
+
+	// return point of synchronous calls from native code
+	nestRetFarOff = makeStub([this]() {
+		nestDepth--;
+		nestStop = true;
+	}, {});
+	nestRetTrap = (uint16_t)(traps.size() - 1);
+}
+
+void Machine::installNearReturnStubs() {
+	// a near call needs its return address in the callee's code segment:
+	// put "F1 <nestRetTrap>" into the spare bytes behind every code segment
+	for (int i = 1; i <= numSegs; i++) {
+		if (!segCode[i] || segLen[i] + 3 > 0x10000)
+			continue;
+		uint32_t a = selBase(segSel[i]) + segLen[i];
+		write8(a, 0xF1);
+		write16(a + 1, nestRetTrap);
+	}
+}
+
+int Machine::segOfSel(uint16_t sel) const {
+	for (int i = 1; i <= numSegs; i++)
+		if (segSel[i] == (sel & ~8) || segSel[i] == sel)
+			return i;
+	return 0;
+}
+
+uint32_t Machine::callGuest(uint16_t sel, uint16_t off, bool far, const std::vector<uint16_t> &words) {
+	uint16_t saveCs = cpu.s[S_CS].sel;
+	uint32_t saveIp = cpu.eip;
+	uint16_t saveSp = cpu.sp(), saveBp = cpu.bp();
+	uint16_t saveDs = cpu.s[S_DS].sel, saveEs = cpu.s[S_ES].sel;
+	for (uint16_t w : words)
+		cpu.push16(w);
+	if (far) {
+		cpu.push16(trapSel);
+		cpu.push16(nestRetFarOff);
+	} else {
+		int seg = segOfSel(sel);
+		if (!seg || !segCode[seg])
+			throw CpuException("near call from native code outside a code segment");
+		cpu.push16((uint16_t)segLen[seg]);
+	}
+	cpu.loadSeg(S_CS, sel);
+	cpu.eip = off;
+	runNested();
+	cpu.loadSeg(S_CS, saveCs);
+	cpu.eip = saveIp;
+	cpu.set16(R_SP, saveSp);
+	cpu.set16(R_BP, saveBp);
+	cpu.loadSeg(S_DS, saveDs);
+	cpu.loadSeg(S_ES, saveEs);
+	return ((uint32_t)cpu.dx() << 16) | cpu.ax();
+}
+
+void Machine::runNested() {
+	int depth = ++nestDepth;
+	while (nestDepth >= depth) {
+		if (quit)
+			throw GuestQuit();
+		bool idle = runSlice(20000);
+		if (nestDepth < depth)
+			break;
+		if (!holdInterrupts) {
+			service();
+			if (idle)
+				waitIdle(1000);
+		}
+		if (host.quitRequested)
+			quit = true;
+	}
+	nestStop = false;
+}
+
+uint32_t Machine::memTop() const {
+	uint32_t top = HEAP_START;
+	for (const auto &b : heap)
+		if (b.used)
+			top = std::max(top, b.addr + b.size);
+	return top;
 }
 
 void Machine::softInt(int n) {
@@ -369,9 +453,25 @@ void Machine::hlt() {
 }
 
 void Machine::idleHint() {
-	// the guest is waiting for an interrupt: let real time pass
-	host.sleepMicros(500);
+	// the guest is waiting for an interrupt: let time pass
+	waitIdle(500);
 	service();
+}
+
+void Machine::waitIdle(uint32_t us) {
+	if (deterministic)
+		idleUs += us;
+	else
+		host.sleepMicros(us);
+}
+
+void Machine::setDeterministic(bool on) {
+	deterministic = on;
+	startUs = nowUs();
+	lastServiceUs = startUs;
+	lastPresentUs = startUs;
+	host.clockMs = [this]() { return (uint32_t)((nowUs() - startUs) / 1000); };
+	host.setVsync(!on);
 }
 
 // ------------------------------------------------------------------ PIC / IRQ
@@ -395,7 +495,7 @@ void Machine::picEoi(int pic) {
 }
 
 void Machine::deliverIrqs() {
-	if (!(cpu.flags & F_IF) || mouseInHandler)
+	if (!(cpu.flags & F_IF) || mouseInHandler || holdInterrupts)
 		return;
 	for (int irq = 0; irq < 8; irq++) {
 		uint8_t bit = 1 << irq;
@@ -483,6 +583,10 @@ bool Machine::runSlice(int instructions) {
 			if (profile && (i & 63) == 0)
 				profileHits[((uint32_t)cpu.s[S_CS].sel << 16) | (cpu.eip & 0xFFF0)]++;
 			cpu.step();
+			if (nestStop) {
+				nestStop = false;
+				return false;
+			}
 			if ((i & 255) == 0) {
 				deliverIrqs();
 				if (cpu.tightLoops > 2000)
@@ -516,6 +620,15 @@ void Machine::service() {
 			pitAccum = 4.0;
 	}
 
+	// without an audio device the CD position follows the virtual clock
+	if (deterministic) {
+		cdFrameAccum += dt * 44100;
+		int frames = (int)(cdFrameAccum / 1000000);
+		cdFrameAccum %= 1000000;
+		if (frames > 0)
+			cd.advance(frames);
+	}
+
 	// Sound Blaster DMA completion
 	if (sbIrqPending && now >= sbIrqAt) {
 		sbIrqPending = false;
@@ -536,7 +649,7 @@ void Machine::service() {
 		present();
 	}
 
-	if (!mouseInHandler && mouseEvents && mouseHandlerSel && (cpu.flags & F_IF))
+	if (!mouseInHandler && !holdInterrupts && mouseEvents && mouseHandlerSel && (cpu.flags & F_IF))
 		dispatchMouse();
 
 	deliverIrqs();

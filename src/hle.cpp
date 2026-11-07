@@ -220,6 +220,20 @@ bool Machine::dosOpen(const std::string &name, int mode, bool create, int &handl
 	return true;
 }
 
+// local time; a deterministic run starts at a fixed date and follows the
+// virtual clock
+struct tm *Machine::wallClock(struct tm &out) const {
+	time_t t;
+	if (deterministic) {
+		t = (time_t)(780000000 + (nowUs() - startUs) / 1000000);
+		out = *gmtime(&t);
+	} else {
+		t = time(nullptr);
+		out = *localtime(&t);
+	}
+	return &out;
+}
+
 void Machine::int21() {
 	uint8_t ah = cpu.ah();
 	auto ok = [this]() { cpu.setCF(false); };
@@ -257,8 +271,8 @@ void Machine::int21() {
 		break;
 	}
 	case 0x2A: {
-		time_t t = time(nullptr);
-		struct tm *tm = localtime(&t);
+		struct tm tmv;
+		struct tm *tm = wallClock(tmv);
 		cpu.set16(R_CX, (uint16_t)(tm->tm_year + 1900));
 		cpu.r[R_DX] = (cpu.r[R_DX] & 0xFFFF0000) | ((tm->tm_mon + 1) << 8) | tm->tm_mday;
 		cpu.setAL((uint8_t)tm->tm_wday);
@@ -266,8 +280,8 @@ void Machine::int21() {
 	}
 	case 0x2C: {
 		uint64_t us = nowUs();
-		time_t t = time(nullptr);
-		struct tm *tm = localtime(&t);
+		struct tm tmv;
+		struct tm *tm = wallClock(tmv);
 		cpu.set16(R_CX, (uint16_t)((tm->tm_hour << 8) | tm->tm_min));
 		cpu.set16(R_DX, (uint16_t)((tm->tm_sec << 8) | ((us / 10000) % 100)));
 		break;
@@ -1018,7 +1032,7 @@ void Machine::int16() {
 	switch (ah) {
 	case 0x00:
 		while (biosKeys.empty() && !quit) {
-			host.sleepMicros(2000);
+			waitIdle(2000);
 			service();
 		}
 		if (!biosKeys.empty()) {

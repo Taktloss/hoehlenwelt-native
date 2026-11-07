@@ -47,6 +47,8 @@ set(HWSAGA_SOURCES
 	src/cdaudio.cpp
 	src/midi.cpp
 	src/host.cpp
+	src/native/native.cpp
+	src/native/sys.cpp
 )
 
 if(APPLE)
