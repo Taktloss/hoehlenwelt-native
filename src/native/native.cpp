@@ -32,6 +32,7 @@ struct Entry {
 
 std::vector<Entry> entries;
 uint64_t verifyLimit = 200;
+bool verifying = false; // no nested verification (one snapshot at a time)
 
 std::set<std::string> splitList(const std::string &s) {
 	std::set<std::string> out;
@@ -332,9 +333,16 @@ void install(Machine &m, const std::string &spec, const std::string &verifySpec)
 		m.traps.push_back([&m, i]() {
 			Entry &en = entries[i];
 			en.calls++;
-			if (en.verify && en.verified < verifyLimit)
-				verifyCall(m, en);
-			else
+			if (en.verify && en.verified < verifyLimit && !verifying) {
+				verifying = true;
+				try {
+					verifyCall(m, en);
+				} catch (...) {
+					verifying = false;
+					throw;
+				}
+				verifying = false;
+			} else
 				runNative(m, en);
 			doReturn(m, *en.fn);
 		});

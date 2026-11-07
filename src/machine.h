@@ -176,6 +176,15 @@ public:
 	uint16_t nestRetFarOff = 0; // far return stub in the trap segment
 	void runNested();
 	void installNearReturnStubs();
+	// let time pass until nowUs() >= deadline while interrupts and mouse
+	// callbacks keep running (native replacement of busy-wait loops)
+	void waitUntilUs(uint64_t deadline);
+	std::vector<uint64_t> waitDeadlines;
+	uint16_t waitStubOff = 0;
+	// start of the next vertical retrace (70 Hz)
+	uint64_t nextRetraceUs() const;
+	// copy the current bank of video memory into the window at A000:0000
+	void reloadWindow();
 	// IRQs and mouse callbacks are held back while native code is verified
 	bool holdInterrupts = false;
 	// highest linear address in use (for snapshots)

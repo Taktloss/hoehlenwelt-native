@@ -350,6 +350,47 @@ void Machine::setupTraps() {
 		nestStop = true;
 	}, {});
 	nestRetTrap = (uint16_t)(traps.size() - 1);
+
+	// wait loop for native code: "F1 id; retf", the trap rewinds to itself
+	// until the deadline has passed
+	waitStubOff = makeStub([this]() {
+		uint64_t now = nowUs();
+		if (waitDeadlines.empty() || now >= waitDeadlines.back())
+			return;
+		cpu.eip -= 3;
+		uint64_t left = waitDeadlines.back() - now;
+		if (holdInterrupts) {
+			idleUs += left;
+			return;
+		}
+		waitIdle((uint32_t)std::min<uint64_t>(left, 1000));
+		service();
+		if (host.quitRequested)
+			quit = true;
+		if (quit)
+			throw GuestQuit();
+	}, {0xCB});
+}
+
+void Machine::waitUntilUs(uint64_t deadline) {
+	waitDeadlines.push_back(deadline);
+	try {
+		callGuest(trapSel, waitStubOff, true, {});
+	} catch (...) {
+		waitDeadlines.pop_back();
+		throw;
+	}
+	waitDeadlines.pop_back();
+}
+
+uint64_t Machine::nextRetraceUs() const {
+	uint64_t now = nowUs();
+	uint64_t t = (now - startUs) % 14286;
+	return now - t + 14286;
+}
+
+void Machine::reloadWindow() {
+	memcpy(&mem[0xA0000], &vram[(size_t)vesaBank << 16], 0x10000);
 }
 
 void Machine::installNearReturnStubs() {
