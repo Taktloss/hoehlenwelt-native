@@ -53,6 +53,7 @@ set(HWSAGA_SOURCES
 	src/native/anim.cpp
 	src/native/crt.cpp
 	src/native/draw.cpp
+	src/native/rects.cpp
 	src/native/resource.cpp
 )
 
