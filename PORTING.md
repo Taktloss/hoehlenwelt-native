@@ -103,9 +103,18 @@ kommt zuerst.
 | Engine (22) | AnimateObjects, HeroWalkUpdate, HeroStep, StepTowards, HeroScaleByY, HeroLoadScale, EndFrame, HotspotAtCursor, HideHotspotName, ClearStatusLine |
 | Wegfindung (22) | WalkTo, LineOfSight, BuildWaypointGraph, LinkStartEnd, FindPath, PathSearch (rekursive Tiefensuche, Inline-Assembler) |
 | Eingabe (4, 22) | HandleInput, InventoryRefresh (22:0508, in functions.tsv „HotspotsEnable“), VerbIconClass |
+| Cursor (22) | SetDirectionCursor (22:7546, in functions.tsv „ScrollInventory“), OverviewCursor (22:7769) |
+| Aktionen (22) | HeroUseAnim, SetHotspotState |
+| Raumskripte (2, 12, 13) | DispatchRoomAction (2:34B2, Verteiler nach Raum), Room4Action (12:258B, Höhle mit Mondauto), CaveOverviewAction (13:1A32, Höhlenübersicht Raum 5) |
 
 Noch Original im Bildaufbau: Objekte am Bildrand (24:06A0, 24:00E4, 24:23C0, 24:0F8F),
 Zeichenmodus 3 (Farbumsetzung, 24:1451/1F35/5438/552F) und die Statuszeile (24:369A).
+
+Lange Vergleichsketten (Raumskripte, OverviewCursor) werden nicht von Hand abgeschrieben.
+Ein kleines Skript führt den Kontrollfluss des Originals für jede Kombination der Eingaben
+(Position, Verb, Hotspot) aus und zeichnet die Wirkungen auf. Daraus entstehen eine
+Tabelle und eine Handvoll Sonderfälle. Das Szenario prüft dann einige Einträge gegen das
+Original, die Ableitung selbst ist mechanisch.
 
 Fertig portiert, aber noch nicht eingeschaltet sind die Funktionen in `docs/pending/`
 (SetCursorItem, PlaceObject, PlaceAnim). Keines der Testszenarien ruft sie auf. Sie werden
@@ -128,7 +137,9 @@ Objektnamen, Menü), `tests/talk.txt` (Verb-Menü, „Untersuche Konsolen“, Sp
 (Inventarleiste, Blättern, Verb-Menü auf einem Gegenstand), `tests/walk.txt` (Laufen mit
 Wegfindung zu mehreren Zielen), `tests/cave.txt` (lädt den Spielstand `tests/saves/SAVE.002`
 über das Spielmenü: Höhlenraum, Laufen, Ausgang zur Höhlenübersicht (Raum 5), dort zwei
-Höhlen weiter und hinunter zum Buch, Buch nehmen, Verb-Menü auf der Atemmaske).
+Höhlen weiter und hinunter zum Buch, Buch nehmen, Verb-Menü auf der Atemmaske),
+`tests/look.txt` (gleicher Spielstand: Felsen, Sternbilder, Mondauto, Boden untersuchen,
+Tunnel links).
 
 `regress.sh` gibt jedem Lauf einen eigenen Speicherordner (`HWSAGA_SAVEDIR`) mit Kopien
 von `tests/saves/`. Der Speicherordner des Spielers bleibt unberührt. Beim Klicken in
