@@ -767,6 +767,48 @@ void InventoryRefresh(Ctx &c) {
 	}
 }
 
+// procedure DefineGlobalHotspots   (22:0C11)
+// The hotspots and objects present in every room: the global menu, the 12
+// visible inventory slots (hotspot ids 2..13, 35 pixels apart; their verb
+// data comes from the item records of 0x29 bytes at DS:C3FF), main menu,
+// map, the two scroll arrows, and the slot objects.
+void DefineGlobalHotspots(Ctx &c) {
+	constexpr uint16_t G_INV_SCROLL = 0xFBF8, G_INV_ITEMS = 0xE197, G_ITEMS = 0xC3FF, ITEM_SIZE = 0x29;
+	auto hotspot = [&](std::initializer_list<uint16_t> pre, Ptr name, std::initializer_list<uint16_t> post) {
+		Args a;
+		for (uint16_t w : pre)
+			a.w(w);
+		a.p(name);
+		for (uint16_t w : post)
+			a.w(w);
+		c.callFar(22, 0x0A4F, a); // DefineHotspot
+	};
+	auto slotItem = [&](int k) { return c.g8((uint16_t)(G_INV_ITEMS + c.g8(G_INV_SCROLL) + k)); };
+	hotspot({0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, codeStr(c, 22, 0x0BDA), // "Globales Menu"
+	        {1, 1, 0, 0, 0x280, 0x2E, 1, 0, 0, 0});
+	for (int k = 0; k < 12; k++) {
+		uint16_t rec = (uint16_t)(G_ITEMS + slotItem(k) * ITEM_SIZE);
+		uint16_t x = (uint16_t)(0x6E + k * 0x23);
+		hotspot({c.g8((uint16_t)(rec + 0x16)), c.g8((uint16_t)(rec + 0x17)), c.g8((uint16_t)(rec + 0x18)),
+		         c.g8((uint16_t)(rec + 0x19)), c.g8((uint16_t)(rec + 0x1A)), 0, 0, 0, 0, 0},
+		        c.ds(rec), {(uint16_t)(2 + k), 1, x, 8, (uint16_t)(x + 0x1F), 0x27, 0, 0, 0, 0});
+	}
+	hotspot({0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, codeStr(c, 22, 0x0BE8), {0x0E, 1, 0x13, 0x10, 0x3A, 0x38, 0, 0, 0, 0});   // "Hauptmenu"
+	hotspot({0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, codeStr(c, 22, 0x0BF2), {0x0F, 1, 0x248, 0x0F, 0x26C, 0x37, 0, 0, 0, 0}); // "Karte"
+	hotspot({0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, codeStr(c, 22, 0x0BF8), {0x10, 1, 0x4E, 2, 0x60, 0x2A, 0, 0, 0, 0});     // "Pfeillinks"
+	hotspot({0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, codeStr(c, 22, 0x0C03), {0x11, 1, 0x222, 2, 0x230, 0x2A, 0, 0, 0, 0});   // "Pfeilrechts"
+	auto object = [&](uint16_t obj, uint16_t x, uint16_t y, uint16_t frameSet, uint16_t mode) {
+		c.callFar(24, 0x3CBB, Args().p(c.ds(obj)).w(x).w(y).w(0).w(0).w(frameSet).w(0).w(0).w(1).w(mode)); // ObjectInit
+	};
+	object(0x9080, 0x46, 0x0A, 2, 1);
+	object(0x93F7, 0x219, 9, 2, 1);
+	for (int k = 0; k < 12; k++)
+		object((uint16_t)(0x976E + k * 0x377), (uint16_t)(0x6E + k * 0x23), 8, slotItem(k), 1);
+	c.callFar(22, 0x0508); // InventoryRefresh
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, 22, 0x0C0F)).p(c.ds(0xD104)).w(0x1E)); // SYS_StrStore: " "
+	c.s8(0xFC13, (uint8_t)(c.g8(G_NUM_OBJECTS) + 1));
+}
+
 // procedure HandleInput   (4:0C4A)
 // Nested in RoomLoop (frame link at [bp+6], passed on to VerbMenu). Opens
 // the inventory bar when the mouse reaches the top edge, handles clicks on
@@ -1209,6 +1251,7 @@ Register reg({
 	{"VerbIconClass", 22, 0x091F, 8, FAR, VerbIconClass},
 	{"InventoryRefresh", 22, 0x0508, 0, FAR, InventoryRefresh},
 	{"DefineHotspot", 22, 0x0A4F, 0x2C, FAR, DefineHotspot},
+	{"DefineGlobalHotspots", 22, 0x0C11, 0, FAR, DefineGlobalHotspots},
 	{"HeroUseAnim", 22, 0x720B, 0x16, FAR, HeroUseAnim},
 	{"SetHotspotState", 22, 0x941C, 0xA, FAR, SetHotspotState},
 	{"OverviewCursor", 22, 0x7769, 0, FAR, OverviewCursor},

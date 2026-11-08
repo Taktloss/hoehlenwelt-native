@@ -204,6 +204,18 @@ class Script:
                 v = num(arg.split(',')[1])
                 (self.verbs if isverb else self.acts).add(v)
                 regs['flags'] = ('const', verb if isverb else act, v)
+            elif op == 'mov' and arg == 'dx, ax' and regs.get('al', ('',))[0] == 'g8':
+                regs['dx'] = regs.pop('al')
+            elif op == 'imul' and re.match(r'di, ax, (0x[0-9a-f]+|\d+)$', arg) and regs.get('al', ('',))[0] == 'g8':
+                regs['di'] = ('lin', [(regs.pop('al')[1], num(arg.split(',')[2]))])  # table index
+            elif op == 'add' and arg == 'di, dx' and regs.get('di', ('',))[0] == 'lin' and regs.get('dx', ('',))[0] == 'g8':
+                regs['di'] = ('lin', regs['di'][1] + [(regs.pop('dx')[1], 1)])
+            elif op == 'mov' and re.match(r'al, byte ptr \[di [+-] 0x[0-9a-f]+\]$', arg) and regs.get('di', ('',))[0] in ('lin', 'idx'):
+                m = re.match(r'al, byte ptr \[di ([+-]) (0x[0-9a-f]+)\]$', arg)
+                base = num(m.group(2)) * (1 if m.group(1) == '+' else -1) & 0xFFFF
+                terms = regs['di'][1] if regs['di'][0] == 'lin' else [(regs['di'][1], 1)]
+                idx = ' + '.join(('c.g8(0x%04X)' % a if k == 1 else 'c.g8(0x%04X) * 0x%X' % (a, k)) for a, k in terms)
+                regs['al'] = ('g8', 'c.g8((uint16_t)(0x%04X + %s))' % (base, idx))  # a table entry
             elif op == 'mov' and arg == 'di, ax' and regs.get('al', ('',))[0] == 'g8':
                 regs['di'] = ('idx', regs.pop('al')[1])  # array index
             elif op == 'cmp' and re.match(r'byte ptr \[di \+ 0x[0-9a-f]+\], ', arg) and regs.get('di', ('',))[0] == 'idx':
@@ -343,7 +355,7 @@ class Emit:
                     elif a[0] == 'imm':
                         parts.append('.w(0x%X)' % (a[1] & 0xFFFF))
                     elif a[0] == 'g8':
-                        parts.append('.w(c.g8(0x%04X))' % a[1])
+                        parts.append('.w(%s)' % a[1] if isinstance(a[1], str) else '.w(c.g8(0x%04X))' % a[1])
                     elif a[0] == 'expr':
                         parts.append('.w(%s)' % a[1])
                     elif a[0] == 'g16':

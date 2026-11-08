@@ -29,7 +29,14 @@ struct Entry {
 	uint64_t verified = 0;
 	uint64_t mismatches = 0;
 	uint64_t interactive = 0; // original waited for input: not comparable
+	uint64_t bounded = 0;     // compared up to a BOUNDARY call
 };
+
+// thrown by a BOUNDARY hook while a verification is running
+struct BoundaryReached {
+	std::vector<uint16_t> args;
+};
+bool boundaryArmed = false;
 
 std::vector<Entry> entries;
 uint64_t verifyLimit = 200;
@@ -151,31 +158,41 @@ void verifyCall(Machine &m, Entry &e) {
 
 	// original, with every other native function switched off as well, so
 	// the whole call tree below runs as original code
+	auto others = [&](Entry &x) { return x.installed && &x != &e && !(x.fn->flags & BOUNDARY); };
 	for (auto &x : entries)
-		if (x.installed && &x != &e)
+		if (others(x))
 			unpatch(m, x);
 	// With interrupts held an original that waits for input (a menu, a
 	// key) never returns. Such calls are given up after a budget of
 	// instructions and only run natively.
 	int depth = m.nestDepth;
 	m.nestBudgetEnd = m.cpu.icount + 150000000;
-	bool gaveUp = false;
+	bool gaveUp = false, origBound = false, nativeBound = false;
+	std::vector<uint16_t> origArgs, nativeArgs;
+	boundaryArmed = true;
 	try {
 		Ctx c(m, *e.fn);
 		c.callOriginal();
 	} catch (NestBudgetExceeded &) {
 		gaveUp = true;
+	} catch (BoundaryReached &b) {
+		origBound = true;
+		origArgs = b.args;
+		m.nestDepth = depth;
+		m.nestStop = false;
 	} catch (...) {
+		boundaryArmed = false;
 		m.nestBudgetEnd = 0;
 		for (auto &x : entries)
-			if (x.installed && &x != &e)
+			if (others(x))
 				patch(m, x, x.trapId);
 		throw;
 	}
 	m.nestBudgetEnd = 0;
 	for (auto &x : entries)
-		if (x.installed && &x != &e)
+		if (others(x))
 			patch(m, x, x.trapId);
+	boundaryArmed = false;
 	if (gaveUp) {
 		m.nestDepth = depth;
 		m.nestStop = false;
@@ -190,7 +207,19 @@ void verifyCall(Machine &m, Entry &e) {
 
 	// native, from the same state
 	before.restore(m);
-	runNative(m, e);
+	boundaryArmed = true;
+	try {
+		runNative(m, e);
+	} catch (BoundaryReached &b) {
+		nativeBound = true;
+		nativeArgs = b.args;
+		m.nestDepth = depth;
+		m.nestStop = false;
+	} catch (...) {
+		boundaryArmed = false;
+		throw;
+	}
+	boundaryArmed = false;
 	m.syncWindow();
 	m.holdInterrupts = hold;
 	e.verified++;
@@ -242,7 +271,11 @@ void verifyCall(Machine &m, Entry &e) {
 		if (!same)
 			diff += " descriptors";
 	}
-	uint32_t fl = e.fn->flags;
+	if (origBound != nativeBound)
+		diff += origBound ? " boundary reached only by the original" : " boundary reached only natively";
+	else if (origArgs != nativeArgs)
+		diff += " different boundary arguments";
+	uint32_t fl = (origBound || nativeBound) ? 0 : e.fn->flags; // no result registers at a boundary
 	auto reg = [&](const char *name, int r, uint32_t mask) {
 		if ((m.cpu.r[r] & mask) != (orig.r[r] & mask)) {
 			char buf[64];
@@ -271,6 +304,13 @@ void verifyCall(Machine &m, Entry &e) {
 	if (!diff.empty()) {
 		e.mismatches++;
 		report(m, e, diff);
+	}
+	if (origBound || nativeBound) {
+		// compared up to the boundary; now run it for real
+		e.bounded++;
+		before.restore(m);
+		verifying = false; // the room runs now: let its functions be verified
+		runNative(m, e);
 	}
 }
 
@@ -339,6 +379,8 @@ void Ctx::callOriginal() {
 		m.runNested();
 	} catch (...) {
 		patch(m, *e, e->trapId);
+		m.write16(frame_, ret0); // e.g. a verifier boundary: leave the caller's frame as it was
+		m.write16(frame_ + 2, ret1);
 		throw;
 	}
 	patch(m, *e, e->trapId);
@@ -383,6 +425,14 @@ void install(Machine &m, const std::string &spec, const std::string &verifySpec)
 		m.traps.push_back([&m, i]() {
 			Entry &en = entries[i];
 			en.calls++;
+			if ((en.fn->flags & BOUNDARY) && boundaryArmed) {
+				Ctx c(m, *en.fn);
+				BoundaryReached b;
+				int base = (en.fn->flags & NEAR) ? 4 : 6;
+				for (int k = 0; k < en.fn->pop / 2; k++)
+					b.args.push_back(c.argW(base + 2 * k));
+				throw b;
+			}
 			if (en.verify && en.verified < verifyLimit && !verifying) {
 				verifying = true;
 				try {
@@ -417,9 +467,14 @@ void printVerifyReport() {
 		if (!any)
 			fprintf(stderr, "[hw] verification:\n");
 		any = true;
+		std::string extra;
+		if (e.interactive)
+			extra += "  interactive " + std::to_string(e.interactive);
+		if (e.bounded)
+			extra += "  up to boundary " + std::to_string(e.bounded);
 		fprintf(stderr, "[hw]   %-28s calls %8llu  verified %6llu  mismatches %llu%s\n", e.fn->name,
 		        (unsigned long long)e.calls, (unsigned long long)e.verified, (unsigned long long)e.mismatches,
-		        e.interactive ? ("  interactive " + std::to_string(e.interactive)).c_str() : "");
+		        extra.c_str());
 	}
 }
 
