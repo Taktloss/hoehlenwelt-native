@@ -538,6 +538,40 @@ def flags_result(seg, off):
     return any(flags_read_after(sg, ra) for sg, ra in call_sites(seg, off))
 
 
+FLAGS_OF = {'jb': 'C', 'jae': 'C', 'adc': 'C', 'sbb': 'C', 'rcl': 'C', 'rcr': 'C', 'je': 'Z', 'jne': 'Z',
+            'js': 'S', 'jns': 'S', 'jbe': 'CZ', 'ja': 'CZ', 'jl': 'SO', 'jge': 'SO', 'jle': 'SOZ', 'jg': 'SOZ'}
+
+
+def flags_needed(seg, off):
+    """the flags (C, Z, S, O) callers test after a call; None if a caller
+    uses them in another way"""
+    need = set()
+    load_asm()
+    for sg, a in call_sites(seg, off):
+        code, nxt = ASM.get(sg, {}), NEXT.get(sg, {})
+        hops = 3
+        while a is not None and a in code:
+            o, args, _ = code[a]
+            if o in FLAGS_OF:
+                need |= set(FLAGS_OF[o])
+                if o in ('adc', 'sbb', 'rcl', 'rcr'):
+                    break
+                a = nxt.get(a)
+                continue
+            if o in FLAG_READERS or o in JCC or o in ('pushf', 'lahf', 'cmc', 'salc', 'jo', 'jno', 'jp', 'jnp'):
+                return None
+            if o in FLAG_WRITERS - FLAG_READERS - {'inc', 'dec'} or o in ('ret', 'retf', 'iret', 'popf', 'inc', 'dec'):
+                break
+            if o == 'jmp':
+                if hops == 0 or not args.startswith('loc_'):
+                    break
+                hops -= 1
+                a = int(args.split('_')[-1], 16) & 0xFFFF
+                continue
+            a = nxt.get(a)
+    return need
+
+
 def results_needed(seg, off):
     """registers a caller reads after a call of seg:off before it sets them
     (assembler helpers return values in any register)"""
@@ -899,7 +933,10 @@ class Block:
 class Func:
     def __init__(self, seg, off, name, ret=None):
         self.seg, self.off, self.name = seg, off, name
-        self.ins = disasm(seg, off)
+        ins = disasm(seg, off)
+        # code below the entry (a shared exit the function jumps back to)
+        # goes behind it: the entry has to be the first block
+        self.ins = [i for i in ins if i['a'] >= off] + [i for i in ins if i['a'] < off]
         self.ret = ret
         self.ntemp = 0
         self.locals = {}       # bp offset -> size (C++ variables)
@@ -910,6 +947,7 @@ class Func:
         self.strings = {}
         self.ds_calls = set()
         self.exit_jump = None  # interrupt handler: offset of its epilogue
+        self.bp_gpr = False    # BP used as an ordinary register
         self.analyse_frame()
         self.build_blocks()
         self.lift()
@@ -926,10 +964,23 @@ class Func:
             elif o in ('retf', 'ret'):
                 self.far = o == 'retf'
                 self.pop = ops[0][1] if ops else 0
-        own = any(i['op'] == 'enter' or (i['op'] == 'mov' and i['ops'] == [('r', 'bp'), ('r', 'sp')])
-                  for i in self.ins)
+        ins0 = [i['txt'].split(';')[0].strip() for i in self.ins[:2]]
+        own = any(i['op'] == 'enter' for i in self.ins) or ins0 == ['push bp', 'mov bp, sp'] or \
+            (any(i['op'] == 'mov' and i['ops'] == [('r', 'bp'), ('r', 'sp')] for i in self.ins) and
+             not any(i['op'] in ('mov', 'xchg') and i['ops'] and i['ops'][0] == ('r', 'bp') and i['ops'][1] != ('r', 'sp')
+                     for i in self.ins))
         self.caller_frame = False
         self.own = own
+        bp_written = any(i['op'] in ('mov', 'xchg', 'pop', 'add', 'sub', 'inc', 'dec', 'xor', 'and', 'or', 'shl', 'shr', 'lea')
+                         and i['ops'] and ('r', 'bp') in i['ops'][:1 if i['op'] != 'xchg' else 2] for i in self.ins)
+        if not own and bp_written:
+            # an assembler routine that uses BP as an ordinary register
+            if any(i['op'] in ('call', 'callf', 'int', 'lcall') for i in self.ins):
+                raise Unsupported('BP as a register around calls')
+            self.caller_frame = True
+            self.bp_gpr = True
+            self.frame = None
+            return
         if not own and any(x[0] == 'm' and 'bp' in x[3] for i in self.ins for x in i['ops']):
             # [bp+N] without its own frame: the caller's locals (nested asm
             # helper); BP at entry points to them in guest memory
@@ -987,7 +1038,10 @@ class Func:
         idx = {i['a']: k for k, i in enumerate(ins)}
         self.idx = idx
         starts = {0}
+        nxt = NEXT.get(self.seg, {})
         for k, i in enumerate(ins):
+            if k > 0 and nxt.get(ins[k - 1]['a']) != i['a']:
+                starts.add(k)  # not the fallthrough of the previous one
             o = i['op']
             if o in JCC or o in ('jmp', 'loop', 'jcxz'):
                 if i['ops'][0][0] != 'l':
@@ -1014,12 +1068,15 @@ class Func:
                 b.succ = []
             elif o == 'jmp':
                 b.succ = [bof[idx[last['ops'][0][1]]]]
-            elif o in JCC or o in ('loop', 'jcxz'):
-                b.succ = [bof[idx[last['ops'][0][1]]], n + 1]
             else:
-                if n + 1 >= len(self.blocks):
+                na = nxt.get(last['a'])
+                if na not in idx:
                     raise Unsupported('falls off the end')
-                b.succ = [n + 1]
+                ft = bof[idx[na]]
+                if o in JCC or o in ('loop', 'jcxz'):
+                    b.succ = [bof[idx[last['ops'][0][1]]], ft]
+                else:
+                    b.succ = [ft]
         for n, b in enumerate(self.blocks):
             for s in b.succ:
                 self.blocks[s].pred.append(n)
@@ -1083,6 +1140,13 @@ class Func:
             sz = x[1] or size
             regs, disp = x[3], x[4]
             d = self.sp_arg(x, st)
+            if isinstance(d, tuple):
+                if sz == 8:
+                    v = ('v', d[1])
+                    return and_mask(op('>>', v, C(8)), 0xFF) if d[2] else and_mask(v, 0xFF)
+                if sz == 16 and d[2] == 0:
+                    return ('v', d[1])
+                raise Unsupported('unaligned access to a pushed word')
             if d is not None:
                 return ('arg', d, sz)
             if self.caller_frame:
@@ -1099,10 +1163,18 @@ class Func:
         raise Unsupported('read ' + str(x))
 
     def sp_arg(self, x, st):
-        """ss:[bx + N] after 'mov bx, sp': an argument ([bp + N'] terms)"""
+        """ss:[bx + N] after 'mov bx, sp': an argument ([bp + N'] terms),
+        or ('slot', name, byte) for a word pushed by the function itself"""
         sp = st.get('spreg')
-        if sp and x[3] == (sp[0],) and x[2] == 'ss':
-            return x[4] + 2 - 2 * sp[1]
+        if sp and sp[1] is None and sp[0] in x[3]:
+            raise Unsupported('copy of sp on one path only')
+        if sp and x[3] == (sp[0],) and (x[2] == 'ss' or (sp[0] == 'bp' and x[2] is None)):
+            n = x[4]
+            if n < 2 * sp[1]:
+                if n < 0:
+                    raise Unsupported('below the stack pointer')
+                return ('slot', 's%d' % (sp[1] - 1 - n // 2), n % 2)
+            return n + 2 - 2 * sp[1]
         return None
 
     def local(self, disp, sz):
@@ -1135,7 +1207,7 @@ class Func:
                 if val != ('sel', 'DG'):
                     out.append(('set', 'ds', val))
                 return
-            if r in ('sp', 'bp', 'ss', 'cs'):
+            if r in ('sp', 'ss', 'cs') or (r == 'bp' and not self.bp_gpr):
                 raise Unsupported('write ' + r)
             out.append(('set', r, val))
             return
@@ -1153,6 +1225,8 @@ class Func:
             sz = x[1] or size
             regs, disp = x[3], x[4]
             d = self.sp_arg(x, st)
+            if isinstance(d, tuple):
+                raise Unsupported('write to a pushed word')
             if d is not None:
                 out.append(('setarg', d, sz, val))
                 return
@@ -1183,16 +1257,74 @@ class Func:
         raise Unsupported('%04X operand size' % i['a'])
 
     # -- which flags does the next consumer need?
+    def ret_flags(self):
+        if not hasattr(self, '_ret_flags'):
+            self._ret_flags = (flags_needed(self.seg, self.off) or set('CZSO')) \
+                if flags_result(self.seg, self.off) else set()
+        return self._ret_flags
+
     def consumer(self, k):
         for j in range(k + 1, len(self.ins)):
             o = self.ins[j]['op']
             if o in FLAG_READERS:
                 return o
+            if o in ('ret', 'retf') and 'C' in self.ret_flags():
+                return 'jb'  # the callers test CF
             if o in FLAG_WRITERS or o in ('jmp', 'ret', 'retf'):
                 return None
             if self.ins[j]['a'] in self.jump_targets:
                 return None
         return None
+
+    def flag_writeback(self, k, st, out):
+        """the flags the callers test, from the last flag record"""
+        need = flags_needed(self.seg, self.off)
+        if need is None:
+            raise Unsupported('callers use the flags it returns')
+        f = st['flags']
+        if f is None:
+            raise Unsupported('flags as result without a flag record')
+        if f[0] == 'cpu':
+            # flags of a guest call or interrupt: still in the CPU unless a
+            # later guest call replaced them
+            if any(s[0] in ('call',) or (s[0] == 'raw' and 'c.call' in s[1]) for s in out[f[4]:]):
+                raise Unsupported('flags of a call as result')
+            return
+        bit = {'C': ('F_CF', 'jb'), 'Z': ('F_ZF', 'je'), 'S': ('F_SF', 'js')}
+        parts, mask, uses = [], [], []
+        for fl in 'CZSO':
+            if fl not in need:
+                continue
+            if fl == 'O':
+                try:
+                    a_, b_ = self.cond('jl', st, out), self.cond('js', st, out)
+                except Unsupported:
+                    if f[0] == 'res':
+                        mask.append('F_OF')
+                        continue
+                    raise
+                t = self.temp(16)
+                out.append(('set', t, op('^', a_, b_, 16)))
+                parts.append('(%s ? F_OF : 0)' % t)
+                mask.append('F_OF')
+                uses.append(t)
+                continue
+            name, j = bit[fl]
+            try:
+                e = self.cond(j, st, out)
+            except Unsupported:
+                if f[0] == 'res' and fl == 'C':
+                    mask.append(name)  # logic operations clear CF
+                    continue
+                raise
+            t = self.temp(16)
+            out.append(('set', t, e))
+            parts.append('(%s ? %s : 0)' % (t, name))
+            mask.append(name)
+            uses.append(t)
+        if mask:
+            out.append(('raw', 'c.cpu.flags = (c.cpu.flags & ~(uint32_t)(%s))%s;' %
+                        (' | '.join(mask), ''.join(' | ' + p for p in parts)), uses, [], True))
 
     def reg_writeback(self, st, out):
         defined = set()
@@ -1304,7 +1436,12 @@ class Func:
                 if getattr(sb, 'dg', None) is not None:
                     sb.dg &= st['dg']
                 if getattr(sb, 'spreg', None) != st['spreg']:
-                    raise Unsupported('copy of sp differs at %04X' % self.ins[sb.start]['a'])
+                    if getattr(sb, 'out_depth', None) is not None:
+                        raise Unsupported('copy of sp differs at %04X' % self.ins[sb.start]['a'])
+                    # the register holds a copy of SP on one path only: it
+                    # must not be used before it is set again
+                    r_ = (sb.spreg or st['spreg'])[0]
+                    sb.spreg = (r_, None)
 
     def flags_valid(self, f, out):
         """the operands of a flag record must still hold their values when
@@ -1409,9 +1546,9 @@ class Func:
             if self.frame is not None:
                 out.append(('raw', 'bp = c.frame(%s).off;' % hexs(self.frame), [], ['bp'], True))
             return
-        if o == 'push' and ops[0] == ('r', 'bp') and k == 0:
+        if o == 'push' and ops[0] == ('r', 'bp') and k == 0 and not self.bp_gpr:
             return
-        if o == 'mov' and ops == [('r', 'bp'), ('r', 'sp')]:
+        if o == 'mov' and ops == [('r', 'bp'), ('r', 'sp')] and not self.bp_gpr:
             if self.frame is not None and not any(x['op'] == 'sub' and x['ops'][0] == ('r', 'sp') for x in self.ins):
                 out.append(('raw', 'bp = c.frame(0).off;', [], ['bp'], True))
             return
@@ -1433,7 +1570,8 @@ class Func:
             self.reg_writeback(st, out)
             blk.term = ('ret',)
             return
-        if o == 'leave' or (o == 'mov' and ops == [('r', 'sp'), ('r', 'bp')]) or (o == 'pop' and ops == [('r', 'bp')]):
+        if not self.bp_gpr and (o == 'leave' or (o == 'mov' and ops == [('r', 'sp'), ('r', 'bp')]) or
+                                (o == 'pop' and ops == [('r', 'bp')])):
             return
         if o in ('retf', 'ret'):
             prev = self.ins[k - 1]['op'] if (k - 1) in blk.ins else None
@@ -1445,7 +1583,7 @@ class Func:
             # registers the callers read afterwards (assembler helpers return
             # values anywhere) and a new DS go back to the CPU
             if flags_result(self.seg, self.off):
-                raise Unsupported('callers test the flags it returns')
+                self.flag_writeback(k, st, out)
             self.reg_writeback(st, out)
             blk.term = ('ret',)
             return
@@ -1499,7 +1637,8 @@ class Func:
                 st['popped'].add(ops[0][1])
                 st['late'].discard(ops[0][1])
             return
-        if o == 'mov' and len(ops) == 2 and ops[1] == ('r', 'sp') and ops[0][0] == 'r' and ops[0][1] in ('bx', 'si', 'di'):
+        if o == 'mov' and len(ops) == 2 and ops[1] == ('r', 'sp') and ops[0][0] == 'r' and \
+                (ops[0][1] in ('bx', 'si', 'di') or (ops[0][1] == 'bp' and self.bp_gpr)):
             st['spreg'] = (ops[0][1], st['depth'])
             return
         if o == 'mov':
@@ -1588,7 +1727,9 @@ class Func:
                         out.append(('set', 'cf', op('>>', ('v', t), C(size), 32)))
                     else:
                         raise Unsupported('sbb chain')
-                    self.write(x, ('v', t), st, out, size)
+                    # the 32-bit sum carries the carry in bit 16: only the low
+                    # word goes into the register
+                    self.write(x, and_mask(('v', t), MASK[size]), st, out, size)
                     self.setflags(st, out, 'cf', ('v', 'cf'), None, 16)
                 else:
                     self.write(x, r, st, out, size)
