@@ -44,7 +44,7 @@ namespace {
 '''
 
 
-MIN_SIZE = 10
+MIN_SIZE = 1
 
 # not verified against the original: the program itself (runs the whole
 # game and never returns)
