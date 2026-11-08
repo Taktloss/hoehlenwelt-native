@@ -139,6 +139,9 @@ public:
 	void retW(uint16_t v) { cpu.set16(R_AX, v); }
 	void retB(uint8_t v) { cpu.setAL(v); }
 	void retD(uint32_t v) { cpu.set16(R_AX, (uint16_t)v); cpu.set16(R_DX, (uint16_t)(v >> 16)); }
+	// leave through a guest address instead of returning: the stack is as
+	// at entry (return address on top), e.g. the runtime error exit
+	void jumpOut(uint16_t off);
 	void retP(Ptr p) { cpu.set16(R_AX, p.off); cpu.set16(R_DX, p.sel); }
 
 	// ---- calls into functions that are still original code (NE seg:off)

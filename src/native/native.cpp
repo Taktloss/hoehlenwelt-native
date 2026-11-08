@@ -65,8 +65,15 @@ void unpatch(Machine &m, Entry &e) {
 
 // return to the caller of the replaced function: pop the return address and
 // the arguments
+int32_t jumpOutTo = -1; // set by Ctx::jumpOut
+
 void doReturn(Machine &m, const Fn &f) {
 	Cpu &c = m.cpu;
+	if (jumpOutTo >= 0) {
+		c.eip = (uint32_t)jumpOutTo;
+		jumpOutTo = -1;
+		return;
+	}
 	if (f.flags & EXIT_JUMP) {
 		c.eip = f.pop;
 		return;
@@ -369,6 +376,8 @@ void verifyCall(Machine &m, Entry &e) {
 }
 
 } // namespace
+
+void Ctx::jumpOut(uint16_t off) { jumpOutTo = off; }
 
 Register::Register(std::initializer_list<Fn> fns) {
 	for (const Fn &f : fns)
