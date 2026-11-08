@@ -59,6 +59,7 @@ set(HWSAGA_SOURCES
 	src/native/text.cpp
 	src/native/engine.cpp
 	src/native/resource.cpp
+	src/native/rooms.cpp
 )
 
 if(APPLE)
