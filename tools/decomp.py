@@ -1750,7 +1750,11 @@ class Func:
         if self.farmark and o == 'dec' and ops == [('r', 'bp')] and k > 0 and \
                 self.ins[k - 1]['txt'].split(';')[0].strip() == 'pop bp':
             return
-        if o == 'push' and ops[0] == ('r', 'bp') and k == 0 and not self.bp_gpr:
+        if o == 'push' and ops[0] == ('r', 'bp') and not self.bp_gpr and self.own and \
+                (k == 0 or (k + 1 < len(self.ins) and self.ins[k + 1]['ops'] == [('r', 'bp'), ('r', 'sp')]
+                            and self.ins[k + 1]['op'] == 'mov')):
+            if st['depth'] != 0:
+                raise Unsupported('frame below pushed words')
             return
         if o == 'mov' and ops == [('r', 'bp'), ('r', 'sp')] and not self.bp_gpr:
             if self.frame is not None and not any(x['op'] == 'sub' and x['ops'][0] == ('r', 'sp') for x in self.ins):
@@ -1876,6 +1880,10 @@ class Func:
             out.append(('raw', 'c.callFarPtr(P(%s, %s), Args().w(%s));' % (R.sink(hi), R.sink(lo), arg[1]),
                         sorted(evars(lo) | evars(hi)) + [arg[1]], list(REGVARS), True))
             st['flags'] = None
+            return
+        if o == 'push' and i['txt'].split(';')[0].strip() == 'push cs' and k + 1 < len(self.ins) and \
+                self.ins[k + 1]['op'] == 'call' and NEXT.get(self.seg, {}).get(i['a']) == self.ins[k + 1]['a']:
+            st['pushcs'] = True  # push cs; call near: a far call of a far procedure
             return
         if o == 'push':
             x = ops[0]
@@ -2189,7 +2197,8 @@ class Func:
                 # stay original or be written for it (decomp_all checks)
                 self.ds_calls.add((tseg, toff))
                 out.append(('raw', 'r.ds = ds;', ['ds'], [], False))
-            out.append(('call', o == 'callf', tseg, toff, ADDR2NAME.get((tseg, toff), name), args, regs))
+            out.append(('call', o == 'callf' or st.pop('pushcs', False), tseg, toff,
+                        ADDR2NAME.get((tseg, toff), name), args, regs))
             if ds_call:
                 out.append(('raw', 'r.ds = 0;', [], [], False))
             if ds_ret:
