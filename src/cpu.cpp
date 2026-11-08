@@ -70,8 +70,12 @@ void Cpu::loadSeg(int seg, uint16_t sel) {
 	if (!m.descriptor(sel, base, limit)) {
 		if ((sel & 0xFFFC) != 0 || seg == S_CS || seg == S_SS)
 			m.log("invalid selector %04X loaded into seg %d at %s", sel, seg, where().c_str());
-		base = 0;
-		limit = 0;
+		// A freed descriptor keeps its old base: the game draws text sprites
+		// once more after GlobalFree. Reading the stale block gives the text
+		// it meant; base 0 would read the vector table and timer-dependent
+		// low memory, and let the RLE decoder run away.
+		base = m.selBase(sel);
+		limit = 0xFFFF;
 	}
 	s[seg].sel = sel;
 	s[seg].base = base;

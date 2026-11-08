@@ -630,7 +630,7 @@ static void cursorBlitAndShow(Ctx &c, uint32_t lin, uint8_t *buf) {
 				di++;
 				sp++;
 			} else {
-				uint16_t n = (uint8_t)(m.read8(pBase + (uint16_t)(sp + 1)) - 1); // dec al
+				uint16_t n = (uint8_t)(m.read8(pBase + sp + 1u) - 1); // lodsw: no 16-bit wrap of the high byte; dec al
 				sp = (uint16_t)(sp + 2);
 				di = (uint16_t)(di + n + 1);
 				cx = (uint16_t)(cx - n);

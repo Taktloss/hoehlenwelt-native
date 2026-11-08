@@ -105,10 +105,15 @@ kommt zuerst.
 | Eingabe (4, 22) | HandleInput, InventoryRefresh (22:0508, in functions.tsv „HotspotsEnable“), VerbIconClass |
 | Cursor (22) | SetDirectionCursor (22:7546, in functions.tsv „ScrollInventory“), OverviewCursor (22:7769) |
 | Aktionen (22) | HeroUseAnim, SetHotspotState |
-| Raumskripte (2, 12, 13) | DispatchRoomAction (2:34B2, Verteiler nach Raum), GlobalItemActions (13:34B0, Untersuchen von Gegenständen u. a.), Room4Action (12:258B, Höhle mit Mondauto), CaveOverviewAction (13:1A32, Höhlenübersicht Raum 5) |
+| Raumskripte (2, 12, 13) | DispatchRoomAction (2:34B2, Verteiler nach Raum), GlobalItemActions (13:34B0, Untersuchen von Gegenständen u. a.), Room1Action (12:30FE, Raumschiff), Room2Action (12:28F1), Room3Action (13:0730), Room4Action (12:258B, Höhle mit Mondauto), Room6Action (12:1EF4), Room7Action (12:1938), Room8Action (11:3B04), CaveOverviewAction (13:1A32, Höhlenübersicht Raum 5) |
 
 Noch Original im Bildaufbau: Objekte am Bildrand (24:06A0, 24:00E4, 24:23C0, 24:0F8F),
 Zeichenmodus 3 (Farbumsetzung, 24:1451/1F35/5438/552F) und die Statuszeile (24:369A).
+
+Raumskripte erzeugt `tools/derive_room.py SEG:OFF Name` als C++ (switch über Verb und
+Aktion, if über Story-Flags). Unbekannte Befehle brechen mit Adresse ab, statt falsch
+übersetzt zu werden. Derzeit kommt das Werkzeug mit 59 der 67 Raumskripte durch.
+Eingeschaltet werden nur die Skripte, die ein Szenario gegen das Original prüft.
 
 Lange Vergleichsketten (Raumskripte, OverviewCursor) werden nicht von Hand abgeschrieben.
 Ein kleines Skript führt den Kontrollfluss des Originals für jede Kombination der Eingaben
@@ -139,10 +144,20 @@ Wegfindung zu mehreren Zielen), `tests/cave.txt` (lädt den Spielstand `tests/sa
 über das Spielmenü: Höhlenraum, Laufen, Ausgang zur Höhlenübersicht (Raum 5), dort zwei
 Höhlen weiter und hinunter zum Buch, Buch nehmen, Atemmaske benutzen, Geldbörse und Klotz
 untersuchen; das Geld wird dafür per `poke` auf 42 gesetzt),
-`tests/look.txt` (gleicher Spielstand: Felsen, Sternbilder, Mondauto, Boden untersuchen,
+`tests/room1.txt` (Startraum: alle Hotspots untersuchen, dann die Aktionen des Raums direkt
+mit dem Skriptbefehl `action` auslösen), `tests/rooms1.txt` (springt per `poke` auf
+`g_room`/`g_leaveRoom` in die Räume 2, 3, 6, 7 und 8 und untersucht dort alle Hotspots;
+prüft nur über den Verifier), `tests/look.txt` (gleicher Spielstand: Felsen, Sternbilder, Mondauto, Boden untersuchen,
 Tunnel links).
 
 `regress.sh` gibt jedem Lauf einen eigenen Speicherordner (`HWSAGA_SAVEDIR`) mit Kopien
 von `tests/saves/`. Der Speicherordner des Spielers bleibt unberührt. Beim Klicken in
 Skripten gilt: Hotspots werden mit Mausposition + 16 (Cursor-Versatz) geprüft. Im
 Spielmenü ist links „Laden“ (x 88–167, y 66–103) und rechts „Speichern“. Screenshots, die mitten in eine Bewegung fallen, heißen `t*`.
+
+Zeitabhängiger Fehler im Spiel: Solange DS:FBEA gesetzt ist, entfernt das Spiel einen
+Sprechtext nur, wenn der Bildzähler DS:0316 genau DS:FB76 trifft (22:87A2). Läuft er
+vorbei, bleibt das Textobjekt mit schon freigegebenem Sprite in der Zeichenliste. Der
+Emulator gibt freigegebenen Selektoren ihre alte Basis (wie `selBase`), damit Original
+und native Seite denselben Speicher sehen; die Bilder danach hängen trotzdem vom Timing
+ab (`room1.txt` meldet sie deshalb nur).

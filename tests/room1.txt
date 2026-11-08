@@ -1,0 +1,54 @@
+# Room 1 (spaceship) script: looks at every hotspot, then triggers the room's
+# actions directly with the "action" command (no verb menu): talk to Cal,
+# switches, key, cupboard, buttons, and finally the airlock.
+3000 key 1
+6000 key 1
+9000 key 1
+11000 action 1 0x12
+15000 action 1 0x13
+19000 action 1 0x14
+23000 action 1 0x15
+27000 action 1 0x16
+31000 action 1 0x17
+35000 action 1 0x18
+39000 action 1 0x19
+43000 action 1 0x1a
+47000 action 1 0x1b
+51000 action 1 0x1c
+55000 action 1 0x1d
+59000 action 1 0x1e
+# From the third action on the shots are only reported ("t" prefix): the
+# game removes a say text only when its frame counter (DS:0316) hits DS:FB76
+# exactly (22:87A2, while DS:FBEA is set). If it skips past, the text object
+# stays in the draw list with an already freed sprite and shows stale memory.
+# That depends on timing, which the faster native code shifts.
+63000 action 3 0x1c
+73000 shot a1
+75000 action 7 0x14
+85000 shot a2
+87000 action 4 0x1d
+97000 shot ta3
+99000 action 0x12 0x17
+109000 shot ta4
+111000 action 0xc 0x17
+121000 shot ta5
+123000 action 4 0x1e
+133000 shot ta6
+135000 action 7 0x13
+145000 shot ta7
+147000 action 7 0x14
+157000 shot ta8
+159000 action 0x12 0x12
+169000 shot ta9
+171000 action 1 0x12
+181000 shot ta10
+183000 action 1 0x15
+193000 shot ta11
+195000 action 0x63 0x12
+205000 shot ta12
+# Use on 0x1a last.
+207000 action 7 0x1a
+217000 shot t1
+219000 action 7 0x1a
+229000 shot t2
+231000 quit

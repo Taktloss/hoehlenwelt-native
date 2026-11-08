@@ -228,7 +228,7 @@ void RenderFrame(Ctx &c) {
 			do {
 				uint8_t b = m.read8(sBase + si);
 				if (b == 0) {
-					uint16_t n = m.read8(sBase + (uint16_t)(si + 1));
+					uint16_t n = m.read8(sBase + si + 1u);
 					si += 2;
 					di = (uint16_t)(di + n);
 					cx = (uint16_t)(cx - n + 1);

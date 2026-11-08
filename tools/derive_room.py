@@ -1,0 +1,341 @@
+#!/usr/bin/env python3
+"""Derives a C++ port of a room script (verb/action handler) from the
+disassembly.
+
+Room scripts are long compare chains: verb (g_verb) and action (g_action)
+select a case, story flags (byte compares) select a branch, and the branch
+says something, sets flags and calls engine functions with constant
+arguments. This tool runs the original's control flow symbolically: for every
+compared verb and action value (plus "any other value") it explores both sides
+of every flag compare and records the effects in order. The result is printed
+as C++ (switch on verb, switch on action, if on flags).
+
+Anything outside that instruction subset aborts with the address, so a script
+that does more is noticed instead of being translated wrongly.
+
+    tools/derive_room.py 12:258B Room4Action > /tmp/room4.cpp
+"""
+import os
+import re
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+RE = os.path.join(HERE, '..', '..', 're')
+
+
+def load_names():
+    glob, funcs = {}, {}
+    for line in open(os.path.join(RE, 'names.txt'), encoding='utf-8'):
+        line = line.split('#')[0].split()
+        if len(line) < 2:
+            continue
+        a, n = line[0], line[1]
+        if a.startswith('DS:'):
+            glob[n] = int(a[3:], 16)
+        elif ':' in a:
+            s, o = a.split(':')
+            funcs[n] = (int(s), int(o, 16))
+    for line in open(os.path.join(HERE, '..', 'docs', 'functions.tsv'), encoding='utf-8'):
+        f = line.rstrip('\n').split('\t')
+        if len(f) >= 2 and ':' in f[0]:
+            s, o = f[0].split(':')
+            funcs.setdefault(f[1], (int(s), int(o, 16)))
+    return glob, funcs
+
+
+GLOB, FUNCS = load_names()
+
+
+def addr_of(tok):
+    """[0x23c3] or [g_flags] -> int"""
+    t = tok.strip('[]')
+    if t.startswith('0x'):
+        return int(t, 16)
+    if t in GLOB:
+        return GLOB[t]
+    raise ValueError('unknown global ' + t)
+
+
+def func_of(name):
+    m = re.match(r'sub_(\d+)_([0-9A-F]+)$', name)
+    if m:
+        return int(m.group(1)), int(m.group(2), 16)
+    return FUNCS[name]
+
+
+REL = {'je': '==', 'jne': '!=', 'jb': '<', 'jbe': '<=', 'ja': '>', 'jae': '>='}
+NEG = {'==': '!=', '!=': '==', '<': '>=', '>=': '<', '>': '<=', '<=': '>'}
+
+
+def test(x, rel, v):
+    return {'==': x == v, '!=': x != v, '<': x < v, '<=': x <= v, '>': x > v, '>=': x >= v}[rel]
+
+
+def cond_str(addr, rel, val):
+    g = 'c.g8(0x%04X)' % addr
+    if val == 0 and rel in ('!=', '>'):
+        return g
+    if val == 0 and rel in ('==', '<='):
+        return '!' + g
+    return '%s %s %d' % (g, rel, val)
+
+
+class Unsupported(Exception):
+    pass
+
+
+def disasm(seg, off):
+    out = subprocess.run([os.path.join(HERE, 'fn.sh'), '%d:%04X' % (seg, off)], capture_output=True,
+                         text=True, check=True).stdout
+    ins = []
+    for line in out.splitlines():
+        m = re.match(r'\s+\d+:([0-9A-F]+)\s+[0-9a-f]+\s+(\S+)\s*([^;]*)(;\s*(.*))?$', line)
+        if m:
+            ins.append((int(m.group(1), 16), m.group(2), m.group(3).strip(), m.group(5) or ''))
+    return ins
+
+
+def num(s):
+    return int(s.strip(), 0)
+
+
+class Script:
+    def __init__(self, seg, off):
+        self.seg = seg
+        self.ins = disasm(seg, off)
+        self.idx = {a: i for i, (a, _, _, _) in enumerate(self.ins)}
+        self.empty = None
+        self.verbs, self.acts = set(), set()
+        for a, op, arg, cm in self.ins:
+            if op == 'mov' and arg.startswith('di, 0x') and cm == '""':
+                self.empty = num(arg.split(',')[1])
+
+    def tgt(self, s):
+        return self.idx[int(s.split('_')[-1], 16)]
+
+    # explore: returns a tree: ('fx', [effects]) or ('if', (addr, val), tree_eq, tree_ne) with effects
+    # before the branch kept as ('seq', [effects], tree)
+    def run(self, verb, act, i=0, regs=None):
+        regs = dict(regs or {})
+        fx = []
+        pushes = []
+        while True:
+            a, op, arg, cm = self.ins[i]
+            if op in ('push',) and arg == 'bp' and i == 0 or (op == 'mov' and arg == 'bp, sp') or op == 'enter':
+                pass
+            elif op == 'mov' and arg == 'ax, word ptr [g_verb]':
+                regs['ax'] = verb
+                regs['src'] = 'verb'
+            elif op == 'mov' and arg == 'ax, word ptr [g_action]':
+                regs['ax'] = act
+                regs['src'] = 'act'
+            elif op == 'cmp' and arg.startswith('ax,'):
+                v = num(arg.split(',')[1])
+                (self.verbs if regs['src'] == 'verb' else self.acts).add(v)
+                regs['flags'] = ('const', regs['ax'], v)
+            elif op == 'cmp' and re.match(r'word ptr \[g_(verb|action)\], ', arg):
+                isverb = 'g_verb' in arg
+                v = num(arg.split(',')[1])
+                (self.verbs if isverb else self.acts).add(v)
+                regs['flags'] = ('const', verb if isverb else act, v)
+            elif op == 'cmp' and arg.startswith('byte ptr ['):
+                m = re.match(r'byte ptr (\[[^\]]+\]), (\S+)$', arg)
+                regs['flags'] = ('flag', addr_of(m.group(1)), num(m.group(2)))
+            elif op == 'cmp' and arg.startswith('al,') and regs.get('al'):
+                regs['flags'] = ('flag', regs['al'][1], num(arg.split(',')[1]))
+            elif op in REL:
+                fl = regs['flags']
+                rel = REL[op]
+                if fl[0] == 'const':
+                    if test(fl[1], rel, fl[2]):
+                        i = self.tgt(arg)
+                        continue
+                else:
+                    tree = ('if', (fl[1], rel, fl[2]), self.run(verb, act, self.tgt(arg), regs),
+                            self.run(verb, act, i + 1, regs))
+                    return ('seq', fx, tree)
+            elif op == 'jmp':
+                i = self.tgt(arg)
+                continue
+            elif op == 'mov' and re.match(r'di, (0x[0-9a-f]+|\d+)$', arg):
+                regs['di'] = ('str', num(arg.split(',')[1]), cm)
+            elif op == 'mov' and arg.startswith('byte ptr ['):
+                m = re.match(r'byte ptr (\[[^\]]+\]), (\S+)$', arg)
+                fx.append(('w8', addr_of(m.group(1)), num(m.group(2))))
+            elif op == 'mov' and arg.startswith('word ptr ['):
+                m = re.match(r'word ptr (\[[^\]]+\]), (\S+)$', arg)
+                fx.append(('w16', addr_of(m.group(1)), num(m.group(2))))
+            elif op in ('inc', 'dec') and arg.startswith('byte ptr ['):
+                fx.append((op + '8', addr_of(arg[9:])))
+            elif op == 'push' and arg == 'cs':
+                pass
+            elif op == 'push' and arg == 'di':
+                pushes.append(regs['di'])
+            elif op == 'push' and re.match(r'-?(0x[0-9a-f]+|\d+)$', arg):
+                pushes.append(('imm', num(arg)))
+            elif op == 'push' and arg.startswith('word ptr ['):
+                pushes.append(('g16', addr_of(arg[9:])))
+            elif op == 'mov' and arg.startswith('al, byte ptr ['):
+                regs['al'] = ('g8', addr_of(arg[13:]))
+            elif op == 'xor' and arg == 'ah, ah' and regs.get('al'):
+                pass
+            elif op == 'push' and arg == 'ax' and regs.get('al'):
+                pushes.append(regs.pop('al'))
+            elif op == 'callf':
+                fx.append(('call', arg, tuple(pushes)))
+                pushes = []
+            elif op in ('leave', 'retf'):
+                return ('seq', fx, None)
+            else:
+                raise Unsupported('%d:%04X %s %s' % (self.seg, a, op, arg))
+            i += 1
+
+
+def same(a, b):
+    return a == b
+
+
+class Emit:
+    def __init__(self, sc, name):
+        self.sc = sc
+        self.name = name
+        self.lines = []
+
+    def str_arg(self, p):
+        return 'codeStr(c, SEG, 0x%04X)' % p[1]
+
+    def effect(self, e, ind):
+        o = []
+        if e[0] == 'w8':
+            o.append('c.s8(0x%04X, %d);' % (e[1], e[2]))
+        elif e[0] in ('inc8', 'dec8'):
+            o.append('c.s8(0x%04X, (uint8_t)(c.g8(0x%04X) %s 1));' % (e[1], e[1], '+' if e[0] == 'inc8' else '-'))
+        elif e[0] == 'w16':
+            o.append('c.s16(0x%04X, 0x%X);' % (e[1], e[2]))
+        else:
+            _, name, args = e
+            if name == 'DefaultResponse' and not args:
+                o.append('defaultResponse(c);')
+            elif name == 'Say' and len(args) == 5 and all(a[0] == 'str' for a in args):
+                ls = [a[1] for a in args]
+                while ls and ls[-1] == self.sc.empty:
+                    ls.pop()
+                o.append('say({%s}); // %s' % (', '.join('0x%04X' % l for l in ls), args[0][2]))
+            else:
+                seg, off = func_of(name)
+                parts = []
+                for a in args:
+                    if a[0] == 'str':
+                        parts.append('.p(%s)' % self.str_arg(a))
+                    elif a[0] == 'imm':
+                        parts.append('.w(0x%X)' % (a[1] & 0xFFFF))
+                    elif a[0] == 'g8':
+                        parts.append('.w(c.g8(0x%04X))' % a[1])
+                    elif a[0] == 'g16':
+                        parts.append('.w(c.g16(0x%04X))' % a[1])
+                comment = ' // ' + name
+                strs = [a[2] for a in args if a[0] == 'str' and a[2] != '""']
+                if strs:
+                    comment += ' ' + ' '.join(strs)
+                o.append('c.callFar(%d, 0x%04X, Args()%s);%s' % (seg, off, ''.join(parts), comment))
+        return [ind + x for x in o]
+
+    def tree(self, t, ind):
+        out = []
+        if t is None:
+            return out
+        kind = t[0]
+        if kind == 'seq':
+            for e in t[1]:
+                out += self.effect(e, ind)
+            out += self.tree(t[2], ind)
+        elif kind == 'if':
+            (addr, rel, val), tt, tf = t[1], t[2], t[3]
+            yes, no = self.tree(tt, ind + '\t'), self.tree(tf, ind + '\t')
+            if not yes and not no:
+                return out
+            if not yes or (no and val == 0 and rel in ('==', '<=')):
+                rel, yes, no = NEG[rel], no, yes
+            out.append(ind + 'if (%s) {' % cond_str(addr, rel, val))
+            out += yes
+            if no:
+                out.append(ind + '} else {')
+                out += no
+            out.append(ind + '}')
+        return out
+
+
+def main():
+    seg, off = sys.argv[1].split(':')
+    seg, off = int(seg), int(off, 16)
+    name = sys.argv[2] if len(sys.argv) > 2 else 'Room_%d_%04X' % (seg, off)
+    sc = Script(seg, off)
+    OTHER = 0x7FFF
+    # first pass collects the compared values
+    sc.run(OTHER, OTHER)
+    for _ in range(3):
+        for v in list(sc.verbs) + [OTHER]:
+            for a in list(sc.acts) + [OTHER]:
+                sc.run(v, a)
+    verbs = sorted(sc.verbs)
+    # every value up to the largest small compared one, so that range
+    # compares (jb/ja) are covered as well
+    small = [v for v in sc.acts if v < 0x100]
+    acts = sorted(set(sc.acts) | set(range(0, max(small, default=0) + 2)))
+    em = Emit(sc, name)
+    trees = {(v, a): sc.run(v, a) for v in verbs + [OTHER] for a in acts + [OTHER]}
+    out = []
+    out.append('// procedure %s   (%d:%04X), derived by tools/derive_room.py' % (name, seg, off))
+    out.append('void %s(Ctx &c) {' % name)
+    out.append('\tconstexpr int SEG = %d;' % seg)
+    out.append('\tauto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x%04X, l); };' % (sc.empty or 0))
+    out.append('\tuint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);')
+    out.append('\tswitch (verb) {')
+
+    def body_for(v, ind):
+        res = []
+        default = em.tree(trees[(v, OTHER)], ind + '\t')
+        cases = []
+        for a in acts:
+            b = em.tree(trees[(v, a)], ind + '\t')
+            if b != default:
+                cases.append((a, b))
+        if not cases:
+            return em.tree(trees[(v, OTHER)], ind)
+        res.append(ind + 'switch (act) {')
+        # group equal bodies
+        done = set()
+        for a, b in cases:
+            if a in done:
+                continue
+            group = [x for x, y in cases if y == b]
+            done.update(group)
+            for x in group:
+                res.append(ind + 'case 0x%X:' % x)
+            res += b
+            res.append(ind + '\tbreak;')
+        if default:
+            res.append(ind + 'default:')
+            res += default
+        res.append(ind + '}')
+        return res
+
+    other_body = body_for(OTHER, '\t\t')
+    for v in verbs:
+        b = body_for(v, '\t\t')
+        if b == other_body:
+            continue
+        out.append('\tcase 0x%X:' % v)
+        out += b
+        out.append('\t\tbreak;')
+    if other_body:
+        out.append('\tdefault:')
+        out += other_body
+    out.append('\t}')
+    out.append('}')
+    print('\n'.join(out))
+
+
+if __name__ == '__main__':
+    main()
