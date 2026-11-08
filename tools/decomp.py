@@ -209,6 +209,16 @@ def tail_jump(seg, i):
     return None
 
 
+# far calls through a pointer in memory: words the callee removes (Turbo
+# Pascal conventions; the target is only known at run time)
+LCALL_POP = {
+    (25, 0x0927): 2,  # TextRec.InOutFunc(var F): Integer
+    (25, 0x0935): 2,  # TextRec.FlushFunc(var F): Integer
+    (25, 0x070A): 2,  # TextRec Open/Close function (var F): Integer
+    (25, 0x0421): 1,  # HeapError(Size: Word): Integer
+}
+
+
 def jump_out(seg, i):
     if i['op'] == 'jmp' and i['ops'] and i['ops'][0][0] == 'l' and (seg, i['ops'][0][1]) in JUMP_OUT:
         return i['ops'][0][1]
@@ -1081,6 +1091,15 @@ class Func:
         self.own = own
         bp_written = any(i['op'] in ('mov', 'xchg', 'pop', 'add', 'sub', 'inc', 'dec', 'xor', 'and', 'or', 'shl', 'shr', 'lea')
                          and i['ops'] and ('r', 'bp') in i['ops'][:1 if i['op'] != 'xchg' else 2] for i in self.ins)
+        self.bp_saved = False
+        bp_other = [i for i in self.ins if i['txt'].split(';')[0].strip() not in ('push bp', 'pop bp') and
+                    (any(x == ('r', 'bp') for x in i['ops']) or any(x[0] == 'm' and 'bp' in x[3] for x in i['ops']))]
+        if not own and bp_written and not bp_other:
+            # BP only saved and restored (around int 10h, which may use it):
+            # the CPU keeps the caller's BP while native code runs
+            self.bp_saved = True
+            self.frame = None
+            return
         if not own and bp_written:
             # an assembler routine that uses BP as an ordinary register
             if any(i['op'] in ('call', 'callf', 'int', 'lcall') for i in self.ins):
@@ -1716,7 +1735,10 @@ class Func:
                 at += 1
                 x = ('v', t)
             res.append(x)
-        return (kind, res[0], res[1], size, at, outref)
+        nf = (kind, res[0], res[1], size, at, outref)
+        if id(f) in PREVF:
+            PREVF[id(nf)] = (nf, PREVF[id(f)][1])
+        return nf
 
     def cond(self, o, st, out):
         f = st['flags']
@@ -1794,6 +1816,14 @@ class Func:
                 return ('rel', '!=', a, C(0), 16)
             if rel == '>=':
                 return ('rel', '==', a, C(0), 16)
+            if rel in ('==', '!=', 'neg', 'pos'):
+                if b is not None:
+                    return ('rel', rel, b, C(0), size)
+                prev = PREVF.get(id(f), (None, None))[1]
+                if prev is not None:
+                    sub = dict(st)
+                    sub['flags'] = prev
+                    return self.cond(o, sub, out)
             raise Unsupported('%s after a carry' % o)
         if kind == 'cpu':
             m = {'==': 0x40, '!=': 0x40, '<': 1, '>=': 1, '<=': 0x41, '>': 0x41}.get(rel)
@@ -1802,6 +1832,14 @@ class Func:
             e = op('&', a, C(m))
             return ('rel', '!=' if rel in ('==', '<', '<=') else '==', e, C(0), 16)
         raise Unsupported('flags ' + kind)
+
+    def set_cf(self, st, out, result=None, size=16):
+        """CF in the variable cf; ZF/SF from the result, or (instructions
+        that only change CF) from the flag record before"""
+        prev = st['flags']
+        self.setflags(st, out, 'cf', ('v', 'cf'), result, size if result is not None else 16)
+        if result is None and prev is not None:
+            PREVF[id(st['flags'])] = (st['flags'], prev)  # the key object kept alive: ids are reused
 
     def setflags(self, st, out, kind, a, b, size):
         st['flags'] = (kind, a, b, size, len(out), out)
@@ -1883,6 +1921,12 @@ class Func:
             self.reg_writeback(st, out)
             blk.term = ('ret',)
             return
+        if self.bp_saved and o in ('push', 'pop') and ops == [('r', 'bp')]:
+            if o == 'push':
+                self.push(st, out, ('raw', '(uint16_t)c.cpu.r[R_BP]', 16))
+            else:
+                self.pop_(st)
+            return
         if not self.bp_gpr and (o == 'leave' or (o == 'mov' and ops == [('r', 'sp'), ('r', 'bp')]) or
                                 (o == 'pop' and ops == [('r', 'bp')])):
             if o != 'pop' and self.own:
@@ -1911,7 +1955,7 @@ class Func:
             else:
                 v = C(1 if o == 'stc' else 0)
             out.append(('set', 'cf', v))
-            self.setflags(st, out, 'cf', ('v', 'cf'), None, 16)
+            self.set_cf(st, out)
             return
         if jump_out(self.seg, i) is not None:
             if st['depth'] != 0:
@@ -1990,6 +2034,22 @@ class Func:
             lo = self.read(x[:1] + (16,) + x[2:], st)
             hi = self.read(x[:1] + (16,) + x[2:4] + (x[4] + 2,) + x[5:], st)
             prev = self.ins[k - 1]['op'] if k > 0 else None
+            if prev != 'pushf' and (self.seg, i['a']) in LCALL_POP:
+                nw = LCALL_POP[(self.seg, i['a'])]
+                if st['depth'] < nw:
+                    raise Unsupported('far call through memory with %d words, %d pushed' % (nw, st['depth']))
+                args = ['s%d' % d for d in range(st['depth'] - nw, st['depth'])]
+                st['depth'] -= nw
+                R = Render(self.seg)
+                t = self.temp(32)
+                out.append(('raw', '%s = c.callFarPtr(P(%s, %s), Args()%s);' % (
+                    t, R.sink(hi), R.sink(lo), ''.join('.w(%s)' % a for a in args)),
+                    sorted(evars(lo) | evars(hi)) + args, [t], True))
+                out.append(('set', 'ax', and_mask(('v', t), 0xFFFF)))
+                out.append(('set', 'dx', op('>>', ('v', t), C(16), 32)))
+                st['flags'] = None
+                st['late'] = set()
+                return
             if prev != 'pushf':
                 raise Unsupported('far call through memory')
             arg = self.pop_(st)
@@ -2109,7 +2169,7 @@ class Func:
                     # the 32-bit sum carries the carry in bit 16: only the low
                     # word goes into the register
                     self.write(x, and_mask(('v', t), MASK[size]), st, out, size)
-                    self.setflags(st, out, 'cf', ('v', 'cf'), None, 16)
+                    self.set_cf(st, out, self.read(x, st, size), size)
                 else:
                     self.write(x, r, st, out, size)
                     self.setflags(st, out, 'zres', self.read(x, st, size), None, size)
@@ -2123,7 +2183,7 @@ class Func:
                 if cf[0] == 'raw':
                     self.raw_uses(out[-1], list(evars(va) | evars(vb)))
                 self.write(x, op('+' if o == 'add' else '-', va, vb, size), st, out, size)
-                self.setflags(st, out, 'cf', ('v', 'cf'), None, 16)
+                self.set_cf(st, out, self.read(x, st, size), size)
                 return
             if o == 'sub' and cons in JCC and JCC[cons] not in ('==', '!=', 'neg', 'pos'):
                 t = self.temp(size)
@@ -2155,7 +2215,7 @@ class Func:
                 out.append(('set', t, ('rel', '>', v, C(0), size)))  # as a value: 0/1
                 self.write(x, r, st, out, size)
                 out.append(('set', 'cf', ('v', t)))
-                self.setflags(st, out, 'cf', ('v', 'cf'), None, 16)
+                self.set_cf(st, out, self.read(x, st, size), size)
                 return
             prevcf = None
             if o in ('inc', 'dec') and self.cf_read_in_block(k):
@@ -2215,7 +2275,7 @@ class Func:
                 self.write(x, r, st, out, size)
                 if newcf:
                     out.append(('set', 'cf', newcf))
-                    self.setflags(st, out, 'cf', ('v', 'cf'), None, 16)
+                    self.set_cf(st, out)
                 else:
                     st['flags'] = None
                 return
@@ -2242,7 +2302,7 @@ class Func:
             else:
                 self.write(x, op('<<' if o == 'shl' else '>>', v, C(nn), size), st, out, size)
             if fl:
-                self.setflags(st, out, 'cf', ('v', 'cf'), None, 16)
+                self.set_cf(st, out, self.read(x, st, size), size)
             else:
                 self.setflags(st, out, 'res', self.read(x, st, size), None, size)
             return
@@ -2439,6 +2499,7 @@ class Func:
 
 
 RAWUSES = {}
+PREVF = {}  # CF-only flag record -> the record ZF/SF come from
 
 
 # patch the recursive helpers to see raw uses inside nested expressions
