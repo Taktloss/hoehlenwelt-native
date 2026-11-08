@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""Derives a C++ port of a straight-line script with flag conditions (room
+setup, hotspot definitions) from the disassembly.
+
+Unlike tools/derive_room.py, which explores every path to its end (fine for
+verb/action handlers, where each case is short), this tool follows the
+structure: for a conditional jump it computes where both sides meet again
+(the immediate postdominator), emits "if (...) { ... } else { ... }" for the
+two sides and continues once after the merge. That keeps long sequences of
+"if flag then ..." linear. Only forward jumps are supported; loops and
+anything outside the instruction subset abort with the address.
+
+    tools/derive_setup.py 22:0C11 DefineGlobalHotspots > /tmp/x.cpp
+"""
+import re
+import sys
+
+import derive_room as dr
+from derive_room import REL, NEG, Unsupported, addr_of, cond_str, num, split
+
+
+class Setup:
+    def __init__(self, seg, off):
+        self.seg = seg
+        self.sc = dr.Script(seg, off)  # instructions, string table, bool_arg
+        self.ins = self.sc.ins
+        self.n = len(self.ins)
+        self.succ = [self.successors(i) for i in range(self.n)]
+        self.ipdom = self.postdominators()
+
+    def successors(self, i):
+        a, op, arg, cm = self.ins[i]
+        if op in REL or op == 'jmp':
+            t = self.sc.tgt(arg)
+            if t <= i:
+                raise Unsupported('%d:%04X backward jump (loop)' % (self.seg, a))
+            return [t] if op == 'jmp' else [t, i + 1]
+        if op == 'retf':
+            return [self.n]  # function exit
+        return [i + 1]
+
+    def postdominators(self):
+        # all jumps go forward, so the instructions form a DAG in index order
+        # and every immediate postdominator lies behind its node
+        ipdom = [None] * (self.n + 1)
+        ipdom[self.n] = self.n
+        for i in range(self.n - 1, -1, -1):
+            s = self.succ[i]
+            a = s[0]
+            for b in s[1:]:
+                while a != b:
+                    if a < b:
+                        a = ipdom[a]
+                    else:
+                        b = ipdom[b]
+            ipdom[i] = a
+        return ipdom
+
+    def emit(self, i, stop, st, ind):
+        """Lines for the region from instruction i up to (not including) stop."""
+        out = []
+        em = dr.Emit(self.sc, '')
+        while i != stop and i != self.n:
+            a, op, arg, cm = self.ins[i]
+            where = '%d:%04X %s %s' % (self.seg, a, op, arg)
+            if (op == 'push' and arg == 'bp') or arg == 'bp, sp' or op in ('enter', 'leave'):
+                pass
+            elif op == 'retf':
+                break
+            elif op == 'cmp' and arg.startswith('byte ptr ['):
+                m = re.match(r'byte ptr (\[[^\]]+\]), (\S+)$', arg)
+                st['flags'] = (addr_of(m.group(1)), num(m.group(2)))
+            elif op == 'mov' and arg.startswith('al, byte ptr ['):
+                st['al'] = ('g8', addr_of(arg[13:]))
+                st.pop('ax', None)
+            elif op == 'mov' and re.match(r'al, (0x[0-9a-f]+|\d+)$', arg):
+                st['al'] = ('imm', num(arg.split(',')[1]))
+                st.pop('ax', None)
+            elif op == 'inc' and arg == 'ax' and st.get('al', ('',))[0] == 'imm':
+                st['al'] = ('imm', st['al'][1] + 1)
+                st.pop('ax', None)
+            elif op == 'cmp' and arg.startswith('al,') and st.get('al', ('',))[0] == 'g8':
+                st['flags'] = (st['al'][1], num(arg.split(',')[1]))
+            elif op == 'xor' and arg == 'ah, ah' and st.get('al'):
+                pass
+            elif op == 'mov' and arg == 'di, ax' and st.get('al', ('',))[0] == 'g8':
+                st['di'] = ('idx', st.pop('al')[1])
+            elif op == 'cmp' and re.match(r'byte ptr \[di \+ 0x[0-9a-f]+\], ', arg) and st.get('di', ('',))[0] == 'idx':
+                m = re.match(r'byte ptr \[di \+ (0x[0-9a-f]+)\], (\S+)$', arg)
+                st['flags'] = ('c.g8((uint16_t)(0x%04X + c.g8(0x%04X)))' % (num(m.group(1)), st['di'][1]), num(m.group(2)))
+            elif op in REL:
+                if not st.get('flags'):
+                    raise Unsupported(where)
+                fl, val = st['flags']
+                rel = REL[op]
+                t = self.sc.tgt(arg)
+                if st['pushes']:  # a branch while arguments are pushed: a boolean argument
+                    al = st['al'][1] if st.get('al', ('',))[0] == 'imm' else None
+                    b = self.sc.bool_arg(i, (fl, val), al)
+                    if not b:
+                        raise Unsupported(where)
+                    st['pushes'].append(('expr', b[0]))
+                    st.pop('al', None)
+                    i = b[1] + 1
+                    continue
+                yes, no = split(st['ranges'].get(fl, (0, 255)), rel, val)
+                if yes is None or no is None:  # decided by what is known on this path
+                    i = t if yes is not None else i + 1
+                    continue
+                m = self.ipdom[i]
+                sy = dict(st, ranges={**st['ranges'], fl: yes}, pushes=[])
+                sn = dict(st, ranges={**st['ranges'], fl: no}, pushes=[])
+                ly = self.emit(t, m, sy, ind + '\t')
+                ln = self.emit(i + 1, m, sn, ind + '\t')
+                if ly or ln:
+                    if not ly or (ln and val == 0 and rel in ('==', '<=')):
+                        rel, ly, ln = NEG[rel], ln, ly
+                    out.append(ind + 'if (%s) {' % cond_str(fl, rel, val))
+                    out += ly
+                    if ln:
+                        out.append(ind + '} else {')
+                        out += ln
+                    out.append(ind + '}')
+                # after the merge only what holds on both sides is known: nothing
+                st = {'pushes': [], 'ranges': {}}
+                i = m
+                continue
+            elif op == 'jmp':
+                i = self.sc.tgt(arg)
+                continue
+            elif op == 'mov' and re.match(r'di, (0x[0-9a-f]+|\d+)$', arg):
+                st['di'] = ('str', num(arg.split(',')[1]), cm)
+            elif op == 'push' and arg == 'cs':
+                pass
+            elif op == 'push' and arg == 'ds':
+                st['pushes'].append(('ds',))
+            elif op == 'push' and arg == 'di':
+                if st['pushes'] and st['pushes'][-1] == ('ds',):
+                    st['pushes'][-1] = ('dptr', st['di'][1])  # pointer into the data segment
+                else:
+                    st['pushes'].append(st['di'])
+            elif op == 'push' and re.match(r'-?(0x[0-9a-f]+|\d+)$', arg):
+                st['pushes'].append(('imm', num(arg)))
+            elif op == 'push' and arg.startswith('word ptr ['):
+                st['pushes'].append(('g16', addr_of(arg[9:])))
+            elif op == 'push' and arg == 'ax' and st.get('al'):
+                st['pushes'].append(st.pop('al'))
+            elif op == 'mov' and arg.startswith('byte ptr ['):
+                m = re.match(r'byte ptr (\[[^\]]+\]), (\S+)$', arg)
+                w, v = addr_of(m.group(1)), num(m.group(2))
+                out += em.effect(('w8', w, v), ind)
+                st['ranges'] = {**{k: r for k, r in st['ranges'].items() if not isinstance(k, str)}, w: (v & 0xFF, v & 0xFF)}
+            elif op == 'xor' and arg == 'ax, ax':
+                st['ax'] = 0
+                st.pop('al', None)
+            elif op == 'mov' and (re.match(r'word ptr \[[^\]]+\], (0x[0-9a-f]+|\d+)$', arg)
+                                  or (arg.endswith('], ax') and arg.startswith('word ptr [') and 'ax' in st)):
+                m = re.match(r'word ptr (\[[^\]]+\]), (\S+)$', arg)
+                w = addr_of(m.group(1))
+                out += em.effect(('w16', w, st['ax'] if m.group(2) == 'ax' else num(m.group(2))), ind)
+                st['ranges'] = {k: r for k, r in st['ranges'].items() if k not in (w, w + 1) and not isinstance(k, str)}
+            elif op in ('inc', 'dec') and arg.startswith('byte ptr ['):
+                w = addr_of(arg[9:])
+                out += em.effect((op + '8', w), ind)
+                st['ranges'] = {k: r for k, r in st['ranges'].items() if k != w and not isinstance(k, str)}
+            elif op == 'callf':
+                if ('ds',) in st['pushes']:
+                    raise Unsupported(where + ' (push ds without a pointer)')
+                out += em.effect(('call', arg, tuple(st['pushes'])), ind)
+                st = {'pushes': [], 'ranges': {}}  # a called function may change any flag
+            else:
+                raise Unsupported(where)
+            i += 1
+        if st['pushes']:
+            raise Unsupported('%d: arguments left at the end of a region' % self.seg)
+        return out
+
+
+def main():
+    seg, off = sys.argv[1].split(':')
+    name = sys.argv[2]
+    seg, off = int(seg), int(off, 16)
+    s = Setup(seg, off)
+    body = s.emit(0, s.n, {'pushes': [], 'ranges': {}}, '\t')
+    out = ['// procedure %s   (%d:%04X), derived by tools/derive_setup.py' % (name, seg, off),
+           'void %s(Ctx &c) {' % name,
+           '\tconstexpr int SEG = %d;' % seg,
+           '\tauto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x%04X, l); };' % (s.sc.empty or 0)]
+    out += body
+    out.append('}')
+    if not any(l.lstrip().startswith('say(') for l in out):
+        out = [l for l in out if not l.startswith('\tauto say = ')]
+    if not any('SEG' in l for l in out if not l.startswith('\tconstexpr int SEG')):
+        out = [l for l in out if not l.startswith('\tconstexpr int SEG')]
+    print('\n'.join(out))
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except Unsupported as e:
+        sys.exit('Unsupported: %s' % e)

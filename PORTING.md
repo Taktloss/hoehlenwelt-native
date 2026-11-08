@@ -97,14 +97,15 @@ kommt zuerst.
 | Speicher (9) | MemMove |
 | Grafik (5) | VesaSetBank, WaitVSync, SetDacPalette, LoadBackground, FadeIn, FadeOut, CursorHide |
 | Animation (4) | AnimDecodeFrame (4:2C36) |
-| Objekte (22, 24) | ObjectSetPos, ObjectInit, DefineHotspot, SpriteSetFree, DrawObjectToBackground |
+| Objekte (22, 24) | ObjectSetPos, ObjectInit, DefineHotspot, DefineGlobalHotspots (Menü, 12 Inventarplätze, Pfeile), SpriteSetFree, DrawObjectToBackground |
 | Bildaufbau (24) | RenderFrame, BuildDrawList, DrawObjects, DrawObject, DrawObjectScaled (Held mit Perspektive), DrawObjectInset, RestoreBackgrounds/RestoreObjectBackground, PresentObjects/PresentObjectRect |
 | Text (4, 22, 24) | RenderText, RenderTextLine, Say, ShowSayText, RemoveSayText, MarkSayText, DrawStatusLine, DrawHotspotName, UpdateStatusLine |
 | Engine (22) | AnimateObjects, HeroWalkUpdate, HeroStep, StepTowards, HeroScaleByY, HeroLoadScale, EndFrame, HotspotAtCursor, HideHotspotName, ClearStatusLine |
 | Wegfindung (22) | WalkTo, LineOfSight, BuildWaypointGraph, LinkStartEnd, FindPath, PathSearch (rekursive Tiefensuche, Inline-Assembler) |
 | Eingabe (4, 22) | HandleInput, InventoryRefresh (22:0508, in functions.tsv „HotspotsEnable“), VerbIconClass |
 | Cursor (22) | SetDirectionCursor (22:7546, in functions.tsv „ScrollInventory“), OverviewCursor (22:7769) |
-| Aktionen (22) | HeroUseAnim, SetHotspotState |
+| Aktionen (22) | HeroUseAnim, SetHotspotState, DefaultResponse (22:4773, Standardantwort je Verb und Art des Ziels; mit derive_room erzeugt) |
+| Raum-Setups (3) | OverviewSetupA (3:0458), OverviewSetupB (3:23E8); RoomLoop (4:1F4A) nur als Prüfgrenze |
 | Raumskripte (2, 12, 13) | DispatchRoomAction (2:34B2, Verteiler nach Raum), GlobalItemActions (13:34B0, Untersuchen von Gegenständen u. a.), Room1Action (12:30FE, Raumschiff), Room2Action (12:28F1), Room3Action (13:0730), Room4Action (12:258B, Höhle mit Mondauto), Room6Action (12:1EF4), Room7Action (12:1938), Room8Action (11:3B04), Room09Action … Room3EAction (alle Räume mit eigenem Skript außer 0x12 und 0x2E, die sich per Sprung nicht betreten lassen, und den vier unten genannten), CaveOverviewAction (13:1A32, Höhlenübersicht Raum 5) |
 
 Noch Original im Bildaufbau: Objekte am Bildrand (24:06A0, 24:00E4, 24:23C0, 24:0F8F),
@@ -123,6 +124,20 @@ wurden die Skripte zusätzlich mit je einem Lauf pro Raum (Sprung hinein, Verben
 Raumskripte unter dem nativen DispatchRoomAction und werden dort nicht verschachtelt geprüft;
 die Prüfung geschieht in diesen Einzelläufen (`HWSAGA_NATIVE=-DispatchRoomAction`).
 Eingeschaltet werden nur die Skripte, die ein Szenario gegen das Original prüft.
+
+`tools/derive_setup.py` ist das Gegenstück für lange, gerade Skripte mit Flag-Abfragen
+(Raum-Setup): Statt jeden Pfad bis zum Ende zu verfolgen, bestimmt es für jeden bedingten
+Sprung den Punkt, an dem beide Seiten wieder zusammenlaufen (unmittelbarer Postdominator),
+und gibt `if … else …` mit gemeinsamer Fortsetzung aus. Damit erzeugt sind die Setups der
+Höhlenübersicht, OverviewSetupA (3:0458, Positionen bis 0x0F) und OverviewSetupB (3:23E8).
+
+Raum-Setups enden mit `RoomLoop` (4:1F4A), der den Raum bis zum Verlassen laufen lässt und
+auf Eingaben wartet. Damit der Verifier sie trotzdem prüfen kann, ist `RoomLoop` als
+Durchreiche mit dem Flag `BOUNDARY` registriert: Erreicht eine geprüfte Funktion sie, wird
+der Lauf (Original wie nativ) dort abgebrochen und der Zustand an dieser Stelle verglichen,
+samt den Argumenten von `RoomLoop`. Danach läuft die native Fassung richtig weiter. Der
+Bericht zeigt das als „up to boundary N“. `tests/overview.txt` springt an alle 40 Positionen
+der Höhlenübersicht.
 
 Lange Vergleichsketten (Raumskripte, OverviewCursor) werden nicht von Hand abgeschrieben.
 Ein kleines Skript führt den Kontrollfluss des Originals für jede Kombination der Eingaben
@@ -163,7 +178,7 @@ Räume B–E, 10, 11, 14 und 15–1A, 9; Raum 9 zuletzt, weil er einen Dialog st
 `tests/look.txt` (gleicher Spielstand: Felsen, Sternbilder, Mondauto, Boden untersuchen,
 Tunnel links).
 
-`regress.sh` gibt jedem Lauf einen eigenen Speicherordner (`HWSAGA_SAVEDIR`) mit Kopien
+`regress.sh` startet alle Läufe parallel (`JOBS`, Standard: Anzahl der CPUs) und berichtet danach in der Reihenfolge der Szenarien. Es gibt jedem Lauf einen eigenen Speicherordner (`HWSAGA_SAVEDIR`) mit Kopien
 von `tests/saves/`. Der Speicherordner des Spielers bleibt unberührt. Beim Klicken in
 Skripten gilt: Hotspots werden mit Mausposition + 16 (Cursor-Versatz) geprüft. Im
 Spielmenü ist links „Laden“ (x 88–167, y 66–103) und rechts „Speichern“. Screenshots, die mitten in eine Bewegung fallen, heißen `t*`.

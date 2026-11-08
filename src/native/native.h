@@ -45,6 +45,11 @@ enum Flags : uint32_t {
 	RET_DXAX = 1 << 4,
 	RET_BXCX = 1 << 5,
 	RET_FLAGS = 1 << 6, // CF, ZF, SF, OF
+	// a pass-through hook (runs the original) that ends a verification: when
+	// a verified function reaches it, original and native run are compared
+	// at that point (memory and the hook's arguments), e.g. RoomLoop at the
+	// end of every room setup, which would otherwise wait for input
+	BOUNDARY = 1 << 7,
 };
 
 struct Fn {
