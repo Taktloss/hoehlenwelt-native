@@ -172,9 +172,14 @@ public:
 	void out8(uint16_t port, uint8_t v) { m.out8(port, v); }
 	// a port read takes time (1 us): native loops polling a port (the
 	// vertical retrace) would never see it change otherwise
+	// Interrupts raised meanwhile are taken right away, as in the original
+	// polling loop: pending until the next guest call they would run at
+	// another point (after a VESA bank switch, for instance)
 	uint8_t in8(uint16_t port) {
 		m.cpu.icount += Machine::INSTR_PER_US;
-		return m.in8(port);
+		uint8_t v = m.in8(port);
+		m.servicePoint();
+		return v;
 	}
 
 	// ---- a stack frame like "enter size, 0" of the original: locals that

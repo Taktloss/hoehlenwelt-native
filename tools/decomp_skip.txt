@@ -2,4 +2,3 @@
 SbDetect      # Sound Blaster detection: times hardware with busy loops
 sub_23_2C37   # Sound Blaster DSP reset, hardware timing as well
 sub_24_005F   # VESA bank switch inside blitter loops: tiny, the native call cost shifts the timing
-SaveSlotList  # load/save dialog: the decompiled version draws garbage when interrupts arrive while it runs (look.txt with HWSAGA_VERIFY=SYS_WriteLn); the verifier (interrupts held) sees no difference - not found yet
