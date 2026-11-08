@@ -19,12 +19,14 @@ import re
 import sys
 
 import derive_room as dr
+SREL = {'jl': '<', 'jle': '<=', 'jg': '>', 'jge': '>='}
 from derive_room import REL, NEG, Unsupported, addr_of, cond_str, num, split
 
 
 class Setup:
     def __init__(self, seg, off):
         self.seg = seg
+        self.locals = set()  # local bytes [bp - N] used as flags
         self.sc = dr.Script(seg, off)  # instructions, string table, bool_arg
         self.collapse_loops()
         self.ins = self.sc.ins
@@ -71,7 +73,7 @@ class Setup:
 
     def successors(self, i):
         a, op, arg, cm = self.ins[i]
-        if op in REL or op == 'jmp':
+        if op in REL or op in SREL or op == 'jmp':
             t = self.sc.tgt(arg)
             if t <= i:
                 raise Unsupported('%d:%04X backward jump (loop)' % (self.seg, a))
@@ -128,6 +130,25 @@ class Setup:
             elif op == 'cmp' and re.match(r'byte ptr \[bp \+ (0x[0-9a-f]+|\d+)\], ', arg):
                 m = re.match(r'byte ptr \[bp \+ (\S+)\], (\S+)$', arg)  # a byte argument
                 st['flags'] = ('c.argB(%d)' % num(m.group(1)), num(m.group(2)))
+            elif op == 'cmp' and re.match(r'byte ptr \[bp - (0x[0-9a-f]+|\d+)\], ', arg):
+                m = re.match(r'byte ptr \[bp - (\S+)\], (\S+)$', arg)  # a local byte
+                st['flags'] = ('loc%d' % num(m.group(1)), num(m.group(2)))
+            elif op == 'mov' and re.match(r'byte ptr \[bp - (0x[0-9a-f]+|\d+)\], (0x[0-9a-f]+|\d+)$', arg):
+                m = re.match(r'byte ptr \[bp - (\S+)\], (\S+)$', arg)
+                v = 'loc%d' % num(m.group(1))
+                self.locals.add(v)
+                out.append(ind + '%s = %d;' % (v, num(m.group(2)) & 0xFF))
+                st['ranges'] = {**st['ranges'], v: (num(m.group(2)) & 0xFF,) * 2}
+            elif op == 'cmp' and re.match(r'al, byte ptr \[[^\]]+\]$', arg) and st.get('al', ('',))[0] == 'g8':
+                # two globals compared: their difference against 0
+                fl = '(c.g8(0x%04X) - c.g8(0x%04X))' % (st['al'][1], addr_of(arg[13:]))
+                st['flags'] = (fl, 0)
+                st['ranges'] = {**st['ranges'], fl: (-255, 255)}
+            elif op == 'cmp' and re.match(r'word ptr \[(0x[0-9a-f]+|g_\w+)\], (0x[0-9a-f]+|\d+)$', arg):
+                m = re.match(r'word ptr (\[[^\]]+\]), (\S+)$', arg)
+                fl = 'c.g16(0x%04X)' % addr_of(m.group(1))
+                st['flags'] = (fl, num(m.group(2)))
+                st['ranges'] = {**st['ranges'], fl: st['ranges'].get(fl, (0, 0xFFFF))}
             elif op == 'cmp' and arg.startswith('byte ptr ['):
                 m = re.match(r'byte ptr (\[[^\]]+\]), (\S+)$', arg)
                 st['flags'] = (addr_of(m.group(1)), num(m.group(2)))
@@ -149,11 +170,16 @@ class Setup:
             elif op == 'cmp' and re.match(r'byte ptr \[di \+ 0x[0-9a-f]+\], ', arg) and st.get('di', ('',))[0] == 'idx':
                 m = re.match(r'byte ptr \[di \+ (0x[0-9a-f]+)\], (\S+)$', arg)
                 st['flags'] = ('c.g8((uint16_t)(0x%04X + c.g8(0x%04X)))' % (num(m.group(1)), st['di'][1]), num(m.group(2)))
-            elif op in REL:
+            elif op in REL or op in SREL:
                 if not st.get('flags'):
                     raise Unsupported(where)
                 fl, val = st['flags']
-                rel = REL[op]
+                if op in SREL:  # signed: only for word globals
+                    if not (isinstance(fl, str) and fl.startswith('c.g16(')):
+                        raise Unsupported(where)
+                    fl, val = '(int16_t)' + fl, val - 0x10000 if val >= 0x8000 else val
+                    st['ranges'] = {**st['ranges'], fl: st['ranges'].get(fl, (-0x8000, 0x7FFF))}
+                rel = REL.get(op) or SREL[op]
                 t = self.sc.tgt(arg)
                 if st['pushes']:  # a branch while arguments are pushed: a boolean argument
                     al = st['al'][1] if st.get('al', ('',))[0] == 'imm' else None
@@ -292,6 +318,7 @@ def main():
            'void %s(Ctx &c) {' % name,
            '\tconstexpr int SEG = %d;' % seg,
            '\tauto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x%04X, l); };' % (s.sc.empty or 0)]
+    out += ['\tuint8_t %s = 0; // [bp - %s]' % (v, v[3:]) for v in sorted(s.locals)]
     out += body
     out.append('}')
     if not any(l.lstrip().startswith('say(') for l in out):

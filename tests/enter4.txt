@@ -1,0 +1,9 @@
+# Enters room 12 (starts a dialogue on entry, so alone), for its room entry
+# and object setup procedures; verifier only.
+3000 key 1
+6000 key 1
+9000 key 1
+11000 poke 26 0xFC0C 0x12
+11000 poke 26 0xFBD9 1
+17000 shot t12
+18000 quit

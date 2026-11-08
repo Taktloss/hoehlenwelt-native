@@ -3,7 +3,7 @@
 # rooms 0F 20 25 3C 0A by poking the flags RunCurrentRoom (2:317A) tests.
 # Verifier only; the shots are reported (room entry timing differs).
 # Room 3C with flag 2589 set starts a dialogue (last); room 0A with flag
-# 2580 set a cutscene, see enter2.txt.
+# 2580 set a cutscene, see enter2.txt; rooms 2E and 12 (dialogues) in enter3.txt, enter4.txt.
 3000 key 1
 6000 key 1
 9000 key 1
