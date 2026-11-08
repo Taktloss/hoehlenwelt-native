@@ -532,6 +532,210 @@ void DefineHotspot(Ctx &c) {
 		verbIconClass(c, (uint8_t)(k + 1), rec, c.rb(rec, k));
 }
 
+// procedure HeroUseAnim(name: String; obj: Byte; spr: Pointer; x, y: Integer;
+//                       dir: Byte; hotspot: Boolean; a, b: Byte)   (22:720B)
+// Starts a "use" animation of the hero: animation name (max 20 chars) to
+// F6CE, sprite set, target position and parameters into globals. With
+// hotspot set and an action <= 0x2D it adds an empty hotspot for the action.
+void HeroUseAnim(Ctx &c) {
+	Ptr name = c.argP(0x18);
+	uint8_t n = std::min<uint8_t>(c.rb(name), 0x14);
+	c.wb(c.ds(0xF6CE), 0, n);
+	for (int i = 1; i <= n; i++)
+		c.wb(c.ds(0xF6CE), i, c.rb(name, i));
+	c.s8(0xFBDA, 1);
+	c.s8(0xFC22, c.argB(0x16));
+	c.s16(0xFB10, c.argW(0x12));
+	c.s16(0xFB12, c.argW(0x14));
+	c.s16(0xFB98, c.argW(0x10));
+	c.s16(0xFB9A, c.argW(0xE));
+	c.s8(0xFC23, c.argB(0xC));
+	c.s8(0xFC24, c.argB(8));
+	c.s8(0xFC25, c.argB(6));
+	if (c.argB(0xA) && c.g16(0xFB52) <= 0x2D) { // g_action
+		Args a;
+		for (int i = 0; i < 10; i++)
+			a.w(0);
+		a.p(codeStr(c, 22, 0x720A)); // ""
+		a.w(c.g8(0xFB52)).w(1);
+		for (int i = 0; i < 8; i++)
+			a.w(0);
+		c.callFar(22, 0x0A4F, a); // DefineHotspot
+	}
+}
+
+// procedure SetHotspotState(idx: Byte; b1: Byte; w: Word; b2, b3: Byte)   (22:941C)
+// fills entry idx of the 5-byte table at 7EEF (+2 word, +4/+5/+6 bytes)
+// and remembers idx in FC36
+void SetHotspotState(Ctx &c) {
+	uint8_t idx = c.argB(0xE);
+	c.s8(0xFC36, idx);
+	uint16_t e = (uint16_t)(0x7EEF + idx * 5);
+	c.s16((uint16_t)(e + 2), c.argW(0xA));
+	c.s8((uint16_t)(e + 4), c.argB(0xC));
+	c.s8((uint16_t)(e + 5), c.argB(8));
+	c.s8((uint16_t)(e + 6), c.argB(6));
+}
+
+// Mouse cursor sprite (22:39BD, 22:7546): the 32x32 background at linear
+// screen offset lin is saved from the back buffer, the cursor sprite
+// (G_CURSOR_SPRITE, RLE, 0 + count = skip) is laid over it and the block goes
+// out to the screen through the VESA window.
+constexpr uint16_t G_CURSOR_SPRITE = 0x7F38, G_VRAM_BAND = 0xFB6C, G_BANK = 0xFB6E, G_WIN_M1 = 0xFB5A;
+
+static void cursorSaveBackground(Ctx &c, uint32_t lin, uint8_t *buf) {
+	Machine &m = c.m;
+	uint16_t band = (uint16_t)((lin / 64000) << 2);
+	c.s16(G_VRAM_BAND, band);
+	Ptr src = c.gp((uint16_t)(0xF696 + band));
+	uint32_t sBase = m.selBase(src.sel);
+	uint16_t si = (uint16_t)(src.off + lin % 64000);
+	for (int row = 0, di = 0; row < 32; row++) {
+		for (int i = 0; i < 32; i++)
+			buf[di++] = m.read8(sBase + (uint16_t)(si + i));
+		si = (uint16_t)(si + 640);
+		if (si > 0xF9FF) {
+			c.s16(G_VRAM_BAND, (uint16_t)(c.g16(G_VRAM_BAND) + 4));
+			sBase = m.selBase(c.g16((uint16_t)(0xF698 + c.g16(G_VRAM_BAND))));
+			si = (uint16_t)(si - 64000);
+		}
+	}
+}
+
+static void cursorSetSprite(Ctx &c, uint16_t table) {
+	c.s16(G_CURSOR_SPRITE, c.g16(table));
+	c.s16(G_CURSOR_SPRITE + 2, c.g16((uint16_t)(table + 2)));
+	c.s16(0x826B, 0x20);
+	c.s8(0x826D, 0x20);
+	c.s8(0xFC26, 0x10);
+	c.s8(0xFC27, 0x10);
+	c.s8(0x8268, 1);
+	c.s8(0xFC28, 8);
+}
+
+static void cursorBlitAndShow(Ctx &c, uint32_t lin, uint8_t *buf) {
+	Machine &m = c.m;
+	// sprite onto the saved background
+	Ptr spr = c.gp(G_CURSOR_SPRITE);
+	uint32_t pBase = m.selBase(spr.sel);
+	uint16_t sp = spr.off, di = 0;
+	uint16_t width = c.g8(0x826B), skip = (uint16_t)(0x20 - c.g16(0x826B));
+	uint8_t rows = c.g8(0x826D);
+	do {
+		uint16_t cx = width;
+		do {
+			uint8_t b = m.read8(pBase + sp);
+			if (b != 0) {
+				buf[di & 0x3FF] = b;
+				di++;
+				sp++;
+			} else {
+				uint16_t n = (uint8_t)(m.read8(pBase + (uint16_t)(sp + 1)) - 1); // dec al
+				sp = (uint16_t)(sp + 2);
+				di = (uint16_t)(di + n + 1);
+				cx = (uint16_t)(cx - n);
+			}
+		} while (--cx != 0);
+		di = (uint16_t)(di + skip);
+	} while (--rows != 0);
+
+	// out to the screen
+	uint16_t m1 = c.g16(G_WIN_SIZE_M1);
+	c.s16(G_WIN_M1, m1);
+	uint16_t off;
+	if ((uint16_t)(m1 + 1) == 0) {
+		c.s16(G_BANK, (uint16_t)(lin >> 16));
+		off = (uint16_t)lin;
+	} else {
+		c.s16(G_BANK, (uint16_t)(lin / (uint32_t)(m1 + 1)));
+		off = (uint16_t)(lin % (uint32_t)(m1 + 1));
+	}
+	m.setBank(c.g16(G_BANK));
+	auto nextBank = [&]() {
+		c.s16(G_BANK, (uint16_t)(c.g16(G_BANK) + 0x10000u / c.g16(G_WIN_M1)));
+		m.setBank(c.g16(G_BANK));
+	};
+	Ptr win = c.gp(0xF6AE);
+	uint32_t wBase = m.selBase(win.sel);
+	uint16_t wd = (uint16_t)(win.off + off);
+	int bi = 0;
+	for (int row = 0; row < 32; row++) {
+		uint16_t cx = 32;
+		uint32_t end = (uint32_t)wd + cx;
+		if (end > 0xFFFF) {
+			uint16_t rest = (uint16_t)end;
+			for (uint16_t i = 0; i < (uint16_t)(cx - rest); i++)
+				m.write8(wBase + wd++, buf[bi++]);
+			cx = rest;
+			nextBank();
+		}
+		for (uint16_t i = 0; i < cx; i++)
+			m.write8(wBase + wd++, buf[bi++]);
+		if ((uint32_t)wd + 0x260 > 0xFFFF)
+			nextBank();
+		wd = (uint16_t)(wd + 0x260);
+	}
+	c.s8(0xFBC4, 1); // g_cursorVisible
+}
+
+// procedure SetDirectionCursor(dir: Byte; remember: Boolean)   (22:7546,
+// "ScrollInventory" in functions.tsv)
+// Cursor for the cave overview: dir 0 = plain crosshair, 1.. = direction
+// arrows from the table at 7F34. Does nothing while an item cursor is active.
+void SetDirectionCursor(Ctx &c) {
+	if (c.g8(0xFBE9))
+		return;
+	uint8_t dir = c.argB(8);
+	if (c.argB(6))
+		c.s8(0xFC2C, dir);
+	uint8_t buf[0x400];
+	c.s8(0xFBC4, 0);
+	uint32_t lin = (uint32_t)c.g16(0xFB88) * 640u + c.g16(0xFB86); // g_mouseY, g_mouseX
+	cursorSaveBackground(c, lin, buf);
+	if (dir == 0) {
+		c.s8(0xFBE9, 0);
+		cursorSetSprite(c, 0xF6C2);
+	} else
+		cursorSetSprite(c, (uint16_t)(0x7F34 + dir * 4));
+	cursorBlitAndShow(c, lin, buf);
+}
+
+// procedure OverviewCursor   (22:7769)
+// Cave overview (room 5): when the hotspot under the mouse changes, the
+// cursor shows the walking direction to the neighbouring cave. Which hotspot
+// (0x12..0x17) points where depends on the overview position FC29; hotspot 0
+// gets the plain cursor. The original is a long chain of compares; the table
+// was derived from it for every (position, hotspot) pair.
+void OverviewCursor(Ctx &c) {
+	struct Row { uint8_t d12, d13, d14, d15, d16, d17; }; // 0xFF = no change
+	static const Row R_42{4, 2, 0xFF, 0xFF, 0xFF, 0xFF}, R_3{4, 2, 4, 2, 0xFF, 0xFF}, R_6{4, 3, 0xFF, 0xFF, 0xFF, 0xFF},
+	    R_45{4, 5, 0xFF, 0xFF, 0xFF, 0xFF}, R_452{4, 5, 2, 0xFF, 0xFF, 0xFF}, R_2{2, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF},
+	    R_C{4, 2, 3, 0xFF, 0xFF, 0xFF}, R_44{4, 4, 0xFF, 0xFF, 0xFF, 0xFF}, R_1C{4, 2, 4, 2, 5, 5};
+	const Row *r = nullptr;
+	switch (c.g8(0xFC29)) {
+	case 0x01: case 0x02: case 0x04: case 0x05: case 0x08: case 0x0A: case 0x0D: case 0x0E:
+	case 0x11: case 0x12: case 0x17: case 0x18: case 0x19: case 0x1B: case 0x1F: case 0x21:
+	case 0x87: case 0xA2: case 0xA3: case 0xA4: case 0xBF: case 0xDD:
+		r = &R_42; break;
+	case 0x03: r = &R_3; break;
+	case 0x06: r = &R_6; break;
+	case 0x07: case 0x0F: case 0x14: case 0x1D: r = &R_45; break;
+	case 0x09: case 0x1A: case 0xC0: r = &R_452; break;
+	case 0x0B: case 0x24: case 0xA1: case 0xDE: case 0xEB: r = &R_2; break;
+	case 0x0C: r = &R_C; break;
+	case 0x15: case 0x1E: r = &R_44; break;
+	case 0x1C: r = &R_1C; break;
+	default: return;
+	}
+	uint8_t h = c.g8(0xFBF6), dir = 0xFF;
+	if (h == 0)
+		dir = 0;
+	else if (h >= 0x12 && h <= 0x17)
+		dir = (&r->d12)[h - 0x12];
+	if (dir != 0xFF)
+		c.callFar(22, 0x7546, Args().w(dir).w(1)); // SetDirectionCursor
+}
+
 // procedure InventoryRefresh   (22:0508; "HotspotsEnable" in functions.tsv)
 // Fills the 12 visible inventory slots from the item list at DS:E197,
 // starting at the scroll position: slot object (sprite, size, draw mode,
@@ -1005,6 +1209,10 @@ Register reg({
 	{"VerbIconClass", 22, 0x091F, 8, FAR, VerbIconClass},
 	{"InventoryRefresh", 22, 0x0508, 0, FAR, InventoryRefresh},
 	{"DefineHotspot", 22, 0x0A4F, 0x2C, FAR, DefineHotspot},
+	{"HeroUseAnim", 22, 0x720B, 0x16, FAR, HeroUseAnim},
+	{"SetHotspotState", 22, 0x941C, 0xA, FAR, SetHotspotState},
+	{"OverviewCursor", 22, 0x7769, 0, FAR, OverviewCursor},
+	{"SetDirectionCursor", 22, 0x7546, 4, FAR, SetDirectionCursor},
 	{"HeroWalkUpdate", 22, 0x28BB, 0, FAR, HeroWalkUpdate},
 	{"AnimateObjects", 22, 0x33DA, 0, FAR, AnimateObjects},
 	{"EndFrame", 22, 0x339D, 0, FAR, EndFrame},

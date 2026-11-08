@@ -1,124 +1,32 @@
-// Port of 22:39BD, written but NOT registered: no test scenario reaches the
-// drawing path yet (the cursor only changes to an item with the "... mit"
-// verbs, which no item in the first room offers). Register it in
-// src/native/engine.cpp ({"SetCursorItem", 22, 0x39BD, 4, FAR, ...}) once a
-// scenario (e.g. from a savegame) can verify it.
-// Needs G_WIN_SIZE_M1 = 0x0030.
+// Port of 22:39BD, written but NOT registered: no test scenario switches the
+// cursor to an item yet (only the "... mit" verbs do; the test savegame has
+// no such item). The drawing helpers (cursorSaveBackground, cursorSetSprite,
+// cursorBlitAndShow in src/native/engine.cpp) are verified through
+// SetDirectionCursor. Register it in src/native/engine.cpp
+// ({"SetCursorItem", 22, 0x39BD, 4, FAR, SetCursorItem}) once a scenario can
+// verify it.
 
 // procedure SetCursorItem(item: Byte; keep: Boolean)   (22:39BD)
-// Switches the mouse cursor to an inventory item (0 = default arrow) and
-// draws it at once: 32x32 pixels from the back buffer at the old cursor
-// position, the item sprite (RLE, 0 + count = skip) on top, out to the
-// screen through the VESA window.
+// Switches the mouse cursor to an inventory item (0 = default crosshair) and
+// draws it at once at the old cursor position.
 void SetCursorItem(Ctx &c) {
-	constexpr uint16_t G_CURSOR_ITEM = 0xFC17, G_CURSOR_SPRITE = 0x7F38, G_VRAM_BAND = 0xFB6C;
-	constexpr uint16_t G_BANK = 0xFB6E, G_WIN_M1 = 0xFB5A;
-	Machine &m = c.m;
 	uint8_t item = c.argB(8);
-	if (c.g8(G_CURSOR_ITEM) == item)
+	if (c.g8(0xFC17) == item) // g_cursorItem
 		return;
-	c.s8(G_CURSOR_ITEM, item);
+	c.s8(0xFC17, item);
 	if (c.argB(6))
 		c.s8(0xFC16, item);
 	uint8_t buf[0x400];
 	c.s8(0xFBC4, 0); // g_cursorVisible
 	uint32_t lin = (uint32_t)(uint16_t)(c.g16(0xFB84) - c.g8(0xFC27)) * 640u + (uint16_t)(c.g16(0xFB82) - c.g8(0xFC26));
-
-	// save the 32x32 background
-	uint16_t band = (uint16_t)((lin / 64000) << 2);
-	c.s16(G_VRAM_BAND, band);
-	Ptr src = c.gp((uint16_t)(0xF696 + band));
-	uint32_t sBase = m.selBase(src.sel);
-	uint16_t si = (uint16_t)(src.off + lin % 64000);
-	for (int row = 0, di = 0; row < 32; row++) {
-		for (int i = 0; i < 32; i++)
-			buf[di++] = m.read8(sBase + (uint16_t)(si + i));
-		si = (uint16_t)(si + 640);
-		if (si > 0xF9FF) {
-			c.s16(G_VRAM_BAND, (uint16_t)(c.g16(G_VRAM_BAND) + 4));
-			sBase = m.selBase(c.g16((uint16_t)(0xF698 + c.g16(G_VRAM_BAND))));
-			si = (uint16_t)(si - 64000);
-		}
-	}
-
-	// new cursor sprite and hotspot
-	if (item == 0) {
-		c.s16(G_CURSOR_SPRITE, c.g16(0xF6C2));
-		c.s16(G_CURSOR_SPRITE + 2, c.g16(0xF6C4));
-	} else {
+	cursorSaveBackground(c, lin, buf);
+	if (item == 0)
+		cursorSetSprite(c, 0xF6C2);
+	else {
 		c.s8(0xFBE9, 1);
-		c.s16(G_CURSOR_SPRITE, c.g16((uint16_t)(0x899C + item * 4)));
-		c.s16(G_CURSOR_SPRITE + 2, c.g16((uint16_t)(0x899E + item * 4)));
+		cursorSetSprite(c, (uint16_t)(0x899C + item * 4));
 	}
-	c.s16(0x826B, 0x20);
-	c.s8(0x826D, 0x20);
-	c.s8(0xFC26, 0x10);
-	c.s8(0xFC27, 0x10);
-	c.s8(0x8268, 1);
-	c.s8(0xFC28, 8);
 	if (item == 0)
 		c.s8(0xFBE9, 0);
-
-	// sprite onto the saved background
-	Ptr spr = c.gp(G_CURSOR_SPRITE);
-	uint32_t pBase = m.selBase(spr.sel);
-	uint16_t sp = spr.off, di = 0;
-	uint16_t width = c.g8(0x826B), skip = (uint16_t)(0x20 - c.g16(0x826B));
-	uint8_t rows = c.g8(0x826D);
-	do {
-		uint16_t cx = width;
-		do {
-			uint8_t b = m.read8(pBase + sp);
-			if (b != 0) {
-				buf[di & 0x3FF] = b;
-				di++;
-				sp++;
-			} else {
-				uint16_t n = (uint8_t)(m.read8(pBase + (uint16_t)(sp + 1)) - 1); // dec al
-				sp = (uint16_t)(sp + 2);
-				di = (uint16_t)(di + n + 1);
-				cx = (uint16_t)(cx - n);
-			}
-		} while (--cx != 0);
-		di = (uint16_t)(di + skip);
-	} while (--rows != 0);
-
-	// out to the screen
-	uint16_t m1 = c.g16(G_WIN_SIZE_M1);
-	c.s16(G_WIN_M1, m1);
-	uint16_t off;
-	if ((uint16_t)(m1 + 1) == 0) {
-		c.s16(G_BANK, (uint16_t)(lin >> 16));
-		off = (uint16_t)lin;
-	} else {
-		c.s16(G_BANK, (uint16_t)(lin / (uint32_t)(m1 + 1)));
-		off = (uint16_t)(lin % (uint32_t)(m1 + 1));
-	}
-	m.setBank(c.g16(G_BANK));
-	auto nextBank = [&]() {
-		c.s16(G_BANK, (uint16_t)(c.g16(G_BANK) + 0x10000u / c.g16(G_WIN_M1)));
-		m.setBank(c.g16(G_BANK));
-	};
-	Ptr win = c.gp(0xF6AE);
-	uint32_t wBase = m.selBase(win.sel);
-	uint16_t wd = (uint16_t)(win.off + off);
-	int bi = 0;
-	for (int row = 0; row < 32; row++) {
-		uint16_t cx = 32;
-		uint32_t end = (uint32_t)wd + cx;
-		if (end > 0xFFFF) {
-			uint16_t rest = (uint16_t)end;
-			for (uint16_t i = 0; i < (uint16_t)(cx - rest); i++)
-				m.write8(wBase + wd++, buf[bi++]);
-			cx = rest;
-			nextBank();
-		}
-		for (uint16_t i = 0; i < cx; i++)
-			m.write8(wBase + wd++, buf[bi++]);
-		if ((uint32_t)wd + 0x260 > 0xFFFF)
-			nextBank();
-		wd = (uint16_t)(wd + 0x260);
-	}
-	c.s8(0xFBC4, 1);
+	cursorBlitAndShow(c, lin, buf);
 }
-
