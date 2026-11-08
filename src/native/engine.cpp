@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cstring>
 // Room engine: per-frame bookkeeping, hotspots, status line (segments 5, 22).
 #include "native.h"
@@ -12,7 +13,7 @@ constexpr uint16_t HERO = 0x3D21; // object 2
 constexpr uint16_t G_MOUSE_X = 0xFB86, G_MOUSE_Y = 0xFB88;
 constexpr uint16_t G_HOTSPOTS = 0xC118; // 15 bytes each: +0 enabled, +2 x1, +4 y1, +6 x2, +8 y2
 constexpr uint16_t G_STATUS_TEXT = 0xF6FA;
-constexpr uint16_t G_VESA_WRITE_WIN = 0xFB72;
+constexpr uint16_t G_VESA_WRITE_WIN = 0xFB72, G_WIN_SIZE_M1 = 0x0030;
 constexpr uint16_t G_WINDOW_SEL = 0x012E;
 
 Ptr object(Ctx &c, int n) { return c.ds((uint16_t)(0x3633 + n * 0x377)); }
@@ -479,6 +480,59 @@ void HeroWalkUpdate(Ctx &c) {
 		}
 }
 
+// procedure VerbIconClass(slot: Byte; var rec: TVerbRecord; verb: Byte)   (22:091F)
+// rec[9+slot] := icon class of the verb (which icon the verb menu shows)
+void verbIconClass(Ctx &c, uint8_t slot, Ptr rec, uint8_t verb) {
+	int cls;
+	switch (verb) {
+	case 0: cls = 0; break;
+	case 0x0C: case 0x12: cls = 1; break;
+	case 0x02: case 0x05: case 0x08: case 0x09: case 0x0D: case 0x0E: case 0x0F:
+	case 0x18: case 0x1F: case 0x17: case 0x21: case 0x22: case 0x1A: cls = 2; break;
+	case 0x03: cls = 3; break;
+	case 0x1C: case 0x15: case 0x23: cls = 4; break;
+	case 0x04: cls = 5; break;
+	case 0x01: cls = 6; break;
+	case 0x06: case 0x07: case 0x0B: case 0x10: case 0x13: case 0x1E: cls = 7; break;
+	case 0x0A: case 0x16: case 0x1D: case 0x11: case 0x20: cls = 8; break;
+	default: return;
+	}
+	c.wb(rec, 9 + slot, (uint8_t)cls);
+}
+
+void VerbIconClass(Ctx &c) { verbIconClass(c, c.argB(0xC), c.argP(8), c.argB(6)); }
+
+// procedure InventoryRefresh   (22:0508; "HotspotsEnable" in functions.tsv)
+// Fills the 12 visible inventory slots from the item list at DS:E197,
+// starting at the scroll position: slot object (sprite, size, draw mode,
+// hotspot id) and verb record (name, five verbs with targets and icons).
+void InventoryRefresh(Ctx &c) {
+	constexpr uint16_t G_INV_SCROLL = 0xFBF8, G_INV_ITEMS = 0xE197, G_ITEMS = 0xC3FF;
+	for (int i = 1; i <= 12; i++) {
+		Ptr o = c.ds((uint16_t)(0x93F7 + i * 0x377));
+		uint8_t item = c.g8((uint16_t)(G_INV_ITEMS + c.g8(G_INV_SCROLL) + i - 1));
+		c.ww(o, 0x10, c.g16((uint16_t)(0x899C + item * 4)));
+		c.ww(o, 0x12, c.g16((uint16_t)(0x899E + item * 4)));
+		c.ww(o, 0x343, c.g16(0x8CD3));
+		c.wb(o, 0x345, c.g8(0x8CD5));
+		c.wb(o, 0x340, 1);
+		c.wb(o, 0, 1);
+		c.wb(o, 0x35C, item == 1 ? 0 : 1);
+		c.ww(o, 0x230, c.g16((uint16_t)(0x8BBE + item * 2)));
+		Ptr rec = c.ds((uint16_t)(0xD0F4 + (i + 1) * 0x2F));
+		uint16_t it = (uint16_t)(G_ITEMS + item * 0x29);
+		uint8_t len = std::min<uint8_t>(c.g8(it), 0x1E); // name := item name (String[30])
+		c.wb(rec, 0x10, len);
+		for (int k = 1; k <= len; k++)
+			c.wb(rec, 0x10 + k, c.g8((uint16_t)(it + k)));
+		for (int k = 0; k < 5; k++) {
+			c.wb(rec, k, c.g8((uint16_t)(it + 0x16 + k)));
+			c.wb(rec, 5 + k, c.g8((uint16_t)(it + 0x1B + k)));
+			verbIconClass(c, (uint8_t)(k + 1), rec, c.rb(rec, k));
+		}
+	}
+}
+
 // procedure HandleInput   (4:0C4A)
 // Nested in RoomLoop (frame link at [bp+6], passed on to VerbMenu). Opens
 // the inventory bar when the mouse reaches the top edge, handles clicks on
@@ -593,7 +647,7 @@ void HandleInput(Ctx &c) {
 			c.s8(G_LEFT_PRESSED, 1);
 			if (c.g8(G_SCROLL) > 1) {
 				c.s8(G_SCROLL, (uint8_t)(c.g8(G_SCROLL) - 1));
-				c.callFar(22, 0x0508); // HotspotsEnable
+				InventoryRefresh(c);
 				c.callFar(22, 0x2E07, Args().w(1));
 			}
 		}
@@ -611,7 +665,7 @@ void HandleInput(Ctx &c) {
 			c.s8(G_RIGHT_PRESSED, 1);
 			if (c.g8((uint16_t)(G_INVENTORY + c.g8(G_SCROLL) + 0x0C)) != 1) {
 				c.s8(G_SCROLL, (uint8_t)(c.g8(G_SCROLL) + 1));
-				c.callFar(22, 0x0508); // HotspotsEnable
+				InventoryRefresh(c);
 				c.callFar(22, 0x2E07, Args().w(1));
 			}
 		}
@@ -918,6 +972,8 @@ Register reg({
 	{"LinkStartEnd", 22, 0x1CBB, 0, FAR, LinkStartEnd},
 	{"BuildWaypointGraph", 22, 0x1BC6, 0, FAR, BuildWaypointGraph},
 	{"HandleInput", 4, 0x0C4A, 2, FAR, HandleInput},
+	{"VerbIconClass", 22, 0x091F, 8, FAR, VerbIconClass},
+	{"InventoryRefresh", 22, 0x0508, 0, FAR, InventoryRefresh},
 	{"HeroWalkUpdate", 22, 0x28BB, 0, FAR, HeroWalkUpdate},
 	{"AnimateObjects", 22, 0x33DA, 0, FAR, AnimateObjects},
 	{"EndFrame", 22, 0x339D, 0, FAR, EndFrame},
