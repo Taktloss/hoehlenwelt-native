@@ -389,15 +389,16 @@ def ins_ud(i, seg):
     return use, d
 
 
-def callee_inputs(seg, off):
+def callee_inputs(seg, off, ret_live=frozenset()):
     """registers (ax..di, es) whose value at entry the callee uses (liveness
     over its own code; calls inside count with their inputs)"""
-    if (seg, off) in _INPUTS:
-        return _INPUTS[(seg, off)]
-    if ADDR2NAME.get((seg, off)) in STACK_ONLY:
+    key = (seg, off) if not ret_live else (seg, off, 'ret')
+    if key in _INPUTS:
+        return _INPUTS[key]
+    if not ret_live and ADDR2NAME.get((seg, off)) in STACK_ONLY:
         _INPUTS[(seg, off)] = set()
         return set()
-    _INPUTS[(seg, off)] = set()  # recursion: assume nothing
+    _INPUTS[key] = set()  # recursion: assume nothing
     load_asm()
     code, nxt = ASM.get(seg, {}), NEXT.get(seg, {})
     succ, ud, todo, seen, insn = {}, {}, [off], set(), {}
@@ -439,7 +440,7 @@ def callee_inputs(seg, off):
     while changed:
         changed = False
         for a in sorted(seen, reverse=True):
-            out = set()
+            out = set(ret_live) if insn[a]['op'] in ('ret', 'retf') else set()
             for x in succ[a]:
                 out |= live[x]
             use, d = ud[a]
@@ -459,7 +460,7 @@ def callee_inputs(seg, off):
                 live[a] = new
                 changed = True
     res = {UNIT2REG[u] for u in live.get(off, ()) if u in UNIT2REG}
-    _INPUTS[(seg, off)] = res
+    _INPUTS[key] = res
     return res
 
 
@@ -577,7 +578,9 @@ def results_needed(seg, off):
     (assembler helpers return values in any register)"""
     need = set()
     for sg, ra in call_sites(seg, off):
-        need |= callee_inputs(sg, ra)
+        # registers still unchanged at the caller's own return are its
+        # results as well (assembler stubs: call helper; retf)
+        need |= callee_inputs(sg, ra, ALLUNITS)
     return need
 
 
@@ -1283,6 +1286,8 @@ class Func:
             raise Unsupported('callers use the flags it returns')
         f = st['flags']
         if f is None:
+            if st['cpuf']:
+                return  # still the flags of the last guest call
             raise Unsupported('flags as result without a flag record')
         if f[0] == 'cpu':
             # flags of a guest call or interrupt: still in the CPU unless a
@@ -1416,7 +1421,8 @@ class Func:
         out = []
         st = {'depth': b.depth, 'ds': b.ds, 'flags': None, 'popped': set(), 'late': set(),
               'dg': set(getattr(b, 'dg', None) or ()),  # registers/slots holding DGROUP
-              'spreg': getattr(b, 'spreg', None)}  # register holding a copy of SP
+              'spreg': getattr(b, 'spreg', None),  # register holding a copy of SP
+              'cpuf': getattr(b, 'cpuf', False)}  # the CPU flags are those of the last guest call
         if n in self.flag_in:
             if len(b.pred) != 1 or b.pred[0] not in self.exit_flags:
                 raise Unsupported('flags from several predecessors at %04X' % self.ins[b.start]['a'])
@@ -1432,7 +1438,12 @@ class Func:
                 sb.depth, sb.ds = st['depth'], st['ds']
                 sb.dg = set(st['dg'])
                 sb.spreg = st['spreg']
+                sb.cpuf = st['cpuf']
             else:
+                if getattr(sb, 'cpuf', False) and not st['cpuf']:
+                    if getattr(sb, 'out_depth', None) is not None:
+                        sb.cpuf_broken = True
+                    sb.cpuf = False
                 if getattr(sb, 'dg', None) is not None:
                     sb.dg &= st['dg']
                 if getattr(sb, 'spreg', None) != st['spreg']:
@@ -1515,7 +1526,13 @@ class Func:
         o, ops, a = i['op'], i['ops'], i['a']
         where = '%d:%04X %s' % (self.seg, a, i['txt'])
         try:
+            if o in ('ret', 'retf') and getattr(blk, 'cpuf_broken', False):
+                raise Unsupported('flags of a call on one path only')
             self._lift(k, i, o, ops, st, out, blk, n)
+            if o in ('call', 'callf', 'int', 'lcall'):
+                st['cpuf'] = True
+            elif o in FLAG_WRITERS or o in ('clc', 'stc', 'cmc', 'popf', 'sahf') or o.split()[-1][:4] in ('scas', 'cmps'):
+                st['cpuf'] = False
             if is_noreturn(o, i['txt'][len(o):]):
                 blk.term = ('ret',)
         except Unsupported as e:
@@ -1770,6 +1787,14 @@ class Func:
                 r = op('-', C(0), v, size)
             else:
                 r = op('^', v, C(MASK[size]), size)
+            if o == 'neg' and self.consumer(k) in ('adc', 'sbb', 'jb', 'jae', 'rcl', 'rcr'):
+                # neg: CF = operand != 0 (32-bit negation: neg ax; sbb dx, 0)
+                t = self.temp(16)
+                out.append(('set', t, ('rel', '>', v, C(0), size)))  # as a value: 0/1
+                self.write(x, r, st, out, size)
+                out.append(('set', 'cf', ('v', t)))
+                self.setflags(st, out, 'cf', ('v', 'cf'), None, 16)
+                return
             self.write(x, r, st, out, size)
             if o != 'not':
                 self.setflags(st, out, 'zres', self.read(x, st, size), None, size)
