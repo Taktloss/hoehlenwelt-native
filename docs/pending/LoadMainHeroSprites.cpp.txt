@@ -1,0 +1,55 @@
+// Ports of 22:9B80 and 22:9AD0, written but NOT registered: no test scenario
+// calls them (9B80 from RunSequence for a few sequences, 9AD0 from a
+// dialogue at 19:35BC). Register in src/native/engine.cpp:
+//   {"LoadMainHeroSprites", 22, 0x9B80, 2, FAR, LoadMainHeroSprites},
+//   {"sub_22_9AD0", 22, 0x9AD0, 0, FAR, sub_22_9AD0},
+
+// procedure LoadMainHeroSprites(mask: Boolean)   (22:9B80)
+// The first 40 SpriteSetLoad calls of RegisterHeroSprites: reloads only the
+// main hero's sprite set 2BCE (the original repeats the calls verbatim).
+void LoadMainHeroSprites(Ctx &c) {
+	const auto &tab = c.argB(6) ? kHeroSpritesMask : kHeroSpritesPlain;
+	for (int i = 0; i < 40; i++)
+		c.callFar(24, 0x401D, Args().p(c.ds(tab[i][0])).w(tab[i][1]).w(tab[i][2]).w(tab[i][3])); // SpriteSetLoad
+}
+
+
+// procedure sub_22_9AD0   (22:9AD0), derived by tools/derive_setup.py
+void sub_22_9AD0(Ctx &c) {
+	if (c.g8(0x251F)) {
+		c.callFar(22, 0x0849, Args().w(0x2F)); // sub_22_0849
+		c.callFar(22, 0x0508, Args()); // HotspotsEnable
+	}
+	if (c.g8(0x2520)) {
+		c.callFar(22, 0x0849, Args().w(0x30)); // sub_22_0849
+		c.callFar(22, 0x0508, Args()); // HotspotsEnable
+	}
+	if (c.g8(0x2521)) {
+		c.callFar(22, 0x0849, Args().w(0x31)); // sub_22_0849
+		c.callFar(22, 0x0508, Args()); // HotspotsEnable
+	}
+	if (c.g8(0x2522)) {
+		c.callFar(22, 0x0849, Args().w(0x32)); // sub_22_0849
+		c.callFar(22, 0x0508, Args()); // HotspotsEnable
+	}
+	if (c.g8(0x2523)) {
+		c.callFar(22, 0x0849, Args().w(0x33)); // sub_22_0849
+		c.callFar(22, 0x0508, Args()); // HotspotsEnable
+	}
+	if (c.g8(0x2524)) {
+		c.callFar(22, 0x0849, Args().w(0x34)); // sub_22_0849
+		c.callFar(22, 0x0508, Args()); // HotspotsEnable
+	}
+	if (c.g8(0x2525)) {
+		c.callFar(22, 0x0849, Args().w(0x35)); // sub_22_0849
+		c.callFar(22, 0x0508, Args()); // HotspotsEnable
+	}
+	if (c.g8(0x2526)) {
+		c.callFar(22, 0x0849, Args().w(0x36)); // sub_22_0849
+		c.callFar(22, 0x0508, Args()); // HotspotsEnable
+	}
+	if (c.g8(0x2527)) {
+		c.callFar(22, 0x0849, Args().w(0x37)); // sub_22_0849
+		c.callFar(22, 0x0508, Args()); // HotspotsEnable
+	}
+}
