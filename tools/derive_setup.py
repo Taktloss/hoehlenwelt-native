@@ -78,7 +78,7 @@ class Setup:
             if t <= i:
                 raise Unsupported('%d:%04X backward jump (loop)' % (self.seg, a))
             return [t] if op == 'jmp' else [t, i + 1]
-        if op == 'retf':
+        if op in ('retf', 'ret'):
             return [self.n]  # function exit
         return [i + 1]
 
@@ -108,7 +108,7 @@ class Setup:
             where = '%d:%04X %s %s' % (self.seg, a, op, arg)
             if (op == 'push' and arg == 'bp') or arg == 'bp, sp' or op in ('enter', 'leave'):
                 pass
-            elif op == 'retf':
+            elif op in ('retf', 'ret'):
                 break
             elif op == 'forcopy':
                 first, last, src, dst = arg
@@ -125,7 +125,8 @@ class Setup:
                 st['ranges'] = {}
             elif op == 'mov' and re.match(r'byte ptr \[[^\]]+\], al$', arg) and st.get('al', ('',))[0] == 'g8':
                 w = addr_of(arg[9:-4])
-                out.append(ind + 'c.s8(0x%04X, c.g8(0x%04X));' % (w, st['al'][1]))
+                v = st['al'][1]
+                out.append(ind + 'c.s8(0x%04X, %s);' % (w, v if isinstance(v, str) else 'c.g8(0x%04X)' % v))
                 st['ranges'] = {}
             elif op == 'cmp' and re.match(r'byte ptr \[bp \+ (0x[0-9a-f]+|\d+)\], ', arg):
                 m = re.match(r'byte ptr \[bp \+ (\S+)\], (\S+)$', arg)  # a byte argument
@@ -141,9 +142,14 @@ class Setup:
                 st['ranges'] = {**st['ranges'], v: (num(m.group(2)) & 0xFF,) * 2}
             elif op == 'cmp' and re.match(r'al, byte ptr \[[^\]]+\]$', arg) and st.get('al', ('',))[0] == 'g8':
                 # two globals compared: their difference against 0
-                fl = '(c.g8(0x%04X) - c.g8(0x%04X))' % (st['al'][1], addr_of(arg[13:]))
+                v = st['al'][1]
+                fl = '(%s - c.g8(0x%04X))' % (v if isinstance(v, str) else 'c.g8(0x%04X)' % v, addr_of(arg[13:]))
                 st['flags'] = (fl, 0)
                 st['ranges'] = {**st['ranges'], fl: (-255, 255)}
+            elif op == 'cmp' and re.match(r'ax, (0x[0-9a-f]+|\d+)$', arg) and 'axm' in st:
+                fl = 'c.g16(0x%04X)' % st['axm']
+                st['flags'] = (fl, num(arg[4:]))
+                st['ranges'] = {**st['ranges'], fl: st['ranges'].get(fl, (0, 0xFFFF))}
             elif op == 'cmp' and re.match(r'word ptr \[(0x[0-9a-f]+|g_\w+)\], (0x[0-9a-f]+|\d+)$', arg):
                 m = re.match(r'word ptr (\[[^\]]+\]), (\S+)$', arg)
                 fl = 'c.g16(0x%04X)' % addr_of(m.group(1))
@@ -152,14 +158,21 @@ class Setup:
             elif op == 'cmp' and arg.startswith('byte ptr ['):
                 m = re.match(r'byte ptr (\[[^\]]+\]), (\S+)$', arg)
                 st['flags'] = (addr_of(m.group(1)), num(m.group(2)))
+            elif op == 'mov' and re.match(r'al, byte ptr \[bp \+ (0x[0-9a-f]+|\d+)\]$', arg):
+                st['al'] = ('g8', 'c.argB(%d)' % num(re.search(r'\+ (\S+)\]', arg).group(1)))  # a byte argument
+                st.pop('axm', None)
+                st.pop('ax', None)
             elif op == 'mov' and arg.startswith('al, byte ptr ['):
                 st['al'] = ('g8', addr_of(arg[13:]))
+                st.pop('axm', None)
                 st.pop('ax', None)
             elif op == 'mov' and re.match(r'al, (0x[0-9a-f]+|\d+)$', arg):
                 st['al'] = ('imm', num(arg.split(',')[1]))
+                st.pop('axm', None)
                 st.pop('ax', None)
             elif op == 'inc' and arg == 'ax' and st.get('al', ('',))[0] == 'imm':
                 st['al'] = ('imm', st['al'][1] + 1)
+                st.pop('axm', None)
                 st.pop('ax', None)
             elif op == 'cmp' and arg.startswith('al,') and st.get('al', ('',))[0] == 'g8':
                 st['flags'] = (st['al'][1], num(arg.split(',')[1]))
@@ -222,7 +235,9 @@ class Setup:
             elif op == 'push' and arg == 'ds':
                 st['pushes'].append(('ds',))
             elif op == 'push' and arg == 'di':
-                if st['pushes'] and st['pushes'][-1] == ('ds',):
+                if st['pushes'] and st['pushes'][-1] == ('ds',) and st['di'][0] == 'recptr':
+                    st['pushes'][-1] = ('expr_p', st['di'][1])  # computed pointer into the data segment
+                elif st['pushes'] and st['pushes'][-1] == ('ds',):
                     st['pushes'][-1] = ('dptr', st['di'][1])  # pointer into the data segment
                 else:
                     st['pushes'].append(st['di'])
@@ -232,13 +247,19 @@ class Setup:
                 st['pushes'].append(('g16', addr_of(arg[9:])))
             elif op == 'push' and arg == 'ax' and st.get('al'):
                 st['pushes'].append(st.pop('al'))
-            elif op == 'mov' and arg.startswith('byte ptr ['):
+            elif op == 'mov' and re.match(r'byte ptr \[di \+ (0x[0-9a-f]+)\], (0x[0-9a-f]+|\d+)$', arg) \
+                    and st.get('di', ('',))[0] == 'rec':
+                m = re.match(r'byte ptr \[di \+ (\S+)\], (\S+)$', arg)  # a byte of an object record
+                out.append(ind + 'c.s8((uint16_t)(%s + 0x%04X), %d);' % (st['di'][1], num(m.group(1)), num(m.group(2)) & 0xFF))
+                st['ranges'] = {}  # may hit any global
+            elif op == 'mov' and re.match(r'byte ptr \[[^\]]+\], (0x[0-9a-f]+|\d+)$', arg):
                 m = re.match(r'byte ptr (\[[^\]]+\]), (\S+)$', arg)
                 w, v = addr_of(m.group(1)), num(m.group(2))
                 out += em.effect(('w8', w, v), ind)
                 st['ranges'] = {**{k: r for k, r in st['ranges'].items() if not isinstance(k, str)}, w: (v & 0xFF, v & 0xFF)}
             elif op == 'xor' and arg == 'ax, ax':
                 st['ax'] = 0
+                st.pop('axm', None)
                 st.pop('al', None)
             elif op == 'mov' and (re.match(r'word ptr \[[^\]]+\], (0x[0-9a-f]+|\d+)$', arg)
                                   or (arg.endswith('], ax') and arg.startswith('word ptr [') and 'ax' in st)):
@@ -246,6 +267,25 @@ class Setup:
                 w = addr_of(m.group(1))
                 out += em.effect(('w16', w, st['ax'] if m.group(2) == 'ax' else num(m.group(2))), ind)
                 st['ranges'] = {k: r for k, r in st['ranges'].items() if k not in (w, w + 1) and not isinstance(k, str)}
+            elif op == 'imul' and arg == 'di, ax, 0x377' and st.get('al', ('',))[0] == 'g8':
+                v = st.pop('al')[1]
+                st['di'] = ('rec', '(uint16_t)(%s * 0x377)' % (v if isinstance(v, str) else 'c.g8(0x%04X)' % v))
+            elif op == 'add' and re.match(r'di, (0x[0-9a-f]+)$', arg) and st.get('di', ('',))[0] == 'rec':
+                st['di'] = ('recptr', '(uint16_t)(%s + 0x%04X)' % (st['di'][1], num(arg[4:])))
+            elif op in ('inc', 'dec') and re.match(r'word ptr \[[^\]]+\]$', arg):
+                w = addr_of(arg[9:])
+                out.append(ind + 'c.s16(0x%04X, (uint16_t)(c.g16(0x%04X) %s 1));' % (w, w, '+' if op == 'inc' else '-'))
+                st['ranges'] = {}
+            elif op in ('add', 'sub') and re.match(r'word ptr \[[^\]]+\], (0x[0-9a-f]+|\d+)$', arg):
+                m = re.match(r'word ptr (\[[^\]]+\]), (\S+)$', arg)
+                w = addr_of(m.group(1))
+                out.append(ind + 'c.s16(0x%04X, (uint16_t)(c.g16(0x%04X) %s %d));' % (w, w, '+' if op == 'add' else '-', num(m.group(2))))
+                st['ranges'] = {}
+            elif op in ('add', 'sub') and re.match(r'byte ptr \[[^\]]+\], (0x[0-9a-f]+|\d+)$', arg):
+                m = re.match(r'byte ptr (\[[^\]]+\]), (\S+)$', arg)
+                w = addr_of(m.group(1))
+                out.append(ind + 'c.s8(0x%04X, (uint8_t)(c.g8(0x%04X) %s %d));' % (w, w, '+' if op == 'add' else '-', num(m.group(2))))
+                st['ranges'] = {k: r for k, r in st['ranges'].items() if k != w and not isinstance(k, str)}
             elif op in ('inc', 'dec') and arg.startswith('byte ptr ['):
                 w = addr_of(arg[9:])
                 out += em.effect((op + '8', w), ind)
@@ -255,6 +295,15 @@ class Setup:
                     raise Unsupported(where + ' (push ds without a pointer)')
                 out += em.effect(('call', arg, tuple(st['pushes'])), ind)
                 st = {'pushes': [], 'ranges': {}}  # a called function may change any flag
+                st['al'] = ('ret', len(out) - 1)  # AL = the function result
+                st.pop('axm', None)
+            elif op == 'mov' and re.match(r'byte ptr \[[^\]]+\], al$', arg) and st.get('al', ('',))[0] == 'ret' \
+                    and st['al'][1] == len(out) - 1:
+                # the result of the call just before stored: fold the call in
+                call, _, comment = out[-1].partition('; //')
+                w = addr_of(arg[9:-4])
+                out[-1] = '%sc.s8(0x%04X, (uint8_t)%s); //%s' % (ind, w, call.strip(), comment)
+                st.pop('al')
             else:
                 raise Unsupported(where)
             i += 1

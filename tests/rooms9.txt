@@ -1,0 +1,76 @@
+# Jumps into rooms 3A and 28 (flag 251D clear: script 9:14E9) and uses the
+# verbs those room scripts handle on their hotspots (verifier only; the
+# shots are reported, the room entry timing differs with native code).
+3000 key 1
+6000 key 1
+9000 key 1
+11000 poke 26 0xFC0C 0x3A
+11000 poke 26 0xFBD9 1
+18000 shot tr3A
+18000 action 1 0x15
+21000 action 1 0x16
+24000 action 1 0x17
+27000 action 1 0x18
+30000 action 1 0x19
+33000 action 1 0x1a
+36000 action 1 0x1b
+39000 action 1 0x1c
+42000 action 1 0x1d
+45000 action 1 0x1e
+48000 action 1 0x1f
+51000 action 4 0x15
+54000 action 4 0x16
+57000 action 4 0x17
+60000 action 4 0x18
+63000 action 4 0x19
+66000 action 4 0x1a
+69000 action 4 0x1b
+72000 action 4 0x1c
+75000 action 4 0x1d
+78000 action 4 0x1e
+81000 action 4 0x1f
+84000 action 7 0x15
+87000 action 7 0x16
+90000 action 7 0x17
+93000 action 7 0x18
+96000 action 7 0x19
+99000 action 7 0x1a
+102000 action 7 0x1b
+105000 action 7 0x1c
+108000 action 7 0x1d
+111000 action 7 0x1e
+114000 action 7 0x1f
+117000 shot t3A
+119000 poke 26 0x251D 0
+119000 poke 26 0xFC0C 0x28
+119000 poke 26 0xFBD9 1
+126000 shot tr28
+126000 action 1 0x12
+129000 action 1 0x13
+132000 action 1 0x14
+135000 action 1 0x15
+138000 action 1 0x16
+141000 action 1 0x17
+144000 action 1 0x18
+147000 action 1 0x19
+150000 action 1 0x1a
+153000 action 3 0x12
+156000 action 3 0x13
+159000 action 3 0x14
+162000 action 3 0x15
+165000 action 3 0x16
+168000 action 3 0x17
+171000 action 3 0x18
+174000 action 3 0x19
+177000 action 3 0x1a
+180000 action 4 0x12
+183000 action 4 0x13
+186000 action 4 0x14
+189000 action 4 0x15
+192000 action 4 0x16
+195000 action 4 0x17
+198000 action 4 0x18
+201000 action 4 0x19
+204000 action 4 0x1a
+207000 shot t28
+209000 quit
