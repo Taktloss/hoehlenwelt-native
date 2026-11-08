@@ -166,7 +166,10 @@ def disasm(seg, off):
             seen.add(a)
             op, args, cm = code[a]
             if (op in JCC or op in ('jmp', 'loop', 'jcxz')) and args.startswith('loc_'):
-                todo.append(int(args.split('_')[-1], 16))
+                t_ = int(args.split('_')[-1], 16)
+                if op == 'jmp' and (seg, t_) in JUMP_OUT:
+                    break
+                todo.append(t_)
             if op in ('jmp', 'ret', 'retf', 'iret') or is_noreturn(op, args) or isr_exit(seg, a):
                 break
             a = NEXT.get(seg, {}).get(a)
@@ -175,6 +178,16 @@ def disasm(seg, off):
 
 
 NORETURN = {'SYS_Halt', 'SYS_RunError'}  # end the program
+# shared exits functions jump to with their entry stack (runtime error
+# with the return address as error location): the native code leaves
+# through c.jumpOut()
+JUMP_OUT = {(25, 0x026D)}
+
+
+def jump_out(seg, i):
+    if i['op'] == 'jmp' and i['ops'] and i['ops'][0][0] == 'l' and (seg, i['ops'][0][1]) in JUMP_OUT:
+        return i['ops'][0][1]
+    return None
 
 
 def isr_exit(seg, a):
@@ -978,8 +991,11 @@ class Func:
             elif o in ('retf', 'ret'):
                 self.far = o == 'retf'
                 self.pop = ops[0][1] if ops else 0
-        ins0 = [i['txt'].split(';')[0].strip() for i in self.ins[:2]]
-        own = any(i['op'] == 'enter' for i in self.ins) or ins0 == ['push bp', 'mov bp, sp'] or \
+        ins0 = [i['txt'].split(';')[0].strip() for i in self.ins[:3]]
+        # Borland far frame marker: inc bp; push bp; mov bp, sp ... pop bp; dec bp
+        self.farmark = ins0 == ['inc bp', 'push bp', 'mov bp, sp']
+        own = any(i['op'] == 'enter' for i in self.ins) or ins0[:2] == ['push bp', 'mov bp, sp'] or \
+            self.farmark or \
             (any(i['op'] == 'mov' and i['ops'] == [('r', 'bp'), ('r', 'sp')] for i in self.ins) and
              not any(i['op'] in ('mov', 'xchg') and i['ops'] and i['ops'][0] == ('r', 'bp') and i['ops'][1] != ('r', 'sp')
                      for i in self.ins))
@@ -1057,7 +1073,10 @@ class Func:
             if k > 0 and nxt.get(ins[k - 1]['a']) != i['a']:
                 starts.add(k)  # not the fallthrough of the previous one
             o = i['op']
-            if o in JCC or o in ('jmp', 'loop', 'jcxz'):
+            if jump_out(self.seg, i) is not None:
+                if k + 1 < len(ins):
+                    starts.add(k + 1)
+            elif o in JCC or o in ('jmp', 'loop', 'jcxz'):
                 if i['ops'][0][0] != 'l':
                     raise Unsupported('%04X indirect jump' % i['a'])
                 t = i['ops'][0][1]
@@ -1078,7 +1097,8 @@ class Func:
             b.ins = list(range(b.start, end))
             last = ins[end - 1]
             o = last['op']
-            if o in ('retf', 'ret') or is_noreturn(o, last['txt'][len(o):]) or isr_exit(self.seg, last['a']):
+            if o in ('retf', 'ret') or is_noreturn(o, last['txt'][len(o):]) or isr_exit(self.seg, last['a']) or \
+                    jump_out(self.seg, last) is not None:
                 b.succ = []
             elif o == 'jmp':
                 b.succ = [bof[idx[last['ops'][0][1]]]]
@@ -1342,13 +1362,15 @@ class Func:
             out.append(('raw', 'c.cpu.flags = (c.cpu.flags & ~(uint32_t)(%s))%s;' %
                         (' | '.join(mask), ''.join(' | ' + p for p in parts)), uses, [], True))
 
-    def reg_writeback(self, st, out):
+    def reg_writeback(self, st, out, need=None):
         defined = set()
         for i in self.ins:
             if i['op'] in ('call', 'callf', 'int'):
                 defined |= set(REGVARS)
             defined |= {UNIT2REG[u] for u in ins_ud(i, self.seg)[1] if u in UNIT2REG}
-        defined &= set(REGVARS) & results_needed(self.seg, self.off)
+        if need is not None:
+            need = {UNIT2REG.get(u, u) for u in need}
+        defined &= set(REGVARS) & (results_needed(self.seg, self.off) if need is None else need)
         rs = [r for r in REGVARS if r in defined]
         text = []
         for r in rs:
@@ -1593,6 +1615,9 @@ class Func:
 
     def cond(self, o, st, out):
         f = st['flags']
+        if f is None and st.get('cpuf'):
+            # the flags of the last guest call are still in the CPU
+            f = ('cpu', ('raw', '(uint16_t)c.cpu.flags', 16), None, 16, len(out), out)
         if f is None:
             raise Unsupported('condition without flags')
         f = self.flags_valid(f, out)
@@ -1686,6 +1711,8 @@ class Func:
             self._lift(k, i, o, ops, st, out, blk, n)
             if o in ('call', 'callf', 'int', 'lcall'):
                 st['cpuf'] = True
+            elif self.farmark and o in ('inc', 'dec') and ops == [('r', 'bp')]:
+                pass  # far frame marker, not lifted
             elif o in FLAG_WRITERS or o in ('clc', 'stc', 'cmc', 'popf', 'sahf') or o.split()[-1][:4] in ('scas', 'cmps'):
                 st['cpuf'] = False
             if is_noreturn(o, i['txt'][len(o):]):
@@ -1718,6 +1745,11 @@ class Func:
             if self.frame is not None:
                 out.append(('raw', 'bp = c.frame(%s).off;' % hexs(self.frame), [], ['bp'], True))
             return
+        if self.farmark and ((k == 0 and o == 'inc') or (k == 1 and o == 'push')):
+            return
+        if self.farmark and o == 'dec' and ops == [('r', 'bp')] and k > 0 and \
+                self.ins[k - 1]['txt'].split(';')[0].strip() == 'pop bp':
+            return
         if o == 'push' and ops[0] == ('r', 'bp') and k == 0 and not self.bp_gpr:
             return
         if o == 'mov' and ops == [('r', 'bp'), ('r', 'sp')] and not self.bp_gpr:
@@ -1744,6 +1776,8 @@ class Func:
             return
         if not self.bp_gpr and (o == 'leave' or (o == 'mov' and ops == [('r', 'sp'), ('r', 'bp')]) or
                                 (o == 'pop' and ops == [('r', 'bp')])):
+            if o != 'pop' and self.own:
+                st['depth'] = 0  # words pushed after the frame are dropped
             return
         if o in ('retf', 'ret'):
             prev = self.ins[k - 1]['op'] if (k - 1) in blk.ins else None
@@ -1769,6 +1803,14 @@ class Func:
                 v = C(1 if o == 'stc' else 0)
             out.append(('set', 'cf', v))
             self.setflags(st, out, 'cf', ('v', 'cf'), None, 16)
+            return
+        if jump_out(self.seg, i) is not None:
+            if st['depth'] != 0:
+                raise Unsupported('jump out with pushed words')
+            tgt = jump_out(self.seg, i)
+            self.reg_writeback(st, out, callee_inputs(self.seg, tgt))
+            out.append(('raw', 'c.jumpOut(0x%04X);' % tgt, [], [], True))
+            blk.term = ('ret',)
             return
         if o == 'jmp':
             blk.term = ('jmp', blk.succ[0])
