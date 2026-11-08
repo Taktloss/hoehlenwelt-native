@@ -1,6 +1,7 @@
 # Loads tests/saves/SAVE.002 ("testw", cave room) through the game menu, walks
 # right and left, leaves to the cave overview (room 5), walks two caves on,
-# climbs down to the book, takes it and opens the item verb menus.
+# climbs down to the book, takes it, uses the breathing mask, examines the
+# purse (empty, then with 42 Folint poked in) and the brake block.
 3000 key 1
 6000 key 1
 9000 key 1
@@ -53,4 +54,29 @@
 106900 up 174 69 0
 107000 shot t7
 114000 shot c8
-115000 quit
+115000 move 320 0
+117000 move 109 7
+118000 down 109 7 1
+119000 move 109 75
+119600 up 109 75 1
+120200 down 109 75 0
+120600 up 109 75 0
+122500 shot c9
+126000 move 320 0
+128000 move 184 7
+129000 down 184 7 1
+130000 move 181 69
+130600 up 181 69 1
+131200 down 181 69 0
+131600 up 181 69 0
+136000 shot c10
+137000 poke 26 0x2450 42
+138000 move 320 0
+140000 move 109 7
+141000 down 109 7 1
+142000 move 109 75
+142600 up 109 75 1
+143200 down 109 75 0
+143600 up 109 75 0
+145500 shot c11
+147000 quit
