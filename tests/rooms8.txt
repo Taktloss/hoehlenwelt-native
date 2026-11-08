@@ -1,0 +1,120 @@
+# Rooms with several scripts chosen by a story flag: sets the flag, jumps
+# into the room (poke g_room + g_leaveRoom) and looks at hotspots 0x12..0x1F
+# (verifier only; shots reported). Variants: Room0AbAction Room25aAction Room25bAction Room25cAction Room28aAction Room20bAction
+3000 key 1
+6000 key 1
+9000 key 1
+10500 poke 26 0x2580 0
+11000 poke 26 0xFC0C 0x0A
+11000 poke 26 0xFBD9 1
+18000 shot tRoom0AbAction
+18000 action 1 0x12
+21000 action 1 0x13
+24000 action 1 0x14
+27000 action 1 0x15
+30000 action 1 0x16
+33000 action 1 0x17
+36000 action 1 0x18
+39000 action 1 0x19
+42000 action 1 0x1a
+45000 action 1 0x1b
+48000 action 1 0x1c
+51000 action 1 0x1d
+54000 action 1 0x1e
+57000 action 1 0x1f
+59500 poke 26 0x2478 1
+60000 poke 26 0xFC0C 0x25
+60000 poke 26 0xFBD9 1
+67000 shot tRoom25aAction
+67000 action 1 0x12
+70000 action 1 0x13
+73000 action 1 0x14
+76000 action 1 0x15
+79000 action 1 0x16
+82000 action 1 0x17
+85000 action 1 0x18
+88000 action 1 0x19
+91000 action 1 0x1a
+94000 action 1 0x1b
+97000 action 1 0x1c
+100000 action 1 0x1d
+103000 action 1 0x1e
+106000 action 1 0x1f
+108500 poke 26 0x2478 0
+108500 poke 26 0x249D 0
+108500 poke 26 0x24FC 1
+109000 poke 26 0xFC0C 0x25
+109000 poke 26 0xFBD9 1
+116000 shot tRoom25bAction
+116000 action 1 0x12
+119000 action 1 0x13
+122000 action 1 0x14
+125000 action 1 0x15
+128000 action 1 0x16
+131000 action 1 0x17
+134000 action 1 0x18
+137000 action 1 0x19
+140000 action 1 0x1a
+143000 action 1 0x1b
+146000 action 1 0x1c
+149000 action 1 0x1d
+152000 action 1 0x1e
+155000 action 1 0x1f
+157500 poke 26 0x2478 0
+157500 poke 26 0x249D 0
+157500 poke 26 0x24FC 0
+157500 poke 26 0x24FD 0
+158000 poke 26 0xFC0C 0x25
+158000 poke 26 0xFBD9 1
+165000 shot tRoom25cAction
+165000 action 1 0x12
+168000 action 1 0x13
+171000 action 1 0x14
+174000 action 1 0x15
+177000 action 1 0x16
+180000 action 1 0x17
+183000 action 1 0x18
+186000 action 1 0x19
+189000 action 1 0x1a
+192000 action 1 0x1b
+195000 action 1 0x1c
+198000 action 1 0x1d
+201000 action 1 0x1e
+204000 action 1 0x1f
+206500 poke 26 0x251D 1
+207000 poke 26 0xFC0C 0x28
+207000 poke 26 0xFBD9 1
+214000 shot tRoom28aAction
+214000 action 1 0x12
+217000 action 1 0x13
+220000 action 1 0x14
+223000 action 1 0x15
+226000 action 1 0x16
+229000 action 1 0x17
+232000 action 1 0x18
+235000 action 1 0x19
+238000 action 1 0x1a
+241000 action 1 0x1b
+244000 action 1 0x1c
+247000 action 1 0x1d
+250000 action 1 0x1e
+253000 action 1 0x1f
+255500 poke 26 0x25CA 0
+256000 poke 26 0xFC0C 0x20
+256000 poke 26 0xFBD9 1
+263000 shot tRoom20bAction
+263000 action 1 0x12
+266000 action 1 0x13
+269000 action 1 0x14
+272000 action 1 0x15
+275000 action 1 0x16
+278000 action 1 0x17
+281000 action 1 0x18
+284000 action 1 0x19
+287000 action 1 0x1a
+290000 action 1 0x1b
+293000 action 1 0x1c
+296000 action 1 0x1d
+299000 action 1 0x1e
+302000 action 1 0x1f
+305000 quit
