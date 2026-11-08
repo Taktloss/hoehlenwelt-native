@@ -23,10 +23,48 @@ class Setup:
     def __init__(self, seg, off):
         self.seg = seg
         self.sc = dr.Script(seg, off)  # instructions, string table, bool_arg
+        self.collapse_loops()
         self.ins = self.sc.ins
         self.n = len(self.ins)
         self.succ = [self.successors(i) for i in range(self.n)]
         self.ipdom = self.postdominators()
+
+    # Pascal "for i := A to B do dst[i] := src[i]" over 4-byte entries (far
+    # pointers) with the counter in the local byte [bp - 1]
+    LOOP = [('mov', r'byte ptr \[bp - 1\], (\S+)$'), ('jmp', None), ('inc', r'byte ptr \[bp - 1\]$'),
+            ('mov', r'al, byte ptr \[bp - 1\]$'), ('xor', r'ah, ah$'), ('mov', r'di, ax$'), ('shl', r'di, 2$'),
+            ('mov', r'cx, word ptr \[di \+ (0x[0-9a-f]+)\]$'), ('mov', r'bx, word ptr \[di \+ (0x[0-9a-f]+)\]$'),
+            ('mov', r'al, byte ptr \[bp - 1\]$'), ('xor', r'ah, ah$'), ('mov', r'di, ax$'), ('shl', r'di, 2$'),
+            ('mov', r'word ptr \[di \+ (0x[0-9a-f]+)\], cx$'), ('mov', r'word ptr \[di \+ (0x[0-9a-f]+)\], bx$'),
+            ('cmp', r'byte ptr \[bp - 1\], (\S+)$'), ('jne', None)]
+
+    def collapse_loops(self):
+        ins, out, i = self.sc.ins, [], 0
+        while i < len(ins):
+            g = []
+            if i + len(self.LOOP) <= len(ins):
+                for (op, rx), (a, iop, arg, cm) in zip(self.LOOP, ins[i:i + len(self.LOOP)]):
+                    if op != iop:
+                        g = None
+                        break
+                    if rx:
+                        m = re.match(rx, arg)
+                        if not m:
+                            g = None
+                            break
+                        g += [num(x) for x in m.groups()]
+            else:
+                g = None
+            if g is not None:
+                first, src, src2, dst, dst2, last = g
+                assert src2 == src + 2 and dst2 == dst + 2
+                out.append((ins[i][0], 'forcopy', (first, last, src, dst), ''))
+                i += len(self.LOOP)
+            else:
+                out.append(ins[i])
+                i += 1
+        self.sc.ins = out
+        self.sc.idx = {a: k for k, (a, _, _, _) in enumerate(out)}
 
     def successors(self, i):
         a, op, arg, cm = self.ins[i]
@@ -67,6 +105,26 @@ class Setup:
                 pass
             elif op == 'retf':
                 break
+            elif op == 'forcopy':
+                first, last, src, dst = arg
+                out.append(ind + 'for (int i = 0x%X; i <= 0x%X; i++) // far pointers' % (first, last))
+                out.append(ind + '\tc.s32(0x%04X + 4 * i, c.g32(0x%04X + 4 * i));' % (dst, src))
+                st = {'pushes': [], 'ranges': {}}
+            elif op == 'mov' and re.match(r'ax, word ptr \[[^\]]+\]$', arg):
+                st['axm'] = addr_of(arg[13:])
+                st.pop('ax', None)
+                st.pop('al', None)
+            elif op == 'mov' and re.match(r'word ptr \[[^\]]+\], ax$', arg) and 'axm' in st:
+                w = addr_of(arg[9:-4])
+                out.append(ind + 'c.s16(0x%04X, c.g16(0x%04X));' % (w, st['axm']))
+                st['ranges'] = {}
+            elif op == 'mov' and re.match(r'byte ptr \[[^\]]+\], al$', arg) and st.get('al', ('',))[0] == 'g8':
+                w = addr_of(arg[9:-4])
+                out.append(ind + 'c.s8(0x%04X, c.g8(0x%04X));' % (w, st['al'][1]))
+                st['ranges'] = {}
+            elif op == 'cmp' and re.match(r'byte ptr \[bp \+ (0x[0-9a-f]+|\d+)\], ', arg):
+                m = re.match(r'byte ptr \[bp \+ (\S+)\], (\S+)$', arg)  # a byte argument
+                st['flags'] = ('c.argB(%d)' % num(m.group(1)), num(m.group(2)))
             elif op == 'cmp' and arg.startswith('byte ptr ['):
                 m = re.match(r'byte ptr (\[[^\]]+\]), (\S+)$', arg)
                 st['flags'] = (addr_of(m.group(1)), num(m.group(2)))

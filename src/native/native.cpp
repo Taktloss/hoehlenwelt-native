@@ -158,7 +158,14 @@ void verifyCall(Machine &m, Entry &e) {
 
 	// original, with every other native function switched off as well, so
 	// the whole call tree below runs as original code
-	auto others = [&](Entry &x) { return x.installed && &x != &e && !(x.fn->flags & BOUNDARY); };
+	// (an entry whose original is running right now through callOriginal
+	// is unpatched already and has to stay so afterwards)
+	std::vector<char> wasPatched(entries.size());
+	for (size_t i = 0; i < entries.size(); i++)
+		wasPatched[i] = m.read8(entries[i].entryLin) == 0xF1;
+	auto others = [&](Entry &x) {
+		return x.installed && &x != &e && !(x.fn->flags & BOUNDARY) && wasPatched[&x - entries.data()];
+	};
 	for (auto &x : entries)
 		if (others(x))
 			unpatch(m, x);

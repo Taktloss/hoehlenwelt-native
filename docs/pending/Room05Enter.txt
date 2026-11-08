@@ -1,0 +1,13 @@
+Room05Enter (2:0372), cave overview: NOT ported yet.
+
+Unlike the other room entry procedures it does not call RoomLoop (the
+verifier boundary) but runs its own loop around sub_3_56DB until
+[FBE7]/g_room/[FBDC]/g_quit say to leave, then frees the overview sprites
+(loop over 7F36.. entries 2..5) and reloads the hero sprite set 3633 with a
+long list of SpriteSetLoad calls. A native version verified as a whole
+would run the entire overview session inside one verification (the
+original then waits for input with interrupts held and is given up).
+
+Needed first: a verifier boundary for this loop, e.g. hook sub_3_56DB with
+BOUNDARY like RoomLoop, then derive the head with tools/derive_setup.py
+(needs while-loop support) and write the loop and tail by hand.
