@@ -20,8 +20,10 @@ run() {
 	dir=$1
 	scenario=$2
 	shift 2
-	mkdir -p "$out/$dir"
-	env "$@" HWSAGA_DETERMINISTIC=1 HWSAGA_SHOTS="$out/$dir" HWSAGA_SCRIPT="$scenario" \
+	mkdir -p "$out/$dir" "$out/$dir.save"
+	# every run gets its own save directory with the test savegames
+	cp "$(dirname "$0")"/saves/* "$out/$dir.save/" 2>/dev/null
+	env "$@" HWSAGA_SAVEDIR="$out/$dir.save" HWSAGA_DETERMINISTIC=1 HWSAGA_SHOTS="$out/$dir" HWSAGA_SCRIPT="$scenario" \
 		SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy "$exe" "$game" >"$out/$dir.log" 2>&1
 }
 
