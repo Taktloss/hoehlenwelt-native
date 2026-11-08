@@ -46,6 +46,10 @@ namespace {
 
 MIN_SIZE = 10
 
+# not verified against the original: the program itself (runs the whole
+# game and never returns)
+NO_VERIFY = {'Main'}
+
 
 def registered_elsewhere():
     pat = re.compile(r'\{\s*"(\w+)"\s*,\s*(\d+)\s*,\s*0x([0-9A-Fa-f]+)')
@@ -80,9 +84,9 @@ def candidates():
     return res
 
 
-def run(c):
+def run(c, extra=()):
     addr, name, size = c
-    p = subprocess.run([sys.executable, os.path.join(root, 'tools', 'decomp.py'), addr, name],
+    p = subprocess.run([sys.executable, os.path.join(root, 'tools', 'decomp.py'), addr, name, *extra],
                        capture_output=True, text=True, timeout=300, cwd=root)
     if p.returncode == 0 and '// register:' in p.stdout:
         return c, p.stdout, None
@@ -102,6 +106,7 @@ def main():
     bodies, regs = [], []
     why, weight = collections.Counter(), collections.Counter()
     okw = 0
+    dscalls = {}  # callee address -> callers that call it with another DS
     for (addr, name, size), text, err in results:
         if text is None:
             k = re.sub(r'^Unsupported: \d+:[0-9A-F]{4} ', '', err)
@@ -112,12 +117,40 @@ def main():
         okw += size
         body, reg = [], None
         for line in text.splitlines():
-            if line.startswith('// register: '):
+            if line.startswith('// dscall: '):
+                dscalls.setdefault(line[len('// dscall: '):], []).append(name)
+            elif line.startswith('// register: '):
                 reg = line[len('// register: '):]
+                if name in NO_VERIFY:
+                    reg = re.sub(r', (\w+)\},$', r' | NO_VERIFY, \1},', reg)
             else:
                 body.append(line)
-        bodies.append('\n'.join(body).rstrip() + '\n')
-        regs.append('\t' + reg)
+        bodies.append((addr, name, size, '\n'.join(body).rstrip() + '\n'))
+        regs.append((addr, '\t' + reg))
+    # a callee that runs with another DS than DGROUP cannot be a decompiled
+    # procedure (they assume DGROUP at entry): leave it original
+    done = registered_elsewhere()
+    drop = set()
+    for t, callers in sorted(dscalls.items()):
+        sg, of = t.split(':')
+        if (int(sg), int(of, 16)) in done:
+            print('warning: %s calls the native %s with another DS' % (', '.join(callers), t))
+        drop.add('%d:%04X' % (int(sg), int(of, 16)))
+    # these are translated again without assuming DGROUP at entry
+    for k, b in enumerate(bodies):
+        if b[0] in drop:
+            c, text, err = run(b[:3], ('--any-ds',))
+            if text is None:
+                print('left original (entered with another DS): %s %s: %s' % (b[0], b[1], err))
+                okw -= b[2]
+                bodies[k] = None
+                continue
+            body = [l for l in text.splitlines() if not l.startswith('// ')]
+            body.insert(0, '// procedure %s   (%s), derived by tools/decomp.py --any-ds' % (b[1], b[0]))
+            bodies[k] = b[:3] + ('\n'.join(body).rstrip() + '\n',)
+    keep = {b[0] for b in bodies if b}
+    bodies = [b[3] for b in bodies if b]
+    regs = [r[1] for r in regs if r[0] in keep]
     print('decompiled %d of %d candidates (%d instructions)' % (len(bodies), len(cands), okw))
     for k, w in weight.most_common(25):
         print('%7d %4d %s' % (w, why[k], k))

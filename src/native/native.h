@@ -37,6 +37,11 @@ inline Ptr P(uint16_t sel, uint16_t off) { return {off, sel}; }
 // registers (runtime helpers, assembler routines)
 struct Regs {
 	uint16_t ax, bx, cx, dx, si, di, es;
+	// DS for the call and the 386 segment registers: loaded before the call
+	// unless 0 (then the current ones stay, DGROUP for DS); FS and GS are
+	// read back afterwards
+	uint16_t ds = 0, fs = 0, gs = 0;
+	uint16_t dsOut = 0; // DS as the callee left it (helpers that return a DS)
 };
 
 class Ctx;
@@ -58,6 +63,10 @@ enum Flags : uint32_t {
 	// at that point (memory and the hook's arguments), e.g. RoomLoop at the
 	// end of every room setup, which would otherwise wait for input
 	BOUNDARY = 1 << 7,
+	// the native code covers the body of an interrupt handler (entered
+	// behind its register pushes): it ends by jumping to the original
+	// epilogue at offset Fn::pop (pop ...; iret) in the same segment
+	EXIT_JUMP = 1 << 8,
 };
 
 struct Fn {
@@ -135,6 +144,9 @@ public:
 	// ---- calls into functions that are still original code (NE seg:off)
 	uint32_t callFar(int seg, uint16_t off, const Args &a = Args());
 	uint32_t callNear(int seg, uint16_t off, const Args &a = Args());
+	// a far call through a pointer (an interrupt handler chained with
+	// "pushf; call far [old]": the flags are the first argument word)
+	uint32_t callFarPtr(Ptr target, const Args &a = Args());
 	// a call with register arguments and results: r is loaded into the CPU
 	// before and read back after the call (including ES)
 	void callRegs(int seg, uint16_t off, bool far, Regs &r, const Args &a = Args());
@@ -142,6 +154,10 @@ public:
 	// a software interrupt (DOS, BIOS, DPMI) with the registers in r;
 	// returns the flags afterwards (CF = error for most DOS functions)
 	uint16_t intRegs(uint8_t n, Regs &r);
+	// a call of a KERNEL or RTM import (GlobalDosAlloc, ...): result dx:ax;
+	// callImportRegs with register arguments and results (InitTask)
+	uint32_t callImport(const char *module, int ordinal, const Args &a = Args());
+	void callImportRegs(const char *module, int ordinal, Regs &r, const Args &a = Args());
 	// one step of a busy-wait loop: lets time pass and interrupts run (the
 	// original polls a flag that a timer or keyboard handler sets)
 	void poll();

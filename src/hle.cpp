@@ -48,11 +48,13 @@ void Machine::setupImports(std::map<std::pair<std::string, int>, std::pair<uint1
 	for (int ord : kernelOrd) {
 		uint16_t off = makeStub([this, ord]() { kernelImport(ord); }, {});
 		imports[{"KERNEL", ord}] = {trapSel, off};
+		importStubs[{"KERNEL", ord}] = off;
 	}
 	int rtmOrd[] = {5, 6, 21, 35, 36};
 	for (int ord : rtmOrd) {
 		uint16_t off = makeStub([this, ord]() { rtmImport(ord); }, {});
 		imports[{"RTM", ord}] = {trapSel, off};
+		importStubs[{"RTM", ord}] = off;
 	}
 }
 
@@ -184,9 +186,9 @@ void Machine::rtmImport(int ord) {
 		cpu.farReturn(4);
 		break;
 	}
-	case 35: // MemInitSwapFile(name, size)
+	case 35: // MemInitSwapFile(name: PChar, size: Longint)
 		cpu.set16(R_AX, 0);
-		cpu.farReturn(6);
+		cpu.farReturn(8);
 		break;
 	case 36: // MemCloseSwapFile(delete)
 		cpu.set16(R_AX, 0);

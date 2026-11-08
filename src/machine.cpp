@@ -466,6 +466,7 @@ uint32_t Machine::callGuest(uint16_t sel, uint16_t off, bool far, const std::vec
 	cpu.eip = saveIp;
 	cpu.set16(R_SP, saveSp);
 	cpu.set16(R_BP, saveBp);
+	guestDs = cpu.s[S_DS].sel;
 	cpu.loadSeg(S_DS, saveDs);
 	if (!keep)
 		cpu.loadSeg(S_ES, saveEs);
