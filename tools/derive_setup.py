@@ -11,6 +11,9 @@ two sides and continues once after the merge. That keeps long sequences of
 anything outside the instruction subset abort with the address.
 
     tools/derive_setup.py 22:0C11 DefineGlobalHotspots > /tmp/x.cpp
+
+With --tables, runs of at least 8 calls of one function with constant
+arguments become a table and a loop (sprite set loaders).
 """
 import re
 import sys
@@ -234,13 +237,58 @@ class Setup:
         return out
 
 
+CALL = re.compile(r'^(\t+)c\.callFar\((\d+), (0x[0-9A-F]+), Args\(\)((?:\.(?:w\(0x[0-9A-F]+\)|p\(c\.ds\(0x[0-9A-F]+\)\)))*)\);( // \w+)$')
+ARG = re.compile(r'\.(w|p)\((?:c\.ds\()?(0x[0-9A-F]+)\)?\)')
+
+
+def tables(name, body, min_run=8):
+    """Turns runs of at least min_run calls of one function with constant
+    arguments of the same kinds into a table and a loop over it."""
+    out, defs, i = [], [], 0
+    while i < len(body):
+        m = CALL.match(body[i])
+        j = i
+        if m:
+            key = (m.group(1), m.group(2), m.group(3), ''.join(k for k, _ in ARG.findall(m.group(4))))
+            while j < len(body):
+                n = CALL.match(body[j])
+                if not n or (n.group(1), n.group(2), n.group(3), ''.join(k for k, _ in ARG.findall(n.group(4)))) != key:
+                    break
+                j += 1
+        if j - i < min_run:
+            out.append(body[i])
+            i += 1
+            continue
+        ind, seg, off, kinds = key
+        tab = 'k%sCalls%d' % (name, len(defs) + 1)
+        rows = [[int(v, 16) for _, v in ARG.findall(CALL.match(l).group(4))] for l in body[i:j]]
+        per = max(1, 72 // (8 * len(kinds)))
+        d = ['// arguments of %d calls in %s (%s)' % (len(rows), name, CALL.match(body[i]).group(5)[4:]),
+             'const uint16_t %s[][%d] = {' % (tab, len(kinds))]
+        for r in range(0, len(rows), per):
+            d.append('\t' + ' '.join('{%s},' % ', '.join('0x%X' % v for v in row) for row in rows[r:r + per]))
+        d.append('};')
+        defs.append('\n'.join(d))
+        args = ''.join('.p(c.ds(e[%d]))' % k if t == 'p' else '.w(e[%d])' % k for k, t in enumerate(kinds))
+        out.append('%sfor (const auto &e : %s)' % (ind, tab))
+        out.append('%s\tc.callFar(%s, %s, Args()%s);%s' % (ind, seg, off, args, CALL.match(body[i]).group(5)))
+        i = j
+    return defs, out
+
+
 def main():
+    use_tables = '--tables' in sys.argv
+    if use_tables:
+        sys.argv.remove('--tables')
     seg, off = sys.argv[1].split(':')
     name = sys.argv[2]
     seg, off = int(seg), int(off, 16)
     s = Setup(seg, off)
     body = s.emit(0, s.n, {'pushes': [], 'ranges': {}}, '\t')
-    out = ['// procedure %s   (%d:%04X), derived by tools/derive_setup.py' % (name, seg, off),
+    defs = []
+    if use_tables:
+        defs, body = tables(name, body)
+    out = [d + '\n' for d in defs] + ['// procedure %s   (%d:%04X), derived by tools/derive_setup.py' % (name, seg, off),
            'void %s(Ctx &c) {' % name,
            '\tconstexpr int SEG = %d;' % seg,
            '\tauto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x%04X, l); };' % (s.sc.empty or 0)]
