@@ -371,6 +371,29 @@ void Machine::setupTraps() {
 		if (quit)
 			throw GuestQuit();
 	}, {0xCB});
+
+	// "F1 id; retf": services timers and input once, an interrupt delivered
+	// here returns to the retf
+	serviceStubOff = makeStub([this]() {
+		service();
+		if (host.quitRequested)
+			quit = true;
+		if (quit)
+			throw GuestQuit();
+	}, {0xCB});
+}
+
+void Machine::servicePoint() {
+	if (holdInterrupts || nowUs() - lastServiceUs < 1000)
+		return;
+	uint32_t r[8];
+	for (int i = 0; i < 8; i++)
+		r[i] = cpu.r[i];
+	uint32_t fl = cpu.flags;
+	callGuest(trapSel, serviceStubOff, true, {});
+	for (int i = 0; i < 8; i++)
+		cpu.r[i] = r[i];
+	cpu.flags = fl;
 }
 
 void Machine::waitUntilUs(uint64_t deadline) {
@@ -418,6 +441,13 @@ uint32_t Machine::callGuest(uint16_t sel, uint16_t off, bool far, const std::vec
 	uint32_t saveIp = cpu.eip;
 	uint16_t saveSp = cpu.sp(), saveBp = cpu.bp();
 	uint16_t saveDs = cpu.s[S_DS].sel, saveEs = cpu.s[S_ES].sel;
+	bool keep = keepEs; // only for this call, not for nested ones
+	keepEs = false;
+	// a native loop around short guest calls (waiting for a mouse button)
+	// would never see interrupts otherwise: runNested services only after
+	// a full slice
+	if (!(sel == trapSel && off == serviceStubOff))
+		servicePoint();
 	for (uint16_t w : words)
 		cpu.push16(w);
 	if (far) {
@@ -437,7 +467,8 @@ uint32_t Machine::callGuest(uint16_t sel, uint16_t off, bool far, const std::vec
 	cpu.set16(R_SP, saveSp);
 	cpu.set16(R_BP, saveBp);
 	cpu.loadSeg(S_DS, saveDs);
-	cpu.loadSeg(S_ES, saveEs);
+	if (!keep)
+		cpu.loadSeg(S_ES, saveEs);
 	return ((uint32_t)cpu.dx() << 16) | cpu.ax();
 }
 
@@ -647,6 +678,11 @@ bool Machine::runSlice(int instructions) {
 }
 
 void Machine::service() {
+	// while the verifier runs original and native code side by side no
+	// input may arrive: a port polling loop (3DA) would let the original see
+	// a click the native run never sees
+	if (holdInterrupts)
+		return;
 	uint64_t now = nowUs();
 	uint64_t dt = now - lastServiceUs;
 	if (dt > 200000)

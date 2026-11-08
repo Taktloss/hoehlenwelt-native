@@ -68,8 +68,10 @@ uint32_t Cpu::fetch32() {
 void Cpu::loadSeg(int seg, uint16_t sel) {
 	uint32_t base, limit;
 	if (!m.descriptor(sel, base, limit)) {
-		if ((sel & 0xFFFC) != 0 || seg == S_CS || seg == S_SS)
-			m.log("invalid selector %04X loaded into seg %d at %s", sel, seg, where().c_str());
+		static int reported = 0; // a broken loop would fill the log otherwise
+		if (((sel & 0xFFFC) != 0 || seg == S_CS || seg == S_SS) && reported < 50 && ++reported)
+			m.log("invalid selector %04X loaded into seg %d at %s%s", sel, seg, where().c_str(),
+			      reported == 50 ? " (no more of these)" : "");
 		// A freed descriptor keeps its old base: the game draws text sprites
 		// once more after GlobalFree. Reading the stale block gives the text
 		// it meant; base 0 would read the vector table and timer-dependent

@@ -31,6 +31,14 @@ struct Ptr {
 	Ptr operator+(int d) const { return {(uint16_t)(off + d), sel}; }
 };
 
+inline Ptr P(uint16_t sel, uint16_t off) { return {off, sel}; }
+
+// registers exchanged with a guest function that takes or returns values in
+// registers (runtime helpers, assembler routines)
+struct Regs {
+	uint16_t ax, bx, cx, dx, si, di, es;
+};
+
 class Ctx;
 using Impl = void (*)(Ctx &);
 
@@ -127,13 +135,34 @@ public:
 	// ---- calls into functions that are still original code (NE seg:off)
 	uint32_t callFar(int seg, uint16_t off, const Args &a = Args());
 	uint32_t callNear(int seg, uint16_t off, const Args &a = Args());
+	// a call with register arguments and results: r is loaded into the CPU
+	// before and read back after the call (including ES)
+	void callRegs(int seg, uint16_t off, bool far, Regs &r, const Args &a = Args());
+	Regs entryRegs() const;
+	// a software interrupt (DOS, BIOS, DPMI) with the registers in r;
+	// returns the flags afterwards (CF = error for most DOS functions)
+	uint16_t intRegs(uint8_t n, Regs &r);
+	// one step of a busy-wait loop: lets time pass and interrupts run (the
+	// original polls a flag that a timer or keyboard handler sets)
+	void poll();
 	// run the original implementation of this function with the same
 	// arguments and registers (fallback for rare cases)
 	void callOriginal();
 
 	// ---- I/O ports (VGA DAC, ...)
 	void out8(uint16_t port, uint8_t v) { m.out8(port, v); }
-	uint8_t in8(uint16_t port) { return m.in8(port); }
+	// a port read takes time (1 us): native loops polling a port (the
+	// vertical retrace) would never see it change otherwise
+	uint8_t in8(uint16_t port) {
+		m.cpu.icount += Machine::INSTR_PER_US;
+		return m.in8(port);
+	}
+
+	// ---- a stack frame like "enter size, 0" of the original: locals that
+	// are passed by address (buffers, var parameters) live in guest memory
+	// at [bp - N] = frame() + (-N); SP and BP are restored on return
+	Ptr frame(uint16_t size);
+	Ptr ss(uint16_t off) const { return {off, cpu.s[S_SS].sel}; }
 
 	// register state at entry (for register-convention helpers)
 	uint32_t entryR[8];

@@ -36,12 +36,12 @@ class Setup:
 
     # Pascal "for i := A to B do dst[i] := src[i]" over 4-byte entries (far
     # pointers) with the counter in the local byte [bp - 1]
-    LOOP = [('mov', r'byte ptr \[bp - 1\], (\S+)$'), ('jmp', None), ('inc', r'byte ptr \[bp - 1\]$'),
+    LOOP = [('mov', r'byte ptr \[bp - 1\], (0x[0-9a-f]+|\d+)$'), ('jmp', None), ('inc', r'byte ptr \[bp - 1\]$'),
             ('mov', r'al, byte ptr \[bp - 1\]$'), ('xor', r'ah, ah$'), ('mov', r'di, ax$'), ('shl', r'di, 2$'),
             ('mov', r'cx, word ptr \[di \+ (0x[0-9a-f]+)\]$'), ('mov', r'bx, word ptr \[di \+ (0x[0-9a-f]+)\]$'),
             ('mov', r'al, byte ptr \[bp - 1\]$'), ('xor', r'ah, ah$'), ('mov', r'di, ax$'), ('shl', r'di, 2$'),
             ('mov', r'word ptr \[di \+ (0x[0-9a-f]+)\], cx$'), ('mov', r'word ptr \[di \+ (0x[0-9a-f]+)\], bx$'),
-            ('cmp', r'byte ptr \[bp - 1\], (\S+)$'), ('jne', None)]
+            ('cmp', r'byte ptr \[bp - 1\], (0x[0-9a-f]+|\d+)$'), ('jne', None)]
 
     def collapse_loops(self):
         ins, out, i = self.sc.ins, [], 0
@@ -106,6 +106,7 @@ class Setup:
         while i != stop and i != self.n:
             a, op, arg, cm = self.ins[i]
             where = '%d:%04X %s %s' % (self.seg, a, op, arg)
+            Setup.where = where
             if (op == 'push' and arg == 'bp') or arg == 'bp, sp' or op in ('enter', 'leave'):
                 pass
             elif op in ('retf', 'ret'):
@@ -382,3 +383,5 @@ if __name__ == '__main__':
         main()
     except Unsupported as e:
         sys.exit('Unsupported: %s' % e)
+    except (ValueError, KeyError) as e:
+        sys.exit('Unsupported: %s (%s: %s)' % (getattr(Setup, 'where', '?'), type(e).__name__, e))

@@ -1,0 +1,2522 @@
+#!/usr/bin/env python3
+"""A small decompiler for the 16-bit Turbo Pascal code of HW.EXE: turns one
+function of the disassembly into C++ for the native port.
+
+    tools/decomp.py 22:0849 Name > /tmp/x.cpp     (--ret ax|dxax|al)
+
+Stages:
+  1. parse the function (tools/fn.sh) and split it into basic blocks
+  2. lift every instruction into assignments to variables: the registers
+     (ax, bx, ...), the locals [bp-N] (or guest memory, see below), stack
+     slots s0, s1, ... for pushed words (consumed by calls) and temporaries;
+     compare/jump pairs become conditions
+  3. per block: copy propagation and removal of dead assignments (liveness
+     over the whole function), algebraic simplification (8-bit register
+     halves, masks)
+  4. structure: natural loops become "for (;;)" with break/continue, two-way
+     branches "if/else" up to their immediate postdominator; whatever does
+     not fit gets a goto, so every function can be emitted
+
+Locals stay C++ variables unless their address is taken (lea, push ss,
+nested procedures, mixed sizes); then the function allocates its frame on
+the guest stack (c.frame) and the locals are memory like in the original.
+SS = DS (DGROUP) is assumed, as in every Turbo Pascal program.
+
+Instructions outside the supported subset abort with the address
+(Unsupported), the generated code is checked by the verifier at runtime.
+"""
+import os
+import re
+import subprocess
+import sys
+
+import derive_room as dr
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+GLOB, FUNCS = dr.GLOB, dr.FUNCS
+ADDR2NAME = {v: k for k, v in FUNCS.items()}
+
+
+class Unsupported(Exception):
+    pass
+
+
+R16 = ('ax', 'cx', 'dx', 'bx', 'sp', 'bp', 'si', 'di')
+R8 = {'al': ('ax', 0), 'ah': ('ax', 8), 'bl': ('bx', 0), 'bh': ('bx', 8),
+      'cl': ('cx', 0), 'ch': ('cx', 8), 'dl': ('dx', 0), 'dh': ('dx', 8)}
+SREG = ('es', 'ds', 'ss', 'cs')
+JCC = {'je': '==', 'jne': '!=', 'jb': '<', 'jae': '>=', 'jbe': '<=', 'ja': '>',
+       'jl': 's<', 'jge': 's>=', 'jle': 's<=', 'jg': 's>', 'js': 'neg', 'jns': 'pos'}
+NEGREL = {'==': '!=', '!=': '==', '<': '>=', '>=': '<', '<=': '>', '>': '<=',
+          's<': 's>=', 's>=': 's<', 's<=': 's>', 's>': 's<=', 'neg': 'pos', 'pos': 'neg'}
+FLAG_WRITERS = {'cmp', 'test', 'add', 'sub', 'adc', 'sbb', 'and', 'or', 'xor', 'inc', 'dec', 'neg',
+                'shl', 'shr', 'sar', 'rcl', 'rcr', 'imul', 'mul', 'div', 'idiv', 'callf', 'call', 'int'}
+FLAG_READERS = set(JCC) | {'adc', 'sbb', 'rcl', 'rcr'}
+FLAG_WRITERS |= {p + k + w for p in ('', 'repe ', 'repne ') for k in ('scas', 'cmps') for w in 'bw'}
+
+
+# ---------------------------------------------------------------- parsing
+
+def num(s):
+    s = s.strip()
+    neg = s.startswith('-')
+    v = int(s.lstrip('-'), 0)
+    return -v if neg else v
+
+
+def parse_mem(s):
+    """'byte ptr es:[di + 4]' -> ('m', size, seg, regs, disp, name)"""
+    m = re.match(r'(?:(byte|word|dword) )?ptr (?:(\w\w):)?\[([^\]]*)\]$', s) or \
+        re.match(r'()(?:(\w\w):)?\[([^\]]*)\]$', s)
+    if not m:
+        return None
+    size = {'byte': 8, 'word': 16, 'dword': 32, '': 0, None: 0}[m.group(1)]
+    regs, disp, name = [], 0, None
+    for sign, t in re.findall(r'([+-]?)\s*([\w.]+)', m.group(3)):
+        if t in R16:
+            regs.append(t)
+        elif re.match(r'(0x[0-9a-f]+|\d+)$', t):
+            disp += -int(t, 0) if sign == '-' else int(t, 0)
+        elif t in GLOB:
+            disp += GLOB[t]
+            name = t
+        else:
+            raise Unsupported('operand ' + s)
+    return ('m', size, m.group(2), tuple(regs), disp, name)
+
+
+def parse_op(s):
+    s = s.strip()
+    if s in R16 or s in SREG:
+        return ('r', s)
+    if s in R8:
+        return ('r8', s)
+    if re.match(r'-?(0x[0-9a-f]+|\d+)$', s):
+        return ('i', num(s))
+    if s.startswith('loc_'):
+        return ('l', int(s.split('_')[-1], 16))
+    mm = parse_mem(s)
+    if mm:
+        return mm
+    return ('n', s)  # a name (call target)
+
+
+ASM = {}  # seg -> {addr: (op, args, comment)}, NEXT: seg -> {addr: next addr}
+NEXT = {}
+
+
+def load_asm():
+    if ASM:
+        return
+    import pickle
+    src = os.path.join(HERE, '..', '..', 're', 'hw.asm')
+    cache = os.path.join(os.environ.get('TMPDIR', '/tmp'), 'decomp_asm.pickle')
+    try:
+        if os.path.getmtime(cache) > os.path.getmtime(src):
+            with open(cache, 'rb') as fh:
+                a, n = pickle.load(fh)
+            ASM.update(a)
+            NEXT.update(n)
+            return
+    except OSError:
+        pass
+    last = {}
+    for line in open(src, encoding='utf-8', errors='replace'):
+        m = re.match(r'\s+(\d+):([0-9A-F]+)\s+([0-9a-f]+)\s+(\S+)\s*([^;]*)(;\s*(.*))?$', line)
+        if not m or m.group(3) in ('db', 'dw', 'dd'):
+            continue
+        seg, a = int(m.group(1)), int(m.group(2), 16)
+        ASM.setdefault(seg, {})[a] = (m.group(4), m.group(5).strip(), (m.group(7) or '').strip())
+        if seg in last:
+            NEXT.setdefault(seg, {})[last[seg]] = a
+        last[seg] = a
+    try:
+        with open(cache, 'wb') as fh:
+            pickle.dump((ASM, NEXT), fh)
+    except OSError:
+        pass
+
+
+def make_ins(a, op, args, cm):
+    if op in ('rep', 'repe', 'repne'):
+        op2, _, args = args.partition(' ')
+        op = op + ' ' + op2
+        args = args.strip()
+    ops = [x for x in re.split(r',\s*(?![^\[]*\])', args) if x] if args else []
+    return {'a': a, 'op': op, 'ops': [parse_op(x) for x in ops], 'txt': op + ' ' + args, 'cm': cm}
+
+
+def disasm(seg, off):
+    """the instructions reachable from seg:off (jumps followed, calls not),
+    in address order"""
+    load_asm()
+    code = ASM.get(seg, {})
+    if off not in code:
+        raise Unsupported('no disassembly for %d:%04X' % (seg, off))
+    seen, todo = set(), [off]
+    while todo:
+        a = todo.pop()
+        while a is not None and a not in seen:
+            if a not in code:
+                raise Unsupported('%d:%04X jump into data' % (seg, a))
+            seen.add(a)
+            op, args, cm = code[a]
+            if (op in JCC or op in ('jmp', 'loop', 'jcxz')) and args.startswith('loc_'):
+                todo.append(int(args.split('_')[-1], 16))
+            if op in ('jmp', 'ret', 'retf', 'iret'):
+                break
+            a = NEXT.get(seg, {}).get(a)
+    ins = [make_ins(a, *code[a]) for a in sorted(seen)]
+    return ins
+
+
+_REGRES = {}
+_NOWRITE = {'cmp', 'test', 'push', 'out', 'jmp', 'call', 'callf'}
+_R8 = {'al': 'ax', 'ah': 'ax', 'bl': 'bx', 'bh': 'bx', 'cl': 'cx', 'ch': 'cx', 'dl': 'dx', 'dh': 'dx'}
+
+
+def reg_result(seg, off):
+    """True if the procedure at seg:off hands a DS back that it set without
+    saving the old one: callers of it cannot be translated, since a call
+    from native code keeps DS (other registers are read back after calls)"""
+    if (seg, off) in _REGRES:
+        return _REGRES[(seg, off)]
+    if ADDR2NAME.get((seg, off), '').startswith('SYS_'):
+        return False  # runtime: only its error exit (RunError) reloads DS
+    try:
+        ins = disasm(seg, off)
+    except Unsupported:
+        _REGRES[(seg, off)] = False
+        return False
+    ops_ = [(i['op'], i['ops']) for i in ins]
+    res = any(o in ('mov', 'pop', 'lds') and ((x and x[0] == ('r', 'ds')) or o == 'lds') for o, x in ops_) \
+        and not any((o == 'push' and x and x[0] == ('r', 'ds')) or
+                    (o == 'mov' and len(x) == 2 and x[1] == ('r', 'ds')) for o, x in ops_)
+    _REGRES[(seg, off)] = res
+    return res
+
+
+_POP = {}
+
+
+def callee_info(seg, off):
+    """(bytes popped, is a Pascal procedure with a frame)"""
+    if (seg, off) not in _POP:
+        try:
+            ins = disasm(seg, off)
+        except Unsupported:
+            raise Unsupported('callee %d:%04X not found' % (seg, off))
+        pop = None
+        for i in ins:
+            if i['op'] in ('retf', 'ret'):
+                pop = i['ops'][0][1] if i['ops'] else 0
+        if pop is None:
+            raise Unsupported('callee %d:%04X without ret' % (seg, off))
+        pascal = ins[0]['op'] == 'enter' or (ins[0]['txt'].strip() == 'push bp' and len(ins) > 1
+                                             and ins[1]['txt'].strip() == 'mov bp, sp')
+        _POP[(seg, off)] = (pop, pascal)
+    return _POP[(seg, off)]
+
+
+_INPUTS = {}
+_BUSY = set()
+SAVED = {}
+
+
+def reg_of(x):
+    if x[0] == 'r':
+        return x[1]
+    if x[0] == 'r8':
+        return R8[x[1]][0]
+    return None
+
+
+E2R = {'eax': 'ax', 'ebx': 'bx', 'ecx': 'cx', 'edx': 'dx', 'esi': 'si', 'edi': 'di'}
+STACK_ONLY = {'SYS_StrStore', 'SYS_StrLoad', 'SYS_StrConcat', 'SYS_Copy', 'SYS_StrCmp', 'SYS_Pos', 'SYS_Insert',
+              'SYS_Move', 'SYS_CharToStr', 'SYS_WriteStr', 'SYS_WriteLn', 'SYS_WriteChar', 'SYS_WriteLong'}
+
+
+HALVES = {'ax': ('al', 'ah'), 'bx': ('bl', 'bh'), 'cx': ('cl', 'ch'), 'dx': ('dl', 'dh')}
+UNIT2REG = {'al': 'ax', 'ah': 'ax', 'bl': 'bx', 'bh': 'bx', 'cl': 'cx', 'ch': 'cx', 'dl': 'dx', 'dh': 'dx',
+            'si': 'si', 'di': 'di', 'es': 'es'}
+ALLUNITS = frozenset(UNIT2REG)
+
+
+def units(x):
+    if x is None:
+        return set()
+    if x[0] == 'r8':
+        return {x[1]}
+    name = x[1] if x[0] in ('r', 'n') else None
+    name = E2R.get(name, name)
+    if name in HALVES:
+        return set(HALVES[name])
+    if name in ('si', 'di', 'es'):
+        return {name}
+    return set()
+
+
+def ins_ud(i, seg):
+    """(units used, units defined) of one instruction, for the liveness of
+    callee inputs"""
+    o, ops = i['op'], i['ops']
+    use, d = set(), set()
+    for x in ops:
+        if x[0] == 'm':
+            for r in x[3]:
+                use |= units(('r', r))
+            if x[2] == 'es':
+                use.add('es')
+    base = o.split()[-1]
+    if base[:4] in ('lods', 'stos', 'movs', 'scas', 'cmps'):
+        k, w = base[:4], base[4:]
+        acc = {'al'} if w == 'b' else {'al', 'ah'}
+        use |= {'si'} if k in ('lods', 'movs', 'cmps') else set()
+        use |= {'di', 'es'} if k in ('stos', 'movs', 'scas', 'cmps') else set()
+        use |= acc if k in ('stos', 'scas') else set()
+        d |= acc if k == 'lods' else set()
+        d |= {'si'} if k in ('lods', 'movs', 'cmps') else set()
+        d |= {'di'} if k in ('stos', 'movs', 'scas', 'cmps') else set()
+        if o.startswith('rep'):
+            use |= {'cl', 'ch'}
+            d |= {'cl', 'ch'}
+        return use, d
+    dst = ops[0] if ops else None
+    src = ops[1:] if len(ops) > 1 else []
+    for x in src:
+        use |= units(x)
+    if o in ('mov', 'movzx', 'movsx', 'lea', 'in'):
+        d |= units(dst)
+        if o == 'in' and ops[1] == ('r', 'dx'):
+            use |= {'dl', 'dh'}
+    elif o in ('les', 'lds'):
+        d |= units(dst) | ({'es'} if o == 'les' else set())
+    elif o == 'pop':
+        d |= units(dst)
+    elif o in ('xor', 'sub') and len(ops) == 2 and ops[0] == ops[1]:
+        d |= units(dst)
+        use -= units(dst)
+    elif o == 'push':
+        if not (dst and dst[0] == 'r' and dst[1] in SAVED.get(seg, ())):
+            use |= units(dst)  # pushed to be popped back again: not an input
+    elif o in ('cmp', 'test', 'out'):
+        use |= units(dst)
+    elif o == 'xchg':
+        d.add('XCHG')
+    elif o in ('mul', 'imul', 'div', 'idiv') and len(ops) == 1:
+        use |= units(dst)
+        r8 = dst[0] == 'r8' or (dst[0] == 'm' and dst[1] == 8)
+        if r8:
+            use |= {'al'} if o in ('mul', 'imul') else {'al', 'ah'}
+            d |= {'al', 'ah'}
+        else:
+            use |= {'al', 'ah'} | ({'dl', 'dh'} if o in ('div', 'idiv') else set())
+            d |= {'al', 'ah', 'dl', 'dh'}
+    elif o == 'imul' and len(ops) == 3:
+        d |= units(dst)
+    elif o in ('cwd', 'cdq'):
+        use |= {'ah'}
+        d |= {'dl', 'dh'}
+    elif o == 'cbw':
+        use |= {'al'}
+        d |= {'ah'}
+    elif o in ('call', 'callf'):
+        d |= ALLUNITS - {'es'}
+        if dst and dst[0] in ('n', 'l'):
+            try:
+                ts, to = (seg, dst[1]) if dst[0] == 'l' else target_of(dst[1], seg)
+                for r in callee_inputs(ts, to):
+                    use |= set(HALVES.get(r, (r,)))
+            except Unsupported:
+                use |= set(ALLUNITS)
+        else:
+            use |= set(ALLUNITS)
+    elif o == 'int':
+        use |= {'al', 'ah', 'bl', 'bh', 'cl', 'ch', 'dl', 'dh'}
+        d |= ALLUNITS - {'es'}
+    elif o in ('loop', 'jcxz'):
+        use |= {'cl', 'ch'}
+        if o == 'loop':
+            d |= {'cl', 'ch'}
+    elif o in JCC or o in ('jmp', 'ret', 'retf', 'nop', 'cld', 'cli', 'sti', 'enter', 'leave'):
+        pass
+    elif dst:
+        use |= units(dst)
+        d |= units(dst)
+    if o in ('shl', 'shr', 'sar', 'rol', 'ror', 'rcl', 'rcr', 'shld', 'shrd') and ('r8', 'cl') in ops:
+        use.add('cl')
+    return use, d
+
+
+def callee_inputs(seg, off):
+    """registers (ax..di, es) whose value at entry the callee uses (liveness
+    over its own code; calls inside count with their inputs)"""
+    if (seg, off) in _INPUTS:
+        return _INPUTS[(seg, off)]
+    if ADDR2NAME.get((seg, off)) in STACK_ONLY:
+        _INPUTS[(seg, off)] = set()
+        return set()
+    _INPUTS[(seg, off)] = set()  # recursion: assume nothing
+    load_asm()
+    code, nxt = ASM.get(seg, {}), NEXT.get(seg, {})
+    succ, ud, todo, seen, insn = {}, {}, [off], set(), {}
+    while todo:
+        a = todo.pop()
+        if a in seen or a not in code:
+            continue
+        seen.add(a)
+        i = make_ins(a, *code[a])
+        o = i['op']
+        ss = []
+        if o in ('ret', 'retf', 'iret'):
+            pass
+        elif o == 'jmp':
+            if i['ops'] and i['ops'][0][0] == 'l':
+                ss = [i['ops'][0][1]]
+            elif i['ops'] and i['ops'][0][0] == 'n':
+                try:
+                    ts, to = target_of(i['ops'][0][1], seg)
+                    if ts == seg:
+                        ss = [to]
+                except Unsupported:
+                    pass
+        else:
+            if (o in JCC or o in ('loop', 'jcxz')) and i['ops'][0][0] == 'l':
+                ss.append(i['ops'][0][1])
+            if nxt.get(a) is not None:
+                ss.append(nxt[a])
+        succ[a] = [x for x in ss if x in code]
+        todo += succ[a]
+        insn[a] = i
+    # registers popped somewhere in the callee: their pushes save them
+    SAVED[seg] = {i['ops'][0][1] for i in insn.values() if i['op'] == 'pop' and i['ops'][0][0] == 'r'}
+    for a, i in insn.items():
+        ud[a] = ins_ud(i, seg)
+    SAVED[seg] = ()
+    live = {a: frozenset() for a in seen}
+    changed = True
+    while changed:
+        changed = False
+        for a in sorted(seen, reverse=True):
+            out = set()
+            for x in succ[a]:
+                out |= live[x]
+            use, d = ud[a]
+            if 'XCHG' in d:  # values swap between the operands
+                x, y = units(insn[a]['ops'][0]), units(insn[a]['ops'][1])
+                xs, ys = sorted(x), sorted(y)
+                new = set(out - x - y) | use
+                for ux, uy in zip(xs, ys):
+                    if ux in out:
+                        new.add(uy)
+                    if uy in out:
+                        new.add(ux)
+                new = frozenset(new)
+            else:
+                new = frozenset((out - d) | use)
+            if new != live[a]:
+                live[a] = new
+                changed = True
+    res = {UNIT2REG[u] for u in live.get(off, ()) if u in UNIT2REG}
+    _INPUTS[(seg, off)] = res
+    return res
+
+
+def target_of(name, seg):
+    m = re.match(r'(?:sub|loc)_(\d+)_([0-9A-F]+)$', name)
+    if m:
+        return int(m.group(1)), int(m.group(2), 16)
+    if name in FUNCS:
+        return FUNCS[name]
+    raise Unsupported('call target ' + name)
+
+
+# ---------------------------------------------------------------- expressions
+# ('c', v)  ('v', name)  ('arg', bp, size)  ('m', size, seg, off)  ('op', o, a, b, size)
+# ('un', o, a, size)  ('sel', 'DG'|'CS')  ('raw', text, size)  ('cpu', reg)
+# ('rel', rel, a, b, size)  ('lnot', x)
+
+MASK = {8: 0xFF, 16: 0xFFFF, 32: 0xFFFFFFFF}
+VARSIZE = {}  # variable name -> 8/16/32 (default 16)
+
+
+def C(v):
+    return ('c', v)
+
+
+def op(o, a, b, size=16):
+    return simplify(('op', o, a, b, size))
+
+
+def bits(e):
+    k = e[0]
+    if k == 'c':
+        return e[1] & 0xFFFFFFFF
+    if k == 'v':
+        return MASK[VARSIZE.get(e[1], 16)]
+    if k in ('arg', 'm'):
+        return MASK[e[2] if k == 'arg' else e[1]]
+    if k in ('rel', 'lnot'):
+        return 1
+    if k == 'op':
+        o, a, b, size = e[1:]
+        if o == '&':
+            return bits(a) & bits(b)
+        if o in ('|', '^'):
+            return bits(a) | bits(b)
+        if o == '>>' and b[0] == 'c':
+            return bits(a) >> b[1]
+        if o == '<<' and b[0] == 'c':
+            return (bits(a) << b[1]) & MASK[size]
+        if o == '+':
+            x = bits(a) + bits(b)
+            return min(MASK[size], (1 << x.bit_length()) - 1)
+        return MASK[size]
+    if k == 'un':
+        return MASK[e[3]]
+    if k == 'raw':
+        return MASK[e[2]]
+    return 0xFFFF
+
+
+def and_mask(e, k):
+    """e & k, simplified"""
+    b = bits(e)
+    if b & ~k == 0:
+        return e
+    if b & k == 0:
+        return C(0)
+    if e[0] == 'op' and e[1] in ('|', '^'):
+        return op(e[1], and_mask(e[2], k), and_mask(e[3], k), e[4])
+    if e[0] == 'op' and e[1] == '&' and e[3][0] == 'c':
+        return and_mask(e[2], k & e[3][1])
+    if e[0] == 'op' and e[1] in ('+', '-', '*') and k == 0xFF and e[4] == 16:
+        return ('op', e[1], e[2], e[3], 8)  # low byte of a sum: the 8-bit sum
+    return ('op', '&', e, C(k), 16)
+
+
+def simplify(e):
+    if e[0] != 'op':
+        return e
+    o, a, b, size = e[1:]
+    m = MASK[size]
+    if a[0] == 'c' and b[0] == 'c':
+        x, y = a[1], b[1]
+        v = {'+': lambda: x + y, '-': lambda: x - y, '*': lambda: x * y, '&': lambda: x & y,
+             '|': lambda: x | y, '^': lambda: x ^ y, '<<': lambda: x << y, '>>': lambda: (x & m) >> y}.get(o)
+        if v:
+            return C(v() & m)
+    if o == '&':
+        if a[0] == 'c':
+            a, b = b, a
+        if b[0] == 'c':
+            return and_mask(a, b[1] & m)
+    if o in ('|', '^', '+') and a[0] == 'c' and a[1] == 0:
+        return b
+    if o in ('|', '^', '+', '-', '<<', '>>') and b[0] == 'c' and b[1] & m == 0:
+        return a
+    if o == '-' and b[0] == 'c' and a[0] == 'op' and a[1] in ('+', '-') and a[3][0] == 'c' and a[4] == size:
+        d = (a[3][1] if a[1] == '+' else -a[3][1]) - b[1]
+        return simplify(('op', '+' if d >= 0 else '-', a[2], C(abs(d)), size))
+    if o == '+' and b[0] == 'c' and a[0] == 'op' and a[1] in ('+', '-') and a[3][0] == 'c' and a[4] == size:
+        d = (a[3][1] if a[1] == '+' else -a[3][1]) + b[1]
+        return simplify(('op', '+' if d >= 0 else '-', a[2], C(abs(d)), size))
+    if o == '+' and b[0] == 'c' and b[1] & m > m // 2 and size == 16:
+        return ('op', '-', a, C((-b[1]) & m), size)
+    if o == '*' and b[0] == 'c' and b[1] == 1:
+        return a
+    if o == '>>' and b[0] == 'c' and a[0] == 'op' and a[1] == '<<' and a[3] == b and size == 16:
+        return and_mask(a[2], 0xFFFF >> b[1])
+    if o == '|' and a == b:
+        return a
+    return ('op', o, a, b, size)
+
+
+def subst(e, var, val):
+    if e[0] == 'v':
+        return val if e[1] == var else e
+    if e[0] == 'm':
+        return ('m', e[1], subst(e[2], var, val) if isinstance(e[2], tuple) else e[2], subst(e[3], var, val))
+    if e[0] == 'op':
+        return simplify(('op', e[1], subst(e[2], var, val), subst(e[3], var, val), e[4]))
+    if e[0] == 'un':
+        return ('un', e[1], subst(e[2], var, val), e[3])
+    if e[0] == 'rel':
+        return ('rel', e[1], simplify(subst(e[2], var, val)), simplify(subst(e[3], var, val)), e[4])
+    if e[0] == 'lnot':
+        return ('lnot', subst(e[1], var, val))
+    return e
+
+
+def evars(e, acc=None):
+    acc = set() if acc is None else acc
+    k = e[0]
+    if k == 'v':
+        acc.add(e[1])
+    elif k == 'm':
+        if isinstance(e[2], tuple):
+            evars(e[2], acc)
+        evars(e[3], acc)
+    elif k == 'op':
+        evars(e[2], acc)
+        evars(e[3], acc)
+    elif k == 'un':
+        evars(e[2], acc)
+    elif k == 'rel':
+        evars(e[2], acc)
+        evars(e[3], acc)
+    elif k == 'lnot':
+        evars(e[1], acc)
+    return acc
+
+
+def reads_mem(e):
+    k = e[0]
+    if k in ('m', 'cpu', 'raw'):
+        return True
+    if k == 'op':
+        return reads_mem(e[2]) or reads_mem(e[3])
+    if k in ('un',):
+        return reads_mem(e[2])
+    if k == 'rel':
+        return reads_mem(e[2]) or reads_mem(e[3])
+    if k == 'lnot':
+        return reads_mem(e[1])
+    return False
+
+
+def size_of(e):
+    k = e[0]
+    if k == 'c':
+        return 16
+    if k == 'v':
+        return VARSIZE.get(e[1], 16)
+    if k == 'arg':
+        return e[2]
+    if k == 'm':
+        return e[1]
+    if k == 'op':
+        return e[4]
+    if k == 'un':
+        return e[3]
+    if k == 'raw':
+        return e[2]
+    return 16
+
+
+def hexs(v):
+    return '%d' % v if 0 <= v < 10 else '0x%X' % v
+
+
+class Render:
+    def __init__(self, seg):
+        self.seg = seg
+
+    def sel(self, s):
+        return {'DG': 'c.m.segSel[26]', 'SS': 'c.cpu.s[S_SS].sel', 'CS': 'c.m.segSel[SEG]'}[s]
+
+    def mem(self, e):
+        _, size, seg, off = e
+        if seg == 'DG':
+            return 'c.%s(%s)' % ({8: 'g8', 16: 'g16', 32: 'g32'}[size], self.sink(off))
+        base, k = off, 0
+        if off[0] == 'op' and off[1] in ('+', '-') and off[3][0] == 'c':
+            base, k = off[2], off[3][1] if off[1] == '+' else -off[3][1]
+        f = {8: 'rb', 16: 'rw', 32: 'rd'}[size]
+        if seg == ('sel', 'SS'):
+            if k:
+                return 'c.%s(c.ss(%s), %s)' % (f, self.sink(base), ('-' + hexs(-k)) if k < 0 else hexs(k))
+            return 'c.%s(c.ss(%s))' % (f, self.sink(base))
+        segt = self.e(seg) if isinstance(seg, tuple) else seg
+        if k:
+            return 'c.%s(P(%s, %s), %s)' % (f, segt, self.sink(base), ('-' + hexs(-k)) if k < 0 else hexs(k))
+        return 'c.%s(P(%s, %s))' % (f, segt, self.sink(base))
+
+    def sink(self, e):
+        """an expression whose value is truncated to 16 bits by its consumer"""
+        if e[0] == 'op' and e[1] in ('+', '-', '<<') and e[4] == 16:
+            return '%s %s %s' % (self.e(e[2]), e[1], self.e(e[3], strong=True))
+        return self.e(e, top=True)
+
+    def e(self, e, top=False, strong=False):
+        k = e[0]
+        if k == 'c':
+            return hexs(e[1])
+        if k == 'v':
+            return e[1]
+        if k == 'arg':
+            return 'c.arg%s(%d)' % ('B' if e[2] == 8 else 'W', e[1])
+        if k == 'm':
+            return self.mem(e)
+        if k == 'sel':
+            return self.sel(e[1])
+        if k == 'cpu':
+            return '(uint16_t)c.cpu.r[R_%s]' % e[1].upper()
+        if k == 'raw':
+            return e[1]
+        if k == 'un':
+            t = {8: 'uint8_t', 16: 'uint16_t'}[e[3]]
+            return '(%s)%s%s' % (t, e[1], self.e(e[2], strong=True))
+        if k == 'op':
+            o, a, b, size = e[1:]
+            t = {8: 'uint8_t', 16: 'uint16_t', 32: 'uint32_t'}[size]
+            if o == '*':
+                s = '(unsigned)%s * %s' % (self.e(a, strong=True), self.e(b, strong=True))
+            else:
+                s = '%s %s %s' % (self.e(a, strong=o not in ('+', '|', '&', '^')),
+                                  o, self.e(b, strong=True))
+            if o in ('+', '-', '*', '<<') or (size == 8 and bits(e) > 0xFF):
+                return '(%s)(%s)' % (t, s)
+            return s if top else '(%s)' % s
+        if k == 'rel':
+            return self.cond(e, top)
+        if k == 'lnot':
+            return '!' + self.e(e[1], strong=True)
+        raise Unsupported('render ' + str(e))
+
+    def cond(self, e, top=False):
+        _, rel, a, b, size = e
+        if rel in ('neg', 'pos'):
+            t = 'int8_t' if size == 8 else 'int16_t'
+            s = '(%s)%s %s 0' % (t, self.e(a, strong=True), '<' if rel == 'neg' else '>=')
+        elif rel.startswith('s'):
+            t = 'int8_t' if size == 8 else 'int16_t'
+            bb = b[1] - (MASK[size] + 1) if b[0] == 'c' and b[1] > MASK[size] // 2 else None
+            s = '(%s)%s %s %s' % (t, self.e(a, strong=True), rel[1:],
+                                  str(bb) if bb is not None else (hexs(b[1]) if b[0] == 'c' else '(%s)%s' % (t, self.e(b, strong=True))))
+        elif b == C(0) and rel == '!=':
+            s = self.e(a, top=top)
+            return s
+        elif b == C(0) and rel == '==':
+            s = '!' + self.e(a, strong=True)
+            return s
+        else:
+            s = '%s %s %s' % (self.e(a, strong=True), rel, self.e(b, strong=True))
+        return s if top else '(%s)' % s
+
+
+def negate(c):
+    if c[0] == 'rel':
+        return ('rel', NEGREL[c[1]], c[2], c[3], c[4])
+    if c[0] == 'lnot':
+        return c[1]
+    return ('lnot', c)
+
+
+# ---------------------------------------------------------------- statements
+# ('set', var, e)  ('st', size, seg, off, e)  ('setarg', bp, size, e)
+# ('call', far, seg, off, name, [args], regs)   regs: register convention
+# ('out', port, val, size)   ('raw', text, uses, defs, mem)
+
+REGVARS = ('ax', 'bx', 'cx', 'dx', 'si', 'di', 'es')
+
+
+def st_uses(s):
+    k = s[0]
+    if k == 'set':
+        return evars(s[2])
+    if k == 'st':
+        u = evars(s[3]) | evars(s[4])
+        if isinstance(s[2], tuple):
+            evars(s[2], u)
+        return u
+    if k == 'setarg':
+        return evars(s[3])
+    if k == 'call':
+        u = set()
+        for a in s[5]:
+            evars(a, u)
+        if s[6]:
+            u |= set(REGVARS)
+        return u
+    if k == 'out':
+        return evars(s[1]) | evars(s[2])
+    if k == 'raw':
+        return set(s[2])
+    return set()
+
+
+def st_defs(s):
+    k = s[0]
+    if k == 'set':
+        return {s[1]}
+    if k == 'call':
+        return set(REGVARS) if s[6] else {'ax', 'dx', 'bx', 'cx', 'si', 'di', 'es'}
+    if k == 'raw':
+        return set(s[3])
+    return set()
+
+
+def st_writes_mem(s):
+    return s[0] in ('st', 'setarg', 'call', 'out') or (s[0] == 'raw' and s[4]) or \
+        (s[0] == 'set' and s[2][0] in ('cpu', 'raw'))
+
+
+# ---------------------------------------------------------------- lifting
+
+class Block:
+    def __init__(self, start):
+        self.start = start      # instruction index
+        self.ins = []
+        self.succ = []          # block indices
+        self.pred = []
+        self.stmts = []
+        self.term = None        # ('ret',) ('jmp', b) ('cond', expr, tb, fb)
+        self.depth = None       # symbolic stack depth at entry
+        self.ds = None          # DS at entry ('sel','DG') or ('v','ds')
+
+
+class Func:
+    def __init__(self, seg, off, name, ret=None):
+        self.seg, self.off, self.name = seg, off, name
+        self.ins = disasm(seg, off)
+        self.ret = ret
+        self.ntemp = 0
+        self.locals = {}       # bp offset -> size (C++ variables)
+        self.frame = None      # frame size if the locals live in guest memory
+        self.far = True
+        self.pop = 0
+        self.uses_regs_call = False
+        self.strings = {}
+        self.analyse_frame()
+        self.build_blocks()
+        self.lift()
+
+    # -- frame: C++ locals or guest memory
+    def analyse_frame(self):
+        size, acc = 0, {}
+        for k, i in enumerate(self.ins):
+            o, ops = i['op'], i['ops']
+            if o == 'enter':
+                size = ops[0][1] & 0xFFFF
+            elif o == 'sub' and ops and ops[0] == ('r', 'sp'):
+                size = ops[1][1] & 0xFFFF
+            elif o in ('retf', 'ret'):
+                self.far = o == 'retf'
+                self.pop = ops[0][1] if ops else 0
+        own = any(i['op'] == 'enter' or (i['op'] == 'mov' and i['ops'] == [('r', 'bp'), ('r', 'sp')])
+                  for i in self.ins)
+        if not own and any(x[0] == 'm' and 'bp' in x[3] for i in self.ins for x in i['ops']):
+            # [bp+N] without its own frame: the caller's locals (nested asm helper)
+            raise Unsupported('uses the caller frame')
+        need = False
+        for k, i in enumerate(self.ins):
+            o, ops = i['op'], i['ops']
+            if o == 'lea' or (o == 'push' and ops[0] in (('r', 'ss'), ('r', 'bp')) and k > 0) \
+                    or (o == 'mov' and len(ops) == 2 and ops[1] in (('r', 'ss'), ('r', 'bp')) and ops[0] != ('r', 'bp')):
+                need = True
+            for x in ops:
+                if x[0] == 'm' and 'bp' in x[3]:
+                    if len(x[3]) != 1:
+                        need = True
+                    elif x[4] < 0:
+                        sz = x[1] or (32 if o in ('les', 'lds') else 0)
+                        if o in ('les', 'lds'):
+                            sz = 32
+                        if sz == 0:
+                            for y in ops:
+                                if y[0] == 'r8':
+                                    sz = 8
+                                elif y[0] == 'r':
+                                    sz = 16
+                        for b in range(sz // 8):
+                            acc.setdefault(x[4] + b, set()).add((x[4], sz))
+        for off, s in acc.items():
+            if len(s) > 1:
+                need = True
+        if need:
+            self.frame = size
+        else:
+            for off, s in acc.items():
+                for o2, sz in s:
+                    if sz == 32:
+                        self.locals[o2] = 16
+                        self.locals[o2 + 2] = 16
+                    else:
+                        self.locals[o2] = sz
+
+    def build_blocks(self):
+        ins = self.ins
+        idx = {i['a']: k for k, i in enumerate(ins)}
+        self.idx = idx
+        starts = {0}
+        for k, i in enumerate(ins):
+            o = i['op']
+            if o in JCC or o in ('jmp', 'loop', 'jcxz'):
+                if i['ops'][0][0] != 'l':
+                    raise Unsupported('%04X indirect jump' % i['a'])
+                t = i['ops'][0][1]
+                if t not in idx:
+                    raise Unsupported('%04X jump outside the function' % i['a'])
+                starts.add(idx[t])
+                if k + 1 < len(ins):
+                    starts.add(k + 1)
+            elif o in ('retf', 'ret') and k + 1 < len(ins):
+                starts.add(k + 1)
+        starts = sorted(starts)
+        self.blocks = [Block(s) for s in starts]
+        bof = {s: n for n, s in enumerate(starts)}
+        self.bof_ins = bof
+        for n, b in enumerate(self.blocks):
+            end = starts[n + 1] if n + 1 < len(starts) else len(ins)
+            b.ins = list(range(b.start, end))
+            last = ins[end - 1]
+            o = last['op']
+            if o in ('retf', 'ret'):
+                b.succ = []
+            elif o == 'jmp':
+                b.succ = [bof[idx[last['ops'][0][1]]]]
+            elif o in JCC or o in ('loop', 'jcxz'):
+                b.succ = [bof[idx[last['ops'][0][1]]], n + 1]
+            else:
+                if n + 1 >= len(self.blocks):
+                    raise Unsupported('falls off the end')
+                b.succ = [n + 1]
+        for n, b in enumerate(self.blocks):
+            for s in b.succ:
+                self.blocks[s].pred.append(n)
+
+    def temp(self, size=16):
+        self.ntemp += 1
+        t = 't%d' % self.ntemp
+        VARSIZE[t] = size
+        return t
+
+    # -- operand access
+    def addr(self, x, st):
+        """memory operand -> ('m'-style seg, offset expression)"""
+        _, size, sego, regs, disp, name = x
+        if 'bp' in regs and self.frame is None:
+            raise Unsupported('bp operand without frame')
+        off = C(disp & 0xFFFF)
+        for r in regs:
+            off = op('+', ('v', r), off) if off != C(0) else ('v', r)
+        if regs and disp:
+            off = op('+', ('v', regs[0]) if len(regs) == 1 else
+                     op('+', ('v', regs[0]), ('v', regs[1])), C(disp & 0xFFFF))
+        if sego == 'es':
+            seg = ('v', 'es')
+        elif sego == 'cs':
+            seg = ('sel', 'CS')
+        elif sego == 'ss' or ('bp' in regs and sego is None):
+            seg = ('sel', 'SS')
+        else:
+            seg = 'DG' if st['ds'] == ('sel', 'DG') else ('v', 'ds')
+        return seg, off
+
+    def read(self, x, st, size=None):
+        k = x[0]
+        if k == 'i':
+            return C(x[1] & 0xFFFF)
+        if k == 'r':
+            r = x[1]
+            if r == 'ds':
+                return st['ds']
+            if r == 'cs':
+                return ('sel', 'CS')
+            if r == 'ss':
+                return ('sel', 'SS')
+            if r == 'sp':
+                raise Unsupported('sp as a value')
+            return ('v', r)
+        if k == 'r8':
+            r, sh = R8[x[1]]
+            v = ('v', r)
+            return and_mask(op('>>', v, C(8)), 0xFF) if sh else and_mask(v, 0xFF)
+        if k == 'm':
+            sz = x[1] or size
+            regs, disp = x[3], x[4]
+            if regs == ('bp',) and self.frame is None:
+                if disp > 0:
+                    return ('arg', disp, sz)
+                return ('v', self.local(disp, sz))
+            if regs == ('bp',) and disp > 0:
+                return ('arg', disp, sz)
+            seg, off = self.addr(x, st)
+            return ('m', sz, seg, off)
+        raise Unsupported('read ' + str(x))
+
+    def local(self, disp, sz):
+        n = 'l%X' % -disp
+        VARSIZE[n] = sz
+        return n
+
+    def write(self, x, val, st, out, size=None):
+        k = x[0]
+        if k in ('r', 'r8'):
+            r = x[1] if k == 'r' else {'al': 'ax', 'ah': 'ax', 'bl': 'bx', 'bh': 'bx', 'cl': 'cx', 'ch': 'cx', 'dl': 'dx', 'dh': 'dx'}.get(x[1], x[1])
+            if r in st.get('popped', ()):
+                # restored from the stack and then changed: a register result
+                # if it reaches the return like this
+                st['late'].add(r)
+        if k == 'r':
+            r = x[1]
+            isdg = val == ('sel', 'DG') or (val[0] == 'v' and val[1] in st['dg'])
+            if r != 'ds':
+                if isdg:
+                    st['dg'].add(r)
+                else:
+                    st['dg'].discard(r)
+            if r == 'ds':
+                if isdg:
+                    val = ('sel', 'DG')
+                st['ds'] = val if val == ('sel', 'DG') else ('v', 'ds')
+                if val != ('sel', 'DG'):
+                    out.append(('set', 'ds', val))
+                return
+            if r in ('sp', 'bp', 'ss', 'cs'):
+                raise Unsupported('write ' + r)
+            out.append(('set', r, val))
+            return
+        if k == 'r8':
+            r, sh = R8[x[1]]
+            v = ('v', r)
+            val = and_mask(val, 0xFF)
+            if sh:
+                nv = op('|', and_mask(v, 0x00FF), op('<<', val, C(8)))
+            else:
+                nv = op('|', and_mask(v, 0xFF00), val)
+            out.append(('set', r, nv))
+            return
+        if k == 'm':
+            sz = x[1] or size
+            regs, disp = x[3], x[4]
+            if regs == ('bp',) and disp > 0:
+                out.append(('setarg', disp, sz, val))
+                return
+            if regs == ('bp',) and self.frame is None:
+                out.append(('set', self.local(disp, sz), and_mask(val, MASK[sz])))
+                return
+            seg, off = self.addr(x, st)
+            out.append(('st', sz, seg, off, and_mask(val, MASK[sz])))
+            return
+        raise Unsupported('write ' + str(x))
+
+    def opsize(self, i):
+        ops = i['ops']
+        for x in ops:
+            if x[0] == 'r8':
+                return 8
+            if x[0] == 'r' and x[1] not in SREG:
+                return 16
+            if x[0] == 'm' and x[1]:
+                return x[1]
+        raise Unsupported('%04X operand size' % i['a'])
+
+    # -- which flags does the next consumer need?
+    def consumer(self, k):
+        for j in range(k + 1, len(self.ins)):
+            o = self.ins[j]['op']
+            if o in FLAG_READERS:
+                return o
+            if o in FLAG_WRITERS or o in ('jmp', 'ret', 'retf'):
+                return None
+            if self.ins[j]['a'] in self.jump_targets:
+                return None
+        return None
+
+    def lift(self):
+        # DS set but never saved: the new DS is a result for the caller
+        ops_ = [(i['op'], i['ops']) for i in self.ins]
+        self.ds_result = any(o in ('mov', 'pop', 'lds') and ((x and x[0] == ('r', 'ds')) or o == 'lds') for o, x in ops_) \
+            and not any((o == 'push' and x and x[0] == ('r', 'ds')) or
+                        (o == 'mov' and len(x) == 2 and x[1] == ('r', 'ds')) for o, x in ops_)
+        self.jump_targets = set()
+        for i in self.ins:
+            if (i['op'] in JCC or i['op'] in ('jmp', 'loop', 'jcxz')) and i['ops'][0][0] == 'l':
+                self.jump_targets.add(i['ops'][0][1])
+        # which blocks read flags set by their predecessor
+        self.flag_in = set()
+        for n, b in enumerate(self.blocks):
+            for k in b.ins:
+                o = self.ins[k]['op']
+                if o in FLAG_READERS:
+                    self.flag_in.add(n)
+                    break
+                if o in FLAG_WRITERS:
+                    break
+        # reverse postorder
+        order, seen = [], set()
+
+        def dfs(n):
+            seen.add(n)
+            for s in self.blocks[n].succ:
+                if s not in seen:
+                    dfs(s)
+            order.append(n)
+        sys.setrecursionlimit(10000)
+        dfs(0)
+        self.rpo = order[::-1]
+        self.reach = seen
+        self.blocks[0].depth = 0
+        self.blocks[0].ds = ('sel', 'DG')
+        self.exit_flags = {}
+        for n in self.rpo:
+            b = self.blocks[n]
+            if b.depth is None:
+                raise Unsupported('block %04X without known stack state' % self.ins[b.start]['a'])
+            self.lift_block(n)
+        for n in self.rpo:
+            for s in self.blocks[n].succ:
+                if self.blocks[s].depth != self.blocks[n].out_depth or self.blocks[s].ds != self.blocks[n].out_ds:
+                    raise Unsupported('stack or DS differ at %04X' % self.ins[self.blocks[s].start]['a'])
+
+    def lift_block(self, n):
+        b = self.blocks[n]
+        out = []
+        st = {'depth': b.depth, 'ds': b.ds, 'flags': None, 'popped': set(), 'late': set(),
+              'dg': set(getattr(b, 'dg', None) or ())}  # registers/slots holding DGROUP
+        if n in self.flag_in:
+            if len(b.pred) != 1 or b.pred[0] not in self.exit_flags:
+                raise Unsupported('flags from several predecessors at %04X' % self.ins[b.start]['a'])
+            st['flags'] = self.exit_flags[b.pred[0]]
+        for k in b.ins:
+            self.lift_ins(k, st, out, b, n)
+        b.stmts = out
+        b.out_depth = st['depth']
+        b.out_ds = st['ds']
+        for s in b.succ:
+            sb = self.blocks[s]
+            if sb.depth is None:
+                sb.depth, sb.ds = st['depth'], st['ds']
+                sb.dg = set(st['dg'])
+            elif getattr(sb, 'dg', None) is not None:
+                sb.dg &= st['dg']
+
+    def flags_valid(self, f, out):
+        """the operands of a flag record must still hold their values when
+        the condition is evaluated; otherwise copy them at the compare"""
+        if f is None:
+            return f
+        kind, a, b, size, at, outref = f
+        later = set()
+        for s in outref[at:]:
+            later |= st_defs(s)
+        if outref is not out:
+            for s in out:
+                later |= st_defs(s)
+        res = []
+        for x in (a, b):
+            if x is not None and (evars(x) & later):
+                t = self.temp(size)
+                outref.insert(at, ('set', t, x))
+                at += 1
+                x = ('v', t)
+            res.append(x)
+        return (kind, res[0], res[1], size, at, outref)
+
+    def cond(self, o, st, out):
+        f = st['flags']
+        if f is None:
+            raise Unsupported('condition without flags')
+        f = self.flags_valid(f, out)
+        st['flags'] = f
+        kind, a, b, size = f[:4]
+        rel = JCC[o]
+        if kind == 'cmp':
+            if rel in ('neg', 'pos'):
+                return ('rel', rel, op('-', a, b, size), C(0), size)
+            return ('rel', rel, a, b, size)
+        if kind == 'res':  # logic result: CF = OF = 0
+            r = {'==': '==', '!=': '!=', 'neg': 'neg', 'pos': 'pos', '>': '!=', '<=': '==',
+                 's<': 'neg', 's>=': 'pos', 's>': 's>', 's<=': 's<='}.get(rel)
+            if r is None:
+                raise Unsupported('%s after a logic operation' % o)
+            if r in ('neg', 'pos'):
+                return ('rel', r, a, C(0), size)
+            return ('rel', r, a, C(0), size)
+        if kind == 'zres':  # inc/dec/add result: only ZF and SF are usable
+            if rel in ('==', '!=', 'neg', 'pos'):
+                return ('rel', rel, a, C(0), size)
+            raise Unsupported('%s after inc/dec/add' % o)
+        if kind == 'zf':  # only the zero flag (string compares)
+            if rel in ('==', '!='):
+                return ('rel', '!=' if rel == '==' else '==', a, C(0), 8)
+            raise Unsupported('%s after a string compare' % o)
+        if kind == 'cf':  # carry in a variable
+            if rel == '<':
+                return ('rel', '!=', a, C(0), 16)
+            if rel == '>=':
+                return ('rel', '==', a, C(0), 16)
+            raise Unsupported('%s after a carry' % o)
+        if kind == 'cpu':
+            m = {'==': 0x40, '!=': 0x40, '<': 1, '>=': 1, '<=': 0x41, '>': 0x41}.get(rel)
+            if m is None:
+                raise Unsupported('%s after a call' % o)
+            e = op('&', a, C(m))
+            return ('rel', '!=' if rel in ('==', '<', '<=') else '==', e, C(0), 16)
+        raise Unsupported('flags ' + kind)
+
+    def setflags(self, st, out, kind, a, b, size):
+        st['flags'] = (kind, a, b, size, len(out), out)
+
+    def lift_ins(self, k, st, out, blk, n):
+        i = self.ins[k]
+        o, ops, a = i['op'], i['ops'], i['a']
+        where = '%d:%04X %s' % (self.seg, a, i['txt'])
+        try:
+            self._lift(k, i, o, ops, st, out, blk, n)
+        except Unsupported as e:
+            if str(e).startswith(str(self.seg) + ':'):
+                raise
+            raise Unsupported('%s (%s)' % (where, e))
+
+    def push(self, st, out, v):
+        slot = 's%d' % st['depth']
+        if v == ('sel', 'DG') or (v[0] == 'v' and v[1] in st['dg']):
+            st['dg'].add(slot)
+        else:
+            st['dg'].discard(slot)
+        out.append(('set', slot, v))
+        st['depth'] += 1
+
+    def pop_(self, st):
+        if st['depth'] == 0:
+            raise Unsupported('pop below the frame')
+        st['depth'] -= 1
+        return ('v', 's%d' % st['depth'])
+
+    def _lift(self, k, i, o, ops, st, out, blk, n):
+        a = i['a']
+        if o == 'enter':
+            if ops[1][1] != 0:
+                raise Unsupported('nested enter')
+            if self.frame is not None:
+                out.append(('raw', 'bp = c.frame(%s).off;' % hexs(self.frame), [], ['bp'], True))
+            return
+        if o == 'push' and ops[0] == ('r', 'bp') and k == 0:
+            return
+        if o == 'mov' and ops == [('r', 'bp'), ('r', 'sp')]:
+            if self.frame is not None and not any(x['op'] == 'sub' and x['ops'][0] == ('r', 'sp') for x in self.ins):
+                out.append(('raw', 'bp = c.frame(0).off;', [], ['bp'], True))
+            return
+        if o == 'add' and ops[0] == ('r', 'sp') and ops[1][0] == 'i' and k > 0:
+            n = ops[1][1] // 2  # the caller removes pushed words
+            if n > st['depth']:
+                raise Unsupported('add sp below the frame')
+            st['depth'] -= n
+            return
+        if o == 'sub' and ops[0] == ('r', 'sp'):
+            if self.frame is not None:
+                out.append(('raw', 'bp = c.frame(%s).off;' % hexs(self.frame), [], ['bp'], True))
+            return
+        if o == 'leave' or (o == 'mov' and ops == [('r', 'sp'), ('r', 'bp')]) or (o == 'pop' and ops == [('r', 'bp')]):
+            return
+        if o in ('retf', 'ret'):
+            prev = self.ins[k - 1]['op'] if (k - 1) in blk.ins else None
+            if prev in ('cmp', 'test', 'or', 'and', 'sub', 'stc', 'clc'):
+                # flags set just before the return: a flag result
+                raise Unsupported('flags as result')
+            if st['depth'] != 0:
+                raise Unsupported('return with pushed words')
+            late = st['late'] - {'ax', 'dx'}
+            if late:
+                raise Unsupported('returns %s changed after its pop' % '/'.join(sorted(late)))
+            if self.ds_result:
+                raise Unsupported('returns with another DS')
+            blk.term = ('ret',)
+            return
+        if o in ('nop', 'cld', 'cli', 'sti', 'wait'):
+            return
+        if o == 'jmp':
+            blk.term = ('jmp', blk.succ[0])
+            return
+        if o in JCC:
+            blk.term = ('cond', self.cond(o, st, out), blk.succ[0], blk.succ[1])
+            self.exit_flags[n] = st['flags']
+            return
+        if o == 'loop':
+            out.append(('set', 'cx', op('-', ('v', 'cx'), C(1))))
+            blk.term = ('cond', ('rel', '!=', ('v', 'cx'), C(0), 16), blk.succ[0], blk.succ[1])
+            return
+        if o == 'jcxz':
+            blk.term = ('cond', ('rel', '==', ('v', 'cx'), C(0), 16), blk.succ[0], blk.succ[1])
+            return
+        if o == 'push':
+            x = ops[0]
+            if x[0] == 'm' and x[1] == 0:
+                x = x[:1] + (16,) + x[2:]
+            self.push(st, out, self.read(x, st, 16))
+            return
+        if o == 'pop':
+            v = self.pop_(st)
+            self.write(ops[0], v, st, out, 16)
+            if ops[0][0] == 'r':
+                st['popped'].add(ops[0][1])
+                st['late'].discard(ops[0][1])
+            return
+        if o == 'mov':
+            size = 16 if ops[0][0] == 'r' else (8 if ops[0][0] == 'r8' else None)
+            if size is None:
+                size = self.opsize(i)
+            v = self.read(ops[1], st, size)
+            if ops[1][0] == 'i' and i['cm'].startswith('"'):
+                self.strings[ops[1][1]] = i['cm']
+            self.write(ops[0], v, st, out, size)
+            return
+        if o in ('les', 'lds'):
+            x = ops[1]
+            lo = self.read(x[:1] + (16,) + x[2:], st)
+            hi_x = x[:1] + (16,) + x[2:4] + (x[4] + 2,) + x[5:]
+            hi = self.read(hi_x, st)
+            t = None
+            if ops[0][1] in evars(hi) or o == 'lds':
+                t = self.temp()
+                out.append(('set', t, hi))
+                hi = ('v', t)
+            self.write(ops[0], lo, st, out)
+            if o == 'les':
+                out.append(('set', 'es', hi))
+            else:
+                st['ds'] = ('v', 'ds')
+                out.append(('set', 'ds', hi))
+            return
+        if o == 'lea':
+            x = ops[1]
+            seg, off = self.addr(x, st)
+            self.write(ops[0], off, st, out)
+            return
+        if o == 'xchg':
+            x, y = ops
+            size = self.opsize(i)
+            vx, vy = self.read(x, st, size), self.read(y, st, size)
+            t = self.temp(size)
+            out.append(('set', t, vx))
+            self.write(x, vy, st, out, size)
+            self.write(y, ('v', t), st, out, size)
+            return
+        if o == 'cbw':
+            out.append(('set', 'ax', ('raw', '(uint16_t)(int8_t)ax', 16)))
+            self.raw_uses(out[-1], ['ax'])
+            return
+        if o in ('cdq', 'cwd'):
+            out.append(('set', 'dx', ('raw', '(uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0)', 16)))
+            self.raw_uses(out[-1], ['ax'])
+            return
+        if o in ('add', 'sub', 'and', 'or', 'xor', 'cmp', 'test', 'adc', 'sbb'):
+            size = self.opsize(i)
+            x, y = ops
+            va, vb = self.read(x, st, size), self.read(y, st, size)
+            m = MASK[size]
+            cons = self.consumer(k) if o not in ('cmp', 'test') else None
+            if o == 'cmp':
+                self.setflags(st, out, 'cmp', va, vb, size)
+                return
+            if o == 'test':
+                r = va if va == vb else op('&', va, vb, size)
+                self.setflags(st, out, 'res', r, None, size)
+                return
+            if o in ('xor', 'sub') and x == y:
+                self.write(x, C(0), st, out, size)
+                self.setflags(st, out, 'res', C(0), None, size)
+                return
+            if o in ('adc', 'sbb'):
+                f = st['flags']
+                if not f or f[0] != 'cf':
+                    raise Unsupported('%s without a carry' % o)
+                cf = f[1]
+                r = op('+' if o == 'adc' else '-', op('+' if o == 'adc' else '-', va, vb, size), cf, size)
+                if cons in ('adc', 'sbb', 'jb', 'jae'):
+                    t = self.temp(32)
+                    if o == 'adc':
+                        out.append(('set', t, ('op', '+', ('op', '+', va, vb, 32), cf, 32)))
+                        out.append(('set', 'cf', op('>>', ('v', t), C(size), 32)))
+                    else:
+                        raise Unsupported('sbb chain')
+                    self.write(x, ('v', t), st, out, size)
+                    self.setflags(st, out, 'cf', ('v', 'cf'), None, 16)
+                else:
+                    self.write(x, r, st, out, size)
+                    self.setflags(st, out, 'zres', self.read(x, st, size), None, size)
+                return
+            if o in ('add', 'sub') and cons in ('adc', 'sbb', 'jb', 'jae', 'rcl', 'rcr'):
+                if o == 'add':
+                    cf = ('rel', '>', ('op', '+', va, vb, 32), C(m), 32)
+                else:
+                    cf = ('rel', '<', va, vb, size)
+                out.append(('set', 'cf', cf))
+                if cf[0] == 'raw':
+                    self.raw_uses(out[-1], list(evars(va) | evars(vb)))
+                self.write(x, op('+' if o == 'add' else '-', va, vb, size), st, out, size)
+                self.setflags(st, out, 'cf', ('v', 'cf'), None, 16)
+                return
+            if o == 'sub' and cons in JCC and JCC[cons] not in ('==', '!=', 'neg', 'pos'):
+                t = self.temp(size)
+                out.append(('set', t, va))
+                self.write(x, op('-', ('v', t), vb, size), st, out, size)
+                self.setflags(st, out, 'cmp', ('v', t), vb, size)
+                return
+            r = op({'add': '+', 'sub': '-', 'and': '&', 'or': '|', 'xor': '^'}[o], va, vb, size)
+            if o == 'or' and va == vb:
+                r = va
+            self.write(x, r, st, out, size)
+            self.setflags(st, out, 'res' if o in ('and', 'or', 'xor') else 'zres', self.read(x, st, size), None, size)
+            return
+        if o in ('inc', 'dec', 'neg', 'not'):
+            size = self.opsize(i)
+            x = ops[0]
+            v = self.read(x, st, size)
+            if o == 'inc':
+                r = op('+', v, C(1), size)
+            elif o == 'dec':
+                r = op('-', v, C(1), size)
+            elif o == 'neg':
+                r = op('-', C(0), v, size)
+            else:
+                r = op('^', v, C(MASK[size]), size)
+            self.write(x, r, st, out, size)
+            if o != 'not':
+                self.setflags(st, out, 'zres', self.read(x, st, size), None, size)
+            return
+        if o in ('shl', 'shr', 'sar', 'rcl', 'rcr', 'rol', 'ror'):
+            size = self.opsize(i)
+            x, y = ops
+            v = self.read(x, st, size)
+            if y[0] != 'i':
+                if y == ('r8', 'cl') and o in ('shl', 'shr'):
+                    cnt = and_mask(('v', 'cx'), 0x1F)
+                    self.write(x, op('<<' if o == 'shl' else '>>', v, cnt, size), st, out, size)
+                    st['flags'] = None
+                    return
+                raise Unsupported('shift count')
+            nn = y[1]
+            cons = self.consumer(k)
+            if o in ('rcl', 'rcr'):
+                f = st['flags']
+                if nn != 1 or not f or f[0] != 'cf':
+                    raise Unsupported('rotate through carry')
+                cf = f[1]
+                hi = size - 1
+                if cons in ('rcl', 'rcr', 'adc', 'sbb', 'jb', 'jae'):
+                    t = self.temp()
+                    out.append(('set', t, op('>>', v, C(hi)) if o == 'rcl' else op('&', v, C(1))))
+                    newcf = ('v', t)
+                else:
+                    newcf = None
+                r = op('|', op('<<', v, C(1), size), cf, size) if o == 'rcl' else \
+                    op('|', op('>>', v, C(1), size), op('<<', cf, C(hi), size), size)
+                self.write(x, r, st, out, size)
+                if newcf:
+                    out.append(('set', 'cf', newcf))
+                    self.setflags(st, out, 'cf', ('v', 'cf'), None, 16)
+                else:
+                    st['flags'] = None
+                return
+            if o in ('rol', 'ror'):
+                if nn == 8 and size == 16:
+                    r = op('|', op('<<', v, C(8)), op('>>', v, C(8)))
+                    self.write(x, r, st, out, size)
+                    st['flags'] = None
+                    return
+                raise Unsupported('rotate')
+            if cons in ('rcl', 'rcr', 'adc', 'sbb', 'jb', 'jae'):
+                if o == 'shl':
+                    out.append(('set', 'cf', and_mask(op('>>', v, C(size - nn)), 1)))
+                else:
+                    out.append(('set', 'cf', and_mask(op('>>', v, C(nn - 1)), 1)))
+                fl = 'cf'
+            else:
+                fl = None
+            if o == 'sar':
+                t = 'int8_t' if size == 8 else 'int16_t'
+                r = ('raw', '(uint%d_t)((%s)%s >> %d)' % (size, t, Render(self.seg).e(v, strong=True), nn), size)
+                self.write(x, r, st, out, size)
+                self.raw_uses(out[-1], list(evars(v)))
+            else:
+                self.write(x, op('<<' if o == 'shl' else '>>', v, C(nn), size), st, out, size)
+            if fl:
+                self.setflags(st, out, 'cf', ('v', 'cf'), None, 16)
+            else:
+                self.setflags(st, out, 'res', self.read(x, st, size), None, size)
+            return
+        if o == 'imul' and len(ops) == 3:
+            v = self.read(ops[1], st, 16)
+            self.write(ops[0], op('*', v, C(ops[2][1] & 0xFFFF)), st, out)
+            st['flags'] = None
+            return
+        if o == 'imul' and len(ops) == 2:
+            self.write(ops[0], op('*', self.read(ops[0], st, 16), self.read(ops[1], st, 16)), st, out)
+            st['flags'] = None
+            return
+        if o in ('mul', 'imul', 'div', 'idiv'):
+            size = self.opsize(i)
+            v = self.read(ops[0], st, size)
+            R = Render(self.seg)
+            if size == 8:
+                if o == 'mul':
+                    out.append(('set', 'ax', op('*', and_mask(('v', 'ax'), 0xFF), v)))
+                elif o == 'div':
+                    t = self.temp()
+                    out.append(('set', t, v))
+                    out.append(('raw', 'ax = (uint16_t)(((ax %% %s) << 8) | (ax / %s));' % (t, t), ['ax', t], ['ax'], False))
+                else:
+                    raise Unsupported('signed 8-bit ' + o)
+            else:
+                t = self.temp()
+                out.append(('set', t, v))
+                if o == 'mul':
+                    s = '{ uint32_t p = (uint32_t)ax * %s; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }' % t
+                elif o == 'imul':
+                    s = '{ int32_t p = (int32_t)(int16_t)ax * (int16_t)%s; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }' % t
+                elif o == 'div':
+                    s = '{ uint32_t n = ((uint32_t)dx << 16) | ax; ax = (uint16_t)(n / %s); dx = (uint16_t)(n %% %s); }' % (t, t)
+                else:
+                    s = '{ int32_t n = (int32_t)(((uint32_t)dx << 16) | ax); ax = (uint16_t)(n / (int16_t)%s); dx = (uint16_t)(n %% (int16_t)%s); }' % (t, t)
+                out.append(('raw', s, ['ax', 'dx', t], ['ax', 'dx'], False))
+            st['flags'] = None
+            return
+        if o in ('callf', 'call'):
+            st['late'] = set()  # the callee defines the registers anew
+            name = ops[0][1] if ops[0][0] == 'n' else None
+            if ops[0][0] == 'l':
+                tseg, toff = self.seg, ops[0][1]
+                name = 'sub_%d_%04X' % (tseg, toff)
+            elif name is None:
+                raise Unsupported('indirect call')
+            else:
+                tseg, toff = target_of(name, self.seg)
+            if st['ds'] != ('sel', 'DG'):
+                # the callee would run with DGROUP: native code keeps DS
+                raise Unsupported('call with another DS')
+            if reg_result(tseg, toff):
+                raise Unsupported('callee %s returns DS' % ADDR2NAME.get((tseg, toff), name))
+            pop, pascal = callee_info(tseg, toff)
+            nw = pop // 2
+            if st['depth'] < nw:
+                raise Unsupported('call with %d words, %d pushed' % (nw, st['depth']))
+            # all pushed words: string functions of the runtime read their
+            # destination above their own arguments (and leave it there)
+            args = [('v', 's%d' % d) for d in range(0, st['depth'])]
+            st['depth'] -= nw
+            regs = bool(callee_inputs(tseg, toff))
+            if regs:
+                self.uses_regs_call = True
+            out.append(('call', o == 'callf', tseg, toff, ADDR2NAME.get((tseg, toff), name), args, regs))
+            if not regs:  # results (and whatever else the callee left in registers)
+                for rg in ('ax', 'dx', 'bx', 'cx', 'si', 'di'):
+                    out.append(('set', rg, ('cpu', rg)))
+            st['flags'] = None
+            if self.consumer(k) in JCC:
+                t = self.temp()
+                out.append(('set', t, ('raw', '(uint16_t)c.cpu.flags', 16)))
+                self.setflags(st, out, 'cpu', ('v', t), None, 16)
+            return
+        if o == 'int':
+            if st['ds'] != ('sel', 'DG'):
+                raise Unsupported('int with another DS')
+            self.uses_regs_call = True
+            VARSIZE['fl'] = 16
+            out.append(('raw', 'fl = c.intRegs(0x%02X, r);' % ops[0][1], list(REGVARS), list(REGVARS) + ['fl'], True))
+            self.setflags(st, out, 'cpu', ('v', 'fl'), None, 16)
+            return
+        if o == 'out':
+            port = self.read(ops[0], st, 16)
+            size = 8 if ops[1][0] == 'r8' else 16
+            out.append(('out', port, self.read(ops[1], st, size), size))
+            return
+        if o == 'in':
+            port = self.read(ops[1], st, 16)
+            t = self.temp()
+            R = Render(self.seg)
+            out.append(('set', t, ('raw', 'c.in8(%s)' % R.sink(port), 8)))
+            self.raw_uses(out[-1], list(evars(port)))
+            self.write(ops[0], ('v', t), st, out, 8)
+            return
+        m = re.match(r'(repne |repe )?(scas|cmps)([bw])$', o)
+        if m:
+            rep, kind, w = m.group(1), m.group(2), m.group(3)
+            sz = 1 if w == 'b' else 2
+            f = 'b' if w == 'b' else 'w'
+            dsel = 'c.m.segSel[26]' if st['ds'] == ('sel', 'DG') else 'ds'
+            a_ = '(uint8_t)ax' if w == 'b' else 'ax'
+            if kind == 'scas':
+                cmp_ = '%s == c.r%s(P(es, di))' % (a_, f)
+                step = 'di += %d;' % sz
+                uses = ['ax', 'di', 'es', 'cx']
+                defs = ['di']
+            else:
+                cmp_ = 'c.r%s(P(%s, si)) == c.r%s(P(es, di))' % (f, dsel, f)
+                step = 'si += %d; di += %d;' % (sz, sz)
+                uses = ['si', 'di', 'es', 'cx'] + ([] if st['ds'] == ('sel', 'DG') else ['ds'])
+                defs = ['si', 'di']
+            if rep:
+                stop = 'zf' if rep == 'repne ' else '!zf'
+                body = 'while (cx) { zf = %s; %s cx--; if (%s) break; }' % (cmp_, step, stop)
+                defs = defs + ['cx', 'zf']
+            else:
+                body = 'zf = %s; %s' % (cmp_, step)
+                defs = defs + ['zf']
+            VARSIZE['zf'] = 8
+            out.append(('raw', body, uses + ['zf'], defs, False))
+            self.setflags(st, out, 'zf', ('v', 'zf'), None, 8)
+            return
+        m = re.match(r'(rep )?(movs|stos|lods)([bw])$', o)
+        if m:
+            rep, kind, w = m.group(1), m.group(2), m.group(3)
+            sz = 1 if w == 'b' else 2
+            f = 'b' if w == 'b' else 'w'
+            src = 'P(%s, si)' % ('c.m.segSel[26]' if st['ds'] == ('sel', 'DG') else 'ds')
+            if kind == 'movs':
+                body = 'c.w%s(P(es, di), 0, c.r%s(%s)); si += %d; di += %d;' % (f, f, src, sz, sz)
+                uses, defs = ['si', 'di', 'es'] + ([] if st['ds'] == ('sel', 'DG') else ['ds']), ['si', 'di']
+            elif kind == 'stos':
+                val = 'ax' if w == 'w' else '(uint8_t)ax'
+                body = 'c.w%s(P(es, di), 0, %s); di += %d;' % (f, val, sz)
+                uses, defs = ['ax', 'di', 'es'], ['di']
+            else:
+                if rep:
+                    raise Unsupported('rep lods')
+                if w == 'b':
+                    body = 'ax = (uint16_t)((ax & 0xFF00) | c.rb(%s)); si += 1;' % src
+                else:
+                    body = 'ax = c.rw(%s); si += 2;' % src
+                uses, defs = ['ax', 'si'] + ([] if st['ds'] == ('sel', 'DG') else ['ds']), ['ax', 'si']
+            if rep:
+                body = 'for (; cx; cx--) { %s }' % body
+                uses, defs = uses + ['cx'], defs + ['cx']
+            out.append(('raw', body, uses, defs, True))
+            return
+        raise Unsupported('instruction')
+
+    def rr(self, *es):
+        R = Render(self.seg)
+        return tuple(R.e(x, strong=True) for x in es)
+
+    def raw_uses(self, s, uses):
+        """a 'set' whose value is raw text: remember the variables it reads"""
+        RAWUSES[id(s[2])] = set(uses)
+
+
+RAWUSES = {}
+
+
+# patch the recursive helpers to see raw uses inside nested expressions
+def _ev(e, acc):
+    k = e[0]
+    if k == 'raw':
+        acc |= RAWUSES.get(id(e), set())
+    elif k == 'v':
+        acc.add(e[1])
+    elif k == 'm':
+        if isinstance(e[2], tuple):
+            _ev(e[2], acc)
+        _ev(e[3], acc)
+    elif k in ('op', 'rel'):
+        _ev(e[2], acc)
+        _ev(e[3], acc)
+    elif k == 'un':
+        _ev(e[2], acc)
+    elif k == 'lnot':
+        _ev(e[1], acc)
+    return acc
+
+
+def evars(e, acc=None):  # noqa: F811
+    return _ev(e, set() if acc is None else acc)
+
+
+# ---------------------------------------------------------------- optimisation
+
+def term_uses(t):
+    if t and t[0] == 'cond':
+        return evars(t[1])
+    return set()
+
+
+def fill(m):
+    return (1 << m.bit_length()) - 1
+
+
+def demand(e, mask, acc):
+    """adds to acc (var -> bit mask) the bits of variables that the value
+    bits 'mask' of e depend on"""
+    if mask == 0:
+        return acc
+    k = e[0]
+    if k == 'v':
+        acc[e[1]] = acc.get(e[1], 0) | (mask & MASK[VARSIZE.get(e[1], 16)])
+    elif k == 'm':
+        if isinstance(e[2], tuple):
+            demand(e[2], 0xFFFF, acc)
+        demand(e[3], 0xFFFF, acc)
+    elif k == 'op':
+        o, a, b, size = e[1:]
+        mask &= MASK[size]
+        if o == '&' and b[0] == 'c':
+            demand(a, mask & b[1], acc)
+        elif o in ('&', '|', '^'):
+            demand(a, mask, acc)
+            demand(b, mask, acc)
+        elif o == '>>' and b[0] == 'c':
+            demand(a, (mask << b[1]) & MASK[size], acc)
+        elif o == '<<' and b[0] == 'c':
+            demand(a, mask >> b[1], acc)
+        elif o in ('+', '-', '*'):
+            demand(a, fill(mask), acc)
+            demand(b, fill(mask), acc)
+        else:
+            demand(a, MASK[size], acc)
+            demand(b, MASK[size], acc)
+    elif k == 'un':
+        demand(e[2], fill(mask) if e[1] == '-' else mask, acc)
+    elif k == 'rel':
+        sz = MASK[e[4]]
+        demand(e[2], sz, acc)
+        demand(e[3], sz, acc)
+    elif k == 'lnot':
+        demand(e[1], 1, acc)
+    elif k == 'raw':
+        for v in RAWUSES.get(id(e), ()):
+            acc[v] = acc.get(v, 0) | MASK[VARSIZE.get(v, 16)]
+    return acc
+
+
+FULL = 0xFFFFFFFF
+
+
+def st_demand(s, live):
+    """backward transfer of one statement over live (var -> mask); returns
+    the new map"""
+    k = s[0]
+    live = dict(live)
+    if k == 'set':
+        m = live.pop(s[1], 0)
+        if m:
+            demand(s[2], m & MASK[VARSIZE.get(s[1], 16)], live)
+        elif s[2][0] == 'raw' and 'c.in8' in s[2][1]:
+            demand(s[2], FULL, live)
+        return live
+    for d in st_defs(s):
+        live.pop(d, None)
+    acc = {}
+    if k == 'st':
+        demand(s[4], MASK[s[1]], acc)
+        demand(s[3], 0xFFFF, acc)
+        if isinstance(s[2], tuple):
+            demand(s[2], 0xFFFF, acc)
+    elif k == 'setarg':
+        demand(s[3], MASK[s[2]], acc)
+    elif k == 'out':
+        demand(s[1], 0xFFFF, acc)
+        demand(s[2], MASK[s[3]], acc)
+    else:
+        for v in st_uses(s):
+            acc[v] = MASK[VARSIZE.get(v, 16)]
+    for v, m in acc.items():
+        live[v] = live.get(v, 0) | m
+    return live
+
+
+def term_demand(t, live):
+    live = dict(live)
+    if t and t[0] == 'cond':
+        demand(t[1], 1, live)
+    return live
+
+
+def merge(a, b):
+    r = dict(a)
+    for v, m in b.items():
+        r[v] = r.get(v, 0) | m
+    return r
+
+
+def liveness_masks(f, exit_live):
+    blocks = f.blocks
+    live_in = [{} for _ in blocks]
+    live_out = [{} for _ in blocks]
+    changed = True
+    while changed:
+        changed = False
+        for n in reversed(f.rpo):
+            b = blocks[n]
+            out = {v: 0xFFFF for v in exit_live} if not b.succ else {}
+            for s in b.succ:
+                out = merge(out, live_in[s])
+            live = term_demand(b.term, out)
+            for s in reversed(b.stmts):
+                live = st_demand(s, live)
+            if out != live_out[n] or live != live_in[n]:
+                live_out[n], live_in[n] = out, live
+                changed = True
+    return live_in, live_out
+
+
+def liveness(f, exit_live):
+    li, lo = liveness_masks(f, exit_live)
+    return [set(v for v, m in x.items() if m) for x in li], [set(v for v, m in x.items() if m) for x in lo]
+
+
+def size_nodes(e):
+    if e[0] in ('op', 'rel'):
+        return 1 + size_nodes(e[2]) + size_nodes(e[3])
+    if e[0] == 'm':
+        return 1 + size_nodes(e[3])
+    if e[0] in ('un',):
+        return 1 + size_nodes(e[2])
+    return 1
+
+
+def narrow(f, exit_live):
+    """assignments whose upper (or lower) bits are never read: drop the
+    part that keeps them (8-bit register writes)"""
+    li, lo = liveness_masks(f, exit_live)
+    changed = False
+    for n in f.rpo:
+        b = f.blocks[n]
+        live = term_demand(b.term, lo[n])
+        for k in range(len(b.stmts) - 1, -1, -1):
+            s = b.stmts[k]
+            if s[0] == 'set' and s[2][0] == 'op':
+                m = live.get(s[1], 0)
+                if m and m != MASK[VARSIZE.get(s[1], 16)]:
+                    e2 = and_mask(s[2], m)
+                    if size_nodes(e2) < size_nodes(s[2]):
+                        b.stmts[k] = s = ('set', s[1], e2)
+                        changed = True
+            live = st_demand(s, live)
+    return changed
+
+
+def subst_stmt(s, var, val):
+    k = s[0]
+    if k == 'set':
+        return ('set', s[1], subst(s[2], var, val))
+    if k == 'st':
+        return ('st', s[1], subst(s[2], var, val) if isinstance(s[2], tuple) else s[2],
+                subst(s[3], var, val), subst(s[4], var, val))
+    if k == 'setarg':
+        return ('setarg', s[1], s[2], subst(s[3], var, val))
+    if k == 'call':
+        return s[:5] + ([simplify(subst(a, var, val)) for a in s[5]], s[6])
+    if k == 'out':
+        return ('out', subst(s[1], var, val), subst(s[2], var, val), s[3])
+    return s
+
+
+def can_subst(s):
+    return s[0] in ('set', 'st', 'setarg', 'call', 'out') and not (s[0] == 'call' and s[6])
+
+
+def is_simple(e):
+    return e[0] in ('c', 'v', 'arg', 'sel') or (size_nodes(e) <= 3 and not reads_mem(e))
+
+
+def constprop(f):
+    """constants assigned in one block and read in its successors"""
+    exit_k = {}
+    changed = False
+    for n in f.rpo:
+        b = f.blocks[n]
+        preds = [p for p in b.pred if p in f.reach]
+        if n == 0 or not preds or any(p not in exit_k for p in preds):
+            known = {}
+        else:
+            known = dict(exit_k[preds[0]])
+            for p in preds[1:]:
+                known = {v: c for v, c in known.items() if exit_k[p].get(v) == c}
+        for k, st in enumerate(b.stmts):
+            for v, cval in known.items():
+                if v in st_uses(st) and can_subst(st):
+                    st2 = subst_stmt(st, v, cval)
+                    if st2 != st:
+                        b.stmts[k] = st = st2
+                        changed = True
+            for d in st_defs(st):
+                known.pop(d, None)
+            if st[0] == 'set' and st[2][0] == 'c':
+                known[st[1]] = st[2]
+        if b.term and b.term[0] == 'cond':
+            for v, cval in known.items():
+                if v in term_uses(b.term):
+                    b.term = ('cond', subst(b.term[1], v, cval)) + b.term[2:]
+                    changed = True
+        exit_k[n] = known
+    return changed
+
+
+def optimise(f, exit_live):
+    for _ in range(50):
+        changed = narrow(f, exit_live)
+        changed |= constprop(f)
+        li, f.lo_masks = liveness_masks(f, exit_live)
+        live_in = [set(v for v, m in x.items() if m) for x in li]
+        live_out = [set(v for v, m in x.items() if m) for x in f.lo_masks]
+        for n in f.rpo:
+            b = f.blocks[n]
+            stmts = b.stmts
+            # liveness after each statement
+            after = [None] * len(stmts)
+            lm = term_demand(b.term, f.lo_masks[n])
+            for k in range(len(stmts) - 1, -1, -1):
+                after[k] = set(v for v, m in lm.items() if m)
+                lm = st_demand(stmts[k], lm)
+            k = 0
+            while k < len(stmts):
+                s = stmts[k]
+                if s[0] == 'set' and s[1] not in after[k] \
+                        and not (s[2][0] == 'raw' and 'c.in8' in s[2][1]):
+                    del stmts[k]
+                    del after[k]
+                    changed = True
+                    continue
+                if s[0] == 'set' and s[2][0] not in ('raw', 'cpu'):
+                    x, e = s[1], s[2]
+                    ev, mem = evars(e), reads_mem(e)
+                    uses, ok, j, redef = [], True, k + 1, False
+                    while j < len(stmts):
+                        t = stmts[j]
+                        if x in st_uses(t):
+                            if not can_subst(t) and not (t[0] == 'call' and x not in REGVARS):
+                                ok = False
+                                break
+                            uses.append(j)
+                        if x in st_defs(t):
+                            redef = True
+                            break
+                        if (st_defs(t) & ev) or (mem and st_writes_mem(t)):
+                            # later uses would see other values
+                            if any(x in st_uses(u) for u in stmts[j + 1:]) or (x in term_uses(b.term)):
+                                if not redef:
+                                    jj = j + 1
+                                    rest_uses = False
+                                    while jj < len(stmts):
+                                        if x in st_uses(stmts[jj]):
+                                            rest_uses = True
+                                            break
+                                        if x in st_defs(stmts[jj]):
+                                            break
+                                        jj += 1
+                                    if rest_uses or (jj == len(stmts) and x in term_uses(b.term)):
+                                        ok = False
+                            break
+                        j += 1
+                    in_term = not redef and j >= len(stmts) and x in term_uses(b.term)
+                    if ok and not redef and x in live_out[n]:
+                        ok = False
+                    if ok and in_term:
+                        # the condition is evaluated after the whole block
+                        for t in stmts[k + 1:]:
+                            if (st_defs(t) & ev) or (mem and st_writes_mem(t)):
+                                ok = False
+                    nuses = len(uses) + (1 if in_term else 0)
+                    if ok and nuses >= 1 and (nuses == 1 or is_simple(e)):
+                        for j in uses:
+                            stmts[j] = subst_stmt(stmts[j], x, e)
+                        if in_term:
+                            b.term = ('cond', subst(b.term[1], x, e)) + b.term[2:]
+                        del stmts[k]
+                        del after[k]
+                        changed = True
+                        continue
+                k += 1
+        if not changed:
+            break
+
+
+def thread_jumps(f):
+    """blocks without statements that only jump on: their predecessors
+    jump to the target directly"""
+    def final(b, seen=()):
+        blk = f.blocks[b]
+        if b != 0 and not blk.stmts and len(blk.succ) == 1 and (blk.term is None or blk.term[0] == 'jmp') \
+                and blk.succ[0] != b and b not in seen:
+            return final(blk.succ[0], seen + (b,))
+        return b
+    for n in f.rpo:
+        b = f.blocks[n]
+        b.succ = [final(s) for s in b.succ]
+        if b.term and b.term[0] == 'jmp':
+            b.term = ('jmp', b.succ[0])
+        elif b.term and b.term[0] == 'cond':
+            b.term = ('cond', b.term[1], final(b.term[2]), final(b.term[3]))
+            if b.term[2] == b.term[3]:
+                b.term = ('jmp', b.term[2])
+                b.succ = [b.term[1]]
+    for b in f.blocks:
+        b.pred = []
+    order, seen = [], set()
+
+    def dfs(n):
+        seen.add(n)
+        for s in f.blocks[n].succ:
+            if s not in seen:
+                dfs(s)
+        order.append(n)
+    dfs(0)
+    f.rpo = order[::-1]
+    f.reach = seen
+    for n in f.rpo:
+        for s in f.blocks[n].succ:
+            f.blocks[s].pred.append(n)
+
+
+# ---------------------------------------------------------------- structuring
+
+def dominators(f):
+    n = len(f.blocks)
+    order = f.rpo
+    pos = {b: k for k, b in enumerate(order)}
+    idom = {order[0]: order[0]}
+
+    def inter(a, b):
+        while a != b:
+            while pos[a] > pos[b]:
+                a = idom[a]
+            while pos[b] > pos[a]:
+                b = idom[b]
+        return a
+    changed = True
+    while changed:
+        changed = False
+        for b in order[1:]:
+            ps = [p for p in f.blocks[b].pred if p in idom]
+            new = ps[0]
+            for p in ps[1:]:
+                new = inter(p, new)
+            if idom.get(b) != new:
+                idom[b] = new
+                changed = True
+    return idom
+
+
+def dominates(idom, a, b):
+    while True:
+        if a == b:
+            return True
+        if idom[b] == b:
+            return False
+        b = idom[b]
+
+
+def postdoms(f):
+    """immediate postdominators (None: only the exit postdominates)"""
+    EXIT = -1
+    nodes = list(f.rpo)
+    succ = {b: (f.blocks[b].succ or [EXIT]) for b in nodes}
+    # reverse graph rpo from EXIT
+    pred = {b: [] for b in nodes + [EXIT]}
+    for b in nodes:
+        for s in succ[b]:
+            pred[s].append(b)
+    order, seen = [], set()
+
+    def dfs(x):
+        seen.add(x)
+        for p in pred[x]:
+            if p not in seen:
+                dfs(p)
+        order.append(x)
+    dfs(EXIT)
+    order = order[::-1]
+    pos = {b: k for k, b in enumerate(order)}
+    ip = {EXIT: EXIT}
+
+    def inter(a, b):
+        while a != b:
+            while pos[a] > pos[b]:
+                a = ip[a]
+            while pos[b] > pos[a]:
+                b = ip[b]
+        return a
+    changed = True
+    while changed:
+        changed = False
+        for b in order[1:]:
+            ss = [s for s in succ[b] if s in ip]
+            if not ss:
+                continue
+            new = ss[0]
+            for s in ss[1:]:
+                new = inter(s, new)
+            if ip.get(b) != new:
+                ip[b] = new
+                changed = True
+    return {b: (None if ip.get(b, EXIT) == EXIT else ip[b]) for b in nodes}
+
+
+class Emitter:
+    def __init__(self, f, R, live_out):
+        self.f, self.R = f, R
+        self.idom = dominators(f)
+        self.ipdom = postdoms(f)
+        self.live_out = live_out
+        self.loops = {}
+        for b in f.rpo:
+            for s in f.blocks[b].succ:
+                if dominates(self.idom, s, b):  # back edge b -> s
+                    body = self.loops.setdefault(s, {s})
+                    stack = [b]
+                    while stack:
+                        x = stack.pop()
+                        if x not in body:
+                            body.add(x)
+                            stack += [p for p in f.blocks[x].pred if p in f.reach]
+        self.follow = {}
+        for h, body in self.loops.items():
+            exits = sorted({s for x in body for s in f.blocks[x].succ if s not in body},
+                           key=lambda s: f.blocks[s].start)
+            p = self.ipdom.get(h)
+            self.follow[h] = p if p in exits else (exits[0] if exits else None)
+        self.emitted = set()
+        self.labels = set()
+        self.ctx = []  # (header, follow, body)
+        self.active = set()
+
+    def label(self, b):
+        return 'L_%04X' % self.f.ins[self.f.blocks[b].start]['a']
+
+    def jump(self, s, stop):
+        """text for a jump to block s, or None to continue there"""
+        if self.ctx:
+            h, fo, body = self.ctx[-1]
+            if s == h:
+                return 'continue;'
+            if s == fo:
+                return 'break;'
+        if s == stop:
+            return ''
+        if s in self.emitted or s in self.active:
+            self.labels.add(s)
+            return 'goto %s;' % self.label(s)
+        if self.ctx and s not in self.ctx[-1][2]:
+            self.labels.add(s)
+            self.pending.append(s)
+            return 'goto %s;' % self.label(s)
+        return None
+
+    def probe(self, s, stop):
+        """the jump text if a jump to s leaves the current region"""
+        if self.ctx:
+            h, fo, body = self.ctx[-1]
+            if s == h:
+                return 'continue;'
+            if s == fo:
+                return 'break;'
+        if s == stop:
+            return None
+        if s in self.emitted or s in self.active or (self.ctx and s not in self.ctx[-1][2]):
+            return self.jump(s, stop)
+        return None
+
+    def seq(self, b, stop, ind):
+        out = []
+        while b is not None and b != stop:
+            if b in self.emitted:
+                self.labels.add(b)
+                out.append(ind + 'goto %s;' % self.label(b))
+                return out
+            if b in self.loops and self.loops[b] == {b} and not self.f.blocks[b].stmts \
+                    and self.f.blocks[b].term and self.f.blocks[b].term[0] == 'cond' and b not in self.active:
+                # busy-wait on memory that an interrupt handler changes
+                _, cond, tb, fb = self.f.blocks[b].term
+                if fb == b:
+                    cond, tb, fb = negate(cond), fb, tb
+                self.emitted.add(b)
+                out.append('@%d' % b)
+                out.append(ind + 'while (%s)' % self.R.cond(cond, top=True))
+                out.append(ind + '\tc.poll();')
+                j = self.jump(fb, stop)
+                if j is not None:
+                    if j:
+                        out.append(ind + j)
+                    return out
+                b = fb
+                continue
+            if b in self.loops and b not in self.active:
+                h, body = b, self.loops[b]
+                fo = self.follow[h]
+                self.active.add(h)
+                self.ctx.append((h, fo, body))
+                out.append('@%d' % h)
+                out.append(ind + 'for (;;) {')
+                inner = self.seq_block(h, None, ind + '\t')
+                if '@%d' % h in inner:
+                    inner.remove('@%d' % h)  # the label goes before the loop
+                while inner and isinstance(inner[-1], str) and inner[-1].strip() == 'continue;':
+                    inner.pop()
+                out += inner
+                out.append(ind + '}')
+                self.ctx.pop()
+                self.active.discard(h)
+                if fo is None:
+                    return out
+                j = self.jump(fo, stop)
+                if j is not None:
+                    if j:
+                        out.append(ind + j)
+                    return out
+                b = fo
+                continue
+            r = self.seq_block(b, stop, ind)
+            out += r[0] if isinstance(r, tuple) else r
+            return out
+        return out
+
+    def seq_block(self, b, stop, ind):
+        """emit block b and what follows it up to stop"""
+        out = []
+        while True:
+            if b in self.emitted:
+                self.labels.add(b)
+                out.append(ind + 'goto %s;' % self.label(b))
+                return out
+            if b in self.loops and b not in self.active:
+                return out + self.seq(b, stop, ind)
+            self.emitted.add(b)
+            blk = self.f.blocks[b]
+            out.append('@%d' % b)
+            out += [ind + l for l in self.f.render_stmts(blk.stmts)]
+            t = blk.term
+            if t is None:
+                t = ('jmp', blk.succ[0])
+            if t[0] == 'ret':
+                out += [ind + l for l in self.f.render_ret()]
+                return out
+            if t[0] == 'jmp':
+                j = self.jump(t[1], stop)
+                if j is not None:
+                    if j:
+                        out.append(ind + j)
+                    return out
+                b = t[1]
+                if b in self.loops and b not in self.active:
+                    return out + self.seq(b, stop, ind)
+                continue
+            # two-way branch
+            cond, tb, fb = t[1], t[2], t[3]
+            jt = self.probe(tb, stop)
+            jf = self.probe(fb, stop) if jt is None else None
+            if jt is not None or jf is not None:
+                # one side leaves the region: "if (c) break;" and go on
+                if jt is None:
+                    cond, jt, tb, fb = negate(cond), jf, fb, tb
+                out.append(('IF1', ind, cond, jt))
+                j = self.jump(fb, stop)
+                if j is not None:
+                    if j:
+                        out.append(ind + j)
+                    return out
+                b = fb
+                if b in self.loops and b not in self.active:
+                    return out + self.seq(b, stop, ind)
+                continue
+            m = self.ipdom.get(b)
+            if m is not None and self.ctx and m not in self.ctx[-1][2] and m != self.ctx[-1][1]:
+                m = None
+            if m is not None and m in self.emitted:
+                m = None
+            yes = self.branch(tb, m, ind + '\t')
+            no = self.branch(fb, m, ind + '\t')
+            if not [l for l in yes if not (isinstance(l, str) and l.startswith('@'))]:
+                cond, yes, no = negate(cond), no, yes
+            out.append(ind + 'if (%s) {' % self.R.cond(cond, top=True))
+            out += yes
+            if [l for l in no if not (isinstance(l, str) and l.startswith('@'))]:
+                out.append(ind + '} else {')
+                out += no
+            out.append(ind + '}')
+            if m is None:
+                return out
+            j = self.jump(m, stop)
+            if j is not None:
+                if j:
+                    out.append(ind + j)
+                return out
+            b = m
+            if b in self.loops and b not in self.active:
+                return out + self.seq(b, stop, ind)
+
+    def loops_text(self, res):
+        """for (;;) { if (c) break; ... } -> while (!c) { ... }, and
+        for (;;) { ... if (c) continue; break; } -> do { ... } while (c);"""
+        def is_cont(l):
+            return (isinstance(l, tuple) and l[3] == 'continue;') or (isinstance(l, str) and l.strip() == 'continue;')
+        k = 0
+        while k < len(res):
+            l = res[k]
+            if isinstance(l, str) and l.strip() == 'for (;;) {':
+                ind = l[:len(l) - len(l.lstrip())]
+                end = k + 1
+                while not (isinstance(res[end], str) and res[end] == ind + '}'):
+                    end += 1
+                nx = res[k + 1]
+                if isinstance(nx, tuple) and nx[3] == 'break;' and nx[1] == ind + '\t':
+                    res[k] = ind + 'while (%s) {' % self.R.cond(negate(nx[2]), top=True)
+                    del res[k + 1]
+                    continue
+                if end - k >= 3 and isinstance(res[end - 2], tuple) and res[end - 2][3] == 'continue;' \
+                        and res[end - 2][1] == ind + '\t' and res[end - 1] == ind + '\tbreak;' \
+                        and not any(is_cont(x) for x in res[k + 1:end - 2]):
+                    c = res[end - 2][2]
+                    res[end] = ind + '} while (%s);' % self.R.cond(c, top=True)
+                    del res[end - 2:end]
+                    res[k] = ind + 'do {'
+                    continue
+            k += 1
+        out = []
+        for l in res:
+            if isinstance(l, tuple):
+                out.append('%sif (%s) %s' % (l[1], self.R.cond(l[2], top=True), l[3]))
+            else:
+                out.append(l)
+        return out
+
+    def branch(self, s, m, ind):
+        if s == m:
+            return []
+        j = self.jump(s, m)
+        if j is not None:
+            return [ind + j] if j else []
+        return self.seq(s, m, ind)
+
+    def run(self):
+        self.pending = []
+        out = self.seq(0, None, '\t')
+        while True:
+            rest = [b for b in self.labels | set(self.pending) if b not in self.emitted]
+            if not rest:
+                break
+            b = min(rest, key=lambda x: self.f.blocks[x].start)
+            self.ctx = []
+            out += self.seq(b, None, '\t')
+        res = []
+        for l in out:
+            if isinstance(l, tuple):
+                res.append(l)
+                continue
+            if l.startswith('@'):
+                b = int(l[1:])
+                if b in self.labels:
+                    res.append(self.label(b) + ':')
+                continue
+            res.append(l)
+        res = self.loops_text(res)
+        # a label right before a closing brace needs a statement
+        fixed = []
+        for k, l in enumerate(res):
+            fixed.append(l)
+            if l.endswith(':') and l.startswith('L_') and (k + 1 == len(res) or res[k + 1].strip() == '}'):
+                fixed.append('\t;')
+        while fixed and fixed[-1].strip() == 'return;':
+            fixed.pop()
+        return fixed
+
+
+# ---------------------------------------------------------------- output
+
+def render_func(f):
+    R = Render(f.seg)
+    exit_live = set()
+    if f.ret in ('ax', 'al', 'dxax'):
+        exit_live.add('ax')
+    if f.ret == 'dxax':
+        exit_live.add('dx')
+    optimise(f, exit_live)
+    thread_jumps(f)
+    live_in, live_out = liveness(f, exit_live)
+
+    def rstmts(stmts):
+        out = []
+        k = 0
+        while k < len(stmts):
+            s = stmts[k]
+            if s[0] == 'call' and not s[6]:
+                res = []
+                j = k + 1
+                while j < len(stmts) and stmts[j][0] == 'set' and stmts[j][2][0] == 'cpu':
+                    res.append(stmts[j])
+                    j += 1
+                call = render_stmt(f, R, s)
+                text, _, cm = call.partition(';')
+                names = {x[2][1]: x[1] for x in res}
+                if set(names) <= {'ax'} and res:
+                    out.append('%s = (uint16_t)%s;%s' % (names['ax'], text, cm))
+                elif set(names) <= {'ax', 'dx'} and res:
+                    f.need_res = True
+                    out.append('res = %s;%s' % (text, cm))
+                    if 'ax' in names:
+                        out.append('%s = (uint16_t)res;' % names['ax'])
+                    out.append('%s = (uint16_t)(res >> 16);' % names['dx'])
+                else:
+                    out.append(call)
+                    for x in res:
+                        out.append(render_stmt(f, R, x))
+                k = j
+                continue
+            out.append(render_stmt(f, R, s))
+            k += 1
+        return out
+    f.render_stmts = rstmts
+
+    def rret():
+        if f.ret == 'ax':
+            return ['c.retW(ax);', 'return;']
+        if f.ret == 'al':
+            return ['c.retB((uint8_t)ax);', 'return;']
+        if f.ret == 'dxax':
+            return ['c.retD(((uint32_t)dx << 16) | ax);', 'return;']
+        return ['return;']
+    f.render_ret = rret
+    em = Emitter(f, R, live_out)
+    body = em.run()
+    # declarations
+    used = set()
+    for b in f.blocks:
+        for s in b.stmts:
+            used |= st_uses(s) | st_defs(s)
+        used |= term_uses(b.term)
+    used.discard('bp')
+    text = '\n'.join(body)
+    used = {v for v in used if re.search(r'\b%s\b' % v, text)}
+    decl = []
+    entry = live_in[0]
+    if f.uses_regs_call:
+        decl.append('Regs r = c.entryRegs();')
+        refs = ['&%s = r.%s' % (v, v) for v in REGVARS if v in used]
+        if refs:
+            decl.append('uint16_t %s;' % ', '.join(refs))
+        used -= set(REGVARS)
+    regs = [r for r in ('ax', 'bx', 'cx', 'dx', 'si', 'di') if r in used]
+    init = {'ax': 'R_AX', 'bx': 'R_BX', 'cx': 'R_CX', 'dx': 'R_DX', 'si': 'R_SI', 'di': 'R_DI'}
+    for r in regs:
+        if r in entry:
+            decl.append('uint16_t %s = (uint16_t)c.entryR[%s];' % (r, init[r]))
+    rest = [r for r in regs if r not in entry]
+    if rest:
+        decl.append('uint16_t %s;' % ', '.join('%s = 0' % r for r in rest))
+    for r in ('es', 'ds'):
+        if r in used:
+            decl.append('uint16_t %s = c.cpu.s[S_%s].sel;' % (r, r.upper()))
+    if f.frame is not None:
+        decl.append('uint16_t bp; // frame in guest memory')
+    if getattr(f, 'need_res', False):
+        decl.append('uint32_t res; // result of a call (dx:ax)')
+    others = sorted(used - set(regs) - {'es', 'ds'})
+    typ = {8: 'uint8_t', 16: 'uint16_t', 32: 'uint32_t'}
+    bytype = {}
+    for v in others:
+        bytype.setdefault(typ[VARSIZE.get(v, 16)], []).append(v)
+    for t in sorted(bytype):
+        decl.append('%s %s;' % (t, ', '.join('%s = 0' % v for v in bytype[t])))
+    lines = ['// procedure %s   (%d:%04X), derived by tools/decomp.py' % (f.name, f.seg, f.off),
+             'void %s(Ctx &c) {' % f.name]
+    if any('SEG' in l for l in body):
+        lines.append('\tconstexpr int SEG = %d;' % f.seg)
+    lines += ['\t' + d for d in decl] + body + ['}']
+    return '\n'.join(lines)
+
+
+def render_stmt(f, R, s):
+    k = s[0]
+    if k == 'set':
+        v, e = s[1], s[2]
+        if e[0] == 'op' and e[1] in ('+', '-') and e[2] == ('v', v) and e[3] == C(1) and VARSIZE.get(v, 16) == e[4]:
+            return '%s%s;' % (v, '++' if e[1] == '+' else '--')
+        if e[0] == 'op' and e[1] in ('+', '-', '|', '&', '^') and e[2] == ('v', v) and VARSIZE.get(v, 16) >= e[4]:
+            return '%s %s= %s;' % (v, e[1], R.e(e[3], top=True))
+        return '%s = %s;' % (v, R.sink(e) if VARSIZE.get(v, 16) == 16 else R.e(e, top=True))
+    if k == 'st':
+        _, size, seg, off, e = s
+        val = R.sink(e)
+        if seg == 'DG':
+            return 'c.%s(%s, %s);' % ({8: 's8', 16: 's16', 32: 's32'}[size], R.sink(off), val)
+        base, kk = off, 0
+        if off[0] == 'op' and off[1] in ('+', '-') and off[3][0] == 'c':
+            base, kk = off[2], off[3][1] if off[1] == '+' else -off[3][1]
+        if seg == ('sel', 'SS'):
+            return 'c.%s(c.ss(%s), %s, %s);' % ({8: 'wb', 16: 'ww', 32: 'wd'}[size], R.sink(base),
+                                                ('-' + hexs(-kk)) if kk < 0 else hexs(kk), val)
+        segt = R.e(seg) if isinstance(seg, tuple) else seg
+        return 'c.%s(P(%s, %s), %s, %s);' % ({8: 'wb', 16: 'ww', 32: 'wd'}[size], segt, R.sink(base),
+                                            ('-' + hexs(-kk)) if kk < 0 else hexs(kk), val)
+    if k == 'setarg':
+        return 'c.setArg%s(%d, %s);' % ('B' if s[2] == 8 else 'W', s[1], R.sink(s[3]))
+    if k == 'call':
+        _, far, seg, off, name, args, regs = s
+        a = render_args(f, R, args)
+        if name == 'SYS_RangeCheckLong':
+            # reads its bounds from the caller's code segment (return address)
+            return 'rangeCheck(c, SEG, r);'
+        if regs:
+            return 'c.callRegs(%d, 0x%04X, %s, r%s); // %s' % (seg, off, 'true' if far else 'false',
+                                                             ', ' + a if a != 'Args()' else '', name)
+        return 'c.call%s(%d, 0x%04X%s); // %s' % ('Far' if far else 'Near', seg, off,
+                                               ', ' + a if a != 'Args()' else '', name)
+    if k == 'out':
+        return 'c.out8(%s, %s);' % (R.sink(s[1]), R.sink(s[2]))
+    if k == 'raw':
+        return s[1]
+    raise Unsupported('stmt ' + k)
+
+
+def render_args(f, R, args):
+    out, k = [], 0
+    while k < len(args):
+        a = args[k]
+        if a[0] == 'sel' and k + 1 < len(args):
+            o = args[k + 1]
+            if a[1] == 'DG':
+                out.append('.p(c.ds(%s))' % R.sink(o))
+            elif a[1] == 'SS':
+                out.append('.p(c.ss(%s))' % R.sink(o))
+            else:
+                cm = f.strings.get(o[1]) if o[0] == 'c' else None
+                out.append('.p(P(c.m.segSel[SEG], %s))%s' % (R.sink(o), ' /* %s */' % cm if cm else ''))
+            k += 2
+            continue
+        out.append('.w(%s)' % R.sink(a))
+        k += 1
+    return 'Args()' + ''.join(out)
+
+
+def detect_ret(f):
+    """Pascal functions load their result from the result local right
+    before the epilogue: al = byte, ax = word, dx:ax = longint/pointer"""
+    res = set()
+    for k, i in enumerate(f.ins):
+        if i['op'] not in ('ret', 'retf'):
+            continue
+        j = k - 1
+        while j >= 0 and (f.ins[j]['op'] in ('leave', 'pop') or f.ins[j]['txt'].startswith('mov sp, bp')):
+            j -= 1
+        seen = set()
+        while j >= 0 and f.ins[j]['op'] in ('mov', 'les', 'xor') and f.ins[j]['ops'] and f.ins[j]['ops'][0][0] in ('r', 'r8'):
+            seen.add(f.ins[j]['ops'][0][1])
+            j -= 1
+        if 'dx' in seen and ('ax' in seen):
+            res.add('dxax')
+        elif 'ax' in seen:
+            res.add('ax')
+        elif 'al' in seen:
+            res.add('al')
+    if not res:
+        return None
+    for r in ('dxax', 'ax', 'al'):
+        if r in res:
+            return r
+
+
+def main():
+    ret = None
+    if '--ret' in sys.argv:
+        k = sys.argv.index('--ret')
+        ret = sys.argv[k + 1]
+        del sys.argv[k:k + 2]
+    seg, off = sys.argv[1].split(':')
+    name = sys.argv[2] if len(sys.argv) > 2 else 'sub_%s_%s' % (seg, off)
+    f = Func(int(seg), int(off, 16), name, ret)
+    if ret is None:
+        f.ret = detect_ret(f)
+    print(render_func(f))
+    fl = 'FAR' if f.far else 'NEAR'
+    if f.ret:
+        fl += ' | ' + {'al': 'RET_AL', 'ax': 'RET_AX', 'dxax': 'RET_DXAX'}[f.ret]
+    print('// register: {"%s", %d, 0x%04X, %d, %s, %s},' % (name, f.seg, f.off, f.pop, fl, name))
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except Unsupported as e:
+        sys.exit('Unsupported: %s' % e)
