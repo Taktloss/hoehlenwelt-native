@@ -166,7 +166,7 @@ def disasm(seg, off):
                 raise Unsupported('%d:%04X jump into data' % (seg, a))
             seen.add(a)
             op, args, cm = code[a]
-            if (op in JCC or op in ('jmp', 'loop', 'jcxz')) and not args.startswith('loc_') and \
+            if (op in JCC or op in ('jmp', 'loop', 'loope', 'loopne', 'jcxz')) and not args.startswith('loc_') and \
                     re.match(r'^[A-Za-z_]\w*$', args.strip()):
                 try:
                     ts, to = target_of(args.strip(), seg)
@@ -175,7 +175,7 @@ def disasm(seg, off):
                 if ts == seg and (op != 'jmp' or to == off):
                     named[a] = to
                     todo.append(to)
-            if (op in JCC or op in ('jmp', 'loop', 'jcxz')) and args.startswith('loc_'):
+            if (op in JCC or op in ('jmp', 'loop', 'loope', 'loopne', 'jcxz')) and args.startswith('loc_'):
                 t_ = int(args.split('_')[-1], 16)
                 if op == 'jmp' and (seg, t_) in JUMP_OUT:
                     break
@@ -435,9 +435,9 @@ def ins_ud(i, seg):
     elif o == 'int':
         use |= {'al', 'ah', 'bl', 'bh', 'cl', 'ch', 'dl', 'dh'}
         d |= ALLUNITS - {'es'}
-    elif o in ('loop', 'jcxz'):
+    elif o in ('loop', 'loope', 'loopne', 'jcxz'):
         use |= {'cl', 'ch'}
-        if o == 'loop':
+        if o != 'jcxz':
             d |= {'cl', 'ch'}
     elif o in JCC or o in ('jmp', 'ret', 'retf', 'nop', 'cld', 'cli', 'sti', 'enter', 'leave'):
         pass
@@ -483,7 +483,7 @@ def callee_inputs(seg, off, ret_live=frozenset()):
                 except Unsupported:
                     pass
         else:
-            if (o in JCC or o in ('loop', 'jcxz')) and i['ops'][0][0] == 'l':
+            if (o in JCC or o in ('loop', 'loope', 'loopne', 'jcxz')) and i['ops'][0][0] == 'l':
                 ss.append(i['ops'][0][1])
             if nxt.get(a) is not None:
                 ss.append(nxt[a])
@@ -631,7 +631,8 @@ def flags_result(seg, off):
 
 
 FLAGS_OF = {'jb': 'C', 'jae': 'C', 'adc': 'C', 'sbb': 'C', 'rcl': 'C', 'rcr': 'C', 'je': 'Z', 'jne': 'Z',
-            'js': 'S', 'jns': 'S', 'jbe': 'CZ', 'ja': 'CZ', 'jl': 'SO', 'jge': 'SO', 'jle': 'SOZ', 'jg': 'SOZ'}
+            'js': 'S', 'jns': 'S', 'jbe': 'CZ', 'ja': 'CZ', 'jl': 'SO', 'jge': 'SO', 'jle': 'SOZ', 'jg': 'SOZ',
+            'cmc': 'C', 'loope': 'Z', 'loopne': 'Z'}
 
 
 def flags_needed(seg, off):
@@ -1059,6 +1060,7 @@ class Func:
         self.ds_calls = set()
         self.exit_jump = None  # interrupt handler: offset of its epilogue
         self.bp_gpr = False    # BP used as an ordinary register
+        self.has_std = any(i['op'] == 'std' for i in self.ins)
         self.analyse_frame()
         self.build_blocks()
         self.lift()
@@ -1173,7 +1175,7 @@ class Func:
             if jump_out(self.seg, i) is not None or tail_jump(self.seg, i) is not None:
                 if k + 1 < len(ins):
                     starts.add(k + 1)
-            elif o in JCC or o in ('jmp', 'loop', 'jcxz'):
+            elif o in JCC or o in ('jmp', 'loop', 'loope', 'loopne', 'jcxz'):
                 if i['ops'][0][0] != 'l':
                     raise Unsupported('%04X indirect jump' % i['a'])
                 t = i['ops'][0][1]
@@ -1204,7 +1206,7 @@ class Func:
                 if na not in idx:
                     raise Unsupported('falls off the end')
                 ft = bof[idx[na]]
-                if o in JCC or o in ('loop', 'jcxz'):
+                if o in JCC or o in ('loop', 'loope', 'loopne', 'jcxz'):
                     b.succ = [bof[idx[last['ops'][0][1]]], ft]
                 else:
                     b.succ = [ft]
@@ -1594,7 +1596,7 @@ class Func:
                         (o == 'mov' and len(x) == 2 and x[1] == ('r', 'ds')) for o, x in ops_)
         self.jump_targets = set()
         for i in self.ins:
-            if (i['op'] in JCC or i['op'] in ('jmp', 'loop', 'jcxz')) and i['ops'][0][0] == 'l':
+            if (i['op'] in JCC or i['op'] in ('jmp', 'loop', 'loope', 'loopne', 'jcxz')) and i['ops'][0][0] == 'l':
                 self.jump_targets.add(i['ops'][0][1])
         # which blocks read flags set by their predecessor
         self.flag_in = set()
@@ -1943,6 +1945,10 @@ class Func:
             self.reg_writeback(st, out)
             blk.term = ('ret',)
             return
+        if o in ('cld', 'std') and self.has_std:
+            VARSIZE['df'] = 16
+            out.append(('set', 'df', C(1 if o == 'std' else 0)))  # direction flag
+            return
         if o in ('nop', 'cld', 'cli', 'sti', 'wait'):
             return
         if o == 'clc' and self.carry_dead(k):
@@ -1984,6 +1990,15 @@ class Func:
         if o in JCC:
             blk.term = ('cond', self.cond(o, st, out), blk.succ[0], blk.succ[1])
             self.exit_flags[n] = st['flags']
+            return
+        if o in ('loope', 'loopne'):
+            z = self.cond('je' if o == 'loope' else 'jne', st, out)
+            t = self.temp(8)
+            out.append(('set', t, z))  # the flags before the decrement (loop leaves them alone)
+            out.append(('set', 'cx', op('-', ('v', 'cx'), C(1))))
+            # logical and: !(!cx | !z) (a bitwise & of the values would be wrong)
+            blk.term = ('cond', ('rel', '==', op('|', ('lnot', ('v', 'cx')), ('lnot', ('v', t)), 8), C(0), 8),
+                        blk.succ[0], blk.succ[1])
             return
         if o == 'loop':
             out.append(('set', 'cx', op('-', ('v', 'cx'), C(1))))
@@ -2079,6 +2094,9 @@ class Func:
         if o == 'mov' and len(ops) == 2 and ops[1] == ('r', 'sp') and ops[0][0] == 'r' and \
                 (ops[0][1] in ('bx', 'si', 'di') or (ops[0][1] == 'bp' and self.bp_gpr)):
             st['spreg'] = (ops[0][1], st['depth'])
+            if ops[0][1] != 'bp':
+                # the register also holds the value (dead unless read as such)
+                out.append(('set', ops[0][1], ('raw', '(uint16_t)(c.cpu.r[R_SP] - %d)' % (2 * st['depth']), 16)))
             return
         if o == 'mov':
             size = 16 if ops[0][0] == 'r' else (8 if ops[0][0] == 'r8' else None)
@@ -2363,9 +2381,7 @@ class Func:
                 if not regs:
                     for rg in ('ax', 'dx'):
                         out.append(('set', rg, ('cpu', rg)))
-                st['flags'] = None
-                if self.consumer(k) in JCC:
-                    raise Unsupported('flags after an import call')
+                st['flags'] = None  # the import's flags stay in the CPU (cpuf)
                 return
             else:
                 tseg, toff = target_of(name, self.seg)
@@ -2482,6 +2498,9 @@ class Func:
                 else:
                     body = 'ax = c.rw(%s); si += 2;' % src
                 uses, defs = ['ax', 'si'] + srcuse, ['ax', 'si']
+            if self.has_std:  # backwards when the direction flag is set
+                body = re.sub(r'(si|di) \+= (\d);', r'\1 += df ? -\2 : \2;', body)
+                uses = uses + ['df']
             if rep:
                 body = 'for (; cx; cx--) { %s }' % body
                 uses, defs = uses + ['cx'], defs + ['cx']
