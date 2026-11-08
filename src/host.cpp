@@ -366,6 +366,14 @@ void Host::runScript(Machine &m) {
 			// poke SEG OFF VALUE (NE segment number, offset, byte)
 			if (e.a > 0 && e.a < 64)
 				m.write8(m.selBase(m.segSel[e.a]) + (uint32_t)e.b, (uint8_t)e.c);
+		} else if (e.kind == "action") {
+			// action VERB OBJ1 [OBJ2]: as if the verb had been chosen in the
+			// verb menu (g_verb, g_object1/2, g_actionPending); tests only
+			uint32_t ds = m.selBase(m.segSel[26]);
+			m.write16(ds + 0xFB66, (uint16_t)e.a);
+			m.write16(ds + 0xFB68, (uint16_t)e.b);
+			m.write16(ds + 0xFB6A, (uint16_t)e.c);
+			m.write8(ds + 0xFBBC, 1);
 		} else if (e.kind == "peek") {
 			// peek SEG OFF COUNT: print bytes to stderr (NE segment number)
 			if (e.a > 0 && e.a < 64) {

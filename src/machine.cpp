@@ -202,6 +202,7 @@ uint8_t Machine::descriptorAccess(uint16_t sel) const {
 	return ldt[i].access;
 }
 
+// Also answers for freed descriptors (see Cpu::loadSeg).
 uint32_t Machine::selBase(uint16_t sel) const {
 	size_t i = sel >> 3;
 	if (i == 0 || i >= ldt.size())

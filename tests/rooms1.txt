@@ -1,0 +1,97 @@
+# Jumps into rooms 2, 3, 6, 7 and 8 (poke g_room + g_leaveRoom) and looks at
+# hotspots 0x12..0x1F in each, to check the room scripts (verifier only;
+# the shots are reported, the room entry timing differs with native code).
+3000 key 1
+6000 key 1
+9000 key 1
+11000 poke 26 0xFC0C 2
+11000 poke 26 0xFBD9 1
+18000 shot tr2
+18000 action 1 0x12
+21000 action 1 0x13
+24000 action 1 0x14
+27000 action 1 0x15
+30000 action 1 0x16
+33000 action 1 0x17
+36000 action 1 0x18
+39000 action 1 0x19
+42000 action 1 0x1a
+45000 action 1 0x1b
+48000 action 1 0x1c
+51000 action 1 0x1d
+54000 action 1 0x1e
+57000 action 1 0x1f
+58500 shot t2
+60000 poke 26 0xFC0C 3
+60000 poke 26 0xFBD9 1
+67000 shot tr3
+67000 action 1 0x12
+70000 action 1 0x13
+73000 action 1 0x14
+76000 action 1 0x15
+79000 action 1 0x16
+82000 action 1 0x17
+85000 action 1 0x18
+88000 action 1 0x19
+91000 action 1 0x1a
+94000 action 1 0x1b
+97000 action 1 0x1c
+100000 action 1 0x1d
+103000 action 1 0x1e
+106000 action 1 0x1f
+107500 shot t3
+109000 poke 26 0xFC0C 6
+109000 poke 26 0xFBD9 1
+116000 shot tr6
+116000 action 1 0x12
+119000 action 1 0x13
+122000 action 1 0x14
+125000 action 1 0x15
+128000 action 1 0x16
+131000 action 1 0x17
+134000 action 1 0x18
+137000 action 1 0x19
+140000 action 1 0x1a
+143000 action 1 0x1b
+146000 action 1 0x1c
+149000 action 1 0x1d
+152000 action 1 0x1e
+155000 action 1 0x1f
+156500 shot t6
+158000 poke 26 0xFC0C 7
+158000 poke 26 0xFBD9 1
+165000 shot tr7
+165000 action 1 0x12
+168000 action 1 0x13
+171000 action 1 0x14
+174000 action 1 0x15
+177000 action 1 0x16
+180000 action 1 0x17
+183000 action 1 0x18
+186000 action 1 0x19
+189000 action 1 0x1a
+192000 action 1 0x1b
+195000 action 1 0x1c
+198000 action 1 0x1d
+201000 action 1 0x1e
+204000 action 1 0x1f
+205500 shot t7
+207000 poke 26 0xFC0C 8
+207000 poke 26 0xFBD9 1
+214000 shot tr8
+214000 action 1 0x12
+217000 action 1 0x13
+220000 action 1 0x14
+223000 action 1 0x15
+226000 action 1 0x16
+229000 action 1 0x17
+232000 action 1 0x18
+235000 action 1 0x19
+238000 action 1 0x1a
+241000 action 1 0x1b
+244000 action 1 0x1c
+247000 action 1 0x1d
+250000 action 1 0x1e
+253000 action 1 0x1f
+254500 shot t8
+256000 quit

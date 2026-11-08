@@ -52,6 +52,35 @@ ObjView readObject(Ctx &c, Ptr o) {
 	return v;
 }
 
+// The run-length skips are read with lodsw. At SI = 0xFFFF its high byte
+// comes from the next linear address (no 16-bit wrap).
+
+// True if a skip in the RLE stream of a masked sprite is longer than the rest
+// of its line. The pixel counter then wraps and the original's loop runs on
+// through the whole segment, scribbling over the back buffer (a bug of the
+// game: text sprites are drawn through an already freed selector, which
+// reads from linear address 0). That case is left to the original code.
+bool rleOverruns(Ctx &c, Ptr frame, uint16_t width, uint8_t height) {
+	Machine &m = c.m;
+	uint32_t base = m.selBase(frame.sel);
+	uint16_t si = frame.off;
+	uint8_t rows = height;
+	do {
+		uint16_t cx = width;
+		do {
+			if (m.read8(base + si) == 0) {
+				uint16_t n = (uint8_t)(m.read8(base + si + 1u) - 1);
+				if (n >= cx)
+					return true;
+				cx = (uint16_t)(cx - n);
+				si = (uint16_t)(si + 2);
+			} else
+				si++;
+		} while (--cx != 0);
+	} while (--rows != 0);
+	return false;
+}
+
 // procedure DrawObject(var obj)   (24:17EA)
 void DrawObject(Ctx &c) {
 	Ptr objPtr = c.argP(6);
@@ -59,6 +88,10 @@ void DrawObject(Ctx &c) {
 	if (o.scale != 0) {
 		// BlitSpriteMasked copies the record itself
 		c.callNear(24, 0x0F8F, Args().p(objPtr));
+		return;
+	}
+	if (o.masked && rleOverruns(c, o.frame, o.width, o.height)) {
+		c.callOriginal();
 		return;
 	}
 	int32_t rel = (int32_t)(o.pos - o.origin);
@@ -101,7 +134,7 @@ void DrawObject(Ctx &c) {
 				uint8_t b = m.read8(srcBase + si);
 				if (b == 0) {
 					// 0, n: skip n pixels (n = 0 means 256)
-					uint16_t n = (uint8_t)(m.read8(srcBase + (uint16_t)(si + 1)) - 1);
+					uint16_t n = (uint8_t)(m.read8(srcBase + si + 1u) - 1);
 					di = (uint16_t)(di + n + 1);
 					cx = (uint16_t)(cx - n);
 					si = (uint16_t)(si + 2);
@@ -158,7 +191,7 @@ void DrawObjectToBackground(Ctx &c) {
 			do {
 				uint8_t b = m.read8(srcBase + si);
 				if (b == 0) {
-					uint16_t n = (uint8_t)(m.read8(srcBase + (uint16_t)(si + 1)) - 1);
+					uint16_t n = (uint8_t)(m.read8(srcBase + si + 1u) - 1);
 					di = (uint16_t)(di + n + 1);
 					cx = (uint16_t)(cx - n);
 					si = (uint16_t)(si + 2);
@@ -316,7 +349,7 @@ void DrawObjectInset(Ctx &c) {
 		do {
 			uint8_t b = m.read8(srcBase + si);
 			if (b == 0) {
-				uint16_t n = (uint8_t)(m.read8(srcBase + (uint16_t)(si + 1)) - 1);
+				uint16_t n = (uint8_t)(m.read8(srcBase + si + 1u) - 1);
 				si += 2;
 				di = (uint16_t)(di + n + 1);
 				cx = (uint16_t)(cx - n);
