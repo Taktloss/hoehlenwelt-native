@@ -150,7 +150,7 @@ Diese Umgebungsvariablen sind für automatische Tests gedacht:
 |---|---|
 | `HWSAGA_SHOTS=DIR` | Verzeichnis für Bildschirmfotos (BMP) |
 | `HWSAGA_SHOT_MS=N` | alle N ms ein Bildschirmfoto |
-| `HWSAGA_SCRIPT=FILE` | Eingabeskript, Zeilen wie `<ms> click X Y [0/1]`, `<ms> move X Y`, `<ms> key SCANCODE`, `<ms> shot NAME`, `<ms> poke SEG OFF WERT`, `<ms> quit` |
+| `HWSAGA_SCRIPT=FILE` | Eingabeskript, Zeilen wie `<ms> click X Y [0/1]`, `<ms> move X Y`, `<ms> key SCANCODE`, `<ms> shot NAME`, `<ms> down/up X Y [0/1]`, `<ms> poke SEG OFF WERT`, `<ms> peek SEG OFF ANZAHL` (Bytes nach stderr, Datensegment ist 26), `<ms> quit` |
 | `HWSAGA_BREAK=21:0D77,…` | Prozessorzustand an diesen Stellen ausgeben (NE-Segment:Offset) |
 | `HWSAGA_PROFILE=1` | am Ende die meistbenutzten Codestellen ausgeben |
 | `--trace` | Dateizugriffe, CD- und Sound-Blaster-Befehle protokollieren |

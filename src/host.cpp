@@ -366,6 +366,14 @@ void Host::runScript(Machine &m) {
 			// poke SEG OFF VALUE (NE segment number, offset, byte)
 			if (e.a > 0 && e.a < 64)
 				m.write8(m.selBase(m.segSel[e.a]) + (uint32_t)e.b, (uint8_t)e.c);
+		} else if (e.kind == "peek") {
+			// peek SEG OFF COUNT: print bytes to stderr (NE segment number)
+			if (e.a > 0 && e.a < 64) {
+				fprintf(stderr, "[peek %d:%04X]", e.a, e.b);
+				for (int i = 0; i < (e.c ? e.c : 1); i++)
+					fprintf(stderr, " %02X", m.read8(m.selBase(m.segSel[e.a]) + (uint32_t)(e.b + i)));
+				fprintf(stderr, "\n");
+			}
 		} else if (e.kind == "quit") {
 			quitRequested = true;
 		}
