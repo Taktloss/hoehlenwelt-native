@@ -3458,11 +3458,154 @@ L_35CE:
 
 // procedure AnimFillRun   (4:3597), derived by tools/decomp.py --any-ds
 void AnimFillRun(Ctx &c) {
-	uint16_t cx = (uint16_t)c.entryR[R_CX];
-	uint16_t si = (uint16_t)c.entryR[R_SI];
-	uint16_t di = (uint16_t)c.entryR[R_DI];
-	uint16_t es = c.cpu.s[S_ES].sel;
-	c.cpu.set16(R_CX, cx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
+	Regs r = c.entryRegs();
+	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es;
+	uint16_t bp = (uint16_t)c.entryR[R_BP];
+	uint16_t ds = c.cpu.s[S_DS].sel;
+	uint16_t cf = 0;
+	dx = cx;
+	cx = 0x140 - c.rw(c.ss(bp), -0x5A);
+	if (cx < dx) {
+		dx -= cx;
+		cf = (uint32_t)(di + cx) > 0xFFFF;
+		di += cx;
+		if (!cf) {
+			di -= cx;
+			for (; cx; cx--) { c.wb(P(es, di), 0, (uint8_t)ax); di += 1; }
+		} else {
+			bx = cx;
+			cx -= di;
+			di -= bx;
+			bx -= cx;
+			for (; cx; cx--) { c.wb(P(es, di), 0, (uint8_t)ax); di += 1; }
+			r.ds = ds;
+			c.callRegs(4, 0x3493, false, r); // AnimNextBank
+			r.ds = 0;
+			cx = bx;
+			if (cx) {
+				for (; cx; cx--) { c.wb(P(es, di), 0, (uint8_t)ax); di += 1; }
+			}
+		}
+		cf = (uint32_t)(di + 0x140) > 0xFFFF;
+		di += 0x140;
+		if (cf) {
+			r.ds = ds;
+			c.callRegs(4, 0x3493, false, r); // AnimNextBank
+			r.ds = 0;
+		}
+		while (dx >= 0x140) {
+			dx -= 0x140;
+			cf = (uint32_t)(di + 0x140) > 0xFFFF;
+			di += 0x140;
+			if (!cf) {
+				di -= 0x140;
+				cx = 0xA0;
+				for (; cx; cx--) { c.ww(P(es, di), 0, ax); di += 2; }
+				cf = (uint32_t)(di + 0x140) > 0xFFFF;
+				di += 0x140;
+				if (!cf) continue;
+				r.ds = ds;
+				c.callRegs(4, 0x3493, false, r); // AnimNextBank
+				r.ds = 0;
+				continue;
+			} else {
+				cx = 0x140 - di;
+				di -= 0x140;
+				bx = 0x140 - cx;
+				for (; cx; cx--) { c.wb(P(es, di), 0, (uint8_t)ax); di += 1; }
+				r.ds = ds;
+				c.callRegs(4, 0x3493, false, r); // AnimNextBank
+				r.ds = 0;
+				cx = bx;
+				if (cx) {
+					for (; cx; cx--) { c.wb(P(es, di), 0, (uint8_t)ax); di += 1; }
+				}
+				cf = (uint32_t)(di + 0x140) > 0xFFFF;
+				di += 0x140;
+				if (!cf) continue;
+				r.ds = ds;
+				c.callRegs(4, 0x3493, false, r); // AnimNextBank
+				r.ds = 0;
+				continue;
+			}
+		}
+		cx = dx;
+		cf = (uint32_t)(di + dx) > 0xFFFF;
+		di += dx;
+		if (!cf) {
+			di -= dx;
+			for (; cx; cx--) { c.wb(P(es, di), 0, (uint8_t)ax); di += 1; }
+		} else {
+			bx = cx;
+			cx -= di;
+			di -= bx;
+			bx -= cx;
+			for (; cx; cx--) { c.wb(P(es, di), 0, (uint8_t)ax); di += 1; }
+			r.ds = ds;
+			c.callRegs(4, 0x3493, false, r); // AnimNextBank
+			r.ds = 0;
+			cx = bx;
+			if (cx) {
+				for (; cx; cx--) { c.wb(P(es, di), 0, (uint8_t)ax); di += 1; }
+			}
+		}
+		c.ww(c.ss(bp), -0x5A, dx);
+		c.cpu.set16(R_CX, cx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
+		return;
+	} else {
+		c.ww(c.ss(bp), -0x5A, c.rw(c.ss(bp), -0x5A) + dx);
+		cf = (uint32_t)(di + dx) > 0xFFFF;
+		di += dx;
+		if (!cf) {
+			di -= dx;
+			cx = dx >> 1;
+			for (; cx; cx--) { c.ww(P(es, di), 0, ax); di += 2; }
+			cx = (uint16_t)(cx << 1) | (dx & 1);
+			for (; cx; cx--) { c.wb(P(es, di), 0, (uint8_t)ax); di += 1; }
+			if (c.rw(c.ss(bp), -0x5A) == 0x140) {
+				c.ww(c.ss(bp), -0x5A, 0);
+				cf = (uint32_t)(di + 0x140) > 0xFFFF;
+				di += 0x140;
+				if (cf) {
+					r.ds = ds;
+					c.callRegs(4, 0x3493, false, r); // AnimNextBank
+					r.ds = 0;
+				}
+			}
+			c.cpu.set16(R_CX, cx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
+			return;
+		} else {
+			cx = dx - di;
+			di -= dx;
+			dx -= cx;
+			for (; cx; cx--) { c.wb(P(es, di), 0, (uint8_t)ax); di += 1; }
+			r.ds = ds;
+			c.callRegs(4, 0x3493, false, r); // AnimNextBank
+			r.ds = 0;
+			cx = dx;
+			if (cx) {
+				for (; cx; cx--) { c.wb(P(es, di), 0, (uint8_t)ax); di += 1; }
+			}
+			if (c.rw(c.ss(bp), -0x5A) == 0x140) {
+				c.ww(c.ss(bp), -0x5A, 0);
+				cf = (uint32_t)(di + 0x140) > 0xFFFF;
+				di += 0x140;
+				if (cf) {
+					r.ds = ds;
+					c.callRegs(4, 0x3493, false, r); // AnimNextBank
+					r.ds = 0;
+					c.cpu.set16(R_CX, cx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
+					return;
+				} else {
+L_3596:
+					c.cpu.set16(R_CX, cx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
+					return;
+				}
+			} else {
+				goto L_3596;
+			}
+		}
+	}
 }
 
 // procedure AnimFree   (4:379B), derived by tools/decomp.py
@@ -30054,6 +30197,23 @@ void sub_24_571E(Ctx &c) {
 	}
 }
 
+// procedure sub_25_0108   (25:0108), derived by tools/decomp.py
+void sub_25_0108(Ctx &c) {
+	constexpr int SEG = 25;
+	Regs r = c.entryRegs();
+	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &di = r.di, &es = r.es;
+	uint16_t ds = c.cpu.s[S_DS].sel;
+	uint16_t fl = 0;
+	ax = 0x303;
+	di = 0xFEB2;
+	es = c.m.segSel[26];
+	ds = c.m.segSel[SEG];
+	r.ds = ds; fl = c.intRegs(0x31, r); r.ds = 0;
+	ax = 0x201;
+	fl = c.intRegs(0x31, r);
+	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx);
+}
+
 // procedure SYS_AssignText   (25:05F2), derived by tools/decomp.py
 void SYS_AssignText(Ctx &c) {
 	uint16_t ax = 0, cx = 0, si = 0, di = 0;
@@ -30103,6 +30263,55 @@ L_0636:
 	}
 	ax &= 0xFF00;
 	c.wb(P(es, di), 0, (uint8_t)ax); di += 1;
+}
+
+// procedure sub_25_0803   (25:0803), derived by tools/decomp.py
+void sub_25_0803(Ctx &c) {
+	Regs r = c.entryRegs();
+	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es;
+	uint16_t cf = 0, s0 = 0, s1 = 0, s2 = 0;
+	if (c.g16(0x124)) {
+L_084A:
+		c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.loadSeg(S_ES, es);
+		return;
+	} else {
+		if (c.rw(P(es, bx), 2) != 0xD7B2) {
+			c.s16(0x124, 0x69);
+			c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.loadSeg(S_ES, es);
+			return;
+		} else {
+			do {
+				di = c.rw(P(es, bx), 8);
+				cx = c.rw(P(es, bx), 4) - di;
+				cf = dx < cx;
+				dx -= cx;
+				if (cf) {
+					cx += dx;
+					dx = 0;
+				}
+				s0 = es;
+				si = c.rw(P(es, bx), 0xC);
+				es = c.rw(P(es, bx), 0xE);
+				di += si;
+				ax = (ax & 0xFF00) | 0x20;
+				for (; cx; cx--) { c.wb(P(es, di), 0, (uint8_t)ax); di += 1; }
+				di -= si;
+				es = s0;
+				c.ww(P(es, bx), 8, di);
+				if (di == c.rw(P(es, bx), 4)) {
+					s0 = dx;
+					s1 = es;
+					s2 = bx;
+					c.callRegs(25, 0x0925, false, r, Args().w(s0).w(s1).w(s2)); // sub_25_0925
+					bx = s2;
+					es = s1;
+					dx = s0;
+				}
+				dx = dx;
+			} while (dx);
+			goto L_084A;
+		}
+	}
 }
 
 // procedure SYS_WriteLn   (25:08E9), derived by tools/decomp.py
@@ -30229,6 +30438,29 @@ L_0AF6:
 	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
 }
 
+// procedure SYS_Close   (25:0B86), derived by tools/decomp.py
+void SYS_Close(Ctx &c) {
+	Regs r = c.entryRegs();
+	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
+	uint16_t fl = 0, t1 = 0;
+	di = c.argW(6);
+	es = c.argW(8);
+	c.callRegs(25, 0x0BAB, false, r); // sub_25_0BAB
+	t1 = (uint16_t)c.cpu.flags;
+	if (t1 & 0x40) {
+		bx = c.rw(P(es, di));
+		if (bx > 4) {
+			ax = (ax & 0xFF) | 0x3E00;
+			fl = c.intRegs(0x21, r);
+			if (fl & 1) {
+				c.s16(0x124, ax);
+			}
+		}
+		c.ww(P(es, di), 2, 0xD7B0);
+	}
+	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
+}
+
 // procedure SYS_Seek   (25:0C58), derived by tools/decomp.py
 void SYS_Seek(Ctx &c) {
 	Regs r = c.entryRegs();
@@ -30256,6 +30488,231 @@ void SYS_Seek(Ctx &c) {
 		}
 	}
 	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
+}
+
+// procedure sub_25_12DA   (25:12DA), derived by tools/decomp.py
+void sub_25_12DA(Ctx &c) {
+	uint16_t ax = (uint16_t)c.entryR[R_AX];
+	uint16_t bx = (uint16_t)c.entryR[R_BX];
+	uint16_t cx = (uint16_t)c.entryR[R_CX];
+	uint16_t dx = (uint16_t)c.entryR[R_DX];
+	uint16_t si = (uint16_t)c.entryR[R_SI];
+	uint16_t di = (uint16_t)c.entryR[R_DI];
+	uint16_t bp = 0;
+	uint16_t cf = 0, s1 = 0, s2 = 0, s3 = 0, s7 = 0, t10 = 0, t12 = 0, t14 = 0, t16 = 0, t18 = 0, t20 = 0, t22 = 0, t23 = 0, t24 = 0, t27 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0;
+	uint32_t t11 = 0, t13 = 0, t15 = 0, t17 = 0, t19 = 0, t21 = 0, t25 = 0, t26 = 0, t9 = 0;
+	uint8_t t1 = 0;
+	ax = (ax & 0xFF00) | (ax & 0xFF);
+	if (!(ax & 0xFF)) {
+L_13D6:
+		ax = 0;
+		bx = 0;
+		dx = 0;
+		c.cpu.flags = (c.cpu.flags & ~(uint32_t)(F_CF));
+		c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_DX, dx);
+		c.retD(((uint32_t)dx << 16) | ax);
+		return;
+	} else {
+		cx = (cx & 0xFF00) | (cx & 0xFF);
+		if (!(cx & 0xFF)) goto L_13D6;
+		bp = dx;
+		dx = (dx & 0x8000) ^ (di & 0x8000);
+		t1 = ax & 0xFF;
+		ax = (ax & 0xFF00) | (dx & 0xFF);
+		dx = (uint8_t)(t1 + (cx & 0xFF)) | (uint16_t)((uint8_t)((uint8_t)((((dx & 0xFF00) | (uint8_t)(t1 + (cx & 0xFF))) >> 8) + (ax & 0xFF)) + ((uint32_t)(t1 + (cx & 0xFF)) > 0xFF)) << 8);
+		cx = (cx & 0xFF00) | (ax & 0xFF);
+		bp |= 0x8000;
+		di |= 0x8000;
+		s1 = dx;
+		ax = (ax & 0xFF) | (uint16_t)((ax >> 8) << 8);
+		if (ax >> 8) {
+L_1304:
+			cx = (cx & 0xFF) | (uint16_t)((cx >> 8) << 8);
+			if (cx >> 8) {
+L_132E:
+				s2 = di;
+				s3 = si;
+				s7 = ax;
+				si = (uint16_t)((unsigned)(s7 >> 8) * (cx >> 8));
+				ax = s7;
+				t8 = s3;
+				{ uint32_t p = (uint32_t)ax * t8; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
+				cf = (uint32_t)(si + ax) > 0xFFFF;
+				si += ax;
+				t9 = (uint32_t)(dx + cf);
+				ax = bx;
+				t10 = cx;
+				{ uint32_t p = (uint32_t)ax * t10; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
+				t11 = (uint32_t)((uint32_t)((t9 & 0xFFFF) + dx) + ((uint32_t)(si + ax) > 0xFFFF));
+				ax = s7;
+				t12 = s2;
+				{ uint32_t p = (uint32_t)ax * t12; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
+				di = (t11 & 0xFFFF) + ax;
+				t13 = (uint32_t)((uint32_t)((uint16_t)((t9 >> 0x10) + (t11 >> 0x10)) + dx) + ((uint32_t)((t11 & 0xFFFF) + ax) > 0xFFFF));
+				ax = bx;
+				t14 = s3;
+				{ uint32_t p = (uint32_t)ax * t14; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
+				cf = (uint32_t)(di + ax) > 0xFFFF;
+				di += ax;
+				t15 = (uint32_t)((uint32_t)((t13 & 0xFFFF) + dx) + cf);
+				ax = bp;
+				t16 = cx;
+				{ uint32_t p = (uint32_t)ax * t16; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
+				t17 = (uint32_t)((uint32_t)((t15 & 0xFFFF) + dx) + ((uint32_t)(di + ax) > 0xFFFF));
+				ax = bx;
+				t18 = s2;
+				{ uint32_t p = (uint32_t)ax * t18; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
+				bx = (t17 & 0xFFFF) + ax;
+				t19 = (uint32_t)((uint32_t)((uint16_t)((uint16_t)((t13 >> 0x10) + (t15 >> 0x10)) + (t17 >> 0x10)) + dx) + ((uint32_t)((t17 & 0xFFFF) + ax) > 0xFFFF));
+				ax = bp;
+				t20 = s3;
+				{ uint32_t p = (uint32_t)ax * t20; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
+				cf = (uint32_t)(bx + ax) > 0xFFFF;
+				bx += ax;
+				t21 = (uint32_t)((uint32_t)((t19 & 0xFFFF) + dx) + cf);
+				ax = bp;
+				t22 = s2;
+				{ uint32_t p = (uint32_t)ax * t22; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
+				cf = (uint32_t)(ax + (t21 & 0xFFFF)) > 0xFFFF;
+				ax += t21 & 0xFFFF;
+				dx = (uint16_t)(dx + (uint16_t)((t19 >> 0x10) + (t21 >> 0x10))) + cf;
+			} else {
+				si = si;
+				if (si) goto L_132E;
+				cx = ax;
+				si = bx;
+				t4 = di;
+				di = bp;
+				bp = t4;
+L_1311:
+				ax = cx;
+				t5 = bp;
+				{ uint32_t p = (uint32_t)ax * t5; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
+				bx = dx;
+				ax = si;
+				t6 = bp;
+				{ uint32_t p = (uint32_t)ax * t6; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
+				cf = (uint32_t)(bx + ax) > 0xFFFF;
+				bx += ax;
+				dx += cf;
+				cx = dx;
+				ax = di;
+				t7 = bp;
+				{ uint32_t p = (uint32_t)ax * t7; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
+				cf = (uint32_t)(ax + cx) > 0xFFFF;
+				ax += cx;
+				dx += cf;
+			}
+		} else {
+			bx = bx;
+			if (!bx) goto L_1311;
+			goto L_1304;
+		}
+		t23 = bx;
+		bx = ax;
+		ax = t23;
+		cx = s1;
+		dx = (dx & 0xFF) | (uint16_t)((dx >> 8) << 8);
+		if ((int8_t)(dx >> 8) >= 0) {
+			cf = ax >> 0xF;
+			ax = ax << 1;
+			t24 = bx >> 0xF;
+			bx = (uint16_t)(bx << 1) | cf;
+			dx = (uint16_t)(dx << 1) | t24;
+			cx--;
+		}
+		cx -= 0x8081;
+		cf = (uint32_t)(ax + 0x80) > 0xFFFF;
+		ax += 0x80;
+		t25 = (uint32_t)((uint32_t)(bx + 0) + cf);
+		bx = t25 & 0xFFFF;
+		t26 = (uint32_t)(dx + (t25 >> 0x10));
+		cf = t26 >> 0x10;
+		dx = t26 & 0xFFFF;
+		if (cf) {
+			dx = (dx >> 1) | (uint16_t)(cf << 0xF);
+			cx++;
+		}
+		if ((cx >> 8) & 0x40) goto L_13D6;
+		ax = (ax & 0xFF00) | (uint8_t)(cx + 1);
+		dx = (dx & 0xFF) | (uint16_t)(((dx >> 8) ^ ((uint16_t)(cx + 1) >> 8)) << 8);
+		t27 = ((uint16_t)(cx + 1) >> 8) & 1;
+		c.cpu.flags = (c.cpu.flags & ~(uint32_t)(F_CF)) | (t27 ? F_CF : 0);
+		c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_DX, dx);
+		c.retD(((uint32_t)dx << 16) | ax);
+		return;
+	}
+}
+
+// procedure sub_25_1592   (25:1592), derived by tools/decomp.py
+void sub_25_1592(Ctx &c) {
+	Regs r = c.entryRegs();
+	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di;
+	uint16_t s0 = 0, s1 = 0, s2 = 0;
+	s0 = di;
+	s1 = si;
+	s2 = cx;
+	c.callRegs(25, 0x13DD, false, r, Args().w(s0).w(s1).w(s2)); // sub_25_13DD
+	cx = s2;
+	si = s1;
+	di = s0;
+	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di);
+}
+
+// procedure sub_25_1998   (25:1998), derived by tools/decomp.py
+void sub_25_1998(Ctx &c) {
+	constexpr int SEG = 25;
+	Regs r = c.entryRegs();
+	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di;
+	uint16_t bp; // frame in guest memory
+	uint16_t s0 = 0, s1 = 0;
+	bp = c.frame(6).off;
+	c.ww(c.ss(bp), -6, ax);
+	c.ww(c.ss(bp), -4, bx);
+	c.ww(c.ss(bp), -2, dx);
+	ax = c.rw(P(c.m.segSel[SEG], di));
+	bx = c.rw(P(c.m.segSel[SEG], di), 2);
+	dx = c.rw(P(c.m.segSel[SEG], di), 4);
+	s0 = cx;
+	s1 = di;
+	for (;;) {
+		cx = c.rw(c.ss(bp), -6);
+		si = c.rw(c.ss(bp), -4);
+		di = c.rw(c.ss(bp), -2);
+		c.callRegs(25, 0x12DA, false, r, Args().w(s0).w(s1)); // sub_25_12DA
+		di = s1 + 6;
+		cx = s0 - 1;
+		if (!cx) break;
+		s0 = cx;
+		s1 = di;
+		cx = c.rw(P(c.m.segSel[SEG], di));
+		si = c.rw(P(c.m.segSel[SEG], di), 2);
+		di = c.rw(P(c.m.segSel[SEG], di), 4);
+		c.callRegs(25, 0x1217, false, r, Args().w(s0).w(s1)); // sub_25_1217
+	}
+	cx = 0x81;
+	si = 0;
+	di = 0;
+	c.callRegs(25, 0x1217, false, r); // sub_25_1217
+	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_DX, dx);
+}
+
+// procedure sub_25_1A44   (25:1A44), derived by tools/decomp.py
+void sub_25_1A44(Ctx &c) {
+	constexpr int SEG = 25;
+	uint16_t dx = (uint16_t)c.entryR[R_DX];
+	uint16_t ax = 0, cx = 0;
+	uint16_t cf = 0, t1 = 0;
+	ax = c.g16(0x126);
+	cx = ax;
+	t1 = c.rw(P(c.m.segSel[SEG], 0x1A7A));
+	{ uint32_t p = (uint32_t)ax * t1; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
+	cf = (uint32_t)(ax + 1) > 0xFFFF;
+	ax++;
+	dx = ((uint8_t)((uint16_t)((uint16_t)(dx + (((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) & 0xFF) | (uint16_t)((uint8_t)(((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) >> 8) + ((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) & 0xFF)) << 8))) + c.g16(0x128)) + (uint16_t)((uint16_t)(c.g16(0x128) << 1) << 1)) | (uint16_t)((uint8_t)((((uint8_t)((uint16_t)((uint16_t)(dx + (((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) & 0xFF) | (uint16_t)((uint8_t)(((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) >> 8) + ((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) & 0xFF)) << 8))) + c.g16(0x128)) + (uint16_t)((uint16_t)(c.g16(0x128) << 1) << 1)) | (uint16_t)((uint8_t)(((uint16_t)((uint16_t)((uint16_t)(dx + (((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) & 0xFF) | (uint16_t)((uint8_t)(((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) >> 8) + ((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) & 0xFF)) << 8))) + c.g16(0x128)) + (uint16_t)((uint16_t)(c.g16(0x128) << 1) << 1)) >> 8) + ((uint16_t)((uint16_t)(c.g16(0x128) << 1) << 1) & 0xFF)) << 8)) >> 8) + ((uint16_t)((uint16_t)((uint16_t)(c.g16(0x128) << 1) << 1) << 5) & 0xFF)) << 8)) + cf;
+	c.s16(0x126, ax);
+	c.s16(0x128, dx);
+	c.cpu.set16(R_AX, ax); c.cpu.set16(R_DX, dx);
 }
 
 // procedure SYS_StrLong   (25:1B6C), derived by tools/decomp.py
@@ -30297,6 +30754,35 @@ void SYS_StrLong(Ctx &c) {
 	}
 	for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
 	c.cpu.loadSeg(S_ES, es);
+}
+
+// procedure sub_25_1BB7   (25:1BB7), derived by tools/decomp.py
+void sub_25_1BB7(Ctx &c) {
+	Regs r = c.entryRegs();
+	uint16_t &ax = r.ax, &cx = r.cx, &di = r.di, &es = r.es;
+	uint16_t t1 = 0;
+	es = c.argW(12);
+	cx = c.rb(P(es, c.argW(10)));
+	di = c.argW(10) + 1;
+	if (cx) {
+		while (c.rb(P(es, di)) == 0x20) {
+			di++;
+			cx--;
+			if (cx) continue;
+			break;
+		}
+	}
+	c.callRegs(25, 0x1AC5, false, r); // sub_25_1AC5
+	t1 = (uint16_t)c.cpu.flags;
+	if (t1 & 1) {
+L_1BD5:
+		cx = di - c.argW(10);
+		ax = 0;
+	} else {
+		if (cx) goto L_1BD5;
+	}
+	c.ww(P(c.argW(8), c.argW(6)), 0, cx);
+	c.cpu.set16(R_AX, ax);
 }
 
 } // namespace
@@ -30607,14 +31093,22 @@ Register decompiled({
 	{"sub_24_552F", 24, 0x552F, 2, FAR, sub_24_552F},
 	{"SaveScreen", 24, 0x5593, 0, FAR, SaveScreen},
 	{"sub_24_571E", 24, 0x571E, 0, FAR, sub_24_571E},
+	{"sub_25_0108", 25, 0x0108, 0, NEAR, sub_25_0108},
 	{"SYS_AssignText", 25, 0x05F2, 8, FAR, SYS_AssignText},
+	{"sub_25_0803", 25, 0x0803, 0, NEAR, sub_25_0803},
 	{"SYS_WriteLn", 25, 0x08E9, 4, FAR, SYS_WriteLn},
 	{"SYS_WriteEnd", 25, 0x090A, 4, FAR, SYS_WriteEnd},
 	{"SYS_WriteStr", 25, 0x0A0D, 6, FAR, SYS_WriteStr},
 	{"SYS_WriteLong", 25, 0x0A95, 6, FAR, SYS_WriteLong},
 	{"SYS_Assign", 25, 0x0ACA, 8, FAR, SYS_Assign},
+	{"SYS_Close", 25, 0x0B86, 4, FAR, SYS_Close},
 	{"SYS_Seek", 25, 0x0C58, 8, FAR, SYS_Seek},
+	{"sub_25_12DA", 25, 0x12DA, 0, NEAR | RET_DXAX, sub_25_12DA},
+	{"sub_25_1592", 25, 0x1592, 0, NEAR, sub_25_1592},
+	{"sub_25_1998", 25, 0x1998, 0, NEAR, sub_25_1998},
+	{"sub_25_1A44", 25, 0x1A44, 0, NEAR, sub_25_1A44},
 	{"SYS_StrLong", 25, 0x1B6C, 12, FAR, SYS_StrLong},
+	{"sub_25_1BB7", 25, 0x1BB7, 8, FAR, sub_25_1BB7},
 });
 
 } // namespace native
