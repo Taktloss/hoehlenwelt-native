@@ -142,6 +142,8 @@ public:
 	// leave through a guest address instead of returning: the stack is as
 	// at entry (return address on top), e.g. the runtime error exit
 	void jumpOut(uint16_t off);
+	// BP the function hands back (runNative restores the caller's otherwise)
+	int32_t bpOut = -1;
 	void retP(Ptr p) { cpu.set16(R_AX, p.off); cpu.set16(R_DX, p.sel); }
 
 	// ---- calls into functions that are still original code (NE seg:off)

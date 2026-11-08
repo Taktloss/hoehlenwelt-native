@@ -199,7 +199,7 @@ void runNative(Machine &m, Entry &e) {
 	uint16_t sp = m.cpu.sp(), bp = m.cpu.bp();
 	e.fn->impl(c);
 	m.cpu.set16(R_SP, sp);
-	m.cpu.set16(R_BP, bp);
+	m.cpu.set16(R_BP, c.bpOut >= 0 ? (uint16_t)c.bpOut : bp);
 }
 
 void verifyCall(Machine &m, Entry &e) {

@@ -224,10 +224,155 @@ void Intr(Ctx &c) {
 	c.cpu.loadSeg(S_ES, rec.sel);
 }
 
+// the word the loader patched into the code at 25:off (relocated
+// selectors: KERNEL.114 __AHINCR, the __0000H/__A000H/... selectors)
+uint16_t fixup(Ctx &c, uint16_t off) {
+	return c.rw(P(c.m.segSel[25], off));
+}
+
+// 25:0007  System unit initialisation (called first by the main program).
+// Not verified: the verifier's nested run of the original start routine
+// (stack limits from SP, DPMI vectors, Input/Output) leaves the game
+// hanging; the scenarios check it, every one of them starts with it.
+void SysInit(Ctx &c) {
+	const uint16_t cs = c.m.segSel[25], dg = c.m.segSel[26];
+	Regs r = c.entryRegs();
+	c.s16(0x122, r.es); // PSP selector
+	c.s16(0x10A, r.di);
+	uint16_t sp = (uint16_t)(c.cpu.sp() + 4);
+	c.ww(c.ss(0xA), 0, 0x10);
+	c.ww(c.ss(0xC), 0, sp);
+	c.ww(c.ss(0xE), 0, sp);
+	c.cpu.set16(R_BP, 0); // xor bp, bp: the main program's frame chain ends here
+	r.ax = 0x400; // DPMI version: CL = processor type
+	c.intRegs(0x31, r);
+	c.s8(0x134, (uint8_t)((uint8_t)r.cx - 1));
+	r.cx = (uint16_t)((r.cx & 0xFF00) | (uint8_t)((uint8_t)r.cx - 1));
+	c.s16(0x12A, fixup(c, 0x39)); // __AHINCR
+	c.s16(0x12C, fixup(c, 0x3F)); // __0000H
+	c.s16(0x12E, fixup(c, 0x45)); // __A000H
+	c.s16(0x130, fixup(c, 0x4B)); // __B000H
+	c.s16(0x132, fixup(c, 0x51)); // __B800H
+	// save 21 real mode interrupt vectors (table at cs:0242: AL, vector)
+	uint16_t di = 0xFE5E, si = 0x242;
+	for (int k = 0x15; k > 0; k--) {
+		uint16_t w = c.rw(P(cs, si));
+		si += 2;
+		r.bx = (uint16_t)((r.bx & 0xFF00) | (w >> 8));
+		r.ax = (uint16_t)(0x200 | (w & 0xFF));
+		r.si = si;
+		r.di = di;
+		c.intRegs(0x31, r);
+		c.s16(di, r.dx);
+		c.s16((uint16_t)(di + 2), r.cx);
+		di += 4;
+	}
+	r.cx = 0; // the loop counter
+	r.si = si;
+	r.di = di;
+	uint16_t es = (uint16_t)(cs + fixup(c, 0x75));
+	r.ax = es;
+	c.ww(P(es, 2), 0, c.g16(0xFE72));
+	c.ww(P(es, 4), 0, c.g16(0xFE74));
+	r.es = es;
+	r.ax = c.g16(0xFE74);
+	auto dpmi = [&](uint16_t ax, uint8_t bl, uint16_t dx) {
+		r.ax = ax;
+		r.bx = (uint16_t)((r.bx & 0xFF00) | bl);
+		r.dx = dx;
+		r.cx = cs;
+		c.intRegs(0x31, r);
+	};
+	dpmi(0x203, 0, 0x14F); // exception 0 (divide error)
+	r.ax = 0xFB43;
+	r.bx = 0x100;
+	c.intRegs(0x2F, r);
+	if (r.bx != 0xFB43) {
+		dpmi(0x203, 0xC, 0x155); // stack fault
+		dpmi(0x203, 0xD, 0x15B); // general protection
+	}
+	dpmi(0x205, 0x21, 0x1A2); // int 21h
+	r.bx = (uint16_t)((r.bx & 0xFF00) | 0x23);
+	r.si = 0x1C8;
+	c.callRegs(25, 0x0108, false, r); // Ctrl-Break
+	r.bx = (uint16_t)((r.bx & 0xFF00) | 0x24);
+	r.si = 0x1D8;
+	c.callRegs(25, 0x0108, false, r); // critical error
+	c.cpu.set16(R_AX, r.ax);
+	c.cpu.set16(R_BX, r.bx);
+	c.cpu.set16(R_CX, r.cx);
+	c.cpu.set16(R_DX, r.dx);
+	c.cpu.set16(R_SI, r.si);
+	c.cpu.set16(R_DI, r.di);
+	c.cpu.loadSeg(S_ES, r.es);
+	// Input and Output: Assign(f, ''); Reset(Input); Rewrite(Output)
+	c.callFar(25, 0x05F2, Args().w(dg).w(0xFC5E).w(cs).w(0x26C)); // SYS_AssignText
+	c.callFar(25, 0x0670, Args().w(dg).w(0xFC5E));                 // SYS_ResetText
+	c.callFar(25, 0x05F2, Args().w(dg).w(0xFD5E).w(cs).w(0x26C));
+	c.callFar(25, 0x0675, Args().w(dg).w(0xFD5E)); // SYS_RewriteText
+	c.s16(0x118, 0x11C); // ExitProc := the System unit's exit procedure
+	c.s16(0x11A, cs);
+	c.cpu.loadSeg(S_DS, dg);
+	c.bpOut = 0;
+}
+
+// 25:02E3  call the ExitProc chain: every procedure is removed from
+// ExitProc before it runs and may install the next one
+void ExitChain(Ctx &c) {
+	for (;;) {
+		uint16_t off = c.g16(0x118), seg = c.g16(0x11A);
+		c.cpu.set16(R_BX, off);
+		c.cpu.loadSeg(S_ES, seg);
+		c.cpu.set16(R_AX, seg);
+		if (!(seg | off)) {
+			c.cpu.flags |= F_ZF;
+			return;
+		}
+		c.s16(0x118, 0);
+		c.s16(0x11A, 0);
+		c.s16(0x124, 0); // InOutRes
+		c.cpu.set16(R_AX, 0x2E3);
+		c.callFarPtr(P(seg, off));
+	}
+}
+
+// 25:0271  Halt(ExitCode in AX): exit procedures, "Runtime error N at
+// SSSS:OOOO." when ErrorAddr is set, then DOS function 4Ch
+void SysHalt(Ctx &c) {
+	c.cpu.loadSeg(S_DS, c.m.segSel[26]);
+	c.s16(0x11C, c.cpu.ax());
+	c.s16(0x11E, 0); // ErrorAddr
+	c.s16(0x120, 0);
+	if (c.g16(0x122))
+		ExitChain(c);
+	Regs r = c.entryRegs();
+	if (c.g16(0x11E) | c.g16(0x120)) {
+		r.cx = 10;
+		r.ax = c.g8(0x11C);
+		r.bx = 0x149;
+		c.callRegs(25, 0x0301, false, r); // the number into the message
+		r.cx = 0x10;
+		r.ax = c.g16(0x120);
+		r.bx = 0x151;
+		c.callRegs(25, 0x0301, false, r);
+		r.ax = c.g16(0x11E);
+		r.bx = 0x156;
+		c.callRegs(25, 0x0301, false, r);
+		r.ax = (uint16_t)((r.ax & 0xFF) | 0x900);
+		r.dx = 0x138;
+		c.intRegs(0x21, r);
+	}
+	r.ax = (uint16_t)(0x4C00 | c.g8(0x11C));
+	c.intRegs(0x21, r); // terminates
+}
+
 Register reg({
 	{"RealDiv", 25, 0x13DD, 0, NEAR, RealDiv},
 	{"AllocDosBlock", 25, 0x0433, 0, NEAR, AllocDosBlock},
 	{"Intr", 9, 0x3F7C, 6, FAR, Intr},
+	{"SysInit", 25, 0x0007, 0, FAR | NO_VERIFY, SysInit},
+	{"ExitChain", 25, 0x02E3, 0, NEAR | NO_VERIFY, ExitChain},
+	{"SysHalt", 25, 0x0271, 0, FAR | NO_VERIFY, SysHalt},
 });
 
 } // namespace
