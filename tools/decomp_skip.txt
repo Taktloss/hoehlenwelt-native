@@ -1,0 +1,8 @@
+# Functions tools/decomp_all.py leaves out of src/native/decomp.cpp
+SbDetect      # Sound Blaster detection: times hardware with busy loops
+sub_23_2C37   # Sound Blaster DSP reset, hardware timing as well
+sub_24_005F   # VESA bank switch inside blitter loops: tiny, the native call cost shifts the timing
+sub_25_12DA   # Real arithmetic helpers: result in dx:bx:ax, a native call only returns dx:ax
+sub_25_13DD
+sub_25_*      # runtime internals: results in flags or dx:bx:ax (Real), register conventions
+VerbMenu      # waits for mouse input: the native timing changes when script input arrives (verifier diff in Room19Enter)

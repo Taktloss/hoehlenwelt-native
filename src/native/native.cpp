@@ -143,9 +143,21 @@ void report(Machine &m, Entry &e, const std::string &what) {
 		m.log("VERIFY %s (call %llu): %s", e.fn->name, (unsigned long long)e.calls, what.c_str());
 }
 
+// virtual time a native call takes in deterministic runs (instructions):
+// without it a native loop that waits for input (a button released, a
+// key) would let no time pass and never see the input
+constexpr uint64_t kNativeCallCost = 100;
+
 void runNative(Machine &m, Entry &e) {
+	m.cpu.icount += kNativeCallCost;
+	// a loop made only of native calls would never see timer or mouse
+	// interrupts otherwise
+	m.servicePoint();
 	Ctx c(m, *e.fn);
+	uint16_t sp = m.cpu.sp(), bp = m.cpu.bp();
 	e.fn->impl(c);
+	m.cpu.set16(R_SP, sp);
+	m.cpu.set16(R_BP, bp);
 }
 
 void verifyCall(Machine &m, Entry &e) {
@@ -334,6 +346,13 @@ Ctx::Ctx(Machine &mm, const Fn &f) : m(mm), cpu(mm.cpu), fn(f) {
 	entryFlags = cpu.flags;
 }
 
+Ptr Ctx::frame(uint16_t size) {
+	cpu.push16(cpu.bp());
+	cpu.set16(R_BP, cpu.sp());
+	cpu.set16(R_SP, (uint16_t)(cpu.sp() - size));
+	return ss(cpu.bp());
+}
+
 std::string Ctx::pstr(Ptr p) const {
 	std::string s;
 	int n = rb(p);
@@ -355,6 +374,50 @@ uint32_t Ctx::callFar(int seg, uint16_t off, const Args &a) {
 
 uint32_t Ctx::callNear(int seg, uint16_t off, const Args &a) {
 	return m.callGuest(m.segSel[seg], off, false, a.words);
+}
+
+void Ctx::callRegs(int seg, uint16_t off, bool far, Regs &r, const Args &a) {
+	cpu.set16(R_BX, r.bx);
+	cpu.set16(R_CX, r.cx);
+	cpu.set16(R_SI, r.si);
+	cpu.set16(R_DI, r.di);
+	cpu.set16(R_AX, r.ax);
+	cpu.set16(R_DX, r.dx);
+	// callGuest normally restores ES; keepEs leaves the callee's ES
+	uint16_t saveEs = cpu.s[S_ES].sel;
+	cpu.loadSeg(S_ES, r.es);
+	m.keepEs = true;
+	m.callGuest(seg < 0 ? m.trapSel : m.segSel[seg], off, far, a.words);
+	r.ax = cpu.ax();
+	r.bx = (uint16_t)cpu.r[R_BX];
+	r.cx = (uint16_t)cpu.r[R_CX];
+	r.dx = cpu.dx();
+	r.si = (uint16_t)cpu.r[R_SI];
+	r.di = (uint16_t)cpu.r[R_DI];
+	r.es = cpu.s[S_ES].sel;
+	cpu.loadSeg(S_ES, saveEs);
+}
+
+// stubs "int n; retf" for native code, built at install time (memory
+// written later would show up as a difference in the verifier)
+std::map<uint8_t, uint16_t> intStubs;
+const uint8_t kIntNumbers[] = {0x10, 0x16, 0x21, 0x2F, 0x31, 0x33};
+
+uint16_t Ctx::intRegs(uint8_t n, Regs &r) {
+	auto it = intStubs.find(n);
+	if (it == intStubs.end())
+		throw CpuException("native int without a stub");
+	callRegs(-1, it->second, true, r);
+	return (uint16_t)cpu.flags;
+}
+
+void Ctx::poll() {
+	m.waitUntilUs(m.nowUs() + 1000);
+}
+
+Regs Ctx::entryRegs() const {
+	return {(uint16_t)entryR[R_AX], (uint16_t)entryR[R_BX], (uint16_t)entryR[R_CX], (uint16_t)entryR[R_DX],
+	        (uint16_t)entryR[R_SI], (uint16_t)entryR[R_DI], cpu.s[S_ES].sel};
 }
 
 void Ctx::callOriginal() {
@@ -399,6 +462,8 @@ void Ctx::callOriginal() {
 
 void install(Machine &m, const std::string &spec, const std::string &verifySpec) {
 	m.installNearReturnStubs();
+	for (uint8_t n : kIntNumbers)
+		intStubs[n] = m.makeStub([]() {}, {0xCD, n, 0xCB});
 	if (const char *lim = getenv("HWSAGA_VERIFY_MAX"))
 		verifyLimit = strtoull(lim, nullptr, 10);
 	std::set<std::string> list = splitList(spec), vlist = splitList(verifySpec);

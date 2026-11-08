@@ -184,12 +184,16 @@ public:
 	void waitUntilUs(uint64_t deadline);
 	std::vector<uint64_t> waitDeadlines;
 	uint16_t waitStubOff = 0;
+	uint16_t serviceStubOff = 0;
+	// lets pending interrupts run between native calls (see serviceStubOff)
+	void servicePoint();
 	// start of the next vertical retrace (70 Hz)
 	uint64_t nextRetraceUs() const;
 	// copy the current bank of video memory into the window at A000:0000
 	void reloadWindow();
 	// IRQs and mouse callbacks are held back while native code is verified
 	bool holdInterrupts = false;
+	bool keepEs = false; // callGuest: leave ES as the callee left it
 	// highest linear address in use (for snapshots)
 	uint32_t memTop() const;
 
