@@ -158,6 +158,7 @@ def disasm(seg, off):
     if off not in code:
         raise Unsupported('no disassembly for %d:%04X' % (seg, off))
     seen, todo = set(), [off]
+    named = {}  # conditional jumps to a procedure entry (or a jump to our own): followed like labels
     while todo:
         a = todo.pop()
         while a is not None and a not in seen:
@@ -165,6 +166,15 @@ def disasm(seg, off):
                 raise Unsupported('%d:%04X jump into data' % (seg, a))
             seen.add(a)
             op, args, cm = code[a]
+            if (op in JCC or op in ('jmp', 'loop', 'jcxz')) and not args.startswith('loc_') and \
+                    re.match(r'^[A-Za-z_]\w*$', args.strip()):
+                try:
+                    ts, to = target_of(args.strip(), seg)
+                except Unsupported:
+                    ts = None
+                if ts == seg and (op != 'jmp' or to == off):
+                    named[a] = to
+                    todo.append(to)
             if (op in JCC or op in ('jmp', 'loop', 'jcxz')) and args.startswith('loc_'):
                 t_ = int(args.split('_')[-1], 16)
                 if op == 'jmp' and (seg, t_) in JUMP_OUT:
@@ -174,6 +184,9 @@ def disasm(seg, off):
                 break
             a = NEXT.get(seg, {}).get(a)
     ins = [make_ins(a, *code[a]) for a in sorted(seen)]
+    for i in ins:
+        if i['a'] in named:
+            i['ops'] = [('l', named[i['a']])]
     return ins
 
 
@@ -182,6 +195,18 @@ NORETURN = {'SYS_Halt', 'SYS_RunError'}  # end the program
 # with the return address as error location): the native code leaves
 # through c.jumpOut()
 JUMP_OUT = {(25, 0x026D)}
+
+
+def tail_jump(seg, i):
+    """'jmp name' to another procedure of the segment: a tail call"""
+    if i['op'] == 'jmp' and i['ops'] and i['ops'][0][0] == 'n':
+        try:
+            ts, to = target_of(i['ops'][0][1], seg)
+        except Unsupported:
+            return None
+        if ts == seg:
+            return to
+    return None
 
 
 def jump_out(seg, i):
@@ -253,6 +278,20 @@ def uses_caller_frame(seg, off):
     return _CF[(seg, off)]
 
 
+def ret_kind(seg, off, depth=0):
+    """(far, bytes popped) of a procedure's return; through tail calls"""
+    ins = disasm(seg, off)
+    for i in ins:
+        if i['op'] in ('retf', 'ret'):
+            return i['op'] == 'retf', (i['ops'][0][1] if i['ops'] else 0)
+    if depth < 4:
+        for i in ins:
+            to = tail_jump(seg, i)
+            if to is not None:
+                return ret_kind(seg, to, depth + 1)
+    return None
+
+
 def callee_info(seg, off):
     """(bytes popped, is a Pascal procedure with a frame)"""
     if (seg, off) not in _POP:
@@ -260,12 +299,10 @@ def callee_info(seg, off):
             ins = disasm(seg, off)
         except Unsupported:
             raise Unsupported('callee %d:%04X not found' % (seg, off))
-        pop = None
-        for i in ins:
-            if i['op'] in ('retf', 'ret'):
-                pop = i['ops'][0][1] if i['ops'] else 0
-        if pop is None:
+        rk = ret_kind(seg, off)
+        if rk is None:
             raise Unsupported('callee %d:%04X without ret' % (seg, off))
+        pop = rk[1]
         pascal = ins[0]['op'] == 'enter' or (ins[0]['txt'].strip() == 'push bp' and len(ins) > 1
                                              and ins[1]['txt'].strip() == 'mov bp, sp')
         _POP[(seg, off)] = (pop, pascal)
@@ -526,6 +563,21 @@ def call_sites(seg, off):
     return _SITES.get((seg, off), [])
 
 
+_OWNER = []
+
+
+def owner_of(seg, a):
+    """the catalogued procedure containing seg:a (the closest entry below)"""
+    import bisect
+    if not _OWNER:
+        _OWNER.extend(sorted(FUNCS.values()))
+    i = bisect.bisect_right(_OWNER, (seg, a)) - 1
+    return _OWNER[i] if i >= 0 and _OWNER[i][0] == seg else None
+
+
+_FBUSY = set()
+
+
 def flags_read_after(seg, a, hops=3):
     """the caller tests the flags the callee left (CF/ZF results)"""
     load_asm()
@@ -540,6 +592,16 @@ def flags_read_after(seg, a, hops=3):
             continue
         if o in FLAG_READERS or o in JCC or o in ('pushf', 'lahf', 'cmc', 'salc'):
             return True
+        if o in ('ret', 'retf') and not cf_only:
+            # a stub 'call helper; ret': the flags go on to its callers
+            ow = owner_of(seg, a)
+            if ow is None or ow in _FBUSY:
+                return False
+            _FBUSY.add(ow)
+            try:
+                return flags_result(*ow)
+            finally:
+                _FBUSY.discard(ow)
         if o in FLAG_WRITERS - FLAG_READERS - {'inc', 'dec'} or o in ('ret', 'retf', 'iret', 'popf'):
             return False
         if o in ('inc', 'dec'):
@@ -585,7 +647,19 @@ def flags_needed(seg, off):
                 continue
             if o in FLAG_READERS or o in JCC or o in ('pushf', 'lahf', 'cmc', 'salc', 'jo', 'jno', 'jp', 'jnp'):
                 return None
-            if o in FLAG_WRITERS - FLAG_READERS - {'inc', 'dec'} or o in ('ret', 'retf', 'iret', 'popf'):
+            if o in ('ret', 'retf'):
+                ow = owner_of(sg, a)
+                if ow is not None and ow not in _FBUSY:
+                    _FBUSY.add(ow)
+                    try:
+                        sub = flags_needed(*ow) if flags_result(*ow) else set()
+                    finally:
+                        _FBUSY.discard(ow)
+                    if sub is None:
+                        return None
+                    need |= sub & only
+                break
+            if o in FLAG_WRITERS - FLAG_READERS - {'inc', 'dec'} or o in ('iret', 'popf'):
                 break
             if o == 'jmp':
                 if hops == 0 or not args.startswith('loc_'):
@@ -991,6 +1065,10 @@ class Func:
             elif o in ('retf', 'ret'):
                 self.far = o == 'retf'
                 self.pop = ops[0][1] if ops else 0
+        if not any(i['op'] in ('retf', 'ret') for i in self.ins):
+            rk = ret_kind(self.seg, self.off)
+            if rk is not None:
+                self.far, self.pop = rk
         ins0 = [i['txt'].split(';')[0].strip() for i in self.ins[:3]]
         # Borland far frame marker: inc bp; push bp; mov bp, sp ... pop bp; dec bp
         self.farmark = ins0 == ['inc bp', 'push bp', 'mov bp, sp']
@@ -1073,7 +1151,7 @@ class Func:
             if k > 0 and nxt.get(ins[k - 1]['a']) != i['a']:
                 starts.add(k)  # not the fallthrough of the previous one
             o = i['op']
-            if jump_out(self.seg, i) is not None:
+            if jump_out(self.seg, i) is not None or tail_jump(self.seg, i) is not None:
                 if k + 1 < len(ins):
                     starts.add(k + 1)
             elif o in JCC or o in ('jmp', 'loop', 'jcxz'):
@@ -1098,7 +1176,7 @@ class Func:
             last = ins[end - 1]
             o = last['op']
             if o in ('retf', 'ret') or is_noreturn(o, last['txt'][len(o):]) or isr_exit(self.seg, last['a']) or \
-                    jump_out(self.seg, last) is not None:
+                    jump_out(self.seg, last) is not None or tail_jump(self.seg, last) is not None:
                 b.succ = []
             elif o == 'jmp':
                 b.succ = [bof[idx[last['ops'][0][1]]]]
@@ -1841,6 +1919,19 @@ class Func:
             tgt = jump_out(self.seg, i)
             self.reg_writeback(st, out, callee_inputs(self.seg, tgt))
             out.append(('raw', 'c.jumpOut(0x%04X);' % tgt, [], [], True))
+            blk.term = ('ret',)
+            return
+        if o == 'jmp' and tail_jump(self.seg, i) is not None:
+            # tail call: the callee returns to our caller with its results
+            to = tail_jump(self.seg, i)
+            if st['depth'] != 0:
+                raise Unsupported('tail call with pushed words')
+            far, pop_ = ret_kind(self.seg, to) or (None, None)
+            if far != self.far or pop_ != self.pop:
+                raise Unsupported('tail call to a procedure with another return')
+            self._lift(k, i, 'callf' if far else 'call', ops, st, out, blk, n)
+            if any(s_[0] == 'call' and not s_[6] for s_ in out[-3:]):
+                raise Unsupported('tail call without register results')
             blk.term = ('ret',)
             return
         if o == 'jmp':

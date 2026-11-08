@@ -2,3 +2,6 @@
 SbDetect      # Sound Blaster detection: times hardware with busy loops
 sub_23_2C37   # Sound Blaster DSP reset, hardware timing as well
 sub_24_005F   # VESA bank switch inside blitter loops: tiny, the native call cost shifts the timing
+sub_22_1DDC   # piece of PathSearch (hand-written in engine.cpp), never called
+sub_22_1EE5   # piece of PathSearch as well
+sub_20_0A35   # CRT delay loop: counts iterations until the BIOS tick changes (Delay and its calibration need the time it takes)

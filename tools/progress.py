@@ -35,6 +35,17 @@ for fn in sorted(os.listdir(srcdir)):
             for m in pat.finditer(f.read()):
                 native[(int(m.group(2)), int(m.group(3), 16))] = (m.group(1), fn)
 
+# catalogue entries that are only pieces of another function (reached by
+# fall-through and jumps from its body, never called): native when their
+# parent is
+FRAGMENTS = {
+    (22, 0x1DDC): (22, 0x1D97),  # PathSearch loop body (ljmp between the pieces)
+    (22, 0x1EE5): (22, 0x1D97),  # PathSearch loop end
+}
+for k, parent in FRAGMENTS.items():
+    if parent in native and k not in native:
+        native[k] = (native[parent][0] + " (fragment)", native[parent][1])
+
 unknown = [k for k in native if k not in funcs]
 for k in unknown:
     print("warning: %s at %d:%04X is not in the catalogue" % (native[k][0], k[0], k[1]))
