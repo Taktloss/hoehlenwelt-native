@@ -3,6 +3,7 @@
 #include "native.h"
 
 #include <initializer_list>
+#include <string>
 
 namespace native {
 namespace {
@@ -30,6 +31,153 @@ void sayLines(Ctx &c, int seg, uint16_t empty, std::initializer_list<uint16_t> l
 	for (; n < 5; n++)
 		a.p(codeStr(c, seg, empty));
 	c.callFar(22, 0x32CB, a); // Say
+}
+
+// Say with lines given as code offsets (seg 13); unused lines are the empty
+// string at 13:277D.
+void sayGI(Ctx &c, std::initializer_list<uint16_t> lines) { sayLines(c, 13, 0x277D, lines); }
+
+// verb 0x64 (look at an inventory item): one remark per item, derived from
+// the original's compare chain (13:34B0). Item 0x0A, 0x1D, 0x3A are special.
+struct ItemLook { uint8_t item; std::initializer_list<uint16_t> lines; };
+const ItemLook itemLooks[] = {
+		{0x02, {0x2753}}, // "Das ist ein kleiner, silberner Schlüssel."
+		{0x03, {0x277E, 0x27A6, 0x27CF}}, // "Eine Sauerstoffpatrone. Universalmodell"
+		{0x04, {0x27ED}}, // "Hm. Wie`s scheint, ist das Ding momentan nicht mehr viel wert."
+		{0x05, {0x282C, 0x284E}}, // "Ein kleiner, rechteckiger Kasten."
+		{0x06, {0x286F}}, // "Eine frisch geladene Batterie. Wie praktisch."
+		{0x07, {0x289D, 0x28AB}}, // "Was ist das ?"
+		{0x08, {0x28D5}}, // "Ein zartes Blümchen. Wie lieb."
+		{0x09, {0x28F4, 0x2915}}, // "Eine hübsche Holzlatte. Kann man"
+		{0x0B, {0x2990, 0x29B6}}, // "Der Hauptschlüssel für diesen Laden !"
+		{0x0C, {0x29D6, 0x29FE}}, // "Ein hilfreiches Utensil. Frisch gefüllt"
+		{0x0D, {0x2A1B}}, // "Ich hab ihn von seiner Pein erlöst."
+		{0x0E, {0x2A3F, 0x2A60, 0x2A7E}}, // "Igitt - was für ein Stinkezeug !"
+		{0x0F, {0x2A9D}}, // "Ein gewöhnlicher Löffel."
+		{0x10, {0x2AB6, 0x2ADE, 0x2B05, 0x2B2E, 0x2B51}}, // "Als ehrlicher Besitzer dieses Spiels..."
+		{0x11, {0x2B70, 0x2B96}}, // "Hiermit ist ein neues Objekt geboren:"
+		{0x12, {0x2BB7, 0x2BD9, 0x2C0B}}, // "Ein Passierschein. Berechtigt zum"
+		{0x13, {0x2C17, 0x2C2D, 0x2C4D}}, // "Ein Polizeiabzeichen."
+		{0x14, {0x2C6C, 0x2C80}}, // "Ein Prachtexemplar."
+		{0x15, {0x2C98, 0x2CBC}}, // "Eine Portion matschiger Golaanüsse."
+		{0x16, {0x2CCD, 0x2CE2, 0x2CFF}}, // "Ein alter Handschuh."
+		{0x17, {0x2D17}}, // "Ein Messer bester höhlenweltlerischer Machart."
+		{0x18, {0x2D46}}, // "Von diesem Ding habe ich Susi befreit."
+		{0x19, {0x2D6D, 0x2D89}}, // "Eine Handvoll Drachenfeuer."
+		{0x1A, {0x2DAA}}, // "Ein Pilz. Er riecht ein bißchen komisch."
+		{0x1B, {0x2C6C, 0x2C80}}, // "Ein Prachtexemplar."
+		{0x1C, {0x2DD3, 0x2E04, 0x2E31}}, // "Eine Garnitur... nun: of badly worn Kletterzeug,"
+		{0x1F, {0x2EA0, 0x2EC8, 0x2EF1}}, // "Eine Eintrittkarte für einen Vortrag im"
+		{0x20, {0x2F05}}, // "Eine Sahnetorte von bester Slapstick-Qualität."
+		{0x21, {0x2F05}}, // "Eine Sahnetorte von bester Slapstick-Qualität."
+		{0x22, {0x2F34, 0x2F5C, 0x2F76, 0x2F9D}}, // "Unfassbar - eine Dose irdisches Bier..."
+		{0x23, {0x2FC3}}, // "Das soll ich den drei Brüdern bringen."
+		{0x24, {0x2FEA, 0x301B}}, // "Hm, der Nordost-Teil einer Karte von irgendeinem"
+		{0x25, {0x3040}}, // "Hm, der Nordwest-Teil einer Karte von Veldoor."
+		{0x26, {0x306F}}, // "Hm, der Südost-Teil einer Karte von Veldoor."
+		{0x27, {0x309C}}, // "Hm, der Südwest-Teil einer Karte von Veldoor."
+		{0x28, {0x30CA}}, // "Offenbar ein altes Relikt."
+		{0x2A, {0x30E5}}, // "Der Edelstein von Lakkasoor..."
+		{0x2B, {0x3104}}, // "Eine große, leere Holzkiste."
+		{0x2C, {0x3121}}, // "Ein Züchterzertifikat."
+		{0x2D, {0x3138}}, // "Eine Eintrittskarte für die Züchtertagung."
+		{0x2E, {0x3163}}, // "Eine große Holzkiste, gefüllt mit Golaanüssen."
+		{0x38, {0x3192}}, // "Wau ! Der legendäre Quel-Than !"
+		{0x39, {0x31B2, 0x31DE}}, // "Ein Urlaubsschein für kasernierte Soldaten."
+		{0x3B, {0x328B, 0x32A4, 0x32D2}}, // "Eine verhutzelte Wurzel."
+		{0x3C, {0x32F2}}, // "Eine kleine, lila Blüte. Wie hübsch."
+		{0x3E, {0x3317}}, // "Das ist der kleine Edelstein von Lurgard..."
+		{0x3F, {0x3343}}, // "Das ist der kleine Edelstein Mindhoor..."
+		{0x41, {0x336C}}, // "Ein Goldpokal. Sicher eine Menge wert..."
+};
+
+// procedure GlobalItemActions   (13:34B0)
+// Actions with inventory items that work in every room. FBD7 = 1 when the
+// action was handled here, otherwise 0 and the room script runs.
+void GlobalItemActions(Ctx &c) {
+	c.s8(0xFBD7, 1);
+	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
+	auto unhandled = [&]() { c.s8(0xFBD7, 0); };
+	auto refreshInventory = [&](uint16_t a, uint16_t b1, uint16_t b2) {
+		c.callFar(22, 0x0849, Args().w(a));
+		c.callFar(22, 0x08C5, Args().w(b1).w(b2));
+		c.callFar(22, 0x0508); // HotspotsEnable
+		c.callFar(22, 0x2E07, Args().w(c.g8(0xFBCC) ? 1 : 0));
+	};
+	switch (verb) {
+	case 0x64: // look at
+		for (const ItemLook &l : itemLooks)
+			if (l.item == act) {
+				sayGI(c, l.lines);
+				return;
+			}
+		if (act == 0x0A) {
+			if (c.g8(0x23FC))
+				sayGI(c, {0x293A, 0x2958, 0x2977}); // "Ein Blechnapf - mit irgendwas" ...
+		} else if (act == 0x1D) { // purse
+			if (c.g8(0x2450) == 0) {
+				sayGI(c, {0x2E52}); // "Tja. Leider bin ich zur Zeit absolut PLEITE."
+				return;
+			}
+			std::string s = c.pstr(codeStr(c, 13, 0x2E81)) + std::to_string(c.g8(0x2450)) + c.pstr(codeStr(c, 13, 0x2E97));
+			Machine &m = c.m;
+			uint32_t savedSp = m.cpu.r[R_SP];
+			m.cpu.r[R_SP] = (uint16_t)(m.cpu.sp() - 0x100);
+			Ptr tmp{m.cpu.sp(), m.cpu.s[S_SS].sel};
+			c.setPstr(tmp, s); // "Zur Zeit besitze ich " n " Folint."
+			Ptr e = codeStr(c, 13, 0x277D);
+			c.callFar(22, 0x32CB, Args().p(tmp).p(e).p(e).p(e).p(e)); // Say
+			m.cpu.r[R_SP] = savedSp;
+		} else if (act == 0x3A) {
+			if (c.g8(0x253F))
+				sayGI(c, {0x3240, 0x325C, 0x326D}); // "Eine wahrhaftige Luftbohne!" ...
+			else
+				sayGI(c, {0x320F}); // "Sein oder nicht sein, das ist hier die Frage...!"
+		} else
+			unhandled();
+		return;
+	case 0x27D8:
+		if (act == 0x392) {
+			refreshInventory(0x0E, 9, 0x11);
+			c.s8(0x2411, 0);
+			sayGI(c, {0x3395, 0x33BB}); // "Na gut. Jetzt hab ich eine Breilatte." ...
+		} else if (act == 0x130) {
+			c.s8(0x23CC, 1);
+			c.s8(0x23CB, 0);
+			refreshInventory(3, 4, 0x0C);
+		} else
+			unhandled();
+		return;
+	case 0x1F4: // use
+		if (act == 4) {
+			if (!c.g8(0x23CC))
+				sayGI(c, {0x33D6, 0x33F2}); // "Das wird nicht viel nützen." "Sie ist leer."
+		} else if (act == 0x0C) { // breathing mask
+			if (!c.g8(0x23CD)) {
+				c.callFar(22, 0x720B, Args().p(codeStr(c, 13, 0x3400)).w(0x0D).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0)); // HeroUseAnim "MaskeAuf"
+				c.s8(0x4061, 0x22); // hero frame
+				c.s8(0x3D22, 1);
+				c.s8(0xFBFC, 0x22);
+				c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY(heroY)
+				c.callFar(24, 0x384E); // RenderFrame
+			} else
+				sayGI(c, {0x3409}); // "Ich habe die Maske schon aufgesetzt !"
+		} else
+			unhandled();
+		return;
+	case 0xDAC:
+		if (act == 0x0A)
+			sayGI(c, {0x342F, 0x3449}); // "Puuh - dieses Klebzeug..." ...
+		return;
+	case 0xA28:
+		if (act == 0x0A && c.g8(0x23FC))
+			sayGI(c, {0x3473, 0x3495}); // "Ummpff... das ist kein Essen, das" ...
+		else
+			unhandled();
+		return;
+	default: // includes 0xC8
+		unhandled();
+	}
 }
 
 // procedure Room4Action   (12:258B, cave with the moon car)
@@ -183,6 +331,7 @@ void DispatchRoomAction(Ctx &c) {
 
 Register reg({
 	{"DispatchRoomAction", 2, 0x34B2, 4, FAR, DispatchRoomAction},
+	{"GlobalItemActions", 13, 0x34B0, 0, FAR, GlobalItemActions},
 	{"Room4Action", 12, 0x258B, 0, FAR, Room4Action},
 	{"CaveOverviewAction", 13, 0x1A32, 0, FAR, CaveOverviewAction},
 });
