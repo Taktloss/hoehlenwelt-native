@@ -517,14 +517,20 @@ def flags_read_after(seg, a, hops=3):
     """the caller tests the flags the callee left (CF/ZF results)"""
     load_asm()
     code, nxt = ASM.get(seg, {}), NEXT.get(seg, {})
+    cf_only = False  # after inc/dec only CF still comes from the callee
     while a is not None and a in code:
         o, args, _ = code[a]
+        if cf_only and o in FLAGS_OF:
+            if 'C' in FLAGS_OF[o]:
+                return True
+            a = nxt.get(a)
+            continue
         if o in FLAG_READERS or o in JCC or o in ('pushf', 'lahf', 'cmc', 'salc'):
             return True
         if o in FLAG_WRITERS - FLAG_READERS - {'inc', 'dec'} or o in ('ret', 'retf', 'iret', 'popf'):
             return False
         if o in ('inc', 'dec'):
-            return False  # ZF/SF from inc/dec: CF would survive, but callers of such helpers test ZF
+            cf_only = True
         if o == 'jmp':
             if hops == 0 or not args.startswith('loc_'):
                 return False
@@ -551,17 +557,22 @@ def flags_needed(seg, off):
     for sg, a in call_sites(seg, off):
         code, nxt = ASM.get(sg, {}), NEXT.get(sg, {})
         hops = 3
+        only = set('CZSO')
         while a is not None and a in code:
             o, args, _ = code[a]
+            if o in ('inc', 'dec'):
+                only &= {'C'}
+                a = nxt.get(a)
+                continue
             if o in FLAGS_OF:
-                need |= set(FLAGS_OF[o])
+                need |= set(FLAGS_OF[o]) & only
                 if o in ('adc', 'sbb', 'rcl', 'rcr'):
                     break
                 a = nxt.get(a)
                 continue
             if o in FLAG_READERS or o in JCC or o in ('pushf', 'lahf', 'cmc', 'salc', 'jo', 'jno', 'jp', 'jnp'):
                 return None
-            if o in FLAG_WRITERS - FLAG_READERS - {'inc', 'dec'} or o in ('ret', 'retf', 'iret', 'popf', 'inc', 'dec'):
+            if o in FLAG_WRITERS - FLAG_READERS - {'inc', 'dec'} or o in ('ret', 'retf', 'iret', 'popf'):
                 break
             if o == 'jmp':
                 if hops == 0 or not args.startswith('loc_'):
@@ -1355,6 +1366,78 @@ class Func:
         if text:
             out.append(('raw', ' '.join(text), uses, [], True))
 
+    def flags_need_at(self, n, seen=None, have=frozenset()):
+        """the flags (C, Z, S, O) block n reads before it sets them"""
+        seen = seen if seen is not None else set()
+        if (n, have) in seen:
+            return set()
+        seen.add((n, have))
+        b = self.blocks[n]
+        need, have = set(), set(have)
+        ALL = {'C', 'Z', 'S', 'O'}
+        for k in b.ins:
+            o = self.ins[k]['op']
+            if o in FLAGS_OF:
+                need |= set(FLAGS_OF[o]) - have
+            elif o in FLAG_READERS or o in JCC:
+                raise Unsupported('%s reads flags' % o)
+            if o in ('ret', 'retf'):
+                return need | (self.ret_flags() - have)
+            if o in ('inc', 'dec'):
+                have |= {'Z', 'S', 'O'}
+            elif o in ('clc', 'stc', 'cmc'):
+                if o == 'cmc':
+                    need |= {'C'} - have
+                have |= {'C'}
+            elif o in FLAG_WRITERS or o in ('popf', 'sahf') or o.split()[-1][:4] in ('scas', 'cmps'):
+                have |= ALL
+            if have >= ALL:
+                return need
+        for s_ in b.succ:
+            need |= self.flags_need_at(s_, seen, frozenset(have))
+        return need
+
+    def store_flags(self, st, out, need):
+        """fC/fZ/fS/fO for a successor that reads them"""
+        f = st['flags']
+        for fl in 'CZSO':
+            VARSIZE['f' + fl] = 8
+        if f is None:
+            if not st['cpuf']:
+                raise Unsupported('flags for a successor without a flag record')
+            for fl in sorted(need):
+                bit = {'C': 'F_CF', 'Z': 'F_ZF', 'S': 'F_SF', 'O': 'F_OF'}[fl]
+                out.append(('set', 'f' + fl, ('raw', '(uint8_t)((c.cpu.flags & %s) != 0)' % bit, 8)))
+            return
+        if f[0] == 'fv' and f[5] is out:
+            return  # unchanged since the block start: the variables hold them
+        vals = {}
+        for fl in sorted(need):
+            if fl == 'O':
+                try:
+                    vals['O'] = op('^', self.cond('jl', st, out), self.cond('js', st, out), 8)
+                except Unsupported:
+                    if f[0] != 'res':
+                        raise
+                    vals['O'] = C(0)
+                continue
+            j = {'C': 'jb', 'Z': 'je', 'S': 'js'}[fl]
+            try:
+                vals[fl] = self.cond(j, st, out)
+            except Unsupported:
+                if f[0] == 'res' and fl == 'C':
+                    vals[fl] = C(0)
+                else:
+                    raise
+        # compute all first, then assign (a condition may read fX itself)
+        tmp = {}
+        for fl, e in vals.items():
+            t = self.temp(8)
+            out.append(('set', t, e))
+            tmp[fl] = t
+        for fl, t in tmp.items():
+            out.append(('set', 'f' + fl, ('v', t)))
+
     def carry_dead(self, k):
         cf_writers = FLAG_WRITERS - FLAG_READERS - {'inc', 'dec'}
         for j in range(k + 1, len(self.ins)):
@@ -1388,6 +1471,17 @@ class Func:
                     break
                 if o in FLAG_WRITERS:
                     break
+        # blocks whose flags come from several places (or from a block that
+        # does not end in a conditional jump): the predecessors store the
+        # flags the block needs in fC/fZ/fS/fO
+        self.fvar = {}
+        for n, b in enumerate(self.blocks):
+            need = self.flags_need_at(n)
+            if not need:
+                continue
+            simple = len(b.pred) == 1 and self.ins[self.blocks[b.pred[0]].ins[-1]]['op'] in JCC
+            if not simple:
+                self.fvar[n] = need
         # reverse postorder
         order, seen = [], set()
 
@@ -1423,12 +1517,17 @@ class Func:
               'dg': set(getattr(b, 'dg', None) or ()),  # registers/slots holding DGROUP
               'spreg': getattr(b, 'spreg', None),  # register holding a copy of SP
               'cpuf': getattr(b, 'cpuf', False)}  # the CPU flags are those of the last guest call
-        if n in self.flag_in:
+        if n in self.fvar:
+            st['flags'] = ('fv', None, None, 8, 0, out)
+        elif self.flags_need_at(n):
             if len(b.pred) != 1 or b.pred[0] not in self.exit_flags:
                 raise Unsupported('flags from several predecessors at %04X' % self.ins[b.start]['a'])
             st['flags'] = self.exit_flags[b.pred[0]]
         for k in b.ins:
             self.lift_ins(k, st, out, b, n)
+        for s_ in b.succ:
+            if s_ in self.fvar:
+                self.store_flags(st, out, self.fvar[s_])
         b.stmts = out
         b.out_depth = st['depth']
         b.out_ds = st['ds']
@@ -1484,6 +1583,27 @@ class Func:
         st['flags'] = f
         kind, a, b, size = f[:4]
         rel = JCC[o]
+        if kind == 'fw':
+            w = a
+            v = lambda x: ('rel', '!=', and_mask(w, {'C': 1, 'Z': 0x40, 'S': 0x80, 'O': 0x800}[x]), C(0), 16)
+            nz = lambda e: e
+            z = lambda e: ('rel', '==', e, C(0), 8)
+            return {'<': v('C'), '>=': z(v('C')), '==': v('Z'), '!=': z(v('Z')),
+                    'neg': v('S'), 'pos': z(v('S')),
+                    's<': ('rel', '!=', v('S'), v('O'), 8), 's>=': ('rel', '==', v('S'), v('O'), 8),
+                    '<=': op('|', v('C'), v('Z'), 8), '>': z(op('|', v('C'), v('Z'), 8)),
+                    's<=': op('|', v('Z'), ('rel', '!=', v('S'), v('O'), 8), 8),
+                    's>': z(op('|', v('Z'), ('rel', '!=', v('S'), v('O'), 8), 8))}[rel]
+        if kind == 'fv':
+            v = lambda x: ('v', 'f' + x)
+            nz = lambda e: ('rel', '!=', e, C(0), 8)
+            z = lambda e: ('rel', '==', e, C(0), 8)
+            return {'<': nz(v('C')), '>=': z(v('C')), '==': nz(v('Z')), '!=': z(v('Z')),
+                    'neg': nz(v('S')), 'pos': z(v('S')),
+                    's<': nz(op('^', v('S'), v('O'), 8)), 's>=': z(op('^', v('S'), v('O'), 8)),
+                    '<=': nz(op('|', v('C'), v('Z'), 8)), '>': z(op('|', v('C'), v('Z'), 8)),
+                    's<=': nz(op('|', v('Z'), op('^', v('S'), v('O'), 8), 8)),
+                    's>': z(op('|', v('Z'), op('^', v('S'), v('O'), 8), 8))}[rel]
         if kind == 'cmp':
             if rel in ('neg', 'pos'):
                 return ('rel', rel, op('-', a, b, size), C(0), size)
@@ -1592,9 +1712,6 @@ class Func:
             return
         if o in ('retf', 'ret'):
             prev = self.ins[k - 1]['op'] if (k - 1) in blk.ins else None
-            if prev in ('cmp', 'test', 'or', 'and', 'sub', 'stc', 'clc'):
-                # flags set just before the return: a flag result
-                raise Unsupported('flags as result')
             if st['depth'] != 0:
                 raise Unsupported('return with pushed words')
             # registers the callers read afterwards (assembler helpers return
@@ -1608,6 +1725,16 @@ class Func:
             return
         if o == 'clc' and self.carry_dead(k):
             return  # the carry is set anew before anything reads it
+        if o in ('clc', 'stc', 'cmc'):
+            if o == 'cmc':
+                t = self.temp(16)
+                out.append(('set', t, op('^', self.cond('jb', st, out), C(1), 16)))
+                v = ('v', t)
+            else:
+                v = C(1 if o == 'stc' else 0)
+            out.append(('set', 'cf', v))
+            self.setflags(st, out, 'cf', ('v', 'cf'), None, 16)
+            return
         if o == 'jmp':
             blk.term = ('jmp', blk.succ[0])
             return
@@ -1624,8 +1751,40 @@ class Func:
             return
         if o == 'pushf':
             t = self.temp()
-            out.append(('set', t, ('raw', '(uint16_t)c.cpu.flags', 16)))
+            f = st['flags']
+            nxt_lcall = k + 1 < len(self.ins) and self.ins[k + 1]['op'] == 'lcall'
+            if f is None or nxt_lcall:
+                out.append(('set', t, ('raw', '(uint16_t)c.cpu.flags', 16)))
+            else:
+                # C/Z/S/O from the flag record, the rest (IF, DF) from the CPU
+                bits = []
+                for fl, j, bit in (('C', 'jb', 0x1), ('Z', 'je', 0x40), ('S', 'js', 0x80)):
+                    try:
+                        e = self.cond(j, st, out)
+                    except Unsupported:
+                        if f[0] == 'res' and fl == 'C':
+                            continue
+                        raise
+                    bits.append((e, bit))
+                if f[0] not in ('res', 'zres'):
+                    e = op('^', self.cond('jl', st, out), self.cond('js', st, out), 8)
+                    bits.append((e, 0x800))
+                R = Render(self.seg)
+                expr = '((uint16_t)c.cpu.flags & 0xF73E)' + ''.join(
+                    ' | (%s ? 0x%X : 0)' % (R.e(e, strong=True), bit) for e, bit in bits)
+                uses = set()
+                for e, _ in bits:
+                    uses |= evars(e)
+                out.append(('set', t, ('raw', '(uint16_t)(%s)' % expr, 16)))
+                self.raw_uses(out[-1], sorted(uses))
             self.push(st, out, ('v', t))
+            return
+        if o == 'popf':
+            v = self.pop_(st)
+            t = self.temp()
+            out.append(('set', t, v))
+            st['flags'] = ('fw', ('v', t), None, 16, len(out), out)
+            st['cpuf'] = False
             return
         if o == 'lcall' and ops and ops[0][0] == 'm':
             x = ops[0]
@@ -1732,8 +1891,6 @@ class Func:
                     t = self.temp(16)
                     out.append(('set', t, self.cond('jb', st, out)))
                     cf = ('v', t)
-                    if cons in ('adc', 'sbb', 'jb', 'jae'):
-                        raise Unsupported('%s chain after a compare' % o)
                 else:
                     raise Unsupported('%s without a carry' % o)
                 r = op('+' if o == 'adc' else '-', op('+' if o == 'adc' else '-', va, vb, size), cf, size)
@@ -1743,7 +1900,9 @@ class Func:
                         out.append(('set', t, ('op', '+', ('op', '+', va, vb, 32), cf, 32)))
                         out.append(('set', 'cf', op('>>', ('v', t), C(size), 32)))
                     else:
-                        raise Unsupported('sbb chain')
+                        # borrow: the 32-bit difference wraps to all ones above bit 'size'
+                        out.append(('set', t, ('op', '-', ('op', '-', va, vb, 32), cf, 32)))
+                        out.append(('set', 'cf', and_mask(op('>>', ('v', t), C(size), 32), 1)))
                     # the 32-bit sum carries the carry in bit 16: only the low
                     # word goes into the register
                     self.write(x, and_mask(('v', t), MASK[size]), st, out, size)
