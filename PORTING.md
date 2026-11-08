@@ -127,7 +127,8 @@ Testszenarien: `tests/smoke.txt` (Intro, Raumwechsel), `tests/ui.txt` (Inventar,
 Objektnamen, Menü), `tests/talk.txt` (Verb-Menü, „Untersuche Konsolen“, Sprechtext), `tests/inv.txt`
 (Inventarleiste, Blättern, Verb-Menü auf einem Gegenstand), `tests/walk.txt` (Laufen mit
 Wegfindung zu mehreren Zielen), `tests/cave.txt` (lädt den Spielstand `tests/saves/SAVE.002`
-über das Spielmenü: Höhlenraum, Laufen, Ausgang zur Karte).
+über das Spielmenü: Höhlenraum, Laufen, Ausgang zur Höhlenübersicht (Raum 5), dort zwei
+Höhlen weiter und hinunter zum Buch, Buch nehmen, Verb-Menü auf der Atemmaske).
 
 `regress.sh` gibt jedem Lauf einen eigenen Speicherordner (`HWSAGA_SAVEDIR`) mit Kopien
 von `tests/saves/`. Der Speicherordner des Spielers bleibt unberührt. Beim Klicken in

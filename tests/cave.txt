@@ -1,5 +1,6 @@
 # Loads tests/saves/SAVE.002 ("testw", cave room) through the game menu, walks
-# right and left and leaves through the cave on the right to the cave overview.
+# right and left, leaves to the cave overview (room 5), walks two caves on,
+# climbs down to the book, takes it and opens the item verb menus.
 3000 key 1
 6000 key 1
 9000 key 1
@@ -27,4 +28,29 @@
 41500 click 560 330 0
 48000 click 600 260 0
 56000 shot c4
-57000 quit
+57000 move 160 26
+58000 down 160 26 0
+58400 up 160 26 0
+66000 move 288 24
+67000 down 288 24 0
+67400 up 288 24 0
+76000 move 341 65
+77000 down 341 65 0
+77400 up 341 65 0
+87000 shot c5
+88000 move 44 125
+89000 down 44 125 1
+90000 move 64 167
+90500 up 64 167 1
+91000 click 64 167 0
+101000 shot c6
+101500 move 320 0
+103000 move 149 7
+104000 down 149 7 1
+105000 move 174 69
+105500 up 174 69 1
+106500 down 174 69 0
+106900 up 174 69 0
+107000 shot t7
+114000 shot c8
+115000 quit
