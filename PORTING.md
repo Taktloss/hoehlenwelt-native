@@ -97,6 +97,7 @@ kommt zuerst.
 | Speicher (9) | MemMove |
 | Grafik (5) | VesaSetBank, WaitVSync, SetDacPalette, LoadBackground, FadeIn, FadeOut, CursorHide |
 | Animation (4) | AnimDecodeFrame (4:2C36) |
+| Objekte (22, 24) | ObjectSetPos, ObjectInit, DefineHotspot |
 | Bildaufbau (24) | RenderFrame, BuildDrawList, DrawObjects, DrawObject, DrawObjectScaled (Held mit Perspektive), DrawObjectInset, RestoreBackgrounds/RestoreObjectBackground, PresentObjects/PresentObjectRect |
 | Text (4, 22, 24) | RenderText, RenderTextLine, Say, ShowSayText, RemoveSayText, MarkSayText, DrawStatusLine, DrawHotspotName, UpdateStatusLine |
 | Engine (22) | AnimateObjects, HeroWalkUpdate, HeroStep, StepTowards, HeroScaleByY, HeroLoadScale, EndFrame, HotspotAtCursor, HideHotspotName, ClearStatusLine |
@@ -105,6 +106,11 @@ kommt zuerst.
 
 Noch Original im Bildaufbau: Objekte am Bildrand (24:06A0, 24:00E4, 24:23C0, 24:0F8F),
 Zeichenmodus 3 (Farbumsetzung, 24:1451/1F35/5438/552F) und die Statuszeile (24:369A).
+
+Fertig portiert, aber noch nicht eingeschaltet sind die Funktionen in `docs/pending/`
+(SetCursorItem, PlaceObject, PlaceAnim, DrawObjectToBackground, SpriteSetFree). Keines der
+Testszenarien ruft sie auf, denn alle Szenarien spielen im ersten Raum. Sie werden
+registriert, sobald ein Szenario sie gegen das Original prüfen kann.
 
 6-Byte-Reals (Turbo-Pascal `Real`) rechnet vorerst die Original-Laufzeit: `src/native/real.h`
 übergibt sie in Registern (`AX:BX:DX`, zweiter Operand `CX:SI:DI`).
