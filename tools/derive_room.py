@@ -448,6 +448,10 @@ def main():
         out += other_body
     out.append('\t}')
     out.append('}')
+    if not any(l.lstrip().startswith('say(') for l in out):
+        out = [l for l in out if not l.startswith('\tauto say = ')]  # a script without speech
+    if not any('SEG' in l for l in out if not l.startswith('\tconstexpr int SEG')):
+        out = [l for l in out if not l.startswith('\tconstexpr int SEG')]
     print('\n'.join(out))
 
 
