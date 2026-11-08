@@ -105,19 +105,22 @@ kommt zuerst.
 | Eingabe (4, 22) | HandleInput, InventoryRefresh (22:0508, in functions.tsv „HotspotsEnable“), VerbIconClass |
 | Cursor (22) | SetDirectionCursor (22:7546, in functions.tsv „ScrollInventory“), OverviewCursor (22:7769) |
 | Aktionen (22) | HeroUseAnim, SetHotspotState |
-| Raumskripte (2, 12, 13) | DispatchRoomAction (2:34B2, Verteiler nach Raum), GlobalItemActions (13:34B0, Untersuchen von Gegenständen u. a.), Room1Action (12:30FE, Raumschiff), Room2Action (12:28F1), Room3Action (13:0730), Room4Action (12:258B, Höhle mit Mondauto), Room6Action (12:1EF4), Room7Action (12:1938), Room8Action (11:3B04), Room09Action … Room1AAction (Räume 9, B–E, 10, 11, 14–1A), CaveOverviewAction (13:1A32, Höhlenübersicht Raum 5) |
+| Raumskripte (2, 12, 13) | DispatchRoomAction (2:34B2, Verteiler nach Raum), GlobalItemActions (13:34B0, Untersuchen von Gegenständen u. a.), Room1Action (12:30FE, Raumschiff), Room2Action (12:28F1), Room3Action (13:0730), Room4Action (12:258B, Höhle mit Mondauto), Room6Action (12:1EF4), Room7Action (12:1938), Room8Action (11:3B04), Room09Action … Room3EAction (alle Räume mit eigenem Skript außer 0x12 und 0x2E, die sich per Sprung nicht betreten lassen, und den vier unten genannten), CaveOverviewAction (13:1A32, Höhlenübersicht Raum 5) |
 
 Noch Original im Bildaufbau: Objekte am Bildrand (24:06A0, 24:00E4, 24:23C0, 24:0F8F),
 Zeichenmodus 3 (Farbumsetzung, 24:1451/1F35/5438/552F) und die Statuszeile (24:369A).
 
 Raumskripte erzeugt `tools/derive_room.py SEG:OFF Name` als C++ (switch über Verb und
 Aktion, if über Story-Flags). Unbekannte Befehle brechen mit Adresse ab, statt falsch
-übersetzt zu werden. Derzeit kommt das Werkzeug mit 59 der 67 Raumskripte durch.
+übersetzt zu werden. Derzeit kommt das Werkzeug mit 63 der 67 Raumskripte durch; es fehlen 9:2018 (Objektfelder,
+`imul … 0x377`), 7:1E1C (Bildzähler als Zufall) sowie 7:0128 und 9:14E9 (`push ds`). Auch die
+Räume mit zwei Skripten je nach Story-Flag (0A, 0F, 20, 25, 28) sind noch Original.
 Bereichsabfragen (`case Flag of 0..1: … 2..3: …`) verfolgt es mit dem Wertebereich jedes
 Flags auf dem Pfad, so dass schon entschiedene Vergleiche keinen Zweig erzeugen. Geprüft
 wurden die Skripte zusätzlich mit je einem Lauf pro Raum (Sprung hinein, Verben 1, 3, 4, 5,
-7 und 0xC auf alle Hotspots; rund 1250 Aufrufe ohne Abweichung). Raum 0x12 lässt sich per
-Sprung nicht betreten und ist deshalb noch nicht eingeschaltet.
+7 und 0xC auf alle Hotspots; rund 1250 Aufrufe ohne Abweichung). Im Regressionstest laufen die
+Raumskripte unter dem nativen DispatchRoomAction und werden dort nicht verschachtelt geprüft;
+die Prüfung geschieht in diesen Einzelläufen (`HWSAGA_NATIVE=-DispatchRoomAction`).
 Eingeschaltet werden nur die Skripte, die ein Szenario gegen das Original prüft.
 
 Lange Vergleichsketten (Raumskripte, OverviewCursor) werden nicht von Hand abgeschrieben.
@@ -153,7 +156,8 @@ untersuchen; das Geld wird dafür per `poke` auf 42 gesetzt),
 mit dem Skriptbefehl `action` auslösen), `tests/rooms1.txt` (springt per `poke` auf
 `g_room`/`g_leaveRoom` in die Räume 2, 3, 6, 7 und 8 und untersucht dort alle Hotspots;
 prüft nur über den Verifier), `tests/rooms2.txt` und `tests/rooms3.txt` (ebenso für die
-Räume B–E, 10, 11, 14 und 15–1A, 9; Raum 9 zuletzt, weil er einen Dialog startet), `tests/look.txt` (gleicher Spielstand: Felsen, Sternbilder, Mondauto, Boden untersuchen,
+Räume B–E, 10, 11, 14 und 15–1A, 9; Raum 9 zuletzt, weil er einen Dialog startet),
+`tests/rooms4.txt` bis `tests/rooms6.txt` (die Räume 13–3E), `tests/look.txt` (gleicher Spielstand: Felsen, Sternbilder, Mondauto, Boden untersuchen,
 Tunnel links).
 
 `regress.sh` gibt jedem Lauf einen eigenen Speicherordner (`HWSAGA_SAVEDIR`) mit Kopien

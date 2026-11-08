@@ -1,0 +1,142 @@
+# Jumps into rooms 13 1C 1D 1E 1F 21 22 29 (poke g_room + g_leaveRoom) and looks at hotspots
+# 0x12..0x1F in each, to check the room scripts (verifier only; shots reported).
+3000 key 1
+6000 key 1
+9000 key 1
+11000 poke 26 0xFC0C 0x13
+11000 poke 26 0xFBD9 1
+18000 shot tr13
+18000 action 1 0x12
+21000 action 1 0x13
+24000 action 1 0x14
+27000 action 1 0x15
+30000 action 1 0x16
+33000 action 1 0x17
+36000 action 1 0x18
+39000 action 1 0x19
+42000 action 1 0x1a
+45000 action 1 0x1b
+48000 action 1 0x1c
+51000 action 1 0x1d
+54000 action 1 0x1e
+57000 action 1 0x1f
+60000 poke 26 0xFC0C 0x1C
+60000 poke 26 0xFBD9 1
+67000 shot tr1C
+67000 action 1 0x12
+70000 action 1 0x13
+73000 action 1 0x14
+76000 action 1 0x15
+79000 action 1 0x16
+82000 action 1 0x17
+85000 action 1 0x18
+88000 action 1 0x19
+91000 action 1 0x1a
+94000 action 1 0x1b
+97000 action 1 0x1c
+100000 action 1 0x1d
+103000 action 1 0x1e
+106000 action 1 0x1f
+109000 poke 26 0xFC0C 0x1D
+109000 poke 26 0xFBD9 1
+116000 shot tr1D
+116000 action 1 0x12
+119000 action 1 0x13
+122000 action 1 0x14
+125000 action 1 0x15
+128000 action 1 0x16
+131000 action 1 0x17
+134000 action 1 0x18
+137000 action 1 0x19
+140000 action 1 0x1a
+143000 action 1 0x1b
+146000 action 1 0x1c
+149000 action 1 0x1d
+152000 action 1 0x1e
+155000 action 1 0x1f
+158000 poke 26 0xFC0C 0x1E
+158000 poke 26 0xFBD9 1
+165000 shot tr1E
+165000 action 1 0x12
+168000 action 1 0x13
+171000 action 1 0x14
+174000 action 1 0x15
+177000 action 1 0x16
+180000 action 1 0x17
+183000 action 1 0x18
+186000 action 1 0x19
+189000 action 1 0x1a
+192000 action 1 0x1b
+195000 action 1 0x1c
+198000 action 1 0x1d
+201000 action 1 0x1e
+204000 action 1 0x1f
+207000 poke 26 0xFC0C 0x1F
+207000 poke 26 0xFBD9 1
+214000 shot tr1F
+214000 action 1 0x12
+217000 action 1 0x13
+220000 action 1 0x14
+223000 action 1 0x15
+226000 action 1 0x16
+229000 action 1 0x17
+232000 action 1 0x18
+235000 action 1 0x19
+238000 action 1 0x1a
+241000 action 1 0x1b
+244000 action 1 0x1c
+247000 action 1 0x1d
+250000 action 1 0x1e
+253000 action 1 0x1f
+256000 poke 26 0xFC0C 0x21
+256000 poke 26 0xFBD9 1
+263000 shot tr21
+263000 action 1 0x12
+266000 action 1 0x13
+269000 action 1 0x14
+272000 action 1 0x15
+275000 action 1 0x16
+278000 action 1 0x17
+281000 action 1 0x18
+284000 action 1 0x19
+287000 action 1 0x1a
+290000 action 1 0x1b
+293000 action 1 0x1c
+296000 action 1 0x1d
+299000 action 1 0x1e
+302000 action 1 0x1f
+305000 poke 26 0xFC0C 0x22
+305000 poke 26 0xFBD9 1
+312000 shot tr22
+312000 action 1 0x12
+315000 action 1 0x13
+318000 action 1 0x14
+321000 action 1 0x15
+324000 action 1 0x16
+327000 action 1 0x17
+330000 action 1 0x18
+333000 action 1 0x19
+336000 action 1 0x1a
+339000 action 1 0x1b
+342000 action 1 0x1c
+345000 action 1 0x1d
+348000 action 1 0x1e
+351000 action 1 0x1f
+354000 poke 26 0xFC0C 0x29
+354000 poke 26 0xFBD9 1
+361000 shot tr29
+361000 action 1 0x12
+364000 action 1 0x13
+367000 action 1 0x14
+370000 action 1 0x15
+373000 action 1 0x16
+376000 action 1 0x17
+379000 action 1 0x18
+382000 action 1 0x19
+385000 action 1 0x1a
+388000 action 1 0x1b
+391000 action 1 0x1c
+394000 action 1 0x1d
+397000 action 1 0x1e
+400000 action 1 0x1f
+403000 quit
