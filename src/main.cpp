@@ -192,6 +192,8 @@ int main(int argc, char **argv) {
 	}
 
 	fs::path saveDir = prefDir / "save";
+	if (const char *sd = getenv("HWSAGA_SAVEDIR")) // tests: separate save directory
+		saveDir = fsu::path(sd);
 	vfs.setDirs(dataDir, saveDir.u8string());
 
 	// configuration normally written by INSTALL.EXE

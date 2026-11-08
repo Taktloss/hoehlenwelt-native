@@ -131,6 +131,71 @@ void DrawObject(Ctx &c) {
 	} while (--rows != 0);
 }
 
+// procedure DrawObjectToBackground(var obj)   (24:1A46)
+// Draws the current frame into the clean background (static decoration
+// that stays). Masked pixels behind the mask depth are left out; where the
+// mask is above 0x3F the pixel goes through the shadow table at DS:0B1C.
+void DrawObjectToBackground(Ctx &c) {
+	constexpr uint16_t G_BG_BANDS = 0xF676, G_SHADOW = 0x0B1C;
+	Ptr objPtr = c.argP(6);
+	ObjView o = readObject(c, objPtr);
+	if (o.scale != 0) {
+		c.callNear(24, 0x0F8F, Args().p(objPtr)); // BlitSpriteMasked
+		return;
+	}
+	Machine &m = c.m;
+	int32_t rel = (int32_t)(o.pos - o.origin);
+	uint16_t band = (uint16_t)((uint32_t)(rel / BAND_SIZE) << 2);
+	Ptr dst = c.gp((uint16_t)(G_BG_BANDS + band)), mask = c.gp((uint16_t)(G_MASK_BANDS + band));
+	uint32_t dstBase = m.selBase(dst.sel), maskBase = m.selBase(mask.sel), srcBase = m.selBase(o.frame.sel);
+	uint32_t shadowBase = m.selBase(c.ds(0).sel) + G_SHADOW;
+	uint16_t di = (uint16_t)(dst.off + rel % BAND_SIZE), si = o.frame.off;
+	uint16_t lineSkip = (uint16_t)(640 - o.width);
+	uint8_t rows = o.height;
+	do {
+		uint16_t cx = o.width;
+		if (o.masked) {
+			do {
+				uint8_t b = m.read8(srcBase + si);
+				if (b == 0) {
+					uint16_t n = (uint8_t)(m.read8(srcBase + (uint16_t)(si + 1)) - 1);
+					di = (uint16_t)(di + n + 1);
+					cx = (uint16_t)(cx - n);
+					si = (uint16_t)(si + 2);
+					continue;
+				}
+				uint8_t d = m.read8(maskBase + di) & 0x7F;
+				if (d >= o.depth)
+					m.write8(dstBase + di, d > 0x3F ? m.read8(shadowBase + b) : b);
+				si++;
+				di++;
+			} while (--cx != 0);
+		} else {
+			for (uint16_t i = 0; i < cx; i++)
+				m.write8(dstBase + (uint16_t)(di + i), m.read8(srcBase + (uint16_t)(si + i)));
+			di = (uint16_t)(di + cx);
+			si = (uint16_t)(si + cx);
+		}
+		di = (uint16_t)(di + lineSkip);
+		if (di > 0xF9FF) {
+			di = (uint16_t)(di - BAND_SIZE);
+			band += 4;
+			dstBase = m.selBase(c.g16((uint16_t)(G_BG_BANDS + band + 2)));
+			maskBase = m.selBase(c.g16((uint16_t)(G_MASK_BANDS + band + 2)));
+		}
+	} while (--rows != 0);
+}
+
+// procedure SpriteSetFree(var obj; count: Byte)   (24:3D65)
+// releases the frames 1..count and marks the object unused
+void SpriteSetFree(Ctx &c) {
+	Ptr o = c.argP(8);
+	c.wb(o, 0, 0);
+	uint8_t n = c.argB(6);
+	for (int i = 1; i <= n; i++)
+		c.callFar(9, 0x3EF6, Args().p(c.rp(o, 0xC + i * 4))); // MemFree
+}
+
 // procedure DrawObjectScaled(var obj)   (24:1CC6)
 // Masked drawing with perspective scaling: per line `hdrop` pixels and in
 // total `vdrop` lines are left out, spread by step counters in units of 100.
@@ -378,6 +443,8 @@ Register reg({
 	{"ObjectInit", 24, 0x3CBB, 0x16, FAR, ObjectInit},
 	{"ObjectSetPos", 24, 0x3DAB, 8, FAR, ObjectSetPos},
 	{"DrawObject", 24, 0x17EA, 4, FAR, DrawObject},
+	{"DrawObjectToBackground", 24, 0x1A46, 4, FAR, DrawObjectToBackground},
+	{"SpriteSetFree", 24, 0x3D65, 6, FAR, SpriteSetFree},
 	{"DrawObjectInset", 24, 0x1BB5, 4, FAR, DrawObjectInset},
 	{"DrawObjects", 24, 0x28B0, 0, FAR, DrawObjects},
 	{"DrawObjectScaled", 24, 0x1CC6, 4, FAR, DrawObjectScaled},
