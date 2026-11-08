@@ -502,6 +502,36 @@ void verbIconClass(Ctx &c, uint8_t slot, Ptr rec, uint8_t verb) {
 
 void VerbIconClass(Ctx &c) { verbIconClass(c, c.argB(0xC), c.argP(8), c.argB(6)); }
 
+// procedure DefineHotspot(v1, t1, v2, t2, ... v5, t5: Byte; name: String;
+//   index, kind: Byte; x1, y1, x2, y2: Integer; enabled: Byte;
+//   walkX, walkY: Integer; dir: Byte)   (22:0A4F)
+// hotspot rectangle and walk target at DS:C118 + i*15, verb record (name,
+// five verbs with their targets and icon classes) at DS:D0F4 + i*0x2F
+void DefineHotspot(Ctx &c) {
+	uint8_t idx = c.argB(0x18);
+	uint16_t h = (uint16_t)(G_HOTSPOTS + idx * 15);
+	c.s8((uint16_t)(h + 1), c.argB(0x16));
+	c.s16((uint16_t)(h + 2), c.argW(0x14));
+	c.s16((uint16_t)(h + 4), c.argW(0x12));
+	c.s16((uint16_t)(h + 6), c.argW(0x10));
+	c.s16((uint16_t)(h + 8), c.argW(0xE));
+	c.s16((uint16_t)(h + 0xA), c.argW(0xA));
+	c.s16((uint16_t)(h + 0xC), c.argW(8));
+	c.s8((uint16_t)(h + 0xE), c.argB(6));
+	c.s8(h, c.argB(0xC));
+	Ptr rec = c.ds((uint16_t)(0xD0F4 + idx * 0x2F)), name = c.argP(0x1A);
+	uint8_t len = std::min<uint8_t>(c.rb(name), 0x1E);
+	c.wb(rec, 0x10, len);
+	for (int k = 1; k <= len; k++)
+		c.wb(rec, 0x10 + k, c.rb(name, k));
+	for (int k = 0; k < 5; k++) {
+		c.wb(rec, k, c.argB(0x30 - k * 4));
+		c.wb(rec, 5 + k, c.argB(0x2E - k * 4));
+	}
+	for (int k = 0; k < 5; k++)
+		verbIconClass(c, (uint8_t)(k + 1), rec, c.rb(rec, k));
+}
+
 // procedure InventoryRefresh   (22:0508; "HotspotsEnable" in functions.tsv)
 // Fills the 12 visible inventory slots from the item list at DS:E197,
 // starting at the scroll position: slot object (sprite, size, draw mode,
@@ -974,6 +1004,7 @@ Register reg({
 	{"HandleInput", 4, 0x0C4A, 2, FAR, HandleInput},
 	{"VerbIconClass", 22, 0x091F, 8, FAR, VerbIconClass},
 	{"InventoryRefresh", 22, 0x0508, 0, FAR, InventoryRefresh},
+	{"DefineHotspot", 22, 0x0A4F, 0x2C, FAR, DefineHotspot},
 	{"HeroWalkUpdate", 22, 0x28BB, 0, FAR, HeroWalkUpdate},
 	{"AnimateObjects", 22, 0x33DA, 0, FAR, AnimateObjects},
 	{"EndFrame", 22, 0x339D, 0, FAR, EndFrame},

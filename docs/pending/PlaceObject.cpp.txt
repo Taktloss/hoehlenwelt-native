@@ -1,0 +1,51 @@
+// Ports of PlaceObject (22:032E) and PlaceAnim (22:7040), written but NOT
+// registered: none of the test scenarios calls them (they are used by the
+// setup functions of later rooms). Register in src/native/engine.cpp:
+//   {"PlaceObject", 22, 0x032E, 0xC, FAR, PlaceObject},
+//   {"PlaceAnim", 22, 0x7040, 0xC, FAR, PlaceAnim},
+
+// Loads a sprite set into obj, draws its first frame into the background
+// once and frees it again (static decoration); optionally defines an empty
+// hotspot with the given number. Shared by PlaceObject and PlaceAnim.
+void placeStatic(Ctx &c, Ptr o, bool present) {
+	Ptr name = c.argP(8);
+	c.callFar(24, 0x401D, Args().p(o).p(name).w(0)); // SpriteSetLoad
+	c.callFar(24, 0x3CBB, Args().p(o).w(c.argW(0x10)).w(c.argW(0xE)).w(0).w(0).w(1).w(c.argB(0xC)).w(1).w(0).w(0)); // ObjectInit
+	c.ww(o, 6, c.rw(o, 4));
+	c.callFar(24, 0x1A46, Args().p(o));
+	c.callFar(24, 0x17EA, Args().p(o)); // DrawObject
+	if (present)
+		c.callFar(24, 0x041E, Args().p(o)); // PresentObjectRect
+	else
+		c.wb(o, 1, 1);
+	c.callFar(24, 0x3D65, Args().p(o).w(1)); // SpriteSetFree
+}
+
+void defineEmptyHotspot(Ctx &c, uint8_t idx, uint16_t emptyStrOff) {
+	Args a;
+	for (int i = 0; i < 10; i++)
+		a.w(0);
+	a.p(codeStr(c, 22, emptyStrOff)).w(idx).w(1);
+	for (int i = 0; i < 8; i++)
+		a.w(0);
+	c.callFar(22, 0x0A4F, a); // DefineHotspot
+}
+
+// procedure PlaceObject(x, y: Integer; depth: Byte; name: PChar; hotspot: Byte)   (22:032E)
+// draws a static room object through a temporary object slot
+void PlaceObject(Ctx &c) {
+	c.s8(G_NUM_OBJECTS, (uint8_t)(c.g8(G_NUM_OBJECTS) + 1));
+	placeStatic(c, object(c, c.g8(G_NUM_OBJECTS)), false);
+	c.s8(G_NUM_OBJECTS, (uint8_t)(c.g8(G_NUM_OBJECTS) - 1));
+	if (c.argB(6))
+		defineEmptyHotspot(c, c.argB(6), 0x032D);
+}
+
+// procedure PlaceAnim(x, y: Integer; depth: Byte; name: PChar; hotspot: Byte)   (22:7040)
+// the same through the fixed slot at DS:8D08, copied to the screen at once
+void PlaceAnim(Ctx &c) {
+	placeStatic(c, c.ds(0x8D08), true);
+	if (c.argB(6))
+		defineEmptyHotspot(c, c.argB(6), 0x703F);
+}
+

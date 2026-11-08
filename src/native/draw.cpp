@@ -301,7 +301,82 @@ void DrawObjects(Ctx &c) {
 	}
 }
 
+// procedure ObjectSetPos(var obj: TObject; x, y: Integer)   (24:3DAB)
+// Moves an object, keeping the previous position for the background
+// restore. Positions are clipped against the origin (+0x34A, scrolling
+// rooms) and the 640x400 screen; objects drawn with an inset (mode 0x7B)
+// are pushed back inside, others get the overhang in +0x35D (clip value,
+// the previous one moves to +0x35F). x and y are value parameters the
+// original changes in place.
+void ObjectSetPos(Ctx &c) {
+	Ptr o = c.argP(0xA);
+	int16_t x = (int16_t)c.argW(8), y = (int16_t)c.argW(6);
+	int32_t org = (int32_t)c.rd(o, 0x34A);
+	uint16_t ox = 0, oy = 0;
+	if (org != 0) {
+		ox = (uint16_t)(org % 640);
+		oy = (uint16_t)(org / 640);
+	}
+	bool inset = c.rb(o, 0x35C) == 0x7B;
+	if (inset)
+		c.ww(o, 0x343, (uint16_t)(c.rw(o, 0x343) - c.rw(o, 0x350) * 2));
+	c.ww(o, 6, c.rw(o, 4));
+	c.wd(o, 0xC, c.rd(o, 8));
+	c.ww(o, 0x35F, c.rw(o, 0x35D));
+	c.ww(o, 0x35D, 0);
+	int32_t right = (int32_t)x + c.rw(o, 0x343) - ox;
+	if (right >= 640) {
+		if (inset)
+			x = (int16_t)(x - (uint16_t)(right - 640));
+		else
+			c.ww(o, 0x35D, (uint16_t)(x - ox));
+	} else if ((int32_t)x - ox <= 0) {
+		if (inset)
+			x = (int16_t)(ox + 1);
+		else
+			c.ww(o, 0x35D, (uint16_t)(x - ox));
+	}
+	int32_t bottom = (int32_t)(int16_t)(c.rb(o, 0x345) + y) - oy;
+	if (bottom >= 400)
+		y = (int16_t)(y - (uint16_t)(bottom - 400));
+	else if ((int32_t)y - oy < 0)
+		y = (int16_t)(oy + 1);
+	if (inset)
+		c.ww(o, 0x343, (uint16_t)(c.rw(o, 0x343) + c.rw(o, 0x350) * 2));
+	c.wd(o, 8, (uint32_t)((int32_t)y * 640 + x));
+	c.ww(o, 0x346, (uint16_t)x);
+	c.ww(o, 0x348, (uint16_t)y);
+	c.setArgW(8, (uint16_t)x);
+	c.setArgW(6, (uint16_t)y);
+}
+
+// procedure ObjectInit(var obj; x, y: Integer; origin: Longint; frame,
+//   depth: Byte; period: Word; dirty, flag: Byte)   (24:3CBB)
+void ObjectInit(Ctx &c) {
+	Ptr o = c.argP(0x18);
+	c.wb(o, 0x340, c.argB(0xE));
+	c.wd(o, 0x34A, (uint32_t)c.argW(0x10) | (uint32_t)c.argW(0x12) << 16);
+	c.wb(o, 0x342, c.argB(0xC));
+	c.ww(o, 0x346, c.argW(0x16));
+	c.ww(o, 0x348, c.argW(0x14));
+	c.ww(o, 0x35F, 0);
+	c.ww(o, 0x35D, 0);
+	c.wb(o, 1, c.argB(8));
+	c.wb(o, 2, 3);
+	c.ww(o, 0x34E, c.argW(0xA));
+	c.wb(o, 0x353, c.argB(6));
+	c.ww(o, 0x361, 0);
+	c.ww(o, 0x363, 0);
+	c.wb(o, 0x365, 0);
+	c.wb(o, 0x366, 0);
+	c.callFar(24, 0x3DAB, Args().p(o).w(c.argW(0x16)).w(c.argW(0x14))); // ObjectSetPos
+	c.ww(o, 6, c.rw(o, 4));
+	c.wd(o, 0xC, c.rd(o, 8));
+}
+
 Register reg({
+	{"ObjectInit", 24, 0x3CBB, 0x16, FAR, ObjectInit},
+	{"ObjectSetPos", 24, 0x3DAB, 8, FAR, ObjectSetPos},
 	{"DrawObject", 24, 0x17EA, 4, FAR, DrawObject},
 	{"DrawObjectInset", 24, 0x1BB5, 4, FAR, DrawObjectInset},
 	{"DrawObjects", 24, 0x28B0, 0, FAR, DrawObjects},
