@@ -362,6 +362,8 @@ class Emit:
                         parts.append('.w(c.g16(0x%04X))' % a[1])
                     elif a[0] == 'dptr':
                         parts.append('.p(c.ds(0x%04X))' % a[1])
+                    elif a[0] == 'expr_p':
+                        parts.append('.p(c.ds(%s))' % a[1])
                     else:
                         raise Unsupported('argument ' + repr(a))
                 comment = ' // ' + name
