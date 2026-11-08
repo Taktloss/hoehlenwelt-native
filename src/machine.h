@@ -194,6 +194,9 @@ public:
 	// IRQs and mouse callbacks are held back while native code is verified
 	bool holdInterrupts = false;
 	bool keepEs = false; // callGuest: leave ES as the callee left it
+	// entry points of the KERNEL/RTM imports (trap stubs), for native code
+	std::map<std::pair<std::string, int>, uint16_t> importStubs;
+	uint16_t guestDs = 0; // callGuest: DS as the callee left it
 	// highest linear address in use (for snapshots)
 	uint32_t memTop() const;
 

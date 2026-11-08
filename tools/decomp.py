@@ -44,7 +44,7 @@ class Unsupported(Exception):
 R16 = ('ax', 'cx', 'dx', 'bx', 'sp', 'bp', 'si', 'di')
 R8 = {'al': ('ax', 0), 'ah': ('ax', 8), 'bl': ('bx', 0), 'bh': ('bx', 8),
       'cl': ('cx', 0), 'ch': ('cx', 8), 'dl': ('dx', 0), 'dh': ('dx', 8)}
-SREG = ('es', 'ds', 'ss', 'cs')
+SREG = ('es', 'ds', 'ss', 'cs', 'fs', 'gs')
 JCC = {'je': '==', 'jne': '!=', 'jb': '<', 'jae': '>=', 'jbe': '<=', 'ja': '>',
        'jl': 's<', 'jge': 's>=', 'jle': 's<=', 'jg': 's>', 'js': 'neg', 'jns': 'pos'}
 NEGREL = {'==': '!=', '!=': '==', '<': '>=', '>=': '<', '<=': '>', '>': '<=',
@@ -94,7 +94,7 @@ def parse_op(s):
     if re.match(r'-?(0x[0-9a-f]+|\d+)$', s):
         return ('i', num(s))
     if s.startswith('loc_'):
-        return ('l', int(s.split('_')[-1], 16))
+        return ('l', int(s.split('_')[-1], 16) & 0xFFFF)  # rel16 wraps
     mm = parse_mem(s)
     if mm:
         return mm
@@ -143,7 +143,11 @@ def make_ins(a, op, args, cm):
         op = op + ' ' + op2
         args = args.strip()
     ops = [x for x in re.split(r',\s*(?![^\[]*\])', args) if x] if args else []
-    return {'a': a, 'op': op, 'ops': [parse_op(x) for x in ops], 'txt': op + ' ' + args, 'cm': cm}
+    ops = [parse_op(x) for x in ops]
+    m = re.search(r'reloc:(\S+)\(2\)', cm or '')
+    if m:  # a segment selector the loader fills in
+        ops = [('rs', m.group(1)) if x[0] == 'i' and x[1] & 0xFFFF == 0xFFFF else x for x in ops]
+    return {'a': a, 'op': op, 'ops': ops, 'txt': op + ' ' + args, 'cm': cm}
 
 
 def disasm(seg, off):
@@ -163,11 +167,33 @@ def disasm(seg, off):
             op, args, cm = code[a]
             if (op in JCC or op in ('jmp', 'loop', 'jcxz')) and args.startswith('loc_'):
                 todo.append(int(args.split('_')[-1], 16))
-            if op in ('jmp', 'ret', 'retf', 'iret'):
+            if op in ('jmp', 'ret', 'retf', 'iret') or is_noreturn(op, args) or isr_exit(seg, a):
                 break
             a = NEXT.get(seg, {}).get(a)
     ins = [make_ins(a, *code[a]) for a in sorted(seen)]
     return ins
+
+
+NORETURN = {'SYS_Halt', 'SYS_RunError'}  # end the program
+
+
+def isr_exit(seg, a):
+    """'leave' of an interrupt handler followed by 'pop ...; iret': the
+    address of the first pop (the native code jumps there), else None"""
+    code, nxt = ASM.get(seg, {}), NEXT.get(seg, {})
+    if code.get(a, ('',))[0] != 'leave':
+        return None
+    b = nxt.get(a)
+    first = b
+    while b is not None and code[b][0] == 'pop':
+        b = nxt.get(b)
+    if b is not None and code[b][0] == 'iret' and first != b:
+        return first
+    return None
+
+
+def is_noreturn(op, args):
+    return op in ('call', 'callf') and args.strip() in NORETURN
 
 
 _REGRES = {}
@@ -197,6 +223,21 @@ def reg_result(seg, off):
 
 
 _POP = {}
+
+
+_CF = {}
+
+
+def uses_caller_frame(seg, off):
+    """a near helper that addresses [bp+N] without a frame of its own"""
+    if (seg, off) not in _CF:
+        try:
+            ins = disasm(seg, off)
+        except Unsupported:
+            ins = []
+        own = any(i['op'] == 'enter' or (i['op'] == 'mov' and i['ops'] == [('r', 'bp'), ('r', 'sp')]) for i in ins)
+        _CF[(seg, off)] = not own and any(x[0] == 'm' and 'bp' in x[3] for i in ins for x in i['ops'])
+    return _CF[(seg, off)]
 
 
 def callee_info(seg, off):
@@ -238,7 +279,7 @@ STACK_ONLY = {'SYS_StrStore', 'SYS_StrLoad', 'SYS_StrConcat', 'SYS_Copy', 'SYS_S
 
 HALVES = {'ax': ('al', 'ah'), 'bx': ('bl', 'bh'), 'cx': ('cl', 'ch'), 'dx': ('dl', 'dh')}
 UNIT2REG = {'al': 'ax', 'ah': 'ax', 'bl': 'bx', 'bh': 'bx', 'cl': 'cx', 'ch': 'cx', 'dl': 'dx', 'dh': 'dx',
-            'si': 'si', 'di': 'di', 'es': 'es'}
+            'si': 'si', 'di': 'di', 'es': 'es', 'fs': 'fs', 'gs': 'gs'}
 ALLUNITS = frozenset(UNIT2REG)
 
 
@@ -251,7 +292,7 @@ def units(x):
     name = E2R.get(name, name)
     if name in HALVES:
         return set(HALVES[name])
-    if name in ('si', 'di', 'es'):
+    if name in ('si', 'di', 'es', 'fs', 'gs'):
         return {name}
     return set()
 
@@ -265,8 +306,8 @@ def ins_ud(i, seg):
         if x[0] == 'm':
             for r in x[3]:
                 use |= units(('r', r))
-            if x[2] == 'es':
-                use.add('es')
+            if x[2] in ('es', 'fs', 'gs'):
+                use.add(x[2])
     base = o.split()[-1]
     if base[:4] in ('lods', 'stos', 'movs', 'scas', 'cmps'):
         k, w = base[:4], base[4:]
@@ -317,7 +358,7 @@ def ins_ud(i, seg):
     elif o in ('cwd', 'cdq'):
         use |= {'ah'}
         d |= {'dl', 'dh'}
-    elif o == 'cbw':
+    elif o in ('cbw', 'cwde'):  # 98 in 16-bit code (the disassembler says cwde)
         use |= {'al'}
         d |= {'ah'}
     elif o in ('call', 'callf'):
@@ -422,10 +463,94 @@ def callee_inputs(seg, off):
     return res
 
 
+def entry_ds_free(seg, off):
+    """the procedure sets DS itself before it uses it (straight-line code
+    from its entry)"""
+    try:
+        ins = disasm(seg, off)
+    except Unsupported:
+        return False
+    for i in ins:
+        o, ops = i['op'], i['ops']
+        if (o in ('mov', 'pop') and ops and ops[0] == ('r', 'ds')) or o == 'lds':
+            return not any(x[0] == 'm' and x[2] is None and 'bp' not in x[3] for x in ops[1:])
+        if o in JCC or o in ('jmp', 'call', 'callf', 'int', 'ret', 'retf', 'loop', 'jcxz') or o[:4] in ('movs', 'lods', 'cmps') \
+                or 'movs' in o or 'lods' in o or 'cmps' in o:
+            return False
+        if o == 'push' and ops == [('r', 'ds')]:
+            continue
+        if any(x[0] == 'm' and x[2] is None and 'bp' not in x[3] for x in ops):
+            return False
+        if any(x == ('r', 'ds') for x in ops):
+            return False
+    return False
+
+
+_SITES = {}
+
+
+def call_sites(seg, off):
+    """(segment, return address) of every call of seg:off in HW.EXE"""
+    if not _SITES:
+        load_asm()
+        _SITES[None] = []
+        for sg, code in ASM.items():
+            nxt = NEXT.get(sg, {})
+            for a, (o, args, _) in code.items():
+                if o not in ('call', 'callf'):
+                    continue
+                t = args.strip()
+                try:
+                    if t.startswith('loc_'):
+                        tgt = (sg, int(t.split('_')[-1], 16) & 0xFFFF)
+                    else:
+                        tgt = target_of(t, sg)
+                except (Unsupported, ValueError):
+                    continue
+                if nxt.get(a) is not None:
+                    _SITES.setdefault(tgt, []).append((sg, nxt[a]))
+    return _SITES.get((seg, off), [])
+
+
+def flags_read_after(seg, a, hops=3):
+    """the caller tests the flags the callee left (CF/ZF results)"""
+    load_asm()
+    code, nxt = ASM.get(seg, {}), NEXT.get(seg, {})
+    while a is not None and a in code:
+        o, args, _ = code[a]
+        if o in FLAG_READERS or o in JCC or o in ('pushf', 'lahf', 'cmc', 'salc'):
+            return True
+        if o in FLAG_WRITERS - FLAG_READERS - {'inc', 'dec'} or o in ('ret', 'retf', 'iret', 'popf'):
+            return False
+        if o in ('inc', 'dec'):
+            return False  # ZF/SF from inc/dec: CF would survive, but callers of such helpers test ZF
+        if o == 'jmp':
+            if hops == 0 or not args.startswith('loc_'):
+                return False
+            hops -= 1
+            a = int(args.split('_')[-1], 16) & 0xFFFF
+            continue
+        a = nxt.get(a)
+    return False
+
+
+def flags_result(seg, off):
+    return any(flags_read_after(sg, ra) for sg, ra in call_sites(seg, off))
+
+
+def results_needed(seg, off):
+    """registers a caller reads after a call of seg:off before it sets them
+    (assembler helpers return values in any register)"""
+    need = set()
+    for sg, ra in call_sites(seg, off):
+        need |= callee_inputs(sg, ra)
+    return need
+
+
 def target_of(name, seg):
     m = re.match(r'(?:sub|loc)_(\d+)_([0-9A-F]+)$', name)
     if m:
-        return int(m.group(1)), int(m.group(2), 16)
+        return int(m.group(1)), int(m.group(2), 16) & 0xFFFF
     if name in FUNCS:
         return FUNCS[name]
     raise Unsupported('call target ' + name)
@@ -708,7 +833,12 @@ def negate(c):
 # ('call', far, seg, off, name, [args], regs)   regs: register convention
 # ('out', port, val, size)   ('raw', text, uses, defs, mem)
 
-REGVARS = ('ax', 'bx', 'cx', 'dx', 'si', 'di', 'es')
+# imports native code can call (Ctx::callImport): argument bytes
+IMPORT_POP = {'KERNEL.15': 6, 'KERNEL.17': 2, 'KERNEL.18': 2, 'KERNEL.19': 2, 'KERNEL.21': 2, 'KERNEL.184': 4,
+              'KERNEL.185': 2, 'KERNEL.91': 0, 'RTM.5': 14, 'RTM.6': 2, 'RTM.21': 4, 'RTM.35': 8, 'RTM.36': 2}
+IMPORT_REGS = {'KERNEL.91'}  # InitTask: results in all registers
+
+REGVARS = ('ax', 'bx', 'cx', 'dx', 'si', 'di', 'es', 'fs', 'gs')
 
 
 def st_uses(s):
@@ -778,6 +908,8 @@ class Func:
         self.pop = 0
         self.uses_regs_call = False
         self.strings = {}
+        self.ds_calls = set()
+        self.exit_jump = None  # interrupt handler: offset of its epilogue
         self.analyse_frame()
         self.build_blocks()
         self.lift()
@@ -796,10 +928,25 @@ class Func:
                 self.pop = ops[0][1] if ops else 0
         own = any(i['op'] == 'enter' or (i['op'] == 'mov' and i['ops'] == [('r', 'bp'), ('r', 'sp')])
                   for i in self.ins)
+        self.caller_frame = False
+        self.own = own
         if not own and any(x[0] == 'm' and 'bp' in x[3] for i in self.ins for x in i['ops']):
-            # [bp+N] without its own frame: the caller's locals (nested asm helper)
-            raise Unsupported('uses the caller frame')
+            # [bp+N] without its own frame: the caller's locals (nested asm
+            # helper); BP at entry points to them in guest memory
+            if self.far or any(i['op'] in ('push', 'pop') and i['ops'] and i['ops'][0] == ('r', 'bp') for i in self.ins):
+                raise Unsupported('uses the caller frame')
+            self.caller_frame = True
+            self.frame = None
+            return
         need = False
+        for i in self.ins:
+            if i['op'] == 'call' and i['ops'] and i['ops'][0][0] in ('l', 'n'):
+                try:
+                    t = (self.seg, i['ops'][0][1]) if i['ops'][0][0] == 'l' else target_of(i['ops'][0][1], self.seg)
+                except Unsupported:
+                    continue
+                if uses_caller_frame(*t):
+                    need = True  # the helper reads our locals: keep them in guest memory
         for k, i in enumerate(self.ins):
             o, ops = i['op'], i['ops']
             if o == 'lea' or (o == 'push' and ops[0] in (('r', 'ss'), ('r', 'bp')) and k > 0) \
@@ -851,7 +998,8 @@ class Func:
                 starts.add(idx[t])
                 if k + 1 < len(ins):
                     starts.add(k + 1)
-            elif o in ('retf', 'ret') and k + 1 < len(ins):
+            elif (o in ('retf', 'ret') or is_noreturn(o, i['txt'][len(o):]) or isr_exit(self.seg, i['a'])) \
+                    and k + 1 < len(ins):
                 starts.add(k + 1)
         starts = sorted(starts)
         self.blocks = [Block(s) for s in starts]
@@ -862,7 +1010,7 @@ class Func:
             b.ins = list(range(b.start, end))
             last = ins[end - 1]
             o = last['op']
-            if o in ('retf', 'ret'):
+            if o in ('retf', 'ret') or is_noreturn(o, last['txt'][len(o):]) or isr_exit(self.seg, last['a']):
                 b.succ = []
             elif o == 'jmp':
                 b.succ = [bof[idx[last['ops'][0][1]]]]
@@ -886,7 +1034,7 @@ class Func:
     def addr(self, x, st):
         """memory operand -> ('m'-style seg, offset expression)"""
         _, size, sego, regs, disp, name = x
-        if 'bp' in regs and self.frame is None:
+        if 'bp' in regs and self.frame is None and not self.caller_frame:
             raise Unsupported('bp operand without frame')
         off = C(disp & 0xFFFF)
         for r in regs:
@@ -894,8 +1042,8 @@ class Func:
         if regs and disp:
             off = op('+', ('v', regs[0]) if len(regs) == 1 else
                      op('+', ('v', regs[0]), ('v', regs[1])), C(disp & 0xFFFF))
-        if sego == 'es':
-            seg = ('v', 'es')
+        if sego in ('es', 'fs', 'gs'):
+            seg = ('v', sego)
         elif sego == 'cs':
             seg = ('sel', 'CS')
         elif sego == 'ss' or ('bp' in regs and sego is None):
@@ -908,6 +1056,12 @@ class Func:
         k = x[0]
         if k == 'i':
             return C(x[1] & 0xFFFF)
+        if k == 'rs':
+            if x[1] == 'DGROUP':
+                return ('sel', 'DG')
+            if x[1] not in FUNCS and not re.match(r'sub_\d+_', x[1]):
+                raise Unsupported('relocation ' + x[1])
+            return ('raw', 'c.m.segSel[%d]' % target_of(x[1], self.seg)[0], 16)
         if k == 'r':
             r = x[1]
             if r == 'ds':
@@ -918,6 +1072,8 @@ class Func:
                 return ('sel', 'SS')
             if r == 'sp':
                 raise Unsupported('sp as a value')
+            if st.get('spreg') and st['spreg'][0] == r:
+                raise Unsupported('copy of sp as a value')
             return ('v', r)
         if k == 'r8':
             r, sh = R8[x[1]]
@@ -926,6 +1082,12 @@ class Func:
         if k == 'm':
             sz = x[1] or size
             regs, disp = x[3], x[4]
+            d = self.sp_arg(x, st)
+            if d is not None:
+                return ('arg', d, sz)
+            if self.caller_frame:
+                seg, off = self.addr(x, st)
+                return ('m', sz, seg, off)
             if regs == ('bp',) and self.frame is None:
                 if disp > 0:
                     return ('arg', disp, sz)
@@ -936,6 +1098,13 @@ class Func:
             return ('m', sz, seg, off)
         raise Unsupported('read ' + str(x))
 
+    def sp_arg(self, x, st):
+        """ss:[bx + N] after 'mov bx, sp': an argument ([bp + N'] terms)"""
+        sp = st.get('spreg')
+        if sp and x[3] == (sp[0],) and x[2] == 'ss':
+            return x[4] + 2 - 2 * sp[1]
+        return None
+
     def local(self, disp, sz):
         n = 'l%X' % -disp
         VARSIZE[n] = sz
@@ -943,6 +1112,8 @@ class Func:
 
     def write(self, x, val, st, out, size=None):
         k = x[0]
+        if k in ('r', 'r8') and st.get('spreg') and st['spreg'][0] == (x[1] if k == 'r' else R8.get(x[1], (None,))[0]):
+            st['spreg'] = None
         if k in ('r', 'r8'):
             r = x[1] if k == 'r' else {'al': 'ax', 'ah': 'ax', 'bl': 'bx', 'bh': 'bx', 'cl': 'cx', 'ch': 'cx', 'dl': 'dx', 'dh': 'dx'}.get(x[1], x[1])
             if r in st.get('popped', ()):
@@ -981,6 +1152,14 @@ class Func:
         if k == 'm':
             sz = x[1] or size
             regs, disp = x[3], x[4]
+            d = self.sp_arg(x, st)
+            if d is not None:
+                out.append(('setarg', d, sz, val))
+                return
+            if self.caller_frame:
+                seg, off = self.addr(x, st)
+                out.append(('st', sz, seg, off, and_mask(val, MASK[sz])))
+                return
             if regs == ('bp',) and disp > 0:
                 out.append(('setarg', disp, sz, val))
                 return
@@ -1014,6 +1193,43 @@ class Func:
             if self.ins[j]['a'] in self.jump_targets:
                 return None
         return None
+
+    def reg_writeback(self, st, out):
+        defined = set()
+        for i in self.ins:
+            if i['op'] in ('call', 'callf', 'int'):
+                defined |= set(REGVARS)
+            defined |= {UNIT2REG[u] for u in ins_ud(i, self.seg)[1] if u in UNIT2REG}
+        defined &= set(REGVARS) & results_needed(self.seg, self.off)
+        rs = [r for r in REGVARS if r in defined]
+        text = []
+        for r in rs:
+            if r in ('es', 'fs', 'gs'):
+                text.append('c.cpu.loadSeg(S_%s, %s);' % (r.upper(), r))
+            else:
+                text.append('c.cpu.set16(R_%s, %s);' % (r.upper(), r))
+        uses = list(rs)
+        if self.ds_result:
+            if st['ds'] == ('sel', 'DG'):
+                text.append('c.cpu.loadSeg(S_DS, c.m.segSel[26]);')
+            else:
+                text.append('c.cpu.loadSeg(S_DS, ds);')
+                uses.append('ds')
+        if text:
+            out.append(('raw', ' '.join(text), uses, [], True))
+
+    def carry_dead(self, k):
+        cf_writers = FLAG_WRITERS - FLAG_READERS - {'inc', 'dec'}
+        for j in range(k + 1, len(self.ins)):
+            i = self.ins[j]
+            if i['a'] in self.jump_targets:
+                return False
+            o = i['op']
+            if o in FLAG_READERS or o in JCC or o in ('jmp', 'ret', 'retf', 'loop', 'jcxz'):
+                return False
+            if o in cf_writers:
+                return True
+        return False
 
     def lift(self):
         # DS set but never saved: the new DS is a result for the caller
@@ -1049,7 +1265,9 @@ class Func:
         self.rpo = order[::-1]
         self.reach = seen
         self.blocks[0].depth = 0
-        self.blocks[0].ds = ('sel', 'DG')
+        # DS at entry: DGROUP, or whatever the caller set (--any-ds, for
+        # procedures that some callers enter with another DS)
+        self.blocks[0].ds = ('v', 'ds') if ANY_DS else ('sel', 'DG')
         self.exit_flags = {}
         for n in self.rpo:
             b = self.blocks[n]
@@ -1059,13 +1277,14 @@ class Func:
         for n in self.rpo:
             for s in self.blocks[n].succ:
                 if self.blocks[s].depth != self.blocks[n].out_depth or self.blocks[s].ds != self.blocks[n].out_ds:
-                    raise Unsupported('stack or DS differ at %04X' % self.ins[self.blocks[s].start]['a'])
+                    raise Unsupported("stack or DS differ at %04X (%s/%s from %04X: %s/%s)" % (self.ins[self.blocks[s].start]["a"], self.blocks[s].depth, self.blocks[s].ds, self.ins[self.blocks[n].start]["a"], self.blocks[n].out_depth, self.blocks[n].out_ds))
 
     def lift_block(self, n):
         b = self.blocks[n]
         out = []
         st = {'depth': b.depth, 'ds': b.ds, 'flags': None, 'popped': set(), 'late': set(),
-              'dg': set(getattr(b, 'dg', None) or ())}  # registers/slots holding DGROUP
+              'dg': set(getattr(b, 'dg', None) or ()),  # registers/slots holding DGROUP
+              'spreg': getattr(b, 'spreg', None)}  # register holding a copy of SP
         if n in self.flag_in:
             if len(b.pred) != 1 or b.pred[0] not in self.exit_flags:
                 raise Unsupported('flags from several predecessors at %04X' % self.ins[b.start]['a'])
@@ -1080,8 +1299,12 @@ class Func:
             if sb.depth is None:
                 sb.depth, sb.ds = st['depth'], st['ds']
                 sb.dg = set(st['dg'])
-            elif getattr(sb, 'dg', None) is not None:
-                sb.dg &= st['dg']
+                sb.spreg = st['spreg']
+            else:
+                if getattr(sb, 'dg', None) is not None:
+                    sb.dg &= st['dg']
+                if getattr(sb, 'spreg', None) != st['spreg']:
+                    raise Unsupported('copy of sp differs at %04X' % self.ins[sb.start]['a'])
 
     def flags_valid(self, f, out):
         """the operands of a flag record must still hold their values when
@@ -1156,6 +1379,8 @@ class Func:
         where = '%d:%04X %s' % (self.seg, a, i['txt'])
         try:
             self._lift(k, i, o, ops, st, out, blk, n)
+            if is_noreturn(o, i['txt'][len(o):]):
+                blk.term = ('ret',)
         except Unsupported as e:
             if str(e).startswith(str(self.seg) + ':'):
                 raise
@@ -1200,6 +1425,14 @@ class Func:
             if self.frame is not None:
                 out.append(('raw', 'bp = c.frame(%s).off;' % hexs(self.frame), [], ['bp'], True))
             return
+        if o == 'leave' and isr_exit(self.seg, a):
+            ex = isr_exit(self.seg, a)
+            if self.exit_jump not in (None, ex):
+                raise Unsupported('interrupt handler with several exits')
+            self.exit_jump = ex
+            self.reg_writeback(st, out)
+            blk.term = ('ret',)
+            return
         if o == 'leave' or (o == 'mov' and ops == [('r', 'sp'), ('r', 'bp')]) or (o == 'pop' and ops == [('r', 'bp')]):
             return
         if o in ('retf', 'ret'):
@@ -1209,15 +1442,17 @@ class Func:
                 raise Unsupported('flags as result')
             if st['depth'] != 0:
                 raise Unsupported('return with pushed words')
-            late = st['late'] - {'ax', 'dx'}
-            if late:
-                raise Unsupported('returns %s changed after its pop' % '/'.join(sorted(late)))
-            if self.ds_result:
-                raise Unsupported('returns with another DS')
+            # registers the callers read afterwards (assembler helpers return
+            # values anywhere) and a new DS go back to the CPU
+            if flags_result(self.seg, self.off):
+                raise Unsupported('callers test the flags it returns')
+            self.reg_writeback(st, out)
             blk.term = ('ret',)
             return
         if o in ('nop', 'cld', 'cli', 'sti', 'wait'):
             return
+        if o == 'clc' and self.carry_dead(k):
+            return  # the carry is set anew before anything reads it
         if o == 'jmp':
             blk.term = ('jmp', blk.succ[0])
             return
@@ -1232,6 +1467,25 @@ class Func:
         if o == 'jcxz':
             blk.term = ('cond', ('rel', '==', ('v', 'cx'), C(0), 16), blk.succ[0], blk.succ[1])
             return
+        if o == 'pushf':
+            t = self.temp()
+            out.append(('set', t, ('raw', '(uint16_t)c.cpu.flags', 16)))
+            self.push(st, out, ('v', t))
+            return
+        if o == 'lcall' and ops and ops[0][0] == 'm':
+            x = ops[0]
+            lo = self.read(x[:1] + (16,) + x[2:], st)
+            hi = self.read(x[:1] + (16,) + x[2:4] + (x[4] + 2,) + x[5:], st)
+            prev = self.ins[k - 1]['op'] if k > 0 else None
+            if prev != 'pushf':
+                raise Unsupported('far call through memory')
+            arg = self.pop_(st)
+            R = Render(self.seg)
+            t = self.temp()
+            out.append(('raw', 'c.callFarPtr(P(%s, %s), Args().w(%s));' % (R.sink(hi), R.sink(lo), arg[1]),
+                        sorted(evars(lo) | evars(hi)) + [arg[1]], list(REGVARS), True))
+            st['flags'] = None
+            return
         if o == 'push':
             x = ops[0]
             if x[0] == 'm' and x[1] == 0:
@@ -1244,6 +1498,9 @@ class Func:
             if ops[0][0] == 'r':
                 st['popped'].add(ops[0][1])
                 st['late'].discard(ops[0][1])
+            return
+        if o == 'mov' and len(ops) == 2 and ops[1] == ('r', 'sp') and ops[0][0] == 'r' and ops[0][1] in ('bx', 'si', 'di'):
+            st['spreg'] = (ops[0][1], st['depth'])
             return
         if o == 'mov':
             size = 16 if ops[0][0] == 'r' else (8 if ops[0][0] == 'r8' else None)
@@ -1285,7 +1542,7 @@ class Func:
             self.write(x, vy, st, out, size)
             self.write(y, ('v', t), st, out, size)
             return
-        if o == 'cbw':
+        if o in ('cbw', 'cwde'):
             out.append(('set', 'ax', ('raw', '(uint16_t)(int8_t)ax', 16)))
             self.raw_uses(out[-1], ['ax'])
             return
@@ -1312,9 +1569,17 @@ class Func:
                 return
             if o in ('adc', 'sbb'):
                 f = st['flags']
-                if not f or f[0] != 'cf':
+                if f and f[0] == 'cf':
+                    cf = f[1]
+                elif f:
+                    # the carry of a compare or another flag record: CF = "below"
+                    t = self.temp(16)
+                    out.append(('set', t, self.cond('jb', st, out)))
+                    cf = ('v', t)
+                    if cons in ('adc', 'sbb', 'jb', 'jae'):
+                        raise Unsupported('%s chain after a compare' % o)
+                else:
                     raise Unsupported('%s without a carry' % o)
-                cf = f[1]
                 r = op('+' if o == 'adc' else '-', op('+' if o == 'adc' else '-', va, vb, size), cf, size)
                 if cons in ('adc', 'sbb', 'jb', 'jae'):
                     t = self.temp(32)
@@ -1473,13 +1738,27 @@ class Func:
                 name = 'sub_%d_%04X' % (tseg, toff)
             elif name is None:
                 raise Unsupported('indirect call')
+            elif name in IMPORT_POP:
+                nw = IMPORT_POP[name] // 2
+                if st['depth'] < nw:
+                    raise Unsupported('import call with %d words, %d pushed' % (nw, st['depth']))
+                args = [('v', 's%d' % d) for d in range(st['depth'] - nw, st['depth'])]
+                st['depth'] -= nw
+                regs = name in IMPORT_REGS
+                if regs:
+                    self.uses_regs_call = True
+                out.append(('call', True, -1, 0, name, args, regs))
+                if not regs:
+                    for rg in ('ax', 'dx'):
+                        out.append(('set', rg, ('cpu', rg)))
+                st['flags'] = None
+                if self.consumer(k) in JCC:
+                    raise Unsupported('flags after an import call')
+                return
             else:
                 tseg, toff = target_of(name, self.seg)
-            if st['ds'] != ('sel', 'DG'):
-                # the callee would run with DGROUP: native code keeps DS
-                raise Unsupported('call with another DS')
-            if reg_result(tseg, toff):
-                raise Unsupported('callee %s returns DS' % ADDR2NAME.get((tseg, toff), name))
+            ds_call = st['ds'] != ('sel', 'DG')
+            ds_ret = reg_result(tseg, toff)
             pop, pascal = callee_info(tseg, toff)
             nw = pop // 2
             if st['depth'] < nw:
@@ -1488,10 +1767,21 @@ class Func:
             # destination above their own arguments (and leave it there)
             args = [('v', 's%d' % d) for d in range(0, st['depth'])]
             st['depth'] -= nw
-            regs = bool(callee_inputs(tseg, toff))
+            regs = bool(callee_inputs(tseg, toff)) or ds_call or ds_ret
             if regs:
                 self.uses_regs_call = True
+            if ds_call and not entry_ds_free(tseg, toff):
+                # the callee runs with this DS (callRegs loads r.ds); it must
+                # stay original or be written for it (decomp_all checks)
+                self.ds_calls.add((tseg, toff))
+                out.append(('raw', 'r.ds = ds;', ['ds'], [], False))
             out.append(('call', o == 'callf', tseg, toff, ADDR2NAME.get((tseg, toff), name), args, regs))
+            if ds_call:
+                out.append(('raw', 'r.ds = 0;', [], [], False))
+            if ds_ret:
+                # a helper that hands a new DS back (bank switching)
+                out.append(('raw', 'ds = r.dsOut;', [], ['ds'], False))
+                st['ds'] = ('v', 'ds')
             if not regs:  # results (and whatever else the callee left in registers)
                 for rg in ('ax', 'dx', 'bx', 'cx', 'si', 'di'):
                     out.append(('set', rg, ('cpu', rg)))
@@ -1502,11 +1792,13 @@ class Func:
                 self.setflags(st, out, 'cpu', ('v', t), None, 16)
             return
         if o == 'int':
-            if st['ds'] != ('sel', 'DG'):
-                raise Unsupported('int with another DS')
             self.uses_regs_call = True
             VARSIZE['fl'] = 16
-            out.append(('raw', 'fl = c.intRegs(0x%02X, r);' % ops[0][1], list(REGVARS), list(REGVARS) + ['fl'], True))
+            if st['ds'] != ('sel', 'DG'):
+                out.append(('raw', 'r.ds = ds; fl = c.intRegs(0x%02X, r); r.ds = 0;' % ops[0][1],
+                            list(REGVARS) + ['ds'], list(REGVARS) + ['fl'], True))
+            else:
+                out.append(('raw', 'fl = c.intRegs(0x%02X, r);' % ops[0][1], list(REGVARS), list(REGVARS) + ['fl'], True))
             self.setflags(st, out, 'cpu', ('v', 'fl'), None, 16)
             return
         if o == 'out':
@@ -1550,15 +1842,21 @@ class Func:
             out.append(('raw', body, uses + ['zf'], defs, False))
             self.setflags(st, out, 'zf', ('v', 'zf'), None, 8)
             return
-        m = re.match(r'(rep )?(movs|stos|lods)([bw])$', o)
+        m = re.match(r'(rep )?(movs|stos|lods)([bw])$', o) or re.match(r'(rep )?(movs)(d)$', o)
         if m:
             rep, kind, w = m.group(1), m.group(2), m.group(3)
-            sz = 1 if w == 'b' else 2
-            f = 'b' if w == 'b' else 'w'
+            sz = {'b': 1, 'w': 2, 'd': 4}[w]
+            f = {'b': 'b', 'w': 'w', 'd': 'd'}[w]
             src = 'P(%s, si)' % ('c.m.segSel[26]' if st['ds'] == ('sel', 'DG') else 'ds')
+            srcuse = [] if st['ds'] == ('sel', 'DG') else ['ds']
+            ovr = [x[2] for x in ops if x[0] == 'm' and 'si' in x[3] and x[2]]
+            if ovr:  # segment override on the source (fs:[si])
+                if ovr[0] not in ('es', 'fs', 'gs'):
+                    raise Unsupported('string source override ' + ovr[0])
+                src, srcuse = 'P(%s, si)' % ovr[0], [ovr[0]]
             if kind == 'movs':
                 body = 'c.w%s(P(es, di), 0, c.r%s(%s)); si += %d; di += %d;' % (f, f, src, sz, sz)
-                uses, defs = ['si', 'di', 'es'] + ([] if st['ds'] == ('sel', 'DG') else ['ds']), ['si', 'di']
+                uses, defs = ['si', 'di', 'es'] + srcuse, ['si', 'di']
             elif kind == 'stos':
                 val = 'ax' if w == 'w' else '(uint8_t)ax'
                 body = 'c.w%s(P(es, di), 0, %s); di += %d;' % (f, val, sz)
@@ -1570,7 +1868,7 @@ class Func:
                     body = 'ax = (uint16_t)((ax & 0xFF00) | c.rb(%s)); si += 1;' % src
                 else:
                     body = 'ax = c.rw(%s); si += 2;' % src
-                uses, defs = ['ax', 'si'] + ([] if st['ds'] == ('sel', 'DG') else ['ds']), ['ax', 'si']
+                uses, defs = ['ax', 'si'] + srcuse, ['ax', 'si']
             if rep:
                 body = 'for (; cx; cx--) { %s }' % body
                 uses, defs = uses + ['cx'], defs + ['cx']
@@ -2366,7 +2664,8 @@ def render_func(f):
         for s in b.stmts:
             used |= st_uses(s) | st_defs(s)
         used |= term_uses(b.term)
-    used.discard('bp')
+    if not getattr(f, 'caller_frame', False):
+        used.discard('bp')
     text = '\n'.join(body)
     used = {v for v in used if re.search(r'\b%s\b' % v, text)}
     decl = []
@@ -2377,22 +2676,22 @@ def render_func(f):
         if refs:
             decl.append('uint16_t %s;' % ', '.join(refs))
         used -= set(REGVARS)
-    regs = [r for r in ('ax', 'bx', 'cx', 'dx', 'si', 'di') if r in used]
-    init = {'ax': 'R_AX', 'bx': 'R_BX', 'cx': 'R_CX', 'dx': 'R_DX', 'si': 'R_SI', 'di': 'R_DI'}
+    regs = [r for r in ('ax', 'bx', 'cx', 'dx', 'si', 'di', 'bp') if r in used]
+    init = {'ax': 'R_AX', 'bx': 'R_BX', 'cx': 'R_CX', 'dx': 'R_DX', 'si': 'R_SI', 'di': 'R_DI', 'bp': 'R_BP'}
     for r in regs:
         if r in entry:
             decl.append('uint16_t %s = (uint16_t)c.entryR[%s];' % (r, init[r]))
     rest = [r for r in regs if r not in entry]
     if rest:
         decl.append('uint16_t %s;' % ', '.join('%s = 0' % r for r in rest))
-    for r in ('es', 'ds'):
+    for r in ('es', 'ds', 'fs', 'gs'):
         if r in used:
             decl.append('uint16_t %s = c.cpu.s[S_%s].sel;' % (r, r.upper()))
     if f.frame is not None:
         decl.append('uint16_t bp; // frame in guest memory')
     if getattr(f, 'need_res', False):
         decl.append('uint32_t res; // result of a call (dx:ax)')
-    others = sorted(used - set(regs) - {'es', 'ds'})
+    others = sorted(used - set(regs) - {'es', 'ds', 'fs', 'gs'})
     typ = {8: 'uint8_t', 16: 'uint16_t', 32: 'uint32_t'}
     bytype = {}
     for v in others:
@@ -2435,6 +2734,11 @@ def render_stmt(f, R, s):
     if k == 'call':
         _, far, seg, off, name, args, regs = s
         a = render_args(f, R, args)
+        if seg == -1:
+            mod, ordn = name.split('.')
+            if regs:
+                return 'c.callImportRegs("%s", %s, r%s);' % (mod, ordn, ', ' + a if a != 'Args()' else '')
+            return 'c.callImport("%s", %s%s);' % (mod, ordn, ', ' + a if a != 'Args()' else '')
         if name == 'SYS_RangeCheckLong':
             # reads its bounds from the caller's code segment (return address)
             return 'rangeCheck(c, SEG, r);'
@@ -2497,7 +2801,14 @@ def detect_ret(f):
             return r
 
 
+ANY_DS = False
+
+
 def main():
+    global ANY_DS
+    if '--any-ds' in sys.argv:
+        sys.argv.remove('--any-ds')
+        ANY_DS = True
     ret = None
     if '--ret' in sys.argv:
         k = sys.argv.index('--ret')
@@ -2510,8 +2821,12 @@ def main():
         f.ret = detect_ret(f)
     print(render_func(f))
     fl = 'FAR' if f.far else 'NEAR'
+    if f.exit_jump is not None:
+        fl, f.pop = 'NEAR | EXIT_JUMP | NO_VERIFY', f.exit_jump
     if f.ret:
         fl += ' | ' + {'al': 'RET_AL', 'ax': 'RET_AX', 'dxax': 'RET_DXAX'}[f.ret]
+    for t in sorted(f.ds_calls):
+        print('// dscall: %d:%04X' % t)
     print('// register: {"%s", %d, 0x%04X, %d, %s, %s},' % (name, f.seg, f.off, f.pop, fl, name))
 
 

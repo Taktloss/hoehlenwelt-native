@@ -7,6 +7,7 @@
 #include <set>
 #include <sstream>
 
+#include "../fileutil.h"
 #include "../host.h"
 
 namespace native {
@@ -66,6 +67,10 @@ void unpatch(Machine &m, Entry &e) {
 // the arguments
 void doReturn(Machine &m, const Fn &f) {
 	Cpu &c = m.cpu;
+	if (f.flags & EXIT_JUMP) {
+		c.eip = f.pop;
+		return;
+	}
 	uint16_t ip = c.pop16();
 	uint16_t cs = (f.flags & NEAR) ? c.s[S_CS].sel : c.pop16();
 	c.set16(R_SP, (uint16_t)(c.sp() + f.pop));
@@ -84,6 +89,14 @@ struct Snapshot {
 	uint64_t icount;
 	uint32_t top;
 	Machine::AllocState alloc;
+	// open DOS files: the original run moves file positions (and may open
+	// or close files), the native run has to start from the same state
+	struct File {
+		std::string path;
+		bool writable;
+		long pos;
+	};
+	std::map<int, File> files;
 
 	void take(Machine &m, uint32_t memTop) {
 		top = memTop;
@@ -100,6 +113,9 @@ struct Snapshot {
 		flags = m.cpu.flags;
 		icount = m.cpu.icount;
 		alloc = m.allocState();
+		files.clear();
+		for (auto &f : m.files)
+			files[f.first] = {f.second.path, f.second.writable, ftell(f.second.fp)};
 	}
 	void restore(Machine &m) const {
 		std::copy(mem.begin(), mem.end(), m.mem.begin());
@@ -115,6 +131,25 @@ struct Snapshot {
 		m.cpu.flags = flags;
 		m.cpu.icount = icount;
 		m.setAllocState(alloc);
+		for (auto it = m.files.begin(); it != m.files.end();) {
+			auto s = files.find(it->first);
+			if (s == files.end() || s->second.path != it->second.path) {
+				fclose(it->second.fp);
+				it = m.files.erase(it);
+			} else {
+				++it;
+			}
+		}
+		for (auto &f : files) {
+			auto it = m.files.find(f.first);
+			if (it == m.files.end()) {
+				FILE *fp = fsu::open(f.second.path, f.second.writable ? "r+b" : "rb");
+				if (!fp)
+					continue;
+				it = m.files.emplace(f.first, DosFile{fp, f.second.path, f.second.writable}).first;
+			}
+			fseek(it->second.fp, f.second.pos, SEEK_SET);
+		}
 	}
 };
 
@@ -385,9 +420,20 @@ void Ctx::callRegs(int seg, uint16_t off, bool far, Regs &r, const Args &a) {
 	cpu.set16(R_DX, r.dx);
 	// callGuest normally restores ES; keepEs leaves the callee's ES
 	uint16_t saveEs = cpu.s[S_ES].sel;
+	uint16_t saveDs = cpu.s[S_DS].sel;
 	cpu.loadSeg(S_ES, r.es);
+	if (r.fs)
+		cpu.loadSeg(S_FS, r.fs);
+	if (r.gs)
+		cpu.loadSeg(S_GS, r.gs);
+	if (r.ds)
+		cpu.loadSeg(S_DS, r.ds);
 	m.keepEs = true;
 	m.callGuest(seg < 0 ? m.trapSel : m.segSel[seg], off, far, a.words);
+	cpu.loadSeg(S_DS, saveDs);
+	r.dsOut = m.guestDs;
+	r.fs = cpu.s[S_FS].sel;
+	r.gs = cpu.s[S_GS].sel;
 	r.ax = cpu.ax();
 	r.bx = (uint16_t)cpu.r[R_BX];
 	r.cx = (uint16_t)cpu.r[R_CX];
@@ -411,13 +457,35 @@ uint16_t Ctx::intRegs(uint8_t n, Regs &r) {
 	return (uint16_t)cpu.flags;
 }
 
+uint32_t Ctx::callFarPtr(Ptr t, const Args &a) {
+	return m.callGuest(t.sel, t.off, true, a.words);
+}
+
+static uint16_t importStub(Machine &m, const char *module, int ordinal) {
+	auto it = m.importStubs.find({module, ordinal});
+	if (it == m.importStubs.end())
+		throw CpuException("native call of an unknown import");
+	return it->second;
+}
+
+uint32_t Ctx::callImport(const char *module, int ordinal, const Args &a) {
+	return m.callGuest(m.trapSel, importStub(m, module, ordinal), true, a.words);
+}
+
+void Ctx::callImportRegs(const char *module, int ordinal, Regs &r, const Args &a) {
+	callRegs(-1, importStub(m, module, ordinal), true, r, a);
+}
+
 void Ctx::poll() {
 	m.waitUntilUs(m.nowUs() + 1000);
 }
 
 Regs Ctx::entryRegs() const {
-	return {(uint16_t)entryR[R_AX], (uint16_t)entryR[R_BX], (uint16_t)entryR[R_CX], (uint16_t)entryR[R_DX],
-	        (uint16_t)entryR[R_SI], (uint16_t)entryR[R_DI], cpu.s[S_ES].sel};
+	Regs r{(uint16_t)entryR[R_AX], (uint16_t)entryR[R_BX], (uint16_t)entryR[R_CX], (uint16_t)entryR[R_DX],
+	       (uint16_t)entryR[R_SI], (uint16_t)entryR[R_DI], cpu.s[S_ES].sel};
+	r.fs = cpu.s[S_FS].sel;
+	r.gs = cpu.s[S_GS].sel;
+	return r;
 }
 
 void Ctx::callOriginal() {

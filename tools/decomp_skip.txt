@@ -6,3 +6,4 @@ sub_25_12DA   # Real arithmetic helpers: result in dx:bx:ax, a native call only 
 sub_25_13DD
 sub_25_*      # runtime internals: results in flags or dx:bx:ax (Real), register conventions
 VerbMenu      # waits for mouse input: the native timing changes when script input arrives (verifier diff in Room19Enter)
+SaveSlotList  # load/save dialog: the decompiled version draws garbage when interrupts arrive while it runs (look.txt with HWSAGA_VERIFY=SYS_WriteLn); the verifier (interrupts held) sees no difference - not found yet
