@@ -113,8 +113,9 @@ Zeichenmodus 3 (Farbumsetzung, 24:1451/1F35/5438/552F) und die Statuszeile (24:3
 Raumskripte erzeugt `tools/derive_room.py SEG:OFF Name` als C++ (switch über Verb und
 Aktion, if über Story-Flags). Unbekannte Befehle brechen mit Adresse ab, statt falsch
 übersetzt zu werden. Derzeit kommt das Werkzeug mit 63 der 67 Raumskripte durch; es fehlen 9:2018 (Objektfelder,
-`imul … 0x377`), 7:1E1C (Bildzähler als Zufall) sowie 7:0128 und 9:14E9 (`push ds`). Auch die
-Räume mit zwei Skripten je nach Story-Flag (0A, 0F, 20, 25, 28) sind noch Original.
+`imul … 0x377`), 7:1E1C (Bildzähler als Zufall) sowie 7:0128 und 9:14E9 (`push ds`). Die Räume mit
+mehreren Skripten je nach Story-Flag (0A, 0F, 20, 25, 28, 3C) sind als Room0FaAction usw.
+nativ; Ausnahmen: 1:3FF5 (Raum 0A mit Flag 2580, per Sprung nicht erreichbar) und 9:14E9.
 Bereichsabfragen (`case Flag of 0..1: … 2..3: …`) verfolgt es mit dem Wertebereich jedes
 Flags auf dem Pfad, so dass schon entschiedene Vergleiche keinen Zweig erzeugen. Geprüft
 wurden die Skripte zusätzlich mit je einem Lauf pro Raum (Sprung hinein, Verben 1, 3, 4, 5,
@@ -157,7 +158,9 @@ mit dem Skriptbefehl `action` auslösen), `tests/rooms1.txt` (springt per `poke`
 `g_room`/`g_leaveRoom` in die Räume 2, 3, 6, 7 und 8 und untersucht dort alle Hotspots;
 prüft nur über den Verifier), `tests/rooms2.txt` und `tests/rooms3.txt` (ebenso für die
 Räume B–E, 10, 11, 14 und 15–1A, 9; Raum 9 zuletzt, weil er einen Dialog startet),
-`tests/rooms4.txt` bis `tests/rooms6.txt` (die Räume 13–3E), `tests/look.txt` (gleicher Spielstand: Felsen, Sternbilder, Mondauto, Boden untersuchen,
+`tests/rooms4.txt` bis `tests/rooms6.txt` (die Räume 13–3E), `tests/rooms7.txt` und
+`tests/rooms8.txt` (Räume mit Flag-Varianten: Flag per `poke` setzen, dann hineinspringen),
+`tests/look.txt` (gleicher Spielstand: Felsen, Sternbilder, Mondauto, Boden untersuchen,
 Tunnel links).
 
 `regress.sh` gibt jedem Lauf einen eigenen Speicherordner (`HWSAGA_SAVEDIR`) mit Kopien

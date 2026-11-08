@@ -348,6 +348,10 @@ class Emit:
                         parts.append('.w(%s)' % a[1])
                     elif a[0] == 'g16':
                         parts.append('.w(c.g16(0x%04X))' % a[1])
+                    elif a[0] == 'dptr':
+                        parts.append('.p(c.ds(0x%04X))' % a[1])
+                    else:
+                        raise Unsupported('argument ' + repr(a))
                 comment = ' // ' + name
                 strs = [a[2] for a in args if a[0] == 'str' and a[2] != '""']
                 if strs:
@@ -450,6 +454,8 @@ def main():
     out.append('}')
     if not any(l.lstrip().startswith('say(') for l in out):
         out = [l for l in out if not l.startswith('\tauto say = ')]  # a script without speech
+    if not any('switch (act)' in l for l in out):
+        out = [l.replace(', act = c.g16(G_ACTION);', ';') for l in out]
     if not any('SEG' in l for l in out if not l.startswith('\tconstexpr int SEG')):
         out = [l for l in out if not l.startswith('\tconstexpr int SEG')]
     print('\n'.join(out))
