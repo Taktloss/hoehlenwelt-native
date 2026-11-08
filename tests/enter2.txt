@@ -1,0 +1,13 @@
+# Enters room 0A with flag 2580 set (RunCurrentRoom variant 2:0904, starts a
+# cutscene) and room 27 (2:1E34, copies the hero sprite table), verifier only.
+3000 key 1
+6000 key 1
+9000 key 1
+11000 poke 26 0xFC0C 0x27
+11000 poke 26 0xFBD9 1
+17000 shot t27
+18000 poke 26 0x2580 1
+18000 poke 26 0xFC0C 0x0A
+18000 poke 26 0xFBD9 1
+24000 shot t0A
+26000 quit

@@ -11050,6 +11050,1965 @@ void OverviewSetupB(Ctx &c) {
 	}
 }
 
+// Room entry procedures called by RunCurrentRoom (2:317A): waypoints,
+// LoadRoom, RoomLoop (verifier boundary) and freeing the room resources.
+
+// procedure Room01Enter   (2:0002), derived by tools/derive_setup.py
+void Room01Enter(Ctx &c) {
+	c.s8(0xFBF7, 9);
+	c.s16(0xE0C0, 0xAD);
+	c.s16(0xE0C2, 0x105);
+	c.s16(0xE0C4, 0x133);
+	c.s16(0xE0C6, 0x11E);
+	c.s16(0xE0C8, 0x133);
+	c.s16(0xE0CA, 0x147);
+	c.s16(0xE0CC, 0x1AE);
+	c.s16(0xE0CE, 0x147);
+	c.s16(0xE0D0, 0x1AE);
+	c.s16(0xE0D2, 0x11E);
+	c.s16(0xE0D4, 0x191);
+	c.s16(0xE0D6, 0x118);
+	c.s16(0xE0D8, 0x58);
+	c.s16(0xE0DA, 0x104);
+	c.s8(0xFC04, 7);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x1).w(0x262).w(0x5A00).w(0x860).w(0x7AFD).w(0x8F0).w(0xD180)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0xD)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x3)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x4)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x5)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x6)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x7)); // SampleFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x3)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x3)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x3)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0x1)); // SpriteSetFree
+}
+
+// procedure Room02Enter   (2:00F0), derived by tools/derive_setup.py
+void Room02Enter(Ctx &c) {
+	c.s8(0xFBF7, 12);
+	c.s16(0xE0C0, 0x1DB);
+	c.s16(0xE0C2, 0x16C);
+	c.s16(0xE0C4, 0x203);
+	c.s16(0xE0C6, 0x143);
+	c.s16(0xE0C8, 0x1E7);
+	c.s16(0xE0CA, 0x126);
+	c.s16(0xE0CC, 0x21E);
+	c.s16(0xE0CE, 0x143);
+	c.s16(0xE0D0, 0x1C5);
+	c.s16(0xE0D2, 0x16C);
+	c.s16(0xE0D4, 0x1B9);
+	c.s16(0xE0D6, 0x16C);
+	c.s16(0xE0D8, 0x1A8);
+	c.s16(0xE0DA, 0x14F);
+	c.s16(0xE0DC, 0x1A2);
+	c.s16(0xE0DE, 0x14D);
+	c.s16(0xE0E0, 0x19C);
+	c.s16(0xE0E2, 0x13C);
+	c.s16(0xE0E4, 0x196);
+	c.s16(0xE0E6, 0x13B);
+	c.s8(0xFC04, 3);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x2).w(0x264).w(0xFD9E).w(0x860).w(0x5886).w(0x8F0).w(0xD584)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x6)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
+}
+
+// procedure Room03Enter   (2:01AF), derived by tools/derive_setup.py
+void Room03Enter(Ctx &c) {
+	c.s8(0xFBF7, 8);
+	c.s16(0xE0C0, 0x75);
+	c.s16(0xE0C2, 0x110);
+	c.s16(0xE0C4, 0xB0);
+	c.s16(0xE0C6, 0x126);
+	c.s16(0xE0C8, 0xB0);
+	c.s16(0xE0CA, 0xFD);
+	c.s16(0xE0CC, 0xB7);
+	c.s16(0xE0CE, 0xF7);
+	c.s16(0xE0D0, 0x1DA);
+	c.s16(0xE0D2, 0xFD);
+	c.s16(0xE0D4, 0x1DA);
+	c.s16(0xE0D6, 0x126);
+	c.s8(0xFC04, 6);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	if (c.g8(0x23E7)) {
+		if (c.g8(0x23E4)) {
+			if (c.g8(0x23DF)) {
+				c.callFar(2, 0x3818, Args().w(0x3).w(0x268).w(0x47C).w(0x860).w(0x2B8B).w(0x8F0).w(0xD988)); // LoadRoom
+			} else {
+				if (c.g8(0x23E2)) {
+					c.callFar(2, 0x3818, Args().w(0x3).w(0x268).w(0x47C).w(0x85F).w(0xFE94).w(0x8F0).w(0xD988)); // LoadRoom
+				} else {
+					c.callFar(2, 0x3818, Args().w(0x3).w(0x268).w(0x47C).w(0x85F).w(0xD18D).w(0x8F0).w(0xD988)); // LoadRoom
+				}
+			}
+		} else {
+			c.callFar(2, 0x3818, Args().w(0x3).w(0x268).w(0x47C).w(0x85F).w(0x7C32).w(0x8F0).w(0xD988)); // LoadRoom
+		}
+	} else {
+		c.callFar(2, 0x3818, Args().w(0x3).w(0x26B).w(0x2282).w(0x85F).w(0xA8B1).w(0x8F0).w(0xD988)); // LoadRoom
+	}
+	c.callFar(4, 0x1F4A, Args().w(0x10)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x3)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x4)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x5)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x6)); // SampleFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x2)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x2)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x2)); // SpriteSetFree
+}
+
+// procedure Room04Enter   (2:0309), derived by tools/derive_setup.py
+void Room04Enter(Ctx &c) {
+	c.s8(0xFBF7, 6);
+	c.s16(0xE0C0, 0xC);
+	c.s16(0xE0C2, 0x139);
+	c.s16(0xE0C4, 0xC);
+	c.s16(0xE0C6, 0xD6);
+	c.s16(0xE0C8, 0x20D);
+	c.s16(0xE0CA, 0x139);
+	c.s16(0xE0CC, 0x264);
+	c.s16(0xE0CE, 0x139);
+	c.s8(0xFC04, 3);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x4).w(0x26E).w(0x32B0).w(0x85F).w(0x564A).w(0x8F0).w(0xDD8C)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+}
+
+// procedure Room06Enter   (2:06E0), derived by tools/derive_setup.py
+void Room06Enter(Ctx &c) {
+	c.s8(0xFBF7, 6);
+	c.s16(0xE0C0, 0x1B5);
+	c.s16(0xE0C2, 0xEA);
+	c.s16(0xE0C4, 0x101);
+	c.s16(0xE0C6, 0xEA);
+	c.s16(0xE0C8, 0xBF);
+	c.s16(0xE0CA, 0xF9);
+	c.s16(0xE0CC, 0x1B5);
+	c.s16(0xE0CE, 0xD0);
+	c.s8(0xFC04, 3);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x6).w(0x272).w(0xE12A).w(0x85F).w(0x34E4).w(0x8F0).w(0xE594)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x3)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x4)); // SampleFree
+}
+
+// procedure Room07Enter   (2:0765), derived by tools/derive_setup.py
+void Room07Enter(Ctx &c) {
+	c.s8(0xFBF7, 10);
+	c.s16(0xE0C0, 0x73);
+	c.s16(0xE0C2, 0x128);
+	c.s16(0xE0C4, 0x188);
+	c.s16(0xE0C6, 0x145);
+	c.s16(0xE0C8, 0x1E4);
+	c.s16(0xE0CA, 0x163);
+	c.s16(0xE0CC, 0x210);
+	c.s16(0xE0CE, 0x163);
+	c.s16(0xE0D0, 0x22D);
+	c.s16(0xE0D2, 0x167);
+	c.s16(0xE0D4, 0x1B9);
+	c.s16(0xE0D6, 0x15D);
+	c.s16(0xE0D8, 0x73);
+	c.s16(0xE0DA, 0xF8);
+	c.s16(0xE0DC, 0x95);
+	c.s16(0xE0DE, 0xF8);
+	c.s8(0xFC04, 4);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x7).w(0x274).w(0x9B1F).w(0x85F).w(0xEF6).w(0x8F0).w(0xE998)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x9)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x3)); // SampleFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+}
+
+// procedure Room08Enter   (2:081F), derived by tools/derive_setup.py
+void Room08Enter(Ctx &c) {
+	c.s8(0xFBF7, 2);
+	c.s8(0xFC04, 5);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x8).w(0x278).w(0x11B4).w(0x858).w(0x3B00).w(0x8F0).w(0xED9C)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x6)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x3)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x6)); // SpriteSetFree
+}
+
+// procedure Room09Enter   (2:0877), derived by tools/derive_setup.py
+void Room09Enter(Ctx &c) {
+	c.s8(0xFBF7, 2);
+	c.s8(0xFC04, 10);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x9).w(0x27B).w(0x4890).w(0x858).w(0x3B00).w(0x8F0).w(0xF1A0)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x10)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x8)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0x2)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x51EB)).w(0x7)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x5562)).w(0x3)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x58D9)).w(0x3)); // SpriteSetFree
+}
+
+// procedure Room0AaEnter   (2:0904), derived by tools/derive_setup.py
+void Room0AaEnter(Ctx &c) {
+	c.s8(0xFBF7, 2);
+	c.s8(0xFC04, 5);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0xA).w(0x27E).w(0x78BC).w(0x858).w(0x3B00).w(0x8F0).w(0xF5A4)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x0)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x1)); // SpriteSetFree
+}
+
+// procedure Room0AbEnter   (2:0955), derived by tools/derive_setup.py
+void Room0AbEnter(Ctx &c) {
+	c.s8(0xFBF7, 4);
+	c.s16(0xE0C0, 0x52);
+	c.s16(0xE0C2, 0x137);
+	c.s16(0xE0C4, 0x11A);
+	c.s16(0xE0C6, 0x13F);
+	c.s8(0xFC04, 4);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0xA).w(0x4C4).w(0xB400).w(0x85C).w(0x3AAA).w(0x8F0).w(0xF5A4)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+}
+
+// procedure Room0BEnter   (2:09B9), derived by tools/derive_setup.py
+void Room0BEnter(Ctx &c) {
+	c.s8(0xFBF7, 3);
+	c.s16(0xE0C0, 0x14D);
+	c.s16(0xE0C2, 0xDF);
+	c.s8(0xFC04, 8);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0xB).w(0x281).w(0xA7ED).w(0x85E).w(0xEC02).w(0x8F0).w(0xF9A8)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x51EB)).w(0x4)); // SpriteSetFree
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
+}
+
+// procedure Room0CEnter   (2:0A48), derived by tools/derive_setup.py
+void Room0CEnter(Ctx &c) {
+	c.s8(0xFBF7, 4);
+	c.s16(0xE0C0, 0x1BF);
+	c.s16(0xE0C2, 0x13D);
+	c.s16(0xE0C4, 0xC1);
+	c.s16(0xE0C6, 0x143);
+	c.s8(0xFC04, 3);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0xC).w(0x285).w(0x2B24).w(0x85E).w(0xAD92).w(0x8F0).w(0xFDAC)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0xC)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x3)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x4)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x5)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x6)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x7)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x8)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x9)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0xA)); // SampleFree
+}
+
+// procedure Room0DEnter   (2:0ADF), derived by tools/derive_setup.py
+void Room0DEnter(Ctx &c) {
+	c.s8(0xFBF7, 4);
+	c.s16(0xE0C0, 0xAC);
+	c.s16(0xE0C2, 0x141);
+	c.s16(0xE0C4, 0x1AA);
+	c.s16(0xE0C6, 0x13B);
+	c.s8(0xFC04, 3);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0xD).w(0x288).w(0xA1AA).w(0x85E).w(0x8E2E).w(0x8F0).w(0xFDAC)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x3)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x4)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x5)); // SampleFree
+}
+
+// procedure Room0EEnter   (2:0B53), derived by tools/derive_setup.py
+void Room0EEnter(Ctx &c) {
+	if (c.g8(0x241E)) {
+		c.s8(0xFBF7, 6);
+		c.s16(0xE0C0, 0x1BF);
+		c.s16(0xE0C2, 0x13D);
+		c.s16(0xE0C4, 0xE3);
+		c.s16(0xE0C6, 0x143);
+		c.s16(0xE0C8, 0xE3);
+		c.s16(0xE0CA, 0x157);
+		c.s16(0xE0CC, 0xC0);
+		c.s16(0xE0CE, 0x143);
+	} else {
+		c.s8(0xFBF7, 4);
+		c.s16(0xE0C0, 0x1BF);
+		c.s16(0xE0C2, 0x13D);
+		c.s16(0xE0C4, 0xC1);
+		c.s16(0xE0C6, 0x143);
+	}
+	c.s8(0xFC04, 3);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	if (c.g8(0x241E)) {
+		c.callFar(2, 0x3818, Args().w(0xE).w(0x28C).w(0x1930).w(0x85E).w(0x6F20).w(0x8F0).w(0xFDAC)); // LoadRoom
+	} else {
+		c.callFar(2, 0x3818, Args().w(0xE).w(0x28C).w(0x1930).w(0x85E).w(0xAD92).w(0x8F0).w(0xFDAC)); // LoadRoom
+	}
+	c.callFar(4, 0x1F4A, Args().w(0x8)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x3)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x4)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x5)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x6)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x7)); // SampleFree
+}
+
+// procedure Room0FaEnter   (2:0CC2), derived by tools/derive_setup.py
+void Room0FaEnter(Ctx &c) {
+	c.s8(0xFBF7, 3);
+	c.s16(0xE0C0, 0xFA);
+	c.s16(0xE0C2, 0x132);
+	c.s8(0xFC04, 8);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0xF).w(0x535).w(0x3441).w(0x859).w(0x349A).w(0x8F0).w(0xF9A8)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x51EB)).w(0x4)); // SpriteSetFree
+}
+
+// procedure Room0FbEnter   (2:0C35), derived by tools/derive_setup.py
+void Room0FbEnter(Ctx &c) {
+	c.s8(0xFBF7, 3);
+	c.s16(0xE0C0, 0xFA);
+	c.s16(0xE0C2, 0x132);
+	c.s8(0xFC04, 9);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0xF).w(0x28F).w(0x9134).w(0x85E).w(0x4F2E).w(0x8F0).w(0xF9A8)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x51EB)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x5562)).w(0x1)); // SpriteSetFree
+}
+
+// procedure Room10Enter   (2:0D51), derived by tools/derive_setup.py
+void Room10Enter(Ctx &c) {
+	c.s8(0xFBF7, 2);
+	c.s8(0xFC04, 3);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x10).w(0x293).w(0xD9A).w(0x858).w(0x3B00).w(0x8F1).w(0x1B0)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+}
+
+// procedure Room11Enter   (2:0D8A), derived by tools/derive_setup.py
+void Room11Enter(Ctx &c) {
+	c.s8(0xFBF7, 4);
+	c.s16(0xE0C0, 0xAC);
+	c.s16(0xE0C2, 0x141);
+	c.s16(0xE0C4, 0x189);
+	c.s16(0xE0C6, 0x15A);
+	c.s8(0xFC04, 3);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x11).w(0x294).w(0x122B).w(0x85E).w(0x2FC4).w(0x8F0).w(0xFDAC)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x3)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x4)); // SampleFree
+}
+
+// procedure Room12Enter   (2:0DF7), derived by tools/derive_setup.py
+void Room12Enter(Ctx &c) {
+	c.s8(0xFBF7, 4);
+	c.s16(0xE0C0, 0x1BF);
+	c.s16(0xE0C2, 0x13D);
+	c.s16(0xE0C4, 0xC1);
+	c.s16(0xE0C6, 0x143);
+	c.s8(0xFC04, 4);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x12).w(0x297).w(0x85A0).w(0x85E).w(0xAD92).w(0x8F0).w(0xFDAC)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x6)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x3)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x4)); // SampleFree
+}
+
+// procedure Room13Enter   (2:0E70), derived by tools/derive_setup.py
+void Room13Enter(Ctx &c) {
+	c.s8(0xFBF7, 4);
+	c.s16(0xE0C0, 0x1BF);
+	c.s16(0xE0C2, 0x13D);
+	c.s16(0xE0C4, 0xC1);
+	c.s16(0xE0C6, 0x143);
+	c.s8(0xFC04, 4);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x13).w(0x29A).w(0xFF37).w(0x85E).w(0xAD92).w(0x8F0).w(0xFDAC)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x3)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x4)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x5)); // SampleFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+}
+
+// procedure Room14Enter   (2:0EF0), derived by tools/derive_setup.py
+void Room14Enter(Ctx &c) {
+	c.s8(0xFBF7, 2);
+	c.s8(0xFC04, 9);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x14).w(0x29E).w(0x7668).w(0x85E).w(0x106C).w(0x8F0).w(0xF9A8)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x51EB)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x5562)).w(0x4)); // SpriteSetFree
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
+}
+
+// procedure Room15Enter   (2:0F7F), derived by tools/derive_setup.py
+void Room15Enter(Ctx &c) {
+	c.s8(0xFBF7, 2);
+	c.s8(0xFC04, 4);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x15).w(0x2A1).w(0xF903).w(0x858).w(0x3B00).w(0x8F1).w(0x5B4)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x2)); // SpriteSetFree
+}
+
+// procedure Room16Enter   (2:0FC4), derived by tools/derive_setup.py
+void Room16Enter(Ctx &c) {
+	c.s8(0xFBF7, 10);
+	c.s16(0xE0C0, 0x115);
+	c.s16(0xE0C2, 0x140);
+	c.s16(0xE0C4, 0x115);
+	c.s16(0xE0C6, 0x11A);
+	c.s16(0xE0C8, 0x152);
+	c.s16(0xE0CA, 0x122);
+	c.s16(0xE0CC, 0x102);
+	c.s16(0xE0CE, 0x10B);
+	c.s16(0xE0D0, 0x115);
+	c.s16(0xE0D2, 0xFF);
+	c.s16(0xE0D4, 0xEB);
+	c.s16(0xE0D6, 0xF4);
+	c.s16(0xE0D8, 0xD7);
+	c.s16(0xE0DA, 0xF1);
+	c.s16(0xE0DC, 0x136);
+	c.s16(0xE0DE, 0xF1);
+	c.s8(0xFC04, 5);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x16).w(0x2A4).w(0xE532).w(0x85C).w(0x193C).w(0x8F1).w(0x9B8)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x9)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x14)); // SpriteSetFree
+}
+
+// procedure Room17Enter   (2:1075), derived by tools/derive_setup.py
+void Room17Enter(Ctx &c) {
+	c.s8(0xFBF7, 2);
+	c.s8(0xFC04, 9);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x17).w(0x2A7).w(0xBA1F).w(0x858).w(0x3B00).w(0x8F1).w(0xDBC)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x2)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x8)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x7)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0x2)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x51EB)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x5562)).w(0x1)); // SpriteSetFree
+}
+
+// procedure Room18Enter   (2:10F6), derived by tools/derive_setup.py
+void Room18Enter(Ctx &c) {
+	c.s8(0xFBF7, 11);
+	c.s16(0xE0C0, 0x97);
+	c.s16(0xE0C2, 0x186);
+	c.s16(0xE0C4, 0x97);
+	c.s16(0xE0C6, 0x164);
+	c.s16(0xE0C8, 0x128);
+	c.s16(0xE0CA, 0x17A);
+	c.s16(0xE0CC, 0x128);
+	c.s16(0xE0CE, 0x15C);
+	c.s16(0xE0D0, 0x1A2);
+	c.s16(0xE0D2, 0x17A);
+	c.s16(0xE0D4, 0x202);
+	c.s16(0xE0D6, 0x175);
+	c.s16(0xE0D8, 0x261);
+	c.s16(0xE0DA, 0x186);
+	c.s16(0xE0DC, 0x23F);
+	c.s16(0xE0DE, 0x16B);
+	c.s16(0xE0E0, 0x261);
+	c.s16(0xE0E2, 0x14C);
+	c.s8(0xFC04, 7);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x18).w(0x4C7).w(0xE1C9).w(0x85B).w(0xF51A).w(0x8F1).w(0x11C0)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x5)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0xE)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0x1)); // SpriteSetFree
+}
+
+// procedure Room19Enter   (2:11CB), derived by tools/derive_setup.py
+void Room19Enter(Ctx &c) {
+	c.s8(0xFBF7, 10);
+	c.s16(0xE0C0, 0x76);
+	c.s16(0xE0C2, 0x15F);
+	c.s16(0xE0C4, 0x121);
+	c.s16(0xE0C6, 0x168);
+	c.s16(0xE0C8, 0x121);
+	c.s16(0xE0CA, 0x141);
+	c.s16(0xE0CC, 0x1B3);
+	c.s16(0xE0CE, 0x13D);
+	c.s16(0xE0D0, 0x20F);
+	c.s16(0xE0D2, 0x12B);
+	c.s16(0xE0D4, 0x21E);
+	c.s16(0xE0D6, 0x11C);
+	c.s16(0xE0D8, 0x78);
+	c.s16(0xE0DA, 0x15F);
+	c.s16(0xE0DC, 0x56);
+	c.s16(0xE0DE, 0x13D);
+	c.s8(0xFC04, 4);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x19).w(0x4CA).w(0xF86B).w(0x85B).w(0xCDE5).w(0x8F1).w(0x15C4)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0xB)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+}
+
+// procedure Room1AEnter   (2:1277), derived by tools/derive_setup.py
+void Room1AEnter(Ctx &c) {
+	c.s8(0xFBF7, 4);
+	c.s16(0xE0C0, 0xBC);
+	c.s16(0xE0C2, 0x184);
+	c.s16(0xE0C4, 0xBC);
+	c.s16(0xE0C6, 0x172);
+	c.s8(0xFC04, 4);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x1A).w(0x4CE).w(0x43AB).w(0x85B).w(0xAD2A).w(0x8F1).w(0x19C8)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+}
+
+// procedure Room1BEnter   (2:12D4), derived by tools/derive_setup.py
+void Room1BEnter(Ctx &c) {
+	c.s8(0xFBF7, 16);
+	c.s16(0xE0C0, 0xA8);
+	c.s16(0xE0C2, 0xBA);
+	c.s16(0xE0C4, 0x97);
+	c.s16(0xE0C6, 0xCB);
+	c.s16(0xE0C8, 0x84);
+	c.s16(0xE0CA, 0xCB);
+	c.s16(0xE0CC, 0x7C);
+	c.s16(0xE0CE, 0xD3);
+	c.s16(0xE0D0, 0x67);
+	c.s16(0xE0D2, 0xD3);
+	c.s16(0xE0D4, 0x63);
+	c.s16(0xE0D6, 0xD7);
+	c.s16(0xE0D8, 0xA);
+	c.s16(0xE0DA, 0xD7);
+	c.s16(0xE0DC, 0xA);
+	c.s16(0xE0DE, 0x13D);
+	c.s16(0xE0E0, 0x79);
+	c.s16(0xE0E2, 0x159);
+	c.s16(0xE0E4, 0xCE);
+	c.s16(0xE0E6, 0x15F);
+	c.s16(0xE0E8, 0x1B4);
+	c.s16(0xE0EA, 0x15F);
+	c.s16(0xE0EC, 0x276);
+	c.s16(0xE0EE, 0x13B);
+	c.s16(0xE0F0, 0x276);
+	c.s16(0xE0F2, 0xFF);
+	c.s16(0xE0F4, 0x21C);
+	c.s16(0xE0F6, 0xFF);
+	c.s8(0xFC04, 5);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x1B).w(0x2AA).w(0xD7B9).w(0x85D).w(0xE640).w(0x8F1).w(0x1DCC)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0xA)); // RoomLoop
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x4)); // SpriteSetFree
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+}
+
+// procedure Room1CEnter   (2:13DB), derived by tools/derive_setup.py
+void Room1CEnter(Ctx &c) {
+	c.s8(0xFBF7, 8);
+	c.s16(0xE0C0, 0xB9);
+	c.s16(0xE0C2, 0x164);
+	c.s16(0xE0C4, 0x10D);
+	c.s16(0xE0C6, 0x164);
+	c.s16(0xE0C8, 0x11C);
+	c.s16(0xE0CA, 0x155);
+	c.s16(0xE0CC, 0x132);
+	c.s16(0xE0CE, 0x11E);
+	c.s16(0xE0D0, 0x1B3);
+	c.s16(0xE0D2, 0x9D);
+	c.s16(0xE0D4, 0x8F);
+	c.s16(0xE0D6, 0x164);
+	c.s8(0xFC04, 3);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x1C).w(0x2AD).w(0xE1F8).w(0x85D).w(0xC215).w(0x8F1).w(0x21D0)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+}
+
+// procedure Room1DEnter   (2:1463), derived by tools/derive_setup.py
+void Room1DEnter(Ctx &c) {
+	c.s8(0xFBF7, 12);
+	c.s16(0xE0C0, 0x86);
+	c.s16(0xE0C2, 0x15D);
+	c.s16(0xE0C4, 0xFF);
+	c.s16(0xE0C6, 0x148);
+	c.s16(0xE0C8, 0xFF);
+	c.s16(0xE0CA, 0x121);
+	c.s16(0xE0CC, 0x7E);
+	c.s16(0xE0CE, 0x118);
+	c.s16(0xE0D0, 0x58);
+	c.s16(0xE0D2, 0x118);
+	c.s16(0xE0D4, 0x44);
+	c.s16(0xE0D6, 0x104);
+	c.s16(0xE0D8, 0x7E);
+	c.s16(0xE0DA, 0xCA);
+	c.s16(0xE0DC, 0xBF);
+	c.s16(0xE0DE, 0xB0);
+	c.s16(0xE0E0, 0xC9);
+	c.s16(0xE0E2, 0xA6);
+	c.s16(0xE0E4, 0xC3);
+	c.s16(0xE0E6, 0xA0);
+	c.s8(0xFC04, 3);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x1D).w(0x2B1).w(0xA5FA).w(0x85D).w(0x9C83).w(0x8F1).w(0x25D4)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+}
+
+// procedure Room1EEnter   (2:1514), derived by tools/derive_setup.py
+void Room1EEnter(Ctx &c) {
+	c.s8(0xFBF7, 12);
+	c.s16(0xE0C0, 0x49);
+	c.s16(0xE0C2, 0x134);
+	c.s16(0xE0C4, 0x5C);
+	c.s16(0xE0C6, 0xE2);
+	c.s16(0xE0C8, 0x5C);
+	c.s16(0xE0CA, 0xC3);
+	c.s16(0xE0CC, 0x9E);
+	c.s16(0xE0CE, 0xDE);
+	c.s16(0xE0D0, 0x9F);
+	c.s16(0xE0D2, 0xD0);
+	c.s16(0xE0D4, 0x129);
+	c.s16(0xE0D6, 0xD0);
+	c.s16(0xE0D8, 0x87);
+	c.s16(0xE0DA, 0x172);
+	c.s16(0xE0DC, 0x168);
+	c.s16(0xE0DE, 0xC4);
+	c.s16(0xE0E0, 0x19A);
+	c.s16(0xE0E2, 0xA9);
+	c.s16(0xE0E4, 0x1C6);
+	c.s16(0xE0E6, 0x97);
+	c.s8(0xFC04, 3);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x1E).w(0x2B5).w(0x3A61).w(0x85D).w(0x7791).w(0x8F1).w(0x29D8)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0xA)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+}
+
+// procedure Room1FEnter   (2:15CC), derived by tools/derive_setup.py
+void Room1FEnter(Ctx &c) {
+	c.s8(0xFBF7, 9);
+	c.s16(0xE0C0, 0x29);
+	c.s16(0xE0C2, 0x16E);
+	c.s16(0xE0C4, 0x88);
+	c.s16(0xE0C6, 0x157);
+	c.s16(0xE0C8, 0xA8);
+	c.s16(0xE0CA, 0x143);
+	c.s16(0xE0CC, 0xA8);
+	c.s16(0xE0CE, 0x137);
+	c.s16(0xE0D0, 0x9B);
+	c.s16(0xE0D2, 0x12C);
+	c.s16(0xE0D4, 0x88);
+	c.s16(0xE0D6, 0x138);
+	c.s16(0xE0D8, 0x80);
+	c.s16(0xE0DA, 0x130);
+	c.s8(0xFC04, 3);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x1F).w(0x538).w(0xAFF5).w(0x859).w(0x126E).w(0x8F1).w(0x2DDC)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+}
+
+// procedure Room20aEnter   (2:17A4), derived by tools/derive_setup.py
+void Room20aEnter(Ctx &c) {
+	c.s8(0xFBF7, 2);
+	c.s8(0xFC04, 6);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x20).w(0x2E8).w(0xEBA1).w(0x858).w(0x3B00).w(0x8F1).w(0x31E0)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x0)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x1)); // SpriteSetFree
+}
+
+// procedure Room20bEnter   (2:1659), derived by tools/derive_setup.py
+void Room20bEnter(Ctx &c) {
+	c.s8(0xFBF7, 19);
+	c.s16(0xE0C0, 0x14F);
+	c.s16(0xE0C2, 0x15D);
+	c.s16(0xE0C4, 0xF9);
+	c.s16(0xE0C6, 0x142);
+	c.s16(0xE0C8, 0xFB);
+	c.s16(0xE0CA, 0x142);
+	c.s16(0xE0CC, 0xFB);
+	c.s16(0xE0CE, 0x139);
+	c.s16(0xE0D0, 0x166);
+	c.s16(0xE0D2, 0x139);
+	c.s16(0xE0D4, 0x166);
+	c.s16(0xE0D6, 0x142);
+	c.s16(0xE0D8, 0x16A);
+	c.s16(0xE0DA, 0x142);
+	c.s16(0xE0DC, 0x189);
+	c.s16(0xE0DE, 0x154);
+	c.s16(0xE0E0, 0x189);
+	c.s16(0xE0E2, 0x15F);
+	c.s16(0xE0E4, 0x133);
+	c.s16(0xE0E6, 0x154);
+	c.s16(0xE0E8, 0x133);
+	c.s16(0xE0EA, 0x15F);
+	c.s16(0xE0EC, 0xB9);
+	c.s16(0xE0EE, 0x154);
+	c.s16(0xE0F0, 0xB9);
+	c.s16(0xE0F2, 0x164);
+	c.s16(0xE0F4, 0x10E);
+	c.s16(0xE0F6, 0x154);
+	c.s16(0xE0F8, 0x10E);
+	c.s16(0xE0FA, 0x164);
+	c.s16(0xE0FC, 0x28);
+	c.s16(0xE0FE, 0x157);
+	c.s16(0xE100, 0x90);
+	c.s16(0xE102, 0x157);
+	c.s8(0xFC04, 6);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	if (c.g8(0x2551)) {
+		c.callFar(2, 0x3818, Args().w(0x20).w(0x540).w(0x1705).w(0x858).w(0x7A1E).w(0x8F1).w(0x31E0)); // LoadRoom
+	} else {
+		c.callFar(2, 0x3818, Args().w(0x20).w(0x53C).w(0x71A8).w(0x858).w(0x7A1E).w(0x8F1).w(0x31E0)); // LoadRoom
+	}
+	c.callFar(4, 0x1F4A, Args().w(0x11)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x1)); // SpriteSetFree
+}
+
+// procedure Room21Enter   (2:1801), derived by tools/derive_setup.py
+void Room21Enter(Ctx &c) {
+	c.s8(0xFBF7, 2);
+	c.s8(0xFC04, 3);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x21).w(0x4D1).w(0x2C55).w(0x858).w(0x3B00).w(0x8F1).w(0x35E4)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+}
+
+// procedure Room22Enter   (2:183A), derived by tools/derive_setup.py
+void Room22Enter(Ctx &c) {
+	c.s8(0xFBF7, 2);
+	c.s8(0xFC04, 3);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	if (c.g8(0x25C7)) {
+		c.callFar(2, 0x3818, Args().w(0x22).w(0x2EC).w(0x80C7).w(0x858).w(0x3B00).w(0x8F1).w(0x39E8)); // LoadRoom
+	} else {
+		c.callFar(2, 0x3818, Args().w(0x22).w(0x4D4).w(0xEB3A).w(0x858).w(0x3B00).w(0x8F1).w(0x39E8)); // LoadRoom
+	}
+	c.callFar(4, 0x1F4A, Args().w(0x0)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+}
+
+// procedure Room23Enter   (2:189C), derived by tools/derive_setup.py
+void Room23Enter(Ctx &c) {
+	c.s8(0xFBF7, 16);
+	c.s16(0xE0C0, 0x3B);
+	c.s16(0xE0C2, 0x188);
+	c.s16(0xE0C4, 0xB0);
+	c.s16(0xE0C6, 0x14F);
+	c.s16(0xE0C8, 0xF7);
+	c.s16(0xE0CA, 0x136);
+	c.s16(0xE0CC, 0xF7);
+	c.s16(0xE0CE, 0x11E);
+	c.s16(0xE0D0, 0x137);
+	c.s16(0xE0D2, 0x14F);
+	c.s16(0xE0D4, 0x1DD);
+	c.s16(0xE0D6, 0x14F);
+	c.s16(0xE0D8, 0x1FB);
+	c.s16(0xE0DA, 0x131);
+	c.s16(0xE0DC, 0x1FB);
+	c.s16(0xE0DE, 0x11B);
+	c.s16(0xE0E0, 0x1F5);
+	c.s16(0xE0E2, 0x145);
+	c.s16(0xE0E4, 0x1E5);
+	c.s16(0xE0E6, 0x105);
+	c.s16(0xE0E8, 0x1F5);
+	c.s16(0xE0EA, 0x16D);
+	c.s16(0xE0EC, 0x20C);
+	c.s16(0xE0EE, 0x184);
+	c.s16(0xE0F0, 0x24A);
+	c.s16(0xE0F2, 0x184);
+	c.s16(0xE0F4, 0x275);
+	c.s16(0xE0F6, 0x15F);
+	c.s8(0xFC04, 6);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x23).w(0x2B8).w(0x9B5B).w(0x85D).w(0x53F7).w(0x8F1).w(0x3DEC)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x8)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x2)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x7)); // SpriteSetFree
+}
+
+// procedure Room24Enter   (2:19A1), derived by tools/derive_setup.py
+void Room24Enter(Ctx &c) {
+	c.s8(0xFBF7, 5);
+	c.s16(0xE0C0, 0x10C);
+	c.s16(0xE0C2, 0x155);
+	c.s16(0xE0C4, 0x10C);
+	c.s16(0xE0C6, 0x18D);
+	c.s16(0xE0C8, 0x19C);
+	c.s16(0xE0CA, 0x121);
+	c.s8(0xFC04, 9);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x24).w(0x2BB).w(0xBF1C).w(0x85D).w(0x3329).w(0x8F1).w(0x41F0)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x9)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x3)); // SampleFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x6)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x2)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x2)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0x2)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x51EB)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x5562)).w(0xD)); // SpriteSetFree
+}
+
+// procedure Room25aEnter   (2:1B5D), derived by tools/derive_setup.py
+void Room25aEnter(Ctx &c) {
+	c.s8(0xFBF7, 13);
+	c.s16(0xE0C0, 0x1DA);
+	c.s16(0xE0C2, 0xF9);
+	c.s16(0xE0C4, 0x158);
+	c.s16(0xE0C6, 0xF9);
+	c.s16(0xE0C8, 0x112);
+	c.s16(0xE0CA, 0x10B);
+	c.s16(0xE0CC, 0xEE);
+	c.s16(0xE0CE, 0x114);
+	c.s16(0xE0D0, 0x173);
+	c.s16(0xE0D2, 0x114);
+	c.s16(0xE0D4, 0x184);
+	c.s16(0xE0D6, 0x125);
+	c.s16(0xE0D8, 0x18A);
+	c.s16(0xE0DA, 0x12B);
+	c.s16(0xE0DC, 0x1C6);
+	c.s16(0xE0DE, 0x125);
+	c.s16(0xE0E0, 0xDD);
+	c.s16(0xE0E2, 0x125);
+	c.s16(0xE0E4, 0x1DA);
+	c.s16(0xE0E6, 0x111);
+	c.s16(0xE0E8, 0x1EE);
+	c.s16(0xE0EA, 0x124);
+	c.s8(0xFC04, 10);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x25).w(0x2C2).w(0x1FE).w(0x85D).w(0x656).w(0x8F1).w(0x45F4)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x9)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x2)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x51EB)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x5562)).w(0xB)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x58D9)).w(0x6)); // SpriteSetFree
+}
+
+// procedure Room25bEnter   (2:1C7C), derived by tools/derive_setup.py
+void Room25bEnter(Ctx &c) {
+	c.s8(0xFBF7, 13);
+	c.s16(0xE0C0, 0x1DA);
+	c.s16(0xE0C2, 0xF9);
+	c.s16(0xE0C4, 0x158);
+	c.s16(0xE0C6, 0xF9);
+	c.s16(0xE0C8, 0x112);
+	c.s16(0xE0CA, 0x10B);
+	c.s16(0xE0CC, 0xEE);
+	c.s16(0xE0CE, 0x114);
+	c.s16(0xE0D0, 0x173);
+	c.s16(0xE0D2, 0x114);
+	c.s16(0xE0D4, 0x184);
+	c.s16(0xE0D6, 0x125);
+	c.s16(0xE0D8, 0x18A);
+	c.s16(0xE0DA, 0x12B);
+	c.s16(0xE0DC, 0x1C6);
+	c.s16(0xE0DE, 0x125);
+	c.s16(0xE0E0, 0xDD);
+	c.s16(0xE0E2, 0x125);
+	c.s16(0xE0E4, 0x1DA);
+	c.s16(0xE0E6, 0x111);
+	c.s16(0xE0E8, 0x1EE);
+	c.s16(0xE0EA, 0x124);
+	c.s8(0xFC04, 9);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x25).w(0x4D8).w(0x91C9).w(0x85D).w(0x656).w(0x8F1).w(0x45F4)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x9)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x2)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0xB)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x51EB)).w(0x6)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x5562)).w(0x1)); // SpriteSetFree
+}
+
+// procedure Room25cEnter   (2:1A5B), derived by tools/derive_setup.py
+void Room25cEnter(Ctx &c) {
+	c.s8(0xFBF7, 13);
+	c.s16(0xE0C0, 0x1DA);
+	c.s16(0xE0C2, 0xF9);
+	c.s16(0xE0C4, 0x158);
+	c.s16(0xE0C6, 0xF9);
+	c.s16(0xE0C8, 0x112);
+	c.s16(0xE0CA, 0x10B);
+	c.s16(0xE0CC, 0xEE);
+	c.s16(0xE0CE, 0x114);
+	c.s16(0xE0D0, 0x173);
+	c.s16(0xE0D2, 0x114);
+	c.s16(0xE0D4, 0x184);
+	c.s16(0xE0D6, 0x125);
+	c.s16(0xE0D8, 0x18A);
+	c.s16(0xE0DA, 0x12B);
+	c.s16(0xE0DC, 0x1C6);
+	c.s16(0xE0DE, 0x125);
+	c.s16(0xE0E0, 0xDD);
+	c.s16(0xE0E2, 0x125);
+	c.s16(0xE0E4, 0x1DA);
+	c.s16(0xE0E6, 0x111);
+	c.s16(0xE0E8, 0x1EE);
+	c.s16(0xE0EA, 0x124);
+	c.s8(0xFC04, 7);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x25).w(0x2BE).w(0xF75D).w(0x85D).w(0x656).w(0x8F1).w(0x45F4)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x3)); // SampleFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x9)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x2)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0x1)); // SpriteSetFree
+}
+
+// procedure Room26Enter   (2:1D8F), derived by tools/derive_setup.py
+void Room26Enter(Ctx &c) {
+	c.s8(0xFBF7, 10);
+	c.s16(0xE0C0, 0x76);
+	c.s16(0xE0C2, 0x137);
+	c.s16(0xE0C4, 0xA2);
+	c.s16(0xE0C6, 0x14E);
+	c.s16(0xE0C8, 0xAC);
+	c.s16(0xE0CA, 0x158);
+	c.s16(0xE0CC, 0xE8);
+	c.s16(0xE0CE, 0x15E);
+	c.s16(0xE0D0, 0x121);
+	c.s16(0xE0D2, 0x164);
+	c.s16(0xE0D4, 0x149);
+	c.s16(0xE0D6, 0x16A);
+	c.s16(0xE0D8, 0x1B8);
+	c.s16(0xE0DA, 0x16A);
+	c.s16(0xE0DC, 0x25C);
+	c.s16(0xE0DE, 0x14E);
+	c.s8(0xFC04, 4);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x26).w(0x2C5).w(0x1085).w(0x85C).w(0xE3E6).w(0x8F1).w(0x49F8)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+}
+
+// procedure Room28Enter   (2:231E), derived by tools/derive_setup.py
+void Room28Enter(Ctx &c) {
+	c.s8(0xFBF7, 6);
+	if (c.g8(0x251D)) {
+		if (c.g8(0x249E)) {
+			c.s16(0xE0C0, 0xE9);
+			c.s16(0xE0C2, 0x148);
+			c.s16(0xE0C4, 0xAF);
+			c.s16(0xE0C6, 0x11B);
+			c.s16(0xE0C8, 0xA9);
+			c.s16(0xE0CA, 0xF9);
+			c.s16(0xE0CC, 0xE9);
+			c.s16(0xE0CE, 0xFA);
+		} else {
+			c.s16(0xE0C0, 0xE9);
+			c.s16(0xE0C2, 0x148);
+			c.s16(0xE0C4, 0xE9);
+			c.s16(0xE0C6, 0x106);
+			c.s16(0xE0C8, 0xE9);
+			c.s16(0xE0CA, 0x11C);
+			c.s16(0xE0CC, 0xF5);
+			c.s16(0xE0CE, 0xFA);
+		}
+	} else {
+		c.s16(0xE0C0, 0xE9);
+		c.s16(0xE0C2, 0x148);
+		c.s16(0xE0C4, 0xAF);
+		c.s16(0xE0C6, 0x11B);
+		c.s16(0xE0C8, 0xA9);
+		c.s16(0xE0CA, 0xF9);
+		c.s16(0xE0CC, 0xE9);
+		c.s16(0xE0CE, 0xFA);
+	}
+	c.s8(0xFC04, 4);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	if (c.g8(0x251D)) {
+		if (c.g8(0x249E)) {
+			c.callFar(2, 0x3818, Args().w(0x28).w(0x2CD).w(0xDFAF).w(0x85C).w(0xA124).w(0x8F1).w(0x5200)); // LoadRoom
+		} else {
+			c.callFar(2, 0x3818, Args().w(0x28).w(0x2CD).w(0xDFAF).w(0x85B).w(0x1A2A).w(0x8F1).w(0x5200)); // LoadRoom
+		}
+	} else {
+		c.callFar(2, 0x3818, Args().w(0x28).w(0x2CD).w(0xDFAF).w(0x85C).w(0xA124).w(0x8F1).w(0x5200)); // LoadRoom
+	}
+	if (!c.g8(0x247A)) {
+		c.s8(0xC74B, 17);
+		c.s8(0xC750, 1);
+	}
+	c.callFar(4, 0x1F4A, Args().w(0x9)); // RoomLoop
+	c.s8(0xC74B, 0);
+	c.s8(0xC750, 0);
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x3)); // SampleFree
+	c.callFar(23, 0x2BE7, Args().w(0x4)); // SampleFree
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+}
+
+// procedure Room29Enter   (2:2433), derived by tools/derive_setup.py
+void Room29Enter(Ctx &c) {
+	c.s8(0xFBF7, 13);
+	c.s16(0xE0C0, 0x21F);
+	c.s16(0xE0C2, 0x145);
+	c.s16(0xE0C4, 0x1FA);
+	c.s16(0xE0C6, 0x132);
+	c.s16(0xE0C8, 0x224);
+	c.s16(0xE0CA, 0x108);
+	c.s16(0xE0CC, 0x242);
+	c.s16(0xE0CE, 0x137);
+	c.s16(0xE0D0, 0x1D7);
+	c.s16(0xE0D2, 0x138);
+	c.s16(0xE0D4, 0x1E5);
+	c.s16(0xE0D6, 0x145);
+	c.s16(0xE0D8, 0x1E1);
+	c.s16(0xE0DA, 0x140);
+	c.s16(0xE0DC, 0x1E1);
+	c.s16(0xE0DE, 0x142);
+	c.s16(0xE0E0, 0x247);
+	c.s16(0xE0E2, 0x140);
+	c.s16(0xE0E4, 0x247);
+	c.s16(0xE0E6, 0x142);
+	c.s16(0xE0E8, 0x1DD);
+	c.s16(0xE0EA, 0x13E);
+	c.s8(0xFC04, 5);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x29).w(0x2D0).w(0x4293).w(0x85A).w(0xF8B4).w(0x8F1).w(0x5604)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x9)); // RoomLoop
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x12)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x1)); // SpriteSetFree
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+}
+
+// procedure Room2AEnter   (2:2508), derived by tools/derive_setup.py
+void Room2AEnter(Ctx &c) {
+	c.s8(0xFBF7, 8);
+	c.s16(0xE0C0, 0xE4);
+	c.s16(0xE0C2, 0x175);
+	c.s16(0xE0C4, 0x14C);
+	c.s16(0xE0C6, 0x16C);
+	c.s16(0xE0C8, 0x9B);
+	c.s16(0xE0CA, 0x184);
+	c.s16(0xE0CC, 0x9B);
+	c.s16(0xE0CE, 0x186);
+	c.s16(0xE0D0, 0xEA);
+	c.s16(0xE0D2, 0x184);
+	c.s16(0xE0D4, 0xEA);
+	c.s16(0xE0D6, 0x186);
+	c.s8(0xFC04, 4);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x2A).w(0x2D3).w(0xA2EE).w(0x859).w(0x5606).w(0x8F1).w(0x5A08)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+}
+
+// procedure Room2BEnter   (2:2595), derived by tools/derive_setup.py
+void Room2BEnter(Ctx &c) {
+	c.s8(0xFBF7, 4);
+	c.s16(0xE0C0, 0x16E);
+	c.s16(0xE0C2, 0xDE);
+	c.s16(0xE0C4, 0x20F);
+	c.s16(0xE0C6, 0x17F);
+	c.s8(0xFC04, 3);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x2B).w(0x2D6).w(0xB9F8).w(0x85C).w(0x7FC0).w(0x8F1).w(0x5E0C)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+}
+
+// procedure Room2CEnter   (2:25E6), derived by tools/derive_setup.py
+void Room2CEnter(Ctx &c) {
+	c.s8(0xFBF7, 14);
+	c.s16(0xE0C0, 0x147);
+	c.s16(0xE0C2, 0x8B);
+	c.s16(0xE0C4, 0x147);
+	c.s16(0xE0C6, 0xEF);
+	c.s16(0xE0C8, 0x156);
+	c.s16(0xE0CA, 0xFE);
+	c.s16(0xE0CC, 0x170);
+	c.s16(0xE0CE, 0x118);
+	c.s16(0xE0D0, 0x176);
+	c.s16(0xE0D2, 0x129);
+	c.s16(0xE0D4, 0x17F);
+	c.s16(0xE0D6, 0x132);
+	c.s16(0xE0D8, 0x188);
+	c.s16(0xE0DA, 0x145);
+	c.s16(0xE0DC, 0x19F);
+	c.s16(0xE0DE, 0x161);
+	c.s16(0xE0E0, 0x188);
+	c.s16(0xE0E2, 0x158);
+	c.s16(0xE0E4, 0x188);
+	c.s16(0xE0E6, 0x150);
+	c.s16(0xE0E8, 0x190);
+	c.s16(0xE0EA, 0x158);
+	c.s16(0xE0EC, 0x1FD);
+	c.s16(0xE0EE, 0x16A);
+	c.s8(0xFC04, 8);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.s16(0xE4FE, 0xF081);
+	c.s16(0xE500, 0xC6A7);
+	c.s16(0xE502, 0x774B);
+	c.s16(0xE4CE, 0xEC80);
+	c.s16(0xE4D0, 0xB851);
+	c.s16(0xE4D2, 0x451E);
+	c.s16(0xE52E, 0xEC80);
+	c.s16(0xE530, 0xB851);
+	c.s16(0xE532, 0x451E);
+	c.s16(0xE504, 0x6481);
+	c.s16(0xE506, 0xDF3B);
+	c.s16(0xE508, 0xD4F);
+	c.s16(0xE4D4, 0x5C80);
+	c.s16(0xE4D6, 0xC28F);
+	c.s16(0xE4D8, 0x28F5);
+	c.s16(0xE534, 0x5C80);
+	c.s16(0xE536, 0xC28F);
+	c.s16(0xE538, 0x28F5);
+	c.callFar(2, 0x3818, Args().w(0x2C).w(0x2D9).w(0x706).w(0x85B).w(0x3C4A).w(0x8F1).w(0x6210)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0xA)); // RoomLoop
+	c.s16(0xE4FE, 0x3D81);
+	c.s16(0xE500, 0xD70A);
+	c.s16(0xE502, 0x30A3);
+	c.s16(0xE4CE, 0xCD80);
+	c.s16(0xE4D0, 0xCCCC);
+	c.s16(0xE4D2, 0xCCC);
+	c.s16(0xE52E, 0xCD80);
+	c.s16(0xE530, 0xCCCC);
+	c.s16(0xE532, 0xCCC);
+	c.s16(0xE504, 0x5280);
+	c.s16(0xE506, 0x1EB8);
+	c.s16(0xE508, 0x6B85);
+	c.s16(0xE4D4, 0x337F);
+	c.s16(0xE4D6, 0x3333);
+	c.s16(0xE4D8, 0x3333);
+	c.s16(0xE534, 0x337F);
+	c.s16(0xE536, 0x3333);
+	c.s16(0xE538, 0x3333);
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0xE)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x5)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x51EB)).w(0x1)); // SpriteSetFree
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+}
+
+// procedure Room2DEnter   (2:27C3), derived by tools/derive_setup.py
+void Room2DEnter(Ctx &c) {
+	c.s8(0xFBF7, 9);
+	c.s16(0xE0C0, 0x62);
+	c.s16(0xE0C2, 0xD9);
+	c.s16(0xE0C4, 0x96);
+	c.s16(0xE0C6, 0x10D);
+	c.s16(0xE0C8, 0xF9);
+	c.s16(0xE0CA, 0x10D);
+	c.s16(0xE0CC, 0x105);
+	c.s16(0xE0CE, 0x119);
+	c.s16(0xE0D0, 0x149);
+	c.s16(0xE0D2, 0x119);
+	c.s16(0xE0D4, 0x149);
+	c.s16(0xE0D6, 0x146);
+	c.s16(0xE0D8, 0x10F);
+	c.s16(0xE0DA, 0x14F);
+	c.s8(0xFC04, 6);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x2D).w(0x2DB).w(0xFD8C).w(0x85B).w(0x5FBD).w(0x8F1).w(0x6614)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x6)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x10)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x1)); // SpriteSetFree
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+}
+
+// procedure Room2EEnter   (2:2874), derived by tools/derive_setup.py
+void Room2EEnter(Ctx &c) {
+	c.s8(0xFBF7, 7);
+	c.s16(0xE0C0, 0x12A);
+	c.s16(0xE0C2, 0x133);
+	c.s16(0xE0C4, 0x14F);
+	c.s16(0xE0C6, 0x114);
+	c.s16(0xE0C8, 0x1A7);
+	c.s16(0xE0CA, 0x114);
+	c.s16(0xE0CC, 0x22F);
+	c.s16(0xE0CE, 0x11F);
+	c.s16(0xE0D0, 0x117);
+	c.s16(0xE0D2, 0x122);
+	c.s8(0xFC04, 4);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x2E).w(0x2DF).w(0x25BD).w(0x85B).w(0x87FF).w(0x8F1).w(0x6A18)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+}
+
+// procedure Room2FEnter   (2:28F5), derived by tools/derive_setup.py
+void Room2FEnter(Ctx &c) {
+	c.s8(0xFBF7, 3);
+	c.s16(0xE0C0, 0x237);
+	c.s16(0xE0C2, 0xDF);
+	c.s8(0xFC04, 5);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x2F).w(0x4DB).w(0xA05D).w(0x85A).w(0xD74C).w(0x8F1).w(0x6E1C)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x1)); // SpriteSetFree
+}
+
+// procedure Room30Enter   (2:2952), derived by tools/derive_setup.py
+void Room30Enter(Ctx &c) {
+	c.s8(0xFBF7, 13);
+	c.s16(0xE0C0, 0xE6);
+	c.s16(0xE0C2, 0x130);
+	c.s16(0xE0C4, 0xE6);
+	c.s16(0xE0C6, 0x122);
+	c.s16(0xE0C8, 0x140);
+	c.s16(0xE0CA, 0x122);
+	c.s16(0xE0CC, 0x140);
+	c.s16(0xE0CE, 0x130);
+	c.s16(0xE0D0, 0x141);
+	c.s16(0xE0D2, 0x174);
+	c.s16(0xE0D4, 0x141);
+	c.s16(0xE0D6, 0x164);
+	c.s16(0xE0D8, 0x15F);
+	c.s16(0xE0DA, 0x149);
+	c.s16(0xE0DC, 0x18A);
+	c.s16(0xE0DE, 0x164);
+	c.s16(0xE0E0, 0x19A);
+	c.s16(0xE0E2, 0x156);
+	c.s16(0xE0E4, 0x1EA);
+	c.s16(0xE0E6, 0x15F);
+	c.s16(0xE0E8, 0x216);
+	c.s16(0xE0EA, 0x166);
+	c.s8(0xFC04, 9);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x30).w(0x2E1).w(0x9E14).w(0x85C).w(0x5A70).w(0x8F1).w(0x7220)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0xD)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x8)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0xD)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x51EB)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x5562)).w(0x1)); // SpriteSetFree
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+}
+
+// procedure Room31Enter   (2:2A57), derived by tools/derive_setup.py
+void Room31Enter(Ctx &c) {
+	c.s8(0xFBF7, 7);
+	c.s16(0xE0C0, 0x196);
+	c.s16(0xE0C2, 0x17F);
+	c.s16(0xE0C4, 0x196);
+	c.s16(0xE0C6, 0x17D);
+	c.s16(0xE0C8, 0x1E5);
+	c.s16(0xE0CA, 0x18D);
+	c.s16(0xE0CC, 0x207);
+	c.s16(0xE0CE, 0x18D);
+	c.s16(0xE0D0, 0x26C);
+	c.s16(0xE0D2, 0x128);
+	c.s8(0xFC04, 5);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x31).w(0x4DF).w(0x2BD8).w(0x85A).w(0xB4F2).w(0x8F1).w(0x7624)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x6)); // RoomLoop
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x5)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x1)); // SpriteSetFree
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+}
+
+// procedure Room32Enter   (2:2AE4), derived by tools/derive_setup.py
+void Room32Enter(Ctx &c) {
+	c.s8(0xFBF7, 11);
+	c.s16(0xE0C0, 0x103);
+	c.s16(0xE0C2, 0x132);
+	c.s16(0xE0C4, 0x103);
+	c.s16(0xE0C6, 0x113);
+	c.s16(0xE0C8, 0x110);
+	c.s16(0xE0CA, 0x113);
+	c.s16(0xE0CC, 0x131);
+	c.s16(0xE0CE, 0x10C);
+	c.s16(0xE0D0, 0x232);
+	c.s16(0xE0D2, 0x132);
+	c.s16(0xE0D4, 0x241);
+	c.s16(0xE0D6, 0x123);
+	c.s16(0xE0D8, 0x264);
+	c.s16(0xE0DA, 0x132);
+	c.s16(0xE0DC, 0x241);
+	c.s16(0xE0DE, 0xDF);
+	c.s16(0xE0E0, 0x236);
+	c.s16(0xE0E2, 0xD4);
+	c.s8(0xFC04, 5);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x32).w(0x4E1).w(0xC173).w(0x85A).w(0x8C2C).w(0x8F1).w(0x7A28)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x5)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x5)); // SpriteSetFree
+}
+
+// procedure Room33Enter   (2:2BA8), derived by tools/derive_setup.py
+void Room33Enter(Ctx &c) {
+	c.s8(0xFBF7, 4);
+	c.s16(0xE0C0, 0x70);
+	c.s16(0xE0C2, 0x176);
+	c.s16(0xE0C4, 0xEE);
+	c.s16(0xE0C6, 0x176);
+	c.s8(0xFC04, 3);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x33).w(0x4E5).w(0x5E6).w(0x85A).w(0x6B82).w(0x8F1).w(0x7E2C)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+}
+
+// procedure Room34Enter   (2:2C00), derived by tools/derive_setup.py
+void Room34Enter(Ctx &c) {
+	c.s8(0xFBF7, 6);
+	c.s16(0xE0C0, 0x87);
+	c.s16(0xE0C2, 0x18A);
+	c.s16(0xE0C4, 0x51);
+	c.s16(0xE0C6, 0x173);
+	c.s16(0xE0C8, 0x12A);
+	c.s16(0xE0CA, 0xE7);
+	c.s16(0xE0CC, 0x11C);
+	c.s16(0xE0CE, 0xF5);
+	c.s8(0xFC04, 3);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x34).w(0x4E8).w(0x265F).w(0x859).w(0xE93A).w(0x8F1).w(0x8230)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+}
+
+// procedure Room35Enter   (2:2C70), derived by tools/derive_setup.py
+void Room35Enter(Ctx &c) {
+	c.s8(0xFBF7, 8);
+	c.s16(0xE0C0, 0x8F);
+	c.s16(0xE0C2, 0x15A);
+	c.s16(0xE0C4, 0x8F);
+	c.s16(0xE0C6, 0x185);
+	c.s16(0xE0C8, 0x45);
+	c.s16(0xE0CA, 0x156);
+	c.s16(0xE0CC, 0x45);
+	c.s16(0xE0CE, 0x163);
+	c.s16(0xE0D0, 0x3E);
+	c.s16(0xE0D2, 0x163);
+	c.s16(0xE0D4, 0x45);
+	c.s16(0xE0D6, 0x15B);
+	c.s8(0xFC04, 6);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x35).w(0x4EB).w(0x905E).w(0x85A).w(0x4ABE).w(0x8F1).w(0x8634)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x8)); // RoomLoop
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x7)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0xD)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x5)); // SpriteSetFree
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+}
+
+// procedure Room36Enter   (2:2D1C), derived by tools/derive_setup.py
+void Room36Enter(Ctx &c) {
+	c.s8(0xFBF7, 7);
+	c.s16(0xE0C0, 0xF3);
+	c.s16(0xE0C2, 0x116);
+	c.s16(0xE0C4, 0x10C);
+	c.s16(0xE0C6, 0x110);
+	c.s16(0xE0C8, 0x115);
+	c.s16(0xE0CA, 0x110);
+	c.s16(0xE0CC, 0x115);
+	c.s16(0xE0CE, 0x17D);
+	c.s16(0xE0D0, 0x1B9);
+	c.s16(0xE0D2, 0x17D);
+	c.s8(0xFC04, 4);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x36).w(0x4EE).w(0x520D).w(0x85A).w(0x2996).w(0x8F1).w(0x8A38)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0xC)); // RoomLoop
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0xC)); // SpriteSetFree
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+}
+
+// procedure Room37Enter   (2:2D9D), derived by tools/derive_setup.py
+void Room37Enter(Ctx &c) {
+	c.s8(0xFBF7, 2);
+	c.s8(0xFC04, 6);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x37).w(0x4F1).w(0x6B93).w(0x858).w(0x3B00).w(0x8F1).w(0x8E3C)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x6)); // RoomLoop
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0xE)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0xE)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x1)); // SpriteSetFree
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+}
+
+// procedure Room39Enter   (2:2DFA), derived by tools/derive_setup.py
+void Room39Enter(Ctx &c) {
+	c.s8(0xFBF7, 3);
+	c.s16(0xE0C0, 0xB6);
+	c.s16(0xE0C2, 0x146);
+	c.s8(0xFC04, 3);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x39).w(0x4F4).w(0xDB04).w(0x85A).w(0x974).w(0x8F1).w(0x9240)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+}
+
+// procedure Room3AEnter   (2:2E3F), derived by tools/derive_setup.py
+void Room3AEnter(Ctx &c) {
+	c.s8(0xFBF7, 16);
+	c.s16(0xE0C0, 0x251);
+	c.s16(0xE0C2, 0xCA);
+	c.s16(0xE0C4, 0x240);
+	c.s16(0xE0C6, 0xDB);
+	c.s16(0xE0C8, 0x1DD);
+	c.s16(0xE0CA, 0xAE);
+	c.s16(0xE0CC, 0x20A);
+	c.s16(0xE0CE, 0xDB);
+	c.s16(0xE0D0, 0x260);
+	c.s16(0xE0D2, 0x12D);
+	c.s16(0xE0D4, 0x204);
+	c.s16(0xE0D6, 0x189);
+	c.s16(0xE0D8, 0x1E9);
+	c.s16(0xE0DA, 0x189);
+	c.s16(0xE0DC, 0x122);
+	c.s16(0xE0DE, 0x182);
+	c.s16(0xE0E0, 0x122);
+	c.s16(0xE0E2, 0x136);
+	c.s16(0xE0E4, 0xA5);
+	c.s16(0xE0E6, 0x189);
+	c.s16(0xE0E8, 0xB);
+	c.s16(0xE0EA, 0x189);
+	c.s16(0xE0EC, 0xB);
+	c.s16(0xE0EE, 0x179);
+	c.s16(0xE0F0, 0x6A);
+	c.s16(0xE0F2, 0x14E);
+	c.s16(0xE0F4, 0xE);
+	c.s16(0xE0F6, 0xF2);
+	c.s8(0xFC04, 3);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x3A).w(0x4F8).w(0x40E1).w(0x859).w(0xC256).w(0x8F1).w(0x9644)); // LoadRoom
+	c.s16(0xE4FE, 0x82);
+	c.s16(0xE500, 0x0);
+	c.s16(0xE502, 0x0);
+	c.s16(0xE4CE, 0x81);
+	c.s16(0xE4D0, 0x0);
+	c.s16(0xE4D2, 0x0);
+	c.s16(0xE52E, 0x81);
+	c.s16(0xE530, 0x0);
+	c.s16(0xE532, 0x0);
+	c.s16(0xE504, 0x3381);
+	c.s16(0xE506, 0x3333);
+	c.s16(0xE508, 0x3333);
+	c.s16(0xE4D4, 0x81);
+	c.s16(0xE4D6, 0x0);
+	c.s16(0xE4D8, 0x0);
+	c.s16(0xE534, 0x81);
+	c.s16(0xE536, 0x0);
+	c.s16(0xE538, 0x0);
+	c.callFar(4, 0x1F4A, Args().w(0xE)); // RoomLoop
+	c.s16(0xE4FE, 0x3D81);
+	c.s16(0xE500, 0xD70A);
+	c.s16(0xE502, 0x30A3);
+	c.s16(0xE4CE, 0xCD80);
+	c.s16(0xE4D0, 0xCCCC);
+	c.s16(0xE4D2, 0xCCC);
+	c.s16(0xE52E, 0xCD80);
+	c.s16(0xE530, 0xCCCC);
+	c.s16(0xE532, 0xCCC);
+	c.s16(0xE504, 0x5280);
+	c.s16(0xE506, 0x1EB8);
+	c.s16(0xE508, 0x6B85);
+	c.s16(0xE4D4, 0xCD80);
+	c.s16(0xE4D6, 0xCCCC);
+	c.s16(0xE4D8, 0xCCC);
+	c.s16(0xE534, 0xCD80);
+	c.s16(0xE536, 0xCCCC);
+	c.s16(0xE538, 0xCCC);
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+}
+
+// procedure Room3CaEnter   (2:305C), derived by tools/derive_setup.py
+void Room3CaEnter(Ctx &c) {
+	c.s8(0xFBF7, 5);
+	c.s16(0xE0C0, 0x88);
+	c.s16(0xE0C2, 0x13D);
+	c.s16(0xE0C4, 0x121);
+	c.s16(0xE0C6, 0x132);
+	c.s16(0xE0C8, 0x183);
+	c.s16(0xE0CA, 0x144);
+	c.s8(0xFC04, 5);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x3C).w(0x4FE).w(0xBAC1).w(0x859).w(0xA2A8).w(0x8F1).w(0x9A48)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x17)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x1)); // SpriteSetFree
+}
+
+// procedure Room3CbEnter   (2:2FF8), derived by tools/derive_setup.py
+void Room3CbEnter(Ctx &c) {
+	c.s8(0xFBF7, 5);
+	c.s16(0xE0C0, 0x88);
+	c.s16(0xE0C2, 0x13D);
+	c.s16(0xE0C4, 0x121);
+	c.s16(0xE0C6, 0x132);
+	c.s16(0xE0C8, 0x183);
+	c.s16(0xE0CA, 0x144);
+	c.s8(0xFC04, 3);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x3C).w(0x4FB).w(0xD51C).w(0x859).w(0xA2A8).w(0x8F1).w(0x9A48)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x17)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
+}
+
+// procedure Room3DEnter   (2:30D8), derived by tools/derive_setup.py
+void Room3DEnter(Ctx &c) {
+	c.s8(0xFBF7, 4);
+	c.s16(0xE0C0, 0x1C7);
+	c.s16(0xE0C2, 0x13A);
+	c.s16(0xE0C4, 0x22D);
+	c.s16(0xE0C6, 0x13A);
+	c.s8(0xFC04, 4);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x3D).w(0x543).w(0xA89D).w(0x858).w(0x5A5A).w(0x8F1).w(0x9E4C)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+}
+
+// procedure Room3EEnter   (2:3135), derived by tools/derive_setup.py
+void Room3EEnter(Ctx &c) {
+	c.s8(0xFBF7, 2);
+	c.s8(0xFC04, 4);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x3E).w(0x2C7).w(0xD439).w(0x858).w(0x3B00).w(0x8F1).w(0xA250)); // LoadRoom
+	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x3)); // SpriteSetFree
+}
+
+// procedure Room27Enter   (2:1E34), derived by tools/derive_setup.py
+void Room27Enter(Ctx &c) {
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x3633)).w(0xFF88)); // SpriteSetFree
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0xAE).w(0x185).w(0x0)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0xAE).w(0x1A09).w(0x11)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0xAE).w(0x339E).w(0x22)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0xAD).w(0xF543).w(0x33)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0xAD).w(0xDCBF).w(0x44)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0xAD).w(0xE901).w(0x55)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0xAE).w(0x264B).w(0x66)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0xAE).w(0xDC7).w(0x77)); // SpriteSetLoad
+	for (int i = 0x1; i <= 0x88; i++) // far pointers
+		c.s32(0x3D2D + 4 * i, c.g32(0x363F + 4 * i));
+	c.s16(0x4064, c.g16(0x3976));
+	c.s8(0x4066, c.g8(0x3978));
+	c.s8(0x407D, 1);
+	c.s8(0x3D24, 255);
+	c.s8(0x4062, c.g8(0x3974));
+	c.s8(0x3D23, 3);
+	c.s8(0xFBF7, 5);
+	c.s16(0xE0C0, 0x1B0);
+	c.s16(0xE0C2, 0xDE);
+	c.s16(0xE0C4, 0x175);
+	c.s16(0xE0C6, 0x10A);
+	c.s16(0xE0C8, 0x10D);
+	c.s16(0xE0CA, 0x122);
+	c.s8(0xFC04, 3);
+	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
+	c.callFar(2, 0x3818, Args().w(0x27).w(0x2CA).w(0x30FC).w(0x85C).w(0xC316).w(0x8F1).w(0x4DFC)); // LoadRoom
+	c.s16(0xE4FE, 0x80);
+	c.s16(0xE500, 0x0);
+	c.s16(0xE502, 0x4000);
+	c.s16(0xE4CE, 0x80);
+	c.s16(0xE4D0, 0x0);
+	c.s16(0xE4D2, 0x4000);
+	c.s16(0xE52E, 0x80);
+	c.s16(0xE530, 0x0);
+	c.s16(0xE532, 0x4000);
+	c.callFar(4, 0x1F4A, Args().w(0xC)); // RoomLoop
+	c.s16(0xE4FE, 0x5280);
+	c.s16(0xE500, 0x1EB8);
+	c.s16(0xE502, 0x6B85);
+	c.s16(0xE4CE, 0x337F);
+	c.s16(0xE4D0, 0x3333);
+	c.s16(0xE4D2, 0x3333);
+	c.s16(0xE52E, 0x337F);
+	c.s16(0xE530, 0x3333);
+	c.s16(0xE532, 0x3333);
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x3633)).w(0xFF88)); // SpriteSetFree
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x434).w(0x6EB2).w(0x0)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x434).w(0x78EE).w(0x4)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x434).w(0x8376).w(0x8)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x434).w(0x8DCC).w(0xC)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x434).w(0x9877).w(0x10)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x434).w(0x9B03).w(0x11)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x434).w(0xA63F).w(0x15)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x434).w(0xB14C).w(0x19)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x434).w(0xBC2C).w(0x1D)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x434).w(0xC729).w(0x21)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x434).w(0xCA33).w(0x22)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x434).w(0xD52D).w(0x26)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x434).w(0xE072).w(0x2A)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x434).w(0xEBC9).w(0x2E)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x434).w(0xF6D3).w(0x32)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x434).w(0xF9E7).w(0x33)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x435).w(0x523).w(0x37)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x435).w(0x1030).w(0x3B)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x435).w(0x1B10).w(0x3F)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x435).w(0x260D).w(0x43)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x435).w(0x2917).w(0x44)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x435).w(0x3353).w(0x48)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x435).w(0x3DDB).w(0x4C)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x435).w(0x4831).w(0x50)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x435).w(0x52DC).w(0x54)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x435).w(0x5568).w(0x55)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x435).w(0x6021).w(0x59)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x435).w(0x6A53).w(0x5D)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x435).w(0x74C5).w(0x61)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x435).w(0x7F58).w(0x65)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x435).w(0x824C).w(0x66)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x435).w(0x8D6A).w(0x6A)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x435).w(0x98E4).w(0x6E)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x435).w(0xA43F).w(0x72)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x435).w(0xAF5E).w(0x76)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x435).w(0xB272).w(0x77)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x435).w(0xBD2B).w(0x7B)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x435).w(0xC75D).w(0x7F)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x435).w(0xD1CF).w(0xFF83)); // SpriteSetLoad
+	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x435).w(0xDC62).w(0xFF87)); // SpriteSetLoad
+	for (int i = 0x1; i <= 0x88; i++) // far pointers
+		c.s32(0x3D2D + 4 * i, c.g32(0x363F + 4 * i));
+	c.s16(0x4064, c.g16(0x3976));
+	c.s8(0x4066, c.g8(0x3978));
+	c.s8(0x407D, 1);
+	c.s8(0x3D24, 255);
+	c.s8(0x4062, c.g8(0x3974));
+	c.s8(0x3D23, 3);
+	c.callFar(22, 0x17C2, Args()); // FreeRoom
+}
+
+// procedure RunCurrentRoom   (2:317A)
+// Enters the room g_room (FC0C); 0A 0F 20 25 3C have flag-dependent variants.
+void RunCurrentRoom(Ctx &c) {
+	uint8_t room = c.g8(0xFC0C);
+	c.s8(0xFC08, room); // last room entered
+	switch (room) {
+	case 0x01:
+		c.callFar(2, 0x0002);
+		break;
+	case 0x02:
+		c.callFar(2, 0x00F0);
+		break;
+	case 0x03:
+		c.callFar(2, 0x01AF);
+		break;
+	case 0x04:
+		c.callFar(2, 0x0309);
+		break;
+	case 0x05:
+		c.callFar(2, 0x0372);
+		break;
+	case 0x06:
+		c.callFar(2, 0x06E0);
+		break;
+	case 0x07:
+		c.callFar(2, 0x0765);
+		break;
+	case 0x08:
+		c.callFar(2, 0x081F);
+		break;
+	case 0x09:
+		c.callFar(2, 0x0877);
+		break;
+	case 0x0A:
+		if (c.g8(0x2580) != 0) {
+			c.callFar(2, 0x0904);
+		} else {
+			c.callFar(2, 0x0955);
+		}
+		break;
+	case 0x0B:
+		c.callFar(2, 0x09B9);
+		break;
+	case 0x0C:
+		c.callFar(2, 0x0A48);
+		break;
+	case 0x0D:
+		c.callFar(2, 0x0ADF);
+		break;
+	case 0x0E:
+		c.callFar(2, 0x0B53);
+		break;
+	case 0x0F:
+		if (c.g8(0x2528) != 0) {
+			c.callFar(2, 0x0CC2);
+		} else {
+			c.callFar(2, 0x0C35);
+		}
+		break;
+	case 0x10:
+		c.callFar(2, 0x0D51);
+		break;
+	case 0x11:
+		c.callFar(2, 0x0D8A);
+		break;
+	case 0x12:
+		c.callFar(2, 0x0DF7);
+		break;
+	case 0x13:
+		c.callFar(2, 0x0E70);
+		break;
+	case 0x14:
+		c.callFar(2, 0x0EF0);
+		break;
+	case 0x15:
+		c.callFar(2, 0x0F7F);
+		break;
+	case 0x16:
+		c.callFar(2, 0x0FC4);
+		break;
+	case 0x17:
+		c.callFar(2, 0x1075);
+		break;
+	case 0x18:
+		c.callFar(2, 0x10F6);
+		break;
+	case 0x19:
+		c.callFar(2, 0x11CB);
+		break;
+	case 0x1A:
+		c.callFar(2, 0x1277);
+		break;
+	case 0x1B:
+		c.callFar(2, 0x12D4);
+		break;
+	case 0x1C:
+		c.callFar(2, 0x13DB);
+		break;
+	case 0x1D:
+		c.callFar(2, 0x1463);
+		break;
+	case 0x1E:
+		c.callFar(2, 0x1514);
+		break;
+	case 0x1F:
+		c.callFar(2, 0x15CC);
+		break;
+	case 0x20:
+		if (c.g8(0x25CA) != 0) {
+			c.callFar(2, 0x17A4);
+		} else {
+			c.callFar(2, 0x1659);
+		}
+		break;
+	case 0x21:
+		c.callFar(2, 0x1801);
+		break;
+	case 0x22:
+		c.callFar(2, 0x183A);
+		break;
+	case 0x23:
+		c.callFar(2, 0x189C);
+		break;
+	case 0x24:
+		c.callFar(2, 0x19A1);
+		break;
+	case 0x25:
+		if (c.g8(0x2478) != 0 || c.g8(0x249D) != 0) {
+			c.callFar(2, 0x1B5D);
+		} else if (c.g8(0x24FC) != 0 || c.g8(0x24FD) != 0) {
+			c.callFar(2, 0x1C7C);
+		} else {
+			c.callFar(2, 0x1A5B);
+		}
+		break;
+	case 0x26:
+		c.callFar(2, 0x1D8F);
+		break;
+	case 0x27:
+		c.callFar(2, 0x1E34);
+		break;
+	case 0x28:
+		c.callFar(2, 0x231E);
+		break;
+	case 0x29:
+		c.callFar(2, 0x2433);
+		break;
+	case 0x2A:
+		c.callFar(2, 0x2508);
+		break;
+	case 0x2B:
+		c.callFar(2, 0x2595);
+		break;
+	case 0x2C:
+		c.callFar(2, 0x25E6);
+		break;
+	case 0x2D:
+		c.callFar(2, 0x27C3);
+		break;
+	case 0x2E:
+		c.callFar(2, 0x2874);
+		break;
+	case 0x2F:
+		c.callFar(2, 0x28F5);
+		break;
+	case 0x30:
+		c.callFar(2, 0x2952);
+		break;
+	case 0x31:
+		c.callFar(2, 0x2A57);
+		break;
+	case 0x32:
+		c.callFar(2, 0x2AE4);
+		break;
+	case 0x33:
+		c.callFar(2, 0x2BA8);
+		break;
+	case 0x34:
+		c.callFar(2, 0x2C00);
+		break;
+	case 0x35:
+		c.callFar(2, 0x2C70);
+		break;
+	case 0x36:
+		c.callFar(2, 0x2D1C);
+		break;
+	case 0x37:
+		c.callFar(2, 0x2D9D);
+		break;
+	case 0x39:
+		c.callFar(2, 0x2DFA);
+		break;
+	case 0x3A:
+		c.callFar(2, 0x2E3F);
+		break;
+	case 0x3C:
+		if (c.g8(0x2589) != 0) {
+			c.callFar(2, 0x305C);
+		} else {
+			c.callFar(2, 0x2FF8);
+		}
+		break;
+	case 0x3D:
+		c.callFar(2, 0x30D8);
+		break;
+	case 0x3E:
+		c.callFar(2, 0x3135);
+		break;
+	}
+}
+
 Register reg({
 	{"DispatchRoomAction", 2, 0x34B2, 4, FAR, DispatchRoomAction},
 	{"GlobalItemActions", 13, 0x34B0, 0, FAR, GlobalItemActions},
@@ -11117,6 +13076,72 @@ Register reg({
 	{"OverviewSetupA", 3, 0x0458, 0, FAR, OverviewSetupA},
 	{"OverviewSetupB", 3, 0x23E8, 0, FAR, OverviewSetupB},
 	{"CaveOverviewAction", 13, 0x1A32, 0, FAR, CaveOverviewAction},
+	{"Room01Enter", 2, 0x0002, 0, FAR, Room01Enter},
+	{"Room02Enter", 2, 0x00F0, 0, FAR, Room02Enter},
+	{"Room03Enter", 2, 0x01AF, 0, FAR, Room03Enter},
+	{"Room04Enter", 2, 0x0309, 0, FAR, Room04Enter},
+	{"Room06Enter", 2, 0x06E0, 0, FAR, Room06Enter},
+	{"Room07Enter", 2, 0x0765, 0, FAR, Room07Enter},
+	{"Room08Enter", 2, 0x081F, 0, FAR, Room08Enter},
+	{"Room09Enter", 2, 0x0877, 0, FAR, Room09Enter},
+	{"Room0AaEnter", 2, 0x0904, 0, FAR, Room0AaEnter},
+	{"Room0AbEnter", 2, 0x0955, 0, FAR, Room0AbEnter},
+	{"Room0BEnter", 2, 0x09B9, 0, FAR, Room0BEnter},
+	{"Room0CEnter", 2, 0x0A48, 0, FAR, Room0CEnter},
+	{"Room0DEnter", 2, 0x0ADF, 0, FAR, Room0DEnter},
+	{"Room0EEnter", 2, 0x0B53, 0, FAR, Room0EEnter},
+	{"Room0FaEnter", 2, 0x0CC2, 0, FAR, Room0FaEnter},
+	{"Room0FbEnter", 2, 0x0C35, 0, FAR, Room0FbEnter},
+	{"Room10Enter", 2, 0x0D51, 0, FAR, Room10Enter},
+	{"Room11Enter", 2, 0x0D8A, 0, FAR, Room11Enter},
+	{"Room12Enter", 2, 0x0DF7, 0, FAR, Room12Enter},
+	{"Room13Enter", 2, 0x0E70, 0, FAR, Room13Enter},
+	{"Room14Enter", 2, 0x0EF0, 0, FAR, Room14Enter},
+	{"Room15Enter", 2, 0x0F7F, 0, FAR, Room15Enter},
+	{"Room16Enter", 2, 0x0FC4, 0, FAR, Room16Enter},
+	{"Room17Enter", 2, 0x1075, 0, FAR, Room17Enter},
+	{"Room18Enter", 2, 0x10F6, 0, FAR, Room18Enter},
+	{"Room19Enter", 2, 0x11CB, 0, FAR, Room19Enter},
+	{"Room1AEnter", 2, 0x1277, 0, FAR, Room1AEnter},
+	{"Room1BEnter", 2, 0x12D4, 0, FAR, Room1BEnter},
+	{"Room1CEnter", 2, 0x13DB, 0, FAR, Room1CEnter},
+	{"Room1DEnter", 2, 0x1463, 0, FAR, Room1DEnter},
+	{"Room1EEnter", 2, 0x1514, 0, FAR, Room1EEnter},
+	{"Room1FEnter", 2, 0x15CC, 0, FAR, Room1FEnter},
+	{"Room20aEnter", 2, 0x17A4, 0, FAR, Room20aEnter},
+	{"Room20bEnter", 2, 0x1659, 0, FAR, Room20bEnter},
+	{"Room21Enter", 2, 0x1801, 0, FAR, Room21Enter},
+	{"Room22Enter", 2, 0x183A, 0, FAR, Room22Enter},
+	{"Room23Enter", 2, 0x189C, 0, FAR, Room23Enter},
+	{"Room24Enter", 2, 0x19A1, 0, FAR, Room24Enter},
+	{"Room25aEnter", 2, 0x1B5D, 0, FAR, Room25aEnter},
+	{"Room25bEnter", 2, 0x1C7C, 0, FAR, Room25bEnter},
+	{"Room25cEnter", 2, 0x1A5B, 0, FAR, Room25cEnter},
+	{"Room26Enter", 2, 0x1D8F, 0, FAR, Room26Enter},
+	{"Room28Enter", 2, 0x231E, 0, FAR, Room28Enter},
+	{"Room29Enter", 2, 0x2433, 0, FAR, Room29Enter},
+	{"Room2AEnter", 2, 0x2508, 0, FAR, Room2AEnter},
+	{"Room2BEnter", 2, 0x2595, 0, FAR, Room2BEnter},
+	{"Room2CEnter", 2, 0x25E6, 0, FAR, Room2CEnter},
+	{"Room2DEnter", 2, 0x27C3, 0, FAR, Room2DEnter},
+	{"Room2EEnter", 2, 0x2874, 0, FAR, Room2EEnter},
+	{"Room2FEnter", 2, 0x28F5, 0, FAR, Room2FEnter},
+	{"Room30Enter", 2, 0x2952, 0, FAR, Room30Enter},
+	{"Room31Enter", 2, 0x2A57, 0, FAR, Room31Enter},
+	{"Room32Enter", 2, 0x2AE4, 0, FAR, Room32Enter},
+	{"Room33Enter", 2, 0x2BA8, 0, FAR, Room33Enter},
+	{"Room34Enter", 2, 0x2C00, 0, FAR, Room34Enter},
+	{"Room35Enter", 2, 0x2C70, 0, FAR, Room35Enter},
+	{"Room36Enter", 2, 0x2D1C, 0, FAR, Room36Enter},
+	{"Room37Enter", 2, 0x2D9D, 0, FAR, Room37Enter},
+	{"Room39Enter", 2, 0x2DFA, 0, FAR, Room39Enter},
+	{"Room3AEnter", 2, 0x2E3F, 0, FAR, Room3AEnter},
+	{"Room3CaEnter", 2, 0x305C, 0, FAR, Room3CaEnter},
+	{"Room3CbEnter", 2, 0x2FF8, 0, FAR, Room3CbEnter},
+	{"Room3DEnter", 2, 0x30D8, 0, FAR, Room3DEnter},
+	{"Room3EEnter", 2, 0x3135, 0, FAR, Room3EEnter},
+	{"Room27Enter", 2, 0x1E34, 0, FAR, Room27Enter},
+	{"RunCurrentRoom", 2, 0x317A, 0, FAR, RunCurrentRoom},
 });
 
 } // namespace
