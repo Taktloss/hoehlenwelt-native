@@ -1545,8 +1545,21 @@ class Func:
             self.lift_block(n)
         for n in self.rpo:
             for s in self.blocks[n].succ:
-                if self.blocks[s].depth != self.blocks[n].out_depth or self.blocks[s].ds != self.blocks[n].out_ds:
+                ds_ok = self.blocks[s].ds == self.blocks[n].out_ds or \
+                    (self.blocks[s].ds == ('v', 'ds') and getattr(self.blocks[n], 'ds_set', False))
+                if self.blocks[s].depth != self.blocks[n].out_depth or not ds_ok:
                     raise Unsupported("stack or DS differ at %04X (%s/%s from %04X: %s/%s)" % (self.ins[self.blocks[s].start]["a"], self.blocks[s].depth, self.blocks[s].ds, self.ins[self.blocks[n].start]["a"], self.blocks[n].out_depth, self.blocks[n].out_ds))
+
+    def ds_to_var(self, n):
+        """block n ends with DS = DGROUP: store the selector in 'ds' for a
+        successor that takes DS from the variable"""
+        b = self.blocks[n]
+        if getattr(b, 'ds_set', False):
+            return
+        if b.term and b.term[0] == 'cond' and 'ds' in evars(b.term[1]):
+            raise Unsupported('DS switch before a condition that reads it')
+        b.stmts.append(('set', 'ds', ('sel', 'DG')))
+        b.ds_set = True
 
     def lift_block(self, n):
         b = self.blocks[n]
@@ -1577,6 +1590,20 @@ class Func:
                 sb.spreg = st['spreg']
                 sb.cpuf = st['cpuf']
             else:
+                DG, VDS = ('sel', 'DG'), ('v', 'ds')
+                if sb.ds != st['ds'] and {sb.ds, st['ds']} == {DG, VDS}:
+                    # DGROUP on one path, another DS on the other: the
+                    # DGROUP paths put the selector into the variable
+                    if st['ds'] == DG:
+                        self.ds_to_var(n)
+                    elif getattr(sb, 'out_depth', None) is None:
+                        sb.ds = VDS
+                        for p_ in sb.pred:
+                            pb = self.blocks[p_]
+                            if getattr(pb, 'out_ds', None) == DG:
+                                self.ds_to_var(p_)
+                    else:
+                        raise Unsupported('DS differs at the loop head %04X' % self.ins[sb.start]['a'])
                 if getattr(sb, 'cpuf', False) and not st['cpuf']:
                     if getattr(sb, 'out_depth', None) is not None:
                         sb.cpuf_broken = True
@@ -2060,6 +2087,18 @@ class Func:
                     self.write(x, op('<<' if o == 'shl' else '>>', v, cnt, size), st, out, size)
                     st['flags'] = None
                     return
+                if y == ('r8', 'cl') and o in ('rol', 'ror') and self.consumer(k) is None:
+                    t = 'uint8_t' if size == 8 else 'uint16_t'
+                    R = Render(self.seg)
+                    cnt = '(%s & 0x1F) %% %d' % (R.e(('v', 'cx'), strong=True), size)
+                    vv = R.e(v, strong=True)
+                    sh1, sh2 = ('<<', '>>') if o == 'rol' else ('>>', '<<')
+                    e = ('raw', '(%s)((%s)%s %s (%s) | (%s)%s %s ((%d - (%s)) %% %d))' %
+                         (t, t, vv, sh1, cnt, t, vv, sh2, size, cnt, size), size)
+                    RAWUSES[id(e)] = evars(v) | {'cx'}
+                    self.write(x, e, st, out, size)
+                    st['flags'] = None
+                    return
                 raise Unsupported('shift count')
             nn = y[1]
             cons = self.consumer(k)
@@ -2107,8 +2146,8 @@ class Func:
             if o == 'sar':
                 t = 'int8_t' if size == 8 else 'int16_t'
                 r = ('raw', '(uint%d_t)((%s)%s >> %d)' % (size, t, Render(self.seg).e(v, strong=True), nn), size)
+                RAWUSES[id(r)] = set(evars(v))  # on the node: write() may wrap it (8-bit registers)
                 self.write(x, r, st, out, size)
-                self.raw_uses(out[-1], list(evars(v)))
             else:
                 self.write(x, op('<<' if o == 'shl' else '>>', v, C(nn), size), st, out, size)
             if fl:
@@ -2515,6 +2554,22 @@ def subst_stmt(s, var, val):
     return s
 
 
+def raw_vars(x):
+    """variables read by raw text nodes inside a statement or expression:
+    they cannot be substituted"""
+    acc = set()
+    if isinstance(x, tuple):
+        if x and x[0] == 'raw' and id(x) in RAWUSES:
+            acc |= RAWUSES[id(x)]
+        for y in x:
+            if isinstance(y, (tuple, list)):
+                acc |= raw_vars(y)
+    elif isinstance(x, list):
+        for y in x:
+            acc |= raw_vars(y)
+    return acc
+
+
 def can_subst(s):
     return s[0] in ('set', 'st', 'setarg', 'call', 'out') and not (s[0] == 'call' and s[6])
 
@@ -2588,7 +2643,8 @@ def optimise(f, exit_live):
                     while j < len(stmts):
                         t = stmts[j]
                         if x in st_uses(t):
-                            if not can_subst(t) and not (t[0] == 'call' and x not in REGVARS):
+                            if (not can_subst(t) and not (t[0] == 'call' and x not in REGVARS)) or \
+                                    x in raw_vars(t):
                                 ok = False
                                 break
                             uses.append(j)
