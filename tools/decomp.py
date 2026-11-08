@@ -1397,6 +1397,22 @@ class Func:
             need |= self.flags_need_at(s_, seen, frozenset(have))
         return need
 
+    def cf_read_in_block(self, k):
+        """an instruction after k (up to the next CF writer) reads CF"""
+        for j in range(k + 1, len(self.ins)):
+            o = self.ins[j]['op']
+            if o in FLAGS_OF:
+                if 'C' in FLAGS_OF[o]:
+                    return True
+                if o in JCC:
+                    return False
+                continue
+            if o in ('inc', 'dec'):
+                continue
+            if o in FLAG_WRITERS or o in ('clc', 'stc', 'cmc', 'popf', 'sahf', 'ret', 'retf', 'jmp', 'call'):
+                return False
+        return False
+
     def store_flags(self, st, out, need):
         """fC/fZ/fS/fO for a successor that reads them"""
         f = st['flags']
@@ -1611,6 +1627,8 @@ class Func:
         if kind == 'res':  # logic result: CF = OF = 0
             r = {'==': '==', '!=': '!=', 'neg': 'neg', 'pos': 'pos', '>': '!=', '<=': '==',
                  's<': 'neg', 's>=': 'pos', 's>': 's>', 's<=': 's<='}.get(rel)
+            if rel in ('<', '>='):  # CF = 0
+                return ('rel', '!=' if rel == '<' else '==', C(0), C(0), 8)
             if r is None:
                 raise Unsupported('%s after a logic operation' % o)
             if r in ('neg', 'pos'):
@@ -1619,6 +1637,23 @@ class Func:
         if kind == 'zres':  # inc/dec/add result: only ZF and SF are usable
             if rel in ('==', '!=', 'neg', 'pos'):
                 return ('rel', rel, a, C(0), size)
+            if b is not None:  # inc/dec: OF from the result, CF from before
+                if rel in ('<', '>='):
+                    if b[1] is None:
+                        raise Unsupported('%s after inc/dec (carry from before)' % o)
+                    return ('rel', '!=' if rel == '<' else '==', b[1], C(0), 16)
+                hi = 1 << (size - 1)
+                of = ('rel', '==', a, C(hi if b[0] == 'inc' else hi - 1), size)
+                lt = ('rel', '!=', ('rel', 'neg', a, C(0), size), of, 8)
+                if rel == 's<':
+                    return lt
+                if rel == 's>=':
+                    return ('rel', '==', lt, C(0), 8)
+                le = op('|', ('rel', '==', a, C(0), size), lt, 8)
+                if rel == 's<=':
+                    return ('rel', '!=', le, C(0), 8)
+                if rel == 's>':
+                    return ('rel', '==', le, C(0), 8)
             raise Unsupported('%s after inc/dec/add' % o)
         if kind == 'zf':  # only the zero flag (string compares)
             if rel in ('==', '!='):
@@ -1894,7 +1929,7 @@ class Func:
                 else:
                     raise Unsupported('%s without a carry' % o)
                 r = op('+' if o == 'adc' else '-', op('+' if o == 'adc' else '-', va, vb, size), cf, size)
-                if cons in ('adc', 'sbb', 'jb', 'jae'):
+                if cons in ('adc', 'sbb', 'jb', 'jae', 'rcl', 'rcr'):
                     t = self.temp(32)
                     if o == 'adc':
                         out.append(('set', t, ('op', '+', ('op', '+', va, vb, 32), cf, 32)))
@@ -1954,9 +1989,16 @@ class Func:
                 out.append(('set', 'cf', ('v', t)))
                 self.setflags(st, out, 'cf', ('v', 'cf'), None, 16)
                 return
+            prevcf = None
+            if o in ('inc', 'dec') and self.cf_read_in_block(k):
+                # inc/dec keep CF: the carry of the record before
+                t = self.temp(16)
+                out.append(('set', t, self.cond('jb', st, out)))
+                prevcf = ('v', t)
             self.write(x, r, st, out, size)
             if o != 'not':
-                self.setflags(st, out, 'zres', self.read(x, st, size), None, size)
+                self.setflags(st, out, 'zres', self.read(x, st, size),
+                              (o, prevcf) if o in ('inc', 'dec') else None, size)
             return
         if o in ('shl', 'shr', 'sar', 'rcl', 'rcr', 'rol', 'ror'):
             size = self.opsize(i)
@@ -1973,9 +2015,14 @@ class Func:
             cons = self.consumer(k)
             if o in ('rcl', 'rcr'):
                 f = st['flags']
-                if nn != 1 or not f or f[0] != 'cf':
+                if nn != 1 or not f:
                     raise Unsupported('rotate through carry')
-                cf = f[1]
+                if f[0] == 'cf':
+                    cf = f[1]
+                else:
+                    t0 = self.temp(16)
+                    out.append(('set', t0, self.cond('jb', st, out)))
+                    cf = ('v', t0)
                 hi = size - 1
                 if cons in ('rcl', 'rcr', 'adc', 'sbb', 'jb', 'jae'):
                     t = self.temp()
