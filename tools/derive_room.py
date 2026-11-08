@@ -72,8 +72,29 @@ def test(x, rel, v):
     return {'==': x == v, '!=': x != v, '<': x < v, '<=': x <= v, '>': x > v, '>=': x >= v}[rel]
 
 
+def split(rng, rel, v):
+    """value range (lo, hi) -> (range if the jump is taken, range if not); None = impossible"""
+    lo, hi = rng
+    def cut(a, b):
+        return (a, b) if a <= b else None
+    t = {'==': cut(max(lo, v), min(hi, v)), '<': cut(lo, min(hi, v - 1)), '<=': cut(lo, min(hi, v)),
+         '>': cut(max(lo, v + 1), hi), '>=': cut(max(lo, v), hi)}
+    def without(v):  # the range minus one value (exact at the edges)
+        if not lo <= v <= hi:
+            return rng
+        if lo == hi:
+            return None
+        return (lo + 1, hi) if v == lo else (lo, hi - 1) if v == hi else rng
+    if rel == '!=':
+        return without(v), t['==']
+    if rel == '==':
+        return t['=='], without(v)
+    neg = {'<': '>=', '<=': '>', '>': '<=', '>=': '<'}[rel]
+    return t[rel], t[neg]
+
+
 def cond_str(addr, rel, val):
-    g = 'c.g8(0x%04X)' % addr
+    g = addr if isinstance(addr, str) else 'c.g8(0x%04X)' % addr  # str: an indexed flag
     if val == 0 and rel in ('!=', '>'):
         return g
     if val == 0 and rel in ('==', '<='):
@@ -114,12 +135,56 @@ class Script:
     def tgt(self, s):
         return self.idx[int(s.split('_')[-1], 16)]
 
+    def bool_arg(self, i, flags, al):
+        """A boolean argument computed with jumps (Pascal "a and b", "not a").
+        Walks every path from the branch at i to the "push ax" that consumes
+        AL. Returns (C expression, index of the push) or None."""
+        ends = []
+
+        def walk(i, flags, al, conds, depth):
+            if depth > 40:
+                raise Unsupported('bool')
+            while True:
+                a, op, arg, cm = self.ins[i]
+                if op == 'cmp' and arg.startswith('byte ptr ['):
+                    m = re.match(r'byte ptr (\[[^\]]+\]), (\S+)$', arg)
+                    flags = (addr_of(m.group(1)), num(m.group(2)))
+                elif op in REL and flags:
+                    rel = REL[op]
+                    walk(self.tgt(arg), flags, al, conds + [(flags[0], rel, flags[1])], depth + 1)
+                    conds = conds + [(flags[0], NEG[rel], flags[1])]
+                elif op == 'mov' and re.match(r'al, (0x[0-9a-f]+|\d+)$', arg):
+                    al = num(arg.split(',')[1])
+                elif op == 'inc' and arg == 'ax' and al is not None:
+                    al += 1
+                elif op == 'jmp':
+                    i = self.tgt(arg)
+                    continue
+                elif op == 'push' and arg == 'ax' and al is not None:
+                    ends.append((conds, al, i))
+                    return
+                else:
+                    raise Unsupported('bool')
+                i += 1
+        try:
+            walk(i, flags, al, [], 0)
+        except Unsupported:
+            return None
+        if len({e[2] for e in ends}) != 1 or any(e[1] not in (0, 1) for e in ends):
+            return None
+        terms = [' && '.join(cond_str(*c) for c in conds) or 'true' for conds, v, _ in ends if v == 1]
+        if not terms:
+            return '0', ends[0][2]
+        if len(terms) == 1:
+            return '(%s)' % terms[0], ends[0][2]
+        return '(%s)' % ' || '.join('(%s)' % t for t in terms), ends[0][2]
+
     # explore: returns a tree: ('fx', [effects]) or ('if', (addr, val), tree_eq, tree_ne) with effects
     # before the branch kept as ('seq', [effects], tree)
-    def run(self, verb, act, i=0, regs=None):
+    def run(self, verb, act, i=0, regs=None, pushes=None):
         regs = dict(regs or {})
         fx = []
-        pushes = []
+        pushes = list(pushes or [])  # arguments pushed before a branch belong to both paths
         while True:
             a, op, arg, cm = self.ins[i]
             if op in ('push',) and arg == 'bp' and i == 0 or (op == 'mov' and arg == 'bp, sp') or op == 'enter':
@@ -139,10 +204,16 @@ class Script:
                 v = num(arg.split(',')[1])
                 (self.verbs if isverb else self.acts).add(v)
                 regs['flags'] = ('const', verb if isverb else act, v)
+            elif op == 'mov' and arg == 'di, ax' and regs.get('al', ('',))[0] == 'g8':
+                regs['di'] = ('idx', regs.pop('al')[1])  # array index
+            elif op == 'cmp' and re.match(r'byte ptr \[di \+ 0x[0-9a-f]+\], ', arg) and regs.get('di', ('',))[0] == 'idx':
+                m = re.match(r'byte ptr \[di \+ (0x[0-9a-f]+)\], (\S+)$', arg)
+                key = 'c.g8((uint16_t)(0x%04X + c.g8(0x%04X)))' % (num(m.group(1)), regs['di'][1])
+                regs['flags'] = ('flag', key, num(m.group(2)))
             elif op == 'cmp' and arg.startswith('byte ptr ['):
                 m = re.match(r'byte ptr (\[[^\]]+\]), (\S+)$', arg)
                 regs['flags'] = ('flag', addr_of(m.group(1)), num(m.group(2)))
-            elif op == 'cmp' and arg.startswith('al,') and regs.get('al'):
+            elif op == 'cmp' and arg.startswith('al,') and regs.get('al', ('',))[0] == 'g8':
                 regs['flags'] = ('flag', regs['al'][1], num(arg.split(',')[1]))
             elif op in REL:
                 fl = regs['flags']
@@ -152,8 +223,28 @@ class Script:
                         i = self.tgt(arg)
                         continue
                 else:
-                    tree = ('if', (fl[1], rel, fl[2]), self.run(verb, act, self.tgt(arg), regs),
-                            self.run(verb, act, i + 1, regs))
+                    if pushes:  # a branch while arguments are pushed: a boolean argument?
+                        al = regs['al'][1] if regs.get('al', ('',))[0] == 'imm' else None
+                        b = self.bool_arg(i, (fl[1], fl[2]), al)
+                        if b:
+                            pushes.append(('expr', b[0]))
+                            regs.pop('al', None)
+                            i = b[1] + 1
+                            continue
+                    # flags are bytes: track the range each one can still have on this path
+                    ranges = regs.get('ranges', {})
+                    yes, no = split(ranges.get(fl[1], (0, 255)), rel, fl[2])
+                    if yes is None or no is None:
+                        if yes is not None:
+                            i = self.tgt(arg)
+                        else:
+                            i += 1
+                        continue
+                    ry, rn = dict(regs), dict(regs)
+                    ry['ranges'] = {**ranges, fl[1]: yes}
+                    rn['ranges'] = {**ranges, fl[1]: no}
+                    tree = ('if', (fl[1], rel, fl[2]), self.run(verb, act, self.tgt(arg), ry, pushes),
+                            self.run(verb, act, i + 1, rn, pushes))
                     return ('seq', fx, tree)
             elif op == 'jmp':
                 i = self.tgt(arg)
@@ -163,11 +254,27 @@ class Script:
             elif op == 'mov' and arg.startswith('byte ptr ['):
                 m = re.match(r'byte ptr (\[[^\]]+\]), (\S+)$', arg)
                 fx.append(('w8', addr_of(m.group(1)), num(m.group(2))))
+                v8 = num(m.group(2)) & 0xFF
+                regs['ranges'] = {**{k: v for k, v in regs.get('ranges', {}).items() if not isinstance(k, str)},
+                                  addr_of(m.group(1)): (v8, v8)}
+            elif op == 'xor' and arg == 'ax, ax':
+                regs['ax'], regs['src'] = 0, 'const'
+                regs.pop('al', None)
+            elif op == 'mov' and re.match(r'word ptr \[[^\]]+\], ax$', arg) and regs.get('src') == 'const':
+                fx.append(('w16', addr_of(arg[9:arg.index(']') + 1]), regs['ax']))
+                w = addr_of(arg[9:arg.index(']') + 1])
+                regs['ranges'] = {k: v for k, v in regs.get('ranges', {}).items()
+                                  if k not in (w, w + 1) and not isinstance(k, str)}
             elif op == 'mov' and arg.startswith('word ptr ['):
                 m = re.match(r'word ptr (\[[^\]]+\]), (\S+)$', arg)
                 fx.append(('w16', addr_of(m.group(1)), num(m.group(2))))
+                w = addr_of(m.group(1))
+                regs['ranges'] = {k: v for k, v in regs.get('ranges', {}).items()
+                                  if k not in (w, w + 1) and not isinstance(k, str)}
             elif op in ('inc', 'dec') and arg.startswith('byte ptr ['):
                 fx.append((op + '8', addr_of(arg[9:])))
+                regs['ranges'] = {k: v for k, v in regs.get('ranges', {}).items()
+                                  if k != addr_of(arg[9:]) and not isinstance(k, str)}
             elif op == 'push' and arg == 'cs':
                 pass
             elif op == 'push' and arg == 'di':
@@ -176,6 +283,10 @@ class Script:
                 pushes.append(('imm', num(arg)))
             elif op == 'push' and arg.startswith('word ptr ['):
                 pushes.append(('g16', addr_of(arg[9:])))
+            elif op == 'mov' and re.match(r'al, (0x[0-9a-f]+|\d+)$', arg):
+                regs['al'] = ('imm', num(arg.split(',')[1]))  # e.g. a boolean argument
+            elif op == 'inc' and arg == 'ax' and regs.get('al', ('',))[0] == 'imm':
+                regs['al'] = ('imm', regs['al'][1] + 1)  # boolean "not flag"
             elif op == 'mov' and arg.startswith('al, byte ptr ['):
                 regs['al'] = ('g8', addr_of(arg[13:]))
             elif op == 'xor' and arg == 'ah, ah' and regs.get('al'):
@@ -183,6 +294,7 @@ class Script:
             elif op == 'push' and arg == 'ax' and regs.get('al'):
                 pushes.append(regs.pop('al'))
             elif op == 'callf':
+                regs['ranges'] = {}  # a called function may change any flag
                 fx.append(('call', arg, tuple(pushes)))
                 pushes = []
             elif op in ('leave', 'retf'):
@@ -232,6 +344,8 @@ class Emit:
                         parts.append('.w(0x%X)' % (a[1] & 0xFFFF))
                     elif a[0] == 'g8':
                         parts.append('.w(c.g8(0x%04X))' % a[1])
+                    elif a[0] == 'expr':
+                        parts.append('.w(%s)' % a[1])
                     elif a[0] == 'g16':
                         parts.append('.w(c.g16(0x%04X))' % a[1])
                 comment = ' // ' + name
