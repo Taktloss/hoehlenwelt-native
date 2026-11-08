@@ -961,6 +961,9 @@ class Render:
         elif b == C(0) and rel == '==':
             s = '!' + self.e(a, strong=True)
             return s
+        elif b == C(0) and rel in ('<', '>='):
+            # unsigned: never below zero (cmp x, 0; jb)
+            return 'false' if rel == '<' else 'true'
         else:
             s = '%s %s %s' % (self.e(a, strong=True), rel, self.e(b, strong=True))
         return s if top else '(%s)' % s
@@ -1440,7 +1443,7 @@ class Func:
                     raise
                 t = self.temp(16)
                 out.append(('set', t, op('^', a_, b_, 16)))
-                parts.append('(%s ? F_OF : 0)' % t)
+                parts.append('(%s ? (uint32_t)F_OF : 0u)' % t)
                 mask.append('F_OF')
                 uses.append(t)
                 continue
@@ -1454,7 +1457,7 @@ class Func:
                 raise
             t = self.temp(16)
             out.append(('set', t, e))
-            parts.append('(%s ? %s : 0)' % (t, name))
+            parts.append('(%s ? (uint32_t)%s : 0u)' % (t, name))
             mask.append(name)
             uses.append(t)
         if mask:
@@ -3253,6 +3256,31 @@ class Emitter:
 
 # ---------------------------------------------------------------- output
 
+def drop_dead_results(body):
+    """'v = c.call(...);' where v is never read: keep only the call (the
+    flags of an interrupt nobody tests, a port read that is discarded, a
+    frame whose address is not needed)"""
+    assign = re.compile(r'^(\s*)([a-z]\w*) = (c\.[^;]*);(.*)$')
+    count = {}
+    for l in body:
+        for v in re.findall(r'\b[a-z]\w*\b', l):
+            count[v] = count.get(v, 0) + 1
+    defs = {}
+    for l in body:
+        for m in re.finditer(r'(?:^\s*|;\s*)([a-z]\w*) = c\.(?:intRegs|in8|frame)\(', l):
+            defs[m.group(1)] = defs.get(m.group(1), 0) + 1
+    dead = {v for v, n in defs.items() if count.get(v) == n and v not in ('c', 'r')}
+    if not dead:
+        return body
+    out = []
+    for l in body:
+        for v in dead:
+            l = re.sub(r'(^\s*|;\s*)%s = (c\.(?:intRegs|in8|frame)\()' % v, r'\1\2', l)
+        l = re.sub(r'^(\s*)(c\.frame\([^;]*\))\.off;', r'\1\2;', l)
+        out.append(l)
+    return out
+
+
 def render_func(f):
     R = Render(f.seg)
     exit_live = set()
@@ -3316,6 +3344,7 @@ def render_func(f):
         used |= term_uses(b.term)
     if not getattr(f, 'caller_frame', False):
         used.discard('bp')
+    body = drop_dead_results(body)
     text = '\n'.join(body)
     used = {v for v in used if re.search(r'\b%s\b' % v, text)}
     decl = []
@@ -3337,7 +3366,7 @@ def render_func(f):
     for r in ('es', 'ds', 'fs', 'gs'):
         if r in used:
             decl.append('uint16_t %s = c.cpu.s[S_%s].sel;' % (r, r.upper()))
-    if f.frame is not None:
+    if f.frame is not None and re.search(r'\bbp\b', text):
         decl.append('uint16_t bp; // frame in guest memory')
     if getattr(f, 'need_res', False):
         decl.append('uint32_t res; // result of a call (dx:ax)')
