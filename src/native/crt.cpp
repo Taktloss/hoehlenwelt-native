@@ -52,7 +52,10 @@ void DelayLoop(Ctx &c) {
 				f |= F_OF;
 			if ((bl ^ v ^ d) & 0x10)
 				f |= F_AF;
-			if (!__builtin_parity(d))
+			uint8_t p = (uint8_t)(d ^ (d >> 4));
+			p ^= p >> 2;
+			p ^= p >> 1;
+			if (!(p & 1)) // even number of set bits
 				f |= F_PF;
 			break;
 		}
