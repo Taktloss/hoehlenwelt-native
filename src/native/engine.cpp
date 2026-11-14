@@ -119,7 +119,7 @@ void ClearStatusLine(Ctx &c) {
 	c.setPstr(c.ds(G_STATUS_TEXT), " ", 0x46);
 	c.s8(g_statusPending, 0);
 	c.callFar(24, 0x44FD, Args().p(c.ds(G_STATUS_TEXT)).w(2)); // DrawStatusLine
-	c.s8(0xFBCF, 0);
+	c.s8(g_freePending + 1, 0);
 	c.s16(g_action, 0); // g_action
 	c.s8(g_actionPending, 0);  // g_actionPending
 	c.s16(g_object1, 0); // g_object1
@@ -341,28 +341,28 @@ void HeroScaleByY(Ctx &c) {
 		c.s8(G_LOADED_SCALE, c.g8(G_SCALE));
 	}
 	if (scale & 1) {
-		c.s16(0x4082, 0);
-		c.s16(0x4084, 0);
-		c.s8(0x4086, 0);
-		c.s8(0x4087, 0);
+		c.s16(g_hero + 0x361, 0);
+		c.s16(g_hero + 0x363, 0);
+		c.s8(g_hero + 0x365, 0);
+		c.s8(g_hero + 0x366, 0);
 		return;
 	}
 	auto ylim = [&](int k) { return c.g16((uint16_t)(G_SCALE_Y + k * 2)); };
 	uint16_t span = (uint16_t)(ylim(scale - 1) - ylim(scale));
 	Real48 r = realDiv(c, Real48{0x0085, 0, 0x7000}, realFromLong(c, span)); // 30 / span
 	int32_t into = (int32_t)ylim(scale - 1) - y;
-	c.s8(0x4087, (uint8_t)realRound(c, realMul(c, realFromLong(c, into), r)));
+	c.s8(g_hero + 0x366, (uint8_t)realRound(c, realMul(c, realFromLong(c, into), r)));
 	// per-scale divisors (Real48 constants of the original)
 	static const Real48 hdiv[9] = {{}, {}, {0x9B81, 0xCFC4, 0x7128}, {}, {0x5881, 0xDAE5, 0x3981},
 	                               {}, {0x3B81, 0xE608, 0x01DA}, {}, {0xA480, 0xE24D, 0x1467}};
 	static const Real48 vnum[9] = {{}, {}, {0x0088, 0, 0x0200}, {}, {0x0087, 0, 0x4800},
 	                               {}, {0x0087, 0, 0x0C00}, {}, {0x0086, 0, 0x2000}};
 	const Real48 hundred{0x0087, 0, 0x4800};
-	c.s8(0x4086, (uint8_t)realRound(c, realDiv(c, realFromLong(c, c.g8(0x4087)), hdiv[scale])));
-	c.s16(0x4082, (uint16_t)realRound(c, realMul(c, realDiv(c, Real48{0x0087, 0, 0x0A00},
-	                                                         realFromLong(c, c.g8(0x4086) + 1)), hundred)));
-	c.s16(0x4084, (uint16_t)realRound(c, realMul(c, realDiv(c, vnum[scale],
-	                                                         realFromLong(c, c.g8(0x4087) + 1)), hundred)));
+	c.s8(g_hero + 0x365, (uint8_t)realRound(c, realDiv(c, realFromLong(c, c.g8(g_hero + 0x366)), hdiv[scale])));
+	c.s16(g_hero + 0x361, (uint16_t)realRound(c, realMul(c, realDiv(c, Real48{0x0087, 0, 0x0A00},
+	                                                         realFromLong(c, c.g8(g_hero + 0x365) + 1)), hundred)));
+	c.s16(g_hero + 0x363, (uint16_t)realRound(c, realMul(c, realDiv(c, vnum[scale],
+	                                                         realFromLong(c, c.g8(g_hero + 0x366) + 1)), hundred)));
 }
 
 // procedure StepTowards(var obj: TObject)   (22:24AF)
@@ -404,13 +404,13 @@ void heroStep(Ctx &c, uint8_t period, Real48 speed) {
 		if (n >= 1)
 			stepTowards(c, hero);
 		int32_t y = (int16_t)c.g16(G_HERO_Y);
-		if (c.g16(0x406B) | c.g16(0x406D)) {
+		if (c.g16(g_hero + 0x34A) | c.g16(g_hero + 0x34C)) {
 			if (y < bound(1))
 				c.s8(G_DEPTH, (uint8_t)(c.g8(G_DEPTH) + 2));
 			if (y > bound(-1))
 				c.s8(G_DEPTH, (uint8_t)(c.g8(G_DEPTH) - 2));
 		} else {
-			int32_t v = y + (int32_t)((c.g16(0x4093) | (uint32_t)c.g16(0x4095) << 16)) / 640;
+			int32_t v = y + (int32_t)((c.g16(g_heroDir + 1) | (uint32_t)c.g16(g_hero + 0x374) << 16)) / 640;
 			if (bound(1) > v)
 				c.s8(G_DEPTH, (uint8_t)(c.g8(G_DEPTH) + 2));
 			if (bound(-1) < v)
@@ -450,7 +450,7 @@ void HeroWalkUpdate(Ctx &c) {
 		if (c.g8(G_WAYPOINT) == 2) { // arrived
 			c.s8(G_HERO_WALKING, 0);
 			c.s8(0xFBC9, 1);
-			if (c.g8(0xFBCB)) {
+			if (c.g8(g_heroWalking + 1)) {
 				c.s8(0xFBC8, 1);
 				if (c.g8(g_arriveFrame) == 0)
 					c.s8(g_arriveFrame, (uint8_t)(c.g8(G_DIR) + 0x11));
@@ -548,7 +548,7 @@ void HeroUseAnim(Ctx &c) {
 	c.s8(g_useAnimPending, 1);
 	c.s8(g_useAnimKind, c.argB(0x16));
 	c.s16(g_seqSpriteRes, c.argW(0x12));
-	c.s16(0xFB12, c.argW(0x14));
+	c.s16(g_seqSpriteRes + 2, c.argW(0x14));
 	c.s16(g_seqObjX, c.argW(0x10));
 	c.s16(g_seqObjY, c.argW(0xE));
 	c.s8(g_seqObjDepth, c.argB(0xC));
@@ -863,7 +863,7 @@ void HandleInput(Ctx &c) {
 			c.wd(win, i, c.rd(back, i));
 		cursorShow(c);
 		c.s8(G_BAR_OPEN, 1);
-		c.s8(0xFC15, 0x1E);
+		c.s8(g_sayLines + 1, 0x1E);
 		for (int i = inv::HOTSPOT_SLOT1; i <= inv::HOTSPOT_RIGHT; i++)
 			c.s8((uint16_t)(G_HOTSPOTS + i * 15), 1); // enable the bar's hotspots
 		c.s8(G_MOUSE_BUTTON, 0xFF);
@@ -907,7 +907,7 @@ void HandleInput(Ctx &c) {
 		}
 	} else if (h == inv::HOTSPOT_MAP) {
 		setCursorShape(0, 0);
-		if (c.g8(G_MOUSE_BUTTON) == 1 && c.g8(0x241A)) {
+		if (c.g8(G_MOUSE_BUTTON) == 1 && c.g8(g_flags + 0x58)) {
 			menuCursor();
 			c.callFar(5, 0x0C3C); // MapScreen
 		}
@@ -1123,10 +1123,10 @@ void LinkStartEnd(Ctx &c) {
 // cheapest route from waypoint 1 (start) to waypoint 2 (target)
 void FindPath(Ctx &c) {
 	c.s8(g_target, 2);
-	c.s8(0x015D, 1);
+	c.s8(g_target + 1, 1);
 	c.s16(g_best, 0xFFFF);
 	c.s8(g_path, 2);
-	c.s8(0xC103, 1);
+	c.s8(g_path + 1, 1);
 	for (int i = 2; i <= 0x15; i++)
 		c.s8((uint16_t)(0xC102 + i), 0);
 	c.s16(0x0160, 0);
@@ -1139,7 +1139,7 @@ void FindPath(Ctx &c) {
 	                                        .w(c.g16(0xE116)).p(c.ds(0x0160)));
 	if (direct) {
 		c.s8(g_path, 3);
-		c.s8(0xC104, 2);
+		c.s8(g_path + 2, 2);
 		return;
 	}
 	uint8_t path[22], vis[20];
@@ -1147,7 +1147,7 @@ void FindPath(Ctx &c) {
 		path[i] = c.g8((uint16_t)(0xC102 + i));
 	for (int i = 0; i < 20; i++)
 		vis[i] = c.g8((uint16_t)(0x0180 + i));
-	pathSearch(c, c.g8(0x015D), c.g16(0x0160), path, vis);
+	pathSearch(c, c.g8(g_target + 1), c.g16(0x0160), path, vis);
 }
 
 // procedure WalkTo   (22:1FCE)
@@ -1161,7 +1161,7 @@ void WalkTo(Ctx &c) {
 	if (mb == 1)
 		c.s8(G_MOUSE_BUTTON, 0xFF);
 	int16_t x, y;
-	if (c.g8(0xFBE0)) {
+	if (c.g8(g_exitWalkPending + 1)) {
 		x = (int16_t)c.g16(G_MOUSE_X);
 		y = (int16_t)c.g16(G_MOUSE_Y);
 	} else {
@@ -1192,7 +1192,7 @@ void WalkTo(Ctx &c) {
 	if (h == 0) {
 		c.s16(G_TO_X, (uint16_t)x);
 		c.s16(G_TO_Y, (uint16_t)y);
-		c.s8(0xFBCB, 0);
+		c.s8(g_heroWalking + 1, 0);
 		c.callFar(22, 0x3068); // ClearStatusLine
 	} else {
 		uint16_t hs = (uint16_t)(G_HOTSPOTS + h * 15);
@@ -1205,8 +1205,8 @@ void WalkTo(Ctx &c) {
 		if (c.g16((uint16_t)(hs + 0xC)))
 			c.s16(G_TO_Y, c.g16((uint16_t)(hs + 0xC)));
 		c.s8(g_arriveFrame, c.g8((uint16_t)(hs + 0xE)));
-		c.s8(0xFC02, h);
-		c.s8(0xFBCB, 1);
+		c.s8(g_arriveFrame + 1, h);
+		c.s8(g_heroWalking + 1, 1);
 		if (h != c.g8(g_selectedHotspot) && c.g8(g_useState) == 0) // g_selectedHotspot, g_useState
 			c.callFar(22, 0x3068); // ClearStatusLine
 	}
@@ -1222,8 +1222,8 @@ void WalkTo(Ctx &c) {
 	                                        .w(c.g16(G_TO_Y)).p(c.ds(0x017A)));
 	if (direct) {
 		c.s8(g_path, 3); // path: start, end
-		c.s8(0xC103, 1);
-		c.s8(0xC104, 2);
+		c.s8(g_path + 1, 1);
+		c.s8(g_path + 2, 2);
 	} else {
 		LinkStartEnd(c);
 		FindPath(c);
@@ -1231,7 +1231,7 @@ void WalkTo(Ctx &c) {
 	c.wb(c.ds(HERO), 1, 1);
 	c.s8(G_HERO_WALKING, 1);
 	c.s8(G_PATH_POS, 1);
-	uint8_t wp = c.g8(0xC104);
+	uint8_t wp = c.g8(g_path + 2);
 	c.s8(G_WAYPOINT, wp);
 	c.s16(G_TO_X, c.g16((uint16_t)(0xE10C + wp * 4)));
 	c.s16(G_TO_Y, c.g16((uint16_t)(0xE10E + wp * 4)));
@@ -1362,11 +1362,11 @@ void RegisterHeroSprites(Ctx &c) {
 	for (const auto &e : tab)
 		c.callFar(24, 0x401D, Args().p(c.ds(e[0])).w(e[1]).w(e[2]).w(e[3])); // SpriteSetLoad
 	c.s16(g_heroWidth, c.g16(0x2F11));
-	c.s8(0x4066, c.g8(0x2F13));
-	c.s8(0x407D, 1);
-	c.s8(0x3D24, 255);
+	c.s8(g_hero + 0x345, c.g8(0x2F13));
+	c.s8(g_hero + 0x35C, 1);
+	c.s8(g_hero + 3, 255);
 	c.s8(g_heroNumFrames, c.g8(0x2F0F));
-	c.s8(0x3D23, 3);
+	c.s8(g_hero + 2, 3);
 }
 
 
@@ -1374,14 +1374,14 @@ void RegisterHeroSprites(Ctx &c) {
 // procedure DefineHotspot18   (22:99D2), derived by tools/derive_setup.py
 void DefineHotspot18(Ctx &c) {
 	constexpr int SEG = 22;
-	if (c.g8(0x252F)) {
-		c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x99B9)).w(0x18).w(0x1).w(0xD7).w(0xD1).w(0xEA).w(0xDB).w((c.g8(0x2436) && c.g8(0x2426))).w(0xD7).w(0x12E).w(0x77)); // DefineHotspot "Quel-Than"
+	if (c.g8(g_flags + 0x16D)) {
+		c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x99B9)).w(0x18).w(0x1).w(0xD7).w(0xD1).w(0xEA).w(0xDB).w((c.g8(g_flags + 0x74) && c.g8(g_flags + 0x64))).w(0xD7).w(0x12E).w(0x77)); // DefineHotspot "Quel-Than"
 	} else {
-		if (c.g8(0x252E)) {
-			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x99C3)).w(0x18).w(0x1).w(0xD7).w(0xD1).w(0xEA).w(0xDB).w((c.g8(0x2436) && c.g8(0x2426))).w(0xD7).w(0x12E).w(0x77)); // DefineHotspot "Stift"
+		if (c.g8(g_flags + 0x16C)) {
+			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x99C3)).w(0x18).w(0x1).w(0xD7).w(0xD1).w(0xEA).w(0xDB).w((c.g8(g_flags + 0x74) && c.g8(g_flags + 0x64))).w(0xD7).w(0x12E).w(0x77)); // DefineHotspot "Stift"
 		} else {
-			c.s8(0x252D, 1);
-			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x99C9)).w(0x18).w(0x1).w(0xD7).w(0xD1).w(0xEA).w(0xDB).w((c.g8(0x2436) && c.g8(0x2426))).w(0xD7).w(0x12E).w(0x77)); // DefineHotspot "Türangel"
+			c.s8(g_flags + 0x16B, 1);
+			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x99C9)).w(0x18).w(0x1).w(0xD7).w(0xD1).w(0xEA).w(0xDB).w((c.g8(g_flags + 0x74) && c.g8(g_flags + 0x64))).w(0xD7).w(0x12E).w(0x77)); // DefineHotspot "Türangel"
 		}
 	}
 }
@@ -1439,9 +1439,9 @@ void SeqSetup1(Ctx &c) {
 	c.s8(g_sequenceActive, 1); // g_sequenceActive
 	c.s32(g_seqAnimRes, c.argD(0x1E)); // sequence resource
 	c.s32(g_seqAnimRes2, 0);
-	c.s8(0x0312, 0);
+	c.s8(g_animBuf + 1, 0);
 	c.s8(g_seqFrameDelay, c.argB(0x1C));
-	c.s8(0xFC30, c.argB(0x1A));
+	c.s8(g_drawMode + 1, c.argB(0x1A));
 	c.s8(0xFBE2, c.argB(0x18));
 	c.s8(0xFBE3, c.argB(6));
 	c.s32(g_seqSpriteRes, c.argD(0xE));
@@ -1466,9 +1466,9 @@ void SeqSetup2(Ctx &c) {
 	c.s8(g_sequenceActive, 1); // g_sequenceActive
 	c.s32(g_seqAnimRes, c.argD(0x22));
 	c.s32(g_seqAnimRes2, c.argD(0x1E));
-	c.s8(0x0312, 0);
-	c.s8(0x0313, 0);
-	c.s8(0xFC30, c.argB(0x1A));
+	c.s8(g_animBuf + 1, 0);
+	c.s8(g_animBuf + 2, 0);
+	c.s8(g_drawMode + 1, c.argB(0x1A));
 	c.s8(g_seqFrameDelay, c.argB(0x1C));
 	c.s8(0xFBE2, c.argB(0x18));
 	c.s8(0xFBE3, c.argB(6));
@@ -1556,14 +1556,14 @@ void PlaceBackgroundObject(Ctx &c) {
 	c.s16(0xFBAA, c.argW(0x10));
 	c.s16(0xFBAC, c.argW(0xE));
 	c.s32(g_bgObjectRes, c.argD(8));
-	if (c.argD(8) == 0xA8C9A5 && !c.g8(0x2418))
+	if (c.argD(8) == 0xA8C9A5 && !c.g8(g_flags + 0x56))
 		c.setArgW(8, 0xDC51);
-	if (c.argD(8) == 0xAADED3 && !c.g8(0x2419))
+	if (c.argD(8) == 0xAADED3 && !c.g8(g_flags + 0x57))
 		c.setArgW(8, 0xFDF1);
 	c.callFar(24, 0x401D, Args().p(c.ds(0x8D08)).w(c.argW(0xA)).w(c.argW(8)).w(0)); // SpriteSetLoad
 	c.callFar(24, 0x3CBB, Args().p(c.ds(0x8D08)).w(c.argW(0x10)).w(c.argW(0xE)).w(0).w(0)
 	                          .w(c.argB(0x12)).w(c.argB(0xC)).w(1).w(0).w(0)); // ObjectInit
-	c.s16(0x8D0E, c.g16(0x8D0C));
+	c.s16(g_tempObj + 6, c.g16(g_tempObj + 4));
 	c.s8(g_cursorVisible, 0); // g_cursorVisible
 	c.callFar(24, 0x1A46, Args().p(c.ds(0x8D08))); // DrawObjectToBackground
 	c.callFar(24, 0x17EA, Args().p(c.ds(0x8D08))); // DrawObject
@@ -1609,7 +1609,7 @@ void PlaceBackgroundObject(Ctx &c) {
 	c.callFar(24, 0x041E, Args().p(c.ds(0x8D08))); // PresentObjectRect
 	backBlock(c, lin, saved.data(), true);
 	c.s8(g_cursorVisible, 1); // g_cursorVisible
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x8D08)).w(c.g8(0x9049))); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(0x8D08)).w(c.g8(g_tempObj + 0x341))); // SpriteSetFree
 	if (c.argB(6))
 		defineEmptyHotspot(c, 0x9481, c.argB(6));
 }
@@ -1622,11 +1622,11 @@ void PlaceAnimObject(Ctx &c) {
 	c.callFar(24, 0x401D, Args().p(o).w(c.argW(0xA)).w(c.argW(8)).w(0)); // SpriteSetLoad
 	c.callFar(24, 0x3CBB, Args().p(o).w(c.argW(0x10)).w(c.argW(0xE)).w(0).w(0)
 	                          .w(c.argB(0x12)).w(c.argB(0xC)).w(1).w(0).w(0)); // ObjectInit
-	c.s16(0x8D0E, c.g16(0x8D0C));
+	c.s16(g_tempObj + 6, c.g16(g_tempObj + 4));
 	c.callFar(24, 0x1A46, Args().p(o)); // DrawObjectToBackground
 	c.callFar(24, 0x17EA, Args().p(o)); // DrawObject
 	c.callFar(24, 0x041E, Args().p(o)); // PresentObjectRect
-	c.callFar(24, 0x3D65, Args().p(o).w(c.g8(0x9049))); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(o).w(c.g8(g_tempObj + 0x341))); // SpriteSetFree
 	if (c.argB(6))
 		defineEmptyHotspot(c, 0x70E3, c.argB(6));
 }
