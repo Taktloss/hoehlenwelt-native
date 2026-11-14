@@ -1155,6 +1155,35 @@ def shown_name(seg, off, name):
     return name
 
 
+# object records (0x377 bytes, src/native/game.h): the globals that are
+# object arrays or single object slots, and the named fields
+OBJ_SIZE = 0x377
+OBJ_BASES = {'g_objects', 'g_uiObjects', 'g_hero', 'g_cursorObj', 'g_labelObj', 'g_tempObj'}
+OBJ_FIELDS = [(0x000, 1, 'ACTIVE'), (0x001, 1, 'CHANGED'), (0x002, 1, 'LAYER'), (0x003, 1, 'MODE'),
+              (0x008, 4, 'POS'), (0x00C, 0x220, 'FRAMES'), (0x230, 2, 'HOTSPOT_ID'), (0x340, 1, 'FRAME'),
+              (0x341, 1, 'NUM_FRAMES'), (0x342, 1, 'DEPTH'), (0x343, 2, 'WIDTH'), (0x345, 1, 'HEIGHT'),
+              (0x346, 2, 'X'), (0x348, 2, 'Y'), (0x34A, 4, 'ORIGIN'), (0x35C, 1, 'MASKED')]
+OBJ_NAMES = not os.environ.get('DECOMP_NO_OBJ_FIELDS')
+
+
+def obj_field(name, d):
+    """'g_objects + 2 * obj::SIZE + obj::X' for offset d into an object array"""
+    k, f = divmod(d, OBJ_SIZE)
+    parts = [name]
+    if k:
+        parts.append('obj::SIZE' if k == 1 else '%d * obj::SIZE' % k)
+    for fo, n, fname in OBJ_FIELDS:
+        if fo <= f < fo + n and (fo or k == 0 or f):
+            if fo or f:
+                parts.append('obj::' + fname)
+            if f - fo:
+                parts.append(hexs(f - fo))
+            return ' + '.join(parts)
+    if f:
+        parts.append(hexs(f))
+    return ' + '.join(parts)
+
+
 def gname(v):
     """a DS offset as a named global (+/- a constant), or None"""
     v &= 0xFFFF
@@ -1162,6 +1191,8 @@ def gname(v):
     for off, name, size in GLOBALS:
         if off <= v < off + max(size, 2) and (best is None or off > best[0]):
             best = (off, name)
+    if best is not None and OBJ_NAMES and best[1] in OBJ_BASES and v != best[0]:
+        return obj_field(best[1], v - best[0])
     if best is None:
         # element 0 of an array indexed from 1 (Pascal), or a base just below
         for off, name, size in GLOBALS:
