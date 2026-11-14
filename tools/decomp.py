@@ -942,6 +942,7 @@ def results_needed(seg, off):
 _RN = {}
 RECURSIVE_RESULTS = not os.environ.get('DECOMP_FLAT_RESULTS')
 MIXED_LOCALS = not os.environ.get('DECOMP_NO_MIXED_LOCALS')
+SHORT_CIRCUIT = not os.environ.get('DECOMP_NO_SHORT_CIRCUIT')
 
 
 def target_of(name, seg):
@@ -1247,6 +1248,13 @@ class Render:
         raise Unsupported('render ' + str(e))
 
     def cond(self, e, top=False):
+        if e[0] in ('lor', 'land'):
+            # '&&' inside '||' in parentheses (and for the reader)
+            parts = [self.cond(x, top=x[0] == 'rel') if x[0] != e[0] else self.cond(x, top=True)
+                     for x in e[1]]
+            parts = ['(%s)' % q if x[0] in ('lor', 'land') and x[0] != e[0] else q for q, x in zip(parts, e[1])]
+            s = (' || ' if e[0] == 'lor' else ' && ').join(parts)
+            return s if top else '(%s)' % s
         _, rel, a, b, size = e
         if rel in ('neg', 'pos'):
             t = 'int8_t' if size == 8 else 'int16_t'
@@ -1271,6 +1279,8 @@ class Render:
 
 
 def negate(c):
+    if c[0] in ('lor', 'land'):
+        return ('land' if c[0] == 'lor' else 'lor', tuple(negate(x) for x in c[1]))
     if c[0] == 'rel':
         return ('rel', NEGREL[c[1]], c[2], c[3], c[4])
     if c[0] == 'lnot':
@@ -3425,6 +3435,41 @@ class Emitter:
             return 'goto %s;' % self.label(s)
         return None
 
+    def chain_block(self, n):
+        """block n is only a further compare: no statements, one
+        predecessor, not a loop header, not emitted yet"""
+        if not SHORT_CIRCUIT:
+            return None
+        b = self.f.blocks[n]
+        if b.stmts or not b.term or b.term[0] != 'cond' or len(set(b.pred)) != 1 \
+                or n in self.loops or n in self.emitted or n in self.active:
+            return None
+        if any(isinstance(x, str) or x[0] not in ('rel', 'lor', 'land') for x in (b.term[1],)):
+            return None
+        return b.term
+
+    def short_circuit(self, cond, tb, fb):
+        """'if (a) T; else if (b) T; ...' -> 'if (a || b) T' and the same
+        for '&&': compares that lead to the same block become one condition"""
+        def join(k, a, b):
+            xs = (a[1] if a[0] == k else (a,)) + (b[1] if b[0] == k else (b,))
+            return (k, xs)
+        changed = True
+        while changed:
+            changed = False
+            t = self.chain_block(fb)
+            if t is not None and tb in (t[2], t[3]) and fb != tb:
+                c2 = t[1] if t[2] == tb else negate(t[1])
+                cond, fb = join('lor', cond, c2), (t[3] if t[2] == tb else t[2])
+                changed = True
+                continue
+            t = self.chain_block(tb)
+            if t is not None and fb in (t[2], t[3]) and fb != tb:
+                c2 = t[1] if t[3] == fb else negate(t[1])
+                cond, tb = join('land', cond, c2), (t[2] if t[3] == fb else t[3])
+                changed = True
+        return cond, tb, fb
+
     def probe(self, s, stop):
         """the jump text if a jump to s leaves the current region"""
         if self.ctx:
@@ -3524,7 +3569,7 @@ class Emitter:
                     return out + self.seq(b, stop, ind)
                 continue
             # two-way branch
-            cond, tb, fb = t[1], t[2], t[3]
+            cond, tb, fb = self.short_circuit(t[1], t[2], t[3])
             jt = self.probe(tb, stop)
             jf = self.probe(fb, stop) if jt is None else None
             if jt is not None or jf is not None:
