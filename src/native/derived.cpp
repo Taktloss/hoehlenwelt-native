@@ -99,9 +99,9 @@ void sub_11_3CFF(Ctx &c) {
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x440F)).w(0x155).w(0x105).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x0).w(0x1)); // ObjectInit
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x4786)).w(0xED).w(0xFF).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x0).w(0x0)); // ObjectInit
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x4AFD)).w(0xBE).w(0xE5).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x0).w(0x0)); // ObjectInit
-		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // sub_24_4D3D
-		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4786)).w(0x1).w(0xFFFF)); // sub_24_4D3D
-		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4AFD)).w(0x1).w(0xFFFF)); // sub_24_4D3D
+		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
+		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4786)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
+		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4AFD)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 		c.s8(0x4411, 255);
 		c.s8(0x4788, 255);
 		c.s8(0x4AFF, 255);
@@ -196,7 +196,7 @@ void Room3DObjects(Ctx &c) {
 			}
 		}
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x440F)).w(0x1EF).w(0xB9).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x1).w(0x1)); // ObjectInit
-		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // sub_24_4D3D
+		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 		c.s8(0xFBBE, 1);
 		if (c.g8(0x11E0) != 1) {
 			if (c.g8(0x11E0) != 3) {
@@ -250,7 +250,7 @@ void Room0AbObjects(Ctx &c) {
 			}
 		}
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x440F)).w(0x16D).w(0xF8).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x1).w(0x1)); // ObjectInit
-		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // sub_24_4D3D
+		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 		c.s8(0xFBBE, 1);
 		if (c.g8(0x11E0) != 1) {
 			if (c.g8(0x11E0) != 3) {
@@ -316,10 +316,10 @@ void Room01Objects(Ctx &c) {
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x4786)).w(0x1FD).w(0xC1).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x0).w(0x1)); // ObjectInit
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x4AFD)).w(0x19B).w(0xB8).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x0).w(0x1)); // ObjectInit
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x4E74)).w(0x1D3).w(0xCF).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x0).w(0x1)); // ObjectInit
-		c.callFar(24, 0x4D6B, Args().p(c.ds(0x440F)).w(0x3).w(0x3)); // sub_24_4D6B
-		c.callFar(24, 0x4D6B, Args().p(c.ds(0x4786)).w(0x3).w(0x3)); // sub_24_4D6B
-		c.callFar(24, 0x4D6B, Args().p(c.ds(0x4AFD)).w(0x3).w(0x3)); // sub_24_4D6B
-		c.callFar(24, 0x4D6B, Args().p(c.ds(0x4E74)).w(0x1).w(0x3)); // sub_24_4D6B
+		c.callFar(24, 0x4D6B, Args().p(c.ds(0x440F)).w(0x3).w(0x3)); // ObjectSetAnimMode8
+		c.callFar(24, 0x4D6B, Args().p(c.ds(0x4786)).w(0x3).w(0x3)); // ObjectSetAnimMode8
+		c.callFar(24, 0x4D6B, Args().p(c.ds(0x4AFD)).w(0x3).w(0x3)); // ObjectSetAnimMode8
+		c.callFar(24, 0x4D6B, Args().p(c.ds(0x4E74)).w(0x1).w(0x3)); // ObjectSetAnimMode8
 		if (c.g8(0xFBBE)) {
 			if (c.g8(0x11E0) != 1) {
 				if (c.g8(0x11E0) != 3) {
@@ -2444,7 +2444,7 @@ void DialogEvents1(Ctx &c) {
 								} else {
 									c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x3C4).w(0xC5E9).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
 									c.callFar(22, 0x01DA, Args().w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SetObjectStates
-									c.callFar(22, 0x0849, Args().w(0xB)); // sub_22_0849
+									c.callFar(22, 0x0849, Args().w(0xB)); // InventoryRemove
 									c.callFar(22, 0x0508, Args()); // HotspotsEnable
 									c.s8(0x240B, 0);
 								}
@@ -3757,7 +3757,7 @@ void DialogEvents1(Ctx &c) {
 																																						c.s8(0x2450, (uint8_t)(c.g8(0x2450) + 100));
 																																					}
 																																				}
-																																				c.callFar(22, 0x0849, Args().w(0x41)); // sub_22_0849
+																																				c.callFar(22, 0x0849, Args().w(0x41)); // InventoryRemove
 																																				c.callFar(22, 0x0508, Args()); // HotspotsEnable
 																																				c.s8(0x24C6, 0);
 																																				c.s8(0x2560, 1);
@@ -4393,7 +4393,7 @@ void DialogEvents2(Ctx &c) {
 															c.s8(0x250C, 0);
 														}
 													} else {
-														c.callFar(22, 0x0849, Args().w(0x2B)); // sub_22_0849
+														c.callFar(22, 0x0849, Args().w(0x2B)); // InventoryRemove
 														c.callFar(22, 0x0508, Args()); // HotspotsEnable
 														c.callFar(19, 0x7503, Args().w(0x2E).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
 														c.s8(0x2517, 1);
@@ -4590,12 +4590,12 @@ void DialogEvents2(Ctx &c) {
 																c.callFar(22, 0x02DC, Args().w(0x4).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SeqAfterStates
 																c.s8(0x259E, 1);
 																if (c.g8(0x24BC)) {
-																	c.callFar(22, 0x0849, Args().w(0x40)); // sub_22_0849
+																	c.callFar(22, 0x0849, Args().w(0x40)); // InventoryRemove
 																	c.callFar(22, 0x0508, Args()); // HotspotsEnable
 																	c.s8(0x24BC, 0);
 																}
 																if (c.g8(0x2488)) {
-																	c.callFar(22, 0x0849, Args().w(0x1A)); // sub_22_0849
+																	c.callFar(22, 0x0849, Args().w(0x1A)); // InventoryRemove
 																	c.callFar(22, 0x0508, Args()); // HotspotsEnable
 																	c.s8(0x2488, 0);
 																}
@@ -4781,7 +4781,7 @@ void DialogEvents2(Ctx &c) {
 																						c.s8(0xFC18, 16);
 																					} else {
 																						c.s8(0xFC18, 15);
-																						c.callFar(22, 0x0849, Args().w(0x39)); // sub_22_0849
+																						c.callFar(22, 0x0849, Args().w(0x39)); // InventoryRemove
 																						c.callFar(22, 0x0508, Args()); // HotspotsEnable
 																						c.s8(0x2538, 0);
 																					}
@@ -4838,7 +4838,7 @@ void DialogEvents2(Ctx &c) {
 																														c.s8(0xFC18, 20);
 																														c.s8(0x25A7, 1);
 																														c.s8(0x251F, 0);
-																														c.callFar(22, 0x0849, Args().w(0x2F)); // sub_22_0849
+																														c.callFar(22, 0x0849, Args().w(0x2F)); // InventoryRemove
 																														c.callFar(22, 0x0508, Args()); // HotspotsEnable
 																														c.s8(0x251E, (uint8_t)(c.g8(0x251E) - 1));
 																													}
@@ -5033,7 +5033,7 @@ void DialogEvents2(Ctx &c) {
 																				c.callFar(24, 0x3D65, Args().p(c.ds((uint16_t)((uint16_t)(c.g8(0xFC38) * 0x377) + 0x3633))).w(0x3)); // SpriteSetFree
 																				c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((uint16_t)(c.g8(0xFC38) * 0x377) + 0x3633))).w(0x138).w(0x8AE3).w(0x0)); // SpriteSetLoad
 																				c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((uint16_t)(c.g8(0xFC38) * 0x377) + 0x3633))).w(0x15C).w(0x138).w(0x1).w(0x451F).w(0x77).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
-																				c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((uint16_t)(c.g8(0xFC38) * 0x377) + 0x3633))).w(0x1).w(0x2)); // sub_24_4D6B
+																				c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((uint16_t)(c.g8(0xFC38) * 0x377) + 0x3633))).w(0x1).w(0x2)); // ObjectSetAnimMode8
 																				c.s8((uint16_t)((uint16_t)(c.g8(0xFC38) * 0x377) + 0x3985), 0);
 																				c.s8((uint16_t)((uint16_t)(c.g8(0xFC38) * 0x377) + 0x3635), 255);
 																			}
@@ -5044,7 +5044,7 @@ void DialogEvents2(Ctx &c) {
 																			c.s8(0xFC44, 5);
 																		}
 																	} else {
-																		c.callFar(22, 0x0849, Args().w(0xB)); // sub_22_0849
+																		c.callFar(22, 0x0849, Args().w(0xB)); // InventoryRemove
 																		c.callFar(22, 0x0508, Args()); // HotspotsEnable
 																		c.s8(0x240B, 0);
 																	}
@@ -5456,7 +5456,7 @@ void DialogEvents3(Ctx &c) {
 										c.s8(0xFC18, 16);
 									} else {
 										c.s8(0xFC18, 12);
-										c.callFar(22, 0x0849, Args().w(0x38)); // sub_22_0849
+										c.callFar(22, 0x0849, Args().w(0x38)); // InventoryRemove
 										c.callFar(22, 0x0508, Args()); // HotspotsEnable
 										c.s8(0x2530, 0);
 									}
@@ -5868,7 +5868,7 @@ void DialogEvents3(Ctx &c) {
 																																c.s8(0x2450, (uint8_t)(c.g8(0x2450) + 10));
 																															}
 																														} else {
-																															c.callFar(22, 0x0849, Args().w(0x3B)); // sub_22_0849
+																															c.callFar(22, 0x0849, Args().w(0x3B)); // InventoryRemove
 																															c.callFar(22, 0x0508, Args()); // HotspotsEnable
 																															c.s8(0x24BE, 0);
 																														}
@@ -5876,7 +5876,7 @@ void DialogEvents3(Ctx &c) {
 																														c.s8(0x24BE, 1);
 																													}
 																												} else {
-																													c.callFar(22, 0x0849, Args().w(0x8)); // sub_22_0849
+																													c.callFar(22, 0x0849, Args().w(0x8)); // InventoryRemove
 																													c.callFar(22, 0x0508, Args()); // HotspotsEnable
 																													c.s8(0x24BD, 0);
 																												}
@@ -6261,7 +6261,7 @@ void DialogEvents3(Ctx &c) {
 																															c.callFar(24, 0x3D65, Args().p(c.ds((uint16_t)((uint16_t)(c.g8(0xFC38) * 0x377) + 0x3633))).w(0x1)); // SpriteSetFree
 																															c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((uint16_t)(c.g8(0xFC38) * 0x377) + 0x3633))).w(0x431).w(0x6435).w(0x0)); // SpriteSetLoad
 																															c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((uint16_t)(c.g8(0xFC38) * 0x377) + 0x3633))).w(0x1DA).w(0x100).w(0x1).w(0x451F).w(0xFF88).w(0x6).w(0x4).w(0x0).w(0x0)); // ObjectInit
-																															c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((uint16_t)(c.g8(0xFC38) * 0x377) + 0x3633))).w(0x1).w(0x2)); // sub_24_4D6B
+																															c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((uint16_t)(c.g8(0xFC38) * 0x377) + 0x3633))).w(0x1).w(0x2)); // ObjectSetAnimMode8
 																															c.s8((uint16_t)((uint16_t)(c.g8(0xFC38) * 0x377) + 0x3985), 0);
 																															c.s8((uint16_t)((uint16_t)(c.g8(0xFC38) * 0x377) + 0x3635), 255);
 																														} else {
@@ -6294,7 +6294,7 @@ void DialogEvents3(Ctx &c) {
 																																							c.callFar(24, 0x3D65, Args().p(c.ds((uint16_t)((uint16_t)(c.g8(0xFC38) * 0x377) + 0x3633))).w(0x1)); // SpriteSetFree
 																																							c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((uint16_t)(c.g8(0xFC38) * 0x377) + 0x3633))).w(0x137).w(0x64B3).w(0x0)); // SpriteSetLoad
 																																							c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((uint16_t)(c.g8(0xFC38) * 0x377) + 0x3633))).w(0xD2).w(0x153).w(0x1).w(0x451F).w(0x66).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
-																																							c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((uint16_t)(c.g8(0xFC38) * 0x377) + 0x3633))).w(0x1).w(0x2)); // sub_24_4D6B
+																																							c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((uint16_t)(c.g8(0xFC38) * 0x377) + 0x3633))).w(0x1).w(0x2)); // ObjectSetAnimMode8
 																																							c.s8((uint16_t)((uint16_t)(c.g8(0xFC38) * 0x377) + 0x3985), 0);
 																																							c.s8((uint16_t)((uint16_t)(c.g8(0xFC38) * 0x377) + 0x3635), 255);
 																																						} else {
@@ -6736,9 +6736,9 @@ void sub_3_56DB(Ctx &c) {
 	c.callFar(22, 0x7546, Args().w(0x0).w(0x1)); // ScrollInventory
 	c.s16(0xE168, 0x0);
 	if (c.g8(0xFC29) > 15) {
-		c.callFar(3, 0x23E8, Args()); // sub_3_23E8
+		c.callFar(3, 0x23E8, Args()); // OverviewSetupB
 	} else {
-		c.callFar(3, 0x0458, Args()); // sub_3_0458
+		c.callFar(3, 0x0458, Args()); // OverviewSetupA
 	}
 }
 

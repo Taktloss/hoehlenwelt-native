@@ -375,7 +375,7 @@ def main():
         out = [l for l in out if not l.startswith('\tauto say = ')]
     if not any('SEG' in l for l in out if not l.startswith('\tconstexpr int SEG')):
         out = [l for l in out if not l.startswith('\tconstexpr int SEG')]
-    print('\n'.join(out))
+    print(dr.catalogue_names('\n'.join(out)))
 
 
 if __name__ == '__main__':
