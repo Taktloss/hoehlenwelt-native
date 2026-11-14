@@ -549,6 +549,18 @@ def callee_inputs(seg, off, ret_live=frozenset()):
     for a, i in insn.items():
         ud[a] = ins_ud(i, seg)
     SAVED[seg] = ()
+    npred, preds = {}, {}
+    for a in seen:
+        for x in succ[a]:
+            npred[x] = npred.get(x, 0) + 1
+            preds[x] = a
+    preds = {x: p for x, p in preds.items() if npred[x] == 1 and nxt.get(p) == x}
+    for a, i in insn.items():
+        if i['op'] == 'int' and i['ops'] and i['ops'][0][0] == 'i':
+            fn = int_function(seg, insn, preds, a)
+            r = INT_READS.get((i['ops'][0][1], fn))
+            if r is not None:
+                ud[a] = (set(r) | {'al', 'ah'}, ud[a][1])
     live = {a: frozenset() for a in seen}
     changed = True
     while changed:

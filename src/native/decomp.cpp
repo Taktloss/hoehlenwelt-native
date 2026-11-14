@@ -399,9 +399,8 @@ L_0850:
 								si = (uint16_t)c.cpu.r[R_SI];
 								c.callRegs(25, 0x0B05, true, r, Args().p(c.ds(0x27D6)).w(2)); // SYS_Reset
 								ax = (uint16_t)c.callFar(25, 0x058A); // SYS_IOResult
-								ax = ax;
 								if (ax) {
-									c.callRegs(23, 0x2E4A, true, r); // MscdexPresent
+									ax = (uint16_t)c.callFar(23, 0x2E4A); // MscdexPresent
 									if (ax & 0xFF) {
 										c.callFar(25, 0x0ED1, Args().p(c.ss(bp - 0x100)).w(c.g16(g_cdDrive) + 0x41)); // SYS_CharToStr
 										c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x100)).p(P(c.m.segSel[SEG], 0x3A7)) /* ":" */); // SYS_StrConcat
@@ -448,7 +447,13 @@ L_09D2:
 										bx = c.m.segSel[SEG];
 										ds = bx;
 										r.ds = ds; c.intRegs(0x21, r); r.ds = 0;
-										c.callRegs(1, 0x0124, false, r); // InstallTimer
+										c.callNear(1, 0x0124); // InstallTimer
+										ax = (uint16_t)c.cpu.r[R_AX];
+										dx = (uint16_t)c.cpu.r[R_DX];
+										bx = (uint16_t)c.cpu.r[R_BX];
+										cx = (uint16_t)c.cpu.r[R_CX];
+										si = (uint16_t)c.cpu.r[R_SI];
+										di = (uint16_t)c.cpu.r[R_DI];
 										c.callRegs(21, 0x3FBD, true, r); // Intro
 										c.s16(g_frameCounter, 1);
 										for (;;) {
@@ -589,7 +594,9 @@ L_09D2:
 										c.callRegs(9, 0x3EF6, true, r, Args().w(c.g16(0xF6C0)).w(c.g16(0xF6BE))); // MemFree
 										c.callRegs(9, 0x3EF6, true, r, Args().w(c.g16(0xF6C8)).w(c.g16(0xF6C6))); // MemFree
 										c.callRegs(9, 0x3EF6, true, r, Args().w(c.g16(0xF6CC)).w(c.g16(0xF6CA))); // MemFree
-										c.callRegs(9, 0x3F5E, true, r, Args().w(9).w(c.g16(0xF6B8)).w(c.g16(0xF6B6))); // SetIntVec
+										res = c.callFar(9, 0x3F5E, Args().w(9).w(c.g16(0xF6B8)).w(c.g16(0xF6B6))); // SetIntVec
+										ax = (uint16_t)res;
+										dx = (uint16_t)(res >> 16);
 										if (c.g8(0x11F8)) {
 											c.callRegs(23, 0x20D2, true, r, Args().w(4)); // MusicFade
 											c.callRegs(23, 0x1A24, true, r); // MusicStop
@@ -604,13 +611,23 @@ L_09D2:
 										c.out8(0x43, 0x36);
 										c.out8(0x40, 0);
 										c.out8(0x40, 0);
-										c.callRegs(9, 0x3F5E, true, r, Args().w(8).w(c.g16(0xF6BC)).w(c.g16(0xF6BA))); // SetIntVec
+										c.callFar(9, 0x3F5E, Args().w(8).w(c.g16(0xF6BC)).w(c.g16(0xF6BA))); // SetIntVec
 										if (c.g8(g_sbIrq) >= 8) {
-											ax = c.g8(g_sbIrq) + 0x68;
-											c.callRegs(9, 0x3F5E, true, r, Args().w(ax).w(c.g16(0xF22)).w(c.g16(0xF20))); // SetIntVec
+											c.callFar(9, 0x3F5E, Args().w(c.g8(g_sbIrq) + 0x68).w(c.g16(0xF22)).w(c.g16(0xF20))); // SetIntVec
+											ax = (uint16_t)c.cpu.r[R_AX];
+											dx = (uint16_t)c.cpu.r[R_DX];
+											bx = (uint16_t)c.cpu.r[R_BX];
+											cx = (uint16_t)c.cpu.r[R_CX];
+											si = (uint16_t)c.cpu.r[R_SI];
+											di = (uint16_t)c.cpu.r[R_DI];
 										} else {
-											ax = c.g8(g_sbIrq) + 8;
-											c.callRegs(9, 0x3F5E, true, r, Args().w(ax).w(c.g16(0xF22)).w(c.g16(0xF20))); // SetIntVec
+											c.callFar(9, 0x3F5E, Args().w(c.g8(g_sbIrq) + 8).w(c.g16(0xF22)).w(c.g16(0xF20))); // SetIntVec
+											ax = (uint16_t)c.cpu.r[R_AX];
+											dx = (uint16_t)c.cpu.r[R_DX];
+											bx = (uint16_t)c.cpu.r[R_BX];
+											cx = (uint16_t)c.cpu.r[R_CX];
+											si = (uint16_t)c.cpu.r[R_SI];
+											di = (uint16_t)c.cpu.r[R_DI];
 										}
 										c.callRegs(23, 0x221A, true, r); // sub_23_221A
 										c.callRegs(20, 0x08E6, true, r, Args().w(3)); // sub_20_08E6
@@ -1225,9 +1242,12 @@ L_3D57:
 	c.callRegs(24, 0x470A, true, r, Args().p(c.ds(g_statusLine)).w(2)); // TextToObjects
 	c.callRegs(24, 0x44FD, true, r, Args().p(c.ds(g_statusLine)).w(2)); // DrawStatusLine
 	c.callFar(24, 0x384E); // RenderFrame
+	si = (uint16_t)c.cpu.r[R_SI];
+	di = (uint16_t)c.cpu.r[R_DI];
 	c.s16(0xFB92, c.g16(g_mouseX) << 3);
-	c.s16(0xFB94, c.g16(g_mouseY) << 3);
-	c.callFar(5, 0x2D83); // CursorShow
+	ax = c.g16(g_mouseY) << 3;
+	c.s16(0xFB94, ax);
+	c.callRegs(5, 0x2D83, true, r); // CursorShow
 	c.callFar(5, 0x382A, Args().p(c.ds(g_palette)).w(3).w(0)); // FadeIn
 	c.cpu.loadSeg(S_ES, es);
 }
@@ -3981,7 +4001,11 @@ void MapScreen(Ctx &c) {
 		c.callRegs(24, 0x5351, true, r); // RemoveSayText
 	}
 	c.callFar(22, 0x3068); // ClearStatusLine
-	c.callFar(22, 0x2CA6); // HideHotspotName
+	ax = (uint16_t)c.cpu.r[R_AX];
+	cx = (uint16_t)c.cpu.r[R_CX];
+	si = (uint16_t)c.cpu.r[R_SI];
+	di = (uint16_t)c.cpu.r[R_DI];
+	c.callRegs(22, 0x2CA6, true, r); // HideHotspotName
 	c.wb(c.ss(bp), -0x2D, c.g8(g_numObjects));
 	if (1 <= c.rb(c.ss(bp), -0x2D)) {
 		c.wb(c.ss(bp), -1, 1);
@@ -4111,6 +4135,7 @@ void MapScreen(Ctx &c) {
 		c.callFar(25, 0x0C88, Args().p(c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -1) * 0x2F) + g_hotspotInfo)).p(c.ds((uint16_t)((unsigned)(uint16_t)(c.rb(c.ss(bp), -1) + 0xA) * 0x2F) + g_hotspotInfo)).w(0x2F)); // SYS_Move
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
 		if (c.rb(c.ss(bp), -1) == 0x1B) break;
 		c.wb(c.ss(bp), -1, (uint8_t)(c.rb(c.ss(bp), -1) + 1));
 	}
@@ -4236,6 +4261,7 @@ L_1229:
 	s7 = 0;
 	s8 = 0;
 	s9 = 0;
+	di = 0xC34;
 	s10 = c.m.segSel[SEG];
 	s11 = 0xC34;
 	s12 = 0x1B;
@@ -4253,7 +4279,7 @@ L_1274:
 	}
 	c.callRegs(22, 0x0A4F, true, r, Args().w(s0).w(s1).w(s2).w(s3).w(s4).w(s5).w(s6).w(s7).w(s8).w(s9).w(s10).w(s11).w(s12).w(s13).w(s14).w(s15).w(s16).w(s17).w(ax).w(0x183).w(0xBE).w(0)); // DefineHotspot
 	c.s8(g_numHotspots, 0xA);
-	c.callFar(5, 0x2D83); // CursorShow
+	c.callRegs(5, 0x2D83, true, r); // CursorShow
 	c.wb(c.ss(bp), -0x23, 0);
 	if (!c.g8(g_flags + 0x107)) {
 		if (!c.g8(g_flags + 0x180)) {
@@ -4676,12 +4702,13 @@ L_17CF:
 	} else {
 		c.callFar(24, 0x384E); // RenderFrame
 		c.callFar(5, 0x382A, Args().p(c.ds(g_palette)).w(3).w(0)); // FadeIn
-		c.callFar(5, 0x2D83); // CursorShow
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.callRegs(5, 0x2D83, true, r); // CursorShow
 	}
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
@@ -6511,10 +6538,7 @@ void MenuRedrawButton(Ctx &c) {
 		}
 		bx = (uint8_t)((bx & 0xFF) - 1);
 	} while (bx & 0xFF);
-	c.callFar(5, 0x2D83); // CursorShow
-	dx = (uint16_t)c.cpu.r[R_DX];
-	si = (uint16_t)c.cpu.r[R_SI];
-	di = (uint16_t)c.cpu.r[R_DI];
+	c.callRegs(5, 0x2D83, true, r); // CursorShow
 	c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
@@ -6584,10 +6608,7 @@ void sub_6_0519(Ctx &c) {
 		di += dx;
 		bx = (uint8_t)((bx & 0xFF) - 1);
 	} while (bx & 0xFF);
-	c.callFar(5, 0x2D83); // CursorShow
-	dx = (uint16_t)c.cpu.r[R_DX];
-	si = (uint16_t)c.cpu.r[R_SI];
-	di = (uint16_t)c.cpu.r[R_DI];
+	c.callRegs(5, 0x2D83, true, r); // CursorShow
 	c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
@@ -6650,10 +6671,7 @@ void sub_6_05CE(Ctx &c) {
 		di += dx;
 		bx = (uint8_t)((bx & 0xFF) - 1);
 	} while (bx & 0xFF);
-	c.callFar(5, 0x2D83); // CursorShow
-	dx = (uint16_t)c.cpu.r[R_DX];
-	si = (uint16_t)c.cpu.r[R_SI];
-	di = (uint16_t)c.cpu.r[R_DI];
+	c.callRegs(5, 0x2D83, true, r); // CursorShow
 	c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
@@ -7922,7 +7940,7 @@ void SaveSlotList(Ctx &c) {
 		if (c.rw(c.ss(bp), -4) == 4) break;
 		c.ww(c.ss(bp), -4, c.rw(c.ss(bp), -4) + 1);
 	}
-	c.callFar(5, 0x2D83); // CursorShow
+	c.callRegs(5, 0x2D83, true, r); // CursorShow
 	c.cpu.loadSeg(S_ES, es);
 }
 
@@ -8224,7 +8242,7 @@ void sub_6_2104(Ctx &c) {
 		if (c.rw(c.ss(bp), -4) == 4) break;
 		c.ww(c.ss(bp), -4, c.rw(c.ss(bp), -4) + 1);
 	}
-	c.callFar(5, 0x2D83); // CursorShow
+	c.callRegs(5, 0x2D83, true, r); // CursorShow
 	c.cpu.loadSeg(S_ES, es);
 }
 
@@ -8426,10 +8444,8 @@ L_2AB0:
 
 // procedure sub_6_2CE9   (6:2CE9), derived by tools/decomp.py
 void sub_6_2CE9(Ctx &c) {
-	uint16_t ax = 0, cx = 0, dx = 0, si = 0, di = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	uint16_t fs = c.cpu.s[S_FS].sel;
-	uint16_t gs = c.cpu.s[S_GS].sel;
+	Regs r = c.entryRegs();
+	uint16_t &ax = r.ax, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	uint16_t bp; // frame in guest memory
 	bp = c.frame(2).off;
 	c.ww(c.ss(c.argW(4)), 0x7FAA, 0);
@@ -8591,14 +8607,16 @@ void sub_6_2CE9(Ctx &c) {
 						c.callFar(5, 0x2DB6); // CursorHide
 						c.callFar(5, 0x2CD6); // CursorBankOffset
 						c.callNear(6, 0x17E6, Args().w(c.argW(4))); // sub_6_17E6
-						c.wb(c.ss(c.argW(4)), -0x7A1E, 0);
-						c.wb(c.ss(c.argW(4)), -0x7A0F, 1);
-						c.wb(c.ss(c.argW(4)), -0x7A00, 0);
-						c.wb(c.ss(c.argW(4)), -0x79F1, 0);
-						c.wb(c.ss(c.argW(4)), -0x5668, 3);
-						c.wb(c.ss(c.argW(4)), -0x52F1, 1);
-						c.wb(c.ss(c.argW(4)), -0x4F7A, 3);
-						c.callFar(5, 0x2D83); // CursorShow
+						si = (uint16_t)c.cpu.r[R_SI];
+						di = c.argW(4);
+						c.wb(c.ss(di), -0x7A1E, 0);
+						c.wb(c.ss(di), -0x7A0F, 1);
+						c.wb(c.ss(di), -0x7A00, 0);
+						c.wb(c.ss(di), -0x79F1, 0);
+						c.wb(c.ss(di), -0x5668, 3);
+						c.wb(c.ss(di), -0x52F1, 1);
+						c.wb(c.ss(di), -0x4F7A, 3);
+						c.callRegs(5, 0x2D83, true, r); // CursorShow
 						c.callNear(6, 0x0320, Args().w(9).w(2).w(c.argW(4))); // MenuRedrawButton
 					} else {
 						if ((ax & 0xFF) == 0x15) {
@@ -8885,15 +8903,14 @@ void sub_6_36C9(Ctx &c) {
 				c.wb(c.ss(di), -0x7597, 1);
 				c.callFar(24, 0x3B16, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 0xA) * 0x377)) - 0x78D7)).w(3)); // DrawUiSprite
 				dx = (uint16_t)c.cpu.r[R_DX];
+				cx = (uint16_t)c.cpu.r[R_CX];
 				si = (uint16_t)c.cpu.r[R_SI];
 				di = (uint16_t)c.cpu.r[R_DI];
 				if (c.rb(c.ss(bp), -1) == c.g8(g_hotspot)) {
 					ax = c.g8(g_hotspot);
 					if ((ax & 0xFF) == 0xB) {
-						c.callNear(6, 0x2CE9, Args().w(c.argW(4))); // sub_6_2CE9
-						dx = (uint16_t)c.cpu.r[R_DX];
-						si = (uint16_t)c.cpu.r[R_SI];
-						di = (uint16_t)c.cpu.r[R_DI];
+						di = c.argW(4);
+						c.callRegs(6, 0x2CE9, false, r, Args().w(di)); // sub_6_2CE9
 					} else if ((ax & 0xFF) == 0xC) {
 						c.wb(c.ss(c.argW(4)), -0x7220, 3);
 						c.wb(c.ss(c.argW(4)), -0x6EA9, 3);
@@ -9177,11 +9194,14 @@ void GameMenu(Ctx &c) {
 	c.callFar(5, 0x3744, Args().w(3).w(0)); // FadeOut
 	c.callFar(22, 0x3068); // ClearStatusLine
 	c.callFar(5, 0x2DB6); // CursorHide
-	res = c.callFar(5, 0x2CD6); // CursorBankOffset
-	dx = (uint16_t)(res >> 16);
+	c.callFar(5, 0x2CD6); // CursorBankOffset
+	ax = (uint16_t)c.cpu.r[R_AX];
+	dx = (uint16_t)c.cpu.r[R_DX];
+	cx = (uint16_t)c.cpu.r[R_CX];
+	si = (uint16_t)c.cpu.r[R_SI];
+	di = (uint16_t)c.cpu.r[R_DI];
 	if (c.g8(g_barOpen)) {
-		res = c.callFar(22, 0x2CA6); // HideHotspotName
-		dx = (uint16_t)(res >> 16);
+		c.callRegs(22, 0x2CA6, true, r); // HideHotspotName
 	}
 	c.s8(g_mouseButton, 0xFF);
 	c.ww(c.ss(bp), -2, 0);
@@ -9543,10 +9563,12 @@ L_3F63:
 	for (;;) {
 		c.callFar(24, 0x17EA, Args().p(c.ss((uint16_t)(bp + (uint16_t)((unsigned)c.rw(c.ss(bp), -2) * 0x377)) - 0x78D7))); // DrawObject
 		c.callFar(24, 0x041E, Args().p(c.ss((uint16_t)(bp + (uint16_t)((unsigned)c.rw(c.ss(bp), -2) * 0x377)) - 0x78D7))); // PresentObjectRect
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		if (c.rw(c.ss(bp), -2) == 0xB) break;
 		c.ww(c.ss(bp), -2, c.rw(c.ss(bp), -2) + 1);
 	}
-	c.callFar(5, 0x2D83); // CursorShow
+	c.callRegs(5, 0x2D83, true, r); // CursorShow
 	c.callFar(5, 0x382A, Args().p(c.ds(g_palette)).w(3).w(0)); // FadeIn
 	dx = (uint16_t)c.cpu.r[R_DX];
 	bx = (uint16_t)c.cpu.r[R_BX];
@@ -9624,6 +9646,7 @@ L_3F63:
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		ax = (ax & 0xFF00) | c.g8(g_room);
 		if ((ax & 0xFF) == 1) {
 			ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
@@ -9906,6 +9929,7 @@ L_4C17:
 			}
 		}
 		if (c.g8(g_room) == 5) {
+			di = 0x3D1B;
 			c.callRegs(22, 0x0A4F, true, r, Args().w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x3D1B)) /* "Globales Menu" */.w(1).w(1).w(0).w(0).w(0x280).w(0x10).w(1).w(0).w(0).w(0)); // DefineHotspot
 			c.callRegs(22, 0x9482, true, r, Args().w(1).w(c.g16(0xFBAA)).w(c.g16(0xFBAC)).w(0).w(c.g16(g_cdPath + 0x38)).w(c.g16(g_cdPath + 0x36)).w(0)); // PlaceBackgroundObject
 			if (!c.g8(g_flags + 0x56)) {
@@ -9920,13 +9944,14 @@ L_4C17:
 			if (1 <= c.argW(27566)) {
 				c.ww(c.ss(bp), -2, 1);
 				for (;;) {
-					c.s8((uint16_t)((unsigned)c.rw(c.ss(bp), -2) * 0x377) + g_objects + 2, c.rb(c.ss(bp + c.rw(c.ss(bp), -2)), -0x7EC9));
+					di = (uint16_t)((unsigned)c.rw(c.ss(bp), -2) * 0x377);
+					c.s8(di + g_objects + 2, c.rb(c.ss(bp + c.rw(c.ss(bp), -2)), -0x7EC9));
 					if (c.rw(c.ss(bp), -2) == c.argW(27566)) break;
 					c.ww(c.ss(bp), -2, c.rw(c.ss(bp), -2) + 1);
 				}
 			}
 		}
-		c.callFar(5, 0x2D83); // CursorShow
+		c.callRegs(5, 0x2D83, true, r); // CursorShow
 		c.callFar(24, 0x384E); // RenderFrame
 		c.callFar(5, 0x382A, Args().p(c.ds(g_palette)).w(3).w(0)); // FadeIn
 		ax = (uint16_t)c.cpu.r[R_AX];
@@ -9970,7 +9995,9 @@ L_4F23:
 			c.callRegs(5, 0x1AEC, true, r, Args().w(0x271).w(0x581A)); // LoadBackground
 			c.callRegs(24, 0x5593, true, r); // SaveScreen
 			c.callFar(9, 0x3F19, Args().w(c.g16(0xF698)).w(c.g16(g_backBands)).w(c.g16(0xF6C0)).w(c.g16(0xF6BE)).w(0x7800)); // MemMove
-			c.callFar(5, 0x2D83); // CursorShow
+			si = (uint16_t)c.cpu.r[R_SI];
+			di = (uint16_t)c.cpu.r[R_DI];
+			c.callRegs(5, 0x2D83, true, r); // CursorShow
 			c.callFar(5, 0x382A, Args().p(c.ds(g_palette)).w(3).w(0)); // FadeIn
 			ax = (uint16_t)c.cpu.r[R_AX];
 			dx = (uint16_t)c.cpu.r[R_DX];
@@ -10389,7 +10416,7 @@ void sub_9_3F31(Ctx &c) {
 // procedure GetIntVec   (9:3F46), derived by tools/decomp.py
 void GetIntVec(Ctx &c) {
 	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
+	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	uint16_t t1 = 0, t2 = 0;
 	ax = c.argB(10) | 0x3500;
 	c.intRegs(0x21, r);
@@ -10404,7 +10431,7 @@ void GetIntVec(Ctx &c) {
 	bx = ax;
 	ax = t2;
 	c.ww(P(es, di), 0, ax); di += 2;
-	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
+	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
 // procedure SetIntVec   (9:3F5E), derived by tools/decomp.py
@@ -10897,13 +10924,14 @@ L_0034:
 				ds = c.g16(0xF698);
 				cx = 0x1E00;
 				for (; cx; cx--) { c.wd(P(es, di), 0, c.rd(P(ds, si))); si += 4; di += 4; }
-				c.callFar(5, 0x2D83); // CursorShow
+				c.callRegs(5, 0x2D83, true, r); // CursorShow
 				c.s8(g_barOpen, 1);
 				c.s8(g_sayLines + 1, 0x1E);
 				l1 = 2;
 				for (;;) {
 					ax = l1;
-					c.s8((uint16_t)((unsigned)ax * 0xF) + g_hotspotGeom, 1);
+					di = (uint16_t)((unsigned)ax * 0xF);
+					c.s8(di + g_hotspotGeom, 1);
 					if (l1 == 0x11) break;
 					l1++;
 				}
@@ -10912,11 +10940,12 @@ L_00F2:
 				if (c.g8(g_barOpen)) {
 					if (c.g8(0xFC3D) > 0x11) {
 						if (!c.g8(g_sayActive)) {
-							ax = (uint16_t)c.callFar(22, 0x2CA6); // HideHotspotName
+							c.callRegs(22, 0x2CA6, true, r); // HideHotspotName
 						} else {
 							ax = c.g8(g_textFirstObj);
-							if ((int16_t)c.g16((uint16_t)((unsigned)ax * 0x377) + g_objects + 0x348) > 0x32) {
-								ax = (uint16_t)c.callFar(22, 0x2CA6); // HideHotspotName
+							di = (uint16_t)((unsigned)ax * 0x377);
+							if ((int16_t)c.g16(di + g_objects + 0x348) > 0x32) {
+								c.callRegs(22, 0x2CA6, true, r); // HideHotspotName
 							}
 						}
 					}
@@ -10946,12 +10975,17 @@ L_00F2:
 					ax = (ax & 0xFF00) | c.g8(0xFC3D);
 					if (!(ax & 0xFF)) {
 						c.callFar(22, 0x39BD, Args().w((ax & 0xFF00) | c.g8(g_defaultCursor)).w(0)); // SetCursorShape
+						ax = (uint16_t)c.cpu.r[R_AX];
+						cx = (uint16_t)c.cpu.r[R_CX];
+						si = (uint16_t)c.cpu.r[R_SI];
+						di = (uint16_t)c.cpu.r[R_DI];
 						if (!c.g8(g_sayActive)) {
-							ax = (uint16_t)c.callFar(22, 0x2CA6); // HideHotspotName
+							c.callRegs(22, 0x2CA6, true, r); // HideHotspotName
 						} else {
 							ax = c.g8(g_textFirstObj);
-							if ((int16_t)c.g16((uint16_t)((unsigned)ax * 0x377) + g_objects + 0x348) > 0x32) {
-								ax = (uint16_t)c.callFar(22, 0x2CA6); // HideHotspotName
+							di = (uint16_t)((unsigned)ax * 0x377);
+							if ((int16_t)c.g16(di + g_objects + 0x348) > 0x32) {
+								c.callRegs(22, 0x2CA6, true, r); // HideHotspotName
 							}
 						}
 					} else if ((ax & 0xFF) == 0x10) {
@@ -11040,6 +11074,7 @@ void DialogActorSetup(Ctx &c) {
 		c.wb(P(es, di), 0, 0xFF);
 		c.wb(P(es, di), 1, 2);
 		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x62;
 	} else if ((ax & 0xFF) == 2) {
 		di = c.rw(c.ss(bp), -4);
 		es = c.rw(c.ss(bp), -2);
@@ -11061,6 +11096,7 @@ void DialogActorSetup(Ctx &c) {
 		c.ww(P(es, di), 8, 0);
 		c.ww(P(es, di), 0xA, 0);
 		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x62;
 	} else if ((ax & 0xFF) == 3) {
 		di = c.rw(c.ss(bp), -4);
 		es = c.rw(c.ss(bp), -2);
@@ -11082,6 +11118,7 @@ void DialogActorSetup(Ctx &c) {
 		c.ww(P(es, di), 8, 0);
 		c.ww(P(es, di), 0xA, 0);
 		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x62;
 	} else if ((ax & 0xFF) == 4) {
 		di = c.rw(c.ss(bp), -4);
 		es = c.rw(c.ss(bp), -2);
@@ -11103,6 +11140,7 @@ void DialogActorSetup(Ctx &c) {
 		c.ww(P(es, di), 8, 0);
 		c.ww(P(es, di), 0xA, 0);
 		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x62;
 	} else if ((ax & 0xFF) == 5) {
 		di = c.rw(c.ss(bp), -4);
 		es = c.rw(c.ss(bp), -2);
@@ -11132,6 +11170,7 @@ void DialogActorSetup(Ctx &c) {
 		c.ww(P(es, di), 8, 0);
 		c.ww(P(es, di), 0xA, 0);
 		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x62;
 	} else if ((ax & 0xFF) == 6) {
 		di = c.rw(c.ss(bp), -4);
 		es = c.rw(c.ss(bp), -2);
@@ -11161,6 +11200,7 @@ void DialogActorSetup(Ctx &c) {
 		c.ww(P(es, di), 8, 0);
 		c.ww(P(es, di), 0xA, 0);
 		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x62;
 	} else if ((ax & 0xFF) == 7) {
 		di = c.rw(c.ss(bp), -4);
 		es = c.rw(c.ss(bp), -2);
@@ -11190,6 +11230,7 @@ void DialogActorSetup(Ctx &c) {
 		c.ww(P(es, di), 8, 0);
 		c.ww(P(es, di), 0xA, 0);
 		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x62;
 	} else if ((ax & 0xFF) == 8) {
 		di = c.rw(c.ss(bp), -4);
 		es = c.rw(c.ss(bp), -2);
@@ -11219,6 +11260,7 @@ void DialogActorSetup(Ctx &c) {
 		c.ww(P(es, di), 8, 0);
 		c.ww(P(es, di), 0xA, 0);
 		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x62;
 	} else if ((ax & 0xFF) == 9) {
 		di = c.rw(c.ss(bp), -4);
 		es = c.rw(c.ss(bp), -2);
@@ -11260,6 +11302,7 @@ void DialogActorSetup(Ctx &c) {
 		c.ww(P(es, di), 8, 0);
 		c.ww(P(es, di), 0xA, 0);
 		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x62;
 	} else if ((ax & 0xFF) == 0xA) {
 		di = c.rw(c.ss(bp), -4);
 		es = c.rw(c.ss(bp), -2);
@@ -11297,6 +11340,7 @@ void DialogActorSetup(Ctx &c) {
 		c.ww(P(es, di), 8, 0);
 		c.ww(P(es, di), 0xA, 0);
 		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x62;
 	} else if ((ax & 0xFF) == 0xB) {
 		di = c.rw(c.ss(bp), -4);
 		es = c.rw(c.ss(bp), -2);
@@ -11334,6 +11378,7 @@ void DialogActorSetup(Ctx &c) {
 		c.ww(P(es, di), 8, 0);
 		c.ww(P(es, di), 0xA, 0);
 		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x62;
 	} else if ((ax & 0xFF) == 0xC) {
 		di = c.rw(c.ss(bp), -4);
 		es = c.rw(c.ss(bp), -2);
@@ -11371,6 +11416,7 @@ void DialogActorSetup(Ctx &c) {
 		c.ww(P(es, di), 8, 0);
 		c.ww(P(es, di), 0xA, 0);
 		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x62;
 	} else if ((ax & 0xFF) == 0xD) {
 		di = c.rw(c.ss(bp), -4);
 		es = c.rw(c.ss(bp), -2);
@@ -12244,7 +12290,7 @@ void DialogActorSetup(Ctx &c) {
 		c.ww(P(es, di), 8, 0);
 		c.ww(P(es, di), 0xA, 0);
 	}
-	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
+	c.cpu.set16(R_AX, ax); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
 }
 
 // procedure sub_19_741C   (19:741C), derived by tools/decomp.py
@@ -12433,6 +12479,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0);
 	} else if ((ax & 0xFF) == 2) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12442,6 +12489,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 1);
 	} else if ((ax & 0xFF) == 3) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12451,6 +12499,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 2);
 	} else if ((ax & 0xFF) == 5) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12460,6 +12509,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 3);
 	} else if ((ax & 0xFF) == 6) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12469,6 +12519,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 5);
 	} else if ((ax & 0xFF) == 8) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12478,6 +12529,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x12);
 	} else if ((ax & 0xFF) == 0xA) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12488,6 +12540,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x36);
 	} else if ((ax & 0xFF) == 0xB) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12498,6 +12551,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 4);
 	} else if ((ax & 0xFF) == 0xC) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12508,6 +12562,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x35);
 	} else if ((ax & 0xFF) == 0xD) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12517,6 +12572,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x10);
 	} else if ((ax & 0xFF) == 0xE) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12527,6 +12583,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0xF);
 	} else if ((ax & 0xFF) == 0xF) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12536,6 +12593,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0xE);
 	} else if ((ax & 0xFF) == 0x10) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12545,6 +12603,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0xD);
 	} else if ((ax & 0xFF) == 0x11) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12555,6 +12614,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x3A);
 	} else if ((ax & 0xFF) == 0x14) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12564,6 +12624,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0xA);
 	} else if ((ax & 0xFF) == 0x15) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12573,6 +12634,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 9);
 	} else if ((ax & 0xFF) == 0x16) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12582,6 +12644,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x13);
 	} else if ((ax & 0xFF) == 0x17) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12591,6 +12654,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x14);
 	} else if ((ax & 0xFF) == 0x18) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12601,6 +12665,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0);
 	} else if ((ax & 0xFF) == 0x19) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12611,6 +12676,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x3D);
 	} else if ((ax & 0xFF) == 0x1A) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12621,6 +12687,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x3E);
 	} else if ((ax & 0xFF) == 0x1B) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12631,6 +12698,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x3F);
 	} else if ((ax & 0xFF) == 0x1C) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12640,6 +12708,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x40);
 	} else if ((ax & 0xFF) == 0x1D) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12651,6 +12720,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x43);
 	} else if ((ax & 0xFF) == 0x1E) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12660,6 +12730,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x15);
 	} else if ((ax & 0xFF) == 0x1F) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12669,6 +12740,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x17);
 	} else if ((ax & 0xFF) == 0x20) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12678,6 +12750,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x29);
 	} else if ((ax & 0xFF) == 0x21) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12687,6 +12760,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x21);
 	} else if ((ax & 0xFF) == 0x23) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12696,6 +12770,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x18);
 	} else if ((ax & 0xFF) == 0x24) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12705,6 +12780,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x22);
 	} else if ((ax & 0xFF) == 0x25) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12714,6 +12790,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x25);
 	} else if ((ax & 0xFF) == 0x26) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12726,6 +12803,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x31);
 	} else if ((ax & 0xFF) == 0x27) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12735,6 +12813,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x16);
 	} else if ((ax & 0xFF) == 0x28) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12744,6 +12823,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x24);
 	} else if ((ax & 0xFF) == 0x29) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12755,6 +12835,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x1C);
 	} else if ((ax & 0xFF) == 0x2A) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12766,6 +12847,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x1D);
 	} else if ((ax & 0xFF) == 0x2B) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12777,6 +12859,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x1E);
 	} else if ((ax & 0xFF) == 0x2C) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12788,6 +12871,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x1F);
 	} else if ((ax & 0xFF) == 0x2D) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12799,6 +12883,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x20);
 	} else if ((ax & 0xFF) == 0x2E) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12808,6 +12893,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 8);
 	} else if ((ax & 0xFF) == 0x30) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12817,6 +12903,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 7);
 	} else if ((ax & 0xFF) == 0x32) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12826,6 +12913,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x3B);
 	} else if ((ax & 0xFF) == 0x35) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12835,6 +12923,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x2F);
 	} else if ((ax & 0xFF) == 0x38) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12844,6 +12933,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x1A);
 	} else if ((ax & 0xFF) == 0x39) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12853,6 +12943,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x19);
 	} else if ((ax & 0xFF) == 0x3B) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12862,6 +12953,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x1B);
 	} else if ((ax & 0xFF) == 0x3C) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12871,6 +12963,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x2C);
 	} else if ((ax & 0xFF) == 0x3D) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12880,6 +12973,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x27);
 	} else if ((ax & 0xFF) == 0x3E) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12889,6 +12983,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x2B);
 	} else if ((ax & 0xFF) == 0x3F) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12898,6 +12993,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x37);
 	} else if ((ax & 0xFF) == 0x41) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12907,6 +13003,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x30);
 	} else if ((ax & 0xFF) == 0x42) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12916,6 +13013,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x2D);
 	} else if ((ax & 0xFF) == 0x43) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12925,6 +13023,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x2E);
 	} else if ((ax & 0xFF) == 0x45) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12935,6 +13034,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 6);
 	} else if ((ax & 0xFF) == 0x46) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12945,6 +13045,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x2A);
 	} else if ((ax & 0xFF) == 0x48) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12954,6 +13055,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x26);
 	} else if ((ax & 0xFF) == 0x49) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12963,6 +13065,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x28);
 	} else if ((ax & 0xFF) == 0x4A) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12972,6 +13075,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x34);
 	} else if ((ax & 0xFF) == 0x4D) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12981,6 +13085,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x33);
 	} else if ((ax & 0xFF) == 0x5A) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12990,6 +13095,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x39);
 	} else if ((ax & 0xFF) == 0x5D) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -12999,6 +13105,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x38);
 	} else if ((ax & 0xFF) == 0x5E) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -13008,6 +13115,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x3C);
 	} else if ((ax & 0xFF) == 0x5F) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -13018,6 +13126,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x41);
 	} else if ((ax & 0xFF) == 0x60) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -13029,6 +13138,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x42);
 	} else if ((ax & 0xFF) == 0x62) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -13038,6 +13148,7 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x32);
 	} else if ((ax & 0xFF) == 0x63) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
@@ -13047,9 +13158,10 @@ void StartDialog(Ctx &c) {
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x23);
 	}
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
+	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
 // procedure DialogLoadHw003   (19:8211), derived by tools/decomp.py
@@ -13810,16 +13922,17 @@ void sub_19_9520(Ctx &c) {
 		c.wb(P(es, di), -1, ax >> 8);
 		c.wb(P(ds, di), -1, ax >> 8);
 	}
+	bx = l6;
 	es = c.g16(0xF6B0);
-	ds = c.g16(l6 - 0x968);
+	ds = c.g16(bx - 0x968);
 	di = c.g16(g_window) + l8;
-	si = c.g16(l6 + g_backBands) + l2;
+	si = c.g16(bx + g_backBands) + l2;
 	ax = 0x2D00;
 	t4 = c.argW(10);
 	{ uint32_t p = (uint32_t)ax * t4; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
 	cx = ax >> 1;
 	for (; cx; cx--) { c.ww(P(es, di), 0, c.rw(P(ds, si))); si += 2; di += 2; }
-	c.callFar(5, 0x2D83); // CursorShow
+	c.callRegs(5, 0x2D83, true, r); // CursorShow
 	c.cpu.loadSeg(S_ES, es);
 }
 
@@ -13950,7 +14063,9 @@ void sub_19_9601(Ctx &c) {
 	}
 	c.callRegs(5, 0x1A82, true, r, Args().w(c.rw(c.ss(bp), -0xE)).w(c.g16(g_vesaWriteWin))); // VesaSetBank
 	c.callFar(9, 0x3F19, Args().w(c.g16(0xF6A4)).w(c.g16(0xF6A2) + 0x1900).w(c.g16(g_windowSel)).w(c.rw(c.ss(bp), -0xC)).w(0xE100)); // MemMove
-	c.callFar(5, 0x2D83); // CursorShow
+	si = (uint16_t)c.cpu.r[R_SI];
+	di = (uint16_t)c.cpu.r[R_DI];
+	c.callRegs(5, 0x2D83, true, r); // CursorShow
 	c.cpu.loadSeg(S_ES, es);
 }
 
@@ -14712,11 +14827,7 @@ void DialogRun(Ctx &c) {
 	uint16_t s0 = 0, s1 = 0, s2 = 0, t1 = 0, t2 = 0;
 	bp = c.frame(0xDEBC).off;
 	if (c.g8(g_barOpen)) {
-		c.callFar(22, 0x2CA6); // HideHotspotName
-		dx = (uint16_t)c.cpu.r[R_DX];
-		bx = (uint16_t)c.cpu.r[R_BX];
-		cx = (uint16_t)c.cpu.r[R_CX];
-		si = (uint16_t)c.cpu.r[R_SI];
+		c.callRegs(22, 0x2CA6, true, r); // HideHotspotName
 	}
 	if (c.g8(g_sayActive + 1)) {
 		c.callRegs(24, 0x5351, true, r); // RemoveSayText
@@ -15680,16 +15791,17 @@ void sub_19_C1B1(Ctx &c) {
 		c.wb(P(es, di), -1, ax >> 8);
 		c.wb(P(ds, di), -1, ax >> 8);
 	}
+	bx = l6;
 	es = c.g16(0xF6B0);
-	ds = c.g16(l6 - 0x968);
+	ds = c.g16(bx - 0x968);
 	di = c.g16(g_window) + l8;
-	si = c.g16(l6 + g_backBands) + l2;
+	si = c.g16(bx + g_backBands) + l2;
 	ax = 0x2D00;
 	t4 = c.argW(10);
 	{ uint32_t p = (uint32_t)ax * t4; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
 	cx = ax >> 1;
 	for (; cx; cx--) { c.ww(P(es, di), 0, c.rw(P(ds, si))); si += 2; di += 2; }
-	c.callFar(5, 0x2D83); // CursorShow
+	c.callRegs(5, 0x2D83, true, r); // CursorShow
 	c.cpu.loadSeg(S_ES, es);
 }
 
@@ -15811,7 +15923,9 @@ void sub_19_C292(Ctx &c) {
 	}
 	c.callRegs(5, 0x1A82, true, r, Args().w(c.rw(c.ss(bp), -0xE)).w(c.g16(g_vesaWriteWin))); // VesaSetBank
 	c.callFar(9, 0x3F19, Args().w(c.g16(0xF6A4)).w(c.g16(0xF6A2) + 0x1900).w(c.g16(g_windowSel)).w(c.rw(c.ss(bp), -0xC)).w(0xE100)); // MemMove
-	c.callFar(5, 0x2D83); // CursorShow
+	si = (uint16_t)c.cpu.r[R_SI];
+	di = (uint16_t)c.cpu.r[R_DI];
+	c.callRegs(5, 0x2D83, true, r); // CursorShow
 	c.cpu.loadSeg(S_ES, es);
 }
 
@@ -16492,11 +16606,7 @@ void DialogRun010(Ctx &c) {
 	bp = c.frame(0xD202).off;
 	c.s8(g_sequenceActive + 1, 1);
 	if (c.g8(g_barOpen)) {
-		c.callFar(22, 0x2CA6); // HideHotspotName
-		dx = (uint16_t)c.cpu.r[R_DX];
-		bx = (uint16_t)c.cpu.r[R_BX];
-		cx = (uint16_t)c.cpu.r[R_CX];
-		si = (uint16_t)c.cpu.r[R_SI];
+		c.callRegs(22, 0x2CA6, true, r); // HideHotspotName
 	}
 	if (c.g8(g_sayActive + 1)) {
 		c.callRegs(24, 0x5351, true, r); // RemoveSayText
@@ -16860,13 +16970,13 @@ void sub_20_0851(Ctx &c) {
 // procedure sub_20_08E6   (20:08E6), derived by tools/decomp.py
 void sub_20_08E6(Ctx &c) {
 	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &es = r.es;
+	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &es = r.es;
 	bx = (uint16_t)(c.cpu.r[R_SP] - 0);
 	ax = c.argW(6);
 	c.callRegs(20, 0x0804, false, r); // sub_20_0804
 	c.callRegs(20, 0x0851, false, r); // sub_20_0851
 	c.s8(0xFC50, c.g8(g_input - 4));
-	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.loadSeg(S_ES, es);
+	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.loadSeg(S_ES, es);
 }
 
 // procedure sub_20_0AAB   (20:0AAB), derived by tools/decomp.py
@@ -16930,7 +17040,7 @@ void ReadConfigAndCheckHw(Ctx &c) {
 		si = (uint16_t)c.cpu.r[R_SI];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.callRegs(25, 0x090A, true, r, Args().p(c.ds(g_output))); // SYS_WriteEnd
-		c.callRegs(23, 0x2E4A, true, r); // MscdexPresent
+		ax = (uint16_t)c.callFar(23, 0x2E4A); // MscdexPresent
 		if (ax & 0xFF) {
 			c.callFar(25, 0x0A0D, Args().p(c.ds(g_output)).p(P(c.m.segSel[SEG], 0xA76)) /* "OK" */.w(0)); // SYS_WriteStr
 			c.callFar(25, 0x08E9, Args().p(c.ds(g_output))); // SYS_WriteLn
@@ -17074,7 +17184,7 @@ L_0D77:
 
 // procedure NewGame   (21:0EE4), derived by tools/decomp.py
 void NewGame(Ctx &c) {
-	uint16_t ax = 0, bx = 0, cx = 0, dx = 0, si = 0;
+	uint16_t ax = 0, dx = 0, si = 0;
 	uint16_t es = c.cpu.s[S_ES].sel;
 	uint16_t fs = c.cpu.s[S_FS].sel;
 	uint16_t gs = c.cpu.s[S_GS].sel;
@@ -17104,18 +17214,16 @@ void NewGame(Ctx &c) {
 	c.callFar(21, 0x0002); // ResetGameState
 	ax = (uint16_t)c.cpu.r[R_AX];
 	dx = (uint16_t)c.cpu.r[R_DX];
-	bx = (uint16_t)c.cpu.r[R_BX];
-	cx = (uint16_t)c.cpu.r[R_CX];
 	si = (uint16_t)c.cpu.r[R_SI];
 	c.s8(g_dialogActive, 0);
 	c.s8(g_sequenceActive + 1, 0);
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
+	c.cpu.set16(R_AX, ax); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
 // procedure AllocBuffers   (21:0F64), derived by tools/decomp.py
 void AllocBuffers(Ctx &c) {
 	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &es = r.es;
+	uint16_t &ax = r.ax, &dx = r.dx, &es = r.es;
 	uint16_t l2 = 0;
 	c.callRegs(9, 0x3F46, true, r, Args().w(9).p(c.ds(0xF6B6))); // GetIntVec
 	c.callRegs(9, 0x3F46, true, r, Args().w(8).p(c.ds(0xF6BA))); // GetIntVec
@@ -17161,12 +17269,8 @@ void AllocBuffers(Ctx &c) {
 	c.callRegs(9, 0x3E99, true, r, Args().w(ax).w(0).w(0x3480)); // MemAlloc
 	c.s16(0xF6CA, ax);
 	c.s16(0xF6CC, dx);
-	c.callFar(21, 0x0EE4); // NewGame
-	ax = (uint16_t)c.cpu.r[R_AX];
-	dx = (uint16_t)c.cpu.r[R_DX];
-	bx = (uint16_t)c.cpu.r[R_BX];
-	cx = (uint16_t)c.cpu.r[R_CX];
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.loadSeg(S_ES, es);
+	ax = (uint16_t)c.callFar(21, 0x0EE4); // NewGame
+	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
 }
 
 // procedure sub_21_31A1   (21:31A1), derived by tools/decomp.py
@@ -19365,16 +19469,18 @@ void PlaceObject(Ctx &c) {
 	cx = (uint16_t)c.cpu.r[R_CX];
 	si = (uint16_t)c.cpu.r[R_SI];
 	ax = c.g8(g_numObjects);
-	c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 1, 1);
+	di = (uint16_t)((unsigned)ax * 0x377);
+	c.s8(di + g_objects + 1, 1);
 	ax = c.g8(g_numObjects);
 	di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
 	c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(di)).w(1)); // SpriteSetFree
 	c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) - 1));
 	if (c.argB(6)) {
+		di = 0x32D;
 		ax = (ax & 0xFF00) | c.argB(6);
 		c.callRegs(22, 0x0A4F, true, r, Args().w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x32D)) /* "" */.w(ax).w(1).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0)); // DefineHotspot
 	}
-	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
+	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
 // procedure InventoryAdd   (22:081C), derived by tools/decomp.py
@@ -20472,7 +20578,8 @@ void sub_22_73B7(Ctx &c) {
 		dx = c.rb(c.ss(bp), -9);
 		ax = c.rb(c.ss(bp), -0xB);
 		es = c.argW(10);
-		c.wb(P(es, c.argW(8) + ax), 0, dx & 0xFF);
+		di = c.argW(8) + ax;
+		c.wb(P(es, di), 0, dx & 0xFF);
 		ax = c.rw(c.ss(bp), -8) + 6;
 		dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
 		cx = 0xC;
@@ -20483,7 +20590,7 @@ void sub_22_73B7(Ctx &c) {
 		if (c.rb(c.ss(bp), -0xB) == 0x3F) break;
 		c.wb(c.ss(bp), -0xB, (uint8_t)(c.rb(c.ss(bp), -0xB) + 1));
 	}
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.loadSeg(S_ES, es);
+	c.cpu.set16(R_AX, ax); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
 }
 
 // procedure sub_22_75E5   (22:75E5), derived by tools/decomp.py
@@ -20813,8 +20920,10 @@ void sub_22_7FDE(Ctx &c) {
 		}
 	}
 	if (c.g8(g_barOpen)) {
-		if ((int16_t)c.g16((uint16_t)((unsigned)c.g8(g_textFirstObj) * 0x377) + g_objects + 0x348) < 0x32) {
-			c.callFar(22, 0x2CA6); // HideHotspotName
+		ax = c.g8(g_textFirstObj);
+		di = (uint16_t)((unsigned)ax * 0x377);
+		if ((int16_t)c.g16(di + g_objects + 0x348) < 0x32) {
+			c.callRegs(22, 0x2CA6, true, r); // HideHotspotName
 		}
 	}
 	c.cpu.loadSeg(S_ES, es);
@@ -20828,10 +20937,12 @@ void RunSequence(Ctx &c) {
 	uint16_t l37E = 0, l380 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 	uint8_t l1 = 0, l2 = 0, l381 = 0;
 	c.callFar(22, 0x3068); // ClearStatusLine
+	ax = (uint16_t)c.cpu.r[R_AX];
 	dx = (uint16_t)c.cpu.r[R_DX];
 	bx = (uint16_t)c.cpu.r[R_BX];
 	cx = (uint16_t)c.cpu.r[R_CX];
 	si = (uint16_t)c.cpu.r[R_SI];
+	di = (uint16_t)c.cpu.r[R_DI];
 	if (c.g8(g_barOpen + 1)) {
 		c.s8(g_barOpen + 1, 0);
 		c.s8(g_freePending, 1);
@@ -20843,10 +20954,12 @@ void RunSequence(Ctx &c) {
 			}
 		}
 		c.callFar(24, 0x384E); // RenderFrame
+		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		if (c.g16(g_cdPath + 0x30) == 0x59D) {
 			if (c.g16(g_cdPath + 0x2E) == 0xAE9E) {
 				c.s8(g_objects + 0xDDE, 0xFF);
@@ -20855,11 +20968,7 @@ void RunSequence(Ctx &c) {
 		c.s8(g_objects + 0x379, 0xFF);
 	}
 	if (c.g8(g_barOpen)) {
-		c.callFar(22, 0x2CA6); // HideHotspotName
-		dx = (uint16_t)c.cpu.r[R_DX];
-		bx = (uint16_t)c.cpu.r[R_BX];
-		cx = (uint16_t)c.cpu.r[R_CX];
-		si = (uint16_t)c.cpu.r[R_SI];
+		c.callRegs(22, 0x2CA6, true, r); // HideHotspotName
 	}
 	if (c.g8(g_sayActive + 1)) {
 		c.callRegs(24, 0x5351, true, r); // RemoveSayText
@@ -20911,6 +21020,7 @@ void RunSequence(Ctx &c) {
 	bx = (uint16_t)c.cpu.r[R_BX];
 	cx = (uint16_t)c.cpu.r[R_CX];
 	si = (uint16_t)c.cpu.r[R_SI];
+	di = (uint16_t)c.cpu.r[R_DI];
 	if (c.g8(0xFBE4)) {
 		l37E = c.g16(g_mouseX);
 		l380 = c.g16(g_mouseY);
@@ -20947,6 +21057,7 @@ void RunSequence(Ctx &c) {
 			bx = (uint16_t)c.cpu.r[R_BX];
 			cx = (uint16_t)c.cpu.r[R_CX];
 			si = (uint16_t)c.cpu.r[R_SI];
+			di = (uint16_t)c.cpu.r[R_DI];
 			c.s16(g_frameCounter, c.g16(g_frameCounter) + 1);
 			if (c.g16(g_frameCounter) == 0xFF9A) {
 				c.s16(g_frameCounter, 2);
@@ -20964,7 +21075,8 @@ void RunSequence(Ctx &c) {
 	if (c.g8(g_sequenceActive + 1)) {
 		if (c.g16(g_cdPath + 0x34) != 0x40A) {
 L_8400:
-			c.s8((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects + 2, 0xFF);
+			di = (uint16_t)((unsigned)c.g8(0xFC38) * 0x377);
+			c.s8(di + g_objects + 2, 0xFF);
 		} else {
 			if (c.g16(g_cdPath + 0x32) != 0xDFC8) goto L_8400;
 		}
@@ -21008,6 +21120,7 @@ L_8473:
 						bx = (uint16_t)c.cpu.r[R_BX];
 						cx = (uint16_t)c.cpu.r[R_CX];
 						si = (uint16_t)c.cpu.r[R_SI];
+						di = (uint16_t)c.cpu.r[R_DI];
 						if (c.g16(g_cdPath + 0x30) == 0x3F1) {
 							if (c.g16(g_cdPath + 0x2E) == 0x9319) {
 								c.callRegs(22, 0x032E, true, r, Args().w(0x149).w(0x122).w(9).w(0xB3).w(0xCC50).w(0)); // PlaceObject
@@ -21074,6 +21187,7 @@ L_860D:
 											if (c.g16(g_cdPath + 0x30) == 0x5A1) {
 												if (c.g16(g_cdPath + 0x2E) == 0xB5F) {
 L_861D:
+													di = 0x2BCE;
 													c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(0x2BCE)).w(0xFF88)); // SpriteSetFree
 												}
 											}
@@ -21102,6 +21216,7 @@ L_861D:
 			c.callFar(24, 0x2871); // RestoreCursorArea
 			bx = (uint16_t)c.cpu.r[R_BX];
 			si = (uint16_t)c.cpu.r[R_SI];
+			di = (uint16_t)c.cpu.r[R_DI];
 		}
 		c.s16(g_frameCounter, c.g16(g_frameCounter) + 1);
 		if (c.g16(g_frameCounter) == 0xFF9A) {
@@ -21131,9 +21246,11 @@ L_861D:
 						}
 						ax = l2;
 						si = ax;
-						if (c.g8((uint16_t)((uint16_t)((uint16_t)(ax << 1) << 1) + si) + 0x7EF5)) {
+						di = (uint16_t)((uint16_t)(ax << 1) << 1) + si;
+						if (c.g8(di + 0x7EF5)) {
 							si = l2;
-							ax = c.g8((uint16_t)((uint16_t)((uint16_t)(l2 << 1) << 1) + si) + 0x7EF5);
+							di = (uint16_t)((uint16_t)(l2 << 1) << 1) + si;
+							ax = c.g8(di + 0x7EF5);
 							if (ax == c.g16(g_frameCount)) {
 								c.callFar(23, 0x2516); // SbHaltDma
 								ax = (uint16_t)c.cpu.r[R_AX];
@@ -21141,6 +21258,7 @@ L_861D:
 								bx = (uint16_t)c.cpu.r[R_BX];
 								cx = (uint16_t)c.cpu.r[R_CX];
 								si = (uint16_t)c.cpu.r[R_SI];
+								di = (uint16_t)c.cpu.r[R_DI];
 							}
 						}
 						ax = (ax & 0xFF00) | l2;
@@ -21157,6 +21275,7 @@ L_876D:
 				bx = (uint16_t)c.cpu.r[R_BX];
 				cx = (uint16_t)c.cpu.r[R_CX];
 				si = (uint16_t)c.cpu.r[R_SI];
+				di = (uint16_t)c.cpu.r[R_DI];
 				c.s8(g_sequenceActive, ax & 0xFF);
 			} else {
 				if (c.g16(0xFBB2)) goto L_876D;
@@ -21179,6 +21298,7 @@ L_876D:
 						bx = (uint16_t)c.cpu.r[R_BX];
 						cx = (uint16_t)c.cpu.r[R_CX];
 						si = (uint16_t)c.cpu.r[R_SI];
+						di = (uint16_t)c.cpu.r[R_DI];
 					}
 					c.s8(0xFBEA, 0);
 				}
@@ -21217,6 +21337,7 @@ L_8833:
 						bx = (uint16_t)c.cpu.r[R_BX];
 						cx = (uint16_t)c.cpu.r[R_CX];
 						si = (uint16_t)c.cpu.r[R_SI];
+						di = (uint16_t)c.cpu.r[R_DI];
 					} else {
 						if (c.g16(g_cdPath + 0x2E) != 0xD676) goto L_8833;
 					}
@@ -21237,6 +21358,7 @@ L_8833:
 				c.callFar(24, 0x2871); // RestoreCursorArea
 				bx = (uint16_t)c.cpu.r[R_BX];
 				si = (uint16_t)c.cpu.r[R_SI];
+				di = (uint16_t)c.cpu.r[R_DI];
 			}
 			c.s16(g_frameCounter, c.g16(g_frameCounter) + 1);
 			if (c.g16(g_frameCounter) == 0xFF9A) {
@@ -21266,9 +21388,11 @@ L_8833:
 							}
 							ax = l2;
 							si = ax;
-							if (c.g8((uint16_t)((uint16_t)((uint16_t)(ax << 1) << 1) + si) + 0x7EF5)) {
+							di = (uint16_t)((uint16_t)(ax << 1) << 1) + si;
+							if (c.g8(di + 0x7EF5)) {
 								si = l2;
-								ax = c.g8((uint16_t)((uint16_t)((uint16_t)(l2 << 1) << 1) + si) + 0x7EF5);
+								di = (uint16_t)((uint16_t)(l2 << 1) << 1) + si;
+								ax = c.g8(di + 0x7EF5);
 								if (ax == c.g16(g_frameCount)) {
 									c.callFar(23, 0x2516); // SbHaltDma
 									ax = (uint16_t)c.cpu.r[R_AX];
@@ -21276,6 +21400,7 @@ L_8833:
 									bx = (uint16_t)c.cpu.r[R_BX];
 									cx = (uint16_t)c.cpu.r[R_CX];
 									si = (uint16_t)c.cpu.r[R_SI];
+									di = (uint16_t)c.cpu.r[R_DI];
 								}
 							}
 							ax = (ax & 0xFF00) | l2;
@@ -21292,6 +21417,7 @@ L_8989:
 					bx = (uint16_t)c.cpu.r[R_BX];
 					cx = (uint16_t)c.cpu.r[R_CX];
 					si = (uint16_t)c.cpu.r[R_SI];
+					di = (uint16_t)c.cpu.r[R_DI];
 					c.s8(g_sequenceActive, ax & 0xFF);
 				} else {
 					if (c.g16(0xFBB4)) goto L_8989;
@@ -21385,6 +21511,7 @@ L_8A96:
 			bx = (uint16_t)c.cpu.r[R_BX];
 			cx = (uint16_t)c.cpu.r[R_CX];
 			si = (uint16_t)c.cpu.r[R_SI];
+			di = (uint16_t)c.cpu.r[R_DI];
 		}
 		if (c.g16(g_cdPath + 0x34) == 0x40A) {
 			if (c.g16(g_cdPath + 0x32) == 0xDFC8) {
@@ -21402,6 +21529,7 @@ L_8A96:
 				bx = (uint16_t)c.cpu.r[R_BX];
 				cx = (uint16_t)c.cpu.r[R_CX];
 				si = (uint16_t)c.cpu.r[R_SI];
+				di = (uint16_t)c.cpu.r[R_DI];
 			}
 		}
 		if (c.g16(g_cdPath + 0x34) == 0x6B7) {
@@ -21492,9 +21620,11 @@ L_8C45:
 			cx = (uint16_t)c.cpu.r[R_CX];
 			si = (uint16_t)c.cpu.r[R_SI];
 			ax = c.g8(0xFC38);
-			c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 0x352, 0);
+			di = (uint16_t)((unsigned)ax * 0x377);
+			c.s8(di + g_objects + 0x352, 0);
 			ax = c.g8(0xFC38);
-			c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 2, 3);
+			di = (uint16_t)((unsigned)ax * 0x377);
+			c.s8(di + g_objects + 2, 3);
 		}
 	}
 	if (!c.g8(g_sequenceActive + 1)) {
@@ -21530,7 +21660,8 @@ L_8D70:
 		if (c.g16(g_cdPath + 0x34) != 0x40A) {
 L_8D1F:
 			ax = c.g8(0xFC38);
-			c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 2, 3);
+			di = (uint16_t)((unsigned)ax * 0x377);
+			c.s8(di + g_objects + 2, 3);
 		} else {
 			if (c.g16(g_cdPath + 0x32) == 0xDFC8) goto L_8D2F;
 			goto L_8D1F;
@@ -21539,21 +21670,25 @@ L_8D1F:
 	if (c.g8(0xFBF1)) {
 		c.s8(0xFBF1, 0);
 		ax = c.g8(0xFC3E);
-		c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 2, 3);
+		di = (uint16_t)((unsigned)ax * 0x377);
+		c.s8(di + g_objects + 2, 3);
 	}
 	if (c.g8(0xFBEB)) {
 		c.s8(0xFBEB, 0);
 		if (c.g8(0xFC3E)) {
 			ax = c.g8(0xFC3E);
-			c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 2, 3);
+			di = (uint16_t)((unsigned)ax * 0x377);
+			c.s8(di + g_objects + 2, 3);
 		}
 		if (c.g8(0xFC3F)) {
 			ax = c.g8(0xFC3F);
-			c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 2, 3);
+			di = (uint16_t)((unsigned)ax * 0x377);
+			c.s8(di + g_objects + 2, 3);
 		}
 		if (c.g8(0xFC40)) {
 			ax = c.g8(0xFC40);
-			c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 2, 3);
+			di = (uint16_t)((unsigned)ax * 0x377);
+			c.s8(di + g_objects + 2, 3);
 		}
 	}
 	c.s8(g_sequenceActive, 0);
@@ -21592,6 +21727,7 @@ L_8E3A:
 			bx = (uint16_t)c.cpu.r[R_BX];
 			cx = (uint16_t)c.cpu.r[R_CX];
 			si = (uint16_t)c.cpu.r[R_SI];
+			di = (uint16_t)c.cpu.r[R_DI];
 			c.s8(g_objects + 0xDDE, 0xFF);
 			c.s8(g_objects + 0xDDD, 0);
 		}
@@ -21607,6 +21743,7 @@ L_8E3A:
 			bx = (uint16_t)c.cpu.r[R_BX];
 			cx = (uint16_t)c.cpu.r[R_CX];
 			si = (uint16_t)c.cpu.r[R_SI];
+			di = (uint16_t)c.cpu.r[R_DI];
 			c.s8(g_objects + 0xDDE, 3);
 		}
 	}
@@ -21627,6 +21764,7 @@ L_8EE8:
 				bx = (uint16_t)c.cpu.r[R_BX];
 				cx = (uint16_t)c.cpu.r[R_CX];
 				si = (uint16_t)c.cpu.r[R_SI];
+				di = (uint16_t)c.cpu.r[R_DI];
 				c.s8(g_objects + 0xDDE, 3);
 			}
 		}
@@ -21642,6 +21780,7 @@ L_8EE8:
 			bx = (uint16_t)c.cpu.r[R_BX];
 			cx = (uint16_t)c.cpu.r[R_CX];
 			si = (uint16_t)c.cpu.r[R_SI];
+			di = (uint16_t)c.cpu.r[R_DI];
 			c.s8(g_objects + 0xDDE, 0xFF);
 			c.s8(g_objects + 0xDDD, 0);
 		}
@@ -21661,6 +21800,7 @@ L_8F89:
 				bx = (uint16_t)c.cpu.r[R_BX];
 				cx = (uint16_t)c.cpu.r[R_CX];
 				si = (uint16_t)c.cpu.r[R_SI];
+				di = (uint16_t)c.cpu.r[R_DI];
 				c.s8(g_objects + 0x1155, 0xFF);
 				c.s8(g_objects + 0x1154, 0);
 			}
@@ -21670,6 +21810,7 @@ L_8F89:
 		if (c.g16(g_cdPath + 0x2E) == 0xA834) {
 			c.s8(g_hero + 2, 1);
 			c.s8(g_hero + 1, 1);
+			di = 0x8172;
 			c.callRegs(22, 0x0A4F, true, r, Args().w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x8172)) /* " " */.w(0x14).w(2).w(0).w(0).w(0x27F).w(0x18F).w(1).w(0x237).w(0xE1).w(0xFF88)); // DefineHotspot
 		}
 	}
@@ -21684,6 +21825,7 @@ L_9017:
 				c.s8(g_hero + 2, 3);
 				c.s8(g_hero + 1, 1);
 				c.s8(g_flags + 0x1C5, 0);
+				di = 0x8172;
 				c.callRegs(22, 0x0A4F, true, r, Args().w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x8172)) /* " " */.w(0x14).w(2).w(0).w(0).w(0x27F).w(0x18F).w(0).w(0x237).w(0xE1).w(0xFF88)); // DefineHotspot
 			}
 		}
@@ -21699,6 +21841,7 @@ L_9017:
 			bx = (uint16_t)c.cpu.r[R_BX];
 			cx = (uint16_t)c.cpu.r[R_CX];
 			si = (uint16_t)c.cpu.r[R_SI];
+			di = (uint16_t)c.cpu.r[R_DI];
 			c.s8(g_objects + 0x1155, 3);
 		}
 	}
@@ -21733,13 +21876,15 @@ L_9017:
 		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(c.g16(g_cdPath + 0x28)).w(c.g16(g_cdPath + 0x26)).w(0)); // SpriteSetLoad
 		c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(c.g16(0xFB98)).w(c.g16(0xFB9A)).w(0).w(0).w(1).w(c.g8(0xFC23)).w(1).w(0).w(0)); // ObjectInit
 		dx = c.g16((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + 4);
-		c.s16((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + 6, dx);
+		di = (uint16_t)((unsigned)c.g8(g_numObjects) * 0x377);
+		c.s16(di + g_objects + 6, dx);
 		c.callFar(24, 0x1A46, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // DrawObjectToBackground
 		dx = (uint16_t)c.cpu.r[R_DX];
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
-		c.s8((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + 1, 1);
+		di = (uint16_t)((unsigned)c.g8(g_numObjects) * 0x377);
+		c.s8(di + g_objects + 1, 1);
 	}
 	if (c.g8(0xFBE5)) {
 		if (c.g16(g_cdPath + 0x30) == 0x394) {
@@ -21757,6 +21902,7 @@ L_9017:
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(0xFBE5, 0);
 		c.s8(g_hero + 1, 1);
 	}
@@ -21768,6 +21914,7 @@ L_9017:
 			bx = (uint16_t)c.cpu.r[R_BX];
 			cx = (uint16_t)c.cpu.r[R_CX];
 			si = (uint16_t)c.cpu.r[R_SI];
+			di = (uint16_t)c.cpu.r[R_DI];
 			c.s8(g_objects + 0x1155, 0xFF);
 			c.s8(g_objects + 0xDDD, 1);
 		}
@@ -21778,6 +21925,7 @@ L_9017:
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 	}
 	if (c.g16(g_cdPath + 0x30) == 0x3E1) {
 		if (c.g16(g_cdPath + 0x2E) == 0xD27F) {
@@ -21794,12 +21942,7 @@ L_9017:
 	if (!c.g8(g_leaveRoom)) {
 		if (!c.g8(g_flags + 0x1C)) {
 			if (!c.g8(g_cdOk + 1)) {
-				c.callFar(5, 0x2D83); // CursorShow
-				ax = (uint16_t)c.cpu.r[R_AX];
-				dx = (uint16_t)c.cpu.r[R_DX];
-				bx = (uint16_t)c.cpu.r[R_BX];
-				cx = (uint16_t)c.cpu.r[R_CX];
-				si = (uint16_t)c.cpu.r[R_SI];
+				c.callRegs(5, 0x2D83, true, r); // CursorShow
 			}
 		}
 	}
@@ -21907,7 +22050,7 @@ void sub_22_9AD0(Ctx &c) {
 // procedure sub_22_9B80   (22:9B80), derived by tools/decomp.py
 void sub_22_9B80(Ctx &c) {
 	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &es = r.es, &fs = r.fs, &gs = r.gs;
+	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	if (!c.argB(6)) {
 		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(0x2BCE)).w(0x131).w(0x2D00).w(0)); // SpriteSetLoad
 		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(0x2BCE)).w(0x131).w(0x6590).w(4)); // SpriteSetLoad
@@ -21948,6 +22091,7 @@ void sub_22_9B80(Ctx &c) {
 		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(0x2BCE)).w(0x138).w(0xDB1A).w(0x7B)); // SpriteSetLoad
 		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(0x2BCE)).w(0x139).w(0x14D1).w(0x7F)); // SpriteSetLoad
 		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(0x2BCE)).w(0x139).w(0x506E).w(0xFF83)); // SpriteSetLoad
+		di = 0x2BCE;
 		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(0x2BCE)).w(0x139).w(0x8CF4).w(0xFF87)); // SpriteSetLoad
 	} else {
 		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(0x2BCE)).w(0x139).w(0x9E95).w(0)); // SpriteSetLoad
@@ -21989,9 +22133,10 @@ void sub_22_9B80(Ctx &c) {
 		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(0x2BCE)).w(0x140).w(0x26F8).w(0x7B)); // SpriteSetLoad
 		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(0x2BCE)).w(0x140).w(0x60CB).w(0x7F)); // SpriteSetLoad
 		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(0x2BCE)).w(0x140).w(0x9C84).w(0xFF83)); // SpriteSetLoad
+		di = 0x2BCE;
 		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(0x2BCE)).w(0x140).w(0xD926).w(0xFF87)); // SpriteSetLoad
 	}
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
+	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
 // procedure sub_22_A133   (22:A133), derived by tools/decomp.py
@@ -24780,13 +24925,13 @@ void SamplePlay(Ctx &c) {
 			c.callRegs(9, 0x3F46, true, r, Args().w(ax).p(c.ds(0xF20))); // GetIntVec
 			s0 = c.g8(g_sbIrq) + 0x68;
 			ax = c.m.segSel[23];
-			c.callRegs(9, 0x3F5E, true, r, Args().w(s0).w(ax).w(0x2341)); // SetIntVec
+			c.callFar(9, 0x3F5E, Args().w(s0).w(ax).w(0x2341)); // SetIntVec
 		} else {
 			ax = c.g8(g_sbIrq) + 8;
 			c.callRegs(9, 0x3F46, true, r, Args().w(ax).p(c.ds(0xF20))); // GetIntVec
 			s0 = c.g8(g_sbIrq) + 8;
 			ax = c.m.segSel[23];
-			c.callRegs(9, 0x3F5E, true, r, Args().w(s0).w(ax).w(0x2341)); // SetIntVec
+			c.callFar(9, 0x3F5E, Args().w(s0).w(ax).w(0x2341)); // SetIntVec
 		}
 		c.callNear(23, 0x24FD, Args().w(0x40)); // SbDspWrite
 		di = (uint16_t)((unsigned)c.argB(8) * 0x1A);
@@ -24872,8 +25017,10 @@ void DpmiRealModeInt(Ctx &c) {
 
 // procedure MscdexRequest   (23:2D14), derived by tools/decomp.py
 void MscdexRequest(Ctx &c) {
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
+	uint16_t ax = 0, bx = 0, cx = 0, dx = 0, si = 0, di = 0;
+	uint16_t es = c.cpu.s[S_ES].sel;
+	uint16_t fs = c.cpu.s[S_FS].sel;
+	uint16_t gs = c.cpu.s[S_GS].sel;
 	uint32_t res; // result of a call (dx:ax)
 	uint16_t l16 = 0, l18 = 0, l1A = 0, l2 = 0;
 	res = c.callImport("KERNEL", 184, Args().w(0).w(7));
@@ -24906,9 +25053,8 @@ void MscdexRequest(Ctx &c) {
 			c.s16(0x217E, 0x1510);
 			c.s16(0x2172, 0);
 			c.s16(0x217A, c.g16(g_cdDrive));
-			ax = l18;
-			c.s16(0x2184, ax);
-			c.callRegs(23, 0x2CF5, false, r, Args().w(0x2F).p(c.ds(0x2162))); // DpmiRealModeInt
+			c.s16(0x2184, l18);
+			c.callNear(23, 0x2CF5, Args().w(0x2F).p(c.ds(0x2162))); // DpmiRealModeInt
 			c.callFar(25, 0x1BE8, Args().w(l1A).w(0).p(c.ds(0x219E)).w(0x1A)); // MoveBytes
 			c.callFar(25, 0x1BE8, Args().w(l16).w(0).w(c.argW(10)).w(c.argW(8)).w(7)); // MoveBytes
 			c.callImport("KERNEL", 185, Args().w(l16));
@@ -24924,12 +25070,12 @@ void MscdexRequest(Ctx &c) {
 
 // procedure MscdexPresent   (23:2E4A), derived by tools/decomp.py
 void MscdexPresent(Ctx &c) {
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &es = r.es;
+	uint16_t ax = 0;
+	uint16_t es = c.cpu.s[S_ES].sel;
 	uint8_t l1 = 0;
 	c.s16(0x217E, 0x1500);
 	c.s16(0x2172, 0);
-	c.callRegs(23, 0x2CF5, false, r, Args().w(0x2F).p(c.ds(0x2162))); // DpmiRealModeInt
+	c.callNear(23, 0x2CF5, Args().w(0x2F).p(c.ds(0x2162))); // DpmiRealModeInt
 	ax = c.g16(0x217A);
 	c.s16(g_cdDrive, ax);
 	if (c.g16(0x2172) != 1) {
@@ -25062,8 +25208,10 @@ void CdStatus(Ctx &c) {
 
 // procedure sub_23_3031   (23:3031), derived by tools/decomp.py
 void sub_23_3031(Ctx &c) {
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
+	uint16_t ax = 0, bx = 0, cx = 0, dx = 0, si = 0, di = 0;
+	uint16_t es = c.cpu.s[S_ES].sel;
+	uint16_t fs = c.cpu.s[S_FS].sel;
+	uint16_t gs = c.cpu.s[S_GS].sel;
 	uint16_t bp; // frame in guest memory
 	uint32_t res; // result of a call (dx:ax)
 	bp = c.frame(0x1E).off;
@@ -25111,7 +25259,7 @@ void sub_23_3031(Ctx &c) {
 			c.s16(0x217A, ax);
 			ax = c.rw(c.ss(bp), -0xE);
 			c.s16(0x2184, ax);
-			c.callRegs(23, 0x2CF5, false, r, Args().w(0x2F).p(c.ds(0x2162))); // DpmiRealModeInt
+			ax = (uint16_t)c.callNear(23, 0x2CF5, Args().w(0x2F).p(c.ds(0x2162))); // DpmiRealModeInt
 			c.wb(c.ss(bp), -0x19, ax & 0xFF);
 			c.callFar(25, 0x1BE8, Args().w(c.rw(c.ss(bp), -0x10)).w(0).p(c.ds(0x219E)).w(0x1A)); // MoveBytes
 			c.callFar(25, 0x1BE8, Args().w(c.rw(c.ss(bp), -0x14)).w(0).w(c.argW(10)).w(c.argW(8)).w(4)); // MoveBytes
@@ -25143,8 +25291,10 @@ void CdPlayTrack(Ctx &c) {
 
 // procedure CdStop   (23:31B0), derived by tools/decomp.py
 void CdStop(Ctx &c) {
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
+	uint16_t ax = 0, bx = 0, cx = 0, dx = 0, si = 0, di = 0;
+	uint16_t es = c.cpu.s[S_ES].sel;
+	uint16_t fs = c.cpu.s[S_FS].sel;
+	uint16_t gs = c.cpu.s[S_GS].sel;
 	uint32_t res; // result of a call (dx:ax)
 	uint16_t l6 = 0, l8 = 0;
 	c.s8(0x219E, 0);
@@ -25171,9 +25321,8 @@ void CdStop(Ctx &c) {
 		c.s16(0x2172, 0);
 		ax = c.g16(g_cdDrive);
 		c.s16(0x217A, ax);
-		ax = l6;
-		c.s16(0x2184, ax);
-		c.callRegs(23, 0x2CF5, false, r, Args().w(0x2F).p(c.ds(0x2162))); // DpmiRealModeInt
+		c.s16(0x2184, l6);
+		c.callNear(23, 0x2CF5, Args().w(0x2F).p(c.ds(0x2162))); // DpmiRealModeInt
 		c.callFar(25, 0x1BE8, Args().w(l8).w(0).p(c.ds(0x219E)).w(0x1A)); // MoveBytes
 		res = c.callImport("KERNEL", 185, Args().w(l8));
 		ax = (uint16_t)res;
@@ -25313,6 +25462,7 @@ void sub_24_00E4(Ctx &c) {
 	ax = (uint16_t)c.cpu.r[R_AX];
 	dx = (uint16_t)c.cpu.r[R_DX];
 	si = (uint16_t)c.cpu.r[R_SI];
+	di = (uint16_t)c.cpu.r[R_DI];
 	cx = 0x280;
 	bx = 0;
 	c.callRegs(25, 0x0CA0, true, r, Args().w(s0).w(s1)); // SYS_LongMul
@@ -25369,6 +25519,7 @@ L_022E:
 		c.callNear(24, 0x0070, Args().w(s0).w(s1).w(dx).w(ax)); // MinNonZero
 		ax = (uint16_t)c.cpu.r[R_AX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.ww(c.ss(bp), -0x38E, ax);
 		ax = c.rw(c.ss(bp), -0x38E);
 		dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
@@ -25388,6 +25539,7 @@ L_0266:
 		c.callNear(24, 0x0070, Args().w(s0).w(s1).w(dx).w(ax)); // MinNonZero
 		ax = (uint16_t)c.cpu.r[R_AX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.ww(c.ss(bp), -0x38E, ax);
 		ax = c.rw(c.ss(bp), -0x382);
 		dx = c.rw(c.ss(bp), -0x380);
@@ -25514,7 +25666,7 @@ L_02EB:
 		if ((int16_t)c.rw(c.ss(bp), -0x19) <= 0x64) goto L_02C9;
 		goto L_0266;
 	}
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
+	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
 // procedure sub_24_06A0   (24:06A0), derived by tools/decomp.py
@@ -26209,7 +26361,7 @@ void BlitSpriteMasked(Ctx &c) {
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	uint16_t ds = c.cpu.s[S_DS].sel;
 	uint16_t bp; // frame in guest memory
-	uint16_t cf = 0, s0 = 0, s1 = 0, t2 = 0, t4 = 0;
+	uint16_t cf = 0, s0 = 0, s1 = 0, t2 = 0, t4 = 0, t5 = 0;
 	bp = c.frame(0x392).off;
 	es = c.cpu.s[S_SS].sel;
 	di = bp - 0x378;
@@ -26242,8 +26394,10 @@ void BlitSpriteMasked(Ctx &c) {
 	c.s16(g_vramBank, ax);
 	t4 = c.rw(c.ss(bp + (uint16_t)(c.rb(c.ss(bp), -0x38) << 2)), -0x36A);
 	di = c.rb(c.ss(bp), -0x38) << 2;
-	es = c.rw(c.ss(bp + di), -0x36A);
-	c.ww(c.ss(bp), -0x382, c.rw(c.ss(bp + di), -0x36C));
+	t5 = c.rw(c.ss(bp + di), -0x36A);
+	di = c.rw(c.ss(bp + di), -0x36C);
+	es = t5;
+	c.ww(c.ss(bp), -0x382, di);
 	c.ww(c.ss(bp), -0x380, t4);
 	c.ww(c.ss(bp), -0x38A, 0);
 	if ((int16_t)c.rw(c.ss(bp), -0x1B) < 0) {
@@ -26269,6 +26423,7 @@ L_1063:
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
 		c.ww(c.ss(bp), -0x38A, ax);
 		c.ww(c.ss(bp), -0x392, c.rw(c.ss(bp), -0x390));
 		if ((int16_t)c.rw(c.ss(bp), -0x38A) <= 0x27F) {
@@ -26418,7 +26573,7 @@ L_11B2:
 		if ((int16_t)c.rw(c.ss(bp), -0x19) <= 0x64) goto L_108F;
 		goto L_1063;
 	}
-	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
+	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
 // procedure sub_24_11DF   (24:11DF), derived by tools/decomp.py
@@ -28457,7 +28612,7 @@ void DosRead(Ctx &c) {
 	ds = c.argW(12);
 	dx = si;
 	r.ds = ds; c.intRegs(0x21, r); r.ds = 0;
-	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
+	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
 // procedure SpriteSetLoad   (24:401D), derived by tools/decomp.py
@@ -29071,7 +29226,7 @@ void sub_24_552F(Ctx &c) {
 	uint16_t cx = (uint16_t)c.entryR[R_CX];
 	uint16_t dx = (uint16_t)c.entryR[R_DX];
 	uint16_t si = (uint16_t)c.entryR[R_SI];
-	uint16_t di = 0;
+	uint16_t di = (uint16_t)c.entryR[R_DI];
 	uint16_t es = c.cpu.s[S_ES].sel;
 	uint16_t ds = c.cpu.s[S_DS].sel;
 	uint16_t bp; // frame in guest memory
@@ -29101,7 +29256,7 @@ void sub_24_552F(Ctx &c) {
 		cx = 0x80;
 		for (; cx; cx--) { c.ww(P(es, di), 0, c.rw(P(ds, si))); si += 2; di += 2; }
 	}
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.loadSeg(S_ES, es);
+	c.cpu.set16(R_AX, ax); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
 }
 
 // procedure SaveScreen   (24:5593), derived by tools/decomp.py
@@ -29297,7 +29452,7 @@ void sub_24_571E(Ctx &c) {
 void sub_25_0108(Ctx &c) {
 	constexpr int SEG = 25;
 	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &di = r.di, &es = r.es;
+	uint16_t &ax = r.ax, &di = r.di, &es = r.es;
 	uint16_t ds = c.cpu.s[S_DS].sel;
 	ax = 0x303;
 	di = 0xFEB2;
@@ -29306,7 +29461,7 @@ void sub_25_0108(Ctx &c) {
 	r.ds = ds; c.intRegs(0x31, r); r.ds = 0;
 	ax = 0x201;
 	c.intRegs(0x31, r);
-	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.loadSeg(S_ES, es);
+	c.cpu.loadSeg(S_ES, es);
 }
 
 // procedure sub_25_0301   (25:0301), derived by tools/decomp.py
@@ -29328,7 +29483,7 @@ void sub_25_0301(Ctx &c) {
 		c.s8(bx, dx & 0xFF);
 		ax = ax;
 	} while (ax);
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx);
+	c.cpu.set16(R_AX, ax);
 }
 
 // procedure SYS_GetMem   (25:033E), derived by tools/decomp.py
@@ -31384,7 +31539,7 @@ void SYS_RealTrunc(Ctx &c) {
 // procedure SYS_RealRound   (25:155A), derived by tools/decomp.py
 void SYS_RealRound(Ctx &c) {
 	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &es = r.es, &fs = r.fs, &gs = r.gs;
+	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	uint16_t t1 = 0;
 	cx = (cx & 0xFF) | 0x100;
 	c.callRegs(25, 0x14BA, false, r); // sub_25_14BA
@@ -31395,7 +31550,7 @@ void SYS_RealRound(Ctx &c) {
 		c.jumpOut(0x026D);
 		return;
 	} else {
-		c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
+		c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 		return;
 	}
 }
