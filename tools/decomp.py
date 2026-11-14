@@ -289,6 +289,59 @@ def uses_caller_frame(seg, off):
     return _CF[(seg, off)]
 
 
+_BP = {}
+
+
+def byte_params(seg, off):
+    """bp offsets of the stack parameters a Pascal procedure only ever reads
+    or writes as a byte (byte parameters are pushed as a word: the upper
+    byte is never looked at). Empty when the frame can be reached in other
+    ways (address taken, BP passed on to nested procedures, frameless
+    helpers reading our frame)."""
+    key = (seg, off)
+    if key in _BP:
+        return _BP[key]
+    _BP[key] = res = set()
+    try:
+        ins = disasm(seg, off)
+    except Unsupported:
+        return res
+    t0 = [i['txt'].split(';')[0].strip() for i in ins[:3]]
+    if t0[:2] != ['push bp', 'mov bp, sp'] and t0 != ['inc bp', 'push bp', 'mov bp, sp']:
+        return res
+    acc = {}
+    for k, i in enumerate(ins):
+        o, ops = i['op'], i['ops']
+        if k > 2 and (o == 'lea' or (o == 'push' and ops and ops[0] in (('r', 'bp'), ('r', 'ss')))
+                      or (o in ('mov', 'xchg') and len(ops) == 2 and ('r', 'bp') in ops[1:]
+                          and ops[0] != ('r', 'sp'))):
+            return res
+        if o in ('call', 'lcall') and ops and ops[0][0] in ('l', 'n'):
+            try:
+                t = (seg, ops[0][1]) if ops[0][0] == 'l' else target_of(ops[0][1], seg)
+            except Unsupported:
+                continue
+            if uses_caller_frame(*t):
+                return res
+        for x in ops:
+            if x[0] == 'm' and 'bp' in x[3]:
+                if len(x[3]) != 1:
+                    return res
+                if x[4] <= 0:
+                    continue
+                sz = x[1]
+                if not sz:
+                    sz = 8 if any(y[0] == 'r8' for y in ops) else 16
+                if o in ('les', 'lds', 'lfs', 'lgs'):
+                    sz = 32
+                for b in range(max(sz // 8, 1)):
+                    acc.setdefault(x[4] + b, set()).add((x[4], sz))
+    for d, ss in acc.items():
+        if ss == {(d, 8)} and d + 1 not in acc:
+            res.add(d)
+    return res
+
+
 def ret_kind(seg, off, depth=0):
     """(far, bytes popped) of a procedure's return; through tail calls"""
     ins = disasm(seg, off)
@@ -849,12 +902,30 @@ def flags_needed(seg, off):
 def results_needed(seg, off):
     """registers a caller reads after a call of seg:off before it sets them
     (assembler helpers return values in any register)"""
+    key = (seg, off)
+    if key in _RN:
+        return _RN[key]
+    _RN[key] = set(REGVARS)  # a cycle: everything
     need = set()
     for sg, ra in call_sites(seg, off):
         # registers still unchanged at the caller's own return are its
-        # results as well (assembler stubs: call helper; retf)
-        need |= callee_inputs(sg, ra, ALLUNITS)
+        # results as well (assembler stubs: call helper; retf): what the
+        # caller's callers need
+        ow = owner_of(sg, ra) if RECURSIVE_RESULTS else None
+        if ow is None:
+            ret = ALLUNITS
+        else:
+            ret = set()
+            for r in results_needed(*ow):
+                ret |= set(HALVES.get(r, (r,)))
+            ret = frozenset(ret | {u for u in ALLUNITS if u not in UNIT2REG})
+        need |= callee_inputs(sg, ra, ret)
+    _RN[key] = need
     return need
+
+
+_RN = {}
+RECURSIVE_RESULTS = not os.environ.get('DECOMP_FLAT_RESULTS')
 
 
 def target_of(name, seg):
@@ -2823,6 +2894,16 @@ def demand(e, mask, acc):
 FULL = 0xFFFFFFFF
 
 
+def call_arg_demand(s, live):
+    """the bits of the argument words the callee looks at: only the low
+    byte of a byte parameter"""
+    bps = byte_params(s[2], s[3]) if s[2] != -1 else set()
+    n = len(s[5])
+    base = 6 if s[1] else 4
+    for k, a in enumerate(s[5]):
+        demand(a, 0xFF if base + 2 * (n - 1 - k) in bps else 0xFFFF, live)
+
+
 def st_demand(s, live):
     """backward transfer of one statement over live (var -> mask); returns
     the new map"""
@@ -2848,9 +2929,18 @@ def st_demand(s, live):
                 live[v] = live.get(v, 0) | (0xFF if HALVES[v][0] == u else 0xFF00)
             else:
                 live[v] = live.get(v, 0) | 0xFFFF
-        for a in s[5]:
-            for v in evars(a):
-                live[v] = live.get(v, 0) | MASK[VARSIZE.get(v, 16)]
+        call_arg_demand(s, live)
+        return live
+    if k == 'call' and s[2] != -1:
+        for d in st_defs(s):
+            live.pop(d, None)
+        acc = {}
+        call_arg_demand(s, acc)
+        if s[6]:
+            for v in REGVARS:
+                acc[v] = acc.get(v, 0) | MASK[VARSIZE.get(v, 16)]
+        for v, m in acc.items():
+            live[v] = live.get(v, 0) | m
         return live
     if k == 'set':
         m = live.pop(s[1], 0)
