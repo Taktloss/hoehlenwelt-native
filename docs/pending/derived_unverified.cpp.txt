@@ -205,7 +205,7 @@ void sub_21_31A1(Ctx &c) {
 																						c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 																					}
 																					if (c.g8(0xFC46) >= 20) {
-																						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																						if (c.g8(0xFC46) == 20) {
 																							c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																						}
@@ -214,7 +214,7 @@ void sub_21_31A1(Ctx &c) {
 																						}
 																						if (!c.g8(0x3CEA)) {
 																							c.s8(0x3CEA, 18);
-																							c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																							c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																							c.s8(0xFC46, 255);
 																							c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																							c.s8(0xFBD9, 1);
@@ -236,7 +236,7 @@ void sub_21_31A1(Ctx &c) {
 																					c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 																				}
 																				if (c.g8(0xFC46) >= 20) {
-																					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																					if (c.g8(0xFC46) == 20) {
 																						c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																					}
@@ -245,7 +245,7 @@ void sub_21_31A1(Ctx &c) {
 																					}
 																					if (!c.g8(0x3CEA)) {
 																						c.s8(0x3CEA, 18);
-																						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																						c.s8(0xFC46, 255);
 																						c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																						c.s8(0xFBD9, 1);
@@ -267,7 +267,7 @@ void sub_21_31A1(Ctx &c) {
 																				c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 																			}
 																			if (c.g8(0xFC46) >= 20) {
-																				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																				if (c.g8(0xFC46) == 20) {
 																					c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																				}
@@ -276,7 +276,7 @@ void sub_21_31A1(Ctx &c) {
 																				}
 																				if (!c.g8(0x3CEA)) {
 																					c.s8(0x3CEA, 18);
-																					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																					c.s8(0xFC46, 255);
 																					c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																					c.s8(0xFBD9, 1);
@@ -298,7 +298,7 @@ void sub_21_31A1(Ctx &c) {
 																			c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 																		}
 																		if (c.g8(0xFC46) >= 20) {
-																			c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																			c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																			if (c.g8(0xFC46) == 20) {
 																				c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																			}
@@ -307,7 +307,7 @@ void sub_21_31A1(Ctx &c) {
 																			}
 																			if (!c.g8(0x3CEA)) {
 																				c.s8(0x3CEA, 18);
-																				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																				c.s8(0xFC46, 255);
 																				c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																				c.s8(0xFBD9, 1);
@@ -329,7 +329,7 @@ void sub_21_31A1(Ctx &c) {
 																		c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 																	}
 																	if (c.g8(0xFC46) >= 20) {
-																		c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																		c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																		if (c.g8(0xFC46) == 20) {
 																			c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																		}
@@ -338,7 +338,7 @@ void sub_21_31A1(Ctx &c) {
 																		}
 																		if (!c.g8(0x3CEA)) {
 																			c.s8(0x3CEA, 18);
-																			c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																			c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																			c.s8(0xFC46, 255);
 																			c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																			c.s8(0xFBD9, 1);
@@ -360,7 +360,7 @@ void sub_21_31A1(Ctx &c) {
 																	c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 																}
 																if (c.g8(0xFC46) >= 20) {
-																	c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																	c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																	if (c.g8(0xFC46) == 20) {
 																		c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																	}
@@ -369,7 +369,7 @@ void sub_21_31A1(Ctx &c) {
 																	}
 																	if (!c.g8(0x3CEA)) {
 																		c.s8(0x3CEA, 18);
-																		c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																		c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																		c.s8(0xFC46, 255);
 																		c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																		c.s8(0xFBD9, 1);
@@ -391,7 +391,7 @@ void sub_21_31A1(Ctx &c) {
 																c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 															}
 															if (c.g8(0xFC46) >= 20) {
-																c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																if (c.g8(0xFC46) == 20) {
 																	c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																}
@@ -400,7 +400,7 @@ void sub_21_31A1(Ctx &c) {
 																}
 																if (!c.g8(0x3CEA)) {
 																	c.s8(0x3CEA, 18);
-																	c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																	c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																	c.s8(0xFC46, 255);
 																	c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																	c.s8(0xFBD9, 1);
@@ -422,7 +422,7 @@ void sub_21_31A1(Ctx &c) {
 															c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 														}
 														if (c.g8(0xFC46) >= 20) {
-															c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+															c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 															if (c.g8(0xFC46) == 20) {
 																c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 															}
@@ -431,7 +431,7 @@ void sub_21_31A1(Ctx &c) {
 															}
 															if (!c.g8(0x3CEA)) {
 																c.s8(0x3CEA, 18);
-																c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																c.s8(0xFC46, 255);
 																c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																c.s8(0xFBD9, 1);
@@ -453,7 +453,7 @@ void sub_21_31A1(Ctx &c) {
 														c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 													}
 													if (c.g8(0xFC46) >= 20) {
-														c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+														c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 														if (c.g8(0xFC46) == 20) {
 															c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 														}
@@ -462,7 +462,7 @@ void sub_21_31A1(Ctx &c) {
 														}
 														if (!c.g8(0x3CEA)) {
 															c.s8(0x3CEA, 18);
-															c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+															c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 															c.s8(0xFC46, 255);
 															c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 															c.s8(0xFBD9, 1);
@@ -484,7 +484,7 @@ void sub_21_31A1(Ctx &c) {
 													c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 												}
 												if (c.g8(0xFC46) >= 20) {
-													c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+													c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 													if (c.g8(0xFC46) == 20) {
 														c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 													}
@@ -493,7 +493,7 @@ void sub_21_31A1(Ctx &c) {
 													}
 													if (!c.g8(0x3CEA)) {
 														c.s8(0x3CEA, 18);
-														c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+														c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 														c.s8(0xFC46, 255);
 														c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 														c.s8(0xFBD9, 1);
@@ -515,7 +515,7 @@ void sub_21_31A1(Ctx &c) {
 												c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 											}
 											if (c.g8(0xFC46) >= 20) {
-												c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+												c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 												if (c.g8(0xFC46) == 20) {
 													c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 												}
@@ -524,7 +524,7 @@ void sub_21_31A1(Ctx &c) {
 												}
 												if (!c.g8(0x3CEA)) {
 													c.s8(0x3CEA, 18);
-													c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+													c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 													c.s8(0xFC46, 255);
 													c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 													c.s8(0xFBD9, 1);
@@ -546,7 +546,7 @@ void sub_21_31A1(Ctx &c) {
 											c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 										}
 										if (c.g8(0xFC46) >= 20) {
-											c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+											c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 											if (c.g8(0xFC46) == 20) {
 												c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 											}
@@ -555,7 +555,7 @@ void sub_21_31A1(Ctx &c) {
 											}
 											if (!c.g8(0x3CEA)) {
 												c.s8(0x3CEA, 18);
-												c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+												c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 												c.s8(0xFC46, 255);
 												c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 												c.s8(0xFBD9, 1);
@@ -577,7 +577,7 @@ void sub_21_31A1(Ctx &c) {
 										c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 									}
 									if (c.g8(0xFC46) >= 20) {
-										c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+										c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 										if (c.g8(0xFC46) == 20) {
 											c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 										}
@@ -586,7 +586,7 @@ void sub_21_31A1(Ctx &c) {
 										}
 										if (!c.g8(0x3CEA)) {
 											c.s8(0x3CEA, 18);
-											c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+											c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 											c.s8(0xFC46, 255);
 											c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 											c.s8(0xFBD9, 1);
@@ -608,7 +608,7 @@ void sub_21_31A1(Ctx &c) {
 									c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 								}
 								if (c.g8(0xFC46) >= 20) {
-									c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+									c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 									if (c.g8(0xFC46) == 20) {
 										c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 									}
@@ -617,7 +617,7 @@ void sub_21_31A1(Ctx &c) {
 									}
 									if (!c.g8(0x3CEA)) {
 										c.s8(0x3CEA, 18);
-										c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+										c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 										c.s8(0xFC46, 255);
 										c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 										c.s8(0xFBD9, 1);
@@ -639,7 +639,7 @@ void sub_21_31A1(Ctx &c) {
 								c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 							}
 							if (c.g8(0xFC46) >= 20) {
-								c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+								c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 								if (c.g8(0xFC46) == 20) {
 									c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 								}
@@ -648,7 +648,7 @@ void sub_21_31A1(Ctx &c) {
 								}
 								if (!c.g8(0x3CEA)) {
 									c.s8(0x3CEA, 18);
-									c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+									c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 									c.s8(0xFC46, 255);
 									c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 									c.s8(0xFBD9, 1);
@@ -670,7 +670,7 @@ void sub_21_31A1(Ctx &c) {
 							c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 						}
 						if (c.g8(0xFC46) >= 20) {
-							c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+							c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 							if (c.g8(0xFC46) == 20) {
 								c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 							}
@@ -679,7 +679,7 @@ void sub_21_31A1(Ctx &c) {
 							}
 							if (!c.g8(0x3CEA)) {
 								c.s8(0x3CEA, 18);
-								c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+								c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 								c.s8(0xFC46, 255);
 								c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 								c.s8(0xFBD9, 1);
@@ -701,7 +701,7 @@ void sub_21_31A1(Ctx &c) {
 						c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 					}
 					if (c.g8(0xFC46) >= 20) {
-						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 						if (c.g8(0xFC46) == 20) {
 							c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 						}
@@ -710,7 +710,7 @@ void sub_21_31A1(Ctx &c) {
 						}
 						if (!c.g8(0x3CEA)) {
 							c.s8(0x3CEA, 18);
-							c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+							c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 							c.s8(0xFC46, 255);
 							c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 							c.s8(0xFBD9, 1);
@@ -732,7 +732,7 @@ void sub_21_31A1(Ctx &c) {
 					c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 				}
 				if (c.g8(0xFC46) >= 20) {
-					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 					if (c.g8(0xFC46) == 20) {
 						c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 					}
@@ -741,7 +741,7 @@ void sub_21_31A1(Ctx &c) {
 					}
 					if (!c.g8(0x3CEA)) {
 						c.s8(0x3CEA, 18);
-						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 						c.s8(0xFC46, 255);
 						c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 						c.s8(0xFBD9, 1);
@@ -763,7 +763,7 @@ void sub_21_31A1(Ctx &c) {
 				c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 			}
 			if (c.g8(0xFC46) >= 20) {
-				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 				if (c.g8(0xFC46) == 20) {
 					c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 				}
@@ -772,7 +772,7 @@ void sub_21_31A1(Ctx &c) {
 				}
 				if (!c.g8(0x3CEA)) {
 					c.s8(0x3CEA, 18);
-					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 					c.s8(0xFC46, 255);
 					c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 					c.s8(0xFBD9, 1);
@@ -794,7 +794,7 @@ void sub_21_31A1(Ctx &c) {
 			c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 		}
 		if (c.g8(0xFC46) >= 20) {
-			c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+			c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 			if (c.g8(0xFC46) == 20) {
 				c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 			}
@@ -803,7 +803,7 @@ void sub_21_31A1(Ctx &c) {
 			}
 			if (!c.g8(0x3CEA)) {
 				c.s8(0x3CEA, 18);
-				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 				c.s8(0xFC46, 255);
 				c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 				c.s8(0xFBD9, 1);
@@ -847,7 +847,7 @@ void sub_21_3414(Ctx &c) {
 																						c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 																					}
 																					if (c.g8(0xFC46) >= 20) {
-																						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																						if (c.g8(0xFC46) == 20) {
 																							c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																						}
@@ -856,7 +856,7 @@ void sub_21_3414(Ctx &c) {
 																						}
 																						if (!c.g8(0x3CEA)) {
 																							c.s8(0x3CEA, 18);
-																							c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																							c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																							c.s8(0xFC46, 255);
 																							c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																							c.s8(0xFBD9, 1);
@@ -878,7 +878,7 @@ void sub_21_3414(Ctx &c) {
 																					c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 																				}
 																				if (c.g8(0xFC46) >= 20) {
-																					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																					if (c.g8(0xFC46) == 20) {
 																						c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																					}
@@ -887,7 +887,7 @@ void sub_21_3414(Ctx &c) {
 																					}
 																					if (!c.g8(0x3CEA)) {
 																						c.s8(0x3CEA, 18);
-																						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																						c.s8(0xFC46, 255);
 																						c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																						c.s8(0xFBD9, 1);
@@ -909,7 +909,7 @@ void sub_21_3414(Ctx &c) {
 																				c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 																			}
 																			if (c.g8(0xFC46) >= 20) {
-																				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																				if (c.g8(0xFC46) == 20) {
 																					c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																				}
@@ -918,7 +918,7 @@ void sub_21_3414(Ctx &c) {
 																				}
 																				if (!c.g8(0x3CEA)) {
 																					c.s8(0x3CEA, 18);
-																					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																					c.s8(0xFC46, 255);
 																					c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																					c.s8(0xFBD9, 1);
@@ -940,7 +940,7 @@ void sub_21_3414(Ctx &c) {
 																			c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 																		}
 																		if (c.g8(0xFC46) >= 20) {
-																			c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																			c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																			if (c.g8(0xFC46) == 20) {
 																				c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																			}
@@ -949,7 +949,7 @@ void sub_21_3414(Ctx &c) {
 																			}
 																			if (!c.g8(0x3CEA)) {
 																				c.s8(0x3CEA, 18);
-																				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																				c.s8(0xFC46, 255);
 																				c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																				c.s8(0xFBD9, 1);
@@ -971,7 +971,7 @@ void sub_21_3414(Ctx &c) {
 																		c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 																	}
 																	if (c.g8(0xFC46) >= 20) {
-																		c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																		c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																		if (c.g8(0xFC46) == 20) {
 																			c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																		}
@@ -980,7 +980,7 @@ void sub_21_3414(Ctx &c) {
 																		}
 																		if (!c.g8(0x3CEA)) {
 																			c.s8(0x3CEA, 18);
-																			c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																			c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																			c.s8(0xFC46, 255);
 																			c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																			c.s8(0xFBD9, 1);
@@ -1002,7 +1002,7 @@ void sub_21_3414(Ctx &c) {
 																	c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 																}
 																if (c.g8(0xFC46) >= 20) {
-																	c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																	c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																	if (c.g8(0xFC46) == 20) {
 																		c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																	}
@@ -1011,7 +1011,7 @@ void sub_21_3414(Ctx &c) {
 																	}
 																	if (!c.g8(0x3CEA)) {
 																		c.s8(0x3CEA, 18);
-																		c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																		c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																		c.s8(0xFC46, 255);
 																		c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																		c.s8(0xFBD9, 1);
@@ -1033,7 +1033,7 @@ void sub_21_3414(Ctx &c) {
 																c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 															}
 															if (c.g8(0xFC46) >= 20) {
-																c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																if (c.g8(0xFC46) == 20) {
 																	c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																}
@@ -1042,7 +1042,7 @@ void sub_21_3414(Ctx &c) {
 																}
 																if (!c.g8(0x3CEA)) {
 																	c.s8(0x3CEA, 18);
-																	c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																	c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																	c.s8(0xFC46, 255);
 																	c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																	c.s8(0xFBD9, 1);
@@ -1064,7 +1064,7 @@ void sub_21_3414(Ctx &c) {
 															c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 														}
 														if (c.g8(0xFC46) >= 20) {
-															c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+															c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 															if (c.g8(0xFC46) == 20) {
 																c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 															}
@@ -1073,7 +1073,7 @@ void sub_21_3414(Ctx &c) {
 															}
 															if (!c.g8(0x3CEA)) {
 																c.s8(0x3CEA, 18);
-																c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																c.s8(0xFC46, 255);
 																c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																c.s8(0xFBD9, 1);
@@ -1095,7 +1095,7 @@ void sub_21_3414(Ctx &c) {
 														c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 													}
 													if (c.g8(0xFC46) >= 20) {
-														c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+														c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 														if (c.g8(0xFC46) == 20) {
 															c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 														}
@@ -1104,7 +1104,7 @@ void sub_21_3414(Ctx &c) {
 														}
 														if (!c.g8(0x3CEA)) {
 															c.s8(0x3CEA, 18);
-															c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+															c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 															c.s8(0xFC46, 255);
 															c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 															c.s8(0xFBD9, 1);
@@ -1126,7 +1126,7 @@ void sub_21_3414(Ctx &c) {
 													c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 												}
 												if (c.g8(0xFC46) >= 20) {
-													c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+													c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 													if (c.g8(0xFC46) == 20) {
 														c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 													}
@@ -1135,7 +1135,7 @@ void sub_21_3414(Ctx &c) {
 													}
 													if (!c.g8(0x3CEA)) {
 														c.s8(0x3CEA, 18);
-														c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+														c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 														c.s8(0xFC46, 255);
 														c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 														c.s8(0xFBD9, 1);
@@ -1157,7 +1157,7 @@ void sub_21_3414(Ctx &c) {
 												c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 											}
 											if (c.g8(0xFC46) >= 20) {
-												c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+												c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 												if (c.g8(0xFC46) == 20) {
 													c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 												}
@@ -1166,7 +1166,7 @@ void sub_21_3414(Ctx &c) {
 												}
 												if (!c.g8(0x3CEA)) {
 													c.s8(0x3CEA, 18);
-													c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+													c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 													c.s8(0xFC46, 255);
 													c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 													c.s8(0xFBD9, 1);
@@ -1188,7 +1188,7 @@ void sub_21_3414(Ctx &c) {
 											c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 										}
 										if (c.g8(0xFC46) >= 20) {
-											c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+											c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 											if (c.g8(0xFC46) == 20) {
 												c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 											}
@@ -1197,7 +1197,7 @@ void sub_21_3414(Ctx &c) {
 											}
 											if (!c.g8(0x3CEA)) {
 												c.s8(0x3CEA, 18);
-												c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+												c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 												c.s8(0xFC46, 255);
 												c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 												c.s8(0xFBD9, 1);
@@ -1219,7 +1219,7 @@ void sub_21_3414(Ctx &c) {
 										c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 									}
 									if (c.g8(0xFC46) >= 20) {
-										c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+										c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 										if (c.g8(0xFC46) == 20) {
 											c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 										}
@@ -1228,7 +1228,7 @@ void sub_21_3414(Ctx &c) {
 										}
 										if (!c.g8(0x3CEA)) {
 											c.s8(0x3CEA, 18);
-											c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+											c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 											c.s8(0xFC46, 255);
 											c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 											c.s8(0xFBD9, 1);
@@ -1250,7 +1250,7 @@ void sub_21_3414(Ctx &c) {
 									c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 								}
 								if (c.g8(0xFC46) >= 20) {
-									c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+									c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 									if (c.g8(0xFC46) == 20) {
 										c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 									}
@@ -1259,7 +1259,7 @@ void sub_21_3414(Ctx &c) {
 									}
 									if (!c.g8(0x3CEA)) {
 										c.s8(0x3CEA, 18);
-										c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+										c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 										c.s8(0xFC46, 255);
 										c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 										c.s8(0xFBD9, 1);
@@ -1281,7 +1281,7 @@ void sub_21_3414(Ctx &c) {
 								c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 							}
 							if (c.g8(0xFC46) >= 20) {
-								c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+								c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 								if (c.g8(0xFC46) == 20) {
 									c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 								}
@@ -1290,7 +1290,7 @@ void sub_21_3414(Ctx &c) {
 								}
 								if (!c.g8(0x3CEA)) {
 									c.s8(0x3CEA, 18);
-									c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+									c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 									c.s8(0xFC46, 255);
 									c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 									c.s8(0xFBD9, 1);
@@ -1312,7 +1312,7 @@ void sub_21_3414(Ctx &c) {
 							c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 						}
 						if (c.g8(0xFC46) >= 20) {
-							c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+							c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 							if (c.g8(0xFC46) == 20) {
 								c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 							}
@@ -1321,7 +1321,7 @@ void sub_21_3414(Ctx &c) {
 							}
 							if (!c.g8(0x3CEA)) {
 								c.s8(0x3CEA, 18);
-								c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+								c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 								c.s8(0xFC46, 255);
 								c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 								c.s8(0xFBD9, 1);
@@ -1343,7 +1343,7 @@ void sub_21_3414(Ctx &c) {
 						c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 					}
 					if (c.g8(0xFC46) >= 20) {
-						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 						if (c.g8(0xFC46) == 20) {
 							c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 						}
@@ -1352,7 +1352,7 @@ void sub_21_3414(Ctx &c) {
 						}
 						if (!c.g8(0x3CEA)) {
 							c.s8(0x3CEA, 18);
-							c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+							c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 							c.s8(0xFC46, 255);
 							c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 							c.s8(0xFBD9, 1);
@@ -1374,7 +1374,7 @@ void sub_21_3414(Ctx &c) {
 					c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 				}
 				if (c.g8(0xFC46) >= 20) {
-					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 					if (c.g8(0xFC46) == 20) {
 						c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 					}
@@ -1383,7 +1383,7 @@ void sub_21_3414(Ctx &c) {
 					}
 					if (!c.g8(0x3CEA)) {
 						c.s8(0x3CEA, 18);
-						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 						c.s8(0xFC46, 255);
 						c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 						c.s8(0xFBD9, 1);
@@ -1405,7 +1405,7 @@ void sub_21_3414(Ctx &c) {
 				c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 			}
 			if (c.g8(0xFC46) >= 20) {
-				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 				if (c.g8(0xFC46) == 20) {
 					c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 				}
@@ -1414,7 +1414,7 @@ void sub_21_3414(Ctx &c) {
 				}
 				if (!c.g8(0x3CEA)) {
 					c.s8(0x3CEA, 18);
-					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 					c.s8(0xFC46, 255);
 					c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 					c.s8(0xFBD9, 1);
@@ -1436,7 +1436,7 @@ void sub_21_3414(Ctx &c) {
 			c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 		}
 		if (c.g8(0xFC46) >= 20) {
-			c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+			c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 			if (c.g8(0xFC46) == 20) {
 				c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 			}
@@ -1445,7 +1445,7 @@ void sub_21_3414(Ctx &c) {
 			}
 			if (!c.g8(0x3CEA)) {
 				c.s8(0x3CEA, 18);
-				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 				c.s8(0xFC46, 255);
 				c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 				c.s8(0xFBD9, 1);
@@ -1489,7 +1489,7 @@ void sub_21_3687(Ctx &c) {
 																						c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 																					}
 																					if (c.g8(0xFC46) >= 20) {
-																						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																						if (c.g8(0xFC46) == 20) {
 																							c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																						}
@@ -1498,7 +1498,7 @@ void sub_21_3687(Ctx &c) {
 																						}
 																						if (!c.g8(0x3CEA)) {
 																							c.s8(0x3CEA, 18);
-																							c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																							c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																							c.s8(0xFC46, 255);
 																							c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																							c.s8(0xFBD9, 1);
@@ -1520,7 +1520,7 @@ void sub_21_3687(Ctx &c) {
 																					c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 																				}
 																				if (c.g8(0xFC46) >= 20) {
-																					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																					if (c.g8(0xFC46) == 20) {
 																						c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																					}
@@ -1529,7 +1529,7 @@ void sub_21_3687(Ctx &c) {
 																					}
 																					if (!c.g8(0x3CEA)) {
 																						c.s8(0x3CEA, 18);
-																						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																						c.s8(0xFC46, 255);
 																						c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																						c.s8(0xFBD9, 1);
@@ -1551,7 +1551,7 @@ void sub_21_3687(Ctx &c) {
 																				c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 																			}
 																			if (c.g8(0xFC46) >= 20) {
-																				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																				if (c.g8(0xFC46) == 20) {
 																					c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																				}
@@ -1560,7 +1560,7 @@ void sub_21_3687(Ctx &c) {
 																				}
 																				if (!c.g8(0x3CEA)) {
 																					c.s8(0x3CEA, 18);
-																					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																					c.s8(0xFC46, 255);
 																					c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																					c.s8(0xFBD9, 1);
@@ -1582,7 +1582,7 @@ void sub_21_3687(Ctx &c) {
 																			c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 																		}
 																		if (c.g8(0xFC46) >= 20) {
-																			c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																			c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																			if (c.g8(0xFC46) == 20) {
 																				c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																			}
@@ -1591,7 +1591,7 @@ void sub_21_3687(Ctx &c) {
 																			}
 																			if (!c.g8(0x3CEA)) {
 																				c.s8(0x3CEA, 18);
-																				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																				c.s8(0xFC46, 255);
 																				c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																				c.s8(0xFBD9, 1);
@@ -1613,7 +1613,7 @@ void sub_21_3687(Ctx &c) {
 																		c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 																	}
 																	if (c.g8(0xFC46) >= 20) {
-																		c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																		c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																		if (c.g8(0xFC46) == 20) {
 																			c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																		}
@@ -1622,7 +1622,7 @@ void sub_21_3687(Ctx &c) {
 																		}
 																		if (!c.g8(0x3CEA)) {
 																			c.s8(0x3CEA, 18);
-																			c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																			c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																			c.s8(0xFC46, 255);
 																			c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																			c.s8(0xFBD9, 1);
@@ -1644,7 +1644,7 @@ void sub_21_3687(Ctx &c) {
 																	c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 																}
 																if (c.g8(0xFC46) >= 20) {
-																	c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																	c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																	if (c.g8(0xFC46) == 20) {
 																		c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																	}
@@ -1653,7 +1653,7 @@ void sub_21_3687(Ctx &c) {
 																	}
 																	if (!c.g8(0x3CEA)) {
 																		c.s8(0x3CEA, 18);
-																		c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																		c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																		c.s8(0xFC46, 255);
 																		c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																		c.s8(0xFBD9, 1);
@@ -1675,7 +1675,7 @@ void sub_21_3687(Ctx &c) {
 																c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 															}
 															if (c.g8(0xFC46) >= 20) {
-																c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																if (c.g8(0xFC46) == 20) {
 																	c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																}
@@ -1684,7 +1684,7 @@ void sub_21_3687(Ctx &c) {
 																}
 																if (!c.g8(0x3CEA)) {
 																	c.s8(0x3CEA, 18);
-																	c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																	c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																	c.s8(0xFC46, 255);
 																	c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																	c.s8(0xFBD9, 1);
@@ -1706,7 +1706,7 @@ void sub_21_3687(Ctx &c) {
 															c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 														}
 														if (c.g8(0xFC46) >= 20) {
-															c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+															c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 															if (c.g8(0xFC46) == 20) {
 																c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 															}
@@ -1715,7 +1715,7 @@ void sub_21_3687(Ctx &c) {
 															}
 															if (!c.g8(0x3CEA)) {
 																c.s8(0x3CEA, 18);
-																c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																c.s8(0xFC46, 255);
 																c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																c.s8(0xFBD9, 1);
@@ -1737,7 +1737,7 @@ void sub_21_3687(Ctx &c) {
 														c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 													}
 													if (c.g8(0xFC46) >= 20) {
-														c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+														c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 														if (c.g8(0xFC46) == 20) {
 															c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 														}
@@ -1746,7 +1746,7 @@ void sub_21_3687(Ctx &c) {
 														}
 														if (!c.g8(0x3CEA)) {
 															c.s8(0x3CEA, 18);
-															c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+															c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 															c.s8(0xFC46, 255);
 															c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 															c.s8(0xFBD9, 1);
@@ -1768,7 +1768,7 @@ void sub_21_3687(Ctx &c) {
 													c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 												}
 												if (c.g8(0xFC46) >= 20) {
-													c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+													c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 													if (c.g8(0xFC46) == 20) {
 														c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 													}
@@ -1777,7 +1777,7 @@ void sub_21_3687(Ctx &c) {
 													}
 													if (!c.g8(0x3CEA)) {
 														c.s8(0x3CEA, 18);
-														c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+														c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 														c.s8(0xFC46, 255);
 														c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 														c.s8(0xFBD9, 1);
@@ -1799,7 +1799,7 @@ void sub_21_3687(Ctx &c) {
 												c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 											}
 											if (c.g8(0xFC46) >= 20) {
-												c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+												c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 												if (c.g8(0xFC46) == 20) {
 													c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 												}
@@ -1808,7 +1808,7 @@ void sub_21_3687(Ctx &c) {
 												}
 												if (!c.g8(0x3CEA)) {
 													c.s8(0x3CEA, 18);
-													c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+													c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 													c.s8(0xFC46, 255);
 													c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 													c.s8(0xFBD9, 1);
@@ -1830,7 +1830,7 @@ void sub_21_3687(Ctx &c) {
 											c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 										}
 										if (c.g8(0xFC46) >= 20) {
-											c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+											c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 											if (c.g8(0xFC46) == 20) {
 												c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 											}
@@ -1839,7 +1839,7 @@ void sub_21_3687(Ctx &c) {
 											}
 											if (!c.g8(0x3CEA)) {
 												c.s8(0x3CEA, 18);
-												c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+												c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 												c.s8(0xFC46, 255);
 												c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 												c.s8(0xFBD9, 1);
@@ -1861,7 +1861,7 @@ void sub_21_3687(Ctx &c) {
 										c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 									}
 									if (c.g8(0xFC46) >= 20) {
-										c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+										c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 										if (c.g8(0xFC46) == 20) {
 											c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 										}
@@ -1870,7 +1870,7 @@ void sub_21_3687(Ctx &c) {
 										}
 										if (!c.g8(0x3CEA)) {
 											c.s8(0x3CEA, 18);
-											c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+											c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 											c.s8(0xFC46, 255);
 											c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 											c.s8(0xFBD9, 1);
@@ -1892,7 +1892,7 @@ void sub_21_3687(Ctx &c) {
 									c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 								}
 								if (c.g8(0xFC46) >= 20) {
-									c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+									c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 									if (c.g8(0xFC46) == 20) {
 										c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 									}
@@ -1901,7 +1901,7 @@ void sub_21_3687(Ctx &c) {
 									}
 									if (!c.g8(0x3CEA)) {
 										c.s8(0x3CEA, 18);
-										c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+										c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 										c.s8(0xFC46, 255);
 										c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 										c.s8(0xFBD9, 1);
@@ -1923,7 +1923,7 @@ void sub_21_3687(Ctx &c) {
 								c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 							}
 							if (c.g8(0xFC46) >= 20) {
-								c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+								c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 								if (c.g8(0xFC46) == 20) {
 									c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 								}
@@ -1932,7 +1932,7 @@ void sub_21_3687(Ctx &c) {
 								}
 								if (!c.g8(0x3CEA)) {
 									c.s8(0x3CEA, 18);
-									c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+									c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 									c.s8(0xFC46, 255);
 									c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 									c.s8(0xFBD9, 1);
@@ -1954,7 +1954,7 @@ void sub_21_3687(Ctx &c) {
 							c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 						}
 						if (c.g8(0xFC46) >= 20) {
-							c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+							c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 							if (c.g8(0xFC46) == 20) {
 								c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 							}
@@ -1963,7 +1963,7 @@ void sub_21_3687(Ctx &c) {
 							}
 							if (!c.g8(0x3CEA)) {
 								c.s8(0x3CEA, 18);
-								c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+								c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 								c.s8(0xFC46, 255);
 								c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 								c.s8(0xFBD9, 1);
@@ -1985,7 +1985,7 @@ void sub_21_3687(Ctx &c) {
 						c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 					}
 					if (c.g8(0xFC46) >= 20) {
-						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 						if (c.g8(0xFC46) == 20) {
 							c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 						}
@@ -1994,7 +1994,7 @@ void sub_21_3687(Ctx &c) {
 						}
 						if (!c.g8(0x3CEA)) {
 							c.s8(0x3CEA, 18);
-							c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+							c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 							c.s8(0xFC46, 255);
 							c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 							c.s8(0xFBD9, 1);
@@ -2016,7 +2016,7 @@ void sub_21_3687(Ctx &c) {
 					c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 				}
 				if (c.g8(0xFC46) >= 20) {
-					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 					if (c.g8(0xFC46) == 20) {
 						c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 					}
@@ -2025,7 +2025,7 @@ void sub_21_3687(Ctx &c) {
 					}
 					if (!c.g8(0x3CEA)) {
 						c.s8(0x3CEA, 18);
-						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 						c.s8(0xFC46, 255);
 						c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 						c.s8(0xFBD9, 1);
@@ -2047,7 +2047,7 @@ void sub_21_3687(Ctx &c) {
 				c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 			}
 			if (c.g8(0xFC46) >= 20) {
-				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 				if (c.g8(0xFC46) == 20) {
 					c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 				}
@@ -2056,7 +2056,7 @@ void sub_21_3687(Ctx &c) {
 				}
 				if (!c.g8(0x3CEA)) {
 					c.s8(0x3CEA, 18);
-					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 					c.s8(0xFC46, 255);
 					c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 					c.s8(0xFBD9, 1);
@@ -2078,7 +2078,7 @@ void sub_21_3687(Ctx &c) {
 			c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 		}
 		if (c.g8(0xFC46) >= 20) {
-			c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+			c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 			if (c.g8(0xFC46) == 20) {
 				c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 			}
@@ -2087,7 +2087,7 @@ void sub_21_3687(Ctx &c) {
 			}
 			if (!c.g8(0x3CEA)) {
 				c.s8(0x3CEA, 18);
-				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 				c.s8(0xFC46, 255);
 				c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 				c.s8(0xFBD9, 1);
@@ -2131,7 +2131,7 @@ void sub_21_38FA(Ctx &c) {
 																						c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 																					}
 																					if (c.g8(0xFC46) >= 20) {
-																						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																						if (c.g8(0xFC46) == 20) {
 																							c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																						}
@@ -2140,7 +2140,7 @@ void sub_21_38FA(Ctx &c) {
 																						}
 																						if (!c.g8(0x3CEA)) {
 																							c.s8(0x3CEA, 18);
-																							c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																							c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																							c.s8(0xFC46, 255);
 																							c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																							c.s8(0xFBD9, 1);
@@ -2162,7 +2162,7 @@ void sub_21_38FA(Ctx &c) {
 																					c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 																				}
 																				if (c.g8(0xFC46) >= 20) {
-																					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																					if (c.g8(0xFC46) == 20) {
 																						c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																					}
@@ -2171,7 +2171,7 @@ void sub_21_38FA(Ctx &c) {
 																					}
 																					if (!c.g8(0x3CEA)) {
 																						c.s8(0x3CEA, 18);
-																						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																						c.s8(0xFC46, 255);
 																						c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																						c.s8(0xFBD9, 1);
@@ -2193,7 +2193,7 @@ void sub_21_38FA(Ctx &c) {
 																				c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 																			}
 																			if (c.g8(0xFC46) >= 20) {
-																				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																				if (c.g8(0xFC46) == 20) {
 																					c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																				}
@@ -2202,7 +2202,7 @@ void sub_21_38FA(Ctx &c) {
 																				}
 																				if (!c.g8(0x3CEA)) {
 																					c.s8(0x3CEA, 18);
-																					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																					c.s8(0xFC46, 255);
 																					c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																					c.s8(0xFBD9, 1);
@@ -2224,7 +2224,7 @@ void sub_21_38FA(Ctx &c) {
 																			c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 																		}
 																		if (c.g8(0xFC46) >= 20) {
-																			c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																			c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																			if (c.g8(0xFC46) == 20) {
 																				c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																			}
@@ -2233,7 +2233,7 @@ void sub_21_38FA(Ctx &c) {
 																			}
 																			if (!c.g8(0x3CEA)) {
 																				c.s8(0x3CEA, 18);
-																				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																				c.s8(0xFC46, 255);
 																				c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																				c.s8(0xFBD9, 1);
@@ -2255,7 +2255,7 @@ void sub_21_38FA(Ctx &c) {
 																		c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 																	}
 																	if (c.g8(0xFC46) >= 20) {
-																		c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																		c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																		if (c.g8(0xFC46) == 20) {
 																			c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																		}
@@ -2264,7 +2264,7 @@ void sub_21_38FA(Ctx &c) {
 																		}
 																		if (!c.g8(0x3CEA)) {
 																			c.s8(0x3CEA, 18);
-																			c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																			c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																			c.s8(0xFC46, 255);
 																			c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																			c.s8(0xFBD9, 1);
@@ -2286,7 +2286,7 @@ void sub_21_38FA(Ctx &c) {
 																	c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 																}
 																if (c.g8(0xFC46) >= 20) {
-																	c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																	c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																	if (c.g8(0xFC46) == 20) {
 																		c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																	}
@@ -2295,7 +2295,7 @@ void sub_21_38FA(Ctx &c) {
 																	}
 																	if (!c.g8(0x3CEA)) {
 																		c.s8(0x3CEA, 18);
-																		c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																		c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																		c.s8(0xFC46, 255);
 																		c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																		c.s8(0xFBD9, 1);
@@ -2317,7 +2317,7 @@ void sub_21_38FA(Ctx &c) {
 																c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 															}
 															if (c.g8(0xFC46) >= 20) {
-																c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																if (c.g8(0xFC46) == 20) {
 																	c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 																}
@@ -2326,7 +2326,7 @@ void sub_21_38FA(Ctx &c) {
 																}
 																if (!c.g8(0x3CEA)) {
 																	c.s8(0x3CEA, 18);
-																	c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																	c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																	c.s8(0xFC46, 255);
 																	c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																	c.s8(0xFBD9, 1);
@@ -2348,7 +2348,7 @@ void sub_21_38FA(Ctx &c) {
 															c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 														}
 														if (c.g8(0xFC46) >= 20) {
-															c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+															c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 															if (c.g8(0xFC46) == 20) {
 																c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 															}
@@ -2357,7 +2357,7 @@ void sub_21_38FA(Ctx &c) {
 															}
 															if (!c.g8(0x3CEA)) {
 																c.s8(0x3CEA, 18);
-																c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+																c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 																c.s8(0xFC46, 255);
 																c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 																c.s8(0xFBD9, 1);
@@ -2379,7 +2379,7 @@ void sub_21_38FA(Ctx &c) {
 														c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 													}
 													if (c.g8(0xFC46) >= 20) {
-														c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+														c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 														if (c.g8(0xFC46) == 20) {
 															c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 														}
@@ -2388,7 +2388,7 @@ void sub_21_38FA(Ctx &c) {
 														}
 														if (!c.g8(0x3CEA)) {
 															c.s8(0x3CEA, 18);
-															c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+															c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 															c.s8(0xFC46, 255);
 															c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 															c.s8(0xFBD9, 1);
@@ -2410,7 +2410,7 @@ void sub_21_38FA(Ctx &c) {
 													c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 												}
 												if (c.g8(0xFC46) >= 20) {
-													c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+													c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 													if (c.g8(0xFC46) == 20) {
 														c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 													}
@@ -2419,7 +2419,7 @@ void sub_21_38FA(Ctx &c) {
 													}
 													if (!c.g8(0x3CEA)) {
 														c.s8(0x3CEA, 18);
-														c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+														c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 														c.s8(0xFC46, 255);
 														c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 														c.s8(0xFBD9, 1);
@@ -2441,7 +2441,7 @@ void sub_21_38FA(Ctx &c) {
 												c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 											}
 											if (c.g8(0xFC46) >= 20) {
-												c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+												c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 												if (c.g8(0xFC46) == 20) {
 													c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 												}
@@ -2450,7 +2450,7 @@ void sub_21_38FA(Ctx &c) {
 												}
 												if (!c.g8(0x3CEA)) {
 													c.s8(0x3CEA, 18);
-													c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+													c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 													c.s8(0xFC46, 255);
 													c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 													c.s8(0xFBD9, 1);
@@ -2472,7 +2472,7 @@ void sub_21_38FA(Ctx &c) {
 											c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 										}
 										if (c.g8(0xFC46) >= 20) {
-											c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+											c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 											if (c.g8(0xFC46) == 20) {
 												c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 											}
@@ -2481,7 +2481,7 @@ void sub_21_38FA(Ctx &c) {
 											}
 											if (!c.g8(0x3CEA)) {
 												c.s8(0x3CEA, 18);
-												c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+												c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 												c.s8(0xFC46, 255);
 												c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 												c.s8(0xFBD9, 1);
@@ -2503,7 +2503,7 @@ void sub_21_38FA(Ctx &c) {
 										c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 									}
 									if (c.g8(0xFC46) >= 20) {
-										c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+										c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 										if (c.g8(0xFC46) == 20) {
 											c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 										}
@@ -2512,7 +2512,7 @@ void sub_21_38FA(Ctx &c) {
 										}
 										if (!c.g8(0x3CEA)) {
 											c.s8(0x3CEA, 18);
-											c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+											c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 											c.s8(0xFC46, 255);
 											c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 											c.s8(0xFBD9, 1);
@@ -2534,7 +2534,7 @@ void sub_21_38FA(Ctx &c) {
 									c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 								}
 								if (c.g8(0xFC46) >= 20) {
-									c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+									c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 									if (c.g8(0xFC46) == 20) {
 										c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 									}
@@ -2543,7 +2543,7 @@ void sub_21_38FA(Ctx &c) {
 									}
 									if (!c.g8(0x3CEA)) {
 										c.s8(0x3CEA, 18);
-										c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+										c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 										c.s8(0xFC46, 255);
 										c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 										c.s8(0xFBD9, 1);
@@ -2565,7 +2565,7 @@ void sub_21_38FA(Ctx &c) {
 								c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 							}
 							if (c.g8(0xFC46) >= 20) {
-								c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+								c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 								if (c.g8(0xFC46) == 20) {
 									c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 								}
@@ -2574,7 +2574,7 @@ void sub_21_38FA(Ctx &c) {
 								}
 								if (!c.g8(0x3CEA)) {
 									c.s8(0x3CEA, 18);
-									c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+									c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 									c.s8(0xFC46, 255);
 									c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 									c.s8(0xFBD9, 1);
@@ -2596,7 +2596,7 @@ void sub_21_38FA(Ctx &c) {
 							c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 						}
 						if (c.g8(0xFC46) >= 20) {
-							c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+							c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 							if (c.g8(0xFC46) == 20) {
 								c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 							}
@@ -2605,7 +2605,7 @@ void sub_21_38FA(Ctx &c) {
 							}
 							if (!c.g8(0x3CEA)) {
 								c.s8(0x3CEA, 18);
-								c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+								c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 								c.s8(0xFC46, 255);
 								c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 								c.s8(0xFBD9, 1);
@@ -2627,7 +2627,7 @@ void sub_21_38FA(Ctx &c) {
 						c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 					}
 					if (c.g8(0xFC46) >= 20) {
-						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 						if (c.g8(0xFC46) == 20) {
 							c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 						}
@@ -2636,7 +2636,7 @@ void sub_21_38FA(Ctx &c) {
 						}
 						if (!c.g8(0x3CEA)) {
 							c.s8(0x3CEA, 18);
-							c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+							c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 							c.s8(0xFC46, 255);
 							c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 							c.s8(0xFBD9, 1);
@@ -2658,7 +2658,7 @@ void sub_21_38FA(Ctx &c) {
 					c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 				}
 				if (c.g8(0xFC46) >= 20) {
-					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 					if (c.g8(0xFC46) == 20) {
 						c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 					}
@@ -2667,7 +2667,7 @@ void sub_21_38FA(Ctx &c) {
 					}
 					if (!c.g8(0x3CEA)) {
 						c.s8(0x3CEA, 18);
-						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+						c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 						c.s8(0xFC46, 255);
 						c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 						c.s8(0xFBD9, 1);
@@ -2689,7 +2689,7 @@ void sub_21_38FA(Ctx &c) {
 				c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 			}
 			if (c.g8(0xFC46) >= 20) {
-				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 				if (c.g8(0xFC46) == 20) {
 					c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 				}
@@ -2698,7 +2698,7 @@ void sub_21_38FA(Ctx &c) {
 				}
 				if (!c.g8(0x3CEA)) {
 					c.s8(0x3CEA, 18);
-					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+					c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 					c.s8(0xFC46, 255);
 					c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 					c.s8(0xFBD9, 1);
@@ -2720,7 +2720,7 @@ void sub_21_38FA(Ctx &c) {
 			c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
 		}
 		if (c.g8(0xFC46) >= 20) {
-			c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+			c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 			if (c.g8(0xFC46) == 20) {
 				c.s8(0x3CEA, (uint8_t)(c.g8(0x3CEA) + 1));
 			}
@@ -2729,7 +2729,7 @@ void sub_21_38FA(Ctx &c) {
 			}
 			if (!c.g8(0x3CEA)) {
 				c.s8(0x3CEA, 18);
-				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // sub_24_16D0
+				c.callFar(24, 0x16D0, Args().p(c.ds(0x39AA))); // DrawObjectToScreen
 				c.s8(0xFC46, 255);
 				c.callFar(24, 0x3D65, Args().p(c.ds(0x39AA)).w(0x12)); // SpriteSetFree
 				c.s8(0xFBD9, 1);

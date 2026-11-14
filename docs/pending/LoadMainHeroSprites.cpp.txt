@@ -17,39 +17,39 @@ void LoadMainHeroSprites(Ctx &c) {
 // procedure sub_22_9AD0   (22:9AD0), derived by tools/derive_setup.py
 void sub_22_9AD0(Ctx &c) {
 	if (c.g8(0x251F)) {
-		c.callFar(22, 0x0849, Args().w(0x2F)); // sub_22_0849
+		c.callFar(22, 0x0849, Args().w(0x2F)); // InventoryRemove
 		c.callFar(22, 0x0508, Args()); // HotspotsEnable
 	}
 	if (c.g8(0x2520)) {
-		c.callFar(22, 0x0849, Args().w(0x30)); // sub_22_0849
+		c.callFar(22, 0x0849, Args().w(0x30)); // InventoryRemove
 		c.callFar(22, 0x0508, Args()); // HotspotsEnable
 	}
 	if (c.g8(0x2521)) {
-		c.callFar(22, 0x0849, Args().w(0x31)); // sub_22_0849
+		c.callFar(22, 0x0849, Args().w(0x31)); // InventoryRemove
 		c.callFar(22, 0x0508, Args()); // HotspotsEnable
 	}
 	if (c.g8(0x2522)) {
-		c.callFar(22, 0x0849, Args().w(0x32)); // sub_22_0849
+		c.callFar(22, 0x0849, Args().w(0x32)); // InventoryRemove
 		c.callFar(22, 0x0508, Args()); // HotspotsEnable
 	}
 	if (c.g8(0x2523)) {
-		c.callFar(22, 0x0849, Args().w(0x33)); // sub_22_0849
+		c.callFar(22, 0x0849, Args().w(0x33)); // InventoryRemove
 		c.callFar(22, 0x0508, Args()); // HotspotsEnable
 	}
 	if (c.g8(0x2524)) {
-		c.callFar(22, 0x0849, Args().w(0x34)); // sub_22_0849
+		c.callFar(22, 0x0849, Args().w(0x34)); // InventoryRemove
 		c.callFar(22, 0x0508, Args()); // HotspotsEnable
 	}
 	if (c.g8(0x2525)) {
-		c.callFar(22, 0x0849, Args().w(0x35)); // sub_22_0849
+		c.callFar(22, 0x0849, Args().w(0x35)); // InventoryRemove
 		c.callFar(22, 0x0508, Args()); // HotspotsEnable
 	}
 	if (c.g8(0x2526)) {
-		c.callFar(22, 0x0849, Args().w(0x36)); // sub_22_0849
+		c.callFar(22, 0x0849, Args().w(0x36)); // InventoryRemove
 		c.callFar(22, 0x0508, Args()); // HotspotsEnable
 	}
 	if (c.g8(0x2527)) {
-		c.callFar(22, 0x0849, Args().w(0x37)); // sub_22_0849
+		c.callFar(22, 0x0849, Args().w(0x37)); // InventoryRemove
 		c.callFar(22, 0x0508, Args()); // HotspotsEnable
 	}
 }
