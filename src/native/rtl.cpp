@@ -1,6 +1,7 @@
 // Runtime routines the decompiler cannot translate (tools/decomp.py), written
 // by hand instruction by instruction: register results and flags as the
 // original leaves them, checked by the verifier like everything else.
+#include "globals.h"
 #include "native.h"
 
 namespace native {
@@ -250,7 +251,7 @@ void SysInit(Ctx &c) {
 	r.cx = (uint16_t)((r.cx & 0xFF00) | (uint8_t)((uint8_t)r.cx - 1));
 	c.s16(0x12A, fixup(c, 0x39)); // __AHINCR
 	c.s16(0x12C, fixup(c, 0x3F)); // __0000H
-	c.s16(0x12E, fixup(c, 0x45)); // __A000H
+	c.s16(g_windowSel, fixup(c, 0x45)); // __A000H
 	c.s16(0x130, fixup(c, 0x4B)); // __B000H
 	c.s16(0x132, fixup(c, 0x51)); // __B800H
 	// save 21 real mode interrupt vectors (table at cs:0242: AL, vector)
@@ -330,7 +331,7 @@ void ExitChain(Ctx &c) {
 		}
 		c.s16(0x118, 0);
 		c.s16(0x11A, 0);
-		c.s16(0x124, 0); // InOutRes
+		c.s16(g_inOutRes, 0); // InOutRes
 		c.cpu.set16(R_AX, 0x2E3);
 		c.callFarPtr(P(seg, off));
 	}

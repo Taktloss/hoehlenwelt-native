@@ -56,8 +56,14 @@ def catalogue_names(text):
         if len(f) >= 2 and ':' in f[0] and not f[1].startswith('sub_'):
             sg, o = f[0].split(':')
             by_addr[(int(sg), int(o, 16))] = f[1]
-    return re.sub(r'\bsub_(\d+)_([0-9A-F]+)\b',
+    text = re.sub(r'\bsub_(\d+)_([0-9A-F]+)\b',
                   lambda m: by_addr.get((int(m.group(1)), int(m.group(2), 16)), m.group(0)), text)
+    # globals by the names of tools/globals.txt (exact starts only)
+    import gen_globals
+    g = {off: name for off, name, size in gen_globals.load()}
+    return re.sub(r'(\bc\.[gs](?:8|16|32)\()0x([0-9A-Fa-f]{2,4})([,)])',
+                  lambda m: m.group(1) + g[int(m.group(2), 16)] + m.group(3) if int(m.group(2), 16) in g
+                  else m.group(0), text)
 
 
 def addr_of(tok):

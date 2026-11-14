@@ -9,6 +9,7 @@
 //                            0x3F = text colour, other = palette index)
 //   byte [0xFC13]           first object number for texts
 //   word [0xD963 + slot*3]  size of the text sprite, byte [+2] object number
+#include "globals.h"
 #include "native.h"
 
 namespace native {
@@ -159,7 +160,7 @@ void RenderTextLine(Ctx &c) {
 	c.callFar(24, 0x494C, Args().b(slot).w(1).w(1).p(tmp).b(colour)); // RenderText
 	m.cpu.r[R_SP] = savedSp;
 
-	Ptr obj = c.ds((uint16_t)(0x3633 + c.g8(0xFC04) * 0x377));
+	Ptr obj = c.ds((uint16_t)(0x3633 + c.g8(g_numObjects) * 0x377));
 	uint16_t tw = (uint16_t)(c.rw(obj, 0x343) - (len - 1) * 2);
 	int16_t x = (int16_t)(int32_t)((int32_t)(int16_t)(spkX - originX) + (spkW >> 1) - (tw >> 1));
 	if (x < 0) {
@@ -190,7 +191,7 @@ void RenderTextLine(Ctx &c) {
 
 // procedure RemoveSayText   (24:5351)
 void RemoveSayText(Ctx &c) {
-	if (c.g8(0xFBD6) == 0)
+	if (c.g8(g_subtitleEnded) == 0)
 		return;
 	uint8_t k = c.g8(G_SAY_LINES);
 	for (int i = k; i >= 1; i--) {
@@ -204,9 +205,9 @@ void RemoveSayText(Ctx &c) {
 		c.callFar(9, 0x3EF6, Args().p(c.rp(o, 0x10))); // MemFree
 	}
 	c.s8(G_NUM_OBJECTS, (uint8_t)(c.g8(G_NUM_OBJECTS) - k));
-	c.s8(0xFBD5, 0);
-	c.s8(0xFBD4, 0); // g_sayActive
-	c.s8(0xFA5A, 0); // g_lastSay
+	c.s8(g_sayTextShown, 0);
+	c.s8(g_sayActive, 0); // g_sayActive
+	c.s8(g_lastSay, 0); // g_lastSay
 }
 
 // procedure MarkSayText(var obj)   (24:4C56)
@@ -216,7 +217,7 @@ void MarkSayText(Ctx &c) {
 	c.wd(o, 0x35D, 0);
 	c.wb(o, 0x003, 4);
 	c.wb(o, 0x352, 1);
-	c.s8(0xFBD5, 1);
+	c.s8(g_sayTextShown, 1);
 }
 
 // procedure Say(l1, l2, l3, l4, l5: String[70])   (22:32CB)
@@ -229,7 +230,7 @@ void Say(Ctx &c) {
 		if (l[i].size() > 0x46)
 			l[i].resize(0x46);
 	}
-	c.s8(0xFBD4, 1); // g_sayActive
+	c.s8(g_sayActive, 1); // g_sayActive
 	for (int i = 0; i < 5; i++)
 		c.setPstr(c.ds((uint16_t)(G_SAY_LINE1 + i * LINE_SIZE)), l[i], 0x46);
 }
@@ -250,7 +251,7 @@ void ShowSayText(Ctx &c) {
 		c.setPstr(c.ds((uint16_t)(G_SAY_LINE1 + i * LINE_SIZE)), l[i], 0x46);
 	if (c.pstr(c.ds(G_SAY_LINE1)) == c.pstr(c.ds(G_LAST_SAY)))
 		return;
-	if (c.g8(0xFBD5))
+	if (c.g8(g_sayTextShown))
 		c.callFar(24, 0x5351); // RemoveSayText
 	c.s8(G_CLIPPED_RIGHT, 0);
 	c.s8(G_CLIPPED_LEFT, 0);
@@ -278,12 +279,12 @@ void ShowSayText(Ctx &c) {
 		Ptr o = lineObj(i);
 		if (i == 1) {
 			uint16_t above = (uint16_t)((k - 1) * 15);
-			uint16_t heroY = c.g16(0x4069);
-			if (c.g8(0xFC0C) == 5) { // g_room
+			uint16_t heroY = c.g16(g_heroY);
+			if (c.g8(g_room) == 5) { // g_room
 				c.ww(o, 0x348, (uint16_t)(heroY - 0x36 - above));
 			} else {
 				uint16_t y = (uint16_t)(heroY - 0xA4 - above);
-				switch (c.g8(0xFBFD)) { // g_heroScale: smaller hero, lower text
+				switch (c.g8(g_heroScale)) { // g_heroScale: smaller hero, lower text
 				case 3: case 4: y = (uint16_t)(y + 0x1E); break;
 				case 5: case 6: y = (uint16_t)(y + 0x3C); break;
 				case 7: case 8: y = (uint16_t)(y + 0x5A); break;
@@ -308,9 +309,9 @@ void ShowSayText(Ctx &c) {
 // builds the status line sprite (drawn by RenderFrame)
 void DrawStatusLine(Ctx &c) {
 	std::string s = arg70(c, 8);
-	if (c.g8(0xFBD0))
+	if (c.g8(g_statusPending))
 		return;
-	c.s8(0xFBD0, 1);
+	c.s8(g_statusPending, 1);
 	c.s16(0xFB42, c.g16(0x43DB));
 	c.s32(0xFB08, c.g32(0x40A0));
 	c.s32(0xFB0C, c.g32(0x40A4));
@@ -327,11 +328,11 @@ void DrawStatusLine(Ctx &c) {
 constexpr uint16_t NAME_OBJ = 0x39AA; // object 1: the hotspot name at the cursor
 
 void placeHotspotName(Ctx &c) {
-	uint16_t y = (uint16_t)(c.g8(0xFC28) + c.g16(0xFB84));
+	uint16_t y = (uint16_t)(c.g8(g_cursorLabelDY) + c.g16(g_pointerY));
 	if (y < 0x30)
 		y = 0x30;
 	Ptr o = c.ds(NAME_OBJ);
-	uint16_t x = (uint16_t)((int16_t)c.g16(0xFB82) - (c.rw(o, 0x343) >> 1) + c.g8(0xF6E4) - 1);
+	uint16_t x = (uint16_t)((int16_t)c.g16(g_pointerX) - (c.rw(o, 0x343) >> 1) + c.g8(g_hotspotName) - 1);
 	c.callFar(24, 0x3DAB, Args().p(o).w(x).w(y)); // ObjectSetPos
 }
 
@@ -365,12 +366,12 @@ void UpdateStatusLine(Ctx &c) {
 	constexpr uint16_t G_NAME = 0xF6E4, G_PREV = 0xFBF5, G_NAMES = 0xD104;
 	uint8_t h = c.rb(c.argP(6), 0);
 	Ptr name = c.ds((uint16_t)(G_NAMES + h * 0x2F));
-	if (c.g8(0xFBCD) == 0) {
+	if (c.g8(g_hotspotNameShown) == 0) {
 		if (h > 0x11) {
 			c.setPstr(c.ds(G_NAME), c.pstr(name), 0x14);
 			c.s8(0x39AC, 3);
 			c.callFar(24, 0x42A9, Args().p(c.ds(G_NAME)).b(0x3F)); // DrawHotspotName
-			c.s8(0xFBCD, 1);
+			c.s8(g_hotspotNameShown, 1);
 			c.s8(G_PREV, h);
 		} else {
 			c.s8(0x39AC, 0xFF);
@@ -383,8 +384,8 @@ void UpdateStatusLine(Ctx &c) {
 			placeHotspotName(c);
 		}
 	} else {
-		c.s8(0xFBCD, 0);
-		c.s8(0xFBCE, 1);
+		c.s8(g_hotspotNameShown, 0);
+		c.s8(g_freePending, 1);
 		c.s8(0x39AC, 1);
 		c.s8(0x39AB, 1);
 	}

@@ -1,5 +1,6 @@
 // Room scripts (segment 13 and following): what happens when a verb is used
 // on a hotspot in a particular room.
+#include "globals.h"
 #include "native.h"
 
 #include <initializer_list>
@@ -102,7 +103,7 @@ void GlobalItemActions(Ctx &c) {
 		c.callFar(22, 0x0849, Args().w(a));
 		c.callFar(22, 0x08C5, Args().w(b1).w(b2));
 		c.callFar(22, 0x0508); // HotspotsEnable
-		c.callFar(22, 0x2E07, Args().w(c.g8(0xFBCC) ? 1 : 0));
+		c.callFar(22, 0x2E07, Args().w(c.g8(g_barOpen) ? 1 : 0));
 	};
 	switch (verb) {
 	case 0x64: // look at
@@ -155,10 +156,10 @@ void GlobalItemActions(Ctx &c) {
 		} else if (act == 0x0C) { // breathing mask
 			if (!c.g8(0x23CD)) {
 				c.callFar(22, 0x720B, Args().p(codeStr(c, 13, 0x3400)).w(0x0D).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0)); // HeroUseAnim "MaskeAuf"
-				c.s8(0x4061, 0x22); // hero frame
+				c.s8(g_heroFrame, 0x22); // hero frame
 				c.s8(0x3D22, 1);
-				c.s8(0xFBFC, 0x22);
-				c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY(heroY)
+				c.s8(g_heroFacing, 0x22);
+				c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY(heroY)
 				c.callFar(24, 0x384E); // RenderFrame
 			} else
 				sayGI(c, {0x3409}); // "Ich habe die Maske schon aufgesetzt !"
@@ -191,7 +192,7 @@ void Room1Action(Ctx &c) {
 	case 0x1:
 		switch (act) {
 		case 0x12:
-			if (c.g8(0x23C2)) {
+			if (c.g8(g_flags)) {
 				say({0x2AF2}); // "Ziemlich zu, würde ich sagen."
 			} else {
 				say({0x2B11}); // "Da gehts raus - auf die Oberfläche dieses Planeten."
@@ -211,7 +212,7 @@ void Room1Action(Ctx &c) {
 			}
 			break;
 		case 0x16:
-			if (c.g8(0x23C2)) {
+			if (c.g8(g_flags)) {
 				say({0x2C0A}); // "Oha ! Da draußen sieht`s aus wie auf dem Mond !"
 			}
 			break;
@@ -295,9 +296,9 @@ void Room1Action(Ctx &c) {
 			if (c.g8(0x23C3)) {
 				say({0x2EE0, 0x2F05}); // "Bevor ich da draufdrücke, sollte ich"
 			} else {
-				if (c.g8(0x23C2)) {
+				if (c.g8(g_flags)) {
 					if (c.g8(0x23C5)) {
-						c.s8(0x23C2, 0);
+						c.s8(g_flags, 0);
 						c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x393).w(0x8700).w(0x0).w(0x8).w(0x1).w(0x33).w(0x5E).w(0x9).w(0x9D).w(0x8666).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 						c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x0).w(0x0).w(0x0)); // SetHotspotState
 						c.callFar(22, 0x941C, Args().w(0x2).w(0x2).w(0x1).w(0x0).w(0x0)); // SetHotspotState
@@ -307,7 +308,7 @@ void Room1Action(Ctx &c) {
 					}
 				} else {
 					if (c.g8(0x23C5)) {
-						c.s8(0x23C2, 1);
+						c.s8(g_flags, 1);
 						c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x393).w(0xC95C).w(0x0).w(0x8).w(0x1).w(0x33).w(0x5E).w(0x9).w(0x9D).w(0xB8D1).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 						c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x0).w(0x0).w(0x0)); // SetHotspotState
 						c.callFar(22, 0x941C, Args().w(0x2).w(0x2).w(0x1).w(0x0).w(0x0)); // SetHotspotState
@@ -320,7 +321,7 @@ void Room1Action(Ctx &c) {
 			break;
 		case 0x14:
 			if (c.g8(0x23CD)) {
-				if (c.g8(0x23C2)) {
+				if (c.g8(g_flags)) {
 					c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x2B10)).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 					if (c.g8(0x23C3)) {
 						c.s8(0x23C3, 0);
@@ -393,9 +394,9 @@ void Room1Action(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x12:
-			if (!c.g8(0x23C2)) {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 2);
+			if (!c.g8(g_flags)) {
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 2);
 			}
 			break;
 		default:
@@ -475,10 +476,10 @@ void Room4Action(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x17:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 5);
-			c.s8(0xFC2E, 1);
-			c.s8(0xFC29, 1);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 5);
+			c.s8(g_overviewFrom, 1);
+			c.s8(g_overviewPos, 1);
 			break;
 		case 0x18:
 			say({0x23C4, 0x23F1}); // "Ich schätze, ich sollte mich nicht rückwärts"
@@ -544,7 +545,7 @@ void CaveOverviewAction(Ctx &c) {
 	} else if (pos == 0x21 && verb == 0x63 && act == 0x12) { // way out to room 6
 		c.s8(G_OVERVIEW_FROM, pos);
 		c.s8(G_LEAVE_ROOM, 1);
-		c.s8(0xFBDC, 1);
+		c.s8(g_overviewExit, 1);
 		c.s8(G_ROOM, 6);
 	} else if (pos == 0x24 && verb == 1 && act == 0x13) {
 		say(c, 13, 0x19F4, 0x1A18, 0x19F3, 0x19F3, 0x19F3); // "Sieh an... da hat ein netter Mensch" / "was für mich deponiert..."
@@ -577,8 +578,8 @@ void DispatchRoomAction(Ctx &c) {
 		{0x33, 8, 0x352E}, {0x34, 8, 0x323E}, {0x35, 7, 0x3A30}, {0x36, 7, 0x25A6}, {0x37, 7, 0x1E1C},
 		{0x39, 1, 0x3381}, {0x3A, 7, 0x0128}, {0x3D, 1, 0x13FD}, {0x3E, 8, 0x30B7},
 	};
-	c.s8(0xFC03, c.g8(G_ROOM)); // g_prevRoom
-	c.s8(0xFBBD, 0);            // g_dialogActive
+	c.s8(g_prevRoom, c.g8(G_ROOM)); // g_prevRoom
+	c.s8(g_dialogActive, 0);            // g_dialogActive
 	c.s8(0xFBD8, 0);
 	c.callFar(13, 0x34B0); // GlobalItemActions
 	if (c.g8(0xFBD7))
@@ -651,16 +652,16 @@ void Room2Action(Ctx &c) {
 		switch (act) {
 		case 0x12:
 			if (!c.g8(0x23C8)) {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 3);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 3);
 			}
 			break;
 		case 0x15:
 			say({0x270C, 0x2733}); // "Ziemlich weit weg. Laufen kann ich bis"
 			break;
 		case 0x16:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 1);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 1);
 			break;
 		default:
 			defaultResponse(c);
@@ -672,8 +673,8 @@ void Room2Action(Ctx &c) {
 			c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x397).w(0xFEF9).w(0x0).w(0x3).w(0x0).w(0x21D).w(0x108).w(0x9).w(0x9E).w(0xEBAC).w(0x0).w(0xFFFF).w(0x2).w(0x0)); // SeqSetup1
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x2).w(0x11).w(0x0).w(0x0)); // SetHotspotState
 			c.callFar(22, 0x941C, Args().w(0x2).w(0x1).w(0x13).w(0x0).w(0x0)); // SetHotspotState
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 4);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 4);
 			break;
 		default:
 			defaultResponse(c);
@@ -1189,8 +1190,8 @@ void Room3Action(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x18:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 2);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 2);
 			break;
 		default:
 			defaultResponse(c);
@@ -1368,23 +1369,23 @@ void Room6Action(Ctx &c) {
 			if (c.g8(0x23E9)) {
 				if (c.g8(0x23CD)) {
 					c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x1D2A)).w(0xF).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0xFFFF).w(0xC)); // HeroUseAnim "MaskeAb"
-					c.s8(0x4061, 34);
+					c.s8(g_heroFrame, 34);
 					c.s8(0x3D22, 1);
-					c.s8(0xFBFC, 34);
-					c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
+					c.s8(g_heroFacing, 34);
+					c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 					c.callFar(24, 0x384E, Args()); // RenderFrame
 				} else {
-					c.s8(0xFBD9, 1);
-					c.s8(0xFC0C, 7);
+					c.s8(g_leaveRoom, 1);
+					c.s8(g_room, 7);
 				}
 			}
 			break;
 		case 0x13:
 			if (c.g8(0x23E8)) {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 5);
-				c.s8(0xFC29, 33);
-				c.s8(0xFC2E, 34);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 5);
+				c.s8(g_overviewPos, 33);
+				c.s8(g_overviewFrom, 34);
 			}
 			break;
 		}
@@ -1499,14 +1500,14 @@ void Room7Action(Ctx &c) {
 		case 0x14:
 			if (c.g8(0x23D9)) {
 				c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x3AC).w(0x510E).w(0x7).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 9);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 9);
 			}
 			break;
 		case 0x15:
 			if (c.g8(0x23ED)) {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 8);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 8);
 			}
 			break;
 		default:
@@ -1583,8 +1584,8 @@ void Room8Action(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x15:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 7);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 7);
 			break;
 		default:
 			defaultResponse(c);
@@ -1756,33 +1757,33 @@ void Room0BAction(Ctx &c) {
 		switch (act) {
 		case 0x12:
 			if (!c.g8(0x23F4)) {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 12);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 12);
 			}
 			break;
 		case 0x13:
 			if (!c.g8(0x23FD)) {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 13);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 13);
 			}
 			break;
 		case 0x14:
 			c.callFar(22, 0x7399, Args().w(0x172).w(0xDD).w(0x11)); // SetHeroExitWalk
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 15);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 15);
 			break;
 		case 0x15:
 			if (c.g8(0x2528)) {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 60);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 60);
 			} else {
 				say({0x2FC6}); // "Lieber nicht. Das wäre viel zu gefährlich."
 			}
 			break;
 		case 0x16:
 			if (!c.g8(0x2407)) {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 14);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 14);
 			}
 			break;
 		}
@@ -1916,8 +1917,8 @@ void Room0CAction(Ctx &c) {
 			if (c.g8(0x2413)) {
 				say({0x0310, 0x033B}); // "Sieh an ! Ein lockerer Mauerstein. Da wird"
 			} else {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 21);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 21);
 			}
 			break;
 		default:
@@ -2232,8 +2233,8 @@ void Room0CAction(Ctx &c) {
 		switch (act) {
 		case 0x13:
 			if (!c.g8(0x23F4)) {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 11);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 11);
 			}
 			break;
 		}
@@ -2335,7 +2336,7 @@ void Room0DAction(Ctx &c) {
 					say({0x24C6}); // "Ein Boden aus gestampfter Erde."
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					say({0x24C6}); // "Ein Boden aus gestampfter Erde."
 				}
 			} else {
@@ -2349,7 +2350,7 @@ void Room0DAction(Ctx &c) {
 					say({0x24E7, 0x2507}); // "Das einzige, was hier von guter"
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					say({0x24E7, 0x2507}); // "Das einzige, was hier von guter"
 				}
 			} else {
@@ -2363,7 +2364,7 @@ void Room0DAction(Ctx &c) {
 					say({0x2527}); // "Solide Wand - zu hart für meine dritten Zähne..."
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					say({0x2527}); // "Solide Wand - zu hart für meine dritten Zähne..."
 				}
 			} else {
@@ -2377,7 +2378,7 @@ void Room0DAction(Ctx &c) {
 					say({0x2558}); // "Granit reinsten Wassers..."
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					say({0x2558}); // "Granit reinsten Wassers..."
 				}
 			} else {
@@ -2391,7 +2392,7 @@ void Room0DAction(Ctx &c) {
 					say({0x2573, 0x2588}); // "Ein echtes Bollwerk."
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					say({0x2573, 0x2588}); // "Ein echtes Bollwerk."
 				}
 			} else {
@@ -2405,7 +2406,7 @@ void Room0DAction(Ctx &c) {
 					say({0x259F}); // "Noch so eine ungemütliche Pritsche..."
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					say({0x259F}); // "Noch so eine ungemütliche Pritsche..."
 				}
 			} else {
@@ -2419,7 +2420,7 @@ void Room0DAction(Ctx &c) {
 					say({0x25C5}); // "Freiheit, süße Freiheit..."
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					say({0x25C5}); // "Freiheit, süße Freiheit..."
 				}
 			} else {
@@ -2433,7 +2434,7 @@ void Room0DAction(Ctx &c) {
 					defaultResponse(c);
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					defaultResponse(c);
 				}
 			} else {
@@ -2450,7 +2451,7 @@ void Room0DAction(Ctx &c) {
 					say({0x25E0}); // "Zum Schlafen habe ich keine Zeit..."
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					say({0x25E0}); // "Zum Schlafen habe ich keine Zeit..."
 				}
 			} else {
@@ -2464,7 +2465,7 @@ void Room0DAction(Ctx &c) {
 					defaultResponse(c);
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					defaultResponse(c);
 				}
 			} else {
@@ -2486,7 +2487,7 @@ void Room0DAction(Ctx &c) {
 					}
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					if (!c.g8(0x2409)) {
 						c.s8(0x2409, 1);
 						c.callFar(22, 0x72B4, Args().w(0x6).w(0x1).w(0x4).p(codeStr(c, SEG, 0x24E6)).w(0x4).w(0xA1).w(0x35EE).w(0x0).w(0x0).w(0x1C6).w(0x107).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
@@ -2510,7 +2511,7 @@ void Room0DAction(Ctx &c) {
 					defaultResponse(c);
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					defaultResponse(c);
 				}
 			} else {
@@ -2529,7 +2530,7 @@ void Room0DAction(Ctx &c) {
 					}
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					if (c.g8(0x23FD)) {
 						say({0x260D, 0x261B}); // "Lieber nicht."
 					}
@@ -2547,7 +2548,7 @@ void Room0DAction(Ctx &c) {
 					defaultResponse(c);
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					defaultResponse(c);
 				}
 			} else {
@@ -2567,7 +2568,7 @@ void Room0DAction(Ctx &c) {
 					c.callFar(22, 0x941C, Args().w(0x1).w(0x2).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					c.callFar(22, 0x72B4, Args().w(0x6).w(0x2).w(0x4).p(codeStr(c, SEG, 0x24E6)).w(0x5).w(0xA3).w(0x5DDA).w(0x0).w(0x0).w(0x120).w(0xAA).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
 					c.s8(0x23FD, 1);
 					c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x12).w(0x5).w(0xA).w(0x1).w(0x1F).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x263D)).w(0x13).w(0x1).w(0x122).w(0xAC).w(0x15E).w(0x12B).w(0x1).w(0x13D).w(0x12E).w(0x77)); // DefineHotspot "Zellentür"
@@ -2585,7 +2586,7 @@ void Room0DAction(Ctx &c) {
 				c.s8(0xFC37, (uint8_t)(c.g8(0xFC37) - 1));
 				if (!c.g8(0xFC37)) {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 				}
 			}
 		}
@@ -2604,7 +2605,7 @@ void Room0DAction(Ctx &c) {
 					}
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					if (c.g8(0x2409)) {
 						c.s8(0x2409, 0);
 						c.callFar(22, 0x72B4, Args().w(0x6).w(0x2).w(0x3).p(codeStr(c, SEG, 0x24E6)).w(0x5).w(0xA1).w(0x35EE).w(0x0).w(0x0).w(0x1C6).w(0x107).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
@@ -2628,7 +2629,7 @@ void Room0DAction(Ctx &c) {
 					defaultResponse(c);
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					defaultResponse(c);
 				}
 			} else {
@@ -2647,7 +2648,7 @@ void Room0DAction(Ctx &c) {
 					say({0x2647, 0x2675}); // "Dazu bräuchte man mindestens einen Zerstörer."
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					say({0x2647, 0x2675}); // "Dazu bräuchte man mindestens einen Zerstörer."
 				}
 			} else {
@@ -2661,7 +2662,7 @@ void Room0DAction(Ctx &c) {
 					defaultResponse(c);
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					defaultResponse(c);
 				}
 			} else {
@@ -2680,7 +2681,7 @@ void Room0DAction(Ctx &c) {
 					say({0x269C, 0x26B7}); // "Wie ging das gleich wieder"
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					say({0x269C, 0x26B7}); // "Wie ging das gleich wieder"
 				}
 			} else {
@@ -2694,7 +2695,7 @@ void Room0DAction(Ctx &c) {
 					defaultResponse(c);
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					defaultResponse(c);
 				}
 			} else {
@@ -2713,7 +2714,7 @@ void Room0DAction(Ctx &c) {
 					say({0x26CE, 0x26DB, 0x26F7}); // "Ähem.. also:"
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					say({0x26CE, 0x26DB, 0x26F7}); // "Ähem.. also:"
 				}
 			} else {
@@ -2727,7 +2728,7 @@ void Room0DAction(Ctx &c) {
 					defaultResponse(c);
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					defaultResponse(c);
 				}
 			} else {
@@ -2749,7 +2750,7 @@ void Room0DAction(Ctx &c) {
 					}
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					if (c.g8(0x23FD)) {
 						c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x24E6)).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 						c.callFar(22, 0x941C, Args().w(0x1).w(0x4).w(0x1).w(0x0).w(0x0)); // SetHotspotState
@@ -2776,7 +2777,7 @@ void Room0DAction(Ctx &c) {
 					say({0x272C}); // "Hört sich ziemlich solide an."
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x24E6)).w(0x8).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 					c.callFar(22, 0x941C, Args().w(0x1).w(0x5).w(0x4).w(0x0).w(0x0)); // SetHotspotState
 					c.callFar(22, 0x941C, Args().w(0x2).w(0x5).w(0xB).w(0x0).w(0x0)); // SetHotspotState
@@ -2799,7 +2800,7 @@ void Room0DAction(Ctx &c) {
 					say({0x274A}); // "Hallooo...? Jemand zuhause ?"
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x24E6)).w(0x8).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 					c.callFar(22, 0x941C, Args().w(0x1).w(0x5).w(0x4).w(0x0).w(0x0)); // SetHotspotState
 					c.callFar(22, 0x941C, Args().w(0x2).w(0x5).w(0xB).w(0x0).w(0x0)); // SetHotspotState
@@ -2822,7 +2823,7 @@ void Room0DAction(Ctx &c) {
 					say({0x2767}); // "Eine Riesenwand. Dick und riesig..."
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x24E6)).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 					c.callFar(22, 0x941C, Args().w(0x1).w(0x5).w(0x1).w(0x0).w(0x0)); // SetHotspotState
 					c.callFar(22, 0x941C, Args().w(0x2).w(0x5).w(0x6).w(0x0).w(0x0)); // SetHotspotState
@@ -2842,7 +2843,7 @@ void Room0DAction(Ctx &c) {
 					defaultResponse(c);
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					defaultResponse(c);
 				}
 			} else {
@@ -2856,21 +2857,21 @@ void Room0DAction(Ctx &c) {
 			if (c.g8(0x2486)) {
 				if (c.g8(0xFC37)) {
 					if (!c.g8(0x23FD)) {
-						c.s8(0xFBD9, 1);
-						c.s8(0xFC0C, 11);
+						c.s8(g_leaveRoom, 1);
+						c.s8(g_room, 11);
 					}
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					if (!c.g8(0x23FD)) {
-						c.s8(0xFBD9, 1);
-						c.s8(0xFC0C, 11);
+						c.s8(g_leaveRoom, 1);
+						c.s8(g_room, 11);
 					}
 				}
 			} else {
 				if (!c.g8(0x23FD)) {
-					c.s8(0xFBD9, 1);
-					c.s8(0xFC0C, 11);
+					c.s8(g_leaveRoom, 1);
+					c.s8(g_room, 11);
 				}
 			}
 			break;
@@ -2878,7 +2879,7 @@ void Room0DAction(Ctx &c) {
 			if (c.g8(0x2486)) {
 				if (!c.g8(0xFC37)) {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 				}
 			}
 		}
@@ -2901,7 +2902,7 @@ void Room0DAction(Ctx &c) {
 					}
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					if (c.g8(0x23FD)) {
 						say({0x2801, 0x280A}); // "Soooo..."
 						c.callFar(22, 0x72B4, Args().w(0x6).w(0x1).w(0x5).p(codeStr(c, SEG, 0x24E6)).w(0x5).w(0xA3).w(0x5DDA).w(0x0).w(0x0).w(0x120).w(0xAA).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
@@ -2931,7 +2932,7 @@ void Room0DAction(Ctx &c) {
 					say({0x27B6, 0x27D4}); // "Der Boden ist hier steinhart."
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					say({0x27B6, 0x27D4}); // "Der Boden ist hier steinhart."
 				}
 			} else {
@@ -2953,7 +2954,7 @@ void Room0DAction(Ctx &c) {
 					say({0x278B}); // "Hm. Dieser Schlüssel passt offenbar nicht."
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x24E6)).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 					say({0x278B}); // "Hm. Dieser Schlüssel passt offenbar nicht."
 				}
@@ -2969,7 +2970,7 @@ void Room0DAction(Ctx &c) {
 					defaultResponse(c);
 				} else {
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 4);
+					c.s8(g_chapter, 4);
 					defaultResponse(c);
 				}
 			} else {
@@ -2984,7 +2985,7 @@ void Room0DAction(Ctx &c) {
 				defaultResponse(c);
 			} else {
 				c.s8(0x23DE, 1);
-				c.s8(0xFC44, 4);
+				c.s8(g_chapter, 4);
 				defaultResponse(c);
 			}
 		} else {
@@ -3166,14 +3167,14 @@ void Room0EAction(Ctx &c) {
 		switch (act) {
 		case 0x13:
 			if (!c.g8(0x2407)) {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 11);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 11);
 			}
 			break;
 		case 0x19:
 			c.callFar(22, 0x0003, Args().w(0x4F).w(0xAE).w(0x3DF).w(0xB83F).w(0x0).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 17);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 17);
 			break;
 		}
 		break;
@@ -3201,8 +3202,8 @@ void Room0EAction(Ctx &c) {
 			c.s8(0x241D, 1);
 			c.s8(0x241C, 1);
 			c.s8(0x241E, 1);
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 16);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 16);
 			break;
 		case 0x126F:
 		case 0x12D3:
@@ -3250,13 +3251,13 @@ void Room10Action(Ctx &c) {
 		switch (act) {
 		case 0x13:
 			c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x3A3).w(0x90DC).w(0x0).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 14);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 14);
 			break;
 		case 0x14:
 			c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x39E).w(0xE2B0).w(0x0).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 17);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 17);
 			break;
 		default:
 			defaultResponse(c);
@@ -3376,18 +3377,18 @@ void Room11Action(Ctx &c) {
 		case 0x13:
 			if (!c.g8(0x2420)) {
 				if (c.g8(0x2528)) {
-					c.s8(0xFBD9, 1);
-					c.s8(0xFC0C, 15);
+					c.s8(g_leaveRoom, 1);
+					c.s8(g_room, 15);
 				} else {
-					c.s8(0xFBD9, 1);
-					c.s8(0xFC0C, 20);
+					c.s8(g_leaveRoom, 1);
+					c.s8(g_room, 20);
 				}
 			}
 			break;
 		case 0x18:
 			c.callFar(22, 0x0003, Args().w(0x162).w(0xC8).w(0x3E0).w(0xB3E2).w(0x0).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 14);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 14);
 			break;
 		}
 		break;
@@ -3475,29 +3476,29 @@ void Room14Action(Ctx &c) {
 		switch (act) {
 		case 0x12:
 			if (!c.g8(0x2425)) {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 18);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 18);
 			}
 			break;
 		case 0x13:
 			if (!c.g8(0x2426)) {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 19);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 19);
 			}
 			break;
 		case 0x14:
 			if (c.g8(0x2528)) {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 15);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 15);
 			} else {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 17);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 17);
 			}
 			break;
 		case 0x16:
 			if (!c.g8(0x2427)) {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 22);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 22);
 			}
 			break;
 		}
@@ -3613,8 +3614,8 @@ void Room15Action(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x15:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 12);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 12);
 			break;
 		default:
 			defaultResponse(c);
@@ -3708,22 +3709,22 @@ void Room16Action(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x13:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 60);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 60);
 			break;
 		case 0x17:
 		case 0x19:
 			if (!c.g8(0x258A)) {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 61);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 61);
 			}
 			break;
 		case 0x1A:
 			if (c.g8(0x2427)) {
 				say({0x1F50, 0x1F68}); // "Dies ist ein Gefängnis."
 			} else {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 20);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 20);
 			}
 			break;
 		default:
@@ -3848,7 +3849,7 @@ void Room18Action(Ctx &c) {
 				c.callFar(22, 0x0003, Args().w(0x34).w(0xCE).w(0x572).w(0x6AF6).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 				c.callFar(22, 0x02DC, Args().w(0x5).w(0x6).w(0x2).w(0x1).w(0x1).w(0x0)); // SeqAfterStates
 				c.s8(0x24C9, 1);
-				c.s8(0xFBF0, 1);
+				c.s8(g_seqNoCursor, 1);
 			}
 			break;
 		}
@@ -3859,8 +3860,8 @@ void Room18Action(Ctx &c) {
 			if (c.g8(0x251A)) {
 				say({0x2C95, 0x2CB7}); // "Ich glaub`, ich sollte Susi nicht"
 			} else {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 25);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 25);
 			}
 			break;
 		default:
@@ -3943,16 +3944,16 @@ void Room19Action(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x12:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 24);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 24);
 			break;
 		case 0x13:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 26);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 26);
 			break;
 		case 0x15:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 47);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 47);
 			break;
 		default:
 			defaultResponse(c);
@@ -4008,12 +4009,12 @@ void Room1AAction(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x17:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 25);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 25);
 			break;
 		case 0x18:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 10);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 10);
 			break;
 		default:
 			defaultResponse(c);
@@ -4250,8 +4251,8 @@ void Room13Action(Ctx &c) {
 		switch (act) {
 		case 0x13:
 			if (!c.g8(0x2426)) {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 20);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 20);
 			}
 			break;
 		}
@@ -4358,7 +4359,7 @@ void Room1BAction(Ctx &c) {
 					c.callFar(22, 0x01DA, Args().w(0x5).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SetObjectStates
 					c.s8(0x243A, 0);
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 14);
+					c.s8(g_chapter, 14);
 				} else {
 					c.s8(0x2464, 0);
 					c.s8(0x2466, 1);
@@ -4461,16 +4462,16 @@ void Room1BAction(Ctx &c) {
 		switch (act) {
 		case 0x12:
 		case 0x13:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 28);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 28);
 			if (c.g8(0x2468)) {
 				c.s8(0x243C, 1);
 			}
 			break;
 		case 0x14:
 			if (c.g8(0x243A) != 2) {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 29);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 29);
 				if (c.g8(0x2468)) {
 					c.s8(0x243C, 1);
 				}
@@ -4649,7 +4650,7 @@ void Room1BAction(Ctx &c) {
 					c.callFar(22, 0x01DA, Args().w(0x5).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SetObjectStates
 					c.s8(0x243A, 0);
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 14);
+					c.s8(g_chapter, 14);
 				} else {
 					c.s8(0x2464, 0);
 					c.s8(0x2466, 1);
@@ -4738,7 +4739,7 @@ void Room1BAction(Ctx &c) {
 				c.callFar(22, 0x01DA, Args().w(0x5).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SetObjectStates
 				c.s8(0x243A, 0);
 				c.s8(0x23DE, 1);
-				c.s8(0xFC44, 14);
+				c.s8(g_chapter, 14);
 			}
 			break;
 		}
@@ -4821,8 +4822,8 @@ void Room1CAction(Ctx &c) {
 			}
 			break;
 		case 0x13:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 27);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 27);
 			break;
 		}
 		break;
@@ -4830,8 +4831,8 @@ void Room1CAction(Ctx &c) {
 		switch (act) {
 		case 0xB02:
 			c.callFar(22, 0x0003, Args().w(0xFF).w(0x0).w(0x3E9).w(0x9F66).w(0x0).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 39);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 39);
 			break;
 		default:
 			defaultResponse(c);
@@ -4850,20 +4851,20 @@ void Room1DAction(Ctx &c) {
 		switch (act) {
 		case 0x12:
 			if (c.g8(0x254A)) {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 35);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 35);
 			} else {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 30);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 30);
 			}
 			break;
 		case 0x13:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 30);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 30);
 			break;
 		case 0x14:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 27);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 27);
 			break;
 		default:
 			defaultResponse(c);
@@ -4932,13 +4933,13 @@ void Room1EAction(Ctx &c) {
 		switch (act) {
 		case 0x12:
 		case 0x13:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 29);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 29);
 			break;
 		case 0x1B:
 			if (c.g8(0x2595)) {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 31);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 31);
 			} else {
 				say({0x0002}); // 
 			}
@@ -5146,12 +5147,12 @@ void Room1FAction(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x12:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 30);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 30);
 			break;
 		case 0x13:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 32);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 32);
 			c.s8(0x254E, 1);
 			break;
 		default:
@@ -5202,8 +5203,8 @@ void Room21Action(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x15:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 32);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 32);
 			break;
 		default:
 			defaultResponse(c);
@@ -5217,7 +5218,7 @@ void Room21Action(Ctx &c) {
 		case 0x6B8:
 			c.callFar(22, 0x081C, Args().w(0xB)); // InventoryAdd
 			c.callFar(22, 0x0508, Args()); // HotspotsEnable
-			if (c.g8(0xFBCC)) {
+			if (c.g8(g_barOpen)) {
 				c.callFar(22, 0x2E07, Args().w(0x1)); // InventoryDraw
 				c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x5).w(0x17).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x2439)).w(0x14).w(0x1).w(0x146).w(0xE3).w(0x166).w(0xEF).w(0x0).w(0x13C).w(0xE2).w(0x11)); // DefineHotspot "Hauptschlüssel"
 				say({0x2448, 0x2475, 0x24AC, 0x24D8}); // "Eigentlich müßte der Schlüssel nun weg sein."
@@ -5255,8 +5256,8 @@ void Room22Action(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x15:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 12);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 12);
 			break;
 		default:
 			defaultResponse(c);
@@ -5320,20 +5321,20 @@ void Room23Action(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x14:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 37);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 37);
 			break;
 		case 0x15:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 36);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 36);
 			break;
 		case 0x18:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 38);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 38);
 			break;
 		case 0x19:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 29);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 29);
 			break;
 		default:
 			defaultResponse(c);
@@ -5509,7 +5510,7 @@ void Room24Action(Ctx &c) {
 					c.callFar(22, 0x0003, Args().w(0xB9).w(0x83).w(0x573).w(0x496D).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 					c.callFar(22, 0x02CA, Args().w(0x9)); // SeqAfterHide
 					c.s8(0x24C9, 1);
-					c.s8(0xFBF0, 1);
+					c.s8(g_seqNoCursor, 1);
 				}
 			}
 			break;
@@ -5520,14 +5521,14 @@ void Room24Action(Ctx &c) {
 		case 0x12:
 			if (c.g8(0x249E)) {
 				if (c.g8(0x24F9)) {
-					c.s8(0xFBD9, 1);
-					c.s8(0xFC0C, 35);
+					c.s8(g_leaveRoom, 1);
+					c.s8(g_room, 35);
 				} else {
 					say({0x2B8A, 0x2BAF}); // "Ich glaube, ich sollte Susi nicht so"
 				}
 			} else {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 35);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 35);
 			}
 			break;
 		default:
@@ -5593,8 +5594,8 @@ void Room26Action(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x12:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 35);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 35);
 			c.s8(0x244A, 0);
 			if (c.g8(0x249F)) {
 				c.s8(0x2478, 1);
@@ -5673,15 +5674,15 @@ void Room29Action(Ctx &c) {
 			c.callFar(22, 0x0003, Args().w(0x116).w(0x82).w(0x575).w(0x48E).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.callFar(22, 0x02DC, Args().w(0x4).w(0x2).w(0x0).w(0x1).w(0x0).w(0x0)); // SeqAfterStates
 			c.s8(0x24C9, 1);
-			c.s8(0xFBF0, 1);
+			c.s8(g_seqNoCursor, 1);
 			break;
 		}
 		break;
 	case 0x63:
 		switch (act) {
 		case 0x17:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 42);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 42);
 			break;
 		}
 		break;
@@ -5747,16 +5748,16 @@ void Room2AAction(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x13:
-			c.s8(0xFBD9, 1);
+			c.s8(g_leaveRoom, 1);
 			c.s8(0x24B6, 0);
 			c.s8(0x24B4, 0);
-			c.s8(0xFC0C, 43);
+			c.s8(g_room, 43);
 			break;
 		case 0x14:
-			c.s8(0xFBD9, 1);
+			c.s8(g_leaveRoom, 1);
 			c.s8(0x24B6, 0);
 			c.s8(0x24B4, 0);
-			c.s8(0xFC0C, 41);
+			c.s8(g_room, 41);
 			break;
 		}
 		break;
@@ -5820,8 +5821,8 @@ void Room2BAction(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x16:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 42);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 42);
 			c.s8(0x24B5, 1);
 			break;
 		}
@@ -5994,7 +5995,7 @@ void Room2CAction(Ctx &c) {
 					c.callFar(22, 0x0003, Args().w(0x131).w(0xBE).w(0x561).w(0xB749).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 					c.callFar(22, 0x02DC, Args().w(0x4).w(0x5).w(0x2).w(0x0).w(0x0).w(0x0)); // SeqAfterStates
 					c.s8(0x24C9, 1);
-					c.s8(0xFBF0, 1);
+					c.s8(g_seqNoCursor, 1);
 				} else {
 					say({0x07D9, 0x07F5}); // "Ich muß erst meine Schulden"
 				}
@@ -6002,7 +6003,7 @@ void Room2CAction(Ctx &c) {
 				c.callFar(22, 0x0003, Args().w(0x131).w(0xBE).w(0x561).w(0xB749).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 				c.callFar(22, 0x02DC, Args().w(0x4).w(0x5).w(0x2).w(0x0).w(0x0).w(0x0)); // SeqAfterStates
 				c.s8(0x24C9, 1);
-				c.s8(0xFBF0, 1);
+				c.s8(g_seqNoCursor, 1);
 			}
 			break;
 		}
@@ -6012,12 +6013,12 @@ void Room2CAction(Ctx &c) {
 		case 0x14:
 		case 0x1B:
 			if (c.g8(0x257F)) {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 45);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 45);
 			} else {
 				if (c.g8(0x252C)) {
-					c.s8(0xFBD9, 1);
-					c.s8(0xFC0C, 45);
+					c.s8(g_leaveRoom, 1);
+					c.s8(g_room, 45);
 				} else {
 					say({0x05C5, 0x05E7}); // "Ich glaub`, ich sollte Susi nicht"
 				}
@@ -6106,14 +6107,14 @@ void Room2DAction(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x12:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 44);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 44);
 			break;
 		case 0x13:
 			if (c.g8(0x2544)) {
 				c.callFar(22, 0x0003, Args().w(0xC4).w(0x57).w(0x58B).w(0xC9C2).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 46);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 46);
 			}
 			break;
 		}
@@ -6191,8 +6192,8 @@ void Room2FAction(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x13:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 25);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 25);
 			c.s8(0x257D, 0);
 			break;
 		default:
@@ -6303,7 +6304,7 @@ void Room30Action(Ctx &c) {
 				c.callFar(22, 0x0003, Args().w(0xD).w(0x87).w(0x574).w(0x2733).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 				c.callFar(22, 0x02DC, Args().w(0x7).w(0x8).w(0x2).w(0x1).w(0x1).w(0x0)); // SeqAfterStates
 				c.s8(0x24C9, 1);
-				c.s8(0xFBF0, 1);
+				c.s8(g_seqNoCursor, 1);
 			}
 			break;
 		}
@@ -6312,8 +6313,8 @@ void Room30Action(Ctx &c) {
 		switch (act) {
 		case 0x12:
 			if (c.g8(0x2588)) {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 49);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 49);
 			} else {
 				say({0x0002, 0x0027}); // 
 			}
@@ -6400,8 +6401,8 @@ void Room31Action(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x17:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 48);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 48);
 			break;
 		default:
 			defaultResponse(c);
@@ -6444,16 +6445,16 @@ void Room32Action(Ctx &c) {
 			c.callFar(22, 0x01DA, Args().w(0x4).w(0x5).w(0x0).w(0x1).w(0x1).w(0x0).w(0x1).w(0x1).w(0x0)); // SetObjectStates
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x2C).w(0x0).w(0x0)); // SetHotspotState
 			c.s8(0x2542, 1);
-			c.s8(0xFBF0, 1);
+			c.s8(g_seqNoCursor, 1);
 			if (!c.g8(0x25CB)) {
-				c.s8(0xFC44, 12);
+				c.s8(g_chapter, 12);
 				c.s8(0x25CB, 1);
 			}
 			break;
 		case 0x16:
 			c.callFar(22, 0x0003, Args().w(0x136).w(0x61).w(0x586).w(0x70FB).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.s8(0x24C9, 1);
-			c.s8(0xFBF0, 1);
+			c.s8(g_seqNoCursor, 1);
 			break;
 		default:
 			defaultResponse(c);
@@ -6494,7 +6495,7 @@ void Room33Action(Ctx &c) {
 			c.callFar(22, 0x0003, Args().w(0x58).w(0xEA).w(0x588).w(0xFEAE).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x1A).w(0x0).w(0x0)); // SetHotspotState
 			c.s8(0x2542, 1);
-			c.s8(0xFBF0, 1);
+			c.s8(g_seqNoCursor, 1);
 			break;
 		default:
 			defaultResponse(c);
@@ -6504,8 +6505,8 @@ void Room33Action(Ctx &c) {
 		switch (act) {
 		case 0x15:
 			c.callFar(22, 0x0003, Args().w(0x104).w(0xA3).w(0x567).w(0xAADF).w(0x6).w(0x0).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 52);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 52);
 			break;
 		default:
 			defaultResponse(c);
@@ -6562,8 +6563,8 @@ void Room34Action(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x15:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 51);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 51);
 			c.s8(0x24A4, 1);
 			if (c.g8(0x24C4)) {
 				if (c.g8(0x24C6)) {
@@ -6685,7 +6686,7 @@ void Room35Action(Ctx &c) {
 			c.s8(0xCD65, 0);
 			c.callFar(22, 0x0508, Args()); // HotspotsEnable
 			c.s8(0x24C9, 1);
-			c.s8(0xFBF0, 1);
+			c.s8(g_seqNoCursor, 1);
 			break;
 		default:
 			defaultResponse(c);
@@ -6698,8 +6699,8 @@ void Room35Action(Ctx &c) {
 			c.s8(0xCD60, 0);
 			c.s8(0xCD65, 0);
 			c.callFar(22, 0x0508, Args()); // HotspotsEnable
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 54);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 54);
 			break;
 		}
 		break;
@@ -6712,7 +6713,7 @@ void Room35Action(Ctx &c) {
 				c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x103).w(0x0).w(0x0)); // SetHotspotState
 				c.callFar(22, 0x018C, Args().w(0x7F).w(0x160).w(0xFF88).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqHeroExit
 				c.s8(0x23DE, 1);
-				c.s8(0xFC44, 16);
+				c.s8(g_chapter, 16);
 			} else {
 				if (c.g8(0x2540)) {
 					c.callFar(22, 0x01DA, Args().w(0x4).w(0x5).w(0x6).w(0x1).w(0x1).w(0x1).w(0x1).w(0x1).w(0x1)); // SetObjectStates
@@ -6720,7 +6721,7 @@ void Room35Action(Ctx &c) {
 					c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x103).w(0x0).w(0x0)); // SetHotspotState
 					c.callFar(22, 0x018C, Args().w(0x7F).w(0x160).w(0xFF88).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqHeroExit
 					c.s8(0x23DE, 1);
-					c.s8(0xFC44, 16);
+					c.s8(g_chapter, 16);
 				} else {
 					if (c.g8(0x25BC)) {
 						say({0x3968}); // "Vielleicht sollte ich WIRKLICH Zep lieber fragen...! ?"
@@ -6835,8 +6836,8 @@ void Room36Action(Ctx &c) {
 		case 0x16:
 			c.callFar(22, 0x0003, Args().w(0x93).w(0xC3).w(0x59D).w(0xAE9E).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
 			c.callFar(22, 0x01DA, Args().w(0x4).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SetObjectStates
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 55);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 55);
 			break;
 		}
 		break;
@@ -6850,12 +6851,12 @@ void Room36Action(Ctx &c) {
 					c.callFar(22, 0x0508, Args()); // HotspotsEnable
 					if (c.g8(0x25AB)) {
 						c.callFar(22, 0x00BD, Args().w(0x107).w(0xCB).w(0x1).w(0xC6).w(0x6AB).w(0xF1F2).w(0x6B2).w(0xB2AF).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup2
-						c.s8(0xFBD9, 1);
-						c.s8(0xFC0C, 53);
+						c.s8(g_leaveRoom, 1);
+						c.s8(g_room, 53);
 					} else {
 						c.callFar(22, 0x00BD, Args().w(0x107).w(0xCB).w(0x1).w(0xC6).w(0x6AB).w(0xF1F2).w(0x6AE).w(0x27BB).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup2
-						c.s8(0xFBD9, 1);
-						c.s8(0xFC0C, 53);
+						c.s8(g_leaveRoom, 1);
+						c.s8(g_room, 53);
 					}
 				}
 			}
@@ -7056,7 +7057,7 @@ void Room39Action(Ctx &c) {
 					c.s8(0x259C, 1);
 					c.s8(0x257A, 1);
 					c.s8(0xFBBA, 1);
-					c.s16(0xFB24, 0xC618);
+					c.s16(g_animObjectRes, 0xC618);
 					c.s16(0xFB26, 0xCA);
 				} else {
 					c.callFar(22, 0x0003, Args().w(0xE3).w(0x8C).w(0x6A5).w(0x2D48).w(0x4).w(0x0).w(0x1).w(0x1CA).w(0xEB).w(0x9).w(0xC4).w(0x8E66).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
@@ -7064,7 +7065,7 @@ void Room39Action(Ctx &c) {
 					c.s8(0x259C, 1);
 					c.s8(0x257A, 1);
 					c.s8(0xFBBA, 1);
-					c.s16(0xFB24, 0xC618);
+					c.s16(g_animObjectRes, 0xC618);
 					c.s16(0xFB26, 0xCA);
 				}
 			} else {
@@ -7094,7 +7095,7 @@ void Room39Action(Ctx &c) {
 								}
 							} else {
 								c.s8(0xFBBA, 1);
-								c.s16(0xFB24, 0x298C);
+								c.s16(g_animObjectRes, 0x298C);
 								c.s16(0xFB26, 0xCB);
 								c.s8(0x257A, (uint8_t)(c.g8(0x257A) + 1));
 								if (c.g8(0x257A) == 13) {
@@ -7108,7 +7109,7 @@ void Room39Action(Ctx &c) {
 							}
 						} else {
 							c.s8(0xFBBA, 1);
-							c.s16(0xFB24, 0x10AF);
+							c.s16(g_animObjectRes, 0x10AF);
 							c.s16(0xFB26, 0xCB);
 							c.s8(0x257A, (uint8_t)(c.g8(0x257A) + 1));
 							if (c.g8(0x257A) == 13) {
@@ -7122,7 +7123,7 @@ void Room39Action(Ctx &c) {
 						}
 					} else {
 						c.s8(0xFBBA, 1);
-						c.s16(0xFB24, 0xF7D2);
+						c.s16(g_animObjectRes, 0xF7D2);
 						c.s16(0xFB26, 0xCA);
 						c.s8(0x257A, (uint8_t)(c.g8(0x257A) + 1));
 						if (c.g8(0x257A) == 13) {
@@ -7136,7 +7137,7 @@ void Room39Action(Ctx &c) {
 					}
 				} else {
 					c.s8(0xFBBA, 1);
-					c.s16(0xFB24, 0xDEF5);
+					c.s16(g_animObjectRes, 0xDEF5);
 					c.s16(0xFB26, 0xCA);
 					c.s8(0x257A, (uint8_t)(c.g8(0x257A) + 1));
 					if (c.g8(0x257A) == 13) {
@@ -7154,7 +7155,7 @@ void Room39Action(Ctx &c) {
 					c.s8(0x259B, 1);
 					c.s8(0x257A, 1);
 					c.s8(0xFBBA, 1);
-					c.s16(0xFB24, 0xC618);
+					c.s16(g_animObjectRes, 0xC618);
 					c.s16(0xFB26, 0xCA);
 				} else {
 					c.callFar(22, 0x0003, Args().w(0x5B).w(0x9B).w(0x6A1).w(0xFCB8).w(0x4).w(0x0).w(0x1).w(0x5F).w(0xED).w(0x9).w(0xC4).w(0x5BDE).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
@@ -7162,7 +7163,7 @@ void Room39Action(Ctx &c) {
 					c.s8(0x259B, 1);
 					c.s8(0x257A, 1);
 					c.s8(0xFBBA, 1);
-					c.s16(0xFB24, 0xC618);
+					c.s16(g_animObjectRes, 0xC618);
 					c.s16(0xFB26, 0xCA);
 				}
 			}
@@ -7189,7 +7190,7 @@ void Room39Action(Ctx &c) {
 					c.s8(0x259C, 1);
 					c.s8(0x257A, 1);
 					c.s8(0xFBBA, 1);
-					c.s16(0xFB24, 0xC618);
+					c.s16(g_animObjectRes, 0xC618);
 					c.s16(0xFB26, 0xCA);
 				} else {
 					c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x7).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x3336)).w(0x15).w(0x1).w(0x1CF).w(0xED).w(0x20A).w(0x141).w(0x1).w(0x1B7).w(0x146).w(0x11)); // DefineHotspot "Pyramide"
@@ -7199,7 +7200,7 @@ void Room39Action(Ctx &c) {
 					c.s8(0x259C, 1);
 					c.s8(0x257A, 1);
 					c.s8(0xFBBA, 1);
-					c.s16(0xFB24, 0xC618);
+					c.s16(g_animObjectRes, 0xC618);
 					c.s16(0xFB26, 0xCA);
 				}
 			} else {
@@ -7221,25 +7222,25 @@ void Room39Action(Ctx &c) {
 								c.s8(0x257A, (uint8_t)(c.g8(0x257A) + 1));
 							} else {
 								c.s8(0xFBBA, 1);
-								c.s16(0xFB24, 0x298C);
+								c.s16(g_animObjectRes, 0x298C);
 								c.s16(0xFB26, 0xCB);
 								c.s8(0x257A, (uint8_t)(c.g8(0x257A) + 1));
 							}
 						} else {
 							c.s8(0xFBBA, 1);
-							c.s16(0xFB24, 0x10AF);
+							c.s16(g_animObjectRes, 0x10AF);
 							c.s16(0xFB26, 0xCB);
 							c.s8(0x257A, (uint8_t)(c.g8(0x257A) + 1));
 						}
 					} else {
 						c.s8(0xFBBA, 1);
-						c.s16(0xFB24, 0xF7D2);
+						c.s16(g_animObjectRes, 0xF7D2);
 						c.s16(0xFB26, 0xCA);
 						c.s8(0x257A, (uint8_t)(c.g8(0x257A) + 1));
 					}
 				} else {
 					c.s8(0xFBBA, 1);
-					c.s16(0xFB24, 0xDEF5);
+					c.s16(g_animObjectRes, 0xDEF5);
 					c.s16(0xFB26, 0xCA);
 					c.s8(0x257A, (uint8_t)(c.g8(0x257A) + 1));
 				}
@@ -7251,7 +7252,7 @@ void Room39Action(Ctx &c) {
 					c.s8(0x259C, 1);
 					c.s8(0x257A, 1);
 					c.s8(0xFBBA, 1);
-					c.s16(0xFB24, 0xC618);
+					c.s16(g_animObjectRes, 0xC618);
 					c.s16(0xFB26, 0xCA);
 				} else {
 					c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x7).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x3336)).w(0x14).w(0x1).w(0x67).w(0xEF).w(0x9E).w(0x141).w(0x1).w(0xB6).w(0x147).w(0x55)); // DefineHotspot "Pyramide"
@@ -7261,7 +7262,7 @@ void Room39Action(Ctx &c) {
 					c.s8(0x259C, 1);
 					c.s8(0x257A, 1);
 					c.s8(0xFBBA, 1);
-					c.s16(0xFB24, 0xC618);
+					c.s16(g_animObjectRes, 0xC618);
 					c.s16(0xFB26, 0xCA);
 				}
 			}
@@ -7273,18 +7274,18 @@ void Room39Action(Ctx &c) {
 		case 0x12:
 			if (c.g8(0x257B)) {
 				c.callFar(22, 0x0003, Args().w(0xA0).w(0xC2).w(0x695).w(0xD4F3).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 55);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 55);
 			} else {
 				c.callFar(22, 0x0003, Args().w(0xA0).w(0xC2).w(0x5B1).w(0xA94B).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 55);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 55);
 			}
 			break;
 		case 0x13:
 			if (c.g8(0x257B)) {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 58);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 58);
 			} else {
 				say({0x3258}); // "Das Portal ist verschlossen."
 			}
@@ -7343,8 +7344,8 @@ void Room3DAction(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x12:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 22);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 22);
 			break;
 		}
 		break;
@@ -7446,8 +7447,8 @@ void Room0AbAction(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x12:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 26);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 26);
 			break;
 		}
 		break;
@@ -7493,17 +7494,17 @@ void Room0FaAction(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x12:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 20);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 20);
 			break;
 		case 0x13:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 11);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 11);
 			break;
 		case 0x16:
 			if (!c.g8(0x2420)) {
-				c.s8(0xFBD9, 1);
-				c.s8(0xFC0C, 17);
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 17);
 			}
 			break;
 		}
@@ -7589,8 +7590,8 @@ void Room0FbAction(Ctx &c) {
 			}
 			break;
 		case 0x13:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 11);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 11);
 			break;
 		}
 		break;
@@ -7618,8 +7619,8 @@ void Room20bAction(Ctx &c) {
 			say({0x26C0, 0x26DE}); // "Das sagenumwobene Sekamidoor."
 			break;
 		case 0x14:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 33);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 33);
 			break;
 		case 0x15:
 			say({0x2702, 0x272B}); // "Das muß der Stein der Äonen sein. Er hat"
@@ -7700,8 +7701,8 @@ void Room20bAction(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x12:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 31);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 31);
 			break;
 		default:
 			defaultResponse(c);
@@ -7891,8 +7892,8 @@ void Room25aAction(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x12:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 35);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 35);
 			c.s8(0x249D, 0);
 			break;
 		default:
@@ -7974,8 +7975,8 @@ void Room25bAction(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x12:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 35);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 35);
 			c.s8(0x24FD, 0);
 			break;
 		default:
@@ -8166,8 +8167,8 @@ void Room25cAction(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x12:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 35);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 35);
 			if (c.g8(0x249F)) {
 				c.s8(0x2478, 1);
 				c.s8(0x249F, 0);
@@ -8223,8 +8224,8 @@ void Room28aAction(Ctx &c) {
 		switch (act) {
 		case 0x12:
 			c.callFar(22, 0x0003, Args().w(0x55).w(0x92).w(0x429).w(0xD1E9).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 39);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 39);
 			break;
 		}
 		break;
@@ -8399,8 +8400,8 @@ void Room3CaAction(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x27:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 22);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 22);
 			break;
 		case 0x28:
 			say({0x158A, 0x15B1}); // "Das sollte ich lieber nicht versuchen,"
@@ -8710,13 +8711,13 @@ void Room3CbAction(Ctx &c) {
 	case 0x63:
 		switch (act) {
 		case 0x27:
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 22);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 22);
 			break;
 		case 0x28:
 			c.callFar(22, 0x0003, Args().w(0x108).w(0x94).w(0x5AB).w(0x6FB7).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
-			c.s8(0xFBD9, 1);
-			c.s8(0xFC0C, 11);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 11);
 			c.s8(0x2591, 0);
 			c.s8(0x2589, 1);
 			break;
@@ -9485,11 +9486,11 @@ void RoomLoopHook(Ctx &c) { c.callOriginal(); }
 // procedure OverviewSetupA   (3:0458), derived by tools/derive_setup.py
 void OverviewSetupA(Ctx &c) {
 	constexpr int SEG = 3;
-	if (c.g8(0xFC29) == 1) {
+	if (c.g8(g_overviewPos) == 1) {
 		c.callFar(5, 0x20CE, Args().w(0x860).w(0xA831)); // LoadMask
-		if (c.g8(0xFC2E) != 1) {
-			if (c.g8(0xFC2E) != 2) {
-				if (c.g8(0xFC2E) == 10) {
+		if (c.g8(g_overviewFrom) != 1) {
+			if (c.g8(g_overviewFrom) != 2) {
+				if (c.g8(g_overviewFrom) == 10) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x15).w(0x23).w(0x0).w(0x2F86).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					c.s8(0xFBE0, 1);
 					c.s16(0xFB8E, 0x48);
@@ -9506,8 +9507,8 @@ void OverviewSetupA(Ctx &c) {
 		} else {
 			c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x69).w(0x22).w(0x0).w(0x2F86).w(0x33).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 		}
-		c.s8(0xFBF7, 5);
-		c.s16(0xE0C0, 0x7D);
+		c.s8(g_numWaypoints, 5);
+		c.s16(g_waypoints, 0x7D);
 		c.s16(0xE0C2, 0x25);
 		c.s16(0xE0C4, 0x69);
 		c.s16(0xE0C6, 0x20);
@@ -9527,10 +9528,10 @@ void OverviewSetupA(Ctx &c) {
 		}
 		c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 	} else {
-		if (c.g8(0xFC29) == 2) {
+		if (c.g8(g_overviewPos) == 2) {
 			c.callFar(5, 0x20CE, Args().w(0x860).w(0xC804)); // LoadMask
-			if (c.g8(0xFC2E) != 1) {
-				if (c.g8(0xFC2E) == 3) {
+			if (c.g8(g_overviewFrom) != 1) {
+				if (c.g8(g_overviewFrom) == 3) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13A).w(0x2C).w(0x0).w(0x2F86).w(0x55).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					c.s8(0xFBE0, 1);
 					c.s16(0xFB8E, 0x11C);
@@ -9544,7 +9545,7 @@ void OverviewSetupA(Ctx &c) {
 				c.s16(0xFB90, 0x2C);
 				c.callFar(22, 0x9482, Args().w(0x2).w(0x32).w(0x1).w(0x0).w(0xA8).w(0x9ED).w(0x0)); // PlaceBackgroundObject
 			}
-			c.s8(0xFBF7, 2);
+			c.s8(g_numWaypoints, 2);
 			c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x0441)).w(0x12).w(0x1).w(0xC8).w(0x16).w(0xE7).w(0x39).w(0x1).w(0xC9).w(0x2C).w(0x55)); // DefineHotspot " "
 			c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x0441)).w(0x13).w(0x1).w(0x123).w(0x16).w(0x13D).w(0x39).w(0x1).w(0x13A).w(0x2C).w(0x11)); // DefineHotspot " "
 			c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x0443)).w(0x14).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Buch"
@@ -9559,12 +9560,12 @@ void OverviewSetupA(Ctx &c) {
 			}
 			c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 		} else {
-			if (c.g8(0xFC29) == 3) {
+			if (c.g8(g_overviewPos) == 3) {
 				c.callFar(5, 0x20CE, Args().w(0x860).w(0xE7B6)); // LoadMask
-				if (c.g8(0xFC2E) != 2) {
-					if (c.g8(0xFC2E) != 11) {
-						if (c.g8(0xFC2E) != 8) {
-							if (c.g8(0xFC2E) == 4) {
+				if (c.g8(g_overviewFrom) != 2) {
+					if (c.g8(g_overviewFrom) != 11) {
+						if (c.g8(g_overviewFrom) != 8) {
+							if (c.g8(g_overviewFrom) == 4) {
 								c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1AA).w(0x32).w(0x0).w(0x2F86).w(0x55).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 								c.s8(0xFBE0, 1);
 								c.s16(0xFB8E, 0x192);
@@ -9592,8 +9593,8 @@ void OverviewSetupA(Ctx &c) {
 					c.s16(0xFB90, 0x32);
 					c.callFar(22, 0x9482, Args().w(0x2).w(0xD6).w(0x11).w(0x0).w(0xA8).w(0x2879).w(0x0)); // PlaceBackgroundObject
 				}
-				c.s8(0xFBF7, 9);
-				c.s16(0xE0C0, 0x172);
+				c.s8(g_numWaypoints, 9);
+				c.s16(g_waypoints, 0x172);
 				c.s16(0xE0C2, 0x32);
 				c.s16(0xE0C4, 0x18C);
 				c.s16(0xE0C6, 0x32);
@@ -9624,10 +9625,10 @@ void OverviewSetupA(Ctx &c) {
 				}
 				c.callFar(4, 0x1F4A, Args().w(0x6)); // RoomLoop
 			} else {
-				if (c.g8(0xFC29) == 4) {
+				if (c.g8(g_overviewPos) == 4) {
 					c.callFar(5, 0x20CE, Args().w(0x861).w(0x816)); // LoadMask
-					if (c.g8(0xFC2E) != 3) {
-						if (c.g8(0xFC2E) == 5) {
+					if (c.g8(g_overviewFrom) != 3) {
+						if (c.g8(g_overviewFrom) == 5) {
 							c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1DF).w(0x31).w(0x0).w(0x2F86).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 							c.s8(0xFBE0, 1);
 							c.s16(0xFB8E, 0x1D0);
@@ -9641,8 +9642,8 @@ void OverviewSetupA(Ctx &c) {
 						c.s16(0xFB90, 0x31);
 						c.callFar(22, 0x9482, Args().w(0x2).w(0x14A).w(0x8).w(0x0).w(0xA8).w(0x372F).w(0x0)); // PlaceBackgroundObject
 					}
-					c.s8(0xFBF7, 3);
-					c.s16(0xE0C0, 0x1D0);
+					c.s8(g_numWaypoints, 3);
+					c.s16(g_waypoints, 0x1D0);
 					c.s16(0xE0C2, 0x31);
 					c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x0441)).w(0x12).w(0x1).w(0x1AA).w(0x22).w(0x1BA).w(0x39).w(0x1).w(0x1AF).w(0x31).w(0x55)); // DefineHotspot " "
 					c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x0441)).w(0x13).w(0x1).w(0x1D3).w(0x22).w(0x1E2).w(0x39).w(0x1).w(0x1DF).w(0x31).w(0x11)); // DefineHotspot " "
@@ -9658,10 +9659,10 @@ void OverviewSetupA(Ctx &c) {
 					}
 					c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 				} else {
-					if (c.g8(0xFC29) == 5) {
+					if (c.g8(g_overviewPos) == 5) {
 						c.callFar(5, 0x20CE, Args().w(0x861).w(0x26E8)); // LoadMask
-						if (c.g8(0xFC2E) != 4) {
-							if (c.g8(0xFC2E) == 6) {
+						if (c.g8(g_overviewFrom) != 4) {
+							if (c.g8(g_overviewFrom) == 6) {
 								c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x238).w(0x31).w(0x0).w(0x2F86).w(0x55).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 								c.s8(0xFBE0, 1);
 								c.s16(0xFB8E, 0x226);
@@ -9675,7 +9676,7 @@ void OverviewSetupA(Ctx &c) {
 							c.s16(0xFB90, 0x31);
 							c.callFar(22, 0x9482, Args().w(0x2).w(0x1B4).w(0x1F).w(0x0).w(0xA8).w(0x6393).w(0x0)); // PlaceBackgroundObject
 						}
-						c.s8(0xFBF7, 2);
+						c.s8(g_numWaypoints, 2);
 						c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x0441)).w(0x12).w(0x1).w(0x1DE).w(0x20).w(0x1F0).w(0x36).w(0x1).w(0x1E0).w(0x31).w(0x55)); // DefineHotspot " "
 						c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x0441)).w(0x13).w(0x1).w(0x229).w(0x20).w(0x23B).w(0x36).w(0x1).w(0x238).w(0x31).w(0x11)); // DefineHotspot " "
 						c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x0443)).w(0x14).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Buch"
@@ -9690,10 +9691,10 @@ void OverviewSetupA(Ctx &c) {
 						}
 						c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 					} else {
-						if (c.g8(0xFC29) == 6) {
+						if (c.g8(g_overviewPos) == 6) {
 							c.callFar(5, 0x20CE, Args().w(0x861).w(0x4614)); // LoadMask
-							if (c.g8(0xFC2E) != 5) {
-								if (c.g8(0xFC2E) == 14) {
+							if (c.g8(g_overviewFrom) != 5) {
+								if (c.g8(g_overviewFrom) == 14) {
 									c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x252).w(0x7C).w(0x0).w(0x2F86).w(0x77).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 									c.s8(0xFBE0, 1);
 									c.s16(0xFB8E, 0x252);
@@ -9707,8 +9708,8 @@ void OverviewSetupA(Ctx &c) {
 								c.s16(0xFB90, 0x40);
 								c.callFar(22, 0x9482, Args().w(0x2).w(0x1E2).w(0x1B).w(0x0).w(0xA8).w(0x6A63).w(0x0)); // PlaceBackgroundObject
 							}
-							c.s8(0xFBF7, 7);
-							c.s16(0xE0C0, 0x254);
+							c.s8(g_numWaypoints, 7);
+							c.s16(g_waypoints, 0x254);
 							c.s16(0xE0C2, 0x40);
 							c.s16(0xE0C4, 0x254);
 							c.s16(0xE0C6, 0x53);
@@ -9733,10 +9734,10 @@ void OverviewSetupA(Ctx &c) {
 							}
 							c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 						} else {
-							if (c.g8(0xFC29) == 7) {
+							if (c.g8(g_overviewPos) == 7) {
 								c.callFar(5, 0x20CE, Args().w(0x861).w(0x65E0)); // LoadMask
-								if (c.g8(0xFC2E) != 8) {
-									if (c.g8(0xFC2E) == 20) {
+								if (c.g8(g_overviewFrom) != 8) {
+									if (c.g8(g_overviewFrom) == 20) {
 										c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x232).w(0x57).w(0x0).w(0x2F86).w(0x44).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 										c.s8(0xFBE0, 1);
 										c.s16(0xFB8E, 0x21A);
@@ -9750,8 +9751,8 @@ void OverviewSetupA(Ctx &c) {
 									c.s16(0xFB90, 0x67);
 									c.callFar(22, 0x9482, Args().w(0x2).w(0x1BE).w(0x49).w(0x0).w(0xA8).w(0x9BE9).w(0x0)); // PlaceBackgroundObject
 								}
-								c.s8(0xFBF7, 4);
-								c.s16(0xE0C0, 0x21A);
+								c.s8(g_numWaypoints, 4);
+								c.s16(g_waypoints, 0x21A);
 								c.s16(0xE0C2, 0x66);
 								c.s16(0xE0C4, 0x229);
 								c.s16(0xE0C6, 0x57);
@@ -9770,10 +9771,10 @@ void OverviewSetupA(Ctx &c) {
 								}
 								c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 							} else {
-								if (c.g8(0xFC29) == 8) {
+								if (c.g8(g_overviewPos) == 8) {
 									c.callFar(5, 0x20CE, Args().w(0x861).w(0x8512)); // LoadMask
-									if (c.g8(0xFC2E) != 3) {
-										if (c.g8(0xFC2E) == 7) {
+									if (c.g8(g_overviewFrom) != 3) {
+										if (c.g8(g_overviewFrom) == 7) {
 											c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x203).w(0x61).w(0x0).w(0x2F86).w(0x55).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 											c.s8(0xFBE0, 1);
 											c.s16(0xFB8E, 0x1F2);
@@ -9787,8 +9788,8 @@ void OverviewSetupA(Ctx &c) {
 										c.s16(0xFB90, 0x5E);
 										c.callFar(22, 0x9482, Args().w(0x2).w(0x14A).w(0x8).w(0x0).w(0xA8).w(0x372F).w(0x0)); // PlaceBackgroundObject
 									}
-									c.s8(0xFBF7, 3);
-									c.s16(0xE0C0, 0x1DB);
+									c.s8(g_numWaypoints, 3);
+									c.s16(g_waypoints, 0x1DB);
 									c.s16(0xE0C2, 0x5E);
 									c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x0441)).w(0x12).w(0x1).w(0x1B4).w(0x4A).w(0x1CB).w(0x5F).w(0x1).w(0x1B6).w(0x5E).w(0x55)); // DefineHotspot " "
 									c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x0441)).w(0x13).w(0x1).w(0x1F5).w(0x4D).w(0x20B).w(0x63).w(0x1).w(0x203).w(0x61).w(0x11)); // DefineHotspot " "
@@ -9804,11 +9805,11 @@ void OverviewSetupA(Ctx &c) {
 									}
 									c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
 								} else {
-									if (c.g8(0xFC29) == 9) {
+									if (c.g8(g_overviewPos) == 9) {
 										c.callFar(5, 0x20CE, Args().w(0x861).w(0xA4FC)); // LoadMask
-										if (c.g8(0xFC2E) != 10) {
-											if (c.g8(0xFC2E) != 12) {
-												if (c.g8(0xFC2E) == 15) {
+										if (c.g8(g_overviewFrom) != 10) {
+											if (c.g8(g_overviewFrom) != 12) {
+												if (c.g8(g_overviewFrom) == 15) {
 													c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x8A).w(0x46).w(0x0).w(0x2F86).w(0x44).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 													c.s8(0xFBE0, 1);
 													c.s16(0xFB8E, 0x6D);
@@ -9829,8 +9830,8 @@ void OverviewSetupA(Ctx &c) {
 											c.s16(0xFB90, 0x5A);
 											c.callFar(22, 0x9482, Args().w(0x2).w(0x10).w(0x31).w(0x0).w(0xA8).w(0xC151).w(0x0)); // PlaceBackgroundObject
 										}
-										c.s8(0xFBF7, 11);
-										c.s16(0xE0C0, 0x56);
+										c.s8(g_numWaypoints, 11);
+										c.s16(g_waypoints, 0x56);
 										c.s16(0xE0C2, 0x5A);
 										c.s16(0xE0C4, 0x64);
 										c.s16(0xE0C6, 0x5D);
@@ -9864,10 +9865,10 @@ void OverviewSetupA(Ctx &c) {
 										}
 										c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
 									} else {
-										if (c.g8(0xFC29) == 10) {
+										if (c.g8(g_overviewPos) == 10) {
 											c.callFar(5, 0x20CE, Args().w(0x861).w(0xC4CC)); // LoadMask
-											if (c.g8(0xFC2E) != 1) {
-												if (c.g8(0xFC2E) == 9) {
+											if (c.g8(g_overviewFrom) != 1) {
+												if (c.g8(g_overviewFrom) == 9) {
 													c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x4A).w(0x44).w(0x0).w(0x2F86).w(0x55).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 													c.s8(0xFBE0, 1);
 													c.s16(0xFB8E, 0x32);
@@ -9881,7 +9882,7 @@ void OverviewSetupA(Ctx &c) {
 												c.s16(0xFB90, 0x44);
 												c.callFar(22, 0x9482, Args().w(0x2).w(0x32).w(0x1).w(0x0).w(0xA8).w(0x9ED).w(0x0)); // PlaceBackgroundObject
 											}
-											c.s8(0xFBF7, 2);
+											c.s8(g_numWaypoints, 2);
 											c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x0441)).w(0x12).w(0x1).w(0x2).w(0x2F).w(0x1A).w(0x4F).w(0x1).w(0x5).w(0x44).w(0x55)); // DefineHotspot " "
 											c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x0441)).w(0x13).w(0x1).w(0x37).w(0x2F).w(0x50).w(0x4F).w(0x1).w(0x49).w(0x44).w(0x11)); // DefineHotspot " "
 											c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x0443)).w(0x14).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Buch"
@@ -9896,16 +9897,16 @@ void OverviewSetupA(Ctx &c) {
 											}
 											c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 										} else {
-											if (c.g8(0xFC29) == 11) {
+											if (c.g8(g_overviewPos) == 11) {
 												c.callFar(5, 0x20CE, Args().w(0x861).w(0xE416)); // LoadMask
-												if (c.g8(0xFC2E) == 3) {
+												if (c.g8(g_overviewFrom) == 3) {
 													c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x74).w(0x8C).w(0x0).w(0x2F86).w(0x55).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 													c.s8(0xFBE0, 1);
 													c.s16(0xFB8E, 0x5A);
 													c.s16(0xFB90, 0x8C);
 													c.callFar(22, 0x9482, Args().w(0x2).w(0x14A).w(0x8).w(0x0).w(0xA8).w(0x372F).w(0x0)); // PlaceBackgroundObject
 												}
-												c.s8(0xFBF7, 2);
+												c.s8(g_numWaypoints, 2);
 												c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x0441)).w(0x12).w(0x1).w(0x5B).w(0x7A).w(0x78).w(0x98).w(0x1).w(0x74).w(0x8C).w(0x11)); // DefineHotspot " "
 												c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x0443)).w(0x13).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x41).w(0x8C).w(0x11)); // DefineHotspot "Buch"
 												c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x044E)).w(0x14).w(0x1).w(0x64).w(0x17C).w(0x72).w(0x187).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Landkarte"
@@ -9919,11 +9920,11 @@ void OverviewSetupA(Ctx &c) {
 												}
 												c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
 											} else {
-												if (c.g8(0xFC29) == 12) {
+												if (c.g8(g_overviewPos) == 12) {
 													c.callFar(5, 0x20CE, Args().w(0x862).w(0x352)); // LoadMask
-													if (c.g8(0xFC2E) != 9) {
-														if (c.g8(0xFC2E) != 192) {
-															if (c.g8(0xFC2E) == 13) {
+													if (c.g8(g_overviewFrom) != 9) {
+														if (c.g8(g_overviewFrom) != 192) {
+															if (c.g8(g_overviewFrom) == 13) {
 																c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x105).w(0x79).w(0x0).w(0x2F86).w(0x55).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 																c.s8(0xFBE0, 1);
 																c.s16(0xFB8E, 0xF3);
@@ -9944,8 +9945,8 @@ void OverviewSetupA(Ctx &c) {
 														c.s16(0xFB90, 0x79);
 														c.callFar(22, 0x9482, Args().w(0x2).w(0x3B).w(0x3E).w(0x0).w(0xA8).w(0xA7DF).w(0x0)); // PlaceBackgroundObject
 													}
-													c.s8(0xFBF7, 7);
-													c.s16(0xE0C0, 0xDB);
+													c.s8(g_numWaypoints, 7);
+													c.s16(g_waypoints, 0xDB);
 													c.s16(0xE0C2, 0x9D);
 													c.s16(0xE0D0, 0xDF);
 													c.s16(0xE0D2, 0x79);
@@ -9970,10 +9971,10 @@ void OverviewSetupA(Ctx &c) {
 													}
 													c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
 												} else {
-													if (c.g8(0xFC29) == 13) {
+													if (c.g8(g_overviewPos) == 13) {
 														c.callFar(5, 0x20CE, Args().w(0x862).w(0x23CE)); // LoadMask
-														if (c.g8(0xFC2E) != 12) {
-															if (c.g8(0xFC2E) == 222) {
+														if (c.g8(g_overviewFrom) != 12) {
+															if (c.g8(g_overviewFrom) == 222) {
 																c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x17C).w(0x81).w(0x0).w(0x2F86).w(0x55).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 																c.s8(0xFBE0, 1);
 																c.s16(0xFB8E, 0x169);
@@ -9987,8 +9988,8 @@ void OverviewSetupA(Ctx &c) {
 															c.s16(0xFB90, 0x7C);
 															c.callFar(22, 0x9482, Args().w(0x2).w(0xBF).w(0x5A).w(0x0).w(0xA8).w(0xEEFD).w(0x0)); // PlaceBackgroundObject
 														}
-														c.s8(0xFBF7, 6);
-														c.s16(0xE0C0, 0x14E);
+														c.s8(g_numWaypoints, 6);
+														c.s16(g_waypoints, 0x14E);
 														c.s16(0xE0C2, 0x7A);
 														c.s16(0xE0C4, 0x14F);
 														c.s16(0xE0C6, 0x7C);
@@ -10010,10 +10011,10 @@ void OverviewSetupA(Ctx &c) {
 														}
 														c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 													} else {
-														if (c.g8(0xFC29) == 14) {
+														if (c.g8(g_overviewPos) == 14) {
 															c.callFar(5, 0x20CE, Args().w(0x862).w(0x4310)); // LoadMask
-															if (c.g8(0xFC2E) != 6) {
-																if (c.g8(0xFC2E) == 161) {
+															if (c.g8(g_overviewFrom) != 6) {
+																if (c.g8(g_overviewFrom) == 161) {
 																	c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x19E).w(0x9F).w(0x0).w(0x2F86).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 																	c.s8(0xFBE0, 1);
 																	c.s16(0xFB8E, 0x1BD);
@@ -10027,8 +10028,8 @@ void OverviewSetupA(Ctx &c) {
 																c.s16(0xFB90, 0x8E);
 																c.callFar(22, 0x9482, Args().w(0x2).w(0x23E).w(0x1B).w(0x0).w(0xA8).w(0x78C5).w(0x0)); // PlaceBackgroundObject
 															}
-															c.s8(0xFBF7, 3);
-															c.s16(0xE0C0, 0x1FA);
+															c.s8(g_numWaypoints, 3);
+															c.s16(g_waypoints, 0x1FA);
 															c.s16(0xE0C2, 0x9F);
 															c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x0441)).w(0x12).w(0x1).w(0x1AC).w(0x89).w(0x1CB).w(0xAC).w(0x1).w(0x19E).w(0x9F).w(0x55)); // DefineHotspot " "
 															c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x0441)).w(0x13).w(0x1).w(0x203).w(0x71).w(0x223).w(0x90).w(0x1).w(0x222).w(0x77).w(0x11)); // DefineHotspot " "
@@ -10044,10 +10045,10 @@ void OverviewSetupA(Ctx &c) {
 															}
 															c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 														} else {
-															if (c.g8(0xFC29) == 15) {
+															if (c.g8(g_overviewPos) == 15) {
 																c.callFar(5, 0x20CE, Args().w(0x862).w(0x62DD)); // LoadMask
-																if (c.g8(0xFC2E) != 9) {
-																	if (c.g8(0xFC2E) == 162) {
+																if (c.g8(g_overviewFrom) != 9) {
+																	if (c.g8(g_overviewFrom) == 162) {
 																		c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x235).w(0xB4).w(0x0).w(0x2F86).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 																		c.s8(0xFBE0, 1);
 																		c.s16(0xFB8E, 0x248);
@@ -10061,8 +10062,8 @@ void OverviewSetupA(Ctx &c) {
 																	c.s16(0xFB90, 0xB2);
 																	c.callFar(22, 0x9482, Args().w(0x2).w(0x3B).w(0x3E).w(0x0).w(0xA8).w(0xA7DF).w(0x0)); // PlaceBackgroundObject
 																}
-																c.s8(0xFBF7, 3);
-																c.s16(0xE0C0, 0x254);
+																c.s8(g_numWaypoints, 3);
+																c.s16(g_waypoints, 0x254);
 																c.s16(0xE0C2, 0xB4);
 																c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x0441)).w(0x12).w(0x1).w(0x238).w(0xAA).w(0x248).w(0xB7).w(0x1).w(0x235).w(0xB4).w(0x44)); // DefineHotspot " "
 																c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x0441)).w(0x13).w(0x1).w(0x252).w(0xA0).w(0x263).w(0xAB).w(0x1).w(0x262).w(0xA6).w(0x11)); // DefineHotspot " "
@@ -10098,16 +10099,16 @@ void OverviewSetupA(Ctx &c) {
 // procedure OverviewSetupB   (3:23E8), derived by tools/derive_setup.py
 void OverviewSetupB(Ctx &c) {
 	constexpr int SEG = 3;
-	if (c.g8(0xFC29) == 161) {
+	if (c.g8(g_overviewPos) == 161) {
 		c.callFar(5, 0x20CE, Args().w(0x862).w(0x82EC)); // LoadMask
-		if (c.g8(0xFC2E) == 14) {
+		if (c.g8(g_overviewFrom) == 14) {
 			c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x19C).w(0xA1).w(0x0).w(0x2F86).w(0x44).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			c.s8(0xFBE0, 1);
 			c.s16(0xFB8E, 0x188);
 			c.s16(0xFB90, 0xA1);
 			c.callFar(22, 0x9482, Args().w(0x2).w(0x1AC).w(0x75).w(0x0).w(0xA9).w(0x2091).w(0x0)); // PlaceBackgroundObject
 		}
-		c.s8(0xFBF7, 2);
+		c.s8(g_numWaypoints, 2);
 		c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x12).w(0x1).w(0x188).w(0x8D).w(0x19D).w(0xA2).w(0x1).w(0x19C).w(0xA1).w(0x11)); // DefineHotspot " "
 		c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D9)).w(0x13).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Buch"
 		c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23DE)).w(0x14).w(0x1).w(0x64).w(0x17C).w(0x72).w(0x187).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Landkarte"
@@ -10121,10 +10122,10 @@ void OverviewSetupB(Ctx &c) {
 		}
 		c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
 	} else {
-		if (c.g8(0xFC29) == 162) {
+		if (c.g8(g_overviewPos) == 162) {
 			c.callFar(5, 0x20CE, Args().w(0x862).w(0xA204)); // LoadMask
-			if (c.g8(0xFC2E) != 15) {
-				if (c.g8(0xFC2E) == 17) {
+			if (c.g8(g_overviewFrom) != 15) {
+				if (c.g8(g_overviewFrom) == 17) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x122).w(0xBF).w(0x0).w(0x2F86).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					c.s8(0xFBE0, 1);
 					c.s16(0xFB8E, 0x13F);
@@ -10138,7 +10139,7 @@ void OverviewSetupB(Ctx &c) {
 				c.s16(0xFB90, 0xBF);
 				c.callFar(22, 0x9482, Args().w(0x2).w(0x238).w(0x8F).w(0x0).w(0xA9).w(0x3FF1).w(0x0)); // PlaceBackgroundObject
 			}
-			c.s8(0xFBF7, 2);
+			c.s8(g_numWaypoints, 2);
 			c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x12).w(0x1).w(0x12C).w(0xA4).w(0x14C).w(0xBF).w(0x1).w(0x122).w(0xBF).w(0x55)); // DefineHotspot " "
 			c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x13).w(0x1).w(0x16F).w(0xA5).w(0x185).w(0xBF).w(0x1).w(0x18D).w(0xBF).w(0x11)); // DefineHotspot " "
 			c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D9)).w(0x14).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Buch"
@@ -10153,10 +10154,10 @@ void OverviewSetupB(Ctx &c) {
 			}
 			c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 		} else {
-			if (c.g8(0xFC29) == 163) {
+			if (c.g8(g_overviewPos) == 163) {
 				c.callFar(5, 0x20CE, Args().w(0x862).w(0xC116)); // LoadMask
-				if (c.g8(0xFC2E) != 191) {
-					if (c.g8(0xFC2E) == 21) {
+				if (c.g8(g_overviewFrom) != 191) {
+					if (c.g8(g_overviewFrom) == 21) {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x194).w(0xC6).w(0x0).w(0x2F86).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 						c.s8(0xFBE0, 1);
 						c.s16(0xFB8E, 0x184);
@@ -10170,8 +10171,8 @@ void OverviewSetupB(Ctx &c) {
 					c.s16(0xFB90, 0xD8);
 					c.callFar(22, 0x9482, Args().w(0x2).w(0x4D).w(0xB2).w(0x0).w(0xA9).w(0xA999).w(0x0)); // PlaceBackgroundObject
 				}
-				c.s8(0xFBF7, 3);
-				c.s16(0xE0C0, 0x184);
+				c.s8(g_numWaypoints, 3);
+				c.s16(g_waypoints, 0x184);
 				c.s16(0xE0C2, 0xD6);
 				c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x12).w(0x1).w(0x124).w(0xC2).w(0x13A).w(0xD8).w(0x1).w(0x120).w(0xD8).w(0x11)); // DefineHotspot " "
 				c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x13).w(0x1).w(0x185).w(0xC0).w(0x19C).w(0xD8).w(0x1).w(0x194).w(0xC6).w(0x55)); // DefineHotspot " "
@@ -10187,10 +10188,10 @@ void OverviewSetupB(Ctx &c) {
 				}
 				c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 			} else {
-				if (c.g8(0xFC29) == 164) {
+				if (c.g8(g_overviewPos) == 164) {
 					c.callFar(5, 0x20CE, Args().w(0x862).w(0xE10C)); // LoadMask
-					if (c.g8(0xFC2E) != 26) {
-						if (c.g8(0xFC2E) == 29) {
+					if (c.g8(g_overviewFrom) != 26) {
+						if (c.g8(g_overviewFrom) == 29) {
 							c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1BE).w(0xEB).w(0x0).w(0x2F86).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 							c.s8(0xFBE0, 1);
 							c.s16(0xFB8E, 0x17F);
@@ -10204,7 +10205,7 @@ void OverviewSetupB(Ctx &c) {
 						c.s16(0xFB90, 0xEB);
 						c.callFar(22, 0x9482, Args().w(0x2).w(0xAB).w(0x105).w(0x0).w(0xAA).w(0x37E9).w(0x0)); // PlaceBackgroundObject
 					}
-					c.s8(0xFBF7, 2);
+					c.s8(g_numWaypoints, 2);
 					c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x12).w(0x1).w(0x126).w(0xD9).w(0x14E).w(0xEF).w(0x1).w(0x125).w(0xEB).w(0x11)); // DefineHotspot " "
 					c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x13).w(0x1).w(0x17B).w(0xD9).w(0x1AD).w(0xEE).w(0x1).w(0x1BE).w(0xEB).w(0x55)); // DefineHotspot " "
 					c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D9)).w(0x14).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Buch"
@@ -10219,10 +10220,10 @@ void OverviewSetupB(Ctx &c) {
 					}
 					c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 				} else {
-					if (c.g8(0xFC29) == 17) {
+					if (c.g8(g_overviewPos) == 17) {
 						c.callFar(5, 0x20CE, Args().w(0x863).w(0x88)); // LoadMask
-						if (c.g8(0xFC2E) != 162) {
-							if (c.g8(0xFC2E) == 18) {
+						if (c.g8(g_overviewFrom) != 162) {
+							if (c.g8(g_overviewFrom) == 18) {
 								c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x8A).w(0xAF).w(0x0).w(0x2F86).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 								c.s8(0xFBE0, 1);
 								c.s16(0xFB8E, 0x99);
@@ -10250,10 +10251,10 @@ void OverviewSetupB(Ctx &c) {
 						}
 						c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 					} else {
-						if (c.g8(0xFC29) == 18) {
+						if (c.g8(g_overviewPos) == 18) {
 							c.callFar(5, 0x20CE, Args().w(0x863).w(0x1FAE)); // LoadMask
-							if (c.g8(0xFC2E) != 17) {
-								if (c.g8(0xFC2E) == 191) {
+							if (c.g8(g_overviewFrom) != 17) {
+								if (c.g8(g_overviewFrom) == 191) {
 									c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x9).w(0xB7).w(0x0).w(0x2F86).w(0x55).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 									c.s8(0xFBE0, 1);
 									c.s16(0xFB8E, 0x16);
@@ -10281,10 +10282,10 @@ void OverviewSetupB(Ctx &c) {
 							}
 							c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 						} else {
-							if (c.g8(0xFC29) == 191) {
+							if (c.g8(g_overviewPos) == 191) {
 								c.callFar(5, 0x20CE, Args().w(0x863).w(0x3F22)); // LoadMask
-								if (c.g8(0xFC2E) != 18) {
-									if (c.g8(0xFC2E) == 163) {
+								if (c.g8(g_overviewFrom) != 18) {
+									if (c.g8(g_overviewFrom) == 163) {
 										c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xB1).w(0xD4).w(0x0).w(0x2F86).w(0x55).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 										c.s8(0xFBE0, 1);
 										c.s16(0xFB8E, 0xA6);
@@ -10302,8 +10303,8 @@ void OverviewSetupB(Ctx &c) {
 								c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x13).w(0x1).w(0x9B).w(0xB8).w(0xC0).w(0xD4).w(0x1).w(0xB1).w(0xD4).w(0x11)); // DefineHotspot " "
 								c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D9)).w(0x14).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Buch"
 								c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23DE)).w(0x15).w(0x1).w(0x64).w(0x17C).w(0x72).w(0x187).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Landkarte"
-								c.s8(0xFBF7, 8);
-								c.s16(0xE0C0, 0x7F);
+								c.s8(g_numWaypoints, 8);
+								c.s16(g_waypoints, 0x7F);
 								c.s16(0xE0C2, 0xCD);
 								c.s16(0xE0C4, 0x82);
 								c.s16(0xE0C6, 0xD0);
@@ -10325,11 +10326,11 @@ void OverviewSetupB(Ctx &c) {
 								}
 								c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 							} else {
-								if (c.g8(0xFC29) == 192) {
+								if (c.g8(g_overviewPos) == 192) {
 									c.callFar(5, 0x20CE, Args().w(0x863).w(0x5EB0)); // LoadMask
-									if (c.g8(0xFC2E) != 12) {
-										if (c.g8(0xFC2E) != 24) {
-											if (c.g8(0xFC2E) == 25) {
+									if (c.g8(g_overviewFrom) != 12) {
+										if (c.g8(g_overviewFrom) != 24) {
+											if (c.g8(g_overviewFrom) == 25) {
 												c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x4A).w(0xF4).w(0x0).w(0x2F86).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 												c.s8(0xFBE0, 1);
 												c.s16(0xFB8E, 0x63);
@@ -10355,8 +10356,8 @@ void OverviewSetupB(Ctx &c) {
 									c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x14).w(0x1).w(0xAB).w(0xE8).w(0xC2).w(0xFA).w(0x1).w(0xC0).w(0xF9).w(0x11)); // DefineHotspot " "
 									c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D9)).w(0x15).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Buch"
 									c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23DE)).w(0x16).w(0x1).w(0x64).w(0x17C).w(0x72).w(0x187).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Landkarte"
-									c.s8(0xFBF7, 5);
-									c.s16(0xE0C0, 0x74);
+									c.s8(g_numWaypoints, 5);
+									c.s16(g_waypoints, 0x74);
 									c.s16(0xE0C2, 0xF4);
 									c.s16(0xE0C4, 0x78);
 									c.s16(0xE0C6, 0xF8);
@@ -10373,10 +10374,10 @@ void OverviewSetupB(Ctx &c) {
 									}
 									c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
 								} else {
-									if (c.g8(0xFC29) == 20) {
+									if (c.g8(g_overviewPos) == 20) {
 										c.callFar(5, 0x20CE, Args().w(0x863).w(0x7F2B)); // LoadMask
-										if (c.g8(0xFC2E) != 7) {
-											if (c.g8(0xFC2E) == 221) {
+										if (c.g8(g_overviewFrom) != 7) {
+											if (c.g8(g_overviewFrom) == 221) {
 												c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1F6).w(0xED).w(0x0).w(0x2F86).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 												c.s8(0xFBE0, 1);
 												c.s16(0xFB8E, 0x201);
@@ -10394,8 +10395,8 @@ void OverviewSetupB(Ctx &c) {
 										c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x13).w(0x1).w(0x230).w(0xB4).w(0x242).w(0xC7).w(0x1).w(0x23D).w(0xBD).w(0xFF88)); // DefineHotspot " "
 										c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D9)).w(0x14).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Buch"
 										c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23DE)).w(0x15).w(0x1).w(0x64).w(0x17C).w(0x72).w(0x187).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Landkarte"
-										c.s8(0xFBF7, 9);
-										c.s16(0xE0C0, 0x208);
+										c.s8(g_numWaypoints, 9);
+										c.s16(g_waypoints, 0x208);
 										c.s16(0xE0C2, 0xED);
 										c.s16(0xE0C4, 0x210);
 										c.s16(0xE0C6, 0xE5);
@@ -10419,10 +10420,10 @@ void OverviewSetupB(Ctx &c) {
 										}
 										c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 									} else {
-										if (c.g8(0xFC29) == 21) {
+										if (c.g8(g_overviewPos) == 21) {
 											c.callFar(5, 0x20CE, Args().w(0x863).w(0x9EAB)); // LoadMask
-											if (c.g8(0xFC2E) != 163) {
-												if (c.g8(0xFC2E) == 28) {
+											if (c.g8(g_overviewFrom) != 163) {
+												if (c.g8(g_overviewFrom) == 28) {
 													c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x223).w(0x100).w(0x0).w(0x2F86).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 													c.s8(0xFBE0, 1);
 													c.s16(0xFB8E, 0x237);
@@ -10440,8 +10441,8 @@ void OverviewSetupB(Ctx &c) {
 											c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x13).w(0x1).w(0x222).w(0xF7).w(0x240).w(0x10A).w(0x1).w(0x223).w(0x100).w(0x55)); // DefineHotspot " "
 											c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D9)).w(0x14).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Buch"
 											c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23DE)).w(0x15).w(0x1).w(0x64).w(0x17C).w(0x72).w(0x187).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Landkarte"
-											c.s8(0xFBF7, 4);
-											c.s16(0xE0C0, 0x236);
+											c.s8(g_numWaypoints, 4);
+											c.s16(g_waypoints, 0x236);
 											c.s16(0xE0C2, 0xED);
 											c.s16(0xE0C4, 0x241);
 											c.s16(0xE0C6, 0xFC);
@@ -10455,10 +10456,10 @@ void OverviewSetupB(Ctx &c) {
 											}
 											c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 										} else {
-											if (c.g8(0xFC29) == 221) {
+											if (c.g8(g_overviewPos) == 221) {
 												c.callFar(5, 0x20CE, Args().w(0x863).w(0xBEFE)); // LoadMask
-												if (c.g8(0xFC2E) != 20) {
-													if (c.g8(0xFC2E) == 23) {
+												if (c.g8(g_overviewFrom) != 20) {
+													if (c.g8(g_overviewFrom) == 23) {
 														c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x19F).w(0x10C).w(0x0).w(0x2F86).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 														c.s8(0xFBE0, 1);
 														c.s16(0xFB8E, 0x1AD);
@@ -10476,7 +10477,7 @@ void OverviewSetupB(Ctx &c) {
 												c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x13).w(0x1).w(0x1BD).w(0xFB).w(0x1CC).w(0x10D).w(0x1).w(0x1D1).w(0x10C).w(0x11)); // DefineHotspot " "
 												c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D9)).w(0x14).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Buch"
 												c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23DE)).w(0x15).w(0x1).w(0x64).w(0x17C).w(0x72).w(0x187).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Landkarte"
-												c.s8(0xFBF7, 2);
+												c.s8(g_numWaypoints, 2);
 												c.s16(0xE164, 0x3E7);
 												c.callFar(22, 0x9482, Args().w(0x1).w(0x1A0).w(0xF2).w(0x0).w(0xA9).w(0xFB93).w(0x0)); // PlaceBackgroundObject
 												if (!c.g8(0x2418)) {
@@ -10487,9 +10488,9 @@ void OverviewSetupB(Ctx &c) {
 												}
 												c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 											} else {
-												if (c.g8(0xFC29) == 222) {
+												if (c.g8(g_overviewPos) == 222) {
 													c.callFar(5, 0x20CE, Args().w(0x863).w(0xDE7A)); // LoadMask
-													if (c.g8(0xFC2E) == 13) {
+													if (c.g8(g_overviewFrom) == 13) {
 														c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1C9).w(0x120).w(0x0).w(0x2F86).w(0x55).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 														c.s8(0xFBE0, 1);
 														c.s16(0xFB8E, 0x1BE);
@@ -10499,7 +10500,7 @@ void OverviewSetupB(Ctx &c) {
 													c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x12).w(0x1).w(0x1BE).w(0x111).w(0x1CC).w(0x120).w(0x1).w(0x1C9).w(0x120).w(0x11)); // DefineHotspot " "
 													c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D9)).w(0x13).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Buch"
 													c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23DE)).w(0x14).w(0x1).w(0x64).w(0x17C).w(0x72).w(0x187).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Landkarte"
-													c.s8(0xFBF7, 2);
+													c.s8(g_numWaypoints, 2);
 													c.s16(0xE164, 0x3E7);
 													c.callFar(22, 0x9482, Args().w(0x1).w(0x1A0).w(0xF2).w(0x0).w(0xA9).w(0xFB93).w(0x0)); // PlaceBackgroundObject
 													if (!c.g8(0x2418)) {
@@ -10510,10 +10511,10 @@ void OverviewSetupB(Ctx &c) {
 													}
 													c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
 												} else {
-													if (c.g8(0xFC29) == 23) {
+													if (c.g8(g_overviewPos) == 23) {
 														c.callFar(5, 0x20CE, Args().w(0x863).w(0xFE2C)); // LoadMask
-														if (c.g8(0xFC2E) != 221) {
-															if (c.g8(0xFC2E) == 24) {
+														if (c.g8(g_overviewFrom) != 221) {
+															if (c.g8(g_overviewFrom) == 24) {
 																c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x10B).w(0x108).w(0x0).w(0x2F86).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 																c.s8(0xFBE0, 1);
 																c.s16(0xFB8E, 0x11D);
@@ -10531,8 +10532,8 @@ void OverviewSetupB(Ctx &c) {
 														c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x13).w(0x1).w(0x172).w(0x104).w(0x188).w(0x116).w(0x1).w(0x187).w(0x115).w(0x11)); // DefineHotspot " "
 														c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D9)).w(0x14).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Buch"
 														c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23DE)).w(0x15).w(0x1).w(0x64).w(0x17C).w(0x72).w(0x187).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Landkarte"
-														c.s8(0xFBF7, 12);
-														c.s16(0xE0C0, 0x134);
+														c.s8(g_numWaypoints, 12);
+														c.s16(g_waypoints, 0x134);
 														c.s16(0xE0C2, 0x108);
 														c.s16(0xE0C4, 0x138);
 														c.s16(0xE0C6, 0x10C);
@@ -10562,10 +10563,10 @@ void OverviewSetupB(Ctx &c) {
 														}
 														c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 													} else {
-														if (c.g8(0xFC29) == 24) {
+														if (c.g8(g_overviewPos) == 24) {
 															c.callFar(5, 0x20CE, Args().w(0x864).w(0x1DE4)); // LoadMask
-															if (c.g8(0xFC2E) != 23) {
-																if (c.g8(0xFC2E) == 192) {
+															if (c.g8(g_overviewFrom) != 23) {
+																if (c.g8(g_overviewFrom) == 192) {
 																	c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xBA).w(0xFF).w(0x0).w(0x2F86).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 																	c.s8(0xFBE0, 1);
 																	c.s16(0xFB8E, 0xC8);
@@ -10583,8 +10584,8 @@ void OverviewSetupB(Ctx &c) {
 															c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x13).w(0x1).w(0xE8).w(0xEF).w(0xFA).w(0x101).w(0x1).w(0xF9).w(0x100).w(0x11)); // DefineHotspot " "
 															c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D9)).w(0x14).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Buch"
 															c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23DE)).w(0x15).w(0x1).w(0x64).w(0x17C).w(0x72).w(0x187).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Landkarte"
-															c.s8(0xFBF7, 4);
-															c.s16(0xE0C0, 0xD5);
+															c.s8(g_numWaypoints, 4);
+															c.s16(g_waypoints, 0xD5);
 															c.s16(0xE0C2, 0xFF);
 															c.s16(0xE0C4, 0xDB);
 															c.s16(0xE0C6, 0x100);
@@ -10598,10 +10599,10 @@ void OverviewSetupB(Ctx &c) {
 															}
 															c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 														} else {
-															if (c.g8(0xFC29) == 25) {
+															if (c.g8(g_overviewPos) == 25) {
 																c.callFar(5, 0x20CE, Args().w(0x864).w(0x3D7A)); // LoadMask
-																if (c.g8(0xFC2E) != 192) {
-																	if (c.g8(0xFC2E) == 26) {
+																if (c.g8(g_overviewFrom) != 192) {
+																	if (c.g8(g_overviewFrom) == 26) {
 																		c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x5D).w(0x115).w(0x0).w(0x2F86).w(0x55).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 																		c.s8(0xFBE0, 1);
 																		c.s16(0xFB8E, 0x4D);
@@ -10619,8 +10620,8 @@ void OverviewSetupB(Ctx &c) {
 																c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x13).w(0x1).w(0x47).w(0x108).w(0x5B).w(0x116).w(0x1).w(0x5D).w(0x115).w(0x11)); // DefineHotspot " "
 																c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D9)).w(0x14).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Buch"
 																c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23DE)).w(0x15).w(0x1).w(0x64).w(0x17C).w(0x72).w(0x187).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Landkarte"
-																c.s8(0xFBF7, 4);
-																c.s16(0xE0C0, 0x22);
+																c.s8(g_numWaypoints, 4);
+																c.s16(g_waypoints, 0x22);
 																c.s16(0xE0C2, 0x100);
 																c.s16(0xE0C4, 0x25);
 																c.s16(0xE0C6, 0x113);
@@ -10634,11 +10635,11 @@ void OverviewSetupB(Ctx &c) {
 																}
 																c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 															} else {
-																if (c.g8(0xFC29) == 26) {
+																if (c.g8(g_overviewPos) == 26) {
 																	c.callFar(5, 0x20CE, Args().w(0x864).w(0x5CE4)); // LoadMask
-																	if (c.g8(0xFC2E) != 25) {
-																		if (c.g8(0xFC2E) != 27) {
-																			if (c.g8(0xFC2E) == 164) {
+																	if (c.g8(g_overviewFrom) != 25) {
+																		if (c.g8(g_overviewFrom) != 27) {
+																			if (c.g8(g_overviewFrom) == 164) {
 																				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xE5).w(0x108).w(0x0).w(0x2F86).w(0x44).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 																				c.s8(0xFBE0, 1);
 																				c.s16(0xFB8E, 0xCD);
@@ -10664,8 +10665,8 @@ void OverviewSetupB(Ctx &c) {
 																	c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x14).w(0x1).w(0xE7).w(0x114).w(0xF7).w(0x124).w(0x1).w(0xFB).w(0x123).w(0x11)); // DefineHotspot " "
 																	c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D9)).w(0x15).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Buch"
 																	c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23DE)).w(0x16).w(0x1).w(0x64).w(0x17C).w(0x72).w(0x187).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Landkarte"
-																	c.s8(0xFBF7, 4);
-																	c.s16(0xE0C0, 0xCB);
+																	c.s8(g_numWaypoints, 4);
+																	c.s16(g_waypoints, 0xCB);
 																	c.s16(0xE0C2, 0x122);
 																	c.s16(0xE0C4, 0xCB);
 																	c.s16(0xE0C6, 0x123);
@@ -10680,10 +10681,10 @@ void OverviewSetupB(Ctx &c) {
 																	}
 																	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
 																} else {
-																	if (c.g8(0xFC29) == 27) {
+																	if (c.g8(g_overviewPos) == 27) {
 																		c.callFar(5, 0x20CE, Args().w(0x864).w(0x7CDE)); // LoadMask
-																		if (c.g8(0xFC2E) != 26) {
-																			if (c.g8(0xFC2E) == 28) {
+																		if (c.g8(g_overviewFrom) != 26) {
+																			if (c.g8(g_overviewFrom) == 28) {
 																				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x16C).w(0x12A).w(0x0).w(0x2F86).w(0x55).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 																				c.s8(0xFBE0, 1);
 																				c.s16(0xFB8E, 0x161);
@@ -10701,7 +10702,7 @@ void OverviewSetupB(Ctx &c) {
 																		c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x13).w(0x1).w(0x15D).w(0x11B).w(0x16F).w(0x12B).w(0x1).w(0x16C).w(0x12A).w(0x11)); // DefineHotspot " "
 																		c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D9)).w(0x14).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Buch"
 																		c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23DE)).w(0x15).w(0x1).w(0x64).w(0x17C).w(0x72).w(0x187).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Landkarte"
-																		c.s8(0xFBF7, 2);
+																		c.s8(g_numWaypoints, 2);
 																		c.s16(0xE164, 0x3E7);
 																		c.callFar(22, 0x9482, Args().w(0x1).w(0x13C).w(0x114).w(0x0).w(0xAA).w(0x46B5).w(0x0)); // PlaceBackgroundObject
 																		if (!c.g8(0x2418)) {
@@ -10712,14 +10713,14 @@ void OverviewSetupB(Ctx &c) {
 																		}
 																		c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 																	} else {
-																		if (c.g8(0xFC29) == 28) {
+																		if (c.g8(g_overviewPos) == 28) {
 																			c.callFar(5, 0x20CE, Args().w(0x864).w(0x9BEA)); // LoadMask
-																			if (c.g8(0xFC2E) != 135) {
-																				if (c.g8(0xFC2E) != 235) {
-																					if (c.g8(0xFC2E) != 27) {
-																						if (c.g8(0xFC2E) != 30) {
-																							if (c.g8(0xFC2E) != 29) {
-																								if (c.g8(0xFC2E) == 21) {
+																			if (c.g8(g_overviewFrom) != 135) {
+																				if (c.g8(g_overviewFrom) != 235) {
+																					if (c.g8(g_overviewFrom) != 27) {
+																						if (c.g8(g_overviewFrom) != 30) {
+																							if (c.g8(g_overviewFrom) != 29) {
+																								if (c.g8(g_overviewFrom) == 21) {
 																									c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x203).w(0x11A).w(0x0).w(0x2F86).w(0x44).w(0x6).w(0x4).w(0x1).w(0x0)); // ObjectInit
 																									c.s8(0xFBE0, 1);
 																									c.s16(0xFB8E, 0x1E7);
@@ -10769,8 +10770,8 @@ void OverviewSetupB(Ctx &c) {
 																			c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x17).w(0x1).w(0x17E).w(0x13D).w(0x191).w(0x153).w(0x1).w(0x19D).w(0x138).w(0x66)); // DefineHotspot " "
 																			c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D9)).w(0x18).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Buch"
 																			c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23DE)).w(0x19).w(0x1).w(0x64).w(0x17C).w(0x72).w(0x187).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Landkarte"
-																			c.s8(0xFBF7, 10);
-																			c.s16(0xE0C0, 0x1DC);
+																			c.s8(g_numWaypoints, 10);
+																			c.s16(g_waypoints, 0x1DC);
 																			c.s16(0xE0C2, 0x13D);
 																			c.s16(0xE0C4, 0x1EB);
 																			c.s16(0xE0C6, 0x13D);
@@ -10799,10 +10800,10 @@ void OverviewSetupB(Ctx &c) {
 																			}
 																			c.callFar(4, 0x1F4A, Args().w(0x8)); // RoomLoop
 																		} else {
-																			if (c.g8(0xFC29) == 29) {
+																			if (c.g8(g_overviewPos) == 29) {
 																				c.callFar(5, 0x20CE, Args().w(0x864).w(0xBE28)); // LoadMask
-																				if (c.g8(0xFC2E) != 28) {
-																					if (c.g8(0xFC2E) == 164) {
+																				if (c.g8(g_overviewFrom) != 28) {
+																					if (c.g8(g_overviewFrom) == 164) {
 																						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x272).w(0x10A).w(0x0).w(0x2F86).w(0x22).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 																						c.s8(0xFBE0, 1);
 																						c.s16(0xFB8E, 0x255);
@@ -10820,8 +10821,8 @@ void OverviewSetupB(Ctx &c) {
 																				c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x13).w(0x1).w(0x24B).w(0x116).w(0x25E).w(0x12E).w(0x1).w(0x272).w(0x10A).w(0x11)); // DefineHotspot " "
 																				c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D9)).w(0x14).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Buch"
 																				c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23DE)).w(0x15).w(0x1).w(0x64).w(0x17C).w(0x72).w(0x187).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Landkarte"
-																				c.s8(0xFBF7, 3);
-																				c.s16(0xE0C0, 0x24F);
+																				c.s8(g_numWaypoints, 3);
+																				c.s16(g_waypoints, 0x24F);
 																				c.s16(0xE0C2, 0x12D);
 																				c.s16(0xE160, 0x3E7);
 																				c.s16(0xE164, 0x12B);
@@ -10834,10 +10835,10 @@ void OverviewSetupB(Ctx &c) {
 																				}
 																				c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 																			} else {
-																				if (c.g8(0xFC29) == 30) {
+																				if (c.g8(g_overviewPos) == 30) {
 																					c.callFar(5, 0x20CE, Args().w(0x864).w(0xDDFE)); // LoadMask
-																					if (c.g8(0xFC2E) != 28) {
-																						if (c.g8(0xFC2E) == 31) {
+																					if (c.g8(g_overviewFrom) != 28) {
+																						if (c.g8(g_overviewFrom) == 31) {
 																							c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x226).w(0x171).w(0x0).w(0x2F86).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 																							c.s8(0xFBE0, 1);
 																							c.s16(0xFB8E, 0x23B);
@@ -10855,8 +10856,8 @@ void OverviewSetupB(Ctx &c) {
 																					c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x13).w(0x1).w(0x235).w(0x14D).w(0x246).w(0x15A).w(0x1).w(0x231).w(0x159).w(0x55)); // DefineHotspot " "
 																					c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D9)).w(0x14).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Buch"
 																					c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23DE)).w(0x15).w(0x1).w(0x64).w(0x17C).w(0x72).w(0x187).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Landkarte"
-																					c.s8(0xFBF7, 7);
-																					c.s16(0xE0C0, 0x245);
+																					c.s8(g_numWaypoints, 7);
+																					c.s16(g_waypoints, 0x245);
 																					c.s16(0xE0C2, 0x159);
 																					c.s16(0xE0C4, 0x24B);
 																					c.s16(0xE0C6, 0x15F);
@@ -10876,10 +10877,10 @@ void OverviewSetupB(Ctx &c) {
 																					}
 																					c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 																				} else {
-																					if (c.g8(0xFC29) == 31) {
+																					if (c.g8(g_overviewPos) == 31) {
 																						c.callFar(5, 0x20CE, Args().w(0x864).w(0xFE33)); // LoadMask
-																						if (c.g8(0xFC2E) != 30) {
-																							if (c.g8(0xFC2E) == 33) {
+																						if (c.g8(g_overviewFrom) != 30) {
+																							if (c.g8(g_overviewFrom) == 33) {
 																								c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1AA).w(0x176).w(0x0).w(0x2F86).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 																								c.s8(0xFBE0, 1);
 																								c.s16(0xFB8E, 0x1BD);
@@ -10897,7 +10898,7 @@ void OverviewSetupB(Ctx &c) {
 																						c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x13).w(0x1).w(0x1F7).w(0x162).w(0x20D).w(0x178).w(0x1).w(0x209).w(0x176).w(0x11)); // DefineHotspot " "
 																						c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D9)).w(0x14).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Buch"
 																						c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23DE)).w(0x15).w(0x1).w(0x64).w(0x17C).w(0x72).w(0x187).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Landkarte"
-																						c.s8(0xFBF7, 2);
+																						c.s8(g_numWaypoints, 2);
 																						c.s16(0xE164, 0x3E7);
 																						c.callFar(22, 0x9482, Args().w(0x1).w(0x1AC).w(0x160).w(0x0).w(0xAA).w(0xA7DD).w(0x0)); // PlaceBackgroundObject
 																						if (!c.g8(0x2418)) {
@@ -10908,10 +10909,10 @@ void OverviewSetupB(Ctx &c) {
 																						}
 																						c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 																					} else {
-																						if (c.g8(0xFC29) == 33) {
+																						if (c.g8(g_overviewPos) == 33) {
 																							c.callFar(5, 0x20CE, Args().w(0x865).w(0x1DE5)); // LoadMask
-																							if (c.g8(0xFC2E) != 31) {
-																								if (c.g8(0xFC2E) == 34) {
+																							if (c.g8(g_overviewFrom) != 31) {
+																								if (c.g8(g_overviewFrom) == 34) {
 																									c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x12E).w(0x153).w(0x0).w(0x2F86).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 																									c.s8(0xFBE0, 1);
 																									c.s16(0xFB8E, 0x13E);
@@ -10928,8 +10929,8 @@ void OverviewSetupB(Ctx &c) {
 																							c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x13).w(0x1).w(0x156).w(0x143).w(0x168).w(0x154).w(0x1).w(0x169).w(0x161).w(0x11)); // DefineHotspot " "
 																							c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D9)).w(0x14).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Buch"
 																							c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23DE)).w(0x15).w(0x1).w(0x64).w(0x17C).w(0x72).w(0x187).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Landkarte"
-																							c.s8(0xFBF7, 3);
-																							c.s16(0xE0C0, 0x15B);
+																							c.s8(g_numWaypoints, 3);
+																							c.s16(g_waypoints, 0x15B);
 																							c.s16(0xE0C2, 0x153);
 																							c.s16(0xE164, 0x3E7);
 																							c.callFar(22, 0x9482, Args().w(0x1).w(0x130).w(0x136).w(0x0).w(0xAA).w(0xBBCD).w(0x0)); // PlaceBackgroundObject
@@ -10941,10 +10942,10 @@ void OverviewSetupB(Ctx &c) {
 																							}
 																							c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 																						} else {
-																							if (c.g8(0xFC29) == 135) {
+																							if (c.g8(g_overviewPos) == 135) {
 																								c.callFar(5, 0x20CE, Args().w(0x865).w(0x3DC0)); // LoadMask
-																								if (c.g8(0xFC2E) != 28) {
-																									if (c.g8(0xFC2E) == 36) {
+																								if (c.g8(g_overviewFrom) != 28) {
+																									if (c.g8(g_overviewFrom) == 36) {
 																										c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xD6).w(0x162).w(0x0).w(0x2F86).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 																										c.s8(0xFBE0, 1);
 																										c.s16(0xFB8E, 0xE8);
@@ -10962,7 +10963,7 @@ void OverviewSetupB(Ctx &c) {
 																								c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x13).w(0x1).w(0x106).w(0x14E).w(0x116).w(0x162).w(0x1).w(0x119).w(0x162).w(0x11)); // DefineHotspot " "
 																								c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D9)).w(0x14).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Buch"
 																								c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23DE)).w(0x15).w(0x1).w(0x64).w(0x17C).w(0x72).w(0x187).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Landkarte"
-																								c.s8(0xFBF7, 2);
+																								c.s8(g_numWaypoints, 2);
 																								c.s16(0xE164, 0x3E7);
 																								c.callFar(22, 0x9482, Args().w(0x1).w(0xCF).w(0x148).w(0x0).w(0xAA).w(0xC7D3).w(0x0)); // PlaceBackgroundObject
 																								if (!c.g8(0x2418)) {
@@ -10973,9 +10974,9 @@ void OverviewSetupB(Ctx &c) {
 																								}
 																								c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 																							} else {
-																								if (c.g8(0xFC29) == 235) {
+																								if (c.g8(g_overviewPos) == 235) {
 																									c.callFar(5, 0x20CE, Args().w(0x865).w(0x5D56)); // LoadMask
-																									if (c.g8(0xFC2E) == 28) {
+																									if (c.g8(g_overviewFrom) == 28) {
 																										c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x120).w(0x17A).w(0x0).w(0x2F86).w(0x55).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 																										c.s8(0xFBE0, 1);
 																										c.s16(0xFB8E, 0x115);
@@ -10985,8 +10986,8 @@ void OverviewSetupB(Ctx &c) {
 																									c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x12).w(0x1).w(0x10F).w(0x16A).w(0x123).w(0x17A).w(0x1).w(0x120).w(0x17A).w(0x55)); // DefineHotspot " "
 																									c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D9)).w(0x13).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Buch"
 																									c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23DE)).w(0x14).w(0x1).w(0x64).w(0x17C).w(0x72).w(0x187).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Landkarte"
-																									c.s8(0xFBF7, 3);
-																									c.s16(0xE0C0, 0xEC);
+																									c.s8(g_numWaypoints, 3);
+																									c.s16(g_waypoints, 0xEC);
 																									c.s16(0xE0C2, 0x179);
 																									c.s16(0xE160, 0x3E7);
 																									c.s16(0xE164, 0x178);
@@ -10999,9 +11000,9 @@ void OverviewSetupB(Ctx &c) {
 																									}
 																									c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
 																								} else {
-																									if (c.g8(0xFC29) == 36) {
+																									if (c.g8(g_overviewPos) == 36) {
 																										c.callFar(5, 0x20CE, Args().w(0x865).w(0x7CFA)); // LoadMask
-																										if (c.g8(0xFC2E) == 135) {
+																										if (c.g8(g_overviewFrom) == 135) {
 																											c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xBF).w(0x158).w(0x0).w(0x2F86).w(0x55).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 																											c.s8(0xFBE0, 1);
 																											c.s16(0xFB8E, 0xA4);
@@ -11011,8 +11012,8 @@ void OverviewSetupB(Ctx &c) {
 																										c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D7)).w(0x12).w(0x1).w(0xA2).w(0x154).w(0xBD).w(0x171).w(0x1).w(0xBF).w(0x158).w(0x55)); // DefineHotspot " "
 																										c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23D9)).w(0x13).w(0x1).w(0x37).w(0x88).w(0x41).w(0x92).w(0x1).w(0x0).w(0x0).w(0x11)); // DefineHotspot "Buch"
 																										c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x23DE)).w(0x14).w(0x1).w(0x64).w(0x17C).w(0x72).w(0x187).w(0x1).w(0x72).w(0x180).w(0x11)); // DefineHotspot "Landkarte"
-																										c.s8(0xFBF7, 3);
-																										c.s16(0xE0C0, 0x98);
+																										c.s8(g_numWaypoints, 3);
+																										c.s16(g_waypoints, 0x98);
 																										c.s16(0xE0C2, 0x17F);
 																										c.s16(0xE164, 0x3E7);
 																										c.callFar(22, 0x9482, Args().w(0x1).w(0x53).w(0x158).w(0x0).w(0xAA).w(0xDED3).w(0x0)); // PlaceBackgroundObject
@@ -11055,8 +11056,8 @@ void OverviewSetupB(Ctx &c) {
 
 // procedure Room01Enter   (2:0002), derived by tools/derive_setup.py
 void Room01Enter(Ctx &c) {
-	c.s8(0xFBF7, 9);
-	c.s16(0xE0C0, 0xAD);
+	c.s8(g_numWaypoints, 9);
+	c.s16(g_waypoints, 0xAD);
 	c.s16(0xE0C2, 0x105);
 	c.s16(0xE0C4, 0x133);
 	c.s16(0xE0C6, 0x11E);
@@ -11070,7 +11071,7 @@ void Room01Enter(Ctx &c) {
 	c.s16(0xE0D6, 0x118);
 	c.s16(0xE0D8, 0x58);
 	c.s16(0xE0DA, 0x104);
-	c.s8(0xFC04, 7);
+	c.s8(g_numObjects, 7);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x1).w(0x262).w(0x5A00).w(0x860).w(0x7AFD).w(0x8F0).w(0xD180)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0xD)); // RoomLoop
@@ -11090,8 +11091,8 @@ void Room01Enter(Ctx &c) {
 
 // procedure Room02Enter   (2:00F0), derived by tools/derive_setup.py
 void Room02Enter(Ctx &c) {
-	c.s8(0xFBF7, 12);
-	c.s16(0xE0C0, 0x1DB);
+	c.s8(g_numWaypoints, 12);
+	c.s16(g_waypoints, 0x1DB);
 	c.s16(0xE0C2, 0x16C);
 	c.s16(0xE0C4, 0x203);
 	c.s16(0xE0C6, 0x143);
@@ -11111,7 +11112,7 @@ void Room02Enter(Ctx &c) {
 	c.s16(0xE0E2, 0x13C);
 	c.s16(0xE0E4, 0x196);
 	c.s16(0xE0E6, 0x13B);
-	c.s8(0xFC04, 3);
+	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x2).w(0x264).w(0xFD9E).w(0x860).w(0x5886).w(0x8F0).w(0xD584)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x6)); // RoomLoop
@@ -11122,8 +11123,8 @@ void Room02Enter(Ctx &c) {
 
 // procedure Room03Enter   (2:01AF), derived by tools/derive_setup.py
 void Room03Enter(Ctx &c) {
-	c.s8(0xFBF7, 8);
-	c.s16(0xE0C0, 0x75);
+	c.s8(g_numWaypoints, 8);
+	c.s16(g_waypoints, 0x75);
 	c.s16(0xE0C2, 0x110);
 	c.s16(0xE0C4, 0xB0);
 	c.s16(0xE0C6, 0x126);
@@ -11135,7 +11136,7 @@ void Room03Enter(Ctx &c) {
 	c.s16(0xE0D2, 0xFD);
 	c.s16(0xE0D4, 0x1DA);
 	c.s16(0xE0D6, 0x126);
-	c.s8(0xFC04, 6);
+	c.s8(g_numObjects, 6);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	if (c.g8(0x23E7)) {
 		if (c.g8(0x23E4)) {
@@ -11169,8 +11170,8 @@ void Room03Enter(Ctx &c) {
 
 // procedure Room04Enter   (2:0309), derived by tools/derive_setup.py
 void Room04Enter(Ctx &c) {
-	c.s8(0xFBF7, 6);
-	c.s16(0xE0C0, 0xC);
+	c.s8(g_numWaypoints, 6);
+	c.s16(g_waypoints, 0xC);
 	c.s16(0xE0C2, 0x139);
 	c.s16(0xE0C4, 0xC);
 	c.s16(0xE0C6, 0xD6);
@@ -11178,7 +11179,7 @@ void Room04Enter(Ctx &c) {
 	c.s16(0xE0CA, 0x139);
 	c.s16(0xE0CC, 0x264);
 	c.s16(0xE0CE, 0x139);
-	c.s8(0xFC04, 3);
+	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x4).w(0x26E).w(0x32B0).w(0x85F).w(0x564A).w(0x8F0).w(0xDD8C)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
@@ -11187,8 +11188,8 @@ void Room04Enter(Ctx &c) {
 
 // procedure Room06Enter   (2:06E0), derived by tools/derive_setup.py
 void Room06Enter(Ctx &c) {
-	c.s8(0xFBF7, 6);
-	c.s16(0xE0C0, 0x1B5);
+	c.s8(g_numWaypoints, 6);
+	c.s16(g_waypoints, 0x1B5);
 	c.s16(0xE0C2, 0xEA);
 	c.s16(0xE0C4, 0x101);
 	c.s16(0xE0C6, 0xEA);
@@ -11196,7 +11197,7 @@ void Room06Enter(Ctx &c) {
 	c.s16(0xE0CA, 0xF9);
 	c.s16(0xE0CC, 0x1B5);
 	c.s16(0xE0CE, 0xD0);
-	c.s8(0xFC04, 3);
+	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x6).w(0x272).w(0xE12A).w(0x85F).w(0x34E4).w(0x8F0).w(0xE594)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
@@ -11209,8 +11210,8 @@ void Room06Enter(Ctx &c) {
 
 // procedure Room07Enter   (2:0765), derived by tools/derive_setup.py
 void Room07Enter(Ctx &c) {
-	c.s8(0xFBF7, 10);
-	c.s16(0xE0C0, 0x73);
+	c.s8(g_numWaypoints, 10);
+	c.s16(g_waypoints, 0x73);
 	c.s16(0xE0C2, 0x128);
 	c.s16(0xE0C4, 0x188);
 	c.s16(0xE0C6, 0x145);
@@ -11226,7 +11227,7 @@ void Room07Enter(Ctx &c) {
 	c.s16(0xE0DA, 0xF8);
 	c.s16(0xE0DC, 0x95);
 	c.s16(0xE0DE, 0xF8);
-	c.s8(0xFC04, 4);
+	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x7).w(0x274).w(0x9B1F).w(0x85F).w(0xEF6).w(0x8F0).w(0xE998)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x9)); // RoomLoop
@@ -11239,8 +11240,8 @@ void Room07Enter(Ctx &c) {
 
 // procedure Room08Enter   (2:081F), derived by tools/derive_setup.py
 void Room08Enter(Ctx &c) {
-	c.s8(0xFBF7, 2);
-	c.s8(0xFC04, 5);
+	c.s8(g_numWaypoints, 2);
+	c.s8(g_numObjects, 5);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x8).w(0x278).w(0x11B4).w(0x858).w(0x3B00).w(0x8F0).w(0xED9C)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x6)); // RoomLoop
@@ -11252,8 +11253,8 @@ void Room08Enter(Ctx &c) {
 
 // procedure Room09Enter   (2:0877), derived by tools/derive_setup.py
 void Room09Enter(Ctx &c) {
-	c.s8(0xFBF7, 2);
-	c.s8(0xFC04, 10);
+	c.s8(g_numWaypoints, 2);
+	c.s8(g_numObjects, 10);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x9).w(0x27B).w(0x4890).w(0x858).w(0x3B00).w(0x8F0).w(0xF1A0)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
@@ -11269,8 +11270,8 @@ void Room09Enter(Ctx &c) {
 
 // procedure Room0AaEnter   (2:0904), derived by tools/derive_setup.py
 void Room0AaEnter(Ctx &c) {
-	c.s8(0xFBF7, 2);
-	c.s8(0xFC04, 5);
+	c.s8(g_numWaypoints, 2);
+	c.s8(g_numObjects, 5);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0xA).w(0x27E).w(0x78BC).w(0x858).w(0x3B00).w(0x8F0).w(0xF5A4)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x0)); // RoomLoop
@@ -11281,12 +11282,12 @@ void Room0AaEnter(Ctx &c) {
 
 // procedure Room0AbEnter   (2:0955), derived by tools/derive_setup.py
 void Room0AbEnter(Ctx &c) {
-	c.s8(0xFBF7, 4);
-	c.s16(0xE0C0, 0x52);
+	c.s8(g_numWaypoints, 4);
+	c.s16(g_waypoints, 0x52);
 	c.s16(0xE0C2, 0x137);
 	c.s16(0xE0C4, 0x11A);
 	c.s16(0xE0C6, 0x13F);
-	c.s8(0xFC04, 4);
+	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0xA).w(0x4C4).w(0xB400).w(0x85C).w(0x3AAA).w(0x8F0).w(0xF5A4)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
@@ -11297,10 +11298,10 @@ void Room0AbEnter(Ctx &c) {
 
 // procedure Room0BEnter   (2:09B9), derived by tools/derive_setup.py
 void Room0BEnter(Ctx &c) {
-	c.s8(0xFBF7, 3);
-	c.s16(0xE0C0, 0x14D);
+	c.s8(g_numWaypoints, 3);
+	c.s16(g_waypoints, 0x14D);
 	c.s16(0xE0C2, 0xDF);
-	c.s8(0xFC04, 8);
+	c.s8(g_numObjects, 8);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0xB).w(0x281).w(0xA7ED).w(0x85E).w(0xEC02).w(0x8F0).w(0xF9A8)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
@@ -11316,12 +11317,12 @@ void Room0BEnter(Ctx &c) {
 
 // procedure Room0CEnter   (2:0A48), derived by tools/derive_setup.py
 void Room0CEnter(Ctx &c) {
-	c.s8(0xFBF7, 4);
-	c.s16(0xE0C0, 0x1BF);
+	c.s8(g_numWaypoints, 4);
+	c.s16(g_waypoints, 0x1BF);
 	c.s16(0xE0C2, 0x13D);
 	c.s16(0xE0C4, 0xC1);
 	c.s16(0xE0C6, 0x143);
-	c.s8(0xFC04, 3);
+	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0xC).w(0x285).w(0x2B24).w(0x85E).w(0xAD92).w(0x8F0).w(0xFDAC)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0xC)); // RoomLoop
@@ -11340,12 +11341,12 @@ void Room0CEnter(Ctx &c) {
 
 // procedure Room0DEnter   (2:0ADF), derived by tools/derive_setup.py
 void Room0DEnter(Ctx &c) {
-	c.s8(0xFBF7, 4);
-	c.s16(0xE0C0, 0xAC);
+	c.s8(g_numWaypoints, 4);
+	c.s16(g_waypoints, 0xAC);
 	c.s16(0xE0C2, 0x141);
 	c.s16(0xE0C4, 0x1AA);
 	c.s16(0xE0C6, 0x13B);
-	c.s8(0xFC04, 3);
+	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0xD).w(0x288).w(0xA1AA).w(0x85E).w(0x8E2E).w(0x8F0).w(0xFDAC)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
@@ -11360,8 +11361,8 @@ void Room0DEnter(Ctx &c) {
 // procedure Room0EEnter   (2:0B53), derived by tools/derive_setup.py
 void Room0EEnter(Ctx &c) {
 	if (c.g8(0x241E)) {
-		c.s8(0xFBF7, 6);
-		c.s16(0xE0C0, 0x1BF);
+		c.s8(g_numWaypoints, 6);
+		c.s16(g_waypoints, 0x1BF);
 		c.s16(0xE0C2, 0x13D);
 		c.s16(0xE0C4, 0xE3);
 		c.s16(0xE0C6, 0x143);
@@ -11370,13 +11371,13 @@ void Room0EEnter(Ctx &c) {
 		c.s16(0xE0CC, 0xC0);
 		c.s16(0xE0CE, 0x143);
 	} else {
-		c.s8(0xFBF7, 4);
-		c.s16(0xE0C0, 0x1BF);
+		c.s8(g_numWaypoints, 4);
+		c.s16(g_waypoints, 0x1BF);
 		c.s16(0xE0C2, 0x13D);
 		c.s16(0xE0C4, 0xC1);
 		c.s16(0xE0C6, 0x143);
 	}
-	c.s8(0xFC04, 3);
+	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	if (c.g8(0x241E)) {
 		c.callFar(2, 0x3818, Args().w(0xE).w(0x28C).w(0x1930).w(0x85E).w(0x6F20).w(0x8F0).w(0xFDAC)); // LoadRoom
@@ -11396,10 +11397,10 @@ void Room0EEnter(Ctx &c) {
 
 // procedure Room0FaEnter   (2:0CC2), derived by tools/derive_setup.py
 void Room0FaEnter(Ctx &c) {
-	c.s8(0xFBF7, 3);
-	c.s16(0xE0C0, 0xFA);
+	c.s8(g_numWaypoints, 3);
+	c.s16(g_waypoints, 0xFA);
 	c.s16(0xE0C2, 0x132);
-	c.s8(0xFC04, 8);
+	c.s8(g_numObjects, 8);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0xF).w(0x535).w(0x3441).w(0x859).w(0x349A).w(0x8F0).w(0xF9A8)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
@@ -11415,10 +11416,10 @@ void Room0FaEnter(Ctx &c) {
 
 // procedure Room0FbEnter   (2:0C35), derived by tools/derive_setup.py
 void Room0FbEnter(Ctx &c) {
-	c.s8(0xFBF7, 3);
-	c.s16(0xE0C0, 0xFA);
+	c.s8(g_numWaypoints, 3);
+	c.s16(g_waypoints, 0xFA);
 	c.s16(0xE0C2, 0x132);
-	c.s8(0xFC04, 9);
+	c.s8(g_numObjects, 9);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0xF).w(0x28F).w(0x9134).w(0x85E).w(0x4F2E).w(0x8F0).w(0xF9A8)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
@@ -11433,8 +11434,8 @@ void Room0FbEnter(Ctx &c) {
 
 // procedure Room10Enter   (2:0D51), derived by tools/derive_setup.py
 void Room10Enter(Ctx &c) {
-	c.s8(0xFBF7, 2);
-	c.s8(0xFC04, 3);
+	c.s8(g_numWaypoints, 2);
+	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x10).w(0x293).w(0xD9A).w(0x858).w(0x3B00).w(0x8F1).w(0x1B0)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
@@ -11443,12 +11444,12 @@ void Room10Enter(Ctx &c) {
 
 // procedure Room11Enter   (2:0D8A), derived by tools/derive_setup.py
 void Room11Enter(Ctx &c) {
-	c.s8(0xFBF7, 4);
-	c.s16(0xE0C0, 0xAC);
+	c.s8(g_numWaypoints, 4);
+	c.s16(g_waypoints, 0xAC);
 	c.s16(0xE0C2, 0x141);
 	c.s16(0xE0C4, 0x189);
 	c.s16(0xE0C6, 0x15A);
-	c.s8(0xFC04, 3);
+	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x11).w(0x294).w(0x122B).w(0x85E).w(0x2FC4).w(0x8F0).w(0xFDAC)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
@@ -11461,12 +11462,12 @@ void Room11Enter(Ctx &c) {
 
 // procedure Room12Enter   (2:0DF7), derived by tools/derive_setup.py
 void Room12Enter(Ctx &c) {
-	c.s8(0xFBF7, 4);
-	c.s16(0xE0C0, 0x1BF);
+	c.s8(g_numWaypoints, 4);
+	c.s16(g_waypoints, 0x1BF);
 	c.s16(0xE0C2, 0x13D);
 	c.s16(0xE0C4, 0xC1);
 	c.s16(0xE0C6, 0x143);
-	c.s8(0xFC04, 4);
+	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x12).w(0x297).w(0x85A0).w(0x85E).w(0xAD92).w(0x8F0).w(0xFDAC)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x6)); // RoomLoop
@@ -11480,12 +11481,12 @@ void Room12Enter(Ctx &c) {
 
 // procedure Room13Enter   (2:0E70), derived by tools/derive_setup.py
 void Room13Enter(Ctx &c) {
-	c.s8(0xFBF7, 4);
-	c.s16(0xE0C0, 0x1BF);
+	c.s8(g_numWaypoints, 4);
+	c.s16(g_waypoints, 0x1BF);
 	c.s16(0xE0C2, 0x13D);
 	c.s16(0xE0C4, 0xC1);
 	c.s16(0xE0C6, 0x143);
-	c.s8(0xFC04, 4);
+	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x13).w(0x29A).w(0xFF37).w(0x85E).w(0xAD92).w(0x8F0).w(0xFDAC)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
@@ -11500,8 +11501,8 @@ void Room13Enter(Ctx &c) {
 
 // procedure Room14Enter   (2:0EF0), derived by tools/derive_setup.py
 void Room14Enter(Ctx &c) {
-	c.s8(0xFBF7, 2);
-	c.s8(0xFC04, 9);
+	c.s8(g_numWaypoints, 2);
+	c.s8(g_numObjects, 9);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x14).w(0x29E).w(0x7668).w(0x85E).w(0x106C).w(0x8F0).w(0xF9A8)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
@@ -11518,8 +11519,8 @@ void Room14Enter(Ctx &c) {
 
 // procedure Room15Enter   (2:0F7F), derived by tools/derive_setup.py
 void Room15Enter(Ctx &c) {
-	c.s8(0xFBF7, 2);
-	c.s8(0xFC04, 4);
+	c.s8(g_numWaypoints, 2);
+	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x15).w(0x2A1).w(0xF903).w(0x858).w(0x3B00).w(0x8F1).w(0x5B4)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
@@ -11529,8 +11530,8 @@ void Room15Enter(Ctx &c) {
 
 // procedure Room16Enter   (2:0FC4), derived by tools/derive_setup.py
 void Room16Enter(Ctx &c) {
-	c.s8(0xFBF7, 10);
-	c.s16(0xE0C0, 0x115);
+	c.s8(g_numWaypoints, 10);
+	c.s16(g_waypoints, 0x115);
 	c.s16(0xE0C2, 0x140);
 	c.s16(0xE0C4, 0x115);
 	c.s16(0xE0C6, 0x11A);
@@ -11546,7 +11547,7 @@ void Room16Enter(Ctx &c) {
 	c.s16(0xE0DA, 0xF1);
 	c.s16(0xE0DC, 0x136);
 	c.s16(0xE0DE, 0xF1);
-	c.s8(0xFC04, 5);
+	c.s8(g_numObjects, 5);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x16).w(0x2A4).w(0xE532).w(0x85C).w(0x193C).w(0x8F1).w(0x9B8)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x9)); // RoomLoop
@@ -11557,8 +11558,8 @@ void Room16Enter(Ctx &c) {
 
 // procedure Room17Enter   (2:1075), derived by tools/derive_setup.py
 void Room17Enter(Ctx &c) {
-	c.s8(0xFBF7, 2);
-	c.s8(0xFC04, 9);
+	c.s8(g_numWaypoints, 2);
+	c.s8(g_numObjects, 9);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x17).w(0x2A7).w(0xBA1F).w(0x858).w(0x3B00).w(0x8F1).w(0xDBC)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x2)); // RoomLoop
@@ -11573,8 +11574,8 @@ void Room17Enter(Ctx &c) {
 
 // procedure Room18Enter   (2:10F6), derived by tools/derive_setup.py
 void Room18Enter(Ctx &c) {
-	c.s8(0xFBF7, 11);
-	c.s16(0xE0C0, 0x97);
+	c.s8(g_numWaypoints, 11);
+	c.s16(g_waypoints, 0x97);
 	c.s16(0xE0C2, 0x186);
 	c.s16(0xE0C4, 0x97);
 	c.s16(0xE0C6, 0x164);
@@ -11592,7 +11593,7 @@ void Room18Enter(Ctx &c) {
 	c.s16(0xE0DE, 0x16B);
 	c.s16(0xE0E0, 0x261);
 	c.s16(0xE0E2, 0x14C);
-	c.s8(0xFC04, 7);
+	c.s8(g_numObjects, 7);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x18).w(0x4C7).w(0xE1C9).w(0x85B).w(0xF51A).w(0x8F1).w(0x11C0)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
@@ -11605,8 +11606,8 @@ void Room18Enter(Ctx &c) {
 
 // procedure Room19Enter   (2:11CB), derived by tools/derive_setup.py
 void Room19Enter(Ctx &c) {
-	c.s8(0xFBF7, 10);
-	c.s16(0xE0C0, 0x76);
+	c.s8(g_numWaypoints, 10);
+	c.s16(g_waypoints, 0x76);
 	c.s16(0xE0C2, 0x15F);
 	c.s16(0xE0C4, 0x121);
 	c.s16(0xE0C6, 0x168);
@@ -11622,7 +11623,7 @@ void Room19Enter(Ctx &c) {
 	c.s16(0xE0DA, 0x15F);
 	c.s16(0xE0DC, 0x56);
 	c.s16(0xE0DE, 0x13D);
-	c.s8(0xFC04, 4);
+	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x19).w(0x4CA).w(0xF86B).w(0x85B).w(0xCDE5).w(0x8F1).w(0x15C4)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0xB)); // RoomLoop
@@ -11633,12 +11634,12 @@ void Room19Enter(Ctx &c) {
 
 // procedure Room1AEnter   (2:1277), derived by tools/derive_setup.py
 void Room1AEnter(Ctx &c) {
-	c.s8(0xFBF7, 4);
-	c.s16(0xE0C0, 0xBC);
+	c.s8(g_numWaypoints, 4);
+	c.s16(g_waypoints, 0xBC);
 	c.s16(0xE0C2, 0x184);
 	c.s16(0xE0C4, 0xBC);
 	c.s16(0xE0C6, 0x172);
-	c.s8(0xFC04, 4);
+	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x1A).w(0x4CE).w(0x43AB).w(0x85B).w(0xAD2A).w(0x8F1).w(0x19C8)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
@@ -11648,8 +11649,8 @@ void Room1AEnter(Ctx &c) {
 
 // procedure Room1BEnter   (2:12D4), derived by tools/derive_setup.py
 void Room1BEnter(Ctx &c) {
-	c.s8(0xFBF7, 16);
-	c.s16(0xE0C0, 0xA8);
+	c.s8(g_numWaypoints, 16);
+	c.s16(g_waypoints, 0xA8);
 	c.s16(0xE0C2, 0xBA);
 	c.s16(0xE0C4, 0x97);
 	c.s16(0xE0C6, 0xCB);
@@ -11677,7 +11678,7 @@ void Room1BEnter(Ctx &c) {
 	c.s16(0xE0F2, 0xFF);
 	c.s16(0xE0F4, 0x21C);
 	c.s16(0xE0F6, 0xFF);
-	c.s8(0xFC04, 5);
+	c.s8(g_numObjects, 5);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x1B).w(0x2AA).w(0xD7B9).w(0x85D).w(0xE640).w(0x8F1).w(0x1DCC)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0xA)); // RoomLoop
@@ -11690,8 +11691,8 @@ void Room1BEnter(Ctx &c) {
 
 // procedure Room1CEnter   (2:13DB), derived by tools/derive_setup.py
 void Room1CEnter(Ctx &c) {
-	c.s8(0xFBF7, 8);
-	c.s16(0xE0C0, 0xB9);
+	c.s8(g_numWaypoints, 8);
+	c.s16(g_waypoints, 0xB9);
 	c.s16(0xE0C2, 0x164);
 	c.s16(0xE0C4, 0x10D);
 	c.s16(0xE0C6, 0x164);
@@ -11703,7 +11704,7 @@ void Room1CEnter(Ctx &c) {
 	c.s16(0xE0D2, 0x9D);
 	c.s16(0xE0D4, 0x8F);
 	c.s16(0xE0D6, 0x164);
-	c.s8(0xFC04, 3);
+	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x1C).w(0x2AD).w(0xE1F8).w(0x85D).w(0xC215).w(0x8F1).w(0x21D0)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
@@ -11713,8 +11714,8 @@ void Room1CEnter(Ctx &c) {
 
 // procedure Room1DEnter   (2:1463), derived by tools/derive_setup.py
 void Room1DEnter(Ctx &c) {
-	c.s8(0xFBF7, 12);
-	c.s16(0xE0C0, 0x86);
+	c.s8(g_numWaypoints, 12);
+	c.s16(g_waypoints, 0x86);
 	c.s16(0xE0C2, 0x15D);
 	c.s16(0xE0C4, 0xFF);
 	c.s16(0xE0C6, 0x148);
@@ -11734,7 +11735,7 @@ void Room1DEnter(Ctx &c) {
 	c.s16(0xE0E2, 0xA6);
 	c.s16(0xE0E4, 0xC3);
 	c.s16(0xE0E6, 0xA0);
-	c.s8(0xFC04, 3);
+	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x1D).w(0x2B1).w(0xA5FA).w(0x85D).w(0x9C83).w(0x8F1).w(0x25D4)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
@@ -11743,8 +11744,8 @@ void Room1DEnter(Ctx &c) {
 
 // procedure Room1EEnter   (2:1514), derived by tools/derive_setup.py
 void Room1EEnter(Ctx &c) {
-	c.s8(0xFBF7, 12);
-	c.s16(0xE0C0, 0x49);
+	c.s8(g_numWaypoints, 12);
+	c.s16(g_waypoints, 0x49);
 	c.s16(0xE0C2, 0x134);
 	c.s16(0xE0C4, 0x5C);
 	c.s16(0xE0C6, 0xE2);
@@ -11764,7 +11765,7 @@ void Room1EEnter(Ctx &c) {
 	c.s16(0xE0E2, 0xA9);
 	c.s16(0xE0E4, 0x1C6);
 	c.s16(0xE0E6, 0x97);
-	c.s8(0xFC04, 3);
+	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x1E).w(0x2B5).w(0x3A61).w(0x85D).w(0x7791).w(0x8F1).w(0x29D8)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0xA)); // RoomLoop
@@ -11774,8 +11775,8 @@ void Room1EEnter(Ctx &c) {
 
 // procedure Room1FEnter   (2:15CC), derived by tools/derive_setup.py
 void Room1FEnter(Ctx &c) {
-	c.s8(0xFBF7, 9);
-	c.s16(0xE0C0, 0x29);
+	c.s8(g_numWaypoints, 9);
+	c.s16(g_waypoints, 0x29);
 	c.s16(0xE0C2, 0x16E);
 	c.s16(0xE0C4, 0x88);
 	c.s16(0xE0C6, 0x157);
@@ -11789,7 +11790,7 @@ void Room1FEnter(Ctx &c) {
 	c.s16(0xE0D6, 0x138);
 	c.s16(0xE0D8, 0x80);
 	c.s16(0xE0DA, 0x130);
-	c.s8(0xFC04, 3);
+	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x1F).w(0x538).w(0xAFF5).w(0x859).w(0x126E).w(0x8F1).w(0x2DDC)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
@@ -11798,8 +11799,8 @@ void Room1FEnter(Ctx &c) {
 
 // procedure Room20aEnter   (2:17A4), derived by tools/derive_setup.py
 void Room20aEnter(Ctx &c) {
-	c.s8(0xFBF7, 2);
-	c.s8(0xFC04, 6);
+	c.s8(g_numWaypoints, 2);
+	c.s8(g_numObjects, 6);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x20).w(0x2E8).w(0xEBA1).w(0x858).w(0x3B00).w(0x8F1).w(0x31E0)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x0)); // RoomLoop
@@ -11811,8 +11812,8 @@ void Room20aEnter(Ctx &c) {
 
 // procedure Room20bEnter   (2:1659), derived by tools/derive_setup.py
 void Room20bEnter(Ctx &c) {
-	c.s8(0xFBF7, 19);
-	c.s16(0xE0C0, 0x14F);
+	c.s8(g_numWaypoints, 19);
+	c.s16(g_waypoints, 0x14F);
 	c.s16(0xE0C2, 0x15D);
 	c.s16(0xE0C4, 0xF9);
 	c.s16(0xE0C6, 0x142);
@@ -11846,7 +11847,7 @@ void Room20bEnter(Ctx &c) {
 	c.s16(0xE0FE, 0x157);
 	c.s16(0xE100, 0x90);
 	c.s16(0xE102, 0x157);
-	c.s8(0xFC04, 6);
+	c.s8(g_numObjects, 6);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	if (c.g8(0x2551)) {
 		c.callFar(2, 0x3818, Args().w(0x20).w(0x540).w(0x1705).w(0x858).w(0x7A1E).w(0x8F1).w(0x31E0)); // LoadRoom
@@ -11862,8 +11863,8 @@ void Room20bEnter(Ctx &c) {
 
 // procedure Room21Enter   (2:1801), derived by tools/derive_setup.py
 void Room21Enter(Ctx &c) {
-	c.s8(0xFBF7, 2);
-	c.s8(0xFC04, 3);
+	c.s8(g_numWaypoints, 2);
+	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x21).w(0x4D1).w(0x2C55).w(0x858).w(0x3B00).w(0x8F1).w(0x35E4)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
@@ -11872,8 +11873,8 @@ void Room21Enter(Ctx &c) {
 
 // procedure Room22Enter   (2:183A), derived by tools/derive_setup.py
 void Room22Enter(Ctx &c) {
-	c.s8(0xFBF7, 2);
-	c.s8(0xFC04, 3);
+	c.s8(g_numWaypoints, 2);
+	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	if (c.g8(0x25C7)) {
 		c.callFar(2, 0x3818, Args().w(0x22).w(0x2EC).w(0x80C7).w(0x858).w(0x3B00).w(0x8F1).w(0x39E8)); // LoadRoom
@@ -11887,8 +11888,8 @@ void Room22Enter(Ctx &c) {
 
 // procedure Room23Enter   (2:189C), derived by tools/derive_setup.py
 void Room23Enter(Ctx &c) {
-	c.s8(0xFBF7, 16);
-	c.s16(0xE0C0, 0x3B);
+	c.s8(g_numWaypoints, 16);
+	c.s16(g_waypoints, 0x3B);
 	c.s16(0xE0C2, 0x188);
 	c.s16(0xE0C4, 0xB0);
 	c.s16(0xE0C6, 0x14F);
@@ -11916,7 +11917,7 @@ void Room23Enter(Ctx &c) {
 	c.s16(0xE0F2, 0x184);
 	c.s16(0xE0F4, 0x275);
 	c.s16(0xE0F6, 0x15F);
-	c.s8(0xFC04, 6);
+	c.s8(g_numObjects, 6);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x23).w(0x2B8).w(0x9B5B).w(0x85D).w(0x53F7).w(0x8F1).w(0x3DEC)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x8)); // RoomLoop
@@ -11928,14 +11929,14 @@ void Room23Enter(Ctx &c) {
 
 // procedure Room24Enter   (2:19A1), derived by tools/derive_setup.py
 void Room24Enter(Ctx &c) {
-	c.s8(0xFBF7, 5);
-	c.s16(0xE0C0, 0x10C);
+	c.s8(g_numWaypoints, 5);
+	c.s16(g_waypoints, 0x10C);
 	c.s16(0xE0C2, 0x155);
 	c.s16(0xE0C4, 0x10C);
 	c.s16(0xE0C6, 0x18D);
 	c.s16(0xE0C8, 0x19C);
 	c.s16(0xE0CA, 0x121);
-	c.s8(0xFC04, 9);
+	c.s8(g_numObjects, 9);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x24).w(0x2BB).w(0xBF1C).w(0x85D).w(0x3329).w(0x8F1).w(0x41F0)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x9)); // RoomLoop
@@ -11953,8 +11954,8 @@ void Room24Enter(Ctx &c) {
 
 // procedure Room25aEnter   (2:1B5D), derived by tools/derive_setup.py
 void Room25aEnter(Ctx &c) {
-	c.s8(0xFBF7, 13);
-	c.s16(0xE0C0, 0x1DA);
+	c.s8(g_numWaypoints, 13);
+	c.s16(g_waypoints, 0x1DA);
 	c.s16(0xE0C2, 0xF9);
 	c.s16(0xE0C4, 0x158);
 	c.s16(0xE0C6, 0xF9);
@@ -11976,7 +11977,7 @@ void Room25aEnter(Ctx &c) {
 	c.s16(0xE0E6, 0x111);
 	c.s16(0xE0E8, 0x1EE);
 	c.s16(0xE0EA, 0x124);
-	c.s8(0xFC04, 10);
+	c.s8(g_numObjects, 10);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x25).w(0x2C2).w(0x1FE).w(0x85D).w(0x656).w(0x8F1).w(0x45F4)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
@@ -11994,8 +11995,8 @@ void Room25aEnter(Ctx &c) {
 
 // procedure Room25bEnter   (2:1C7C), derived by tools/derive_setup.py
 void Room25bEnter(Ctx &c) {
-	c.s8(0xFBF7, 13);
-	c.s16(0xE0C0, 0x1DA);
+	c.s8(g_numWaypoints, 13);
+	c.s16(g_waypoints, 0x1DA);
 	c.s16(0xE0C2, 0xF9);
 	c.s16(0xE0C4, 0x158);
 	c.s16(0xE0C6, 0xF9);
@@ -12017,7 +12018,7 @@ void Room25bEnter(Ctx &c) {
 	c.s16(0xE0E6, 0x111);
 	c.s16(0xE0E8, 0x1EE);
 	c.s16(0xE0EA, 0x124);
-	c.s8(0xFC04, 9);
+	c.s8(g_numObjects, 9);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x25).w(0x4D8).w(0x91C9).w(0x85D).w(0x656).w(0x8F1).w(0x45F4)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
@@ -12034,8 +12035,8 @@ void Room25bEnter(Ctx &c) {
 
 // procedure Room25cEnter   (2:1A5B), derived by tools/derive_setup.py
 void Room25cEnter(Ctx &c) {
-	c.s8(0xFBF7, 13);
-	c.s16(0xE0C0, 0x1DA);
+	c.s8(g_numWaypoints, 13);
+	c.s16(g_waypoints, 0x1DA);
 	c.s16(0xE0C2, 0xF9);
 	c.s16(0xE0C4, 0x158);
 	c.s16(0xE0C6, 0xF9);
@@ -12057,7 +12058,7 @@ void Room25cEnter(Ctx &c) {
 	c.s16(0xE0E6, 0x111);
 	c.s16(0xE0E8, 0x1EE);
 	c.s16(0xE0EA, 0x124);
-	c.s8(0xFC04, 7);
+	c.s8(g_numObjects, 7);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x25).w(0x2BE).w(0xF75D).w(0x85D).w(0x656).w(0x8F1).w(0x45F4)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
@@ -12073,8 +12074,8 @@ void Room25cEnter(Ctx &c) {
 
 // procedure Room26Enter   (2:1D8F), derived by tools/derive_setup.py
 void Room26Enter(Ctx &c) {
-	c.s8(0xFBF7, 10);
-	c.s16(0xE0C0, 0x76);
+	c.s8(g_numWaypoints, 10);
+	c.s16(g_waypoints, 0x76);
 	c.s16(0xE0C2, 0x137);
 	c.s16(0xE0C4, 0xA2);
 	c.s16(0xE0C6, 0x14E);
@@ -12090,7 +12091,7 @@ void Room26Enter(Ctx &c) {
 	c.s16(0xE0DA, 0x16A);
 	c.s16(0xE0DC, 0x25C);
 	c.s16(0xE0DE, 0x14E);
-	c.s8(0xFC04, 4);
+	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x26).w(0x2C5).w(0x1085).w(0x85C).w(0xE3E6).w(0x8F1).w(0x49F8)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
@@ -12100,10 +12101,10 @@ void Room26Enter(Ctx &c) {
 
 // procedure Room28Enter   (2:231E), derived by tools/derive_setup.py
 void Room28Enter(Ctx &c) {
-	c.s8(0xFBF7, 6);
+	c.s8(g_numWaypoints, 6);
 	if (c.g8(0x251D)) {
 		if (c.g8(0x249E)) {
-			c.s16(0xE0C0, 0xE9);
+			c.s16(g_waypoints, 0xE9);
 			c.s16(0xE0C2, 0x148);
 			c.s16(0xE0C4, 0xAF);
 			c.s16(0xE0C6, 0x11B);
@@ -12112,7 +12113,7 @@ void Room28Enter(Ctx &c) {
 			c.s16(0xE0CC, 0xE9);
 			c.s16(0xE0CE, 0xFA);
 		} else {
-			c.s16(0xE0C0, 0xE9);
+			c.s16(g_waypoints, 0xE9);
 			c.s16(0xE0C2, 0x148);
 			c.s16(0xE0C4, 0xE9);
 			c.s16(0xE0C6, 0x106);
@@ -12122,7 +12123,7 @@ void Room28Enter(Ctx &c) {
 			c.s16(0xE0CE, 0xFA);
 		}
 	} else {
-		c.s16(0xE0C0, 0xE9);
+		c.s16(g_waypoints, 0xE9);
 		c.s16(0xE0C2, 0x148);
 		c.s16(0xE0C4, 0xAF);
 		c.s16(0xE0C6, 0x11B);
@@ -12131,7 +12132,7 @@ void Room28Enter(Ctx &c) {
 		c.s16(0xE0CC, 0xE9);
 		c.s16(0xE0CE, 0xFA);
 	}
-	c.s8(0xFC04, 4);
+	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	if (c.g8(0x251D)) {
 		if (c.g8(0x249E)) {
@@ -12159,8 +12160,8 @@ void Room28Enter(Ctx &c) {
 
 // procedure Room29Enter   (2:2433), derived by tools/derive_setup.py
 void Room29Enter(Ctx &c) {
-	c.s8(0xFBF7, 13);
-	c.s16(0xE0C0, 0x21F);
+	c.s8(g_numWaypoints, 13);
+	c.s16(g_waypoints, 0x21F);
 	c.s16(0xE0C2, 0x145);
 	c.s16(0xE0C4, 0x1FA);
 	c.s16(0xE0C6, 0x132);
@@ -12182,7 +12183,7 @@ void Room29Enter(Ctx &c) {
 	c.s16(0xE0E6, 0x142);
 	c.s16(0xE0E8, 0x1DD);
 	c.s16(0xE0EA, 0x13E);
-	c.s8(0xFC04, 5);
+	c.s8(g_numObjects, 5);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x29).w(0x2D0).w(0x4293).w(0x85A).w(0xF8B4).w(0x8F1).w(0x5604)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x9)); // RoomLoop
@@ -12193,8 +12194,8 @@ void Room29Enter(Ctx &c) {
 
 // procedure Room2AEnter   (2:2508), derived by tools/derive_setup.py
 void Room2AEnter(Ctx &c) {
-	c.s8(0xFBF7, 8);
-	c.s16(0xE0C0, 0xE4);
+	c.s8(g_numWaypoints, 8);
+	c.s16(g_waypoints, 0xE4);
 	c.s16(0xE0C2, 0x175);
 	c.s16(0xE0C4, 0x14C);
 	c.s16(0xE0C6, 0x16C);
@@ -12206,7 +12207,7 @@ void Room2AEnter(Ctx &c) {
 	c.s16(0xE0D2, 0x184);
 	c.s16(0xE0D4, 0xEA);
 	c.s16(0xE0D6, 0x186);
-	c.s8(0xFC04, 4);
+	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x2A).w(0x2D3).w(0xA2EE).w(0x859).w(0x5606).w(0x8F1).w(0x5A08)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
@@ -12216,12 +12217,12 @@ void Room2AEnter(Ctx &c) {
 
 // procedure Room2BEnter   (2:2595), derived by tools/derive_setup.py
 void Room2BEnter(Ctx &c) {
-	c.s8(0xFBF7, 4);
-	c.s16(0xE0C0, 0x16E);
+	c.s8(g_numWaypoints, 4);
+	c.s16(g_waypoints, 0x16E);
 	c.s16(0xE0C2, 0xDE);
 	c.s16(0xE0C4, 0x20F);
 	c.s16(0xE0C6, 0x17F);
-	c.s8(0xFC04, 3);
+	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x2B).w(0x2D6).w(0xB9F8).w(0x85C).w(0x7FC0).w(0x8F1).w(0x5E0C)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
@@ -12230,8 +12231,8 @@ void Room2BEnter(Ctx &c) {
 
 // procedure Room2CEnter   (2:25E6), derived by tools/derive_setup.py
 void Room2CEnter(Ctx &c) {
-	c.s8(0xFBF7, 14);
-	c.s16(0xE0C0, 0x147);
+	c.s8(g_numWaypoints, 14);
+	c.s16(g_waypoints, 0x147);
 	c.s16(0xE0C2, 0x8B);
 	c.s16(0xE0C4, 0x147);
 	c.s16(0xE0C6, 0xEF);
@@ -12255,7 +12256,7 @@ void Room2CEnter(Ctx &c) {
 	c.s16(0xE0EA, 0x158);
 	c.s16(0xE0EC, 0x1FD);
 	c.s16(0xE0EE, 0x16A);
-	c.s8(0xFC04, 8);
+	c.s8(g_numObjects, 8);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.s16(0xE4FE, 0xF081);
 	c.s16(0xE500, 0xC6A7);
@@ -12305,8 +12306,8 @@ void Room2CEnter(Ctx &c) {
 
 // procedure Room2DEnter   (2:27C3), derived by tools/derive_setup.py
 void Room2DEnter(Ctx &c) {
-	c.s8(0xFBF7, 9);
-	c.s16(0xE0C0, 0x62);
+	c.s8(g_numWaypoints, 9);
+	c.s16(g_waypoints, 0x62);
 	c.s16(0xE0C2, 0xD9);
 	c.s16(0xE0C4, 0x96);
 	c.s16(0xE0C6, 0x10D);
@@ -12320,7 +12321,7 @@ void Room2DEnter(Ctx &c) {
 	c.s16(0xE0D6, 0x146);
 	c.s16(0xE0D8, 0x10F);
 	c.s16(0xE0DA, 0x14F);
-	c.s8(0xFC04, 6);
+	c.s8(g_numObjects, 6);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x2D).w(0x2DB).w(0xFD8C).w(0x85B).w(0x5FBD).w(0x8F1).w(0x6614)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
@@ -12332,8 +12333,8 @@ void Room2DEnter(Ctx &c) {
 
 // procedure Room2EEnter   (2:2874), derived by tools/derive_setup.py
 void Room2EEnter(Ctx &c) {
-	c.s8(0xFBF7, 7);
-	c.s16(0xE0C0, 0x12A);
+	c.s8(g_numWaypoints, 7);
+	c.s16(g_waypoints, 0x12A);
 	c.s16(0xE0C2, 0x133);
 	c.s16(0xE0C4, 0x14F);
 	c.s16(0xE0C6, 0x114);
@@ -12343,7 +12344,7 @@ void Room2EEnter(Ctx &c) {
 	c.s16(0xE0CE, 0x11F);
 	c.s16(0xE0D0, 0x117);
 	c.s16(0xE0D2, 0x122);
-	c.s8(0xFC04, 4);
+	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x2E).w(0x2DF).w(0x25BD).w(0x85B).w(0x87FF).w(0x8F1).w(0x6A18)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
@@ -12353,10 +12354,10 @@ void Room2EEnter(Ctx &c) {
 
 // procedure Room2FEnter   (2:28F5), derived by tools/derive_setup.py
 void Room2FEnter(Ctx &c) {
-	c.s8(0xFBF7, 3);
-	c.s16(0xE0C0, 0x237);
+	c.s8(g_numWaypoints, 3);
+	c.s16(g_waypoints, 0x237);
 	c.s16(0xE0C2, 0xDF);
-	c.s8(0xFC04, 5);
+	c.s8(g_numObjects, 5);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x2F).w(0x4DB).w(0xA05D).w(0x85A).w(0xD74C).w(0x8F1).w(0x6E1C)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
@@ -12367,8 +12368,8 @@ void Room2FEnter(Ctx &c) {
 
 // procedure Room30Enter   (2:2952), derived by tools/derive_setup.py
 void Room30Enter(Ctx &c) {
-	c.s8(0xFBF7, 13);
-	c.s16(0xE0C0, 0xE6);
+	c.s8(g_numWaypoints, 13);
+	c.s16(g_waypoints, 0xE6);
 	c.s16(0xE0C2, 0x130);
 	c.s16(0xE0C4, 0xE6);
 	c.s16(0xE0C6, 0x122);
@@ -12390,7 +12391,7 @@ void Room30Enter(Ctx &c) {
 	c.s16(0xE0E6, 0x15F);
 	c.s16(0xE0E8, 0x216);
 	c.s16(0xE0EA, 0x166);
-	c.s8(0xFC04, 9);
+	c.s8(g_numObjects, 9);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x30).w(0x2E1).w(0x9E14).w(0x85C).w(0x5A70).w(0x8F1).w(0x7220)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
@@ -12405,8 +12406,8 @@ void Room30Enter(Ctx &c) {
 
 // procedure Room31Enter   (2:2A57), derived by tools/derive_setup.py
 void Room31Enter(Ctx &c) {
-	c.s8(0xFBF7, 7);
-	c.s16(0xE0C0, 0x196);
+	c.s8(g_numWaypoints, 7);
+	c.s16(g_waypoints, 0x196);
 	c.s16(0xE0C2, 0x17F);
 	c.s16(0xE0C4, 0x196);
 	c.s16(0xE0C6, 0x17D);
@@ -12416,7 +12417,7 @@ void Room31Enter(Ctx &c) {
 	c.s16(0xE0CE, 0x18D);
 	c.s16(0xE0D0, 0x26C);
 	c.s16(0xE0D2, 0x128);
-	c.s8(0xFC04, 5);
+	c.s8(g_numObjects, 5);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x31).w(0x4DF).w(0x2BD8).w(0x85A).w(0xB4F2).w(0x8F1).w(0x7624)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x6)); // RoomLoop
@@ -12427,8 +12428,8 @@ void Room31Enter(Ctx &c) {
 
 // procedure Room32Enter   (2:2AE4), derived by tools/derive_setup.py
 void Room32Enter(Ctx &c) {
-	c.s8(0xFBF7, 11);
-	c.s16(0xE0C0, 0x103);
+	c.s8(g_numWaypoints, 11);
+	c.s16(g_waypoints, 0x103);
 	c.s16(0xE0C2, 0x132);
 	c.s16(0xE0C4, 0x103);
 	c.s16(0xE0C6, 0x113);
@@ -12446,7 +12447,7 @@ void Room32Enter(Ctx &c) {
 	c.s16(0xE0DE, 0xDF);
 	c.s16(0xE0E0, 0x236);
 	c.s16(0xE0E2, 0xD4);
-	c.s8(0xFC04, 5);
+	c.s8(g_numObjects, 5);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x32).w(0x4E1).w(0xC173).w(0x85A).w(0x8C2C).w(0x8F1).w(0x7A28)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
@@ -12458,12 +12459,12 @@ void Room32Enter(Ctx &c) {
 
 // procedure Room33Enter   (2:2BA8), derived by tools/derive_setup.py
 void Room33Enter(Ctx &c) {
-	c.s8(0xFBF7, 4);
-	c.s16(0xE0C0, 0x70);
+	c.s8(g_numWaypoints, 4);
+	c.s16(g_waypoints, 0x70);
 	c.s16(0xE0C2, 0x176);
 	c.s16(0xE0C4, 0xEE);
 	c.s16(0xE0C6, 0x176);
-	c.s8(0xFC04, 3);
+	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x33).w(0x4E5).w(0x5E6).w(0x85A).w(0x6B82).w(0x8F1).w(0x7E2C)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
@@ -12473,8 +12474,8 @@ void Room33Enter(Ctx &c) {
 
 // procedure Room34Enter   (2:2C00), derived by tools/derive_setup.py
 void Room34Enter(Ctx &c) {
-	c.s8(0xFBF7, 6);
-	c.s16(0xE0C0, 0x87);
+	c.s8(g_numWaypoints, 6);
+	c.s16(g_waypoints, 0x87);
 	c.s16(0xE0C2, 0x18A);
 	c.s16(0xE0C4, 0x51);
 	c.s16(0xE0C6, 0x173);
@@ -12482,7 +12483,7 @@ void Room34Enter(Ctx &c) {
 	c.s16(0xE0CA, 0xE7);
 	c.s16(0xE0CC, 0x11C);
 	c.s16(0xE0CE, 0xF5);
-	c.s8(0xFC04, 3);
+	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x34).w(0x4E8).w(0x265F).w(0x859).w(0xE93A).w(0x8F1).w(0x8230)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
@@ -12492,8 +12493,8 @@ void Room34Enter(Ctx &c) {
 
 // procedure Room35Enter   (2:2C70), derived by tools/derive_setup.py
 void Room35Enter(Ctx &c) {
-	c.s8(0xFBF7, 8);
-	c.s16(0xE0C0, 0x8F);
+	c.s8(g_numWaypoints, 8);
+	c.s16(g_waypoints, 0x8F);
 	c.s16(0xE0C2, 0x15A);
 	c.s16(0xE0C4, 0x8F);
 	c.s16(0xE0C6, 0x185);
@@ -12505,7 +12506,7 @@ void Room35Enter(Ctx &c) {
 	c.s16(0xE0D2, 0x163);
 	c.s16(0xE0D4, 0x45);
 	c.s16(0xE0D6, 0x15B);
-	c.s8(0xFC04, 6);
+	c.s8(g_numObjects, 6);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x35).w(0x4EB).w(0x905E).w(0x85A).w(0x4ABE).w(0x8F1).w(0x8634)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x8)); // RoomLoop
@@ -12518,8 +12519,8 @@ void Room35Enter(Ctx &c) {
 
 // procedure Room36Enter   (2:2D1C), derived by tools/derive_setup.py
 void Room36Enter(Ctx &c) {
-	c.s8(0xFBF7, 7);
-	c.s16(0xE0C0, 0xF3);
+	c.s8(g_numWaypoints, 7);
+	c.s16(g_waypoints, 0xF3);
 	c.s16(0xE0C2, 0x116);
 	c.s16(0xE0C4, 0x10C);
 	c.s16(0xE0C6, 0x110);
@@ -12529,7 +12530,7 @@ void Room36Enter(Ctx &c) {
 	c.s16(0xE0CE, 0x17D);
 	c.s16(0xE0D0, 0x1B9);
 	c.s16(0xE0D2, 0x17D);
-	c.s8(0xFC04, 4);
+	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x36).w(0x4EE).w(0x520D).w(0x85A).w(0x2996).w(0x8F1).w(0x8A38)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0xC)); // RoomLoop
@@ -12539,8 +12540,8 @@ void Room36Enter(Ctx &c) {
 
 // procedure Room37Enter   (2:2D9D), derived by tools/derive_setup.py
 void Room37Enter(Ctx &c) {
-	c.s8(0xFBF7, 2);
-	c.s8(0xFC04, 6);
+	c.s8(g_numWaypoints, 2);
+	c.s8(g_numObjects, 6);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x37).w(0x4F1).w(0x6B93).w(0x858).w(0x3B00).w(0x8F1).w(0x8E3C)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x6)); // RoomLoop
@@ -12552,10 +12553,10 @@ void Room37Enter(Ctx &c) {
 
 // procedure Room39Enter   (2:2DFA), derived by tools/derive_setup.py
 void Room39Enter(Ctx &c) {
-	c.s8(0xFBF7, 3);
-	c.s16(0xE0C0, 0xB6);
+	c.s8(g_numWaypoints, 3);
+	c.s16(g_waypoints, 0xB6);
 	c.s16(0xE0C2, 0x146);
-	c.s8(0xFC04, 3);
+	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x39).w(0x4F4).w(0xDB04).w(0x85A).w(0x974).w(0x8F1).w(0x9240)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
@@ -12564,8 +12565,8 @@ void Room39Enter(Ctx &c) {
 
 // procedure Room3AEnter   (2:2E3F), derived by tools/derive_setup.py
 void Room3AEnter(Ctx &c) {
-	c.s8(0xFBF7, 16);
-	c.s16(0xE0C0, 0x251);
+	c.s8(g_numWaypoints, 16);
+	c.s16(g_waypoints, 0x251);
 	c.s16(0xE0C2, 0xCA);
 	c.s16(0xE0C4, 0x240);
 	c.s16(0xE0C6, 0xDB);
@@ -12593,7 +12594,7 @@ void Room3AEnter(Ctx &c) {
 	c.s16(0xE0F2, 0x14E);
 	c.s16(0xE0F4, 0xE);
 	c.s16(0xE0F6, 0xF2);
-	c.s8(0xFC04, 3);
+	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x3A).w(0x4F8).w(0x40E1).w(0x859).w(0xC256).w(0x8F1).w(0x9644)); // LoadRoom
 	c.s16(0xE4FE, 0x82);
@@ -12638,14 +12639,14 @@ void Room3AEnter(Ctx &c) {
 
 // procedure Room3CaEnter   (2:305C), derived by tools/derive_setup.py
 void Room3CaEnter(Ctx &c) {
-	c.s8(0xFBF7, 5);
-	c.s16(0xE0C0, 0x88);
+	c.s8(g_numWaypoints, 5);
+	c.s16(g_waypoints, 0x88);
 	c.s16(0xE0C2, 0x13D);
 	c.s16(0xE0C4, 0x121);
 	c.s16(0xE0C6, 0x132);
 	c.s16(0xE0C8, 0x183);
 	c.s16(0xE0CA, 0x144);
-	c.s8(0xFC04, 5);
+	c.s8(g_numObjects, 5);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x3C).w(0x4FE).w(0xBAC1).w(0x859).w(0xA2A8).w(0x8F1).w(0x9A48)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x17)); // RoomLoop
@@ -12657,14 +12658,14 @@ void Room3CaEnter(Ctx &c) {
 
 // procedure Room3CbEnter   (2:2FF8), derived by tools/derive_setup.py
 void Room3CbEnter(Ctx &c) {
-	c.s8(0xFBF7, 5);
-	c.s16(0xE0C0, 0x88);
+	c.s8(g_numWaypoints, 5);
+	c.s16(g_waypoints, 0x88);
 	c.s16(0xE0C2, 0x13D);
 	c.s16(0xE0C4, 0x121);
 	c.s16(0xE0C6, 0x132);
 	c.s16(0xE0C8, 0x183);
 	c.s16(0xE0CA, 0x144);
-	c.s8(0xFC04, 3);
+	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x3C).w(0x4FB).w(0xD51C).w(0x859).w(0xA2A8).w(0x8F1).w(0x9A48)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x17)); // RoomLoop
@@ -12674,12 +12675,12 @@ void Room3CbEnter(Ctx &c) {
 
 // procedure Room3DEnter   (2:30D8), derived by tools/derive_setup.py
 void Room3DEnter(Ctx &c) {
-	c.s8(0xFBF7, 4);
-	c.s16(0xE0C0, 0x1C7);
+	c.s8(g_numWaypoints, 4);
+	c.s16(g_waypoints, 0x1C7);
 	c.s16(0xE0C2, 0x13A);
 	c.s16(0xE0C4, 0x22D);
 	c.s16(0xE0C6, 0x13A);
-	c.s8(0xFC04, 4);
+	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x3D).w(0x543).w(0xA89D).w(0x858).w(0x5A5A).w(0x8F1).w(0x9E4C)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
@@ -12689,8 +12690,8 @@ void Room3DEnter(Ctx &c) {
 
 // procedure Room3EEnter   (2:3135), derived by tools/derive_setup.py
 void Room3EEnter(Ctx &c) {
-	c.s8(0xFBF7, 2);
-	c.s8(0xFC04, 4);
+	c.s8(g_numWaypoints, 2);
+	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x3E).w(0x2C7).w(0xD439).w(0x858).w(0x3B00).w(0x8F1).w(0xA250)); // LoadRoom
 	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
@@ -12711,20 +12712,20 @@ void Room27Enter(Ctx &c) {
 	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0xAE).w(0xDC7).w(0x77)); // SpriteSetLoad
 	for (int i = 0x1; i <= 0x88; i++) // far pointers
 		c.s32(0x3D2D + 4 * i, c.g32(0x363F + 4 * i));
-	c.s16(0x4064, c.g16(0x3976));
+	c.s16(g_heroWidth, c.g16(0x3976));
 	c.s8(0x4066, c.g8(0x3978));
 	c.s8(0x407D, 1);
 	c.s8(0x3D24, 255);
-	c.s8(0x4062, c.g8(0x3974));
+	c.s8(g_heroNumFrames, c.g8(0x3974));
 	c.s8(0x3D23, 3);
-	c.s8(0xFBF7, 5);
-	c.s16(0xE0C0, 0x1B0);
+	c.s8(g_numWaypoints, 5);
+	c.s16(g_waypoints, 0x1B0);
 	c.s16(0xE0C2, 0xDE);
 	c.s16(0xE0C4, 0x175);
 	c.s16(0xE0C6, 0x10A);
 	c.s16(0xE0C8, 0x10D);
 	c.s16(0xE0CA, 0x122);
-	c.s8(0xFC04, 3);
+	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.callFar(2, 0x3818, Args().w(0x27).w(0x2CA).w(0x30FC).w(0x85C).w(0xC316).w(0x8F1).w(0x4DFC)); // LoadRoom
 	c.s16(0xE4FE, 0x80);
@@ -12789,11 +12790,11 @@ void Room27Enter(Ctx &c) {
 	c.callFar(24, 0x401D, Args().p(c.ds(0x3633)).w(0x435).w(0xDC62).w(0xFF87)); // SpriteSetLoad
 	for (int i = 0x1; i <= 0x88; i++) // far pointers
 		c.s32(0x3D2D + 4 * i, c.g32(0x363F + 4 * i));
-	c.s16(0x4064, c.g16(0x3976));
+	c.s16(g_heroWidth, c.g16(0x3976));
 	c.s8(0x4066, c.g8(0x3978));
 	c.s8(0x407D, 1);
 	c.s8(0x3D24, 255);
-	c.s8(0x4062, c.g8(0x3974));
+	c.s8(g_heroNumFrames, c.g8(0x3974));
 	c.s8(0x3D23, 3);
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 }
@@ -12801,7 +12802,7 @@ void Room27Enter(Ctx &c) {
 // procedure RunCurrentRoom   (2:317A)
 // Enters the room g_room (FC0C); 0A 0F 20 25 3C have flag-dependent variants.
 void RunCurrentRoom(Ctx &c) {
-	uint8_t room = c.g8(0xFC0C);
+	uint8_t room = c.g8(g_room);
 	c.s8(0xFC08, room); // last room entered
 	switch (room) {
 	case 0x01:
