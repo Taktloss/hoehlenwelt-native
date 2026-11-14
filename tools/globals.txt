@@ -43,7 +43,7 @@ DS:F6FA g_statusLine 72
 DS:F742 g_sentence 72
 DS:F78A g_sayLine1 360
 DS:FA5A g_lastSay
-DS:FAEA g_cdPath 70
+DS:FAEA g_cdPath 4
 DS:FB36 g_frameCounter
 DS:FB52 g_action
 DS:FB54 g_lastAction
@@ -92,22 +92,22 @@ DS:FC44 g_chapter
 
 # from the constants of the hand-written code (src/native/*.cpp)
 DS:002E g_allocFlag
-DS:0032 g_winSize32M1
+DS:0032 g_winSize32M1 4
 DS:012E g_windowSel
 DS:015C g_target
 DS:015E g_best
 DS:0164 g_scratch
 DS:0196 g_dirClass
 DS:01C4 g_animBuffers
-DS:0306 g_animPos
-DS:030D g_animLast
-DS:0311 g_animBuf
+DS:0306 g_animPos 8
+DS:030D g_animLast 4
+DS:0311 g_animBuf 4
 DS:0316 g_frameCount
 DS:0318 g_glyphOfChar
 DS:071A g_fadePal
 DS:0B1A g_fadedOut
 DS:0B1C g_shadow
-DS:7F38 g_cursorSprite
+DS:7F38 g_cursorSprite 4
 DS:82AC g_glyphs
 DS:C3FF g_items
 DS:D963 g_textSlots
@@ -117,10 +117,10 @@ DS:E15E g_depthTable
 DS:E176 g_scaleY
 DS:E187 g_drawList
 DS:E197 g_invItems
-DS:F676 g_bgBands
-DS:F686 g_maskBands
-DS:F696 g_backBands
-DS:F6AE g_window
+DS:F676 g_bgBands 16
+DS:F686 g_maskBands 16
+DS:F696 g_backBands 16
+DS:F6AE g_window 4
 DS:FAEE g_acc
 DS:FB5A g_winM1
 DS:FB6E g_bank
@@ -161,3 +161,169 @@ DS:11FA g_musicTrack
 DS:FC16 g_defaultCursor
 DS:FC17 g_currentCursor
 DS:FC46 g_introStep
+
+# data-segment globals named from their use in decomp.cpp (2026-11)
+DS:001C g_allocFlagMenu
+DS:001E g_allocFlagBuffers
+DS:010C g_heapList
+DS:010E g_heapLimit
+DS:0110 g_heapBlock
+DS:0114 g_heapError 4
+DS:0124 g_inOutRes
+DS:0128 g_randSeed 4
+DS:017C g_palIndex
+DS:0F1C g_sampleSlot
+DS:0F1D g_dmaPage
+DS:0F1E g_sampleSplit
+DS:0F20 g_oldSbIrqVec 4
+DS:0F24 g_fadeStartVolume
+DS:0F28 g_midiTempo 4
+DS:0F2C g_midiTimeSig 4
+DS:0F39 g_musicVolumeCfg
+DS:0F3C g_midiStatus
+DS:0F3E g_midiDelta 4
+DS:0F42 g_musicFormat
+DS:11DA g_sampleLoop
+DS:11E4 g_musicVolumeDirty
+DS:11E6 g_musicTimerRate 6
+DS:11F0 g_musicTick 4
+DS:11F4 g_musicEnded
+DS:11F5 g_musicFadeDone
+DS:11F6 g_musicFading
+DS:11F7 g_musicLoop
+DS:11F8 g_musicPlaying
+DS:11F9 g_adlibWaveSel
+DS:11FB g_musicFadeStep
+DS:11FC g_adlibRhythm
+DS:11FD g_adlibPercBits
+DS:11FE g_adlibNoteSel
+DS:1200 g_adlibVibDepth
+DS:1202 g_adlibAmDepth
+DS:1204 g_adlibSongLen
+DS:1208 g_songPercussive
+DS:120C g_adlibEvCode
+DS:120E g_adlibEvTime
+DS:1210 g_adlibEvVoice
+DS:1214 g_musicTicksPerBeat
+DS:1216 g_musicTempo
+DS:1474 g_adlibVoiceVolume 11
+DS:1480 g_adlibPtr 4
+DS:1484 g_adlibInstrPtr 4
+DS:1488 g_musicTracks 2650
+DS:2162 g_dpmiRegs 50
+DS:219E g_cdRequest 26
+DS:39AA g_labelObj 887
+DS:4062 g_heroNumFrames
+DS:4064 g_heroWidth
+DS:7F28 g_cursorObj 887
+DS:8268 g_cursorFrame
+DS:826B g_cursorWidth
+DS:826D g_cursorHeight
+DS:8D08 g_tempObj 887
+DS:F6B6 g_oldKbdIsr 4
+DS:F6BA g_oldTimerIsr 4
+DS:F6BE g_barSave 4
+DS:F6C2 g_crosshairSprite 4
+DS:F6C6 g_statusBackSave 4
+DS:F6CA g_statusBgSave 4
+DS:F8F2 g_subtitleLines 360
+DS:FAA2 g_errorMsg 70
+DS:FAF4 g_roomBgRes 4
+DS:FAF8 g_roomMaskRes 4
+DS:FAFC g_roomPalRes 4
+DS:FB00 g_memAvailStart 4
+DS:FB10 g_seqSpriteRes 4
+DS:FB14 g_seqSpriteRes2 4
+DS:FB18 g_seqAnimRes 4
+DS:FB1C g_seqAnimRes2 4
+DS:FB20 g_bgObjectRes 4
+DS:FB24 g_animObjectRes 4
+DS:FB28 g_allocCount 4
+DS:FB2C g_freeCount 4
+DS:FB38 g_frameTickCount
+DS:FB48 g_musicTimerOn
+DS:FB4C g_pitStep
+DS:FB4E g_pitAccum
+DS:FB50 g_pitStepHigh
+DS:FB56 g_textWidth
+DS:FB74 g_subtitleStart
+DS:FB76 g_subtitleEnd
+DS:FB82 g_pointerX
+DS:FB84 g_pointerY
+DS:FB8A g_cursorX
+DS:FB8C g_cursorY
+DS:FB92 g_mouseSaveX
+DS:FB94 g_mouseSaveY
+DS:FB98 g_seqObjX
+DS:FB9A g_seqObjY
+DS:FB9C g_walkTargetX
+DS:FB9E g_walkTargetY
+DS:FBA0 g_seqHeroWalkX
+DS:FBA2 g_seqHeroWalkY
+DS:FBA4 g_seqHeroPlaceX
+DS:FBA6 g_seqHeroPlaceY
+DS:FBA8 g_useAnimDelay
+DS:FBAE g_seqAnimX
+DS:FBB0 g_seqAnimX2
+DS:FBB2 g_seqAnimY
+DS:FBB4 g_seqAnimY2
+DS:FBB6 g_subtitleX
+DS:FBB8 g_subtitleY
+DS:FBBB g_cursorDrawing
+DS:FBBE g_firstRoom
+DS:FBC0 g_dialogRunning
+DS:FBC2 g_timerBusy
+DS:FBC6 g_escPressed
+DS:FBCD g_hotspotNameShown
+DS:FBD5 g_sayTextShown
+DS:FBD6 g_subtitleEnded
+DS:FBDA g_useAnimPending
+DS:FBDB g_useAnimWithObj
+DS:FBDC g_overviewExit
+DS:FBDD g_entryWalkPending
+DS:FBDF g_exitWalkPending
+DS:FBE4 g_seqHeroWalk
+DS:FBE5 g_seqHeroPlace
+DS:FBE6 g_seqAnimateWalk
+DS:FBE7 g_justLoaded
+DS:FBE9 g_itemCursor
+DS:FBEA g_subtitlePending
+DS:FBEB g_seqAfterPending
+DS:FBF0 g_seqNoCursor
+DS:FBF1 g_seqHideAfter
+DS:FBF3 g_lowMemory
+DS:FBF4 g_introFading
+DS:FBFA g_shiftKey
+DS:FBFC g_heroFacing
+DS:FC01 g_arriveFrame
+DS:FC1A g_dlgOption2
+DS:FC1B g_dlgOption3
+DS:FC1C g_dlgOption4
+DS:FC22 g_useAnimKind
+DS:FC23 g_seqObjDepth
+DS:FC24 g_seqGiveItem
+DS:FC25 g_seqTakeItem
+DS:FC26 g_cursorHotX
+DS:FC27 g_cursorHotY
+DS:FC28 g_cursorLabelDY
+DS:FC2A g_walkTargetDir
+DS:FC31 g_seqHeroWalkFrame
+DS:FC32 g_seqHeroPlaceFrame
+DS:FC34 g_useAnimMode
+DS:FC36 g_hotspotStateIdx
+DS:FC38 g_dialogNpcObj
+DS:FC39 g_dialogNpcFrames
+DS:FC3A g_subtitleColor
+DS:FC3B g_seqFrameDelay
+DS:FC3C g_dlgChosenItem
+DS:FC3D g_dlgHotspot
+DS:FC3E g_seqAfterObj1
+DS:FC3F g_seqAfterObj2
+DS:FC40 g_seqAfterObj3
+DS:FC41 g_seqAfterFrame1
+DS:FC42 g_seqAfterFrame2
+DS:FC43 g_seqAfterFrame3
+DS:FC45 g_mapLineObj
+DS:FC47 g_introFadeLevel
+DS:FC49 g_savedHeroLayer
+DS:FEE4 g_heapRequest

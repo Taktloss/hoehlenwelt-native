@@ -8,7 +8,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 def load():
     g = []
     for l in open(os.path.join(here, 'globals.txt')):
-        p = l.split()
+        p = l.split('#')[0].split()
         if not p or not p[0].startswith('DS:'):
             continue
         g.append((int(p[0][3:], 16), p[1], int(p[2]) if len(p) > 2 else 0))
