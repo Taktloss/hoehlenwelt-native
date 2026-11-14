@@ -79,8 +79,8 @@ void sub_11_17DD(Ctx &c) {
 void sub_11_24C1(Ctx &c) {
 }
 
-// procedure sub_11_3CFF   (11:3CFF), derived by tools/derive_setup.py
-void sub_11_3CFF(Ctx &c) {
+// procedure Room20aObjects   (11:3CFF), derived by tools/derive_setup.py
+void Room20aObjects(Ctx &c) {
 	constexpr int SEG = 11;
 	if (c.argB(6)) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xC8).w(0xF8B9).w(0x0)); // SpriteSetLoad
@@ -7525,7 +7525,7 @@ Register reg({
 	{"sub_11_07BA", 11, 0x07BA, 0, FAR, sub_11_07BA},
 	{"sub_11_17DD", 11, 0x17DD, 0, FAR, sub_11_17DD},
 	{"sub_11_24C1", 11, 0x24C1, 0, FAR, sub_11_24C1},
-	{"sub_11_3CFF", 11, 0x3CFF, 2, FAR, sub_11_3CFF},
+	{"Room20aObjects", 11, 0x3CFF, 2, FAR, Room20aObjects},
 	{"sub_12_1D25", 12, 0x1D25, 0, FAR, sub_12_1D25},
 	{"sub_12_2AED", 12, 0x2AED, 0, FAR, sub_12_2AED},
 	{"Room3DObjects", 12, 0x3A58, 2, FAR, Room3DObjects},

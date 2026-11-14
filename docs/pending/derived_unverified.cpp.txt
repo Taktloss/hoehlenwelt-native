@@ -2,7 +2,7 @@
 // scenario reaches them. Register in src/native/derived.cpp:
 //   {"sub_5_0214", 5, 0x0214, 0, FAR, ...}, {"sub_5_0567", 5, 0x0567, 0, FAR, ...},
 //   {"sub_21_31A1", 21, 0x31A1, 0, FAR, ...} (also 3414, 3687, 38FA),
-//   {"sub_1_3D20", 1, 0x3D20, 0, FAR, ...},
+//   {"Room2EAction", 1, 0x3D20, 0, FAR, ...},
 //   {"Room12Action", 11, 0x022C, 0, FAR, ...} (room 12 starts a dialogue and a
 //   cutscene on entry, no scenario gets to its verbs yet).
 
@@ -2747,8 +2747,8 @@ void sub_21_38FA(Ctx &c) {
 	}
 }
 
-// procedure sub_1_3D20   (1:3D20), derived by tools/derive_setup.py
-void sub_1_3D20(Ctx &c) {
+// procedure Room2EAction   (1:3D20), derived by tools/derive_setup.py
+void Room2EAction(Ctx &c) {
 	constexpr int SEG = 1;
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x3CD7, l); };
 	if (c.g16(0xFB66) != 99) {
