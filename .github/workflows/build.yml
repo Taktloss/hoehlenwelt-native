@@ -31,6 +31,7 @@ jobs:
         with:
           name: hwsaga-linux-x86_64
           path: hwsaga-linux-x86_64.tar.gz
+          retention-days: 7
 
   windows:
     runs-on: windows-2022
@@ -50,6 +51,7 @@ jobs:
         with:
           name: hwsaga-windows-x64
           path: hwsaga-windows-x64.zip
+          retention-days: 7
 
   macos:
     runs-on: macos-15
@@ -71,6 +73,7 @@ jobs:
         with:
           name: hwsaga-macos-universal
           path: hwsaga-macos-universal.zip
+          retention-days: 7
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
