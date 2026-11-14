@@ -37,18 +37,18 @@ void EndFrame(Ctx &c) {
 
 // procedure CursorHide   (5:2DB6)
 void CursorHide(Ctx &c) {
-	c.s8(0xFBC4, 0); // g_cursorVisible
-	c.s16(0xFB92, (uint16_t)(c.g16(G_MOUSE_X) << 3));
-	c.s16(0xFB94, (uint16_t)(c.g16(G_MOUSE_Y) << 3));
+	c.s8(g_cursorVisible, 0); // g_cursorVisible
+	c.s16(g_mouseSaveX, (uint16_t)(c.g16(G_MOUSE_X) << 3));
+	c.s16(g_mouseSaveY, (uint16_t)(c.g16(G_MOUSE_Y) << 3));
 }
 
 // function HotspotAtCursor(count: Byte): Byte   (22:0423)
 // last enabled hotspot under the mouse, 0 if none
 void HotspotAtCursor(Ctx &c) {
-	int16_t hx = (int16_t)(c.g8(0xFC26) + c.g16(G_MOUSE_X));
-	int16_t hy = (int16_t)(c.g8(0xFC27) + c.g16(G_MOUSE_Y));
-	c.s16(0xFB82, (uint16_t)hx);
-	c.s16(0xFB84, (uint16_t)hy);
+	int16_t hx = (int16_t)(c.g8(g_cursorHotX) + c.g16(G_MOUSE_X));
+	int16_t hy = (int16_t)(c.g8(g_cursorHotY) + c.g16(G_MOUSE_Y));
+	c.s16(g_pointerX, (uint16_t)hx);
+	c.s16(g_pointerY, (uint16_t)hy);
 	uint8_t n = c.argB(6), found = 0;
 	for (int i = 1; i <= n; i++) {
 		uint16_t h = (uint16_t)(G_HOTSPOTS + i * 15);
@@ -65,7 +65,7 @@ void HotspotAtCursor(Ctx &c) {
 void HideHotspotName(Ctx &c) {
 	cursorHide(c);
 	memMove(c, c.gp(0xF6BE), c.gp(0xF696), 0x7800);
-	if (c.g8(0xFC0C) == 5) { // g_room 5: menu hotspot over the whole top bar
+	if (c.g8(g_room) == 5) { // g_room 5: menu hotspot over the whole top bar
 		Args a;
 		for (int i = 0; i < 10; i++)
 			a.w(0);
@@ -75,17 +75,17 @@ void HideHotspotName(Ctx &c) {
 		c.wb(c.ds(HERO), 1, 1);
 		c.callFar(24, 0x17EA, Args().p(c.ds(HERO))); // DrawObject
 	}
-	c.s8(0xFBD2, 0);
-	c.s8(0xFBD3, 0);
+	c.s8(g_leftPressed, 0);
+	c.s8(g_rightPressed, 0);
 	c.callFar(5, 0x1A82, Args().w(0).w(c.g16(G_VESA_WRITE_WIN))); // VesaSetBank
 	memMove(c, c.gp(0xF6BE), Ptr{0, c.g16(G_WINDOW_SEL)}, 0x7800);
 	cursorShow(c);
-	c.s8(0xFBCC, 0);
+	c.s8(g_barOpen, 0);
 	for (int i = 2; i <= 0x11; i++)
 		c.s8((uint16_t)(G_HOTSPOTS + i * 15), 0);
 	for (int i = 4; i <= 0x10; i++)
 		c.wb(object(c, i), 2, c.g8((uint16_t)(0xDD8F + i)));
-	c.s8(0xFBF9, 0xFF); // g_mouseButton
+	c.s8(g_mouseButton, 0xFF); // g_mouseButton
 }
 
 // procedure ClearStatusLine   (22:3068)
@@ -94,11 +94,11 @@ void HideHotspotName(Ctx &c) {
 void ClearStatusLine(Ctx &c) {
 	if (c.pstr(c.ds(G_STATUS_TEXT)) == " ")
 		return;
-	if (c.g8(0xFBD1)) {
+	if (c.g8(g_statusDrawn)) {
 		cursorHide(c);
-		int32_t win = (int32_t)(c.g32(0x0032) + 1);
+		int32_t win = (int32_t)(c.g32(g_winSize32M1) + 1);
 		uint16_t off = (uint16_t)(0x3B380 % win), bank = (uint16_t)(0x3B380 / win);
-		c.s8(0xFBD1, 0);
+		c.s8(g_statusDrawn, 0);
 		c.callFar(5, 0x1A82, Args().w(bank).w(c.g16(G_VESA_WRITE_WIN)));
 		c.wb(c.ds(HERO), 1, 1);
 		auto minus = [&](uint16_t g) {
@@ -107,7 +107,7 @@ void ClearStatusLine(Ctx &c) {
 			return p;
 		};
 		memMove(c, c.gp(0xF6CA), minus(0xF6A2), 0x3480);
-		uint8_t room = c.g8(0xFC0C);
+		uint8_t room = c.g8(g_room);
 		bool noHero = (room >= 8 && room <= 10) || room == 0x10 || room == 0x15 || room == 0x17 ||
 		              room == 0x21 || room == 0x2F || room == 0x37 || room == 0x3E;
 		if (!noHero)
@@ -117,15 +117,15 @@ void ClearStatusLine(Ctx &c) {
 		cursorShow(c);
 	}
 	c.setPstr(c.ds(G_STATUS_TEXT), " ", 0x46);
-	c.s8(0xFBD0, 0);
+	c.s8(g_statusPending, 0);
 	c.callFar(24, 0x44FD, Args().p(c.ds(G_STATUS_TEXT)).w(2)); // DrawStatusLine
 	c.s8(0xFBCF, 0);
-	c.s16(0xFB52, 0); // g_action
-	c.s8(0xFBBC, 0);  // g_actionPending
-	c.s16(0xFB68, 0); // g_object1
-	c.s16(0xFB6A, 0); // g_object2
-	c.s16(0xFB54, 0); // g_lastAction
-	c.s8(0xFC12, 0);  // g_useState
+	c.s16(g_action, 0); // g_action
+	c.s8(g_actionPending, 0);  // g_actionPending
+	c.s16(g_object1, 0); // g_object1
+	c.s16(g_object2, 0); // g_object2
+	c.s16(g_lastAction, 0); // g_lastAction
+	c.s8(g_useState, 0);  // g_useState
 	c.callFar(22, 0x39BD, Args().w(0).w(1));
 }
 
@@ -150,7 +150,7 @@ void AnimateObjects(Ctx &c) {
 			return;
 		}
 	}
-	uint16_t frameCounter = c.g16(0xFB36);
+	uint16_t frameCounter = c.g16(g_frameCounter);
 	auto random = [&](uint16_t m) { return (uint16_t)c.callFar(25, 0x19E7, Args().w(m)); };
 	auto sounds = [&](Ptr o) {
 		for (int k = 1; k <= 4; k++)
@@ -252,15 +252,15 @@ void AnimateObjects(Ctx &c) {
 			break;
 		}
 		case 4:
-			if (c.g8(0xFBD5) == 0)
+			if (c.g8(g_sayTextShown) == 0)
 				break;
 			if (i == c.g8(G_NUM_OBJECTS))
-				c.s16(0xFB96, (uint16_t)(c.g16(0xFB96) - 1));
-			if ((int16_t)c.g16(0xFB96) <= 0) {
+				c.s16(g_sayTime, (uint16_t)(c.g16(g_sayTime) - 1));
+			if ((int16_t)c.g16(g_sayTime) <= 0) {
 				dirty();
 				c.callFar(24, 0x5351); // RemoveSayText
 				c.wb(o, 1, 0);
-				c.s8(0xFA5A, 0); // g_lastSay
+				c.s8(g_lastSay, 0); // g_lastSay
 			}
 			break;
 		}
@@ -427,11 +427,11 @@ void heroStep(Ctx &c, uint8_t period, Real48 speed) {
 	c.s16(G_ACC + 4, a.hi);
 	c.callFar(22, 0x5638, Args().w(c.g16(G_HERO_Y))); // HeroScaleByY (has other callers)
 	c.callFar(24, 0x3DAB, Args().p(hero).w(c.g16(G_HERO_X)).w(c.g16(G_HERO_Y))); // ObjectSetPos
-	if (period && c.g16(0xFB36) % period == 0) // g_frameCounter
-		c.s8(0x4091, (uint8_t)(c.g8(0x4091) + 1));
-	if (c.g8(0x4091) >= 0x11)
-		c.s8(0x4091, 1);
-	c.s8(0x4061, (uint8_t)(c.g8(G_DIR) + c.g8(0x4091)));
+	if (period && c.g16(g_frameCounter) % period == 0) // g_frameCounter
+		c.s8(g_walkStep, (uint8_t)(c.g8(g_walkStep) + 1));
+	if (c.g8(g_walkStep) >= 0x11)
+		c.s8(g_walkStep, 1);
+	c.s8(g_heroFrame, (uint8_t)(c.g8(G_DIR) + c.g8(g_walkStep)));
 }
 
 void HeroStep(Ctx &c) { heroStep(c, c.argB(4), Real48{c.argW(6), c.argW(8), c.argW(0xA)}); }
@@ -452,13 +452,13 @@ void HeroWalkUpdate(Ctx &c) {
 			c.s8(0xFBC9, 1);
 			if (c.g8(0xFBCB)) {
 				c.s8(0xFBC8, 1);
-				if (c.g8(0xFC01) == 0)
-					c.s8(0xFC01, (uint8_t)(c.g8(G_DIR) + 0x11));
-				c.s8(0x4061, c.g8(0xFC01)); // g_heroFrame
-				c.s8(0xFBFC, c.g8(0xFC01));
+				if (c.g8(g_arriveFrame) == 0)
+					c.s8(g_arriveFrame, (uint8_t)(c.g8(G_DIR) + 0x11));
+				c.s8(g_heroFrame, c.g8(g_arriveFrame)); // g_heroFrame
+				c.s8(g_heroFacing, c.g8(g_arriveFrame));
 			} else {
-				c.s8(0x4061, (uint8_t)(c.g8(G_DIR) + 0x11));
-				c.s8(0xFBFC, (uint8_t)(c.g8(G_DIR) + 1));
+				c.s8(g_heroFrame, (uint8_t)(c.g8(G_DIR) + 0x11));
+				c.s8(g_heroFacing, (uint8_t)(c.g8(G_DIR) + 1));
 			}
 		} else {
 			uint8_t pos = (uint8_t)(c.g8(G_PATH_POS) + 1);
@@ -477,7 +477,7 @@ void HeroWalkUpdate(Ctx &c) {
 	static const uint16_t stepTables[4] = {0, 0xE4D4, 0xE4A4, 0xE504};
 	for (int cls = 1; cls <= 3; cls++)
 		if (c.g8(G_DIR_CLASS) == cls) {
-			uint16_t t = (uint16_t)(stepTables[cls] + c.g8(0xFBFD) * 6); // g_heroScale
+			uint16_t t = (uint16_t)(stepTables[cls] + c.g8(g_heroScale) * 6); // g_heroScale
 			heroStep(c, 1, Real48{c.g16(t), c.g16((uint16_t)(t + 2)), c.g16((uint16_t)(t + 4))});
 		}
 }
@@ -545,21 +545,21 @@ void HeroUseAnim(Ctx &c) {
 	c.wb(c.ds(0xF6CE), 0, n);
 	for (int i = 1; i <= n; i++)
 		c.wb(c.ds(0xF6CE), i, c.rb(name, i));
-	c.s8(0xFBDA, 1);
-	c.s8(0xFC22, c.argB(0x16));
-	c.s16(0xFB10, c.argW(0x12));
+	c.s8(g_useAnimPending, 1);
+	c.s8(g_useAnimKind, c.argB(0x16));
+	c.s16(g_seqSpriteRes, c.argW(0x12));
 	c.s16(0xFB12, c.argW(0x14));
-	c.s16(0xFB98, c.argW(0x10));
-	c.s16(0xFB9A, c.argW(0xE));
-	c.s8(0xFC23, c.argB(0xC));
-	c.s8(0xFC24, c.argB(8));
-	c.s8(0xFC25, c.argB(6));
-	if (c.argB(0xA) && c.g16(0xFB52) <= 0x2D) { // g_action
+	c.s16(g_seqObjX, c.argW(0x10));
+	c.s16(g_seqObjY, c.argW(0xE));
+	c.s8(g_seqObjDepth, c.argB(0xC));
+	c.s8(g_seqGiveItem, c.argB(8));
+	c.s8(g_seqTakeItem, c.argB(6));
+	if (c.argB(0xA) && c.g16(g_action) <= 0x2D) { // g_action
 		Args a;
 		for (int i = 0; i < 10; i++)
 			a.w(0);
 		a.p(codeStr(c, 22, 0x720A)); // ""
-		a.w(c.g8(0xFB52)).w(1);
+		a.w(c.g8(g_action)).w(1);
 		for (int i = 0; i < 8; i++)
 			a.w(0);
 		c.callFar(22, 0x0A4F, a); // DefineHotspot
@@ -571,7 +571,7 @@ void HeroUseAnim(Ctx &c) {
 // and remembers idx in FC36
 void SetHotspotState(Ctx &c) {
 	uint8_t idx = c.argB(0xE);
-	c.s8(0xFC36, idx);
+	c.s8(g_hotspotStateIdx, idx);
 	uint16_t e = (uint16_t)(0x7EEF + idx * 5);
 	c.s16((uint16_t)(e + 2), c.argW(0xA));
 	c.s8((uint16_t)(e + 4), c.argB(0xC));
@@ -607,12 +607,12 @@ static void cursorSaveBackground(Ctx &c, uint32_t lin, uint8_t *buf) {
 static void cursorSetSprite(Ctx &c, uint16_t table) {
 	c.s16(G_CURSOR_SPRITE, c.g16(table));
 	c.s16(G_CURSOR_SPRITE + 2, c.g16((uint16_t)(table + 2)));
-	c.s16(0x826B, 0x20);
-	c.s8(0x826D, 0x20);
-	c.s8(0xFC26, 0x10);
-	c.s8(0xFC27, 0x10);
-	c.s8(0x8268, 1);
-	c.s8(0xFC28, 8);
+	c.s16(g_cursorWidth, 0x20);
+	c.s8(g_cursorHeight, 0x20);
+	c.s8(g_cursorHotX, 0x10);
+	c.s8(g_cursorHotY, 0x10);
+	c.s8(g_cursorFrame, 1);
+	c.s8(g_cursorLabelDY, 8);
 }
 
 static void cursorBlitAndShow(Ctx &c, uint32_t lin, uint8_t *buf) {
@@ -621,8 +621,8 @@ static void cursorBlitAndShow(Ctx &c, uint32_t lin, uint8_t *buf) {
 	Ptr spr = c.gp(G_CURSOR_SPRITE);
 	uint32_t pBase = m.selBase(spr.sel);
 	uint16_t sp = spr.off, di = 0;
-	uint16_t width = c.g8(0x826B), skip = (uint16_t)(0x20 - c.g16(0x826B));
-	uint8_t rows = c.g8(0x826D);
+	uint16_t width = c.g8(g_cursorWidth), skip = (uint16_t)(0x20 - c.g16(g_cursorWidth));
+	uint8_t rows = c.g8(g_cursorHeight);
 	do {
 		uint16_t cx = width;
 		do {
@@ -677,7 +677,7 @@ static void cursorBlitAndShow(Ctx &c, uint32_t lin, uint8_t *buf) {
 			nextBank();
 		wd = (uint16_t)(wd + 0x260);
 	}
-	c.s8(0xFBC4, 1); // g_cursorVisible
+	c.s8(g_cursorVisible, 1); // g_cursorVisible
 }
 
 // procedure SetDirectionCursor(dir: Byte; remember: Boolean)   (22:7546,
@@ -685,17 +685,17 @@ static void cursorBlitAndShow(Ctx &c, uint32_t lin, uint8_t *buf) {
 // Cursor for the cave overview: dir 0 = plain crosshair, 1.. = direction
 // arrows from the table at 7F34. Does nothing while an item cursor is active.
 void SetDirectionCursor(Ctx &c) {
-	if (c.g8(0xFBE9))
+	if (c.g8(g_itemCursor))
 		return;
 	uint8_t dir = c.argB(8);
 	if (c.argB(6))
 		c.s8(0xFC2C, dir);
 	uint8_t buf[0x400];
-	c.s8(0xFBC4, 0);
-	uint32_t lin = (uint32_t)c.g16(0xFB88) * 640u + c.g16(0xFB86); // g_mouseY, g_mouseX
+	c.s8(g_cursorVisible, 0);
+	uint32_t lin = (uint32_t)c.g16(g_mouseY) * 640u + c.g16(g_mouseX); // g_mouseY, g_mouseX
 	cursorSaveBackground(c, lin, buf);
 	if (dir == 0) {
-		c.s8(0xFBE9, 0);
+		c.s8(g_itemCursor, 0);
 		cursorSetSprite(c, 0xF6C2);
 	} else
 		cursorSetSprite(c, (uint16_t)(0x7F34 + dir * 4));
@@ -714,7 +714,7 @@ void OverviewCursor(Ctx &c) {
 	    R_45{4, 5, 0xFF, 0xFF, 0xFF, 0xFF}, R_452{4, 5, 2, 0xFF, 0xFF, 0xFF}, R_2{2, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF},
 	    R_C{4, 2, 3, 0xFF, 0xFF, 0xFF}, R_44{4, 4, 0xFF, 0xFF, 0xFF, 0xFF}, R_1C{4, 2, 4, 2, 5, 5};
 	const Row *r = nullptr;
-	switch (c.g8(0xFC29)) {
+	switch (c.g8(g_overviewPos)) {
 	case 0x01: case 0x02: case 0x04: case 0x05: case 0x08: case 0x0A: case 0x0D: case 0x0E:
 	case 0x11: case 0x12: case 0x17: case 0x18: case 0x19: case 0x1B: case 0x1F: case 0x21:
 	case 0x87: case 0xA2: case 0xA3: case 0xA4: case 0xBF: case 0xDD:
@@ -729,7 +729,7 @@ void OverviewCursor(Ctx &c) {
 	case 0x1C: r = &R_1C; break;
 	default: return;
 	}
-	uint8_t h = c.g8(0xFBF6), dir = 0xFF;
+	uint8_t h = c.g8(g_hotspot), dir = 0xFF;
 	if (h == 0)
 		dir = 0;
 	else if (h >= 0x12 && h <= 0x17)
@@ -832,7 +832,7 @@ void HandleInput(Ctx &c) {
 		int32_t heroTop = (int32_t)(int16_t)c.g16(g_heroY) - (int32_t)c.g32(g_heroY + 2) / 640;
 		if (heroTop <= 0x32)
 			return;
-		if (c.g8(0xFBD5) && textY() < 0x32)
+		if (c.g8(g_sayTextShown) && textY() < 0x32)
 			return;
 		if (c.g8(g_room) == 5) { // cave overview
 			c.callFar(22, 0x7546, Args().w(0).w(1)); // ScrollInventory
@@ -885,17 +885,17 @@ void HandleInput(Ctx &c) {
 		Ptr so = slotObject(c, slot), menu = gameObject(c, 1);
 		c.callFar(24, 0x3DAB, Args().p(menu).w(c.rw(so, obj::X)).w((uint16_t)(c.rw(so, obj::Y) + 0x2E))); // ObjectSetPos
 		c.wd(menu, obj::FRAMES, c.rd(menu, obj::POS));
-		c.s8(0xFBCD, 1);
+		c.s8(g_hotspotNameShown, 1);
 		c.callFar(4, 0x0447, Args().b(c.g8(G_HOTSPOT)).w(link)); // VerbMenu
 	}
 	h = c.g8(G_HOTSPOT);
 	auto menuCursor = [&]() {
-		c.s8(0xFBE9, 0);
-		c.s32(0x7F38, c.g32(0xF6C2));
+		c.s8(g_itemCursor, 0);
+		c.s32(g_cursorSprite, c.g32(g_crosshairSprite));
 	};
 	if (h == 0) {
 		setCursorShape(c.g8(g_defaultCursor), 0);
-		if (c.g8(0xFBD4) == 0 || textY() > 0x32)
+		if (c.g8(g_sayActive) == 0 || textY() > 0x32)
 			c.callFar(22, 0x2CA6); // HideHotspotName
 	} else if (h == inv::HOTSPOT_MENU) {
 		setCursorShape(0, 0);
@@ -1038,7 +1038,7 @@ void pathSearch(Ctx &c, uint8_t node, uint16_t cost, const uint8_t *pathIn, cons
 	memcpy(vis, visIn, 20);
 	c.s16(0x017E, G_SCRATCH);
 	c.s16(0x017A, G_MATRIX);
-	c.s16(0x017C, 0xC102);
+	c.s16(g_palIndex, 0xC102);
 	uint8_t n = 0;
 	do {
 		n++;
@@ -1122,10 +1122,10 @@ void LinkStartEnd(Ctx &c) {
 // procedure FindPath   (22:1EF8, nested in WalkTo)
 // cheapest route from waypoint 1 (start) to waypoint 2 (target)
 void FindPath(Ctx &c) {
-	c.s8(0x015C, 2);
+	c.s8(g_target, 2);
 	c.s8(0x015D, 1);
-	c.s16(0x015E, 0xFFFF);
-	c.s8(0xC102, 2);
+	c.s16(g_best, 0xFFFF);
+	c.s8(g_path, 2);
 	c.s8(0xC103, 1);
 	for (int i = 2; i <= 0x15; i++)
 		c.s8((uint16_t)(0xC102 + i), 0);
@@ -1135,10 +1135,10 @@ void FindPath(Ctx &c) {
 		c.s8((uint16_t)(0x017F + i), 0);
 	c.s8(0x0180, 1);
 	uint8_t direct = (uint8_t)c.callFar(22, 0x1838, // LineOfSight
-	                                    Args().w(c.g16(0xE110)).w(c.g16(0xE112)).w(c.g16(0xE114))
+	                                    Args().w(c.g16(g_pathStart)).w(c.g16(0xE112)).w(c.g16(g_pathEnd))
 	                                        .w(c.g16(0xE116)).p(c.ds(0x0160)));
 	if (direct) {
-		c.s8(0xC102, 3);
+		c.s8(g_path, 3);
 		c.s8(0xC104, 2);
 		return;
 	}
@@ -1165,8 +1165,8 @@ void WalkTo(Ctx &c) {
 		x = (int16_t)c.g16(G_MOUSE_X);
 		y = (int16_t)c.g16(G_MOUSE_Y);
 	} else {
-		x = (int16_t)(c.g8(0xFC26) + c.g16(G_MOUSE_X));
-		y = (int16_t)(c.g8(0xFC27) + c.g16(G_MOUSE_Y));
+		x = (int16_t)(c.g8(g_cursorHotX) + c.g16(G_MOUSE_X));
+		y = (int16_t)(c.g8(g_cursorHotY) + c.g16(G_MOUSE_Y));
 	}
 	auto walk = [&](int16_t px, int16_t py) { return isWalkable(c, (uint16_t)px, (uint16_t)py); };
 	if (!walk(x, y) && y < 400 && y > 0) {
@@ -1196,32 +1196,32 @@ void WalkTo(Ctx &c) {
 		c.callFar(22, 0x3068); // ClearStatusLine
 	} else {
 		uint16_t hs = (uint16_t)(G_HOTSPOTS + h * 15);
-		if (c.g8((uint16_t)(hs + 1)) == 2 && c.g16(0xFB66) == 1) { // g_verb
-			c.s8(0xFC01, (uint8_t)(c.g8(G_DIR) + 0x11));
+		if (c.g8((uint16_t)(hs + 1)) == 2 && c.g16(g_verb) == 1) { // g_verb
+			c.s8(g_arriveFrame, (uint8_t)(c.g8(G_DIR) + 0x11));
 			return;
 		}
 		if (c.g16((uint16_t)(hs + 0xA)))
 			c.s16(G_TO_X, c.g16((uint16_t)(hs + 0xA)));
 		if (c.g16((uint16_t)(hs + 0xC)))
 			c.s16(G_TO_Y, c.g16((uint16_t)(hs + 0xC)));
-		c.s8(0xFC01, c.g8((uint16_t)(hs + 0xE)));
+		c.s8(g_arriveFrame, c.g8((uint16_t)(hs + 0xE)));
 		c.s8(0xFC02, h);
 		c.s8(0xFBCB, 1);
-		if (h != c.g8(0xFC10) && c.g8(0xFC12) == 0) // g_selectedHotspot, g_useState
+		if (h != c.g8(g_selectedHotspot) && c.g8(g_useState) == 0) // g_selectedHotspot, g_useState
 			c.callFar(22, 0x3068); // ClearStatusLine
 	}
 	if (!walk((int16_t)c.g16(G_FROM_X), (int16_t)c.g16(G_FROM_Y)) ||
 	    !walk((int16_t)c.g16(G_TO_X), (int16_t)c.g16(G_TO_Y)))
 		return;
-	c.s16(0xE110, c.g16(G_FROM_X));
+	c.s16(g_pathStart, c.g16(G_FROM_X));
 	c.s16(0xE112, c.g16(G_FROM_Y));
-	c.s16(0xE114, c.g16(G_TO_X));
+	c.s16(g_pathEnd, c.g16(G_TO_X));
 	c.s16(0xE116, c.g16(G_TO_Y));
 	uint8_t direct = (uint8_t)c.callFar(22, 0x1838, // LineOfSight
 	                                    Args().w(c.g16(G_FROM_X)).w(c.g16(G_FROM_Y)).w(c.g16(G_TO_X))
 	                                        .w(c.g16(G_TO_Y)).p(c.ds(0x017A)));
 	if (direct) {
-		c.s8(0xC102, 3); // path: start, end
+		c.s8(g_path, 3); // path: start, end
 		c.s8(0xC103, 1);
 		c.s8(0xC104, 2);
 	} else {
@@ -1361,11 +1361,11 @@ void RegisterHeroSprites(Ctx &c) {
 	const auto &tab = c.argB(6) ? kHeroSpritesMask : kHeroSpritesPlain;
 	for (const auto &e : tab)
 		c.callFar(24, 0x401D, Args().p(c.ds(e[0])).w(e[1]).w(e[2]).w(e[3])); // SpriteSetLoad
-	c.s16(0x4064, c.g16(0x2F11));
+	c.s16(g_heroWidth, c.g16(0x2F11));
 	c.s8(0x4066, c.g8(0x2F13));
 	c.s8(0x407D, 1);
 	c.s8(0x3D24, 255);
-	c.s8(0x4062, c.g8(0x2F0F));
+	c.s8(g_heroNumFrames, c.g8(0x2F0F));
 	c.s8(0x3D23, 3);
 }
 
@@ -1432,24 +1432,24 @@ void PlaceAnim(Ctx &c) {
 
 // procedure SeqSetup1(...)   (22:0003), 16 parameter words
 void SeqSetup1(Ctx &c) {
-	c.s16(0xFBAE, c.argW(0x24));
-	c.s16(0xFBB2, c.argW(0x22));
-	c.s8(0xF78A, 0); // g_sayLine1
-	c.s8(0xFBD4, 0); // g_sayActive
-	c.s8(0xFBBF, 1); // g_sequenceActive
-	c.s32(0xFB18, c.argD(0x1E)); // sequence resource
-	c.s32(0xFB1C, 0);
+	c.s16(g_seqAnimX, c.argW(0x24));
+	c.s16(g_seqAnimY, c.argW(0x22));
+	c.s8(g_sayLine1, 0); // g_sayLine1
+	c.s8(g_sayActive, 0); // g_sayActive
+	c.s8(g_sequenceActive, 1); // g_sequenceActive
+	c.s32(g_seqAnimRes, c.argD(0x1E)); // sequence resource
+	c.s32(g_seqAnimRes2, 0);
 	c.s8(0x0312, 0);
-	c.s8(0xFC3B, c.argB(0x1C));
+	c.s8(g_seqFrameDelay, c.argB(0x1C));
 	c.s8(0xFC30, c.argB(0x1A));
 	c.s8(0xFBE2, c.argB(0x18));
 	c.s8(0xFBE3, c.argB(6));
-	c.s32(0xFB10, c.argD(0xE));
-	c.s16(0xFB98, c.argW(0x16));
-	c.s16(0xFB9A, c.argW(0x14));
-	c.s8(0xFC23, c.argB(0x12));
-	c.s8(0xFC24, c.argB(0xA));
-	c.s8(0xFC25, c.argB(8));
+	c.s32(g_seqSpriteRes, c.argD(0xE));
+	c.s16(g_seqObjX, c.argW(0x16));
+	c.s16(g_seqObjY, c.argW(0x14));
+	c.s8(g_seqObjDepth, c.argB(0x12));
+	c.s8(g_seqGiveItem, c.argB(0xA));
+	c.s8(g_seqTakeItem, c.argB(8));
 	if (c.argB(0xC))
 		defineEmptyHotspot(c, 0x0002, (c.argW(0x14) & 0xFF00) | c.argB(0xC));
 }
@@ -1457,27 +1457,27 @@ void SeqSetup1(Ctx &c) {
 // procedure SeqSetup2(...)   (22:00BD), 20 parameter words: SeqSetup1 with a
 // second resource (FB1C) and two more words (FBB0, FBB4)
 void SeqSetup2(Ctx &c) {
-	c.s16(0xFBAE, c.argW(0x2C));
-	c.s16(0xFBB2, c.argW(0x2A));
-	c.s16(0xFBB0, c.argW(0x28));
-	c.s16(0xFBB4, c.argW(0x26));
-	c.s8(0xF78A, 0); // g_sayLine1
-	c.s8(0xFBD4, 0); // g_sayActive
-	c.s8(0xFBBF, 1); // g_sequenceActive
-	c.s32(0xFB18, c.argD(0x22));
-	c.s32(0xFB1C, c.argD(0x1E));
+	c.s16(g_seqAnimX, c.argW(0x2C));
+	c.s16(g_seqAnimY, c.argW(0x2A));
+	c.s16(g_seqAnimX2, c.argW(0x28));
+	c.s16(g_seqAnimY2, c.argW(0x26));
+	c.s8(g_sayLine1, 0); // g_sayLine1
+	c.s8(g_sayActive, 0); // g_sayActive
+	c.s8(g_sequenceActive, 1); // g_sequenceActive
+	c.s32(g_seqAnimRes, c.argD(0x22));
+	c.s32(g_seqAnimRes2, c.argD(0x1E));
 	c.s8(0x0312, 0);
 	c.s8(0x0313, 0);
 	c.s8(0xFC30, c.argB(0x1A));
-	c.s8(0xFC3B, c.argB(0x1C));
+	c.s8(g_seqFrameDelay, c.argB(0x1C));
 	c.s8(0xFBE2, c.argB(0x18));
 	c.s8(0xFBE3, c.argB(6));
-	c.s32(0xFB10, c.argD(0xE));
-	c.s16(0xFB98, c.argW(0x16));
-	c.s16(0xFB9A, c.argW(0x14));
-	c.s8(0xFC23, c.argB(0x12));
-	c.s8(0xFC24, c.argB(0xA));
-	c.s8(0xFC25, c.argB(8));
+	c.s32(g_seqSpriteRes, c.argD(0xE));
+	c.s16(g_seqObjX, c.argW(0x16));
+	c.s16(g_seqObjY, c.argW(0x14));
+	c.s8(g_seqObjDepth, c.argB(0x12));
+	c.s8(g_seqGiveItem, c.argB(0xA));
+	c.s8(g_seqTakeItem, c.argB(8));
 	if (c.argB(0xC))
 		defineEmptyHotspot(c, 0x00BC, (c.argW(0x14) & 0xFF00) | c.argB(0xC));
 }
@@ -1485,34 +1485,34 @@ void SeqSetup2(Ctx &c) {
 // procedure SeqHeroExit(...)   (22:018C), 7 parameter words
 void SeqHeroExit(Ctx &c) {
 	if (c.argW(0x12))
-		c.s8(0xFBE4, 1);
-	c.s8(0xFBE6, c.argB(6));
-	c.s16(0xFBA0, c.argW(0x12));
-	c.s16(0xFBA2, c.argW(0x10));
-	c.s8(0xFC31, c.argB(0xE));
-	c.s8(0xFBE5, c.argW(0xC) != 0);
-	c.s16(0xFBA4, c.argW(0xC));
-	c.s16(0xFBA6, c.argW(0xA));
-	c.s8(0xFC32, c.argB(8));
+		c.s8(g_seqHeroWalk, 1);
+	c.s8(g_seqAnimateWalk, c.argB(6));
+	c.s16(g_seqHeroWalkX, c.argW(0x12));
+	c.s16(g_seqHeroWalkY, c.argW(0x10));
+	c.s8(g_seqHeroWalkFrame, c.argB(0xE));
+	c.s8(g_seqHeroPlace, c.argW(0xC) != 0);
+	c.s16(g_seqHeroPlaceX, c.argW(0xC));
+	c.s16(g_seqHeroPlaceY, c.argW(0xA));
+	c.s8(g_seqHeroPlaceFrame, c.argB(8));
 }
 
 // procedure SeqAfterStates(...)   (22:02DC), 6 parameter words
 void SeqAfterStates(Ctx &c) {
-	c.s8(0xFBEB, 1);
-	c.s8(0xFC3E, 0);
-	c.s8(0xFC3F, 0);
-	c.s8(0xFC40, 0);
+	c.s8(g_seqAfterPending, 1);
+	c.s8(g_seqAfterObj1, 0);
+	c.s8(g_seqAfterObj2, 0);
+	c.s8(g_seqAfterObj3, 0);
 	if (c.argB(0x10)) {
-		c.s8(0xFC3E, c.argB(0x10));
-		c.s8(0xFC41, c.argB(0xA));
+		c.s8(g_seqAfterObj1, c.argB(0x10));
+		c.s8(g_seqAfterFrame1, c.argB(0xA));
 	}
 	if (c.argB(0xE)) {
-		c.s8(0xFC3F, c.argB(0xE));
-		c.s8(0xFC42, c.argB(8));
+		c.s8(g_seqAfterObj2, c.argB(0xE));
+		c.s8(g_seqAfterFrame2, c.argB(8));
 	}
 	if (c.argB(0xC)) {
-		c.s8(0xFC40, c.argB(0xC));
-		c.s8(0xFC43, c.argB(6));
+		c.s8(g_seqAfterObj3, c.argB(0xC));
+		c.s8(g_seqAfterFrame3, c.argB(6));
 	}
 }
 
@@ -1523,12 +1523,12 @@ void SeqAfterStates(Ctx &c) {
 static void backBlock(Ctx &c, uint32_t lin, uint8_t *buf, bool toBack) {
 	Machine &m = c.m;
 	uint16_t band = (uint16_t)((lin / 64000) << 2);
-	c.s16(0xFB6C, band);
+	c.s16(g_vramBank, band);
 	Ptr p = c.gp((uint16_t)(0xF696 + band));
 	uint32_t base = m.selBase(p.sel);
 	uint16_t o = (uint16_t)(p.off + lin % 64000);
-	uint8_t w = c.g8(0x826B), rows = c.g8(0x826D);
-	uint16_t skip = (uint16_t)(640 - c.g16(0x826B));
+	uint8_t w = c.g8(g_cursorWidth), rows = c.g8(g_cursorHeight);
+	uint16_t skip = (uint16_t)(640 - c.g16(g_cursorWidth));
 	int bi = 0;
 	do {
 		for (int i = 0; i < w; i++, o++)
@@ -1538,8 +1538,8 @@ static void backBlock(Ctx &c, uint32_t lin, uint8_t *buf, bool toBack) {
 				buf[bi++] = m.read8(base + o);
 		o = (uint16_t)(o + skip);
 		if (o > 0xF9FF) {
-			c.s16(0xFB6C, (uint16_t)(c.g16(0xFB6C) + 4));
-			base = m.selBase(c.g16((uint16_t)(0xF698 + c.g16(0xFB6C))));
+			c.s16(g_vramBank, (uint16_t)(c.g16(g_vramBank) + 4));
+			base = m.selBase(c.g16((uint16_t)(0xF698 + c.g16(g_vramBank))));
 			o = (uint16_t)(o - 0xFA00);
 		}
 	} while (--rows != 0);
@@ -1555,7 +1555,7 @@ void PlaceBackgroundObject(Ctx &c) {
 	Machine &m = c.m;
 	c.s16(0xFBAA, c.argW(0x10));
 	c.s16(0xFBAC, c.argW(0xE));
-	c.s32(0xFB20, c.argD(8));
+	c.s32(g_bgObjectRes, c.argD(8));
 	if (c.argD(8) == 0xA8C9A5 && !c.g8(0x2418))
 		c.setArgW(8, 0xDC51);
 	if (c.argD(8) == 0xAADED3 && !c.g8(0x2419))
@@ -1564,12 +1564,12 @@ void PlaceBackgroundObject(Ctx &c) {
 	c.callFar(24, 0x3CBB, Args().p(c.ds(0x8D08)).w(c.argW(0x10)).w(c.argW(0xE)).w(0).w(0)
 	                          .w(c.argB(0x12)).w(c.argB(0xC)).w(1).w(0).w(0)); // ObjectInit
 	c.s16(0x8D0E, c.g16(0x8D0C));
-	c.s8(0xFBC4, 0); // g_cursorVisible
+	c.s8(g_cursorVisible, 0); // g_cursorVisible
 	c.callFar(24, 0x1A46, Args().p(c.ds(0x8D08))); // DrawObjectToBackground
 	c.callFar(24, 0x17EA, Args().p(c.ds(0x8D08))); // DrawObject
 
-	uint32_t lin = (uint32_t)c.g16(0xFB8C) * 640 + c.g16(0xFB8A);
-	std::vector<uint8_t> saved((size_t)c.g8(0x826B) * (c.g8(0x826D) ? c.g8(0x826D) : 256));
+	uint32_t lin = (uint32_t)c.g16(g_cursorY) * 640 + c.g16(g_cursorX);
+	std::vector<uint8_t> saved((size_t)c.g8(g_cursorWidth) * (c.g8(g_cursorHeight) ? c.g8(g_cursorHeight) : 256));
 	backBlock(c, lin, saved.data(), false);
 
 	// the cursor sprite (RLE: 0, n = skip n) into the back buffer
@@ -1577,12 +1577,12 @@ void PlaceBackgroundObject(Ctx &c) {
 	uint32_t sBase = m.selBase(spr.sel);
 	uint16_t si = spr.off;
 	uint16_t band = (uint16_t)((lin / 64000) << 2);
-	c.s16(0xFB6C, band);
+	c.s16(g_vramBank, band);
 	Ptr p = c.gp((uint16_t)(0xF696 + band));
 	uint32_t base = m.selBase(p.sel);
 	uint16_t di = (uint16_t)(p.off + lin % 64000);
-	uint8_t w = c.g8(0x826B), rows = c.g8(0x826D);
-	uint16_t skip = (uint16_t)(640 - c.g16(0x826B));
+	uint8_t w = c.g8(g_cursorWidth), rows = c.g8(g_cursorHeight);
+	uint16_t skip = (uint16_t)(640 - c.g16(g_cursorWidth));
 	do {
 		uint16_t cx = w;
 		do {
@@ -1600,15 +1600,15 @@ void PlaceBackgroundObject(Ctx &c) {
 		} while (--cx != 0);
 		di = (uint16_t)(di + skip);
 		if (di > 0xF9FF) {
-			c.s16(0xFB6C, (uint16_t)(c.g16(0xFB6C) + 4));
-			base = m.selBase(c.g16((uint16_t)(0xF698 + c.g16(0xFB6C))));
+			c.s16(g_vramBank, (uint16_t)(c.g16(g_vramBank) + 4));
+			base = m.selBase(c.g16((uint16_t)(0xF698 + c.g16(g_vramBank))));
 			di = (uint16_t)(di - 0xFA00);
 		}
 	} while (--rows != 0);
 
 	c.callFar(24, 0x041E, Args().p(c.ds(0x8D08))); // PresentObjectRect
 	backBlock(c, lin, saved.data(), true);
-	c.s8(0xFBC4, 1); // g_cursorVisible
+	c.s8(g_cursorVisible, 1); // g_cursorVisible
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x8D08)).w(c.g8(0x9049))); // SpriteSetFree
 	if (c.argB(6))
 		defineEmptyHotspot(c, 0x9481, c.argB(6));

@@ -3,6 +3,7 @@
 // entered; segment 5 (2nd argument 0) and loading a game (segment 6) call
 // them as well. Derived with tools/derive_setup.py --tables; the room
 // number is the one LoadRoom dispatches on.
+#include "globals.h"
 #include "native.h"
 
 #include <initializer_list>
@@ -29,11 +30,11 @@ void sayLines(Ctx &c, int seg, uint16_t empty, std::initializer_list<uint16_t> l
 void Room02Objects(Ctx &c) {
 	constexpr int SEG = 18;
 	if (c.argB(6)) {
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 1) {
-				if (c.g8(0xFC03) != 3) {
+			if (c.g8(g_prevRoom) != 1) {
+				if (c.g8(g_prevRoom) != 3) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x18E).w(0x12E).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1DE).w(0x125).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -42,15 +43,15 @@ void Room02Objects(Ctx &c) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x18E).w(0x12E).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			}
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FA).w(0xF080)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FA).w(0xF080)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							}
@@ -69,15 +70,15 @@ void Room02Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FA).w(0xF080)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FA).w(0xF080)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 								}
@@ -113,8 +114,8 @@ void Room02Objects(Ctx &c) {
 	c.s16(0xE164, 0x3E7);
 	c.s16(0xE168, 0x0);
 	c.s16(0xE184, 0x0);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 	if (c.g8(0x23C8)) {
 		c.callFar(22, 0x7040, Args().w(0x1C2).w(0xF8).w(0x9).w(0x9B).w(0xB689).w(0x0)); // PlaceAnim
 	}
@@ -130,7 +131,7 @@ void Room03Objects(Ctx &c) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0x9A).w(0xF47E).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0x9A).w(0xF614).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0x9A).w(0xF63E).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
 			c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x262).w(0x10C).w(0x1).w(0x451F).w(0x55).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -141,15 +142,15 @@ void Room03Objects(Ctx &c) {
 		c.callFar(24, 0x4C9F, Args().p(c.ds(0x440F)).w(0x2).w(0x2).w(0x1388)); // ObjectSetRandomAnim
 		c.callFar(24, 0x4C9F, Args().p(c.ds(0x4786)).w(0x2).w(0x2).w(0x157C)); // ObjectSetRandomAnim
 		c.callFar(24, 0x4C9F, Args().p(c.ds(0x4AFD)).w(0x2).w(0x2).w(0x1770)); // ObjectSetRandomAnim
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FA).w(0xF080)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FA).w(0xF080)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							}
@@ -168,15 +169,15 @@ void Room03Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FA).w(0xF080)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FA).w(0xF080)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 								}
@@ -239,7 +240,7 @@ void Room03Objects(Ctx &c) {
 	c.s16(0xE164, 0x121);
 	c.s16(0xE168, 0x0);
 	c.s16(0xE178, 0x0);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	if (!c.g8(0x23E7)) {
 		c.callFar(22, 0x7040, Args().w(0xCA).w(0x94).w(0x9).w(0x9D).w(0xEB3C).w(0x0)); // PlaceAnim
 		c.callFar(5, 0x20CE, Args().w(0x85F).w(0xA8B1)); // LoadMask
@@ -272,32 +273,32 @@ void Room03Objects(Ctx &c) {
 			}
 		}
 	}
-	c.s8(0xFC2F, 0);
+	c.s8(g_drawMode, 0);
 }
 
 // procedure Room04Objects   (18:2F3B), derived by tools/derive_setup.py
 void Room04Objects(Ctx &c) {
 	constexpr int SEG = 18;
 	if (c.argB(6)) {
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 2) {
+			if (c.g8(g_prevRoom) != 2) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x3F).w(0xA3).w(0x1).w(0x451F).w(0x44).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x3F).w(0xA3).w(0x1).w(0x451F).w(0x44).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
-				c.s8(0xFBBE, 1);
+				c.s8(g_firstRoom, 1);
 			}
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FE).w(0xD4AF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FE).w(0xD4AF)); // MusicLoad
 							}
@@ -316,15 +317,15 @@ void Room04Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FE).w(0xD4AF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FE).w(0xD4AF)); // MusicLoad
 								}
@@ -360,13 +361,13 @@ void Room04Objects(Ctx &c) {
 	c.s16(0xE17C, 0x118);
 	c.s16(0xE17A, 0x118);
 	c.s16(0xE178, 0x15E);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	if (c.argB(6)) {
-		if (!c.g8(0xFBE7)) {
+		if (!c.g8(g_justLoaded)) {
 			c.callFar(22, 0x737B, Args().w(0x32).w(0x145).w(0x22)); // SetHeroEntryWalk
 		}
 	}
-	c.s8(0xFC2F, 3);
+	c.s8(g_drawMode, 3);
 	c.s8(0xFBE8, 1);
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0C1C)).w(0x32)); // BuildShadeTable
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0D1C)).w(0x23)); // BuildShadeTable
@@ -382,20 +383,20 @@ void Room04Objects(Ctx &c) {
 void Room06Objects(Ctx &c) {
 	constexpr int SEG = 18;
 	if (c.argB(6)) {
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
 			c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1CC).w(0xB9).w(0x1).w(0x451F).w(0x44).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FE).w(0xD4AF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FE).w(0xD4AF)); // MusicLoad
 							}
@@ -414,15 +415,15 @@ void Room06Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FE).w(0xD4AF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FE).w(0xD4AF)); // MusicLoad
 								}
@@ -461,8 +462,8 @@ void Room06Objects(Ctx &c) {
 	c.s16(0xE164, 0x3E7);
 	c.s16(0xE168, 0x0);
 	c.s16(0xE17C, 0x0);
-	c.s8(0xFC2F, 0);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	if (c.g8(0x23E8)) {
 		c.callFar(22, 0x70E4, Args().w(0x4).w(0x1DE).w(0x55).w(0x9).w(0x9F).w(0xC294).w(0x0)); // PlaceAnimObject
 	}
@@ -479,36 +480,36 @@ void Room07Objects(Ctx &c) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0x9E).w(0xD9D6).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x440F)).w(0x2A).w(0x8D).w(0x0).w(0x0).w(0x1).w(0x5).w(0x4).w(0x1).w(0x1)); // ObjectInit
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 8) {
-				if (c.g8(0xFC03) != 6) {
+			if (c.g8(g_prevRoom) != 8) {
+				if (c.g8(g_prevRoom) != 6) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x27F).w(0x168).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					c.callFar(22, 0x737B, Args().w(0x130).w(0x14B).w(0x33)); // SetHeroEntryWalk
 					say({0x26A6}); // "Wau ! Das sind ja vielleicht Höhlen...!"
 					c.s8(0xFBDE, 1);
-					c.s8(0xFBBE, 1);
+					c.s8(g_firstRoom, 1);
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x27F).w(0x168).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					c.callFar(22, 0x737B, Args().w(0x130).w(0x14B).w(0x33)); // SetHeroEntryWalk
 					say({0x26A6}); // "Wau ! Das sind ja vielleicht Höhlen...!"
 					c.s8(0xFBDE, 1);
-					c.s8(0xFBBE, 1);
+					c.s8(g_firstRoom, 1);
 				}
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x21D).w(0x156).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			}
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							}
@@ -527,15 +528,15 @@ void Room07Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 								}
@@ -581,8 +582,8 @@ void Room07Objects(Ctx &c) {
 	c.s16(0xE17C, 0x0);
 	c.s16(0xE17A, 0x156);
 	c.s16(0xE178, 0x190);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 3);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 3);
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0B1C)).w(0x34)); // BuildShadeTable
 	if (c.g8(0x23EC)) {
 		c.callFar(22, 0x7040, Args().w(0x169).w(0x109).w(0x9).w(0x9B).w(0x2AA0).w(0x17)); // PlaceAnim
@@ -607,7 +608,7 @@ void Room08Objects(Ctx &c) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0x9B).w(0xEB15).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0x9C).w(0x2486).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0x9C).w(0x9858).w(0x3)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
 			c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x85).w(0x12F).w(0x1).w(0x451F).w(0x1).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
@@ -617,15 +618,15 @@ void Room08Objects(Ctx &c) {
 		c.callFar(24, 0x4D6B, Args().p(c.ds(0x440F)).w(0x3).w(0x23)); // ObjectSetAnimMode8
 		c.callFar(24, 0x4D6B, Args().p(c.ds(0x4786)).w(0x6).w(0x5)); // ObjectSetAnimMode8
 		c.s8(0x3D23, 255);
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							}
@@ -644,15 +645,15 @@ void Room08Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 								}
@@ -683,8 +684,8 @@ void Room08Objects(Ctx &c) {
 	c.s16(0xE164, 0x3E7);
 	c.s16(0xE168, 0x0);
 	c.s16(0xE178, 0x0);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 }
 
 // procedure Room09Objects   (18:1BBC), derived by tools/derive_setup.py
@@ -698,7 +699,7 @@ void Room09Objects(Ctx &c) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x51EB)).w(0xAB).w(0xCF6F).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x5562)).w(0x9C).w(0x764).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x58D9)).w(0xAB).w(0xE060).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
 			c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13C).w(0xBE).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
@@ -721,15 +722,15 @@ void Room09Objects(Ctx &c) {
 		if (!c.g8(0x2412)) {
 			c.s8(0x4411, 255);
 		}
-		c.s8(0xFBBE, 1);
-		if (c.g8(0x11E0) != 1) {
-			if (c.g8(0x11E0) != 3) {
-				if (c.g8(0x11E0) != 5) {
-					if (c.g8(0x11E0) == 2) {
+		c.s8(g_firstRoom, 1);
+		if (c.g8(g_musicType) != 1) {
+			if (c.g8(g_musicType) != 3) {
+				if (c.g8(g_musicType) != 5) {
+					if (c.g8(g_musicType) == 2) {
 						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
 						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 					} else {
-						if (c.g8(0x11E0) == 4) {
+						if (c.g8(g_musicType) == 4) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						}
@@ -757,8 +758,8 @@ void Room09Objects(Ctx &c) {
 	c.s16(0xE164, 0x3E7);
 	c.s16(0xE168, 0x0);
 	c.s16(0xE178, 0x0);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 	if (c.g8(0x2412)) {
 		c.callFar(22, 0x7040, Args().w(0xB6).w(0x0).w(0x9).w(0x9F).w(0x622).w(0x15)); // PlaceAnim
 	}
@@ -770,10 +771,10 @@ void Room0AObjects(Ctx &c) {
 	if (c.argB(6)) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xAB).w(0xE42D).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xAB).w(0xEC80).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 62) {
+			if (c.g8(g_prevRoom) != 62) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xD1).w(0x148).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xD1).w(0x148).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -784,15 +785,15 @@ void Room0AObjects(Ctx &c) {
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4786)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 		c.s8(0x3D23, 255);
-		c.s8(0xFBBE, 1);
-		if (c.g8(0x11E0) != 1) {
-			if (c.g8(0x11E0) != 3) {
-				if (c.g8(0x11E0) != 5) {
-					if (c.g8(0x11E0) == 2) {
+		c.s8(g_firstRoom, 1);
+		if (c.g8(g_musicType) != 1) {
+			if (c.g8(g_musicType) != 3) {
+				if (c.g8(g_musicType) != 5) {
+					if (c.g8(g_musicType) == 2) {
 						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x136B)); // MusicLoad
 						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 					} else {
-						if (c.g8(0x11E0) == 4) {
+						if (c.g8(g_musicType) == 4) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x136B)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						}
@@ -815,8 +816,8 @@ void Room0AObjects(Ctx &c) {
 	c.s16(0xE164, 0x3E7);
 	c.s16(0xE168, 0x0);
 	c.s16(0xE17C, 0x0);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 3);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 3);
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0B1C)).w(0x34)); // BuildShadeTable
 	c.callFar(19, 0x76DF, Args().w(0xB).w(0x11).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 	c.s8(0x2580, 0);
@@ -831,14 +832,14 @@ void Room0BObjects(Ctx &c) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xA5).w(0x40F9).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4E74)).w(0xA5).w(0x4379).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x51EB)).w(0xA5).w(0xB88D).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 12) {
-				if (c.g8(0xFC03) != 13) {
-					if (c.g8(0xFC03) != 14) {
-						if (c.g8(0xFC03) != 15) {
-							if (c.g8(0xFC03) != 60) {
+			if (c.g8(g_prevRoom) != 12) {
+				if (c.g8(g_prevRoom) != 13) {
+					if (c.g8(g_prevRoom) != 14) {
+						if (c.g8(g_prevRoom) != 15) {
+							if (c.g8(g_prevRoom) != 60) {
 								c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x192).w(0x124).w(0x1).w(0x451F).w(0x55).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 							} else {
 								c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13F).w(0x133).w(0x1).w(0x451F).w(0x77).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -866,22 +867,22 @@ void Room0BObjects(Ctx &c) {
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4AFD)).w(0x4).w(0x2)); // ObjectSetLoopAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4E74)).w(0x4).w(0x2)); // ObjectSetLoopAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x51EB)).w(0x4).w(0x2)); // ObjectSetLoopAnim
-		if (c.g8(0xFC03) < 12) {
-			c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) < 12) {
+			c.s8(g_firstRoom, 1);
 		} else {
-			if (c.g8(0xFC03) > 15) {
-				c.s8(0xFBBE, 1);
+			if (c.g8(g_prevRoom) > 15) {
+				c.s8(g_firstRoom, 1);
 			}
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							}
@@ -900,15 +901,15 @@ void Room0BObjects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 								}
@@ -958,8 +959,8 @@ void Room0BObjects(Ctx &c) {
 	c.s16(0xE17C, 0x115);
 	c.s16(0xE17A, 0x115);
 	c.s16(0xE178, 0x132);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 	if (!c.g8(0x23F4)) {
 		c.callFar(22, 0x70E4, Args().w(0x3).w(0x193).w(0x91).w(0x9).w(0xA6).w(0xA7B).w(0x0)); // PlaceAnimObject
 	}
@@ -984,11 +985,11 @@ const uint16_t kRoom0CObjectsCalls1[][4] = {
 void Room0CObjects(Ctx &c) {
 	constexpr int SEG = 18;
 	if (c.argB(6)) {
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 11) {
-				if (c.g8(0xFC03) != 21) {
+			if (c.g8(g_prevRoom) != 11) {
+				if (c.g8(g_prevRoom) != 21) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x153).w(0x158).w(0x1).w(0x451F).w(0x77).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1DE).w(0x158).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -997,18 +998,18 @@ void Room0CObjects(Ctx &c) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x18F).w(0x131).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			}
 		}
-		if (c.g8(0xFC03) != 11) {
-			c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 11) {
+			c.s8(g_firstRoom, 1);
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							}
@@ -1027,15 +1028,15 @@ void Room0CObjects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 								}
@@ -1104,8 +1105,8 @@ void Room0CObjects(Ctx &c) {
 	c.s16(0xE17C, 0x0);
 	c.s16(0xE17A, 0x131);
 	c.s16(0xE178, 0x157);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 	if (c.g8(0x23F5)) {
 		c.callFar(22, 0x70E4, Args().w(0x2).w(0x33).w(0x107).w(0x9).w(0xA2).w(0x2E72).w(0x0)); // PlaceAnimObject
 	}
@@ -1166,13 +1167,13 @@ void Room0CObjects(Ctx &c) {
 void Room0DObjects(Ctx &c) {
 	constexpr int SEG = 18;
 	if (c.argB(6)) {
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) == 11) {
+			if (c.g8(g_prevRoom) == 11) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13D).w(0x12E).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			} else {
-				if (c.g8(0xFC03) != 15) {
+				if (c.g8(g_prevRoom) != 15) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13D).w(0x12E).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13D).w(0x12E).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -1182,20 +1183,20 @@ void Room0DObjects(Ctx &c) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xE1).w(0x15E).w(0x1).w(0x451F).w(0xFF88).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			}
 		}
-		if (c.g8(0xFC03) != 11) {
-			if (c.g8(0xFC03) != 15) {
-				c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 11) {
+			if (c.g8(g_prevRoom) != 15) {
+				c.s8(g_firstRoom, 1);
 			}
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							}
@@ -1214,15 +1215,15 @@ void Room0DObjects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 								}
@@ -1249,7 +1250,7 @@ void Room0DObjects(Ctx &c) {
 		c.callFar(23, 0x2527, Args().w(0x5).w(0x312).w(0xB766).w(0x2B67)); // SampleLoad
 	}
 	if (c.g8(0x2485)) {
-		if (!c.g8(0xFBE7)) {
+		if (!c.g8(g_justLoaded)) {
 			c.s8(0x23FD, 1);
 		}
 	}
@@ -1273,8 +1274,8 @@ void Room0DObjects(Ctx &c) {
 	c.s16(0xE17C, 0x0);
 	c.s16(0xE17A, 0x12E);
 	c.s16(0xE178, 0x15E);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 	if (c.g8(0x23FD)) {
 		if (c.g8(0x2485)) {
 			c.callFar(22, 0x70E4, Args().w(0x4).w(0x120).w(0xAA).w(0x9).w(0xA3).w(0x5DDA).w(0x0)); // PlaceAnimObject
@@ -1286,7 +1287,7 @@ void Room0DObjects(Ctx &c) {
 		c.callFar(22, 0x70E4, Args().w(0x3).w(0x1C6).w(0x107).w(0x9).w(0xA1).w(0x35EE).w(0x0)); // PlaceAnimObject
 	}
 	if (c.g8(0x2485)) {
-		if (!c.g8(0xFBE7)) {
+		if (!c.g8(g_justLoaded)) {
 			c.callFar(22, 0x7040, Args().w(0x127).w(0xBC).w(0x9).w(0xB4).w(0x2C8B).w(0x0)); // PlaceAnim
 			c.callFar(22, 0x0003, Args().w(0xB8).w(0x8A).w(0x41E).w(0xABE5).w(0x6).w(0x0).w(0x1).w(0x120).w(0xAA).w(0x9).w(0xA3).w(0xFCBA).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.callFar(22, 0x31DB, Args().w(0x141).w(0x78).p(codeStr(c, SEG, 0x09AB)).p(codeStr(c, SEG, 0x09D3)).p(codeStr(c, SEG, 0x09D3)).p(codeStr(c, SEG, 0x09D3)).p(codeStr(c, SEG, 0x09D3)).w(0x1).w(0x3F).w(0x1E)); // SetTalkTarget "Hier kommst Du nicht mehr raus ! Haha !"
@@ -1304,12 +1305,12 @@ void Room0DObjects(Ctx &c) {
 void Room0EObjects(Ctx &c) {
 	constexpr int SEG = 18;
 	if (c.argB(6)) {
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 11) {
-				if (c.g8(0xFC03) != 16) {
-					if (c.g8(0xFC03) != 17) {
+			if (c.g8(g_prevRoom) != 11) {
+				if (c.g8(g_prevRoom) != 16) {
+					if (c.g8(g_prevRoom) != 17) {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x153).w(0x158).w(0x1).w(0x451F).w(0x77).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					} else {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xCB).w(0x158).w(0x1).w(0x451F).w(0x77).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
@@ -1321,20 +1322,20 @@ void Room0EObjects(Ctx &c) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x18F).w(0x131).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			}
 		}
-		if (c.g8(0xFC03) != 11) {
-			if (c.g8(0xFC03) != 17) {
-				c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 11) {
+			if (c.g8(g_prevRoom) != 17) {
+				c.s8(g_firstRoom, 1);
 			}
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							}
@@ -1353,15 +1354,15 @@ void Room0EObjects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 								}
@@ -1408,8 +1409,8 @@ void Room0EObjects(Ctx &c) {
 	if (c.g8(0x241E)) {
 		c.callFar(22, 0x7040, Args().w(0x8B).w(0x13E).w(0x9).w(0x9F).w(0x2F12).w(0x0)); // PlaceAnim
 	}
-	if (c.g8(0xFC03) == 17) {
-		if (!c.g8(0xFBE7)) {
+	if (c.g8(g_prevRoom) == 17) {
+		if (!c.g8(g_justLoaded)) {
 			c.callFar(22, 0x0003, Args().w(0x4F).w(0xAE).w(0x3E0).w(0x36FC).w(0x0).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 		}
 	}
@@ -1418,8 +1419,8 @@ void Room0EObjects(Ctx &c) {
 	c.s16(0xE17C, 0x0);
 	c.s16(0xE17A, 0x131);
 	c.s16(0xE178, 0x157);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 	if (!c.g8(0x2407)) {
 		c.callFar(22, 0x70E4, Args().w(0x4).w(0x16F).w(0xAA).w(0x9).w(0xA2).w(0xBEFA).w(0x0)); // PlaceAnimObject
 	}
@@ -1437,12 +1438,12 @@ void Room0FaObjects(Ctx &c) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xA5).w(0x40F9).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4E74)).w(0xA5).w(0x4379).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x51EB)).w(0xA5).w(0xB88D).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 11) {
-				if (c.g8(0xFC03) != 20) {
-					if (c.g8(0xFC03) != 17) {
+			if (c.g8(g_prevRoom) != 11) {
+				if (c.g8(g_prevRoom) != 20) {
+					if (c.g8(g_prevRoom) != 17) {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x140).w(0x150).w(0x1).w(0x451F).w(0x77).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					} else {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x122).w(0xFD).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -1464,22 +1465,22 @@ void Room0FaObjects(Ctx &c) {
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4AFD)).w(0x4).w(0x2)); // ObjectSetLoopAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4E74)).w(0x4).w(0x2)); // ObjectSetLoopAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x51EB)).w(0x4).w(0x2)); // ObjectSetLoopAnim
-		if (c.g8(0xFC03) != 11) {
-			if (c.g8(0xFC03) != 17) {
-				if (c.g8(0xFC03) != 20) {
-					c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 11) {
+			if (c.g8(g_prevRoom) != 17) {
+				if (c.g8(g_prevRoom) != 20) {
+					c.s8(g_firstRoom, 1);
 				}
 			}
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							}
@@ -1498,15 +1499,15 @@ void Room0FaObjects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 								}
@@ -1548,8 +1549,8 @@ void Room0FaObjects(Ctx &c) {
 	c.s16(0xE17C, 0x114);
 	c.s16(0xE17A, 0x117);
 	c.s16(0xE178, 0x133);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 	if (!c.g8(0x2420)) {
 		c.callFar(22, 0x70E4, Args().w(0x3).w(0x100).w(0xAD).w(0x9).w(0xA6).w(0x5225).w(0x0)); // PlaceAnimObject
 	}
@@ -1565,10 +1566,10 @@ void Room0FbObjects(Ctx &c) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4E74)).w(0xA5).w(0x4379).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x51EB)).w(0xA5).w(0xB88D).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x5562)).w(0xA7).w(0x61DA).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 11) {
+			if (c.g8(g_prevRoom) != 11) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x140).w(0x150).w(0x1).w(0x451F).w(0x77).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x140).w(0x150).w(0x1).w(0x451F).w(0x77).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -1586,18 +1587,18 @@ void Room0FbObjects(Ctx &c) {
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4E74)).w(0x4).w(0x2)); // ObjectSetLoopAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x51EB)).w(0x4).w(0x2)); // ObjectSetLoopAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x5562)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		if (c.g8(0xFC03) != 11) {
-			c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 11) {
+			c.s8(g_firstRoom, 1);
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							}
@@ -1616,15 +1617,15 @@ void Room0FbObjects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 								}
@@ -1667,29 +1668,29 @@ void Room0FbObjects(Ctx &c) {
 	c.s16(0xE17C, 0x114);
 	c.s16(0xE17A, 0x117);
 	c.s16(0xE178, 0x133);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 }
 
 // procedure Room10Objects   (17:3774), derived by tools/derive_setup.py
 void Room10Objects(Ctx &c) {
 	constexpr int SEG = 17;
 	if (c.argB(6)) {
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
 			c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x94).w(0x14F).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
 		}
 		c.s8(0x3D23, 255);
-		c.s8(0xFBBE, 1);
-		if (c.g8(0x11E0) != 1) {
-			if (c.g8(0x11E0) != 3) {
-				if (c.g8(0x11E0) != 5) {
-					if (c.g8(0x11E0) == 2) {
+		c.s8(g_firstRoom, 1);
+		if (c.g8(g_musicType) != 1) {
+			if (c.g8(g_musicType) != 3) {
+				if (c.g8(g_musicType) != 5) {
+					if (c.g8(g_musicType) == 2) {
 						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x60AD)); // MusicLoad
 						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 					} else {
-						if (c.g8(0x11E0) == 4) {
+						if (c.g8(g_musicType) == 4) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x60AD)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						}
@@ -1714,8 +1715,8 @@ void Room10Objects(Ctx &c) {
 	c.s16(0xE164, 0x3E7);
 	c.s16(0xE168, 0x0);
 	c.s16(0xE178, 0x0);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 }
 
 // procedure Room11Objects   (17:32D1), derived by tools/derive_setup.py
@@ -1723,15 +1724,15 @@ void Room11Objects(Ctx &c) {
 	constexpr int SEG = 17;
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x32A7, l); };
 	if (c.argB(6)) {
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 14) {
-				if (c.g8(0xFC03) != 16) {
-					if (c.g8(0xFC03) == 20) {
+			if (c.g8(g_prevRoom) != 14) {
+				if (c.g8(g_prevRoom) != 16) {
+					if (c.g8(g_prevRoom) == 20) {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xEF).w(0x12E).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					} else {
-						if (c.g8(0xFC03) != 15) {
+						if (c.g8(g_prevRoom) != 15) {
 							c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13D).w(0x12E).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 						} else {
 							c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xEF).w(0x12E).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -1746,24 +1747,24 @@ void Room11Objects(Ctx &c) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1A3).w(0x160).w(0x1).w(0x451F).w(0xFF88).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
 			}
 		}
-		if (c.g8(0xFC03) < 14) {
-			c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) < 14) {
+			c.s8(g_firstRoom, 1);
 		} else {
-			if (c.g8(0xFC03) > 16) {
-				if (c.g8(0xFC03) != 20) {
-					c.s8(0xFBBE, 1);
+			if (c.g8(g_prevRoom) > 16) {
+				if (c.g8(g_prevRoom) != 20) {
+					c.s8(g_firstRoom, 1);
 				}
 			}
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							}
@@ -1782,15 +1783,15 @@ void Room11Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 								}
@@ -1830,8 +1831,8 @@ void Room11Objects(Ctx &c) {
 		c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x5).w(0x0).w(0x7).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x32BD)).w(0x17).w(0x1).w(0x1C8).w(0x126).w(0x244).w(0x14E).w(0x1).w(0x1DA).w(0x15E).w(0x11)); // DefineHotspot "Pritsche"
 	}
 	c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x32C6)).w(0x18).w(0x1).w(0x18D).w(0x13D).w(0x1DD).w(0x15F).w(c.g8(0x2424)).w(0x1A3).w(0x160).w(0xFF88)); // DefineHotspot "Geheimgang"
-	if (c.g8(0xFC03) == 14) {
-		if (!c.g8(0xFBE7)) {
+	if (c.g8(g_prevRoom) == 14) {
+		if (!c.g8(g_justLoaded)) {
 			c.callFar(22, 0x0003, Args().w(0x162).w(0xC8).w(0x3E1).w(0x4312).w(0x0).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 		}
 	}
@@ -1840,8 +1841,8 @@ void Room11Objects(Ctx &c) {
 	c.s16(0xE17C, 0x0);
 	c.s16(0xE17A, 0x12E);
 	c.s16(0xE178, 0x15E);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 	if (!c.g8(0x2420)) {
 		c.callFar(22, 0x70E4, Args().w(0x4).w(0xC4).w(0xAA).w(0x9).w(0xA4).w(0x2475).w(0x0)); // PlaceAnimObject
 	}
@@ -1855,10 +1856,10 @@ void Room12Objects(Ctx &c) {
 	constexpr int SEG = 17;
 	if (c.argB(6)) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0x9F).w(0x3F24).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 20) {
+			if (c.g8(g_prevRoom) != 20) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13F).w(0x131).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13F).w(0x131).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -1866,18 +1867,18 @@ void Room12Objects(Ctx &c) {
 		}
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x440F)).w(0x7F).w(0x106).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x1).w(0x0)); // ObjectInit
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		if (c.g8(0xFC03) != 20) {
-			c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 20) {
+			c.s8(g_firstRoom, 1);
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							}
@@ -1896,15 +1897,15 @@ void Room12Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 								}
@@ -1948,8 +1949,8 @@ void Room12Objects(Ctx &c) {
 	c.s16(0xE17C, 0x0);
 	c.s16(0xE17A, 0x131);
 	c.s16(0xE178, 0x157);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 	if (c.g8(0x242E)) {
 		if (c.argB(6)) {
 			c.callFar(22, 0x737B, Args().w(0x106).w(0x158).w(0x44)); // SetHeroEntryWalk
@@ -1978,10 +1979,10 @@ void Room13Objects(Ctx &c) {
 	constexpr int SEG = 17;
 	if (c.argB(6)) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xBB).w(0x3F88).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 20) {
+			if (c.g8(g_prevRoom) != 20) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xEF).w(0x12E).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xEF).w(0x12E).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -1989,18 +1990,18 @@ void Room13Objects(Ctx &c) {
 		}
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x440F)).w(0x1C5).w(0xBA).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x1).w(0x1)); // ObjectInit
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		if (c.g8(0xFC03) != 20) {
-			c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 20) {
+			c.s8(g_firstRoom, 1);
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							}
@@ -2019,15 +2020,15 @@ void Room13Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 								}
@@ -2074,8 +2075,8 @@ void Room13Objects(Ctx &c) {
 	c.s16(0xE17C, 0x12D);
 	c.s16(0xE17A, 0x131);
 	c.s16(0xE178, 0x157);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 	if (!c.g8(0x2426)) {
 		c.callFar(22, 0x70E4, Args().w(0x4).w(0xC4).w(0xAA).w(0x9).w(0xA4).w(0x2475).w(0x0)); // PlaceAnimObject
 	}
@@ -2094,16 +2095,16 @@ void Room14Objects(Ctx &c) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4E74)).w(0xA5).w(0x4379).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x51EB)).w(0xA5).w(0x9A41).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x5562)).w(0xA5).w(0xC0E1).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) == 17) {
+			if (c.g8(g_prevRoom) == 17) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13F).w(0x133).w(0x1).w(0x451F).w(0x77).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			} else {
-				if (c.g8(0xFC03) != 15) {
-					if (c.g8(0xFC03) != 18) {
-						if (c.g8(0xFC03) != 19) {
-							if (c.g8(0xFC03) != 22) {
+				if (c.g8(g_prevRoom) != 15) {
+					if (c.g8(g_prevRoom) != 18) {
+						if (c.g8(g_prevRoom) != 19) {
+							if (c.g8(g_prevRoom) != 22) {
 								c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13F).w(0x133).w(0x1).w(0x451F).w(0x77).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 							} else {
 								c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13D).w(0xD8).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -2131,24 +2132,24 @@ void Room14Objects(Ctx &c) {
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4E74)).w(0x4).w(0x2)); // ObjectSetLoopAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x51EB)).w(0x4).w(0x2)); // ObjectSetLoopAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x5562)).w(0x4).w(0x2)); // ObjectSetLoopAnim
-		if (c.g8(0xFC03) != 15) {
-			if (c.g8(0xFC03) < 17) {
-				c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 15) {
+			if (c.g8(g_prevRoom) < 17) {
+				c.s8(g_firstRoom, 1);
 			} else {
-				if (c.g8(0xFC03) > 19) {
-					c.s8(0xFBBE, 1);
+				if (c.g8(g_prevRoom) > 19) {
+					c.s8(g_firstRoom, 1);
 				}
 			}
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							}
@@ -2167,15 +2168,15 @@ void Room14Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 								}
@@ -2238,8 +2239,8 @@ void Room14Objects(Ctx &c) {
 	if (!c.g8(0x2427)) {
 		c.callFar(22, 0x70E4, Args().w(0x2).w(0x134).w(0xAF).w(0x9).w(0x9B).w(0x2F7D).w(0x0)); // PlaceAnimObject
 	}
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 }
 
 // procedure Room15Objects   (17:2110), derived by tools/derive_setup.py
@@ -2247,7 +2248,7 @@ void Room15Objects(Ctx &c) {
 	constexpr int SEG = 17;
 	if (c.argB(6)) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0x9C).w(0x86D).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
 			c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13C).w(0xE2).w(0x1).w(0x451F).w(0x11).w(0x0).w(0x4).w(0x0).w(0x0)); // ObjectInit
@@ -2255,15 +2256,15 @@ void Room15Objects(Ctx &c) {
 		c.s8(0x3D23, 255);
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x440F)).w(0x1A9).w(0x8C).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x1).w(0x1)); // ObjectInit
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x2).w(0xC)); // ObjectSetLoopAnim
-		c.s8(0xFBBE, 1);
-		if (c.g8(0x11E0) != 1) {
-			if (c.g8(0x11E0) != 3) {
-				if (c.g8(0x11E0) != 5) {
-					if (c.g8(0x11E0) == 2) {
+		c.s8(g_firstRoom, 1);
+		if (c.g8(g_musicType) != 1) {
+			if (c.g8(g_musicType) != 3) {
+				if (c.g8(g_musicType) != 5) {
+					if (c.g8(g_musicType) == 2) {
 						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x60AD)); // MusicLoad
 						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 					} else {
-						if (c.g8(0x11E0) == 4) {
+						if (c.g8(g_musicType) == 4) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x60AD)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						}
@@ -2300,8 +2301,8 @@ void Room15Objects(Ctx &c) {
 	if (!c.g8(0x242A)) {
 		c.callFar(22, 0x7040, Args().w(0x143).w(0xDF).w(0x9).w(0x9C).w(0x2173).w(0x14)); // PlaceAnim
 	}
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 }
 
 // procedure Room16Objects   (17:1BB7), derived by tools/derive_setup.py
@@ -2314,16 +2315,16 @@ void Room16Objects(Ctx &c) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xC6).w(0x2186).w(0x8)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xC6).w(0xA4BA).w(0xC)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xC7).w(0x27EE).w(0x10)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
 			if (c.g8(0x2432)) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x10B).w(0x15E).w(0x1).w(0x451F).w(0x77).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
 			} else {
-				if (c.g8(0xFC03) != 26) {
-					if (c.g8(0xFC03) != 60) {
-						if (c.g8(0xFC03) != 61) {
-							if (c.g8(0xFC03) == 20) {
+				if (c.g8(g_prevRoom) != 26) {
+					if (c.g8(g_prevRoom) != 60) {
+						if (c.g8(g_prevRoom) != 61) {
+							if (c.g8(g_prevRoom) == 20) {
 								c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xD0).w(0xEA).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 							}
 						} else {
@@ -2344,18 +2345,18 @@ void Room16Objects(Ctx &c) {
 		if (c.g8(0x2432)) {
 			c.s8(0x3D23, 255);
 		}
-		if (c.g8(0xFC03) != 60) {
-			c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 60) {
+			c.s8(g_firstRoom, 1);
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
 							}
@@ -2374,15 +2375,15 @@ void Room16Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
 								}
@@ -2423,14 +2424,14 @@ void Room16Objects(Ctx &c) {
 	c.s16(0xE168, 0x0);
 	if (c.g8(0x2432)) {
 		c.callFar(22, 0x0003, Args().w(0x50).w(0x45).w(0x3CE).w(0xE6D0).w(0x0).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
-		c.s8(0xFBD9, 1);
-		c.s8(0xFC0C, 23);
+		c.s8(g_leaveRoom, 1);
+		c.s8(g_room, 23);
 		c.s8(0x2432, 0);
 	}
 	c.s16(0xE186, 0xC8);
 	c.s16(0xE184, 0x258);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 	if (!c.g8(0x258A)) {
 		c.callFar(22, 0x7040, Args().w(0x15E).w(0x103).w(0x9).w(0xB6).w(0xC935).w(0x0)); // PlaceAnim
 	}
@@ -2446,7 +2447,7 @@ void Room17Objects(Ctx &c) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4E74)).w(0xAF).w(0x27CC).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x51EB)).w(0xCC).w(0x2BA3).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x5562)).w(0xCC).w(0x39F2).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
 			c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xF6).w(0x108).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
@@ -2467,18 +2468,18 @@ void Room17Objects(Ctx &c) {
 			c.s8(0x5564, 255);
 		}
 		c.s8(0x3D23, 255);
-		if (c.g8(0xFC03) != 23) {
-			c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 23) {
+			c.s8(g_firstRoom, 1);
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							}
@@ -2497,15 +2498,15 @@ void Room17Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 								}
@@ -2535,8 +2536,8 @@ void Room17Objects(Ctx &c) {
 	c.s16(0xE164, 0x3E7);
 	c.s16(0xE168, 0x0);
 	c.s16(0xE178, 0x0);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 	if (c.g8(0x25CC)) {
 		c.callFar(22, 0x7040, Args().w(0x18C).w(0x2).w(0x9).w(0xCC).w(0x633C).w(0x0)); // PlaceAnim
 		c.callFar(19, 0x76DF, Args().w(0x30).w(0x12).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
@@ -2550,13 +2551,13 @@ void Room19Objects(Ctx &c) {
 	constexpr int SEG = 15;
 	if (c.argB(6)) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB6).w(0x9217).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 10) {
-				if (c.g8(0xFC03) != 24) {
-					if (c.g8(0xFC03) != 26) {
-						if (c.g8(0xFC03) != 47) {
+			if (c.g8(g_prevRoom) != 10) {
+				if (c.g8(g_prevRoom) != 24) {
+					if (c.g8(g_prevRoom) != 26) {
+						if (c.g8(g_prevRoom) != 47) {
 							c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x37).w(0x178).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 						} else {
 							c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x105).w(0x13D).w(0x1).w(0x451F).w(0x33).w(0x6).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -2575,20 +2576,20 @@ void Room19Objects(Ctx &c) {
 		}
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x440F)).w(0x191).w(0xED).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x1).w(0x1)); // ObjectInit
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		if (c.g8(0xFC03) != 24) {
-			if (c.g8(0xFC03) != 26) {
-				c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 24) {
+			if (c.g8(g_prevRoom) != 26) {
+				c.s8(g_firstRoom, 1);
 			}
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							}
@@ -2607,15 +2608,15 @@ void Room19Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 								}
@@ -2658,8 +2659,8 @@ void Room19Objects(Ctx &c) {
 	c.s16(0xE17C, 0x130);
 	c.s16(0xE17A, 0x131);
 	c.s16(0xE178, 0x165);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 3);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 3);
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0B1C)).w(0x37)); // BuildShadeTable
 	if (!c.g8(0x2518)) {
 		c.callFar(22, 0x7040, Args().w(0x1D).w(0x138).w(0x9).w(0xB6).w(0xE546).w(0x1B)); // PlaceAnim
@@ -2671,12 +2672,12 @@ void Room1AObjects(Ctx &c) {
 	constexpr int SEG = 15;
 	if (c.argB(6)) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB6).w(0x9447).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 10) {
-				if (c.g8(0xFC03) != 25) {
-					if (c.g8(0xFC03) != 22) {
+			if (c.g8(g_prevRoom) != 10) {
+				if (c.g8(g_prevRoom) != 25) {
+					if (c.g8(g_prevRoom) != 22) {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x5B).w(0x172).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					} else {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x17A).w(0x172).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -2693,18 +2694,18 @@ void Room1AObjects(Ctx &c) {
 		}
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x440F)).w(0x21A).w(0x125).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x1).w(0x1)); // ObjectInit
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		if (c.g8(0xFC03) != 25) {
-			c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 25) {
+			c.s8(g_firstRoom, 1);
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							}
@@ -2723,15 +2724,15 @@ void Room1AObjects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 								}
@@ -2766,8 +2767,8 @@ void Room1AObjects(Ctx &c) {
 	c.s16(0xE17C, 0x172);
 	c.s16(0xE17A, 0x17C);
 	c.s16(0xE178, 0x1A4);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 }
 
 // procedure Room1BObjects   (17:0FB2), derived by tools/derive_setup.py
@@ -2787,11 +2788,11 @@ void Room1BObjects(Ctx &c) {
 				}
 			}
 		}
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 28) {
-				if (c.g8(0xFC03) != 29) {
+			if (c.g8(g_prevRoom) != 28) {
+				if (c.g8(g_prevRoom) != 29) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xB9).w(0x142).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xA).w(0x156).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -2803,17 +2804,17 @@ void Room1BObjects(Ctx &c) {
 		}
 		if (c.g8(0x2433)) {
 			c.s8(0x3D23, 255);
-			c.s8(0xFBBE, 1);
+			c.s8(g_firstRoom, 1);
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
 							}
@@ -2832,15 +2833,15 @@ void Room1BObjects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
 								}
@@ -2935,23 +2936,23 @@ void Room1BObjects(Ctx &c) {
 	c.s16(0xE17C, 0x140);
 	c.s16(0xE17A, 0x158);
 	c.s16(0xE178, 0x18F);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 }
 
 // procedure Room1CObjects   (17:0C20), derived by tools/derive_setup.py
 void Room1CObjects(Ctx &c) {
 	constexpr int SEG = 17;
 	if (c.argB(6)) {
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 27) {
-				if (c.g8(0xFC03) != 39) {
+			if (c.g8(g_prevRoom) != 27) {
+				if (c.g8(g_prevRoom) != 39) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x90).w(0x18D).w(0x1).w(0x451F).w(0xFF88).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x181).w(0x9D).w(0x1).w(0x451F).w(0x77).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
-					c.s8(0xFBBE, 1);
+					c.s8(g_firstRoom, 1);
 					c.callFar(22, 0x0003, Args().w(0xFF).w(0x0).w(0x3EA).w(0xE8C2).w(0x0).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 					c.callFar(22, 0x7040, Args().w(0x160).w(0x0).w(0x9).w(0xB0).w(0x7BD8).w(0x0)); // PlaceAnim
 				}
@@ -2959,15 +2960,15 @@ void Room1CObjects(Ctx &c) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x90).w(0x18D).w(0x1).w(0x451F).w(0xFF88).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			}
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
 							}
@@ -2986,15 +2987,15 @@ void Room1CObjects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
 								}
@@ -3033,20 +3034,20 @@ void Room1CObjects(Ctx &c) {
 	c.s16(0xE164, 0x3E7);
 	c.s16(0xE168, 0x0);
 	c.s16(0xE178, 0x0);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 3);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 3);
 }
 
 // procedure Room1DObjects   (17:0978), derived by tools/derive_setup.py
 void Room1DObjects(Ctx &c) {
 	constexpr int SEG = 17;
 	if (c.argB(6)) {
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 35) {
-				if (c.g8(0xFC03) != 27) {
-					if (c.g8(0xFC03) != 30) {
+			if (c.g8(g_prevRoom) != 35) {
+				if (c.g8(g_prevRoom) != 27) {
+					if (c.g8(g_prevRoom) != 30) {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x4E).w(0x163).w(0x1).w(0x451F).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					} else {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xC9).w(0xA6).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -3058,20 +3059,20 @@ void Room1DObjects(Ctx &c) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xBE).w(0xA0).w(0x1).w(0x451F).w(0x11).w(0x6).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			}
 		}
-		if (c.g8(0xFC03) != 27) {
-			if (c.g8(0xFC03) != 30) {
-				c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 27) {
+			if (c.g8(g_prevRoom) != 30) {
+				c.s8(g_firstRoom, 1);
 			}
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
 							}
@@ -3090,15 +3091,15 @@ void Room1DObjects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
 								}
@@ -3136,19 +3137,19 @@ void Room1DObjects(Ctx &c) {
 	c.s16(0xE180, 0xF1);
 	c.s16(0xE17E, 0xF1);
 	c.s16(0xE17C, 0x12C);
-	c.s8(0xFC2F, 0);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 }
 
 // procedure Room1EObjects   (17:04E2), derived by tools/derive_setup.py
 void Room1EObjects(Ctx &c) {
 	constexpr int SEG = 17;
 	if (c.argB(6)) {
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 29) {
-				if (c.g8(0xFC03) != 31) {
+			if (c.g8(g_prevRoom) != 29) {
+				if (c.g8(g_prevRoom) != 31) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x14).w(0x11B).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1E0).w(0x8B).w(0x1).w(0x451F).w(0x44).w(0x6).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -3157,18 +3158,18 @@ void Room1EObjects(Ctx &c) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x5F).w(0xD5).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			}
 		}
-		if (c.g8(0xFC03) != 29) {
-			c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 29) {
+			c.s8(g_firstRoom, 1);
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
 							}
@@ -3187,15 +3188,15 @@ void Room1EObjects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
 								}
@@ -3242,8 +3243,8 @@ void Room1EObjects(Ctx &c) {
 	c.s16(0xE17C, 0xE1);
 	c.s16(0xE17A, 0xE2);
 	c.s16(0xE178, 0x161);
-	c.s8(0xFC2F, 0);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(0x254A, 1);
 	if (c.g8(0x2547)) {
 		c.callFar(22, 0x7040, Args().w(0x97).w(0xDF).w(0x9).w(0xB6).w(0x99F7).w(0x0)); // PlaceAnim
@@ -3263,11 +3264,11 @@ void Room1EObjects(Ctx &c) {
 void Room1FObjects(Ctx &c) {
 	constexpr int SEG = 14;
 	if (c.argB(6)) {
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 30) {
-				if (c.g8(0xFC03) != 32) {
+			if (c.g8(g_prevRoom) != 30) {
+				if (c.g8(g_prevRoom) != 32) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1).w(0x17D).w(0x1).w(0x451F).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x8).w(0x12E).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -3278,18 +3279,18 @@ void Room1FObjects(Ctx &c) {
 				c.callFar(22, 0x737B, Args().w(0x1E).w(0x17D).w(0x11)); // SetHeroEntryWalk
 			}
 		}
-		if (c.g8(0xFC03) != 32) {
-			c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 32) {
+			c.s8(g_firstRoom, 1);
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							}
@@ -3308,15 +3309,15 @@ void Room1FObjects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 								}
@@ -3344,33 +3345,33 @@ void Room1FObjects(Ctx &c) {
 	c.s16(0xE164, 0x136);
 	c.s16(0xE168, 0x0);
 	c.s16(0xE17C, 0x0);
-	c.s8(0xFC2F, 3);
+	c.s8(g_drawMode, 3);
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0B1C)).w(0x39)); // BuildShadeTable
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 }
 
 // procedure Room21Objects   (14:0D55), derived by tools/derive_setup.py
 void Room21Objects(Ctx &c) {
 	constexpr int SEG = 14;
 	if (c.argB(6)) {
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
 			c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13A).w(0xDC).w(0x1).w(0x451F).w(0x11).w(0x0).w(0x4).w(0x0).w(0x0)); // ObjectInit
 		}
 		c.s8(0x3D23, 255);
-		if (c.g8(0xFC03) != 32) {
-			c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 32) {
+			c.s8(g_firstRoom, 1);
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							}
@@ -3389,15 +3390,15 @@ void Room21Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 								}
@@ -3425,8 +3426,8 @@ void Room21Objects(Ctx &c) {
 	c.s16(0xE164, 0x3E7);
 	c.s16(0xE168, 0x0);
 	c.s16(0xE178, 0x0);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 	if (c.g8(0x2557)) {
 		c.callFar(22, 0x7040, Args().w(0x128).w(0x50).w(0x9).w(0xC9).w(0xFA5).w(0x0)); // PlaceAnim
 	}
@@ -3436,22 +3437,22 @@ void Room21Objects(Ctx &c) {
 void Room22Objects(Ctx &c) {
 	constexpr int SEG = 14;
 	if (c.argB(6)) {
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
 			c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13C).w(0xE2).w(0x1).w(0x451F).w(0x11).w(0x0).w(0x4).w(0x0).w(0x0)); // ObjectInit
 		}
 		c.s8(0x3D23, 255);
-		c.s8(0xFBBE, 0);
-		if (c.g8(0xFBE7)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		c.s8(g_firstRoom, 0);
+		if (c.g8(g_justLoaded)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							}
@@ -3477,8 +3478,8 @@ void Room22Objects(Ctx &c) {
 		c.s8(0x25C5, 0);
 		c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x6CA).w(0xC9D4).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 		c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x3E).w(0x0).w(0x0)); // SetHotspotState
-		c.s8(0xFBD9, 1);
-		c.s8(0xFC0C, 32);
+		c.s8(g_leaveRoom, 1);
+		c.s8(g_room, 32);
 		c.s8(0x2552, 0);
 		c.s8(0x2551, 1);
 		c.s8(0x2553, 1);
@@ -3488,14 +3489,14 @@ void Room22Objects(Ctx &c) {
 	if (c.g8(0x25C7)) {
 		c.s8(0x25C7, 0);
 		c.callFar(22, 0x0003, Args().w(0x40).w(0xC8).w(0x6D6).w(0xC610).w(0x8).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
-		c.s8(0xFC44, 8);
+		c.s8(g_chapter, 8);
 		c.s8(0x23DE, 1);
 	}
 	c.s16(0xE164, 0x3E7);
 	c.s16(0xE168, 0x0);
 	c.s16(0xE178, 0x0);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 }
 
 // procedure Room23Objects   (17:003E), derived by tools/derive_setup.py
@@ -3505,12 +3506,12 @@ void Room23Objects(Ctx &c) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xAD).w(0x377F).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xAF).w(0x52ED).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xAF).w(0x5740).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 38) {
-				if (c.g8(0xFC03) != 37) {
-					if (c.g8(0xFC03) != 36) {
+			if (c.g8(g_prevRoom) != 38) {
+				if (c.g8(g_prevRoom) != 37) {
+					if (c.g8(g_prevRoom) != 36) {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1E8).w(0x101).w(0x1).w(0x451F).w(0x33).w(0x6).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					} else {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xF9).w(0x11D).w(0x1).w(0x451F).w(0x22).w(0x6).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -3529,22 +3530,22 @@ void Room23Objects(Ctx &c) {
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4786)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4AFD)).w(0x7).w(0x3)); // ObjectSetLoopAnim
 		c.s8(0x4AFF, 255);
-		if (c.g8(0xFC03) < 36) {
-			c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) < 36) {
+			c.s8(g_firstRoom, 1);
 		} else {
-			if (c.g8(0xFC03) > 38) {
-				c.s8(0xFBBE, 1);
+			if (c.g8(g_prevRoom) > 38) {
+				c.s8(g_firstRoom, 1);
 			}
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							}
@@ -3563,15 +3564,15 @@ void Room23Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 								}
@@ -3614,8 +3615,8 @@ void Room23Objects(Ctx &c) {
 	if (!c.g8(0x2439)) {
 		c.callFar(22, 0x7040, Args().w(0x5C).w(0xF2).w(0x9).w(0xAF).w(0x4746).w(0x0)); // PlaceAnim
 	}
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 3);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 3);
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0B1C)).w(0x37)); // BuildShadeTable
 }
 
@@ -3630,7 +3631,7 @@ void Room25aObjects(Ctx &c) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x51EB)).w(0xB1).w(0x9F36).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x5562)).w(0xB2).w(0x3473).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x58D9)).w(0xB2).w(0xB482).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
 			c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1EE).w(0xF3).w(0x1).w(0x451F).w(0x44).w(0x6).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -3649,18 +3650,18 @@ void Room25aObjects(Ctx &c) {
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x51EB)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 		c.callFar(24, 0x4DFD, Args().w(0x2).w(0x96).w(0x1).w(0x1).w(0x1).w(0x1).w(0x1).w(0x2).w(0x2).w(0x2).w(0x2).w(0x2).w(0x1).w(0x1).w(0x1).w(0x1).w(0x1).w(0x2).w(0x3).w(0x3).w(0x3).w(0x3).w(0x4).w(0x4).w(0x1).w(0x5).w(0x5).w(0x6).w(0x6).w(0x6).w(0x6).w(0x6).w(0x7).w(0x8).w(0x9).w(0x9).w(0x9).w(0x9).w(0x9).w(0xA).w(0xA).w(0xA).w(0xA).w(0xA).w(0x9).w(0x9).w(0x9).w(0x9).w(0x9).w(0xA).w(0xA).w(0xA).w(0xA).w(0xA).w(0x9).w(0x9).w(0x9).w(0x9).w(0x9).w(0xA).w(0xA).w(0xA).w(0xA).w(0xA).w(0x9).w(0x9).w(0x9).w(0x9).w(0x9).w(0x8).w(0xB).w(0xB).w(0xB).w(0xB).w(0xB).w(0xB).w(0xB).w(0x7).w(0x7).w(0x7).w(0x1).w(0x0).p(c.ds(0x5562)).w(0x2)); // ObjectSetRandomSequence
 		c.callFar(24, 0x4DFD, Args().w(0x3).w(0x96).w(0x1).w(0x2).w(0x3).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x5).w(0x5).w(0x5).w(0x5).w(0x6).w(0x6).w(0x6).w(0x6).w(0x5).w(0x5).w(0x5).w(0x5).w(0x6).w(0x6).w(0x6).w(0x6).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(c.ds(0x58D9)).w(0x2)); // ObjectSetRandomSequence
-		if (c.g8(0xFC03) != 35) {
-			c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 35) {
+			c.s8(g_firstRoom, 1);
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							}
@@ -3679,15 +3680,15 @@ void Room25aObjects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 								}
@@ -3745,8 +3746,8 @@ void Room25aObjects(Ctx &c) {
 		c.callFar(22, 0x0508, Args()); // HotspotsEnable
 		c.s8(0x244B, 0);
 	}
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 }
 
 // procedure Room25bObjects   (16:271F), derived by tools/derive_setup.py
@@ -3759,7 +3760,7 @@ void Room25bObjects(Ctx &c) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4E74)).w(0xB2).w(0x3473).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x51EB)).w(0xB2).w(0xB482).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x5562)).w(0xB6).w(0xE29B).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
 			c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1EE).w(0xF3).w(0x1).w(0x451F).w(0x44).w(0x6).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -3777,18 +3778,18 @@ void Room25bObjects(Ctx &c) {
 		c.callFar(24, 0x4DFD, Args().w(0x3).w(0x96).w(0x1).w(0x2).w(0x3).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x5).w(0x5).w(0x5).w(0x5).w(0x6).w(0x6).w(0x6).w(0x6).w(0x5).w(0x5).w(0x5).w(0x5).w(0x6).w(0x6).w(0x6).w(0x6).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(c.ds(0x51EB)).w(0x2)); // ObjectSetRandomSequence
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x5562)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 		c.s8(0x5564, 255);
-		if (c.g8(0xFC03) != 35) {
-			c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 35) {
+			c.s8(g_firstRoom, 1);
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							}
@@ -3807,15 +3808,15 @@ void Room25bObjects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 								}
@@ -3867,8 +3868,8 @@ void Room25bObjects(Ctx &c) {
 	if (c.g8(0x250B)) {
 		c.callFar(22, 0x7040, Args().w(0x80).w(0x61).w(0x9).w(0xB1).w(0x349D).w(0x0)); // PlaceAnim
 	}
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 }
 
 // procedure Room25cObjects   (16:33E3), derived by tools/derive_setup.py
@@ -3879,7 +3880,7 @@ void Room25cObjects(Ctx &c) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xAF).w(0xBFB1).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xB0).w(0xBA9C).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4E74)).w(0xAD).w(0x424E).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
 			c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1EE).w(0xF3).w(0x1).w(0x451F).w(0x44).w(0x6).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -3896,18 +3897,18 @@ void Room25cObjects(Ctx &c) {
 			c.s8(0x4411, 255);
 			c.s8(0x4E76, 255);
 		}
-		if (c.g8(0xFC03) != 35) {
-			c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 35) {
+			c.s8(g_firstRoom, 1);
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							}
@@ -3926,15 +3927,15 @@ void Room25cObjects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 								}
@@ -3971,8 +3972,8 @@ void Room25cObjects(Ctx &c) {
 	if (!c.g8(0x245C)) {
 		c.callFar(22, 0x7040, Args().w(0x1C9).w(0xE8).w(0x9).w(0xB0).w(0xEC82).w(0x13)); // PlaceAnim
 	}
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 3);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 3);
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0B1C)).w(0x37)); // BuildShadeTable
 }
 
@@ -3981,25 +3982,25 @@ void Room26Objects(Ctx &c) {
 	constexpr int SEG = 16;
 	if (c.argB(6)) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB0).w(0x13F8).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
 			c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x277).w(0x133).w(0x1).w(0x451F).w(0x44).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 		}
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x440F)).w(0x12A).w(0xDB).w(0x0).w(0x0).w(0x1).w(0x5).w(0x4).w(0x1).w(0x1)); // ObjectInit
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		if (c.g8(0xFC03) != 35) {
-			c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 35) {
+			c.s8(g_firstRoom, 1);
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							}
@@ -4018,15 +4019,15 @@ void Room26Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 								}
@@ -4059,8 +4060,8 @@ void Room26Objects(Ctx &c) {
 	c.s16(0xE17C, 0x0);
 	c.s16(0xE17A, 0x11D);
 	c.s16(0xE178, 0x163);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 	if (c.g8(0x25C3)) {
 		c.callFar(22, 0x7040, Args().w(0x154).w(0x114).w(0x9).w(0x9F).w(0x407B).w(0x18)); // PlaceAnim
 	}
@@ -4082,30 +4083,30 @@ void Room26Objects(Ctx &c) {
 void Room27Objects(Ctx &c) {
 	constexpr int SEG = 16;
 	if (c.argB(6)) {
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 28) {
-				if (c.g8(0xFC03) != 40) {
+			if (c.g8(g_prevRoom) != 28) {
+				if (c.g8(g_prevRoom) != 40) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x10D).w(0x136).w(0x0).w(0x3986).w(0x1).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1C7).w(0x35).w(0x0).w(0x3986).w(0x1).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
-					c.s8(0xFBBE, 1);
+					c.s8(g_firstRoom, 1);
 				}
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x10D).w(0x136).w(0x0).w(0x3986).w(0x1).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
-				c.s8(0xFBBE, 1);
+				c.s8(g_firstRoom, 1);
 			}
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							}
@@ -4124,15 +4125,15 @@ void Room27Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 								}
@@ -4177,7 +4178,7 @@ void Room27Objects(Ctx &c) {
 	c.s16(0xE168, 0x0);
 	c.s16(0xE184, 0x0);
 	c.callFar(22, 0x5638, Args().w(0x25)); // HeroScaleByY
-	c.s8(0xFC2F, 3);
+	c.s8(g_drawMode, 3);
 }
 
 // procedure Room28aObjects   (14:1B1F), derived by tools/derive_setup.py
@@ -4187,10 +4188,10 @@ void Room28aObjects(Ctx &c) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB2).w(0xEE60).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x440F)).w(0x40).w(0x10).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x1).w(0x1)); // ObjectInit
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			c.s8(0xFBBE, 1);
+			c.s8(g_firstRoom, 1);
 			if (c.g8(0x249E)) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xDE).w(0xF9).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
 				c.callFar(22, 0x0003, Args().w(0x55).w(0x92).w(0x3E9).w(0x332C).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
@@ -4198,15 +4199,15 @@ void Room28aObjects(Ctx &c) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x111).w(0xFA).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			}
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0xA3AF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0xA3AF)); // MusicLoad
 							}
@@ -4225,15 +4226,15 @@ void Room28aObjects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0xA3AF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0xA3AF)); // MusicLoad
 								}
@@ -4303,8 +4304,8 @@ void Room28aObjects(Ctx &c) {
 		c.s16(0xE17A, 0x166);
 		c.s16(0xE178, 0x1C7);
 	}
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 3);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 3);
 	c.s8(0xFBE8, 1);
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0C1C)).w(0x2A)); // BuildShadeTable
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0D1C)).w(0x1E)); // BuildShadeTable
@@ -4322,22 +4323,22 @@ void Room28bObjects(Ctx &c) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB2).w(0xEE60).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x440F)).w(0x40).w(0x10).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x1).w(0x1)); // ObjectInit
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			c.s8(0xFBBE, 1);
+			c.s8(g_firstRoom, 1);
 			c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xDE).w(0xF9).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
 			c.callFar(22, 0x0003, Args().w(0x55).w(0x92).w(0x3E9).w(0x332C).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0xA3AF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0xA3AF)); // MusicLoad
 							}
@@ -4356,15 +4357,15 @@ void Room28bObjects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0xA3AF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0xA3AF)); // MusicLoad
 								}
@@ -4429,8 +4430,8 @@ void Room28bObjects(Ctx &c) {
 	c.s16(0xE17C, 0x153);
 	c.s16(0xE17A, 0x166);
 	c.s16(0xE178, 0x1C7);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 3);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 3);
 	c.s8(0xFBE8, 1);
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0C1C)).w(0x2A)); // BuildShadeTable
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0D1C)).w(0x1E)); // BuildShadeTable
@@ -4448,30 +4449,30 @@ void Room29Objects(Ctx &c) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB7).w(0x5C44).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB7).w(0x9724).w(0x9)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xB7).w(0xD1D7).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 42) {
+			if (c.g8(g_prevRoom) != 42) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x25F).w(0x145).w(0x1).w(0x451F).w(0x22).w(0x2).w(0x4).w(0x0).w(0x0)); // ObjectInit
 				c.callFar(22, 0x7040, Args().w(0x1ED).w(0x10F).w(0x1).w(0xB7).w(0x3B66).w(0x0)); // PlaceAnim
 				c.callFar(22, 0x0003, Args().w(0x134).w(0x80).w(0x575).w(0xE1AE).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
 				c.callFar(22, 0x02DC, Args().w(0x4).w(0x5).w(0x2).w(0x0).w(0x0).w(0x0)); // SeqAfterStates
-				c.s8(0xFBBE, 1);
+				c.s8(g_firstRoom, 1);
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x23D).w(0x108).w(0x1).w(0x451F).w(0x55).w(0x6).w(0x4).w(0x1).w(0x0)); // ObjectInit
-				c.s8(0xFBBE, 1);
+				c.s8(g_firstRoom, 1);
 				c.callFar(22, 0x737B, Args().w(0x224).w(0x108).w(0x55)); // SetHeroEntryWalk
 			}
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							}
@@ -4490,15 +4491,15 @@ void Room29Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 								}
@@ -4521,7 +4522,7 @@ void Room29Objects(Ctx &c) {
 	}
 	c.callFar(24, 0x3CBB, Args().p(c.ds(0x440F)).w(0x1EC).w(0x10E).w(0x0).w(0x0).w(0x1).w(0x3).w(0x4).w(0x0).w(0x0)); // ObjectInit
 	c.callFar(24, 0x3CBB, Args().p(c.ds(0x4786)).w(0x1ED).w(0x10F).w(0x0).w(0x0).w(0x1).w(0x3).w(0x4).w(0x0).w(0x0)); // ObjectInit
-	if (!c.g8(0xFBBF)) {
+	if (!c.g8(g_sequenceActive)) {
 		c.callFar(24, 0x17EA, Args().p(c.ds(0x440F))); // DrawObject
 		c.callFar(24, 0x041E, Args().p(c.ds(0x440F))); // PresentObjectRect
 	}
@@ -4552,8 +4553,8 @@ void Room29Objects(Ctx &c) {
 	c.s16(0xE168, 0x11F);
 	c.s16(0xE16C, 0x0);
 	c.s16(0xE184, 0x0);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 3);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 3);
 	c.s8(0xFBE8, 0);
 }
 
@@ -4562,14 +4563,14 @@ void Room2AObjects(Ctx &c) {
 	constexpr int SEG = 15;
 	if (c.argB(6)) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB9).w(0x3F30).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 43) {
-				if (c.g8(0xFC03) != 41) {
+			if (c.g8(g_prevRoom) != 43) {
+				if (c.g8(g_prevRoom) != 41) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xB).w(0x189).w(0x1).w(0x451F).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					c.callFar(22, 0x737B, Args().w(0x60).w(0x189).w(0x11)); // SetHeroEntryWalk
-					c.s8(0xFBBE, 1);
+					c.s8(g_firstRoom, 1);
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xB).w(0x189).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					c.callFar(22, 0x737B, Args().w(0x60).w(0x189).w(0x11)); // SetHeroEntryWalk
@@ -4577,25 +4578,25 @@ void Room2AObjects(Ctx &c) {
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xAE).w(0xCE).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				c.callFar(5, 0x20CE, Args().w(0x859).w(0x7B91)); // LoadMask
-				c.s16(0xFAF8, 0x7B91);
+				c.s16(g_roomMaskRes, 0x7B91);
 				c.s16(0xFAFA, 0x859);
 				if (c.g8(0x24B5)) {
 					c.callFar(22, 0x0003, Args().w(0x0).w(0xC8).w(0x562).w(0x94BD).w(0x4).w(0x0).w(0x1).w(0xAE).w(0x11F).w(0x3).w(0xB6).w(0xFD06).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 					c.s8(0x24B5, 0);
 					c.s8(0x24B4, 1);
 				}
-				c.s8(0xFBBE, 1);
+				c.s8(g_firstRoom, 1);
 			}
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							}
@@ -4614,15 +4615,15 @@ void Room2AObjects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 								}
@@ -4671,8 +4672,8 @@ void Room2AObjects(Ctx &c) {
 	c.s16(0xE17C, 0x188);
 	c.s16(0xE17A, 0x189);
 	c.s16(0xE178, 0x3E7);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 3);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 3);
 	c.s8(0xFBE8, 0);
 }
 
@@ -4680,28 +4681,28 @@ void Room2AObjects(Ctx &c) {
 void Room2BObjects(Ctx &c) {
 	constexpr int SEG = 16;
 	if (c.argB(6)) {
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 42) {
+			if (c.g8(g_prevRoom) != 42) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x26E).w(0x183).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				c.callFar(22, 0x737B, Args().w(0x244).w(0x183).w(0x55)); // SetHeroEntryWalk
-				c.s8(0xFBBE, 1);
+				c.s8(g_firstRoom, 1);
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x26E).w(0x183).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
-				c.s8(0xFBBE, 1);
+				c.s8(g_firstRoom, 1);
 				c.callFar(22, 0x737B, Args().w(0x244).w(0x183).w(0x55)); // SetHeroEntryWalk
 			}
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							}
@@ -4720,15 +4721,15 @@ void Room2BObjects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 								}
@@ -4762,8 +4763,8 @@ void Room2BObjects(Ctx &c) {
 	if (c.g8(0x2440)) {
 		c.callFar(22, 0x7040, Args().w(0x15B).w(0x28).w(0x7).w(0xBC).w(0x1B5D).w(0x17)); // PlaceAnim
 	}
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 3);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 3);
 	c.s8(0xFBE8, 0);
 	if (c.g8(0x24D2)) {
 		if (!c.g8(0x24EA)) {
@@ -4781,10 +4782,10 @@ void Room2CObjects(Ctx &c) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xB8).w(0xE10E).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4E74)).w(0xB8).w(0xE39E).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x51EB)).w(0xB9).w(0x47EE).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 45) {
+			if (c.g8(g_prevRoom) != 45) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x26E).w(0x16A).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
 				c.callFar(22, 0x7040, Args().w(0x1FD).w(0x134).w(0x9).w(0xB5).w(0xE0F0).w(0x0)); // PlaceAnim
 				c.callFar(22, 0x0003, Args().w(0x147).w(0xAC).w(0x560).w(0xDBF0).w(0x6).w(0x0).w(0x1).w(0x1FD).w(0x134).w(0x9).w(0xB5).w(0xF15F).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
@@ -4794,15 +4795,15 @@ void Room2CObjects(Ctx &c) {
 				c.callFar(22, 0x7040, Args().w(0x1FD).w(0x134).w(0x9).w(0xB5).w(0xF15F).w(0x0)); // PlaceAnim
 			}
 		}
-		c.s8(0xFBBE, 1);
-		if (c.g8(0x11E0) != 1) {
-			if (c.g8(0x11E0) != 3) {
-				if (c.g8(0x11E0) != 5) {
-					if (c.g8(0x11E0) == 2) {
+		c.s8(g_firstRoom, 1);
+		if (c.g8(g_musicType) != 1) {
+			if (c.g8(g_musicType) != 3) {
+				if (c.g8(g_musicType) != 5) {
+					if (c.g8(g_musicType) == 2) {
 						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
 						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
 					} else {
-						if (c.g8(0x11E0) == 4) {
+						if (c.g8(g_musicType) == 4) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
 						}
@@ -4843,7 +4844,7 @@ void Room2CObjects(Ctx &c) {
 	c.callFar(24, 0x4DFD, Args().w(0x1).w(0x96).w(0x1).w(0x2).w(0x2).w(0x3).w(0x3).w(0x3).w(0x4).w(0x5).w(0x6).w(0x7).w(0x8).w(0x8).w(0xA).w(0xB).w(0xC).w(0xC).w(0xC).w(0xD).w(0xE).w(0xE).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(c.ds(0x440F)).w(0x2)); // ObjectSetRandomSequence
 	c.callFar(24, 0x4DFD, Args().w(0x2).w(0x96).w(0x1).w(0x2).w(0x3).w(0x4).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x4).w(0x3).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(c.ds(0x4786)).w(0x2)); // ObjectSetRandomSequence
 	c.s16(0x24CA, 0x0);
-	if (!c.g8(0xFBBF)) {
+	if (!c.g8(g_sequenceActive)) {
 		c.callFar(22, 0x7040, Args().w(0x1FD).w(0x134).w(0x9).w(0xB5).w(0xF15F).w(0x0)); // PlaceAnim
 	}
 	c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x0EBE)).w(0x12).w(0x1).w(0x33).w(0x15C).w(0x110).w(0x188).w(0x1).w(0x167).w(0x16F).w(0x55)); // DefineHotspot "Landeplatz"
@@ -4869,8 +4870,8 @@ void Room2CObjects(Ctx &c) {
 	c.s16(0xE168, 0x0);
 	c.s16(0xE186, 0x6E);
 	c.s16(0xE184, 0x156);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 3);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 3);
 	c.s8(0xFBE8, 0);
 }
 
@@ -4881,10 +4882,10 @@ void Room2DObjects(Ctx &c) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB6).w(0x7256).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xB6).w(0x7543).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xB6).w(0xCC3E).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) == 46) {
+			if (c.g8(g_prevRoom) == 46) {
 				if (c.g8(0x2516)) {
 					c.callFar(22, 0x7040, Args().w(0x109).w(0x80).w(0x5).w(0xBA).w(0x658D).w(0x0)); // PlaceAnim
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x108).w(0x119).w(0x1).w(0x451F).w(0x44).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
@@ -4897,7 +4898,7 @@ void Room2DObjects(Ctx &c) {
 					c.s8(0x2544, 0);
 				}
 			} else {
-				if (c.g8(0xFC03) != 44) {
+				if (c.g8(g_prevRoom) != 44) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x15F).w(0x11B).w(0x1).w(0x451F).w(0x33).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x48).w(0xD9).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -4905,15 +4906,15 @@ void Room2DObjects(Ctx &c) {
 				}
 			}
 		}
-		c.s8(0xFBBE, 1);
-		if (c.g8(0x11E0) != 1) {
-			if (c.g8(0x11E0) != 3) {
-				if (c.g8(0x11E0) != 5) {
-					if (c.g8(0x11E0) == 2) {
+		c.s8(g_firstRoom, 1);
+		if (c.g8(g_musicType) != 1) {
+			if (c.g8(g_musicType) != 3) {
+				if (c.g8(g_musicType) != 5) {
+					if (c.g8(g_musicType) == 2) {
 						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x136B)); // MusicLoad
 						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 					} else {
-						if (c.g8(0x11E0) == 4) {
+						if (c.g8(g_musicType) == 4) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x136B)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						}
@@ -4935,7 +4936,7 @@ void Room2DObjects(Ctx &c) {
 	c.callFar(24, 0x3CBB, Args().p(c.ds(0x440F)).w(0xE5).w(0x144).w(0x0).w(0x0).w(0x1).w(0x1).w(0x4).w(0x1).w(0x0)); // ObjectInit
 	c.callFar(24, 0x3CBB, Args().p(c.ds(0x4786)).w(0x69).w(0x142).w(0x0).w(0x0).w(0x1).w(0x1).w(0x4).w(0x1).w(0x0)); // ObjectInit
 	c.callFar(24, 0x3CBB, Args().p(c.ds(0x4AFD)).w(0x74).w(0xC8).w(0x0).w(0x0).w(0x1).w(0x1).w(0x4).w(0x1).w(0x0)); // ObjectInit
-	if (!c.g8(0xFBBF)) {
+	if (!c.g8(g_sequenceActive)) {
 		if (c.g8(0x2544)) {
 			c.callFar(22, 0x7040, Args().w(0x109).w(0x80).w(0x6).w(0xBA).w(0x658D).w(0x0)); // PlaceAnim
 		}
@@ -4953,8 +4954,8 @@ void Room2DObjects(Ctx &c) {
 	c.s16(0xE17C, 0x96);
 	c.s16(0xE17A, 0x97);
 	c.s16(0xE178, 0x118);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 3);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 3);
 	c.s8(0xFBE8, 0);
 }
 
@@ -4963,25 +4964,25 @@ void Room2EObjects(Ctx &c) {
 	constexpr int SEG = 15;
 	if (c.argB(6)) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB7).w(0xEC46).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 45) {
+			if (c.g8(g_prevRoom) != 45) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x22F).w(0x11F).w(0x1).w(0x451F).w(0x55).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x22F).w(0x11F).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				c.callFar(22, 0x737B, Args().w(0x214).w(0x11F).w(0x55)); // SetHeroEntryWalk
 			}
 		}
-		c.s8(0xFBBE, 1);
-		if (c.g8(0x11E0) != 1) {
-			if (c.g8(0x11E0) != 3) {
-				if (c.g8(0x11E0) != 5) {
-					if (c.g8(0x11E0) == 2) {
+		c.s8(g_firstRoom, 1);
+		if (c.g8(g_musicType) != 1) {
+			if (c.g8(g_musicType) != 3) {
+				if (c.g8(g_musicType) != 5) {
+					if (c.g8(g_musicType) == 2) {
 						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
 						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
 					} else {
-						if (c.g8(0x11E0) == 4) {
+						if (c.g8(g_musicType) == 4) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
 						}
@@ -5019,8 +5020,8 @@ void Room2EObjects(Ctx &c) {
 	c.s16(0xE164, 0x3E7);
 	c.s16(0xE168, 0x0);
 	c.s16(0xE178, 0x0);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 3);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 3);
 	c.s8(0xFBE8, 0);
 }
 
@@ -5030,10 +5031,10 @@ void Room2FObjects(Ctx &c) {
 	if (c.argB(6)) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB6).w(0xB25A).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xB6).w(0xBD28).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) == 25) {
+			if (c.g8(g_prevRoom) == 25) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x27F).w(0xDD).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				c.callFar(22, 0x737B, Args().w(0x262).w(0xDD).w(0x55)); // SetHeroEntryWalk
 				if (c.g8(0x259E)) {
@@ -5054,15 +5055,15 @@ void Room2FObjects(Ctx &c) {
 		if (!c.g8(0x256B)) {
 			c.s8(0x257D, 1);
 		}
-		c.s8(0xFBBE, 1);
-		if (c.g8(0x11E0) != 1) {
-			if (c.g8(0x11E0) != 3) {
-				if (c.g8(0x11E0) != 5) {
-					if (c.g8(0x11E0) == 2) {
+		c.s8(g_firstRoom, 1);
+		if (c.g8(g_musicType) != 1) {
+			if (c.g8(g_musicType) != 3) {
+				if (c.g8(g_musicType) != 5) {
+					if (c.g8(g_musicType) == 2) {
 						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x136B)); // MusicLoad
 						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FE).w(0x67CC)); // MusicLoad
 					} else {
-						if (c.g8(0x11E0) == 4) {
+						if (c.g8(g_musicType) == 4) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x136B)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FE).w(0x67CC)); // MusicLoad
 						}
@@ -5087,8 +5088,8 @@ void Room2FObjects(Ctx &c) {
 	c.s16(0xE164, 0x3E7);
 	c.s16(0xE168, 0x0);
 	c.s16(0xE178, 0x0);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 	if (c.g8(0x257D)) {
 		c.s8(0x4411, 255);
 		c.s8(0x4788, 255);
@@ -5113,10 +5114,10 @@ void Room30Objects(Ctx &c) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4E74)).w(0xB5).w(0xC24D).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x51EB)).w(0xB5).w(0xBCD9).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x5562)).w(0xB4).w(0x4F4D).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 49) {
+			if (c.g8(g_prevRoom) != 49) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x48).w(0x112).w(0x1).w(0x451F).w(0x44).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
 				c.callFar(22, 0x0003, Args().w(0x2D).w(0xC0).w(0x42A).w(0x5BBB).w(0x6).w(0x0).w(0x1).w(0x63).w(0xDB).w(0x9).w(0xB4).w(0x9BB7).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 				c.callFar(22, 0x02DC, Args().w(0x7).w(0x8).w(0x2).w(0x1).w(0x1).w(0x0)); // SeqAfterStates
@@ -5139,18 +5140,18 @@ void Room30Objects(Ctx &c) {
 		c.callFar(24, 0x4DFD, Args().w(0x2).w(0x96).w(0x1).w(0x1).w(0x2).w(0x2).w(0x2).w(0x3).w(0x4).w(0x5).w(0x6).w(0x7).w(0x8).w(0x9).w(0xA).w(0xB).w(0xB).w(0xB).w(0xC).w(0xD).w(0xD).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(c.ds(0x4E74)).w(0x2)); // ObjectSetRandomSequence
 		c.callFar(24, 0x4DFD, Args().w(0x3).w(0x96).w(0x1).w(0x2).w(0x3).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x3).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(c.ds(0x51EB)).w(0x2)); // ObjectSetRandomSequence
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x5562)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		if (c.g8(0xFC03) != 49) {
-			c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 49) {
+			c.s8(g_firstRoom, 1);
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							}
@@ -5169,15 +5170,15 @@ void Room30Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 								}
@@ -5217,8 +5218,8 @@ void Room30Objects(Ctx &c) {
 	c.s16(0xE17C, 0x151);
 	c.s16(0xE17A, 0x152);
 	c.s16(0xE178, 0x17E);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 3);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 3);
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0B1C)).w(0x32)); // BuildShadeTable
 	c.s8(0x24F3, 1);
 }
@@ -5229,10 +5230,10 @@ void Room31Objects(Ctx &c) {
 	if (c.argB(6)) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0x9E).w(0xD1DB).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xB6).w(0xCD25).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 48) {
+			if (c.g8(g_prevRoom) != 48) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xBA).w(0x17D).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xBA).w(0x17D).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -5243,18 +5244,18 @@ void Room31Objects(Ctx &c) {
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x4786)).w(0x204).w(0xE4).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x1).w(0x1)); // ObjectInit
 		c.callFar(24, 0x4C9F, Args().p(c.ds(0x440F)).w(0x5).w(0x5).w(0x96)); // ObjectSetRandomAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4786)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		if (c.g8(0xFC03) != 48) {
-			c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 48) {
+			c.s8(g_firstRoom, 1);
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							}
@@ -5273,15 +5274,15 @@ void Room31Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 								}
@@ -5315,8 +5316,8 @@ void Room31Objects(Ctx &c) {
 	c.s16(0xE17C, 0x10E);
 	c.s16(0xE17A, 0x110);
 	c.s16(0xE178, 0x17E);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 	if (c.g8(0x24AF)) {
 		c.callFar(22, 0x7040, Args().w(0x98).w(0xC1).w(0x9).w(0xAF).w(0xB7F0).w(0x0)); // PlaceAnim
 	}
@@ -5328,10 +5329,10 @@ void Room32Objects(Ctx &c) {
 	if (c.argB(6)) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB0).w(0x62E4).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xB0).w(0x7391).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 48) {
+			if (c.g8(g_prevRoom) != 48) {
 				if (c.g8(0x2546)) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x135).w(0x141).w(0x1).w(0x451F).w(0x22).w(0x2).w(0x4).w(0x0).w(0x0)); // ObjectInit
 					c.callFar(22, 0x0003, Args().w(0x5E).w(0xB4).w(0x587).w(0x4C7E).w(0x6).w(0x0).w(0x1).w(0x91).w(0xE0).w(0x9).w(0xBC).w(0x8602).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
@@ -5350,19 +5351,19 @@ void Room32Objects(Ctx &c) {
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x4786)).w(0x90).w(0x10D).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x1).w(0x1)); // ObjectInit
 		c.callFar(24, 0x4C9F, Args().p(c.ds(0x440F)).w(0x5).w(0x6).w(0x15E)); // ObjectSetRandomAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4786)).w(0x5).w(0x3)); // ObjectSetLoopAnim
-		if (c.g8(0xFC03) != 51) {
-			c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 51) {
+			c.s8(g_firstRoom, 1);
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
 								}
@@ -5382,16 +5383,16 @@ void Room32Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 1) {
-						if (c.g8(0x11E0) != 3) {
-							if (c.g8(0x11E0) != 5) {
-								if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 1) {
+						if (c.g8(g_musicType) != 3) {
+							if (c.g8(g_musicType) != 5) {
+								if (c.g8(g_musicType) == 2) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
 								} else {
-									if (c.g8(0x11E0) == 4) {
+									if (c.g8(g_musicType) == 4) {
 										c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 										c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
 									}
@@ -5432,10 +5433,10 @@ void Room32Objects(Ctx &c) {
 	c.s16(0xE180, 0x140);
 	c.s16(0xE17E, 0x143);
 	c.s16(0xE17C, 0x172);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 3);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 3);
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0B1C)).w(0x32)); // BuildShadeTable
-	if (c.g8(0xFBBF)) {
+	if (c.g8(g_sequenceActive)) {
 		if (c.g8(0x2546)) {
 			c.callFar(22, 0x7040, Args().w(0x200).w(0x9E).w(0x9).w(0xB5).w(0xAC6A).w(0x0)); // PlaceAnim
 		}
@@ -5449,24 +5450,24 @@ void Room32Objects(Ctx &c) {
 void Room34Objects(Ctx &c) {
 	constexpr int SEG = 15;
 	if (c.argB(6)) {
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 51) {
+			if (c.g8(g_prevRoom) != 51) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x20).w(0x184).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x20).w(0x184).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			}
 		}
-		c.s8(0xFBBE, 1);
-		if (c.g8(0x11E0) != 1) {
-			if (c.g8(0x11E0) != 3) {
-				if (c.g8(0x11E0) != 5) {
-					if (c.g8(0x11E0) == 2) {
+		c.s8(g_firstRoom, 1);
+		if (c.g8(g_musicType) != 1) {
+			if (c.g8(g_musicType) != 3) {
+				if (c.g8(g_musicType) != 5) {
+					if (c.g8(g_musicType) == 2) {
 						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 					} else {
-						if (c.g8(0x11E0) == 4) {
+						if (c.g8(g_musicType) == 4) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						}
@@ -5494,8 +5495,8 @@ void Room34Objects(Ctx &c) {
 	c.s16(0xE164, 0x3E7);
 	c.s16(0xE168, 0x0);
 	c.s16(0xE178, 0x0);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 3);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 3);
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0B1C)).w(0x2D)); // BuildShadeTable
 	if (!c.g8(0x24C5)) {
 		c.callFar(22, 0x7040, Args().w(0x128).w(0x42).w(0x9).w(0xB4).w(0x4EB7).w(0x13)); // PlaceAnim
@@ -5512,28 +5513,28 @@ void Room35Objects(Ctx &c) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xBB).w(0xB1EB).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xBB).w(0xF552).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xBC).w(0x1402).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 54) {
+			if (c.g8(g_prevRoom) != 54) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x4B).w(0x149).w(0x1).w(0x451F).w(0x44).w(0x2).w(0x2).w(0x0).w(0x0)); // ObjectInit
 				c.callFar(22, 0x7040, Args().w(0x3D).w(0x113).w(0x9).w(0xBB).w(0xD474).w(0x0)); // PlaceAnim
 				c.callFar(22, 0x0003, Args().w(0xF).w(0xD3).w(0x585).w(0xC371).w(0x6).w(0x0).w(0x1).w(0x3D).w(0x113).w(0x9).w(0xBB).w(0xE4E3).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
 				c.callFar(22, 0x02DC, Args().w(0x2).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqAfterStates
-				c.s8(0xFBBE, 1);
+				c.s8(g_firstRoom, 1);
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x102).w(0x185).w(0x1).w(0x451F).w(0x55).w(0x2).w(0x2).w(0x1).w(0x0)); // ObjectInit
 			}
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
 							}
@@ -5552,15 +5553,15 @@ void Room35Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
 								}
@@ -5588,7 +5589,7 @@ void Room35Objects(Ctx &c) {
 	c.callFar(24, 0x4DFD, Args().w(0x1).w(0x96).w(0x1).w(0x2).w(0x2).w(0x3).w(0x3).w(0x3).w(0x4).w(0x5).w(0x6).w(0x7).w(0x8).w(0x9).w(0xA).w(0xB).w(0xC).w(0xC).w(0xC).w(0xD).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(c.ds(0x4786)).w(0x2)); // ObjectSetRandomSequence
 	c.callFar(24, 0x4DFD, Args().w(0x2).w(0x96).w(0x1).w(0x2).w(0x3).w(0x4).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x4).w(0x3).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(c.ds(0x4AFD)).w(0x2)); // ObjectSetRandomSequence
 	c.callFar(24, 0x4C9F, Args().p(c.ds(0x440F)).w(0x7).w(0x3).w(0x2EE)); // ObjectSetRandomAnim
-	if (!c.g8(0xFBBF)) {
+	if (!c.g8(g_sequenceActive)) {
 		c.callFar(22, 0x7040, Args().w(0x3D).w(0x113).w(0x9).w(0xBB).w(0xE4E3).w(0x0)); // PlaceAnim
 	}
 	c.s8(0xCD60, 5);
@@ -5615,8 +5616,8 @@ void Room35Objects(Ctx &c) {
 	c.s16(0xE17C, 0x184);
 	c.s16(0xE17A, 0x185);
 	c.s16(0xE178, 0x3E7);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 	c.s8(0xFBE8, 0);
 }
 
@@ -5625,11 +5626,11 @@ void Room36Objects(Ctx &c) {
 	constexpr int SEG = 15;
 	if (c.argB(6)) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xBC).w(0xBD73).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 53) {
-				if (c.g8(0xFC03) != 55) {
+			if (c.g8(g_prevRoom) != 53) {
+				if (c.g8(g_prevRoom) != 55) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1B9).w(0x16E).w(0x1).w(0x451F).w(0x66).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1B9).w(0x16E).w(0x1).w(0x451F).w(0x66).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
@@ -5643,15 +5644,15 @@ void Room36Objects(Ctx &c) {
 				c.s8(0x2559, 0);
 			}
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
 							}
@@ -5670,15 +5671,15 @@ void Room36Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
 								}
@@ -5706,7 +5707,7 @@ void Room36Objects(Ctx &c) {
 	} else {
 		c.s8(0x4411, 255);
 	}
-	if (c.g8(0xFC03) == 55) {
+	if (c.g8(g_prevRoom) == 55) {
 		c.s8(0x4411, 255);
 	}
 	if (c.g8(0x2559)) {
@@ -5792,8 +5793,8 @@ void Room36Objects(Ctx &c) {
 	c.s16(0xE17C, 0x169);
 	c.s16(0xE17A, 0x17E);
 	c.s16(0xE178, 0x3E7);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 	c.s8(0xFBE8, 0);
 }
 
@@ -5809,34 +5810,34 @@ void Room37Objects(Ctx &c) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xC8).w(0xB3AF).w(0xC)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xC7).w(0xAB22).w(0x0)); // SpriteSetLoad
 		c.s8(0x25A9, 0);
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 54) {
-				if (c.g8(0xFC03) != 57) {
+			if (c.g8(g_prevRoom) != 54) {
+				if (c.g8(g_prevRoom) != 57) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x140).w(0x183).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
-					c.s8(0xFBBE, 1);
+					c.s8(g_firstRoom, 1);
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x140).w(0x183).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
 					c.callFar(22, 0x0003, Args().w(0xE5).w(0xC8).w(0x6A8).w(0x791C).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
-					c.s8(0xFBBE, 1);
+					c.s8(g_firstRoom, 1);
 				}
 			} else {
 				c.callFar(22, 0x7040, Args().w(0x10B).w(0x24).w(0x0).w(0xC3).w(0x1B9).w(0x0)); // PlaceAnim
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x140).w(0x183).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
 				c.callFar(22, 0x00BD, Args().w(0x8F).w(0x1E).w(0xC2).w(0x8B).w(0x5B5).w(0xE064).w(0x5B8).w(0x59BD).w(0x3).w(0x0).w(0x1).w(0x10B).w(0x24).w(0x0).w(0xC3).w(0x8F63).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup2
-				c.s8(0xFBBE, 1);
+				c.s8(g_firstRoom, 1);
 			}
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							}
@@ -5855,15 +5856,15 @@ void Room37Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 								}
@@ -5927,8 +5928,8 @@ void Room37Objects(Ctx &c) {
 	c.s16(0xE164, 0x3E7);
 	c.s16(0xE168, 0x0);
 	c.s16(0xE178, 0x0);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 	c.s8(0xFBE8, 0);
 }
 
@@ -5936,35 +5937,35 @@ void Room37Objects(Ctx &c) {
 void Room39Objects(Ctx &c) {
 	constexpr int SEG = 14;
 	if (c.argB(6)) {
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 58) {
-				if (c.g8(0xFC03) == 55) {
+			if (c.g8(g_prevRoom) != 58) {
+				if (c.g8(g_prevRoom) == 55) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x10A).w(0x146).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
 					if (c.g8(0x257B)) {
 						c.callFar(22, 0x0003, Args().w(0xA0).w(0xC2).w(0x69A).w(0x40C).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 					} else {
 						c.callFar(22, 0x0003, Args().w(0xA0).w(0xC2).w(0x5AD).w(0x41D1).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 					}
-					c.s8(0xFBBE, 1);
+					c.s8(g_firstRoom, 1);
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x10A).w(0x146).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
-					c.s8(0xFBBE, 1);
+					c.s8(g_firstRoom, 1);
 				}
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x10A).w(0x146).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			}
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
 							}
@@ -5983,15 +5984,15 @@ void Room39Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
 								}
@@ -6050,8 +6051,8 @@ void Room39Objects(Ctx &c) {
 		c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x2FEF)).w(0x14).w(0x1).w(0x67).w(0xEF).w(0x9E).w(0x141).w(0x1).w(0xB6).w(0x147).w(0x55)); // DefineHotspot "Pyramide"
 		c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x2FEF)).w(0x15).w(0x1).w(0x1CF).w(0xED).w(0x20A).w(0x141).w(0x1).w(0x1B7).w(0x146).w(0x11)); // DefineHotspot "Pyramide"
 	}
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 	c.s8(0xFBE8, 0);
 }
 
@@ -6059,10 +6060,10 @@ void Room39Objects(Ctx &c) {
 void Room3AObjects(Ctx &c) {
 	constexpr int SEG = 14;
 	if (c.argB(6)) {
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) == 57) {
+			if (c.g8(g_prevRoom) == 57) {
 				if (c.g8(0x2583) != 1) {
 					if (c.g8(0x2583) != 2) {
 						if (c.g8(0x2583) != 3) {
@@ -6080,18 +6081,18 @@ void Room3AObjects(Ctx &c) {
 				}
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x122).w(0x183).w(0x1).w(0x451F).w(0x55).w(0x2).w(0x2).w(0x1).w(0x0)); // ObjectInit
-				c.s8(0xFBBE, 1);
+				c.s8(g_firstRoom, 1);
 			}
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
 							}
@@ -6110,15 +6111,15 @@ void Room3AObjects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
 								}
@@ -6243,8 +6244,8 @@ void Room3AObjects(Ctx &c) {
 		}
 	}
 	c.s16(0xE184, 0x0);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 	c.s8(0xFBE8, 0);
 }
 
@@ -6254,11 +6255,11 @@ void Room3CaObjects(Ctx &c) {
 	if (c.argB(6)) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB6).w(0x9B2C).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xB6).w(0xA2E6).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 22) {
-				if (c.g8(0xFC03) != 11) {
+			if (c.g8(g_prevRoom) != 22) {
+				if (c.g8(g_prevRoom) != 11) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x88).w(0x12A).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x20A).w(0x14E).w(0x1).w(0x451F).w(0x44).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
@@ -6278,18 +6279,18 @@ void Room3CaObjects(Ctx &c) {
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x4786)).w(0x23).w(0xD7).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x1).w(0x1)); // ObjectInit
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4786)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		if (c.g8(0xFC03) != 22) {
-			c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 22) {
+			c.s8(g_firstRoom, 1);
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
 							}
@@ -6308,15 +6309,15 @@ void Room3CaObjects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
 								}
@@ -6378,8 +6379,8 @@ void Room3CaObjects(Ctx &c) {
 	c.s16(0xE17C, 0x0);
 	c.s16(0xE17A, 0x122);
 	c.s16(0xE178, 0x144);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 	if (c.g8(0x251F)) {
 		c.callFar(22, 0x7040, Args().w(0x1B5).w(0xCE).w(0x9).w(0xBB).w(0x3471).w(0x18)); // PlaceAnim
 	}
@@ -6437,11 +6438,11 @@ void Room3CaObjects(Ctx &c) {
 void Room3CbObjects(Ctx &c) {
 	constexpr int SEG = 15;
 	if (c.argB(6)) {
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 22) {
-				if (c.g8(0xFC03) != 11) {
+			if (c.g8(g_prevRoom) != 22) {
+				if (c.g8(g_prevRoom) != 11) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x88).w(0x12A).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x20A).w(0x14E).w(0x1).w(0x451F).w(0x44).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
@@ -6451,18 +6452,18 @@ void Room3CbObjects(Ctx &c) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x88).w(0x12A).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			}
 		}
-		if (c.g8(0xFC03) != 22) {
-			c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 22) {
+			c.s8(g_firstRoom, 1);
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
 							}
@@ -6481,15 +6482,15 @@ void Room3CbObjects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
 								}
@@ -6551,8 +6552,8 @@ void Room3CbObjects(Ctx &c) {
 	c.s16(0xE17C, 0x0);
 	c.s16(0xE17A, 0x122);
 	c.s16(0xE178, 0x144);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 	if (c.g8(0x251F)) {
 		c.callFar(22, 0x7040, Args().w(0x1B5).w(0xCE).w(0x9).w(0xBB).w(0x3471).w(0x18)); // PlaceAnim
 	}
@@ -6611,7 +6612,7 @@ void Room3EObjects(Ctx &c) {
 	constexpr int SEG = 15;
 	if (c.argB(6)) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xA6).w(0x922A).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
 			c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xCB).w(0x12E).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
@@ -6619,15 +6620,15 @@ void Room3EObjects(Ctx &c) {
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x440F)).w(0x1AF).w(0xB2).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x1).w(0x1)); // ObjectInit
 		c.callFar(24, 0x4D6B, Args().p(c.ds(0x440F)).w(0x3).w(0x23)); // ObjectSetAnimMode8
 		c.s8(0x3D23, 255);
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							}
@@ -6646,15 +6647,15 @@ void Room3EObjects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 								}
@@ -6682,8 +6683,8 @@ void Room3EObjects(Ctx &c) {
 	c.s16(0xE164, 0x3E7);
 	c.s16(0xE168, 0x0);
 	c.s16(0xE178, 0x0);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
 }
 
 // procedure Room18Objects   (15:3205), derived by tools/derive_setup.py
@@ -6694,10 +6695,10 @@ void Room18Objects(Ctx &c) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xB6).w(0x6B86).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xB6).w(0x43AA).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4E74)).w(0xB6).w(0x959F).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 25) {
+			if (c.g8(g_prevRoom) != 25) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x113).w(0x14B).w(0x1).w(0x451F).w(0x22).w(0x6).w(0x4).w(0x0).w(0x0)); // ObjectInit
 				c.callFar(22, 0x0003, Args().w(0x45).w(0xCF).w(0x561).w(0x4999).w(0x6).w(0x0).w(0x1).w(0xA2).w(0x115).w(0x9).w(0xB6).w(0x123D).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 				c.callFar(22, 0x02DC, Args().w(0x5).w(0x6).w(0x2).w(0x1).w(0x1).w(0x0)); // SeqAfterStates
@@ -6717,18 +6718,18 @@ void Room18Objects(Ctx &c) {
 		c.callFar(24, 0x4DFD, Args().w(0x1).w(0x96).w(0x1).w(0x2).w(0x3).w(0x4).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x4).w(0x3).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(c.ds(0x4786)).w(0x2)); // ObjectSetRandomSequence
 		c.callFar(24, 0x4DFD, Args().w(0x2).w(0x96).w(0x1).w(0x2).w(0x2).w(0x3).w(0x3).w(0x3).w(0x4).w(0x5).w(0x6).w(0x7).w(0x8).w(0x9).w(0xA).w(0xB).w(0xC).w(0xC).w(0xC).w(0xD).w(0xE).w(0xE).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(c.ds(0x4AFD)).w(0x2)); // ObjectSetRandomSequence
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4E74)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		if (c.g8(0xFC03) != 25) {
-			c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 25) {
+			c.s8(g_firstRoom, 1);
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							}
@@ -6747,15 +6748,15 @@ void Room18Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 								}
@@ -6792,10 +6793,10 @@ void Room18Objects(Ctx &c) {
 	c.s16(0xE17E, 0x169);
 	c.s16(0xE17C, 0x186);
 	c.s16(0xE178, 0x1A4);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 3);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 3);
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0B1C)).w(0x32)); // BuildShadeTable
-	if (!(c.g8(0xFC0C) - c.g8(0xFC08))) {
+	if (!(c.g8(g_room) - c.g8(0xFC08))) {
 		c.callFar(22, 0x7040, Args().w(0xA2).w(0x115).w(0x9).w(0xB6).w(0x123D).w(0x0)); // PlaceAnim
 	}
 }
@@ -6809,10 +6810,10 @@ void Room20Objects(Ctx &c) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xC8).w(0xF8B9).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xC8).w(0xFBD8).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xC9).w(0xE4A).w(0x0)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) == 31) {
+			if (c.g8(g_prevRoom) == 31) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1).w(0x162).w(0x1).w(0x451F).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				if (c.g8(0x24EA)) {
 					if ((int16_t)c.g16(0x24CC) <= 8) {
@@ -6846,7 +6847,7 @@ void Room20Objects(Ctx &c) {
 					}
 				}
 			} else {
-				if (c.g8(0xFC03) == 33) {
+				if (c.g8(g_prevRoom) == 33) {
 					if (c.g8(0x259F)) {
 						if (c.g8(0x25C9)) {
 							c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1A0).w(0x159).w(0x1).w(0x451F).w(0x77).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -6884,24 +6885,24 @@ void Room20Objects(Ctx &c) {
 		c.s8(0x4411, 255);
 		c.s8(0x4788, 255);
 		c.s8(0x4AFF, 255);
-		if (c.g8(0xFC03) != 31) {
-			if (c.g8(0xFC03) < 33) {
-				c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 31) {
+			if (c.g8(g_prevRoom) < 33) {
+				c.s8(g_firstRoom, 1);
 			} else {
-				if (c.g8(0xFC03) > 34) {
-					c.s8(0xFBBE, 1);
+				if (c.g8(g_prevRoom) > 34) {
+					c.s8(g_firstRoom, 1);
 				}
 			}
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							}
@@ -6920,15 +6921,15 @@ void Room20Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 								}
@@ -6976,8 +6977,8 @@ void Room20Objects(Ctx &c) {
 	c.s16(0xE17C, 0x165);
 	c.s16(0xE17A, 0x167);
 	c.s16(0xE178, 0x19A);
-	c.s8(0xFC2F, 0);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	if (c.g8(0x259F)) {
 		if (!loc1) {
 			c.callFar(22, 0x7040, Args().w(0xD1).w(0xFE).w(0x3).w(0xB7).w(0x17C7).w(0x0)); // PlaceAnim
@@ -7019,10 +7020,10 @@ void Room24Objects(Ctx &c) {
 		c.callFar(24, 0x401D, Args().p(c.ds(0x51EB)).w(0xB2).w(0x31A8).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x5562)).w(0xB7).w(0xED1F).w(0x0)); // SpriteSetLoad
 		c.callFar(24, 0x401D, Args().p(c.ds(0x5562)).w(0xB8).w(0x95FE).w(0x9)); // SpriteSetLoad
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) != 35) {
+			if (c.g8(g_prevRoom) != 35) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x18F).w(0x116).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
 				c.callFar(22, 0x7040, Args().w(0x11E).w(0xE0).w(0x9).w(0xB5).w(0x7B1D).w(0x0)); // PlaceAnim
 				c.callFar(22, 0x0003, Args().w(0xFC).w(0xC2).w(0x55E).w(0x6DDF).w(0x6).w(0x0).w(0x1).w(0x11E).w(0xE0).w(0x9).w(0xB5).w(0x8B8C).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
@@ -7048,18 +7049,18 @@ void Room24Objects(Ctx &c) {
 			c.s8(0x5564, 255);
 		}
 		c.callFar(24, 0x4DFD, Args().w(0x1).w(0x96).w(0x1).w(0x2).w(0x3).w(0x4).w(0x5).w(0x6).w(0x7).w(0x8).w(0x9).w(0xA).w(0xB).w(0xC).w(0xC).w(0xD).w(0xD).w(0xC).w(0xC).w(0xD).w(0xD).w(0xB).w(0xA).w(0x9).w(0x8).w(0x7).w(0x6).w(0x5).w(0x4).w(0x3).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(c.ds(0x5562)).w(0x2)); // ObjectSetRandomSequence
-		if (c.g8(0xFC03) != 35) {
-			c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 35) {
+			c.s8(g_firstRoom, 1);
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							}
@@ -7078,15 +7079,15 @@ void Room24Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
 								}
@@ -7131,8 +7132,8 @@ void Room24Objects(Ctx &c) {
 	c.s16(0xE17A, 0x156);
 	c.s16(0xE178, 0x186);
 	if (c.argB(6)) {
-		if (!c.g8(0xFBE7)) {
-			if (c.g8(0xFC03) == 35) {
+		if (!c.g8(g_justLoaded)) {
+			if (c.g8(g_prevRoom) == 35) {
 				c.callFar(22, 0x737B, Args().w(0xF2).w(0x140).w(0x22)); // SetHeroEntryWalk
 			}
 		}
@@ -7140,13 +7141,13 @@ void Room24Objects(Ctx &c) {
 	if (!c.g8(0x2482)) {
 		c.callFar(22, 0x7040, Args().w(0x78).w(0x132).w(0x9).w(0xB2).w(0x32BC).w(0x17)); // PlaceAnim
 	}
-	if (!(c.g8(0xFC0C) - c.g8(0xFC08))) {
+	if (!(c.g8(g_room) - c.g8(0xFC08))) {
 		if (c.g8(0x249E)) {
 			c.callFar(22, 0x7040, Args().w(0x11E).w(0xE0).w(0x9).w(0xB5).w(0x8B8C).w(0x0)); // PlaceAnim
 		}
 	}
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 3);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 3);
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0B1C)).w(0x37)); // BuildShadeTable
 }
 
@@ -7154,17 +7155,17 @@ void Room24Objects(Ctx &c) {
 void Room33Objects(Ctx &c) {
 	constexpr int SEG = 15;
 	if (c.argB(6)) {
-		if (c.g8(0xFBE7)) {
+		if (c.g8(g_justLoaded)) {
 			c.s8(0x3D22, 1);
 		} else {
-			if (c.g8(0xFC03) == 50) {
+			if (c.g8(g_prevRoom) == 50) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x11B).w(0x183).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
 				c.s8(0x3D23, 255);
 				c.callFar(22, 0x7040, Args().w(0x76).w(0x122).w(0x9).w(0xBC).w(0x1BE8).w(0x0)); // PlaceAnim
 				c.callFar(22, 0x0003, Args().w(0x3C).w(0xE8).w(0x588).w(0x2ED6).w(0x6).w(0x0).w(0x1).w(0x76).w(0x122).w(0x9).w(0xBC).w(0x3F46).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			} else {
-				if (c.g8(0xFC03) != 99) {
-					if (c.g8(0xFC03) != 52) {
+				if (c.g8(g_prevRoom) != 99) {
+					if (c.g8(g_prevRoom) != 52) {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1).w(0x170).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					} else {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x121).w(0x168).w(0x1).w(0x451F).w(0x44).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
@@ -7178,18 +7179,18 @@ void Room33Objects(Ctx &c) {
 				}
 			}
 		}
-		if (c.g8(0xFC03) != 50) {
-			c.s8(0xFBBE, 1);
+		if (c.g8(g_prevRoom) != 50) {
+			c.s8(g_firstRoom, 1);
 		}
-		if (c.g8(0xFBBE)) {
-			if (c.g8(0x11E0) != 1) {
-				if (c.g8(0x11E0) != 3) {
-					if (c.g8(0x11E0) != 5) {
-						if (c.g8(0x11E0) == 2) {
+		if (c.g8(g_firstRoom)) {
+			if (c.g8(g_musicType) != 1) {
+				if (c.g8(g_musicType) != 3) {
+					if (c.g8(g_musicType) != 5) {
+						if (c.g8(g_musicType) == 2) {
 							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
 						} else {
-							if (c.g8(0x11E0) == 4) {
+							if (c.g8(g_musicType) == 4) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
 							}
@@ -7208,15 +7209,15 @@ void Room33Objects(Ctx &c) {
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
-			if (c.g8(0xFBE7)) {
-				if (c.g8(0x11E0) != 1) {
-					if (c.g8(0x11E0) != 3) {
-						if (c.g8(0x11E0) != 5) {
-							if (c.g8(0x11E0) == 2) {
+			if (c.g8(g_justLoaded)) {
+				if (c.g8(g_musicType) != 1) {
+					if (c.g8(g_musicType) != 3) {
+						if (c.g8(g_musicType) != 5) {
+							if (c.g8(g_musicType) == 2) {
 								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
 							} else {
-								if (c.g8(0x11E0) == 4) {
+								if (c.g8(g_musicType) == 4) {
 									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
 									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
 								}
@@ -7245,12 +7246,12 @@ void Room33Objects(Ctx &c) {
 	c.s16(0xE164, 0x3E7);
 	c.s16(0xE168, 0x0);
 	c.s16(0xE180, 0x0);
-	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
-	c.s8(0xFC2F, 0);
-	if (c.g8(0xFC03) == 52) {
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.s8(g_drawMode, 0);
+	if (c.g8(g_prevRoom) == 52) {
 		c.callFar(22, 0x7040, Args().w(0x76).w(0x122).w(0x9).w(0xBC).w(0x3F46).w(0x0)); // PlaceAnim
 	} else {
-		if (!(c.g8(0xFC0C) - c.g8(0xFC08))) {
+		if (!(c.g8(g_room) - c.g8(0xFC08))) {
 			c.callFar(22, 0x7040, Args().w(0x76).w(0x122).w(0x9).w(0xBC).w(0x3F46).w(0x0)); // PlaceAnim
 		}
 	}
