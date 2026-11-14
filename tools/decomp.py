@@ -3400,6 +3400,10 @@ class Emitter:
             no = self.branch(fb, m, ind + '\t')
             if not [l for l in yes if not (isinstance(l, str) and l.startswith('@'))]:
                 cond, yes, no = negate(cond), no, yes
+            elif single_if(yes, ind + '\t') and no and not single_if(no, ind + '\t'):
+                # "if (a) { if (b) ... } else X" -> "if (!a) X else if (b) ...":
+                # chains of compares stay flat
+                cond, yes, no = negate(cond), no, yes
             out.append(ind + 'if (%s) {' % self.R.cond(cond, top=True))
             out += yes
             if [l for l in no if not (isinstance(l, str) and l.startswith('@'))]:
@@ -3495,6 +3499,62 @@ class Emitter:
 
 # ---------------------------------------------------------------- output
 
+def single_if(lines, ind):
+    """the block is one if statement (with else / else if parts); block
+    markers (@n) do not count, unless they turn into labels inside"""
+    lines = [l for l in lines if not (isinstance(l, str) and l.startswith('@'))]
+    if not lines or not isinstance(lines[0], str) or not lines[0].startswith(ind + 'if (') \
+            or not lines[0].endswith('{') or lines[-1] != ind + '}':
+        return False
+    for l in lines[1:]:
+        if not isinstance(l, str):
+            if l[1] == ind:
+                return False
+            continue
+        if l.startswith(ind) and not l.startswith(ind + '\t'):
+            if l != ind + '}' and not l.startswith(ind + '} else'):
+                return False
+        elif not l.startswith(ind):
+            return False
+    return True
+
+
+def flatten_else_if(body):
+    """'} else { if (x) {...} }' -> '} else if (x) {...}': an else block
+    whose only statement is an if (chain) loses one level of nesting"""
+    def ind(l):
+        return len(l) - len(l.lstrip('\t'))
+    changed = True
+    while changed:
+        changed = False
+        i = 0
+        while i < len(body) - 1:
+            l = body[i]
+            t = ind(l)
+            nx = body[i + 1]
+            if l.strip() != '} else {' or ind(nx) != t + 1 or not nx.strip().startswith('if (') \
+                    or not nx.rstrip().endswith('{'):
+                i += 1
+                continue
+            k, ok = i + 2, False
+            while k < len(body):
+                lk = body[k]
+                d = ind(lk)
+                if d <= t:
+                    ok = lk.strip() == '}' and d == t and body[k - 1].strip() == '}' and ind(body[k - 1]) == t + 1
+                    break
+                if d == t + 1 and not (lk.strip() == '}' or lk.strip().startswith('} else')):
+                    break
+                k += 1
+            if not ok:
+                i += 1
+                continue
+            body[i:k + 1] = [l.rstrip()[:-1] + nx.strip()] + [x[1:] for x in body[i + 2:k]]
+            changed = True
+        # keep scanning from the start until nothing changes
+    return body
+
+
 def drop_dead_results(body):
     """'v = c.call(...);' where v is never read: keep only the call (the
     flags of an interrupt nobody tests, a port read that is discarded, a
@@ -3583,7 +3643,7 @@ def render_func(f):
         used |= term_uses(b.term)
     if not getattr(f, 'caller_frame', False):
         used.discard('bp')
-    body = drop_dead_results(body)
+    body = flatten_else_if(drop_dead_results(body))
     text = '\n'.join(body)
     used = {v for v in used if re.search(r'\b%s\b' % v, text)}
     decl = []
