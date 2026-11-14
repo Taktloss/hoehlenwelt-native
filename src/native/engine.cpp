@@ -2,6 +2,7 @@
 #include <cstring>
 #include <vector>
 // Room engine: per-frame bookkeeping, hotspots, status line (segments 5, 22).
+#include "game.h"
 #include "native.h"
 #include "real.h"
 
@@ -738,76 +739,76 @@ void OverviewCursor(Ctx &c) {
 }
 
 // procedure InventoryRefresh   (22:0508; "HotspotsEnable" in functions.tsv)
-// Fills the 12 visible inventory slots from the item list at DS:E197,
-// starting at the scroll position: slot object (sprite, size, draw mode,
-// hotspot id) and verb record (name, five verbs with targets and icons).
+// Fills the 12 visible inventory slots from the item list, starting at the
+// scroll position: the slot object shows the item's sprite, the slot's
+// hotspot gets the item's name and verbs.
 void InventoryRefresh(Ctx &c) {
-	constexpr uint16_t G_INV_SCROLL = 0xFBF8, G_INV_ITEMS = 0xE197, G_ITEMS = 0xC3FF;
-	for (int i = 1; i <= 12; i++) {
-		Ptr o = c.ds((uint16_t)(0x93F7 + i * 0x377));
-		uint8_t item = c.g8((uint16_t)(G_INV_ITEMS + c.g8(G_INV_SCROLL) + i - 1));
-		c.ww(o, 0x10, c.g16((uint16_t)(0x899C + item * 4)));
-		c.ww(o, 0x12, c.g16((uint16_t)(0x899E + item * 4)));
-		c.ww(o, 0x343, c.g16(0x8CD3));
-		c.wb(o, 0x345, c.g8(0x8CD5));
-		c.wb(o, 0x340, 1);
-		c.wb(o, 0, 1);
-		c.wb(o, 0x35C, item == 1 ? 0 : 1);
-		c.ww(o, 0x230, c.g16((uint16_t)(0x8BBE + item * 2)));
-		Ptr rec = c.ds((uint16_t)(0xD0F4 + (i + 1) * 0x2F));
-		uint16_t it = (uint16_t)(G_ITEMS + item * 0x29);
-		uint8_t len = std::min<uint8_t>(c.g8(it), 0x1E); // name := item name (String[30])
-		c.wb(rec, 0x10, len);
+	for (int s = 1; s <= inv::VISIBLE; s++) {
+		uint8_t id = slotItem(c, s);
+		Ptr o = slotObject(c, s);
+		c.ww(o, obj::FRAMES + 4, c.g16((uint16_t)(g_itemSprites + id * 4))); // frame 1
+		c.ww(o, obj::FRAMES + 6, c.g16((uint16_t)(g_itemSprites + 2 + id * 4)));
+		c.ww(o, obj::WIDTH, c.g16(g_slotIconWidth));
+		c.wb(o, obj::HEIGHT, c.g8(g_slotIconHeight));
+		c.wb(o, obj::FRAME, 1);
+		c.wb(o, obj::ACTIVE, 1);
+		c.wb(o, obj::MASKED, id == item::NONE ? 0 : 1);
+		c.ww(o, obj::HOTSPOT_ID, c.g16((uint16_t)(g_itemHotspotIds + id * 2)));
+		Ptr info = hotspotInfo(c, inv::HOTSPOT_SLOT1 + s - 1);
+		Ptr it = itemRec(c, id);
+		uint8_t len = std::min<uint8_t>(c.rb(it, item::NAME), hsinfo::NAME_LEN); // name := item name
+		c.wb(info, hsinfo::NAME, len);
 		for (int k = 1; k <= len; k++)
-			c.wb(rec, 0x10 + k, c.g8((uint16_t)(it + k)));
+			c.wb(info, hsinfo::NAME + k, c.rb(it, item::NAME + k));
 		for (int k = 0; k < 5; k++) {
-			c.wb(rec, k, c.g8((uint16_t)(it + 0x16 + k)));
-			c.wb(rec, 5 + k, c.g8((uint16_t)(it + 0x1B + k)));
-			verbIconClass(c, (uint8_t)(k + 1), rec, c.rb(rec, k));
+			c.wb(info, hsinfo::VERBS + k, c.rb(it, item::VERBS + k));
+			c.wb(info, hsinfo::VERB_ARGS + k, c.rb(it, item::VERB_ARGS + k));
+			verbIconClass(c, (uint8_t)(k + 1), info, c.rb(info, hsinfo::VERBS + k));
 		}
 	}
 }
 
 // procedure DefineGlobalHotspots   (22:0C11)
-// The hotspots and objects present in every room: the global menu, the 12
-// visible inventory slots (hotspot ids 2..13, 35 pixels apart; their verb
-// data comes from the item records of 0x29 bytes at DS:C3FF), main menu,
-// map, the two scroll arrows, and the slot objects.
+// The hotspots and objects present in every room: the global menu strip,
+// the 12 visible inventory slots (their verbs come from the item records),
+// game menu, map, the two scroll arrows, and the slot objects.
 void DefineGlobalHotspots(Ctx &c) {
-	constexpr uint16_t G_INV_SCROLL = 0xFBF8, G_INV_ITEMS = 0xE197, G_ITEMS = 0xC3FF, ITEM_SIZE = 0x29;
-	auto hotspot = [&](std::initializer_list<uint16_t> pre, Ptr name, std::initializer_list<uint16_t> post) {
+	// DefineHotspot(verbs and arguments, name, id, cursor, x1, y1, x2, y2,
+	// enabled, walkX, walkY, faceDir)
+	auto hotspot = [&](std::initializer_list<uint16_t> verbs, Ptr name, uint8_t id, uint16_t x1, uint16_t y1,
+	                   uint16_t x2, uint16_t y2, bool enabled) {
 		Args a;
-		for (uint16_t w : pre)
+		for (uint16_t w : verbs)
 			a.w(w);
-		a.p(name);
-		for (uint16_t w : post)
-			a.w(w);
+		for (size_t k = verbs.size(); k < 10; k++)
+			a.w(0);
+		a.p(name).w(id).w(1).w(x1).w(y1).w(x2).w(y2).w(enabled).w(0).w(0).w(0);
 		c.callFar(22, 0x0A4F, a); // DefineHotspot
 	};
-	auto slotItem = [&](int k) { return c.g8((uint16_t)(G_INV_ITEMS + c.g8(G_INV_SCROLL) + k)); };
-	hotspot({0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, codeStr(c, 22, 0x0BDA), // "Globales Menu"
-	        {1, 1, 0, 0, 0x280, 0x2E, 1, 0, 0, 0});
-	for (int k = 0; k < 12; k++) {
-		uint16_t rec = (uint16_t)(G_ITEMS + slotItem(k) * ITEM_SIZE);
-		uint16_t x = (uint16_t)(0x6E + k * 0x23);
-		hotspot({c.g8((uint16_t)(rec + 0x16)), c.g8((uint16_t)(rec + 0x17)), c.g8((uint16_t)(rec + 0x18)),
-		         c.g8((uint16_t)(rec + 0x19)), c.g8((uint16_t)(rec + 0x1A)), 0, 0, 0, 0, 0},
-		        c.ds(rec), {(uint16_t)(2 + k), 1, x, 8, (uint16_t)(x + 0x1F), 0x27, 0, 0, 0, 0});
+	hotspot({}, codeStr(c, 22, 0x0BDA), inv::HOTSPOT_BAR, 0, 0, 0x280, 0x2E, true); // "Globales Menu"
+	for (int s = 1; s <= inv::VISIBLE; s++) {
+		uint8_t id = slotItem(c, s);
+		Ptr it = itemRec(c, id);
+		uint16_t x = (uint16_t)(inv::SLOT_X + (s - 1) * inv::SLOT_DX);
+		hotspot({c.rb(it, item::VERBS), c.rb(it, item::VERBS + 1), c.rb(it, item::VERBS + 2),
+		         c.rb(it, item::VERBS + 3), c.rb(it, item::VERBS + 4)},
+		        it, (uint8_t)(inv::HOTSPOT_SLOT1 + s - 1), x, 8, (uint16_t)(x + 0x1F), 0x27, false);
 	}
-	hotspot({0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, codeStr(c, 22, 0x0BE8), {0x0E, 1, 0x13, 0x10, 0x3A, 0x38, 0, 0, 0, 0});   // "Hauptmenu"
-	hotspot({0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, codeStr(c, 22, 0x0BF2), {0x0F, 1, 0x248, 0x0F, 0x26C, 0x37, 0, 0, 0, 0}); // "Karte"
-	hotspot({0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, codeStr(c, 22, 0x0BF8), {0x10, 1, 0x4E, 2, 0x60, 0x2A, 0, 0, 0, 0});     // "Pfeillinks"
-	hotspot({0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, codeStr(c, 22, 0x0C03), {0x11, 1, 0x222, 2, 0x230, 0x2A, 0, 0, 0, 0});   // "Pfeilrechts"
-	auto object = [&](uint16_t obj, uint16_t x, uint16_t y, uint16_t frameSet, uint16_t mode) {
-		c.callFar(24, 0x3CBB, Args().p(c.ds(obj)).w(x).w(y).w(0).w(0).w(frameSet).w(0).w(0).w(1).w(mode)); // ObjectInit
+	hotspot({}, codeStr(c, 22, 0x0BE8), inv::HOTSPOT_MENU, 0x13, 0x10, 0x3A, 0x38, false);    // "Hauptmenu"
+	hotspot({}, codeStr(c, 22, 0x0BF2), inv::HOTSPOT_MAP, 0x248, 0x0F, 0x26C, 0x37, false);   // "Karte"
+	hotspot({}, codeStr(c, 22, 0x0BF8), inv::HOTSPOT_LEFT, 0x4E, 2, 0x60, 0x2A, false);       // "Pfeillinks"
+	hotspot({}, codeStr(c, 22, 0x0C03), inv::HOTSPOT_RIGHT, 0x222, 2, 0x230, 0x2A, false);    // "Pfeilrechts"
+	// ObjectInit(object, x, y, 0, 0, frame set, 0, 0, 1, mode)
+	auto objectInit = [&](uint16_t o, uint16_t x, uint16_t y, uint16_t frameSet) {
+		c.callFar(24, 0x3CBB, Args().p(c.ds(o)).w(x).w(y).w(0).w(0).w(frameSet).w(0).w(0).w(1).w(1));
 	};
-	object(0x9080, 0x46, 0x0A, 2, 1);
-	object(0x93F7, 0x219, 9, 2, 1);
-	for (int k = 0; k < 12; k++)
-		object((uint16_t)(0x976E + k * 0x377), (uint16_t)(0x6E + k * 0x23), 8, slotItem(k), 1);
+	objectInit(uiObjectOff(UI_ARROW_LEFT), 0x46, 0x0A, 2);
+	objectInit(uiObjectOff(UI_ARROW_RIGHT), 0x219, 9, 2);
+	for (int s = 1; s <= inv::VISIBLE; s++)
+		objectInit(uiObjectOff(1 + s), (uint16_t)(inv::SLOT_X + (s - 1) * inv::SLOT_DX), 8, slotItem(c, s));
 	c.callFar(22, 0x0508); // InventoryRefresh
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, 22, 0x0C0F)).p(c.ds(0xD104)).w(0x1E)); // SYS_StrStore: " "
-	c.s8(0xFC13, (uint8_t)(c.g8(G_NUM_OBJECTS) + 1));
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, 22, 0x0C0F)).p(hotspotInfo(c, 0) + hsinfo::NAME).w(0x1E)); // name of hotspot 0 := " "
+	c.s8(g_textFirstObj, (uint8_t)(c.g8(g_numObjects) + 1));
 }
 
 // procedure HandleInput   (4:0C4A)
@@ -815,24 +816,25 @@ void DefineGlobalHotspots(Ctx &c) {
 // the inventory bar when the mouse reaches the top edge, handles clicks on
 // its buttons (menu, map, scroll left/right) and right clicks on items.
 void HandleInput(Ctx &c) {
-	constexpr uint16_t G_HOTSPOT = 0xFBF6, G_MOUSE_BUTTON = 0xFBF9, G_SCROLL = 0xFBF8;
-	constexpr uint16_t G_BAR_OPEN = 0xFBCC, G_LEFT_PRESSED = 0xFBD2, G_RIGHT_PRESSED = 0xFBD3;
-	constexpr uint16_t G_PRESS_TIME = 0xFC11, G_INVENTORY = 0xE197;
-	constexpr uint16_t BTN_LEFT = 0x9080, BTN_RIGHT = 0x93F7; // UI sprite objects
+	constexpr uint16_t G_HOTSPOT = g_hotspot, G_MOUSE_BUTTON = g_mouseButton, G_SCROLL = g_inventoryScroll;
+	constexpr uint16_t G_BAR_OPEN = g_barOpen, G_LEFT_PRESSED = g_leftPressed, G_RIGHT_PRESSED = g_rightPressed;
+	constexpr uint16_t G_PRESS_TIME = g_pressTime;
+	const uint16_t BTN_LEFT = uiObjectOff(UI_ARROW_LEFT), BTN_RIGHT = uiObjectOff(UI_ARROW_RIGHT);
+	auto setArrowFrame = [&](int k, uint8_t f) { c.wb(uiObject(c, k), obj::FRAME, f); };
 	uint16_t link = c.argW(6);
 	auto sub39BD = [&](uint16_t a, uint16_t b) { c.callFar(22, 0x39BD, Args().w(a).w(b)); };
 	auto uiSprite = [&](uint16_t obj) { c.callFar(24, 0x3B16, Args().p(c.ds(obj)).w(3)); };
-	auto textY = [&]() { return (int16_t)c.rw(object(c, c.g8(0xFC13)), 0x348); };
+	auto textY = [&]() { return (int16_t)c.rw(gameObject(c, c.g8(g_textFirstObj)), obj::Y); };
 
-	if (c.g8(G_BAR_OPEN) == 0 && c.g8(G_HOTSPOT) == 1) {
+	if (c.g8(G_BAR_OPEN) == 0 && c.g8(G_HOTSPOT) == inv::HOTSPOT_BAR) {
 		// the mouse is in the top strip: open the bar unless the hero or a
 		// speech text is up there
-		int32_t heroTop = (int32_t)(int16_t)c.g16(0x4069) - (int32_t)c.g32(0x406B) / 640;
+		int32_t heroTop = (int32_t)(int16_t)c.g16(g_heroY) - (int32_t)c.g32(g_heroY + 2) / 640;
 		if (heroTop <= 0x32)
 			return;
 		if (c.g8(0xFBD5) && textY() < 0x32)
 			return;
-		if (c.g8(0xFC0C) == 5) {
+		if (c.g8(g_room) == 5) { // cave overview
 			c.callFar(22, 0x7546, Args().w(0).w(1)); // ScrollInventory
 			if (c.g8(G_HERO_WALKING))
 				return;
@@ -847,43 +849,42 @@ void HandleInput(Ctx &c) {
 		c.s8(G_LEFT_PRESSED, 0);
 		c.s8(G_RIGHT_PRESSED, 0);
 		for (int i = 4; i <= 0x10; i++) {
-			Ptr o = object(c, i);
-			c.s8((uint16_t)(0xDD8F + i), c.rb(o, 2));
-			if ((int16_t)c.rw(o, 0x348) < 0x32)
-				c.wb(o, 2, 0xFF); // hide objects under the bar
+			Ptr o = gameObject(c, i);
+			c.s8((uint16_t)(g_savedState + i), c.rb(o, obj::LAYER));
+			if ((int16_t)c.rw(o, obj::Y) < 0x32)
+				c.wb(o, obj::LAYER, 0xFF); // hide objects under the bar
 		}
 		c.callFar(22, 0x2C39);
 		c.callFar(22, 0x2E07, Args().w(0));
-		c.s8(0xFBC4, 0); // g_cursorVisible
+		c.s8(g_cursorVisible, 0);
 		c.callFar(5, 0x1A82, Args().w(0).w(c.g16(G_VESA_WRITE_WIN))); // VesaSetBank
-		Ptr win = c.gp(0xF6AE), back = c.gp(0xF696);
+		Ptr win = c.gp(g_window), back = c.gp(g_backBands);
 		for (uint16_t i = 0; i < 0x7800; i += 4)
 			c.wd(win, i, c.rd(back, i));
 		cursorShow(c);
 		c.s8(G_BAR_OPEN, 1);
 		c.s8(0xFC15, 0x1E);
-		for (int i = 2; i <= 0x11; i++)
-			c.s8((uint16_t)(G_HOTSPOTS + i * 15), 1);
+		for (int i = inv::HOTSPOT_SLOT1; i <= inv::HOTSPOT_RIGHT; i++)
+			c.s8((uint16_t)(G_HOTSPOTS + i * 15), 1); // enable the bar's hotspots
 		c.s8(G_MOUSE_BUTTON, 0xFF);
 	}
 	if (c.g8(G_BAR_OPEN) == 0)
 		return;
 
 	uint8_t h = c.g8(G_HOTSPOT);
-	if (h > 0x11) { // left the bar
-		if (c.g8(0xFBD4) == 0 || textY() > 0x32)
+	if (h > inv::HOTSPOT_RIGHT) { // left the bar
+		if (c.g8(g_sayActive) == 0 || textY() > 0x32)
 			c.callFar(22, 0x2CA6); // HideHotspotName
 	}
 	h = c.g8(G_HOTSPOT);
-	if (h >= 2 && h <= 0x0D && c.g8(G_MOUSE_BUTTON) == 2) {
-		// right click on an inventory item: name and verb menu
-		uint8_t item = c.g8((uint16_t)(G_INVENTORY + h + c.g8(G_SCROLL) - 2));
-		c.setPstr(c.ds(0xF6E4), c.pstr(c.ds((uint16_t)(0xC3FF + item * 0x29))), 0x14);
-		c.callFar(24, 0x42A9, Args().p(c.ds(0xF6E4)).b(0x3F)); // DrawHotspotName
-		uint16_t base = (uint16_t)((h - 1) * 0x377);
-		c.callFar(24, 0x3DAB, Args().p(c.ds(0x39AA)).w(c.g16((uint16_t)(0x973D + base)))
-		                          .w((uint16_t)(c.g16((uint16_t)(0x973F + base)) + 0x2E))); // ObjectSetPos
-		c.s32(0x39B6, c.g32(0x39B2));
+	if (h >= inv::HOTSPOT_SLOT1 && h < inv::HOTSPOT_SLOT1 + inv::VISIBLE && c.g8(G_MOUSE_BUTTON) == 2) {
+		// right click on an inventory item: name and verb menu below the slot
+		int slot = h - inv::HOTSPOT_SLOT1 + 1;
+		c.setPstr(c.ds(g_hotspotName), c.pstr(itemRec(c, slotItem(c, slot))), item::NAME_LEN);
+		c.callFar(24, 0x42A9, Args().p(c.ds(g_hotspotName)).b(0x3F)); // DrawHotspotName
+		Ptr so = slotObject(c, slot), menu = gameObject(c, 1);
+		c.callFar(24, 0x3DAB, Args().p(menu).w(c.rw(so, obj::X)).w((uint16_t)(c.rw(so, obj::Y) + 0x2E))); // ObjectSetPos
+		c.wd(menu, obj::FRAMES, c.rd(menu, obj::POS));
 		c.s8(0xFBCD, 1);
 		c.callFar(4, 0x0447, Args().b(c.g8(G_HOTSPOT)).w(link)); // VerbMenu
 	}
@@ -896,27 +897,27 @@ void HandleInput(Ctx &c) {
 		sub39BD(c.g8(0xFC16), 0);
 		if (c.g8(0xFBD4) == 0 || textY() > 0x32)
 			c.callFar(22, 0x2CA6); // HideHotspotName
-	} else if (h == 0x0E) { // game menu
+	} else if (h == inv::HOTSPOT_MENU) {
 		sub39BD(0, 0);
-		if (c.g8(0xFC0C) == 5)
+		if (c.g8(g_room) == 5)
 			sub39BD(0, 0);
 		if (c.g8(G_MOUSE_BUTTON) == 1) {
 			menuCursor();
 			c.callFar(6, 0x3D29); // GameMenu
 		}
-	} else if (h == 0x0F) { // map
+	} else if (h == inv::HOTSPOT_MAP) {
 		sub39BD(0, 0);
 		if (c.g8(G_MOUSE_BUTTON) == 1 && c.g8(0x241A)) {
 			menuCursor();
 			c.callFar(5, 0x0C3C); // MapScreen
 		}
-	} else if (h == 0x10) { // scroll left
+	} else if (h == inv::HOTSPOT_LEFT) {
 		sub39BD(0, 0);
 		if (c.g8(G_MOUSE_BUTTON) == 1) {
-			c.s8(0x93C0, 1);
+			setArrowFrame(UI_ARROW_LEFT, 1); // pressed
 			uiSprite(BTN_LEFT);
 			if (c.g8(G_RIGHT_PRESSED)) {
-				c.s8(0x9737, 2);
+				setArrowFrame(UI_ARROW_RIGHT, 2);
 				uiSprite(BTN_RIGHT);
 				c.s8(G_RIGHT_PRESSED, 0);
 			}
@@ -928,19 +929,19 @@ void HandleInput(Ctx &c) {
 				c.callFar(22, 0x2E07, Args().w(1));
 			}
 		}
-	} else if (h == 0x11) { // scroll right
+	} else if (h == inv::HOTSPOT_RIGHT) {
 		sub39BD(0, 0);
 		if (c.g8(G_MOUSE_BUTTON) == 1) {
-			c.s8(0x9737, 1);
+			setArrowFrame(UI_ARROW_RIGHT, 1);
 			uiSprite(BTN_RIGHT);
 			if (c.g8(G_LEFT_PRESSED)) {
-				c.s8(0x9737, 2);
+				setArrowFrame(UI_ARROW_RIGHT, 2); // (sic) the original releases the right arrow here
 				uiSprite(BTN_RIGHT);
 				c.s8(G_LEFT_PRESSED, 0);
 			}
 			c.s8(G_PRESS_TIME, 5);
 			c.s8(G_RIGHT_PRESSED, 1);
-			if (c.g8((uint16_t)(G_INVENTORY + c.g8(G_SCROLL) + 0x0C)) != 1) {
+			if (slotItem(c, inv::VISIBLE + 1) != item::NONE) {
 				c.s8(G_SCROLL, (uint8_t)(c.g8(G_SCROLL) + 1));
 				InventoryRefresh(c);
 				c.callFar(22, 0x2E07, Args().w(1));
@@ -953,12 +954,12 @@ void HandleInput(Ctx &c) {
 	if (c.g8(G_LEFT_PRESSED) || c.g8(G_RIGHT_PRESSED))
 		c.s8(G_PRESS_TIME, (uint8_t)(c.g8(G_PRESS_TIME) - 1));
 	if (c.g8(G_LEFT_PRESSED) && c.g8(G_PRESS_TIME) == 0) {
-		c.s8(0x93C0, 2);
+		setArrowFrame(UI_ARROW_LEFT, 2);
 		uiSprite(BTN_LEFT);
 		c.s8(G_LEFT_PRESSED, 0);
 	}
 	if (c.g8(G_RIGHT_PRESSED) && c.g8(G_PRESS_TIME) == 0) {
-		c.s8(0x9737, 2);
+		setArrowFrame(UI_ARROW_RIGHT, 2);
 		uiSprite(BTN_RIGHT);
 		c.s8(G_RIGHT_PRESSED, 0);
 	}

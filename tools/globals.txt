@@ -1,0 +1,156 @@
+# Named globals in the data segment (DS = segment 26): offset, name, size in
+# bytes for arrays and records (none = a single variable).
+# tools/decomp.py prints accesses to them by name; tools/gen_globals.py makes
+# src/native/globals.h. Copied from the RE notes (re/globals.txt).
+DS:0030 g_vesaWinSizeM1
+DS:003A g_pitDivisor
+DS:003C g_sayFrames
+DS:003E g_frameTicks
+DS:041A g_palette 768
+DS:0A1A g_remap 256
+DS:0F30 g_midiPort
+DS:0F34 g_sbPort
+DS:0F36 g_sbIrq
+DS:0F37 g_sbDma
+DS:0F38 g_musicVolume
+DS:0F3A g_sfxVolume
+DS:11E0 g_musicType
+DS:11E1 g_sfxType
+DS:2194 g_cdDrive
+DS:23C2 g_flags 956
+DS:3D21 g_hero 887
+DS:4061 g_heroFrame
+DS:4063 g_heroDepth
+DS:4067 g_heroX
+DS:4069 g_heroY
+DS:4089 g_walkToX
+DS:408B g_walkToY
+DS:408D g_walkFromX
+DS:408F g_walkFromY
+DS:4091 g_walkStep
+DS:4092 g_heroDir
+DS:C102 g_path 22
+DS:C118 g_hotspotGeom 743
+DS:C428 g_itemNames 3276
+DS:D0F4 g_hotspotInfo 2159
+DS:E0C0 g_waypoints 80
+DS:E110 g_pathStart
+DS:E114 g_pathEnd
+DS:E198 g_inventory 50
+DS:E1CA g_verbNames 756
+DS:F6E4 g_hotspotName 22
+DS:F6FA g_statusLine 72
+DS:F742 g_sentence 72
+DS:F78A g_sayLine1 360
+DS:FA5A g_lastSay
+DS:FAEA g_cdPath 70
+DS:FB36 g_frameCounter
+DS:FB52 g_action
+DS:FB54 g_lastAction
+DS:FB5E g_textSpeed
+DS:FB62 g_sayTimer
+DS:FB66 g_verb
+DS:FB68 g_object1
+DS:FB6A g_object2
+DS:FB6C g_vramBank
+DS:FB70 g_vesaReadWin
+DS:FB72 g_vesaWriteWin
+DS:FB78 g_timerTicks
+DS:FB86 g_mouseX
+DS:FB88 g_mouseY
+DS:FBBC g_actionPending
+DS:FBBD g_dialogActive
+DS:FBBF g_sequenceActive
+DS:FBC1 g_frameFlag
+DS:FBC4 g_cursorVisible
+DS:FBC5 g_quit
+DS:FBCA g_heroWalking
+DS:FBD4 g_sayActive
+DS:FBD9 g_leaveRoom
+DS:FBEC g_dialogHeroTurn
+DS:FBEF g_cdOk
+DS:FBF5 g_prevHotspot
+DS:FBF6 g_hotspot
+DS:FBF7 g_numWaypoints
+DS:FBF8 g_inventoryScroll
+DS:FBF9 g_mouseButton
+DS:FBFB g_key
+DS:FBFD g_heroScale
+DS:FC03 g_prevRoom
+DS:FC04 g_numObjects
+DS:FC09 g_frameDone
+DS:FC0A g_numHotspots
+DS:FC0C g_room
+DS:FC10 g_selectedHotspot
+DS:FC12 g_useState
+DS:FC18 g_dlgNpcNode
+DS:FC19 g_dlgOption1
+DS:FC1D g_dialogId
+DS:FC1E g_dialogRecord
+DS:FC1F g_dialogMode
+DS:FC44 g_chapter
+
+# from the constants of the hand-written code (src/native/*.cpp)
+DS:002E g_allocFlag
+DS:0032 g_winSize32M1
+DS:012E g_windowSel
+DS:015C g_target
+DS:015E g_best
+DS:0164 g_scratch
+DS:0196 g_dirClass
+DS:01C4 g_animBuffers
+DS:0306 g_animPos
+DS:030D g_animLast
+DS:0311 g_animBuf
+DS:0316 g_frameCount
+DS:0318 g_glyphOfChar
+DS:071A g_fadePal
+DS:0B1A g_fadedOut
+DS:0B1C g_shadow
+DS:7F38 g_cursorSprite
+DS:82AC g_glyphs
+DS:C3FF g_items
+DS:D963 g_textSlots
+DS:DD8F g_savedState
+DS:DDA0 g_matrix
+DS:E15E g_depthTable
+DS:E176 g_scaleY
+DS:E187 g_drawList
+DS:E197 g_invItems
+DS:F676 g_bgBands
+DS:F686 g_maskBands
+DS:F696 g_backBands
+DS:F6AE g_window
+DS:FAEE g_acc
+DS:FB5A g_winM1
+DS:FB6E g_bank
+DS:FB96 g_sayTime
+DS:FBCC g_barOpen
+DS:FBCE g_freePending
+DS:FBD0 g_statusPending
+DS:FBD1 g_statusDrawn
+DS:FBD2 g_leftPressed
+DS:FBD3 g_rightPressed
+DS:FBED g_clippedRight
+DS:FBEE g_clippedLeft
+DS:FBF2 g_remapOn
+DS:FBFE g_loadedScale
+DS:FBFF g_waypoint
+DS:FC00 g_pathPos
+DS:FC05 g_drawCount
+DS:FC11 g_pressTime
+DS:FC13 g_textFirstObj
+DS:FC14 g_sayLines
+DS:FC29 g_overviewPos
+DS:FC2E g_overviewFrom
+DS:FC2F g_drawMode
+DS:FC5E g_input 256
+DS:FD5E g_output 256
+
+# record arrays and tables (src/native/game.h)
+DS:3633 g_objects 15079
+DS:899C g_itemSprites
+DS:8BBE g_itemHotspotIds
+DS:8CD3 g_slotIconWidth
+DS:8CD5 g_slotIconHeight
+DS:9080 g_uiObjects 12418
