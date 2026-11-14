@@ -823,9 +823,6 @@ L_0398:
 	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0xC75D).w(0x7F)); // SpriteSetLoad
 	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0xD1CF).w(0xFF83)); // SpriteSetLoad
 	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0xDC62).w(0xFF87)); // SpriteSetLoad
-	dx = (uint16_t)c.cpu.r[R_DX];
-	bx = (uint16_t)c.cpu.r[R_BX];
-	cx = (uint16_t)c.cpu.r[R_CX];
 	ax = c.g16(g_objects + 0x343);
 	c.s16(g_heroDepth + 1, ax);
 	ax = (ax & 0xFF00) | c.g8(g_objects + 0x345);
@@ -835,7 +832,7 @@ L_0398:
 	ax = (ax & 0xFF00) | c.g8(g_objects + 0x341);
 	c.s8(g_heroFrame + 1, ax & 0xFF);
 	c.s8(g_hero + 2, 3);
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.loadSeg(S_ES, es);
+	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
 }
 
 // procedure sub_2_34AD   (2:34AD), derived by tools/decomp.py
@@ -4886,11 +4883,10 @@ void VesaNextBank(Ctx &c) {
 // procedure MouseHide   (5:2639), derived by tools/decomp.py
 void MouseHide(Ctx &c) {
 	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx;
+	uint16_t &ax = r.ax;
 	ax = 0;
 	c.s8(g_cursorVisible, 0);
 	c.intRegs(0x33, r);
-	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx);
 }
 
 // procedure MouseInit   (5:2641), derived by tools/decomp.py
@@ -6029,17 +6025,15 @@ void LoadFullscreenImage(Ctx &c) {
 
 // procedure sub_5_367E   (5:367E), derived by tools/decomp.py
 void sub_5_367E(Ctx &c) {
-	uint16_t ax = 0, cx = 0, dx = 0, di = 0;
+	uint16_t ax = 0, cx = 0, di = 0;
 	uint16_t es = c.cpu.s[S_ES].sel;
 	c.out8(0x3C4, 2);
-	dx = 0x3C5;
 	c.out8(0x3C5, 0xF);
 	cx = 0x3E80;
 	es = c.g16(g_windowSel);
 	di = 0;
 	ax = 0;
 	for (; cx; cx--) { c.wb(P(es, di), 0, (uint8_t)ax); di += 1; }
-	c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx);
 }
 
 // procedure sub_5_36FB   (5:36FB), derived by tools/decomp.py
@@ -24114,23 +24108,17 @@ void SamplePlay(Ctx &c) {
 // procedure SampleFree   (23:2BE7), derived by tools/decomp.py
 void SampleFree(Ctx &c) {
 	uint16_t ax = (uint16_t)c.entryR[R_AX];
-	uint16_t bx = (uint16_t)c.entryR[R_BX];
-	uint16_t cx = (uint16_t)c.entryR[R_CX];
-	uint16_t dx = (uint16_t)c.entryR[R_DX];
 	uint16_t es = c.cpu.s[S_ES].sel;
 	if (c.g8(g_sfxType) == 1) {
 		c.callFar(23, 0x2516); // SbHaltDma
 		c.callImport("KERNEL", 185, Args().w(c.g16((uint16_t)((unsigned)c.argB(6) * 0x1A) + 0xFC4)));
 		c.callFar(9, 0x3EF6, Args().w(c.g16((uint16_t)((unsigned)c.argB(6) * 0x1A) + 0xFBF)).w(c.g16((uint16_t)((unsigned)c.argB(6) * 0x1A) + 0xFBD))); // MemFree
-		dx = (uint16_t)c.cpu.r[R_DX];
-		bx = (uint16_t)c.cpu.r[R_BX];
-		cx = (uint16_t)c.cpu.r[R_CX];
 		ax = c.argB(6);
 		c.s8((uint16_t)((unsigned)ax * 0x1A) + 0xFC3, 0);
 		c.s8(0x11DA, 0);
 		c.s8(0xF1C, 0);
 	}
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.loadSeg(S_ES, es);
+	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
 }
 
 // procedure DpmiRealModeInt   (23:2CF5), derived by tools/decomp.py
@@ -27839,7 +27827,7 @@ void SpriteSetLoad(Ctx &c) {
 	ax = 0x3E00;
 	bx = c.rw(c.ss(bp), -0x192);
 	c.intRegs(0x21, r);
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
+	c.cpu.set16(R_AX, ax); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
 }
 
 // procedure TextToObjects   (24:470A), derived by tools/decomp.py
