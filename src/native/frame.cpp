@@ -1,6 +1,7 @@
 // Frame composition (segment 24).
 #include <vector>
 
+#include "globals.h"
 #include "native.h"
 
 namespace native {
@@ -20,33 +21,33 @@ constexpr uint16_t BAND_SIZE = 64000;
 // text renderer parameters for the status line (used by the text drawing
 // functions that are still original code)
 void statusTextSetup(Ctx &c) {
-	c.s16(0x43DB, c.g16(0xFB58));
+	c.s16(g_objects + 0xDA8, c.g16(0xFB58));
 	uint16_t x = (uint16_t)(0x140 - (c.g16(0xFB58) >> 1) + c.g8(G_STATUS_TEXT));
-	c.s16(0x43DE, x);
-	c.s8(0x43DD, 0x12);
-	c.s8(0x4099, 1);
-	c.s8(0x43D8, 1);
-	c.s8(0x43DA, 0);
-	c.s8(0x409A, 0);
-	c.s16(0x42CC, (uint16_t)(c.g8(G_STATUS_TEXT) * 0x144));
-	c.s16(0x43E2, 0);
-	c.s16(0x43E4, 0);
-	c.s16(0x43E6, 1);
-	c.s8(0x409B, 6);
-	c.s8(0x43EB, 0);
-	c.s16(0x43E8, c.g16(0xFB64));
-	c.s8(0x43F4, 0x7B);
-	c.s32(0x40A0, c.g32(0xFB08));
-	c.s32(0x40A4, c.g32(0xFB0C));
-	c.s16(0x43DB, c.g16(0xFB42));
+	c.s16(g_objects + 0xDAB, x);
+	c.s8(g_objects + 0xDAA, 0x12);
+	c.s8(g_objects + 0xA66, 1);
+	c.s8(g_objects + 0xDA5, 1);
+	c.s8(g_objects + 0xDA7, 0);
+	c.s8(g_objects + 0xA67, 0);
+	c.s16(g_objects + 0xC99, (uint16_t)(c.g8(G_STATUS_TEXT) * 0x144));
+	c.s16(g_objects + 0xDAF, 0);
+	c.s16(g_objects + 0xDB1, 0);
+	c.s16(g_objects + 0xDB3, 1);
+	c.s8(g_objects + 0xA68, 6);
+	c.s8(g_objects + 0xDB8, 0);
+	c.s16(g_objects + 0xDB5, c.g16(0xFB64));
+	c.s8(g_objects + 0xDC1, 0x7B);
+	c.s32(g_objects + 0xA6D, c.g32(0xFB08));
+	c.s32(g_objects + 0xA71, c.g32(0xFB0C));
+	c.s16(g_objects + 0xDA8, c.g16(0xFB42));
 }
 
 void statusTextPos(Ctx &c) {
-	uint32_t v = (uint32_t)(int32_t)(int16_t)c.g16(0x43DE) + 0x3B100;
-	c.s32(0x40A0, v);
-	c.s32(0x40A4, v);
-	c.s16(0x43DB, c.g16(0xFB58));
-	c.s16(0x43E6, 1);
+	uint32_t v = (uint32_t)(int32_t)(int16_t)c.g16(g_objects + 0xDAB) + 0x3B100;
+	c.s32(g_objects + 0xA6D, v);
+	c.s32(g_objects + 0xA71, v);
+	c.s16(g_objects + 0xDA8, c.g16(0xFB58));
+	c.s16(g_objects + 0xDB3, 1);
 }
 
 // ---- draw list ----------------------------------------------------------
@@ -182,7 +183,7 @@ void RenderFrame(Ctx &c) {
 	c.callFar(24, 0x2832); // restore backgrounds
 	if (c.g8(G_STATUS_PENDING)) {
 		statusTextPos(c);
-		c.s16(0x43E8, (uint16_t)(c.g8(G_STATUS_TEXT) - 1));
+		c.s16(g_objects + 0xDB5, (uint16_t)(c.g8(G_STATUS_TEXT) - 1));
 	}
 	c.callFar(24, 0x28B0); // draw objects
 
@@ -243,11 +244,11 @@ void RenderFrame(Ctx &c) {
 				nextBand(base, di);
 		}
 	}
-	if (c.g8(G_STATUS_PENDING) && c.g16(0x43DB) < c.g16(0xFB42)) {
-		c.s32(0x40A0, c.g32(0xFB08));
-		c.s32(0x40A4, c.g32(0xFB0C));
-		c.s16(0x43DB, c.g16(0xFB42));
-		c.s16(0x43E8, c.g16(0xFB64));
+	if (c.g8(G_STATUS_PENDING) && c.g16(g_objects + 0xDA8) < c.g16(0xFB42)) {
+		c.s32(g_objects + 0xA6D, c.g32(0xFB08));
+		c.s32(g_objects + 0xA71, c.g32(0xFB0C));
+		c.s16(g_objects + 0xDA8, c.g16(0xFB42));
+		c.s16(g_objects + 0xDB5, c.g16(0xFB64));
 	}
 	c.callFar(24, 0x2871); // copy the rectangles to the screen
 	{
@@ -265,15 +266,15 @@ void RenderFrame(Ctx &c) {
 	}
 	if (c.g8(G_FREE_PENDING)) {
 		c.s8(G_FREE_PENDING, 0);
-		c.s8(0x39AB, 0);
-		c.s8(0x39AC, 0xFF);
-		c.callFar(9, 0x3EF6, Args().w(c.g16(0x39BC)).w(c.g16(0x39BA))); // MemFree
+		c.s8(g_labelObj + 1, 0);
+		c.s8(g_labelObj + 2, 0xFF);
+		c.callFar(9, 0x3EF6, Args().w(c.g16(g_labelObj + 0x12)).w(c.g16(g_labelObj + 0x10))); // MemFree
 	}
 	c.s8(G_CURSOR_VISIBLE, 1);
 	if (c.g8(G_STATUS_PENDING)) {
 		statusTextPos(c);
-		c.s8(0x4099, 0);
-		c.s16(0x43E8, (uint16_t)(c.g8(G_STATUS_TEXT) - 1));
+		c.s8(g_objects + 0xA66, 0);
+		c.s16(g_objects + 0xDB5, (uint16_t)(c.g8(G_STATUS_TEXT) - 1));
 		c.s8(G_STATUS_PENDING, 0);
 	}
 }

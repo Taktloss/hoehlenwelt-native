@@ -2,6 +2,7 @@
 #include <cstring>
 #include <vector>
 // Room engine: per-frame bookkeeping, hotspots, status line (segments 5, 22).
+#include "flags.h"
 #include "game.h"
 #include "native.h"
 #include "real.h"
@@ -907,7 +908,7 @@ void HandleInput(Ctx &c) {
 		}
 	} else if (h == inv::HOTSPOT_MAP) {
 		setCursorShape(0, 0);
-		if (c.g8(G_MOUSE_BUTTON) == 1 && c.g8(g_flags + 0x58)) {
+		if (c.g8(G_MOUSE_BUTTON) == 1 && c.g8(g_flags + flag::HAS_CAVE_MAP)) {
 			menuCursor();
 			c.callFar(5, 0x0C3C); // MapScreen
 		}
@@ -1374,14 +1375,14 @@ void RegisterHeroSprites(Ctx &c) {
 // procedure DefineHotspot18   (22:99D2), derived by tools/derive_setup.py
 void DefineHotspot18(Ctx &c) {
 	constexpr int SEG = 22;
-	if (c.g8(g_flags + 0x16D)) {
-		c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x99B9)).w(0x18).w(0x1).w(0xD7).w(0xD1).w(0xEA).w(0xDB).w((c.g8(g_flags + 0x74) && c.g8(g_flags + 0x64))).w(0xD7).w(0x12E).w(0x77)); // DefineHotspot "Quel-Than"
+	if (c.g8(g_flags + flag::ROOM13_QUELTHAN_IN_HINGE_VISIBLE)) {
+		c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x99B9)).w(0x18).w(0x1).w(0xD7).w(0xD1).w(0xEA).w(0xDB).w((c.g8(g_flags + flag::KNOWS_QUELTHAN_QUEST) && c.g8(g_flags + flag::CELL203_DOOR_CLOSED))).w(0xD7).w(0x12E).w(0x77)); // DefineHotspot "Quel-Than"
 	} else {
-		if (c.g8(g_flags + 0x16C)) {
-			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x99C3)).w(0x18).w(0x1).w(0xD7).w(0xD1).w(0xEA).w(0xDB).w((c.g8(g_flags + 0x74) && c.g8(g_flags + 0x64))).w(0xD7).w(0x12E).w(0x77)); // DefineHotspot "Stift"
+		if (c.g8(g_flags + flag::ROOM13_HINGE_SHOWN_AS_PIN)) {
+			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x99C3)).w(0x18).w(0x1).w(0xD7).w(0xD1).w(0xEA).w(0xDB).w((c.g8(g_flags + flag::KNOWS_QUELTHAN_QUEST) && c.g8(g_flags + flag::CELL203_DOOR_CLOSED))).w(0xD7).w(0x12E).w(0x77)); // DefineHotspot "Stift"
 		} else {
-			c.s8(g_flags + 0x16B, 1);
-			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x99C9)).w(0x18).w(0x1).w(0xD7).w(0xD1).w(0xEA).w(0xDB).w((c.g8(g_flags + 0x74) && c.g8(g_flags + 0x64))).w(0xD7).w(0x12E).w(0x77)); // DefineHotspot "Türangel"
+			c.s8(g_flags + flag::ROOM13_HINGE_SHOWN_AS_HINGE, 1);
+			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x99C9)).w(0x18).w(0x1).w(0xD7).w(0xD1).w(0xEA).w(0xDB).w((c.g8(g_flags + flag::KNOWS_QUELTHAN_QUEST) && c.g8(g_flags + flag::CELL203_DOOR_CLOSED))).w(0xD7).w(0x12E).w(0x77)); // DefineHotspot "Türangel"
 		}
 	}
 }
@@ -1556,9 +1557,9 @@ void PlaceBackgroundObject(Ctx &c) {
 	c.s16(0xFBAA, c.argW(0x10));
 	c.s16(0xFBAC, c.argW(0xE));
 	c.s32(g_bgObjectRes, c.argD(8));
-	if (c.argD(8) == 0xA8C9A5 && !c.g8(g_flags + 0x56))
+	if (c.argD(8) == 0xA8C9A5 && !c.g8(g_flags + flag::BOOK_IN_CAVE))
 		c.setArgW(8, 0xDC51);
-	if (c.argD(8) == 0xAADED3 && !c.g8(g_flags + 0x57))
+	if (c.argD(8) == 0xAADED3 && !c.g8(g_flags + flag::MAP_IN_CAVE))
 		c.setArgW(8, 0xFDF1);
 	c.callFar(24, 0x401D, Args().p(c.ds(0x8D08)).w(c.argW(0xA)).w(c.argW(8)).w(0)); // SpriteSetLoad
 	c.callFar(24, 0x3CBB, Args().p(c.ds(0x8D08)).w(c.argW(0x10)).w(c.argW(0xE)).w(0).w(0)

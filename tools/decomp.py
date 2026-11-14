@@ -1132,6 +1132,8 @@ def hexs(v):
 
 
 GLOBALS = gen_globals.load()
+import gen_flags  # noqa: E402
+FLAG_NAMES = {off: name for off, name, _ in gen_flags.load()}
 
 
 def load_catalogue():
@@ -1193,6 +1195,8 @@ def gname(v):
             best = (off, name)
     if best is not None and OBJ_NAMES and best[1] in OBJ_BASES and v != best[0]:
         return obj_field(best[1], v - best[0])
+    if best is not None and best[1] == 'g_flags' and v - best[0] in FLAG_NAMES:
+        return 'g_flags + flag::' + FLAG_NAMES[v - best[0]]
     if best is None:
         # element 0 of an array indexed from 1 (Pascal), or a base just below
         for off, name, size in GLOBALS:

@@ -1,0 +1,524 @@
+# Story flags: byte offsets into g_flags (DS:23C2, 956 bytes, saved
+# verbatim in the savegame). offset, NAME, '#' confidence: evidence.
+# Named from the room scripts and dialog events (dialog id = argB(6),
+# event = the "#nn" marker in the dialog texts); low = named by where it is
+# set. tools/gen_flags.py makes src/native/flags.h.
+0x000 ROOM1_EXIT_HATCH_CLOSED  # high: Room1 (ship cabin): init 1; red button 0x13 toggles it, only when the locker is closed; walk out to room 2 only if 0; "Ziemlich zu, würde ich sagen."
+0x001 ROOM1_CABIN_PRESSURIZED  # high: Room1: init 1; yellow button 0x14 toggles it (needs mask 0xB and hatch closed); gauge "steht auf... 100 Prozent" vs "Der Druck ist sozusagen Null"; red button refused while set
+0x002 ROOM1_GREEN_SWITCH_ACTIVE  # high: Room1: set when the key is put into 0x1D (0xC8/0xE3), cleared when it is taken out; "Ein Schalter, der grün leuchtet"; needed to work switch 0x1A
+0x003 ROOM1_LOCKER_CLOSED  # high: Room1: init 1; close locker 0x17 ->1, use with 0xDF ->0; "Ich sollte vorher die Schranktür schließen."
+0x004 ROOM1_KEY_IN_SWITCH_LOCK  # high: Room1: set by using the key on 0x1D, cleared by taking it; "Da steckt ein kleiner, silberner [Schlüssel]"
+0x005 ROOM1_KEY_TAKEN  # medium: Room1: set the first time the key is taken from 0x1D ("Sieh an. Ein kleiner Schlüssel..."), cleared when it is inserted; Room01Objects places the key animation by it
+0x006 ROOM2_CARGO_HATCH_CLOSED  # high: init 1; green switch toggles 6/7; Room2 walk 0x12 -> room 3 only if 0; "Sieh an ! Eine Ladeluke !"
+0x007 ROOM2_CARGO_HATCH_OPEN  # medium: always the inverse of 0x06; write-only
+0x008 ROOM1_OXYGEN_CARTRIDGE_IN_LOCKER  # high: Room1: init 1; take 0x1E ("Sieh an - Eine Sauerstoffpatrone.") ->0; 0xDF use with locker: "Wozu. Der ist sowieso leer."
+0x009 HAS_OXYGEN_CARTRIDGE  # medium: set when the cartridge is taken in Room1; cleared when combined with the mask (GlobalItemActions 0x27D8/0x130)
+0x00A MASK_HAS_OXYGEN_CARTRIDGE  # high: GlobalItemActions: set when the cartridge is combined with the mask; using the mask without it: "Das wird nicht viel nützen. Sie ist leer."
+0x00B WEARING_BREATHING_MASK  # high: SceneLampsKey: "MaskeAuf" ->1, "MaskeAb" ->0 ("Endlich wieder Frischluft"); selects hero sprites; needed for Room1 button 0x14; Room6 exit takes the mask off
+0x00C ROOM3_LEVER_PULLED  # medium: Room3: pulling lever 0x13 toggles C/D/E; Room03Objects draws the lever-down sprite
+0x00D ROOM3_LEVER_NOT_PULLED  # medium: Room3: init 1; always the inverse of 0x0C; tested to toggle
+0x00E ROOM3_BLOCKER_RELEASED  # medium: Room3: set with the lever; needed to move hotspot 0x21: "Na bitte - geht doch !" vs "Uff! Das verdammte Ding rührt sich kein Stück !"
+0x00F ROOM3_EMPTY_BATTERY_ON_BENCH  # medium: Room3: init 1; take spare part 0x15 ->0 (and 0x10=1)
+0x010 HAS_EMPTY_BATTERY  # medium: Room3: set by taking it from the bench, the charger or the shaft; cleared by putting it in the charger (0x20B, "Na bitte, das passt ja...") or the shaft (0x214)
+0x011 ROOM3_EMPTY_BATTERY_IN_CHARGER  # high: Room3: "Scheint genau dort hineinzupassen."; red switch 0x19 then charges it ("ist wohl eine Art Ladegerät") ->0x12
+0x012 ROOM3_CHARGED_BATTERY_IN_CHARGER  # high: Room3: "Eine richtige Batterie."; take ->0x13 ("Ich schätze mal, die ist voll.")
+0x013 HAS_CHARGED_BATTERY  # high: Room3: set when taken from the charger or the shaft; cleared when put into the car shaft (0x278)
+0x014 DRAKKEN_OFFICER_MET  # medium: dialog 3 (Drakken officer, room 8) event No.01 "Was willst Du hier?..."; next talk starts at node 3 "Was willst Du denn schon wieder"
+0x015 DRAKKEN_OFFICER_PROVOKED_ONCE  # medium: dialog 3 event No.03 (and No.08); next talk node 4 "Du schon wieder ? Du hast Mut, Bauernbursche !"
+0x016 DRAKKEN_OFFICER_INSULTED  # medium: dialog 3 event No.04 ("Du stinkst auch wie ein Frosch"); next talk node 5 "Verschwinde, Du Schmeißfliege !"
+0x017 DRAGON_AT_PLATFORM  # medium: dialog 3 events No.02/No.06/No.08 (leaving peacefully); Room7: platform hotspot becomes "Drachen", walk 0x14 -> room 9
+0x018 DRAKKEN_OFFICER_DIALOG_ENDED  # low: always set together with 0x17; write-only
+0x019 DRAKKEN_OFFICER_SENT_HERO_AWAY  # low: dialog 3 No.02/No.06: hero ejected to room 7; write-only
+0x01A DRAKKEN_OFFICER_DEFIED  # low: dialog 3 No.05 "Nieder mit Euch Drakken !"; leads to No.07 (shot); write-only
+0x01B UNUSED_1B  # low: only zeroed in ResetGameState
+0x01C GAME_OVER  # medium: set with death chapters (Room0D cell timer, chapter 4; Drakken shoots you, chapter 15; Room1B/35/22: chapters 14/16/8); never cleared; RunSequence shows ChapterScreen; menu buttons disabled
+0x01D ROOM3_SHAFT_HAS_CHARGED_BATTERY  # high: Room3: "Da steckt eine Batterie im Schacht. Erfreulich."; set by 0x278, cleared when taken
+0x01E ROOM3_SHAFT_HOTSPOT_SHOWS_CHARGED_BATTERY  # medium: Room3: set when the hood is opened with the battery in, or on 0x278; cleared on hood close; selects the shaft hotspot variant; take checks it
+0x01F ROOM3_SHAFT_HOTSPOT_SHOWS_EMPTY_BATTERY  # medium: Room3: same as 0x1E for the empty battery (0x214, hood open); cleared on hood close
+0x020 ROOM3_SHAFT_HAS_EMPTY_BATTERY  # high: Room3: "Da steckt ein kleiner Kasten im Schacht."; 0x214 "Da fehlt wohl noch was..."
+0x021 ROOM3_SHAFT_EMPTY  # medium: Room3: set when the hood is opened on an empty shaft or the battery is taken out; cleared when one is inserted; write-only
+0x022 ROOM3_MOONCAR_HOOD_OPEN  # high: Room3: button 0x1C "das war der Knopf für die Motorhaube" ->1; close flap 0x1F ->0; pushing the car needs it 0; selects the room picture
+0x023 ROOM3_MOONCAR_POWERED  # medium: Room3: set with the charged battery in the shaft; push car (verb 0xB) needs it: "Wer sein Mondauto liebt, der schiebt."
+0x024 ROOM3_MOONCAR_BLOCKED  # medium: Room3: init 1; cleared by moving 0x21 after the lever; push car: "Irgendwas hab` ich noch nicht..."
+0x025 MOONCAR_IN_CARGO_HOLD  # high: init 1; cleared when the car is pushed out (Room3); Room02Objects shows the car outside if 0; selects the Room3 picture
+0x026 ROOM6_OUTER_AIRLOCK_DOOR_OPEN  # high: Room6 "Außentür": init 1; closing needs 0x55 and 0x58 ("Ich glaube, ich habe etwas wichtiges [vergessen]"); walk -> overview
+0x027 ROOM6_INNER_AIRLOCK_DOOR_OPEN  # high: Room6 "Innentür": opens only after pressurizing ("Die geht jetzt nicht auf. Der Druck hält sie"); walk -> room 7
+0x028 TALKED_TO_ROOM7_GUARD  # high: Room7: talk 0x19 "Wachmann": first time dialog 1 node 5, then node 6
+0x029 ROOM7_FLOWER_HESITATED  # medium: Room7: first take of "Blümchen": "Oje. Soll ich das wirklich tun ?"
+0x02A ROOM7_FLOWER_PICKED  # high: Room7: second take sets it (and 0xFB); Room07Objects removes the flower
+0x02B ROOM7_DOOR_OPEN  # high: Room7 "Tür" open/close; walk -> room 8 only if set
+0x02C ROOM6_AIRLOCK_PRESSURIZED  # high: Room6: turn wheel "Rad" with both doors closed: "Na bitte - jetzt strömt Luft herein."; outer door can't open after that, inner can
+0x02D ROOM6_WHEEL_TURNED  # medium: Room6: set with 0x2C; wheel then "rührt sich kein Stück"
+0x02E ROOM6_WHEEL_TURNED_2  # low: Room6: set with 0x2C/0x2D; write-only
+0x02F ROOM0C_KNOCKED_WALL_14  # medium: cell 101: knock wall 0x14 "Hört sich ziemlich solide an."; one of three knocks needed to find the loose stone
+0x030 ROOM0C_KNOCKED_WALL_15  # medium: cell 101: knock wall 0x15; with 0x2F and 0x31: "He... was war das ? Das klingt ja hohl !"
+0x031 ROOM0C_KNOCKED_WALL_16  # medium: cell 101: knock wall 0x16 "Hallooo...? Jemand zuhause ?"
+0x032 CELL101_DOOR_CLOSED  # high: init 1; Room0B/Room0C door 0x12/0x13: close ->1, unlock ->0; walk to/from room 0x0C only if 0; re-set by Room3Ca/Cb
+0x033 ROOM0C_BUNK_BROKEN  # high: cell 101: after 5 bunk up/down moves: "Die ist den Weg alles Irdischen gegangen..."; plank appears
+0x034 ROOM0C_BUNK_MOVE_COUNT  # high: counter (non-boolean), incremented by each push/pull of "Pritsche"; texts change at 1/3/5
+0x035 ROOM0C_BUNK_FOLDED_UP  # high: cell 101: push ->1, pull ->0; sprite and hotspot variant
+0x036 ROOM0C_PLANK_ON_FLOOR  # high: cell 101: set when the bunk breaks; hotspot "Latte" visible if 0x33 && 0x36; take ->0
+0x037 HAS_PLANK  # low: set when "Latte" is taken; init 1 (odd); write-only
+0x038 ROOM0C_FOOD_BOWL_DELIVERED  # high: SceneLampsKey "Essenbringen" (guard: "Na Kumpel ! Hier gibts e[ssen]") ->1, defines "Blechnapf"; take 0x19 ->0
+0x039 HAS_TIN_BOWL  # medium: cell 101: set by taking Blechnapf 0x19 or 0x1B
+0x03A TIN_BOWL_HAS_PORRIDGE  # high: init 1; look at item 0x0A: "Ein Blechnapf - mit irgendwas"; eat: "das ist kein Essen"; cleared by the 0x6A4/0x3FD spill
+0x03B CELL102_DOOR_CLOSED  # high: init 1; Room0B/Room0D door 0x13; Room0DObjects re-closes it when the hero is jailed (0xC3)
+0x03C HELLAMI_SNUBBED_HERO  # medium: dialog 5 (Hellami, room 3E) No.02 "Tja. Wenn Du meinst..."; next talk node 2 "Was willst Du denn ? Blöde Sprüche aufsagen ?"
+0x03D HELLAMI_SYMPATHY_COUNT  # low: counter (non-boolean) ++ on dialog 5 No.01 ("Ich heiße Eric", "Hübscher Name", "abhauen?") and No.12 ("Ich hol` Dich dann aus Deiner Zelle"); write-only
+0x03E HELLAMI_ASKED_HER_CRIME  # medium: dialog 5 No.03 "Was kannst DU denn schon verbrochen haben ?"; decides the follow-up options
+0x03F HELLAMI_ASKED_FARE_DODGERS  # medium: dialog 5 No.04 "Werden bei Euch alle Schwarzfahrer exekutiert ?"
+0x040 HELLAMI_ASKED_DESTINATION  # medium: dialog 5 No.05 "Wo kommen wir jetzt hin ?"
+0x041 HELLAMI_ASKED_DRAGONMASTERS  # medium: dialog 5 No.06 "Die Drachenmeister ? Was ist denn das ?"; write-only
+0x042 HELLAMI_ASKED_DRAGON_ISLAND  # medium: dialog 5 No.07 "Was hat es mit dieser Dracheninsel auf sich ?"
+0x043 HELLAMI_DIALOG_FINISHED  # medium: dialog 5 No.11/No.12 (escape plan discussed): chapter 9, -> room 10; write-only
+0x044 UNUSED_44  # low: only zeroed in ResetGameState
+0x045 CELL103_DOOR_CLOSED  # high: init 1; Room0B door 0x16 / Room0E door 0x13; re-set by Room3Ca/Cb
+0x046 ROOM0E_BUNK_FOLDED_UP  # high: cell 103 bunk push/pull; reveals "noch mehr Boden"/"Geheimgang"
+0x047 ROOM0D_BUNK_FOLDED_UP  # high: cell 102 bunk push/pull; sprite/hotspot
+0x048 ROOM0F_GUARD_WARNING_GIVEN  # medium: Room0Fb: first walk past the "Wächter": "Das ist nicht ungefährlich."; next time starts dialog 0x14
+0x049 CELL102_TIMER_DISABLED  # low: if 0 when the hero is jailed in cell 102 (0xC3), the 4-action timer 0xC4 starts (-> GAME_OVER); only ever set to 0 (dialogs 46, 20)
+0x04A ROOM0C_SPOON_IN_BOWL  # low: init 1; cleared by the bowl spill (0x6A4/0x3FD "Sieh an ! Es hat geklappt..."); write-only
+0x04B ROOM0C_PORRIDGE_ON_FLOOR  # high: set by the spill; hotspot "Brei"; take ->0x4F; "Ich sollte vorher das Zeug vom Boden aufheben."
+0x04C ROOM0C_BOWL_ON_FLOOR  # high: set by the spill; hotspot "Blechnapf"; take ->0x39
+0x04D ROOM0C_SPOON_ON_FLOOR  # high: set by the spill; hotspot "Löffel"; take ->0x4E
+0x04E HAS_SPOON  # medium: cell 101: take "Löffel"; write-only
+0x04F HAS_PORRIDGE  # medium: cell 101: take "Brei"; cleared when combined into the porridge plank (GlobalItemActions 0x392 "Jetzt hab ich eine Breilatte.")
+0x050 ROOM9_DRAGON_PILOT_APPEARED  # medium: Room9 (dragon cargo hold): after N actions a sequence plus dialog 2 (pilot Balkopp asks the fare); Room09Objects places him
+0x051 ROOM0C_LOOSE_STONE_FOUND  # high: cell 101: all 3 walls knocked -> hotspot "Mauerstein" ("Sieh an ! Ein lockerer Mauerstein."); cleared when broken out
+0x052 ROOM0C_WALL_INTACT  # low: init 1; cleared when the stone is broken out (0x5F9); write-only
+0x053 ROOM0C_HOLE_BROKEN_GFX  # medium: set when the stone is broken out; Room0CObjects draws the hole and loads the mask
+0x054 ROOM0C_HOLE_HOTSPOT  # medium: set when the stone is broken out; hotspot "Loch" (look -> room 21)
+0x055 HAS_BOOK  # high: cave overview pos 0x0B "Da liegt etwas... ein kleines Buch..." take ->1; Room6 outer door needs it
+0x056 BOOK_IN_CAVE  # high: init 1; cleared when the book is taken; overview/map draw it
+0x057 MAP_IN_CAVE  # high: init 1; overview pos 0x24 "da hat ein netter Mensch was für mich deponiert"; take ->0
+0x058 HAS_CAVE_MAP  # high: set by the take at pos 0x24 (with 0xDE); the inventory map hotspot opens MapScreen only if set; Room6 outer door needs it
+0x059 ROOM0E_FLOOR_PATCH_VISIBLE  # medium: cell 103: bunk folded before digging -> hotspot "noch mehr Boden"
+0x05A ROOM0E_SECRET_PASSAGE_VISIBLE  # medium: cell 103: bunk folded after digging -> hotspot "Geheimgang"; also cleared in Room12Action (looks like an original copy-paste bug)
+0x05B ROOM0E_SECRET_PASSAGE_DUG  # high: cell 103: use 0x52C on the floor -> sequence, -> room 16 (secret passage)
+0x05C ROOM0E_HOLE_DUG_GFX  # high: set with 0x5B; Room0EEnter picks the room picture/waypoints with the hole
+0x05D SECRET_PASSAGE_TO_CELL201_KNOWN  # low: Room10: look 0x14 "Da geht`s nach Zelle 201." vs "Jetzt wird`s spannend."; never set
+0x05E CELL201_DOOR_CLOSED  # high: init 1; Room11 door 0x13 / Room0Fa door 0x16; unlock "Pssst..."
+0x05F ROOM11_BUNK_FOLDED_UP  # high: cell 201: init 1; push/pull bunk; shows/hides "Geheimgang"
+0x060 ROOM12_BUNK_FOLDED_UP  # high: cell 202 (Hellami's cell): bunk push/pull
+0x061 ROOM13_BUNK_FOLDED_UP  # high: cell 203: bunk push/pull
+0x062 ROOM11_SECRET_PASSAGE_VISIBLE  # high: cell 201: init 1; follows 0x5F; hotspot "Geheimgang" -> room 14
+0x063 CELL202_DOOR_CLOSED  # high: init 1; Room14 "Zellentür" 0x12 / Room12 door; "Zelle 202... Ob da auch jemand drin schmort ?"
+0x064 CELL203_DOOR_CLOSED  # high: init 1; Room14 door 0x13 / Room13 door; Quel-Than/Stift/Türangel hotspot needs 0x74 && 0x64
+0x065 BLOCK2_EXIT_DOOR_CLOSED  # high: init 1; Room14 "Ausgangstür" 0x16 -> room 22; Room16: "Dies ist ein Gefängnis."
+0x066 ROOM15_SLEEPING_GUARD_NOTICED  # high: Room15: first look: "Hoppla ! Da schläft ja einer !" then "Der Bursche schläft wie ein Stein."
+0x067 ROOM15_MASTER_KEY_NOTICED  # high: Room15: look at the table: "Holla ! Wenn das mal nicht die Schlüssel..." -> hotspot "Hauptschlüssel"
+0x068 MASTER_KEY_ON_TABLE  # high: init 1; cleared on getting it (Room15/Room21 0x6B8: "Er hat ihn schon, meine Damen und Herren...!")
+0x069 ROOM7_DRAGON_LANDING_SEQ_SHOWN  # high: Room07Objects: plays the dragon arrival sequence once when 0x17 is set
+0x06B ROOM3_AGGREGATE_SEQ_SHOWN  # medium: Room3: looking at 0x16/0x17 while carrying the battery plays a sequence once: "Das Abenteuer fängt ja gut an"
+0x06C HELLAMI_CELL_NOT_VISITED  # medium: init 1; Room12Objects starts the reunion dialog 0x2E and clears it; Room14 exit door refused while set ("Hatte ich da nicht einer hübschen...")
+0x06D ROOM27_CAVE_BEHIND_BUSH_FOUND  # high: Room27 "Busch": "He ! Was ist denn da ?" -> hotspot "Höhle" enabled
+0x06E ESCAPED_WITH_HELLAMI  # low: dialog 46 (Hellami reunion) No.04 "Keine Zeit. Komm, wir müssen `raus hier" -> room 22; write-only
+0x06F ESCAPED_WITH_HELLAMI_2  # low: set with 0x6E/0x70; write-only
+0x070 ROOM16_ESCAPE_SEQ_PENDING  # high: set by dialog 46 No.04; Room16Objects plays the escape sequence -> room 23 and clears it
+0x071 ROOM1B_ARRIVAL_SEQ_PENDING  # high: dialog 44 event 2 -> room 27 (0x1B); Room1BObjects runs the sequence plus dialog 0x15 and clears it
+0x072 MET_TAVERN_KOLLIE  # high: dialog 30 (collaborator in tavern room 0x23) No.02; look: "Das ist dieser miese Kollie..."; talk start node 0xA vs 9
+0x073 TAVERN_KOLLIE_INTIMIDATED  # medium: dialog 30 No.06/No.07 ("Gut, Du Insekt. Und: Halt die Klappe !"); talk start node 0x23
+0x074 KNOWS_QUELTHAN_QUEST  # medium: dialog 24 (Gusmar) many events set it, dialog 25 No.06 clears it; shows the Quel-Than/Stift hotspot in cell 203; changes options in dialog 30 and the Room20b start node
+0x075 KOLLIE_REVEALED_TRANSPORT  # medium: dialog 30 No.04 ("Zum Flugplatz... Militärtransport... Gremgor wird`s schon wissen"); enables "special question" options in dialog 40 (merchant)
+0x076 KOLLIE_BLUFFED_AND_RELEASED  # low: dialog 30 No.06 ("Du stehst ab jetzt auf meiner schwarzen Liste... Laß mich endlich los !"); enables dialog 40 options
+0x077 ROOM23_NOTICE_SHOWS_LECTURE  # medium: init 1; Room23 look 0x17: "Soso. Heute ist ein allgemeiner Vortrag" vs "...der 250. Zusammenkunft"; cleared by a Room25aObjects event; sprite when 0
+0x078 ROOM1B_SWIM_STATE  # high: Room1B lake. Not a boolean: 0 = on shore, 1 = hesitated ("In dieses eiskalte Wasser... ?" / "Ich weiß nicht... dieser Schatten da im Wasser..."), 2 = swimming. Taking nuts or swimming to the shadow while it is 2. Path exit 0x14 blocked while 2.
+0x079 TALKED_TO_HELLAMI_AT_LAKE  # high: Dialog 21 code 1 ("Na, war doch gar nicht so schlimm ! ... Wir sind frei !"). Talking in Room1B starts at node 0x22 instead of 1. Adds option 45 in dialog 21. Used by MapPlaceStoryAnims and a MapScreen hotspot.
+0x07A HELLAMI_LEFT_LAKE  # high: Set when leaving Room1B by Pfad/Weg while 0xA6 is set. Hides the Hellami hotspot and her anim in Room1BObjects.
+0x07B ROOM1B_SINGLE_NUT_PRESENT  # high: Enables the "Nuss" hotspot 0x1A in Room1B. Set by the Room1BObjects one-time setup, cleared by "Nimm Nuss" (which sets 0xA3).
+0x07C BOUGHT_CLIMBING_GEAR  # high: Dialog 39 (Osthor) code 14 "Fein. Hier ist Dein Kletterzeug." Room1C: "Ohne Kletterausrüstung komme ich da nicht hoch." Also gates Room1B setup and the Room26 anim.
+0x07D ROOM2B_STATUE_GEM_SPOTTED  # high: Room2B, examining the dragon's eyes: "He ! Da steckt ja ein kleiner Edelstein". Enables the Edelstein hotspot. Cleared when the gem is taken.
+0x07E ROOM2B_STATUE_GEM_PRESENT  # high: Set in Room33Objects while 0x168 is clear. Places the gem anim in Room2B. Cleared by "Nimm Edelstein" (which sets 0x12F and 0x168).
+0x07F QUALBERT_MET_OFFER_DECLINED  # medium: Dialog 31 (Qualbert): code 1 ("leb wohl" / "kein Interesse") sets 1, code 3 ("Ich bin bald wieder da") sets 0. Room25a/c Gast: "Qualbert ist noch immer da." Dialog start node 0x12 vs 0x11.
+0x080 BROTHERS_HIRED_HERO_VS_QUALBERT  # high: Dialog 42 code 1 "Verlaßt Euch ganz auf mich ! Bis bald !". Room26: "Sahnetorten. Wie geschaffen für...". Gates the pie dialog with Qualbert and the brothers' dialog choice.
+0x081 QUALBERT_PAID_DELIVERY_REWARD  # high: Dialog 33 code 5 "Glück gehabt ! Also dann... auf Nimmerwiedersehen !" (after the 10/25/35 Folint payout). Gates the Gast dialog 0x23.
+0x082 CREAM_PIE_1_CARRIED  # medium: Dialog 39 code 11 "Du sollst die andere Torte auch noch haben... nimm alle beide" sets 1. Dialog 35 code 1 (pie thrown) and dialog 38 code 15 set 0. Gast talk goes to dialog 0x23 (pie) when set.
+0x083 CREAM_PIE_2_CARRIED  # medium: Same writers as 0x82 (second Torte, item 0x21).
+0x084 QUALBERT_UNUSED_84  # low: Never set. Only tested in the Room25a/c Gast talk chain.
+0x085 PACKAGE_DELIVERED_TO_BROTHERS  # high: Dialog 41 code 2 "Hier. Dieses Päckchen soll ich Euch geben..." (hands over item 0x23). Gates the brothers' and Qualbert dialogs.
+0x086 GOT_PACKAGE_FROM_QUALBERT  # high: Dialog 31 codes 2/4/5 "Hier ist das Päckchen ! Bring es zu den Brüdern am Flugplatz". Room24 look text: "Das müssen diese drei Brüder sein".
+0x087 OSTHOR_UNUSED_87  # low: Never set. Room26 talk to Osthor: picks dialog 39 node 2/3 vs node 1.
+0x088 OSTHOR_GREETED_THIS_VISIT  # high: Dialog 39 codes 1/2 (greeting) set 1. Leaving Room26 sets 0. Picks Osthor node 3 vs 2.
+0x089 LECTURE_TICKET_BOUGHT  # high: Dialog 39 code 6 ("...stink-langweilig in solchen Vorträgen", -8 Folint). Cleared when the lecture starts in Room25a (InventoryRemove 0x1F Eintrittskarte). Dialog 35 tests it before setting 0xDD.
+0x08A OSTHOR_GAVE_BOTH_PIES  # low: Dialog 39 code 11 only. Set only.
+0x08B HAS_BEER_CAN  # high: Dialog 39 codes 13/17 "Hier ist Deine komische Dose" set 1. Dialog 36 code 12 / dialog 37 code 1 "Schau, ich hab' hier eine Dose..." set 0. Picks Wirt dialog 0x25 node 8.
+0x08C BOUGHT_KNIFE_FROM_OSTHOR  # high: Dialog 39 code 12 "Gut, hier ist Dein Messer". Room26 sold-item anim. Changes Osthor's code-5 option set.
+0x08D OSTHOR_UNUSED_8D  # low: Never set. Only tested in dialog 39 code 5 option selection (equipment list).
+0x08E MONEY_FOLINT  # high: Counter, not a boolean: Folint owned. Increased and decreased by many dialogs ("Hier ist Dein Geld"). GlobalItemActions purse: "Zur Zeit besitze ich n Folint" / "PLEITE".
+0x08F QUALBERT_DEAL_PAY_LATER  # medium: Dialog 31 code 2 "Bring es hin, und wenn Du wiederkommst, kriegst Du Dein Geld". Selects options in dialog 33 (likely the 10-Folint payout).
+0x090 QUALBERT_DEAL_25_FOLINT  # medium: Dialog 31 code 4 "...Dann kriegst Du Deine 25 Folint !". Option gate in dialog 33.
+0x091 QUALBERT_DEAL_35_FOLINT  # medium: Dialog 31 code 5 "...Deine 35 Folint !". Option gate in dialog 33.
+0x092 MET_THREE_BROTHERS  # high: Dialog 41 code 1 (first greeting). Room24 look: "Holbor, Malmon und Janbar."
+0x093 QUALBERT_HIT_WITH_PIE  # high: Dialog 35 code 1 "Nun pass mal gut auf.... hier ist es...". Room24 brothers talk goes to dialog 0x2D.
+0x094 BROTHERS_PAID_PIE_REWARD  # high: Dialog 44 codes 1/2 "Hier ist dein Lohn. 25 Folint" / "Minus den 5 Folint Vorschuß".
+0x095 HEARD_OF_LAKKASOOR  # medium: Dialog 67 code 14 ("das sagenhafte Lakkasoor") and dialog 38 code 10 (Dolmonar "ich war in... Lakkasoor"). Tested in dialogs 36/37/63, Room24 and Room2C.
+0x096 BROTHERS_GAVE_PIE_ADVANCE  # high: Dialog 43 code 2 "Vergelt`s Euch Cal. Ich bin bald wieder zurück !" (after the +5 Folint "Materialkosten").
+0x097 BROTHERS_DLG41_EVENT5  # low: Dialog 41 code 5. No matching "No.05" text in hw003_28.txt. Set only.
+0x098 ROOM1B_LAKE_SHADOW_PRESENT  # high: Lake monster ("Schatten" hotspot) in Room1B. Set by the one-time setup. Swimming to it sets 0x1C and chapter 14 (death). Throwing item at it ("Wirf", action 0x9DC) clears it: "Treffer."
+0x099 QUALBERT_PIE_DONE_UNUSED  # low: Dialog 35 code 1, set together with 0x93. Set only.
+0x09A QUALBERT_IN_INN  # high: Initially 1. Dialog 35 code 1 sets 0 (Qualbert leaves after the pie). Room25a/c hide his object and anim. DialogRestoreActors. Dialog 39 code 6 sets 0xDD only when clear.
+0x09B WIRT_BOUGHT_BEER_RECIPE  # high: Dialog 36 code 15 / dialog 37 code 4 "Danke! Viel Glück mit dem Rezept!". Wirt talk goes to dialog 0x25 node 9.
+0x09C WIRT_RECIPE_PRICE_DECLINED  # medium: Dialog 36 code 13 (after "Wenn Du es Dir anders überlegst..." -> "Mal sehen. Ich muß jetzt weiter"). Wirt talk goes to dialog 0x25 node 8 / 0x24.
+0x09D WIRT_WANTS_BEER_RECIPE  # medium: Dialog 36 code 10 (after "Beschaff` mir das Rezept... 25 Folint" -> "Ja gut. Bis bald.").
+0x09E TALKED_TO_WIRT  # medium: Dialog 36 codes 7/8 (leaving the conversation). Wirt talk node 0x11 vs 0x10.
+0x09F ASKED_WIRT_FOR_BEER  # high: Dialog 36 code 2 "Ich hätt` gern ein kühles Bier." Tested at code 1.
+0x0A0 ATTENDED_DRAGON_LECTURE  # high: Room25aObjects when the lecture starts (dialog 99 "...und hier sehen wir einen wilden Jungdrachen"). Tested in dialogs 36/37.
+0x0A1 ROOM1B_NUTS_ON_TREE  # high: Initially 1. "Golaanüsse - groß, rund und saftig." Cleared by the Room1B one-time setup.
+0x0A2 ROOM1B_NUTS_FLOATING_IN_LAKE  # high: Set by the one-time setup. "Da schwimmen ein paar Golaanüsse im Wasser." Cleared when they are taken while swimming.
+0x0A3 HAS_GOLAA_NUT  # medium: Set by "Nimm Nuss" in Room1B and by picking the nut back up in Room28b. Cleared by throwing it at the dragon (Room28b, action 2020).
+0x0A4 HAS_NUTS_FROM_LAKE  # medium: Set when nuts are taken from the lake in Room1B. Room28b dragon dialog 0x17 node 0xD vs 0xC. Dialog 23 code 19 (feeding, "Na denn... wohl bekomm`s") sets 0.
+0x0A5 ROOM1B_NUT_FALL_SETUP_DONE  # medium: Room1BObjects one-time, once 0x7A and 0x7C are set: sets 0xA2/0x7B/0x98, clears 0xA1.
+0x0A6 HELLAMI_DIALOG_COMPLETE  # medium: Dialog 21 code 8 "...Ich warte hier, bevor ich gehe, bis meine Kleider richtig trocken sind". Enables 0x7A on leaving Room1B.
+0x0A7 ROOM28_DRAGON_PRESENT  # low: Initially 1 and never changed. Tested in Room28b throw/look.
+0x0A8 ROOM28_DRAGON_FIRST_LOOK_PENDING  # medium: Initially 1. Room28b look at dragon: "Das ist ja..." then sets 0xA9 and clears itself.
+0x0A9 ROOM28_DRAGON_IDENTIFIED_YOUNG  # medium: Room28b look: "Ein Jungtier !". Hotspot renamed "Flugdrache". Room28bObjects.
+0x0AA ROOM28_DRAGON_LOOK_INIT_PENDING  # low: Initially 1. First look/approach sets 0xAB, 0xAD, 0xAC and clears it.
+0x0AB ROOM28_DRAGON_LOOKED_AB  # low: Set with 0xAD/0xAC on first look. Set only.
+0x0AC ROOM28_DRAGON_NOTICED  # medium: Set on first look/talk. Needed before the nut throw knocks it out. Changes dialog 0x16 node. Cleared after the thorn is removed.
+0x0AD ROOM28_DRAGON_LOOKED_AD  # low: Set with 0xAB. Set only.
+0x0AE DRAGON_THORN_REMOVED_AWAITING_FOOD  # medium: Room28b knife on thorn (action 2322): set, starts dialog 0x17. Cleared in dialog 23 code 19 (fed).
+0x0AF DRAGON_EXPLAINED_PROBLEM  # medium: Dialog 22 code 12 ("Da tut eine gute Idee not..."). Dialog 0x16 node 9 vs 0xB.
+0x0B0 DRAGON_KNOCKED_OUT  # high: Room28b, throwing a nut at the dragon: "Der Flugdrache ist doch schon K.o." / "Klassisch K.o.". Enables Maul/Schwingen hotspots. Cleared after thorn removal.
+0x0B1 DRAGON_KO_MARK_B1  # low: Set with 0xB0. Set only.
+0x0B2 DRAGON_KO_MARK_B2  # low: Set at KO, cleared at thorn removal. Never read.
+0x0B3 ROOM28_THORN_HOTSPOT_ENABLED  # high: Enables the "Dorn" hotspot while the dragon is KO. Cleared after removal ("Da steckt ein Pflanzendorn zwischen...").
+0x0B4 ROOM28_THROWN_NUT_LYING  # high: Set on the throw, cleared when the nut is picked up. Golaanuss hotspot in Room28a/b. Selects sequences in dialog 23 and handschuh+feuer.
+0x0B5 ROOM28_MUSHY_NUT_PRESENT  # medium: Initially 1. "Eine matschige Golanuss." Cleared at KO and in dialog 23 code 9, set again after thorn removal. Golanuss hotspot.
+0x0B6 LECTURE_STARTS_NEXT_INN_VISIT  # high: Set when leaving Room26/Room25c while 0xDD is set. LoadRoom/MapScreen/GameMenu pick the Room25a variant. Consumed in Room25aObjects.
+0x0B7 KNOWS_ABOUT_DRAGONFIRE  # high: Set at the lecture (Room25aObjects). Room28: "Das muß dieses Drachenfeuer sein" vs "Was soll ich mit den Flocken ?"; gloves on flakes.
+0x0B8 DRAGON_FIRST_TALK_PENDING  # high: Initially 1. Room28b talk: starts dialog 0x16 node 0, sets 0xAC, clears itself. Room28Enter.
+0x0B9 DRAGON_NAMED_SUSI  # medium: Dialog 22 code 6 "Waaas ? Du heißt... Susi ? Ist das wahr ?". Set only.
+0x0BA SUSI_DLG23_FAREWELL  # low: Dialog 23 code 2 "Na dann... leb wohl. Ich muß weiter !". Set only.
+0x0BB GREMGOR_UNUSED_BB  # low: Never set. Room24 Gremgor talk (dialog 0x28 node 0x25).
+0x0BC GREMGOR_UNUSED_BC  # low: Never set. Room24 Gremgor talk (node 0x24).
+0x0BD SUSI_IN_GREMGOR_STABLE  # high: Dialog 40 code 5 "In Ordnung. Hier ist Susi..." sets 1. Code 8 "Jetzt kannst Du dich deiner Susi wieder annehmen" (-3 Folint) sets 0. Room24: "Ich muß erst noch meine Schulden bei Gremgor bezahlen."
+0x0BE TALKED_TO_GREMGOR  # high: Set after every Room24 talk to Gremgor. Selects dialog 0x28 node.
+0x0BF ROOM24_ARRIVED_BY_DRAGON  # medium: Room24Objects landing sequence when not coming from room 35 (also sets 0x134). Gremgor dialog node 3.
+0x0C0 ROOM24_GLOVE_PRESENT  # high: Initially 1. "Ein alter Handschuh." Anim shown while set. Cleared by "Nimm" (hotspot 0x17).
+0x0C1 TOOK_GLOVE_ROOM24  # medium: Set by the same "Nimm". Set only.
+0x0C2 DRAGON_THORN_REMOVED  # low: Set at thorn removal in Room28b. Set only.
+0x0C3 HERO_ARRESTED_PENDING_CELL  # high: Set by arrest dialogs ("ab ins Gefängnis", "Du bist vorläufig festgenommen", ...). Room0DObjects plays the cell-entry sequence and clears it.
+0x0C4 ROOM0D_EXECUTION_COUNTDOWN  # medium: Room0D, set on re-jailing when 0x49 is clear. Every action then decrements a counter; at 0 it sets 0x1C and chapter 4 (game over).
+0x0C5 ROOM1B_MUSHROOM_PRESENT  # high: Initially 1. Enables the Pilz hotspot ("Ein Pilz, ein Pilz."). Cleared by "Nimm Pilz".
+0x0C6 HAS_STINKPILZ  # medium: "Nimm Pilz" in Room1B sets 1. Dialog 13 code 5 "Ich hab hier einen klitzekleinen Stinkpilz..." sets 0. Tested in dialogs 13/32.
+0x0C7 DLG48_ESCAPE_TRICK_EVENT  # low: Dialog 48 code 2 "Ohgott..." (the "Wir machen den Abflug" scene). Set only.
+0x0C8 ROOM1C_BADGE_REVEALED  # high: Room1C "Schiebe Stein" sets 1 (Objekt hotspot + anim). "Nimm Objekt" ("Sieh an ! Ein Polizeiabzeichen !") sets 0.
+0x0C9 ROOM1C_STONE_UNMOVED  # low: Initially 1, cleared by "Schiebe Stein". Never read.
+0x0CA ROOM1C_BADGE_TAKEN  # high: Set by "Nimm Objekt" (Polizeiabzeichen). Room1CObjects anim.
+0x0CB MET_ALINA  # high: Dialog 72 code 1 "Möchtest Du ein Mullooh leihen ?". Room30: "Die schöne Alina."
+0x0CC ALINA_TEMPLE_NEWS_READY  # low: Set when leaving Room34 (temple) with 0x102 and 0x104 set. Alina dialog 0x48 node 0x1E.
+0x0CD HEARD_ALINA_SICK_MULLOOH_STORY  # medium: Dialog 32 code 4 ("Alina hat mich extra hierher... rufen lassen, weil sie angeblich ein krankes Mullooh hatte"). Alina talk / dialog 72 code 14.
+0x0CE ALINA_UNUSED_CE  # low: Never set. Only tested in the Room30 Alina talk.
+0x0CF ALINA_COMPLIMENTED  # medium: Dialog 72 code 3 "Warum bist Du so hübsch ?" sets 1. Code 2 sets 0. Alina node 2; dialog 72 code 14.
+0x0D0 ALINA_NO_MULLOOH_LEFT_D0  # low: Dialog 72 code 4 "Ich hab` keins mehr da...". Set only.
+0x0D1 ALINA_NO_MULLOOH_LEFT_D1  # low: Same event as 0xD0. Set only.
+0x0D2 ALINA_JOKE_REVEALED  # medium: Dialog 72 code 12 "Haha ! Du Komiker !... Maldoorer Humor". Tested at code 5.
+0x0D3 TOLD_ALINA_BIG_HERO  # medium: Dialog 72 code 6 "Jaja. Ein ganz großer sogar !". Tested at codes 8/9/11.
+0x0D4 TOLD_ALINA_POOR_WRETCH  # low: Dialog 72 code 7 "...nur ein ganz armes Würstchen". Set only.
+0x0D5 ALINA_MAOMI_DISCUSSED  # low: Dialog 72 code 10 "Maomi ? Du meinst die kleine Süße aus Berg-Wolkenheim ?". Set only.
+0x0D6 ALINA_MAOMI_NOT_YET_DISCUSSED  # low: Initially 1, cleared at dialog 72 code 10. Never read.
+0x0D7 ALINA_IMPRESSED  # low: Dialog 72 codes 12/13 "Langsam beginnst Du mir zu gefallen". Set only.
+0x0D8 ASKED_ALINA_SENT_TO_DESERT  # low: Dialog 72 code 15 "...in die Wüste geschickt ?". Set only.
+0x0D9 ALINA_COMMON_GROUND  # low: Dialog 72 code 17 "...daß wir zwei ein paar Gemeinsamkeiten haben". Set only.
+0x0DA MET_DIKTOR  # high: Dialog 32 code 1 "Ja, was gibt`s ?". Room31: "Da sitzt ja immer noch der Diktor." Dialog 0x20 node 0x15.
+0x0DB INN_LECTURE_VARIANT_ACTIVE  # high: Set when the lecture starts in Room25aObjects, cleared by the Room25a Ausgang. Selects Room25a in LoadRoom/MapScreen/GameMenu/RunCurrentRoom.
+0x0DC SUSI_JOINED_HERO  # high: Dialog 23 code 6 (young dragon flies off with the hero: chapter 11, room 41). Susi hotspots in Room18/24/28a. Map "Josbaols Plateau" and anim.
+0x0DD LECTURE_PENDING  # high: Dialog 39 code 6 (when 0x9A is clear) or dialog 35 code 1 (when 0x89 is set). Leaving Room26/25c turns it into 0xB6.
+0x0DE TOOK_DEPOSITED_ITEM_CAVE  # low: CaveOverviewAction "Sieh an... da hat ein netter Mensch was für mich deponiert..." then take (sets 0x58). With 0x79, enables a MapScreen hotspot (id 0x1B) and anim.
+0x0DF GOT_MAP_BERG_WOLKENHEIM  # medium: Dialog 53 code 4 "Ich hab noch eine alte Landkarte. Ich schenk` sie Dir". MapScreen background and the Berg-Wolkenheim / Alte Tempelstadt hotspots.
+0x0E0 GOT_MAP_SUEDMEERFLECK  # medium: Dialog 63 code 6 "Hier ist sie. Graubart gab mir einmal einen Tip...". MapScreen background and the Südmeerfleck hotspot.
+0x0E1 GOT_MAP_NW_VELDOOR  # high: Dialog 73 code 8 "Ich habe hier eine Landkarte von Nordwest-Veldoor". MapScreen background.
+0x0E2 FOUND_MANYANA_TEMPLE  # high: Set on entering and leaving Room34. Room31 Händlerin talk goes to dialog 0x4A. Dialogs 67/74 "Sag bloß, Du hast einen dieser alten Manyana-Tempel entdeckt ?".
+0x0E3 GRAUBART_INTRODUCED  # medium: Dialog 60 code 1 "Aha, Eric also" sets 1. Code 2 sets 0. Room2C: "Der alte Graubart sitzt...". Dialog 0x3C node 2.
+0x0E4 GRAUBART_RETURN_VISIT  # medium: Dialog 60 code 2 "Na, da bist Du ja wieder ! Und ? Hast Du gefunden, wonach Du gesucht hast ?". Dialog 0x3C node 3.
+0x0E5 LOOKED_AT_LONELY_MULLOOH  # low: Room32 look at hotspot 0x15: "Ein einsames Mullooh...!?". Set only.
+0x0E6 MET_GULDONOR  # medium: Dialog 59 code 1 "Jaja - ich geh` ja schon...". Room2D look: "Der doofe Guldonor." Dialog 0x3B node 6.
+0x0E7 GOT_PENSION_KEY  # high: Dialog 59 code 5 "Dahinten... gehts in die Pension. Hier ist der Schlüssel. Drinnen wartet Maomi". Tested at code 2.
+0x0E8 GULDONOR_SERVED_HERO  # low: Dialog 59 codes 9/10 and dialog 61 codes 6/7 ("Danke... Aber eigentlich wollte ich noch etwas"). Room2D talk switches to dialog 0x3D.
+0x0E9 MAOMI_PLAN_TIE_UP_GULDONOR  # medium: Dialog 62 code 10 "Wenn Du ihn ordentlich anstachelst, wirst Du ihn fesseln können !". Room2D dialog 0x3D node 1; dialog 61 code 15.
+0x0EA HAENDLERIN_MET_AS_STRANGER  # medium: Dialog 73 code 1 "Cal sei mit Dir, Fremder... Kommst Du von Og herüber ?" sets 1. Code 2 sets 0. Room31 dialog 0x49 node 2.
+0x0EB HAENDLERIN_KNOWS_NAME  # medium: Dialog 73 code 2 "Hallo, Eric ! Schön, Dich wiederzusehen". Room31 dialog 0x49 node 3.
+0x0EC ADMIRED_HAENDLERIN  # low: Dialog 73 code 4 "Ich wollte nur noch mal Deine Schönheit bewundern." Tested at code 3.
+0x0ED HAENDLERIN_GAVE_BOWL  # medium: Dialog 73 code 11 "Ich danke Dir. Nimm Dir Deine Schale..." (-10 Folint). Room31/Room32 objects (anim, hotspot 0x15).
+0x0EE HAENDLERIN_SUSPECTS_SPY  # low: Dialog 73 code 5 "Bist Du etwa ein Drakkenspion oder so ?". Tested at code 6.
+0x0EF ASKED_HAENDLERIN_LAKKASOOR  # low: Dialog 73 code 7 "Schon mal von einem Ort namens Lakkasoor gehört ?". Set only.
+0x0F0 DLG73_EV9_DONE_UNUSED  # low: write-only; set only by dlg73 (Room31) event 9, but no line in dialog 73 carries No.09
+0x0F1 ROOM31_SCHOLAR_REVISIT_UNSET  # low: never set; Room31 talk 0x15: if 0xE2 then StartDialog(74, node F1?2:1)
+0x0F2 ROOM2A_JOSBAOL_ARRIVAL_PENDING  # medium: Room2AObjects: set when entering from temple (0xF3); cleared on leaving 2A and by dlg53 ev1 "He ! Was treibst Du hier oben, wer bist Du ?"; when set it sets 0xF4
+0x0F3 ROOM2A_ENTERED_FROM_TEMPLE  # medium: set by Room2BAction exit 0x16 -> room 42 (2A); Room2AObjects plays a sequence, clears it, sets 0xF2
+0x0F4 ROOM2A_JOSBAOL_PRESENT  # medium: Room2AObjects: PlaceAnim + enables hotspot 0x15 (Einsiedler/Josbaol); cleared when leaving 2A
+0x0F5 ROOM31_DIKTOR_TALK_COMPLETE  # medium: dlg32 ev11 "Hm. Ich schätze, nein. Ich muß jetzt weiter"; Room31 talk then starts dialog 32 at node 2; also changes resume flags 0xF8/0xF9
+0x0F6 ROOM31_DIKTOR_RESUME_CHJANT  # medium: init 1; dialog-32 resume point; cleared ev2 "Was willst Du denn in Chjant ?", set ev3 "Na dann, frohes Warten. Leb wohl."; ev12 offers option 10 when set
+0x0F7 ROOM31_DIKTOR_RESUME_DIKTOR  # medium: init 1; cleared ev5 "Ich vermute, Du bist ein Diktor", set ev6; ev12 offers option 20
+0x0F8 ROOM31_DIKTOR_RESUME_BRANDMARK  # medium: init 1; cleared ev7 "Was ist daran so unglaublich ?", set ev8 "...Leb wohl" (if !0xF5); ev12 offers option 23 (Mullooh brand mark)
+0x0F9 ROOM31_DIKTOR_RESUME_TWO_BRANDS  # medium: init 1; cleared ev9 "Das Mullooh hatte zwei Brandzeichen ?", set ev10 (if !0xF5); ev12 offers option 26
+0x0FA HAS_GREYWHITE_MUSHROOM  # high: Room36 take act 0x1B picks up item 0x40 (grauweisser Pilz); dlg13 ev5 InventoryRemove(0x40) and clears it; dlg32 offers selling it
+0x0FB HAS_FLOWER_TO_SELL  # high: Room7 act 0x17 "Oje. Soll ich das wirklich tun ?" -> HeroUseAnim item 8 (Blume); dlg32 ev16 "Wo sind meine 10 Folint ?" InventoryRemove(8) clears it; ev15 refuse sets it again
+0x0FC HAS_ROOT_TO_SELL  # high: Room29 "Sieh an - da ist eine ganz verhutzelte..." picks up item 0x3B (Wurzel); dlg32 ev18 "Wo sind meine 70 Folint ?" InventoryRemove(0x3B)
+0x0FD ROOM30_KEEPER_GREETED_WITH_DRAGON  # medium: dlg70 ev1 "Einen schönen Drachen hast Du da. Wo hast Du ihn gekauft ?"; Room30 talk start node 5 vs 3
+0x0FE ROOM30_KEEPER_GREETED  # medium: dlg70 ev2 "Cal sei mit Dir Fremder. Womit kann ich Dir dienen ?"; Room30 talk start node 2/4
+0x0FF ROOM30_KEEPER_QUARRELED  # medium: dlg70 ev3 "...bei Dir laß ich sie lieber nicht. Leb wohl" / "grüße die Drakken"; Room30 then starts dialog 70 at node 14
+0x100 ROOM30_KEEPER_INSULTED_BLACKLIST  # low: write-only; dlg70 ev4 "Du auf der schwarzen Liste stehst... mieser Kollie" / "Mistkäfer"
+0x101 ROOM30_KEEPER_DEMANDED_DRAGON_PARKING  # low: write-only; dlg70 ev5 "Du kannst Deinen Drachen nicht einfach hier so stehen lassen !"
+0x102 HAS_STONE_OF_LAKKASOOR  # high: Room34 take act 0x13 (item 0x2A Stein von Lakkasoor, "Ein kleiner Edelstein !"); cleared when placed in Room1E "Sitzt, passt, wackelt und hat Luft."; tested by Ginbart (dlg67) and scholar (dlg74)
+0x103 ROOM34_STONE_IN_PLACE  # high: init 1; Room34Objects shows the stone anim while 0; cleared when the stone is taken
+0x104 HAS_TEMPLE_RELIC_CHALICE  # high: Room34 take act 0x14 "ein altes Relikt" (item 0x41 Pokal); dlg74 ev11 "Hier hast Du Dein Geld" InventoryRemove(0x41) clears it; leaving Room34 with 0x102 and 0x104 sets 0xCC
+0x105 ROOM2E_MAOMI_REUNION_DONE  # high: Room2EObjects: on first entry StartDialog(62) "wie kommst DU denn hierher ?", then set; Room2D talk then uses node 0x39 of dialog 61
+0x106 MAOMI_REUNION_AGREED_LATER  # low: dlg62 ev8 "Nagut. Du hast ja recht. Bis später dann...."; dlg62 ev6 hides option 32
+0x107 FLYING_ON_SUSI  # high: set by "mount" verb 0x21 on Susi in rooms 18/24/29/2C/30/32/35; MapScreen then runs flight mode and clears it
+0x108 MAOMI_DLG_MOOD_SCORE_W  # medium: 16-bit (0x108-0x109); reset before Maomi talks (Room20/2E/2F); dialogs 24-28/62/65 add/subtract 5 or 10 per answer; at end feeds 0x10A
+0x109 MAOMI_DLG_MOOD_SCORE_W_HI  # medium: high byte of the 16-bit value at 0x108
+0x10A MAOMI_AFFECTION_COUNTER_W  # medium: 16-bit (0x10A-0x10B); +1 if 0x108 > 5, -1 if < 0 after a conversation; Room20Objects picks dialog 25/27 variant by <=4 / <=8 / >8
+0x10B MAOMI_AFFECTION_COUNTER_W_HI  # medium: high byte of the 16-bit value at 0x10A
+0x10C JOSBAOL_TOLD_ABOUT_MAOMI  # high: dlg53 ev5 "Versprochen. Leb wohl, Josbaol..." (after he tells where to find her, gives map); Graubart dlg60 offers "Es ist ein Mädchen namens Maomi."; Room2A talk starts at node 0x26
+0x10D GRAUBART_TOPIC_BERGWOLKENHEIM_UNSET  # low: never set; dlg60 ev3 would offer "Man sagte mir nur, ich solle nach Berg-Wolkenheim gehen."
+0x10E KNOWS_NAME_DOLMONAR  # high: dlg12 ev9 "Dolmonar ? Wer ist denn das... ?"; dlg60 ev3 offers "Es geht um einen Mann namens Dolmonar."
+0x10F KNOWS_NAME_LAKKASOOR  # medium: dlg63 ev5 "Nein, leider nicht. Aber vielleicht können wir`s ja noch herausfinden."; dlg60 ev4 offers "...heißt er Lakkasoor."
+0x110 KNOWS_NAME_HALANTOOR  # medium: dlg14 ev2 "Wohin ? Nach... Halantoor ?"; dlg60 ev4 offers the Halantoor question; Room2BObjects shows the mirrors only if set and !0x128
+0x111 KNOWS_NAME_MINDHOOR  # high: dlg74 ev17 "Mindhoor ? Was ist denn das nun wieder ?"; dlg60 ev4 offers "Ich glaube, er heißt Mindhoor."
+0x112 GRAUBART_TOLD_ABOUT_DOLMONAR  # high: dlg60 ev5 "Er ist der Innungsmeister vom Verband der Drachenzüchter"; dlg40 ev7 then sets 0x13A
+0x113 MINDHOOR_LOCATION_KNOWN  # high: dlg60 ev6 "Mindhoor soll ein uralter Manyana-Tempel sein... im Nordwesten"; MapScreen enables the Mindhoor hotspot (with 0xE1) and MapPlaceStoryAnims (with 0xDE)
+0x114 LAKKASOOR_LOCATION_HINT_KNOWN  # high: dlg60 ev7 "Lakkasor irgendwo in der großen Wüste von Süd-Veldoor" and dlg63 ev4; tested in dlg63 ev2
+0x115 UNUSED_115  # low: init only, never read or written elsewhere
+0x116 GINBART_MET_WITH_MAOMI  # medium: dlg66 ev1 "Und Maomi hast Du auch dabei"; cleared dlg67 ev1; Room2C picks dialog 66 node 0x21 vs 1 (and dialog 56 node 0x10)
+0x117 GINBART_ASKED_SUSI_ORIGIN  # medium: dlg66 ev28 "Sie macht alle anderen Tiere verrückt... Wo hast Du sie her ?"; Room2C then starts dialog 66 at node 0x26
+0x118 STALLMASTER_GREETED  # medium: dlg56 ev1 "Tag, Herr Stallmeister ! Geht`s gut ?"; cleared dlg57 ev2 and dlg66 ev1; Room2C picks dialog 57 or dialog 56 node 0x10
+0x119 ROOM28_FLAKES_USED_COUNT  # medium: counter 0..2; Room28a/28b item-use 0x8B1 increments "Wer hätte gedacht, daß mir dieser olle..."; at 2: "Ich glaube, jetzt habe ich genug davon."
+0x11A GINBART_ANSWER_SUSI_INHERITED  # high: dlg66 ev2 "Ich hab sie geerbt. Von meinem Onkel !"; cleared ev6; hides that answer later
+0x11B GINBART_ANSWER_SUSI_BOUGHT  # high: dlg66 ev3 "Ich habe sie in Wahringen gekauft. Für 2000 Folint."; cleared ev6
+0x11C GINBART_ANSWER_SUSI_CARVED  # high: dlg66 ev4 "Ich hab` sie aus Golaaholz geschnitzt."; cleared ev6
+0x11D GINBART_ASKED_WHY_IMPROPER  # medium: dlg66 ev9 "So ? Und warum gehört sich das nicht ?"; tested ev12
+0x11E GINBART_ASKED_DRAGONMASTERS_LINK  # medium: dlg66 ev10 "Was hat das denn mit den Drachenmeistern zu tun ?"; tested ev11
+0x11F GINBART_ANSWER_SPECIAL_NET  # high: dlg66 ev13 "Ich hab` sie mit einem Spezialnetz eingefangen."; cleared ev17
+0x120 GINBART_ANSWER_FLEW_TO_ME  # high: dlg66 ev14 "Sie ist mir zugeflogen. In den Bergen im Norden."; cleared ev17
+0x121 GINBART_ASKED_GRAUBART_STORIES  # medium: dlg66 ev18 "Graubart ? Was kennt der für Geschichten ?"; cleared ev20
+0x122 GINBART_DEFENDED_STORIES  # medium: dlg66 ev19 "Weder seine noch meine Geschichten sind unwahr !"; cleared ev20
+0x123 GOT_SUSI_CERTIFICATE  # high: dlg66 ev23 "Hier hast Du Dein Zertifikat." (item Zertifikat); tested ev29
+0x124 GINBART_DLG66_ENDED  # low: dlg66 ev24 "Nichts. Hat sich schon erledigt. Leb wohl !"; Room2C then starts dialog 66 at node 0x26
+0x125 GINBART_GAVE_TIP  # high: dlg66 ev25 "Danke für den Tip, Ginbart" (tip: "Geh nach Wahringen, ins Wirtshaus"); Room2C switches to dialog 67; tested dlg12 ev2
+0x126 GINBART_DLG67_GREETED  # medium: dlg67 ev1 "Hallo, Eric ! Schön, Dich wiederzusehen"; Room2C dialog 67 start node 2 vs 1
+0x127 GINBART_SHOWN_MIRRORS  # high: dlg67 ev4 "Schau mal. Ich habe hier geheimnisvolle 3 Spiegel."; dlg67 ev2 option 14
+0x128 HAS_MAGIC_MIRRORS  # high: Room2B take act 0x18 (item 0x42 Spiegel, "Das werden doch wohl nicht DIE Spiegel sein ?"); cleared when given to Maomi dlg27 ev3/ev5; Room20Objects starts dialog 27 when set
+0x129 GINBART_TOLD_GEM_COUNT  # medium: dlg67 ev10 "Drei/Zwei Stück... In den alten Manyana-Tempeln"; ev2 option 7
+0x12A GINBART_GEM_PROBLEM_TOPIC_UNSET  # low: never set; dlg67 ev2 would offer option 8 "Ich habe da ein gewisses... Edelstein-Problem !"
+0x12B GINBART_TOLD_TEMPLE_COUNT  # medium: dlg67 ev11 "Es sind sogar drei, die ich gefunden habe" etc.; ev2 option 9
+0x12C GINBART_TEMPLE_PROBLEM_TOPIC_UNSET  # low: never set; dlg67 ev2 would offer option 10 "...Tempel-Problem!"
+0x12D HAS_TEMPLE_GEM_ROOM3A  # high: Room3A take action 30 (item 0x3F Edelstein); cleared when placed in Room1E "Passt."; counted with 0x102/0x12F in dlg67 ev5/6 (how many gems)
+0x12E TEMPLE_B_FOUND_UNSET  # low: never set; dlg67 ev7/8 counts temples found with 0xE2 and 0x130
+0x12F HAS_TEMPLE_GEM_ROOM2B  # high: Room2B take act 0x17 (item 0x3E Edelstein); cleared in Room1E "Hm. Der scheint dorthin zu gehören."; counted in dlg67 ev5/6
+0x130 TEMPLE_C_FOUND_UNSET  # low: never set; dlg67 ev7/8 temple count together with 0xE2/0x12E
+0x131 ROOM30_VISITED  # low: write-only; set at the end of Room30Objects
+0x132 UNUSED_132  # low: init only
+0x133 ROOM30_LANDED_BY_DRAGON_SEQ  # low: write-only; Room30Objects landing sequence (prev room != 49), set with 0x136
+0x134 ROOM24_LANDED_BY_DRAGON_SEQ  # low: write-only; Room24Objects landing sequence (prev room != 35), set with 0xBF
+0x135 ROOM18_LANDED_BY_DRAGON_SEQ  # low: write-only; Room18Objects landing sequence (prev room != 25), set with 0x158
+0x136 ROOM30_ARRIVED_BY_DRAGON  # medium: Room30Objects landing; Room30 talk picks dialog 70 node 1/2 (dragon present) vs 3/4/5
+0x137 SUSI_IN_GREMGOR_STABLE_137  # high: dlg40 ev5 "In Ordnung. Hier ist Susi..."; cleared ev8 "Jetzt kannst Du dich deiner Susi wieder annehmen"; Room24 mount blocked "Ich muß erst noch meine Schulden bei Gremgor bezahlen."; exit allowed only if set
+0x138 SUSI_COLLECTED_FROM_GREMGOR  # low: write-only; dlg40 ev8 "Gut, stimmt. Jetzt kannst Du dich deiner Susi wieder annehmen."
+0x139 GREMGOR_FAREWELL_DONE  # low: write-only; dlg40 ev9 "Danke. Das wollte ich nur wissen. Bis bald einmal..."
+0x13A ROOM25B_GUILD_MEETING_PENDING  # medium: set by dlg40 ev7 "Hier ist Deine Eintrittskarte" if 0x112, or dlg60 ev5 if 0x13C; LoadRoom/MapScreen/GameMenu choose Room25b; Room25bObjects starts dialog 38, InventoryRemove(0x2D), clears it, sets 0x13B
+0x13B AT_GUILD_MEETING_ROOM25B  # medium: set on entering the meeting (Room25bObjects); cleared on Room25b exit -> room 35; selects the Room25b variant
+0x13C HAS_ENTRANCE_TICKET  # high: dlg40 ev7 "Gut, stimmt. Hier ist Deine Eintrittskarte."; cleared in Room25bObjects when the ticket (0x2D) is removed
+0x13D DOLMONAR_ASKED_TAME_WILD_DRAGONS  # high: dlg38 ev1 "Kann man wilde Flugdrachen zähmen ?"; cleared ev5; tested ev4
+0x13E DOLMONAR_ASKED_DRAGON_VALUE  # high: dlg38 ev2 "Was ist denn ein junger Drache so wert ?"; cleared ev5; tested ev3
+0x13F DOLMONAR_ASKED_DRAGONMASTERS_FATE  # high: dlg38 ev7 "Wohin sind die Drachenmeister denn verschwunden ?"; cleared ev8; tested ev6
+0x140 MAOMI_POST_RESCUE_GREETED  # medium: dlg65 ev1 "Da bist Du ja ! Was für ein Glück, daß ich da endlich `raus bin !"; Room2C talk to Maomi starts dialog 65 at node 2 instead of 1
+0x141 MAOMI_POST_RESCUE_LEFT_EARLY  # low: dlg65 ev3 "Sorry, ich muß jetzt weiter. Bis später dann..."; cleared ev4/5/16; tested ev2 to pick options
+0x142 MAOMI_POST_RESCUE_RESUME_PLAN  # low: set dlg65 ev10 (Maomi's reaction "Du Feigling !..." etc.); cleared ev11-14/16; Room2C starts dialog 65 at node 24 "was Du jetzt machen willst ?"
+0x143 MAOMI_TOLD_ABOUT_GULDONOR  # medium: dlg65 ev17 "Guldonor ? Das ist ein ganz mieser Kollie..."; cleared ev16; Room2C starts dialog 65 at node 24
+0x144 MET_JOSBAOL  # high: dlg53 ev1 "He ! Was treibst Du hier oben, wer bist Du ?"; Room2A hotspot name changes from "Einsiedler" to "Josbaol", look-at text "Das ist Josbaol, der Einsiedler"
+0x145 JOSBAOL_LEFT_EARLY  # low: dlg53 ev2 "Ja, Du hast recht. Also dann: Leb wohl."; cleared ev3; Room2A talk starts dialog 53 at node 0x18
+0x146 JOSBAOL_LEFT_LATER  # low: dlg53 ev3 "Eigentlich nichts. Ich muß jetzt weiter. Leb wohl."; Room2A talk starts dialog 53 at node 0x19
+0x148 MAOMI_RESCUED_FROM_GULDONOR  # high: dlg61 (Guldonor, Room2D) ev14 escape event with 0x153=0, 0x154=1; Room2CObjects shows Maomi; Room2C Ginbart switches to dialog 66
+0x149 ROOM25B_MEETING_WARNING_SEQ_DONE  # low: dlg38 ev9 (hero's hints like "Daß Drakken-Spitzel hier sind. Wir sollten ruhig sein.") plays a one-time sequence; Room25bObjects then places two anims
+0x14A MARKET_NUTS_BOUGHT_NEED_CONTAINER  # high: dlg8 ev4/ev5 "Die Golaanüsse gehören Dir. Hast Du einen größeren Behälter ?"; cleared ev10; Room19 talk starts dialog 8 at node 0x16
+0x14B MARKETWOMAN_GREETED  # medium: dlg8 ev7 "Was willst Du, Fremder ?"; cleared ev4/5; Room19 talk starts dialog 8 at node 0x11 vs 0x10
+0x14C HAS_MARKET_CRATE  # medium: Room19 take act 0x1B (crate, "Hm - vielleicht gehört sie jemanden...?" on first try); cleared dlg8 ev6 when item 43 (0x2B Kiste) is given
+0x14D MARKET_NUTS_DEAL_DONE  # high: dlg8 ev10 "Dank Dir, Marktfrau. Cal sei mit Dir."; Room19 talk starts dialog 8 at node 0x11
+0x14E HAS_PASS_FOR_NUT_DELIVERY  # high: dlg13 ev7 "Golaanüsse ? ...für die Kaserne... Hier, Dein Passierschein"; cleared dlg15 ev6 "Gut, Händler. Du kannst passieren !"; tested dlg15 ev1/2/5
+0x14F GUARD_STAN_LAUREL_JOKE_MADE  # medium: dlg15 ev3 "Stan Laurel sei mit Dir, Soldat" / "Du willst mich verkohlen"; tested dlg15 ev2 and dlg16 ev7
+0x150 ROOM1A_GUARD_NOT_YET_PASSED  # low: init 1, write-only; cleared dlg15 ev7 "Danke. Cal sei mit Dir, Soldat."
+0x151 ROOM1A_GUARD_TALKED  # high: Room1A talk act 0x16: StartDialog(15, node 2 if set else 1 "Halt ! Personenkontrolle !"), then set
+0x152 INN_DRINK_ORDERED_KIND  # high: value: 1 = Limo, 2 = Schlaps; dlg59 ev3 "Eine Limo ? Macht 3 Folint" / ev4 "Einen Schlaps ? Macht 5 Folint", dlg61 ev1/ev2 the same; tested dlg59 ev8-10, dlg61 ev5-7
+0x153 MAOMI_IN_BACKROOM  # high: init 1; Room2EObjects loop-animates Maomi while set; cleared by dlg61 ev14 (escape)
+0x154 ROOM2D_MAOMI_ESCAPE_PENDING  # medium: set dlg61 ev14; Room2DObjects plays the escape sequence (sets 0x182) when coming from room 46 (2E)
+0x155 HAS_GOLAA_NUT_CRATE  # high: dlg8 ev8 "Fein, das wird gehen. Hier sind Deine Golaanüsse."; dlg13 ev3 then offers the nut-delivery topic
+0x156 ROOM19_CRATE_HIDDEN  # low: Room19Objects places the crate anim only while 0; set by dlg24 (Room20b, Maomi) end events ev5/8-11; cleared when the crate is taken
+0x157 ROOM19_CRATE_OWNER_WARNED  # medium: first "take crate" in Room19 says "Hm - vielleicht gehört sie jemanden...?" and sets it; second take succeeds
+0x158 ROOM18_SUSI_WAITING_OUTSIDE  # high: set on landing (Room18Objects) and dlg6 ev6 "Da steht Deine Susi..."; cleared ev4 "Alles klar. Dort ist Susi."; while set, leaving is blocked: "Ich glaub`, ich sollte Susi nicht..."
+0x159 ROOM18_SUSI_IN_STABLE_UNPAID  # high: dlg6 ev4 (Susi left at the stable); cleared ev6; mount blocked "Ich muß erst meine Schulden..."
+0x15A ROOM18_STABLEKEEPER_MET  # medium: dlg6 ev2 "Ja ? Was gibts ?" / "Na, dann vielleicht ein andermal !"; Room18 talk starts dialog 6 at node 0xC vs 0xB
+0x15B SUSI_FED_ROOM28  # medium: dlg23 (Susi) ev19 "Na denn... wohl bekomm`s..."; Room28Enter, LoadRoom, MapScreen choose Room28a over 28b
+0x15C ROOM3C_KEYS_CARRIED_COUNT  # high: counter 0..2; Room3Cb take colored key: +1, refused at 2 "Lieber nicht. Ich hab` schon zwei."; -1 when a key is used on a drawer; dlg17 ev12 +1 (officer gives the white key), ev14 -1
+0x15D HAS_KEY_WHITE  # high: Room3Cb take act 0x18 "weißer Schlüssel" (item 0x2F), also dlg17 ev12; cleared on use or dlg17 ev14; InventoryRemoveColoredKeys; Room3Ca talk to Drakkenoffizier
+0x15E HAS_KEY_GREEN  # high: Room3Cb take act 0x19 (item 0x30); cleared when used on a drawer; InventoryRemoveColoredKeys
+0x15F HAS_KEY_RED  # high: Room3Cb take act 0x1A (item 0x31); cleared on use
+0x160 HAS_KEY_YELLOW  # high: Room3Cb take act 0x1B (item 0x32); cleared on use
+0x161 HAS_KEY_BLACK  # high: Room3Cb take act 0x1C (item 0x33); cleared on use
+0x162 HAS_KEY_ORANGE  # high: Room3Cb take act 0x1D (item 0x34); cleared on use
+0x163 HAS_KEY_BROWN  # high: Room3Cb take act 0x1E (item 0x35); cleared on use
+0x164 HAS_KEY_BLUE  # high: Room3Cb take act 0x1F (item 0x36); cleared on use; also tested in Room3CaObjects near StartDialog(50)
+0x165 HAS_KEY_GREY  # high: Room3Cb take act 0x20 (item 0x37); cleared on use "Wozu. Die Schublade ist doch schon offen."
+0x166 ROOM3C_REACHED  # medium: set in Room3Ca/3Cb Objects; picks Room0Fa over 0Fb; Room0B act 0x15 -> room 60 allowed (else "Lieber nicht. Das wäre viel zu gefährlich."); changes exits in Room11/Room14 and Room14 hotspots
+0x167 ROOM3C_FIRST_ENTRY_INIT_DONE  # medium: one-shot guard in Room3Ca/3Cb Objects; when first set it also sets flags 0x32, 0x3B, 0x45, 0x5E, 0x63, 0x64, ...
+0x168 ROOM2B_GEM_TAKEN_FROM_STATUE_EYE  # high: Room2B verb4 take "Edelstein" sets 1 (with 0x12F=1, 0x7E=0); Room33Objects re-sets 0x7E (gem in eye) only while 0
+0x169 UNUSED_169  # high: only reset to 0 in ResetGameState, never read or set elsewhere
+0x16A SUSI_IN_GINBART_STABLE  # medium: Room2C Ginbart dialogs 56/57/66/67 set/clear it ("Ja. Das wäre nett", leave Susi there); flying off needs 0x1BD else "Ich muß erst meine Schulden..."; walking to Wirtshaus needs it or 0x1BD, else "Ich glaub`, ich sollte Susi nicht..."
+0x16B ROOM13_HINGE_SHOWN_AS_HINGE  # medium: DefineHotspot18 sets it when hotspot 0x18 is labelled "Türangel"; cleared when it turns into "Stift" ("Oder ist da etwa DOCH etwas...?")
+0x16C ROOM13_HINGE_SHOWN_AS_PIN  # medium: Room13 sets it at "Oder ist da etwa DOCH etwas...?"; DefineHotspot18 then labels it "Stift"; cleared when the Quel-Than shows (dialog 98)
+0x16D ROOM13_QUELTHAN_IN_HINGE_VISIBLE  # medium: set with dialog 98 ("Wenn man allerdings genauer hinsieht..."), hotspot becomes "Quel-Than"; cleared when taken
+0x16E HAS_QUELTHAN_FROM_CELL  # high: set when the Quel-Than is taken from the hinge (Room13 verb4 0x18); Room20 entry starts Gusmar dialog 25 while set; cleared when item 0x38 is handed over in DialogEvents3
+0x16F ROOM13_HINGE_LOOK_COUNT  # high: counter 0..12, +1 per look at hotspot 0x18; selects the escalating remarks ("Hm... wenn man genauer hinsieht..." ... "Also: da ist der Quel-Than...")
+0x170 ROOM13_QUELTHAN_TAKEN_FROM_HINGE  # high: set on taking the Quel-Than; look then says "Eine Türangel. Ganz normal."
+0x171 TALKED_TO_ROOM16_GUARD  # medium: dialog 16 event No.1 (Wachsoldat, Room16); selects the entry node of the next talk
+0x172 ROOM3C_DRAWER3_OPEN  # high: Room3Ca/3Cb "Schublade" 0x23 opened with key / closed; "Wozu. Die Schublade ist doch schon offen." This drawer holds the leave forms
+0x173 ROOM3C_DRAWER2_OPEN  # high: Schublade 0x22 open/close; "Tja. Das war wohl nichts."
+0x174 ROOM3C_DRAWER1_OPEN  # high: Schublade 0x21 open/close; "Schade. Die ist leer."
+0x175 ROOM3C_LEAVE_PASS_IN_DRAWER  # high: init 1; cleared when "Urlaubsschein" 0x24 is taken; "Da liegen einige Formulare in der Schublade." vs "Ich kann nichts Nützliches mehr..."
+0x176 HAS_LEAVE_PASS  # high: set on taking the Urlaubsschein (item 0x39); cleared when given to the Room16 guard (dialog 16 No.8, item 57)
+0x177 ZEP_SENT_HERO_TO_SEARCH  # low: Zep dialog 77 No.9/No.10 ("Na, ich muß mich mal umschauen..."); selects Zep entry node 0x30; clears 0x178
+0x178 ZEP_MENTIONED_AIR_BEAN  # medium: dialog 77 No.4 ("...eine Luftbohne... Schon mal vernommen?"); Zep entry node 0x31
+0x179 ZEP_TOLD_OF_SECRET_TRICK  # low: dialog 77 No.5 ("Ha ! Den verrate ich nicht..."); clears 0x17A; Zep entry node 0x26
+0x17A SURFACED_FROM_LAKE_DIVE  # medium: set by Room37Action on leaving the underwater room (surfacing or out of air); unlocks Zep option 30 ("Schön wär`s ja, aber das glaube ich kaum") that leads to the air-bean help; cleared by 77 No.5
+0x17B MET_ZEP  # high: dialog 77 No.1 ("Wer seid denn Ihr ?"); look then says "Zep, der Einsiedler." instead of "Dem Burschen scheint`s ja..."
+0x17C PICKED_SNARE_PLANT_BEAD  # high: Room37 take "Kügelchen": set 1 ("Man muß alles mitnehmen, was man kriegen kann..."); a second take gives "Eines sollte reichen..."; cleared at Zep No.8
+0x17D AIR_BEAN_IDENTIFIED  # high: Zep dialog 77 No.8 ("Ja, das ist eine Luftbohne"); item look 0x3A then says "Eine wahrhaftige Luftbohne!"
+0x17E ZEP_SAID_TRY_AIR_BEAN  # medium: dialog 77 No.11 ("probier`s doch aus... speichere vorher lieber ab"); Room35: using the bean outside water then runs the fatal sequence without a warning
+0x17F ASKED_ZEP_ABOUT_MINDHOOR  # medium: dialog 77 No.3 (asked about Mindhoor / "Steinsockel"); with 0x17A gives option 30
+0x180 MULLOOH_RIDE_IN_PROGRESS  # high: transient: Room32/33 ride Mullooh sets it; MapScreen auto-travels between rooms 0x32 and 0x33 and then clears it
+0x181 KNOWS_DRAKKEN_ENCLAVE_RUINS  # high: dialog 32 No.21 (man in Südmeerfleck: "Die Drakkenenklave ? ... Nördlich von Südmeerfleck"); enables the map hotspot/anim (with 0xE0)
+0x182 ROOM2D_BACKDOOR_OPEN  # high: Room2D "Hintertür": "Die Tür ist schon auf !" / "Pech ! Die ist abgeschlossen."; set by an item use, by Wirt dialog 61 No.14 and on entry from room 46
+0x183 MAP_DESERT_TEMPLE_KNOWN  # medium: set on every entry to Room33 (desert temple); enables the map hotspot/anim (with 0xE0)
+0x184 ROOM32_ARRIVED_BY_MULLOOH  # medium: transient: MapScreen sets it when the ride leaves from room 0x33; Room32Objects plays the arrival sequence and clears it
+0x185 ROOM1E_GEM_IN_LEFT_EYE  # high: Room1E statue "linkes Auge": "Da steckt ein Edelstein in der Augenhöhle."; set when the gem is used there ("Sitzt, passt, wackelt und hat Luft.")
+0x186 ROOM1E_GEM_IN_RIGHT_EYE  # high: "rechtes Auge": "Da ist der Edelstein, den ich dort..."; set on use ("Hm. Der scheint dorthin zu gehören.", clears 0x12F)
+0x187 ROOM1E_GEM_HORN_IN_FOREHEAD  # high: "Vertiefung": "Da steckt ein kleines Horn aus Edelstein"; set on use ("Passt.", clears 0x12D)
+0x188 ROOM1E_VISITED  # medium: set in Room1EObjects; changes where Room1D exit 0x12 leads (room 35 instead of 30) and that hotspot
+0x189 ROOM29_STEM_LEFT_AFTER_BLOSSOM  # low: Room29: 1 after the blossom is picked (stem anim); 0 after the root is pulled ("Sieh an - da ist eine ganz verhutzelte...", 0xFC=1)
+0x18A ROOM29_BLOSSOM_PRESENT  # high: init 1; "Eine kleine lila Blüte. Wie hübsch." vs "Da steht noch der Stengel..."; cleared on taking it
+0x18B GOT_LILAC_BLOSSOM  # medium: set when the blossom (item 0x3C) is taken in Room29; never tested
+0x18C VISITED_SEKAMIDOOR  # high: Room1F exit into the temple city sets it; look: "Da liegt das sagenhafte Sekamidoor."; map hotspot/anim (with 0xDF)
+0x18D ROOM1F_SAW_RUINS  # high: first look at "Ruinenstadt" ("Hey ! Das ist ja eine Entdeckung...") sets it; next look: "Eine alte, verfallene Tempelstadt."
+0x18E ROOM20_MIRROR_HOLLOWS_ACTIVE  # medium: Gusmar dialog 25 No.5 (Quel-Than inserted); makes the Room20 hotspot "Vertiefung" ("Da sind ovale Vertiefungen.") usable
+0x18F ROOM20_LIGHT_TOWERS_ACTIVE  # medium: set by the Room22 cutscene after the 3 mirrors are inserted; activates "Turm" hotspots, alternate Room20b background, Maomi/Gusmar dialog 95
+0x190 ROOM20_STONE_BLOCKS_RAISED  # medium: dialog 25 No.5; "Steinquader" hotspots and anims and the mask; cleared by the mirror cutscene in Room22Objects
+0x191 ROOM22_MIRROR_SEQ_DONE  # low: set only, in the Room22 mirror cutscene; never tested
+0x192 GUSMAR_PRESENT  # high: dialog 90 No.1 ("wir sollten uns hier mal umsehen"); Gusmar hotspot, anim and mask in Room20
+0x193 QUELTHAN_IN_TEMPLE_HOLE  # high: dialog 25 No.5; look at "Loch": "Da steckt der Quel-Than drin."
+0x194 GUSMAR_APPEARED  # low: set only, together with 0x192 (dialog 90 No.1)
+0x195 ROOM21_CRYSTAL_IN_STATUE_MOUTH  # high: set by the Room22 mirror cutscene; Room21 "Maul": "Das wird doch nicht DER Kristall sein...!?"; cleared on taking it
+0x196 ROOM36_LAKE_REFUSED_ONCE  # high: first walk into the lake: "Daaa rein ?"; afterwards the hero wades in
+0x197 ROOM36_HERO_IN_LAKE  # medium: hero position state: wading in the lake (hotspots "See"); cleared when leaving the water
+0x198 MAJULIE_DLG74_STARTED  # low: Majulie dialog 74 No.1 ("Hast Du Lakkasoor gefunden ?"); never tested
+0x199 MAJULIE_TOLD_OF_MIRROR_SELLER  # medium: dialog 74 No.15 (the man with the gold cup who later offered "drei silberne Spiegel"); entry options 51/52
+0x19A MAJULIE_MENTIONED_STRANGER  # medium: Majulie dialog 73 No.12 ("Es war ein großer Mann. Ich kenne seinen Namen nicht."); unlocks option 34 in dialog 74
+0x19B MAJULIE_CUP_PRICE_60  # high: dialog 74 No.8 ("Ooch... 60 würden mir auch genügen"); sale then pays +60 Folint
+0x19C MAJULIE_CUP_PRICE_80  # high: dialog 74 No.9 ("Achtzig ? Ja gut."); pays +80 (otherwise +100)
+0x19D MAJULIE_CUP_PRICE_100_ASKED  # medium: dialog 74 No.10 ("Ich denke, 100 wären angemessen"); never tested (100 is the default)
+0x19E SOLD_GOLD_CUP_TO_MAJULIE  # high: dialog 74 No.11: item 0x41 (Goldpokal) removed, money added, 0x104 cleared
+0x19F MAJULIE_DEAL_CLOSED  # low: dialog 74 No.13 ("Ja. Ich bin auch zufrieden"); never tested
+0x1A0 UNUSED_MAJULIE_1A0  # medium: tested in dialog 74 No.14/No.16 (option choice) but never set anywhere
+0x1A1 ROOM2F_REBELS_DOLMONAR_STAGE  # low: set by Maomi dialog 26 No.5-No.7 (Maomi stays with Gusmar); Room2F then uses rebels dialog 10 ("ob Du Dolmonar zuletzt gefunden hast") instead of 12
+0x1A2 PROMISED_REBELS_RIOT_AT_KOMMANDANTUR  # high: rebels dialog 10 No.4 ("mach` ein bißchen Wirbel in der Kommandantur"); cleared by the Wachleiter stink-mushroom prank (dialog 13 No.5)
+0x1A3 TALKED_TO_REBELS_DLG10  # medium: set on the first dialog-10 talk in Room2F and at 10 No.1; next entry "Na, wieder da ?"
+0x1A4 REBELS_THINK_ERIC_IS_SPY  # medium: dialog 12 No.6 ("Ich glaube viel eher, daß Du ein Kollie bist !"); entry node 0x19
+0x1A5 REBELS_ANNOYED  # low: dialog 12 No.4 ("Bist Du nicht recht bei Trost ? Hau bloß ab"); entry node 0xA
+0x1A6 REBELS_CHATTED_POLITELY  # low: dialog 12 No.1/No.5 set, No.4/No.6 clear; entry node 2
+0x1A8 REBELS_RIOT_REFUSED  # low: dialog 10 No.3 ("Nein, das mache ich nicht."); set only
+0x1A9 REBELS_AT_TAVERN_TABLE  # medium: init 1; cleared when the rebels leave (10 No.2 "Du bist ein Spitzel", 12 No.3, 14 No.2 "Halantoor"); restored by dialog 67 No.13 and 26 No.5-7; while 0, Room2F sets 0x1BB
+0x1AA REBELS_MENTIONED_DOLMONAR  # low: dialog 12 No.9 ("Dolmonar ? Wer ist denn das... ?"); set only
+0x1AC ROOM39_PYRAMID_SEQ_1_OR_SOLVED  # high: table entry 1 of 12 (init 1) of the Room39 pyramid push/pull sequence, read as [0x256D+0x1B8]; overwritten with 5 when solved ("Wow !"); 5 unlocks the portal
+0x1AD ROOM39_PYRAMID_SEQ_2  # high: pyramid sequence table entry 2 (init 3); constant data
+0x1AE ROOM39_PYRAMID_SEQ_3  # high: table entry 3 (init 4)
+0x1AF ROOM39_PYRAMID_SEQ_4  # high: table entry 4 (init 2)
+0x1B0 ROOM39_PYRAMID_SEQ_5  # high: table entry 5 (init 1)
+0x1B1 ROOM39_PYRAMID_SEQ_6  # high: table entry 6 (init 3)
+0x1B2 ROOM39_PYRAMID_SEQ_7  # high: table entry 7 (init 4)
+0x1B3 ROOM39_PYRAMID_SEQ_8  # high: table entry 8 (init 3)
+0x1B4 ROOM39_PYRAMID_SEQ_9  # high: table entry 9 (init 2)
+0x1B5 ROOM39_PYRAMID_SEQ_10  # high: table entry 10 (init 1)
+0x1B6 ROOM39_PYRAMID_SEQ_11  # high: table entry 11 (init 4)
+0x1B7 ROOM39_PYRAMID_SEQ_12  # high: table entry 12 (init 3)
+0x1B8 ROOM39_PYRAMID_SEQ_STEP  # high: counter 1..13: current step in the table; reset to 1 on a wrong move ("Die Pyramide ist blockiert."); 13 means solved
+0x1B9 ROOM39_PORTAL_OPEN  # high: set when the portal is opened after solving (0x1AC==5); otherwise "Das Portal ist verriegelt !"
+0x1BA ROOM34_GOLD_CUP_PRESENT  # high: init 1; Room34 take "rätselhaftes Objekt" clears it and sets 0x104 (has gold cup)
+0x1BB ROOM2F_REBELS_GONE_THIS_VISIT  # medium: transient: set on Room2F entry when !0x1A9 or when the rebels leave in dialogs 10/12/14; hides the NPC objects; cleared on exit; DialogRestoreActors tests it
+0x1BC ROOM36_HERO_ON_FAR_SHORE  # medium: hero position state: crossed to the far "Ufer" (hotspot 0x1A); needed for bush/pyramid actions
+0x1BD GINBART_STABLE_FEE_SETTLED  # medium: Ginbart dialog 57 No.1 / 66 No.26 ("Laß Dein Geld stecken, Junge"); lets the hero fly off or leave without paying; Room2C Susi hotspot variant
+0x1BE ROOM0A_FIRST_VISIT  # high: init 1: LoadRoom/MapScreen/RunCurrentRoom use the Room0A variant (intro dialog 0xB); Room0AObjects clears it, after which Room0Ab is used
+0x1BF TALKED_TO_WACHLEITER  # high: Wachleiter dialog 13 No.1/No.2 (Room0Ab Kommandantur); entry node 0xB
+0x1C0 REBELS_SUMMONED_TO_HALANTOOR  # high: dialog 14 No.2 ("Wohin ? Nach... Halantoor ?"); Wachleiter entry node 0xC
+0x1C1 ROOM3A_HERO_LEDGE_POS  # high: value 1..4: which ledge/passage the hero stands on in the Room3A pyramid cave; "Da führt kein direkter Weg hin !"
+0x1C2 SNARE_PLANT_STUNNED  # high: Room36 item use sets it ("Ich habe die Schlingpflanze schon betäubt !"); Room37 "Na, die ist erstmal k.o."; needed to pass the tunnel
+0x1C3 MAOMI_FETCHING_SW_MAP  # high: Maomi dialog 63 No.3 ("Eine Südwest-Karte ?... warte mal hier"); cleared at No.6 when she hands it over
+0x1C4 GOT_BARRACKS_PASS  # high: Wachleiter dialog 13 No.7 ("Hier, Dein Passierschein..." for the Golaa nuts)
+0x1C5 ROOM2F_REBEL_TALK_SEQ_PLAYED  # low: transient: set when talking to the "Männer" or on the summon entry; hides an anim; RunSequence clears it
+0x1C6 SUSI_LEFT_WITH_REMGUR  # high: Remgur dialog 70 No.8 (leave Susi) / No.7 (take her back); Room30: "Ich muß erst noch meine Schulden bei Remgur bezahlen."
+0x1C7 ROOM3C_OFFICER_AT_DESK  # medium: init 1: use variant Room3Ca, else Room3Cb; cleared by the fuel-leak alarm (dialog 93 No.7); set again when going down to the cellar
+0x1C8 ROOM16_SHED_DOOR_LOCKED  # high: init 1; "Die Tür ist abgesperrt." / "Die Schuppentür ist offen."; key unlocks (0), lock again (1)
+0x1C9 INTERCOM_COMMANDER_RUSE_TRIED  # medium: intercom dialog 93 (Room3D): first time posing as "Kommandeur"
+0x1CA INTERCOM_COMMANDER_RUSE_BURNED  # medium: 93 No.3 ("Der Kommandeur mal wieder ! ... Verschwinde sofort aus der Leitung")
+0x1CB INTERCOM_COLLABORATOR_RUSE_TRIED  # medium: dialog 93: first try as "Kollaborateur"
+0x1CC INTERCOM_COLLABORATOR_RUSE_BURNED  # medium: 93 No.4 ("Sieh mal an ! Der Kollaborateur !")
+0x1CD INTERCOM_CAPTAIN_RUSE_TRIED  # medium: dialog 93: "Hauptmann Baldur" / Kennummer attempt
+0x1CE INTERCOM_CAPTAIN_RUSE_BURNED  # medium: 93 No.6 ("da ist er ja wieder, unser Hauptmann !") and No.7
+0x1CF FUEL_LEAK_ALARM_RAISED  # high: 93 No.7 ("Das Treibstofflager ist leck !" ... "Alarm auslösen"); Room3D: "Ich sollte nun wirklich keine Zeit mehr..."; Room16 object visibility; cleared at the cellar
+0x1D0 ROOM36_MUSHROOM_PRESENT  # high: init 1; Room36 take "Pilz" clears it (sets 0xFA)
+0x1D1 ROOM37_TUNNEL_ROCK_MOVED  # high: set by pressing the second Room36 pyramid ("Na bitte..."); Room37: "Meine Pyramiden-Drückerei hat sich ausgezahlt"; tunnel exit to 0x39
+0x1D2 MAOMI_SUGGESTED_ASK_GINBART  # medium: Maomi dialog 65 No.16 ("...sollten wir jetzt mal Ginbart um Hilfe bitten"); Ginbart dialog 66 options 44/45
+0x1D3 ROOM1E_STATUE_COMPLETE  # high: set when all 3 gems are in place; opens Room1E exit 0x1B to room 31; statue anim and hotspot
+0x1D4 GUSMAR_SENT_HERO_AWAY_ONCE  # medium: Gusmar dialog 24 No.1 (first "Jaja, wir verschwinden ja schon"); entry B59 "Ihr seid es schon wieder !"
+0x1D5 GUSMAR_SENT_HERO_AWAY_TWICE  # medium: 24 No.1 again or No.12; entry B60 "Ihr gebt nicht auf, was ?"
+0x1D6 ASKED_GUSMAR_SAFURIL_HID_QUELTHAN  # low: 24 No.3 ("Wäre es möglich, daß er ihn nicht bei sich behalten hat ?"); set only
+0x1D7 GUSMAR_FRIENDLY_BRIEF  # low: 24 No.15 ("Ich stöbere nur herum"); entry 0x3F with options 93-95
+0x1D8 GUSMAR_FRIENDLY_FULL  # medium: 24 No.4/No.14 (after the Safuril/drug talk); entry 0x3F ("Da bist Du ja wieder, Eric") with options 90-92
+0x1D9 ROOM39_LEFT_PYRAMID_AT_REST  # medium: init 1; cleared when pyramid 0x14 is pushed in sequence, set again on reset ("Die Pyramide ist blockiert.")
+0x1DA ROOM39_RIGHT_PYRAMID_AT_REST  # medium: init 1; same for pyramid 0x15
+0x1DB REPORTED_RUMOR_TO_WACHLEITER  # high: Wachleiter dialog 13 No.9 ("Dafür erhältst Du eine Belohnung von 50 Folint !")
+0x1DC STINK_MUSHROOM_PRANK_PENDING  # high: dialog 13 No.5 ("Ich hab hier einen klitzekleinen Stinkpilz..."); the next Room2F entry from room 25 starts rebels dialog 14 and clears it; Wachleiter entry 0xC
+0x1DD ARRIVED_IN_SEKAMIDOOR_WITH_MAOMI  # medium: Room20 first-arrival cutscene from room 33 sets it (dialog 90); Maomi hidden in Room2C; Room20 mask
+0x1DE GOT_BREEDER_CONVENTION_TICKET  # high: stable master dialog 40 No.7 ("Gut, stimmt. Hier ist Deine Eintrittskarte.")
+0x1DF MET_DRAKKEN_OFFICER  # high: officer dialog 17 No.1 ("Was willst Du hier, Kerl ?"); Room3Ca entry node 2
+0x1E0 OFFICER_COMPLAINTS_EXHAUSTED  # low: dialog 17 No.10 resets 0x1E1-0x1E3 and sets this; option selection
+0x1E1 OFFICER_COMPLAINED_NUT_PRICE  # medium: 17 No.2 ("Ihr zahlt für die Golaanüsse zu wenig !")
+0x1E2 OFFICER_ASKED_ENLISTING  # medium: 17 No.3 ("Wie ist das eigentlich mit dem Verpflichten hier...?")
+0x1E3 OFFICER_COMPLAINED_SHIP_NOISE  # medium: 17 No.4 ("Eure blöden Raumschiffe machen so einen Krach !")
+0x1E4 OFFICER_CLAIMED_BARRACK_FIRE  # medium: 17 No.5 ("Die Baracke am Flugfeld steht in Flammen !")
+0x1E5 RETURNED_KEY_TO_OFFICER  # high: 17 No.14 item 47 (key) handed back ("Ja, hier ist er..."); entry node 2
+0x1E6 ASKED_LECTURER_ABOUT_WILD_DRAGONS  # medium: dialog 38 No.23 (Room25b lecture: "Der junge Mann da drüben - mit dem komischen Hut !"); unlocks Ginbart dialog 67 option 31
+0x1E7 ROOM37_AIR_TIMER  # high: counter, +1 every 70 frames underwater; at 3 "Mir geht langsam die Luft aus...!", at 5 "...jetzt muß ich aber hoch...", at 7 forced to surface (unless 0x1FC); reset on entry
+0x1E8 ROOM36_NOTICED_SOMETHING_IN_BUSHES  # medium: look at "Büsche" from the far shore sets it ("Hm..."); enables the item use on the bushes
+0x1E9 ROOM36_BUSHES_CLEARED  # medium: item on bushes: "Hei ! Was erblickt da mein Auge...?"; reveals a pyramid; also picks the exit anim
+0x1EA ROOM3A_PYRAMID_A_PUSHED  # medium: Room3A push pyramid 0x1A (clears 0x1ED); prerequisite for 0x1C
+0x1EB ROOM3A_PYRAMID_C_PUSHED  # medium: push pyramid 0x1C (needs 0x1EA, clears 0x1EF); else "Die Pyramide ist blockiert."
+0x1EC ROOM3A_GEM_REVEALED  # high: push pyramid 0x1B (needs 0x1EB); "Ein kleiner Edelstein." vs "Sieht so aus, als wäre da..."; allows taking it
+0x1ED ROOM3A_PYRAMID_A_UP  # medium: init 1, cleared by the push; Room3AObjects anim
+0x1EE ROOM3A_PYRAMID_B_UP  # medium: init 1, cleared by the push of 0x1B
+0x1EF ROOM3A_PYRAMID_C_UP  # medium: init 1, cleared by the push of 0x1C
+0x1F0 ROOM3A_GEM_TAKEN  # high: take "Edelstein" 0x1E from position 1 (sets 0x12D); Room3AObjects stops drawing it
+0x1F1 MAOMI_STAYS_WITH_GUSMAR  # high: Maomi dialog 26 No.5-No.7 ("Ich werde zusammen mit Gusmar ... Wir warten hier auf Dich"); Room20b entry node 0xC
+0x1F2 SEKAMIDOOR_PARTING_TALK_DONE  # low: set at many Gusmar 24 / Maomi 26 farewell events; never tested
+0x1F3 ROOM20_QUELTHAN_SEQ_DONE  # low: set only, together with 0x193/0x190 (dialog 25 No.5)
+0x1F4 ROOM35_LOOKED_AT_PYRAMID  # high: first look "Was ist denn das...?" sets it; then "Eine Pyramide aus Stein."
+0x1F5 ROOM35_PYRAMID_UP  # high: init 1; cleared when the Room35 pyramid is pushed (needs 0x1F6): "Holla ! Jetzt passiert endlich was... !"
+0x1F6 ROOM36_PYRAMID1_PRESSED  # high: Room36 push pyramid 0x1C ("Na bitte...!"); enables the Room35 push
+0x1F7 ROOM35_PYRAMID_PRESSED  # high: set by the Room35 push; enables Room36 pyramid 0x1D, else "Hm. Drücken geht nicht, wie`s scheint..."
+0x1F8 ROOM36_PYRAMID2_UP  # high: init 1; cleared by the push of pyramid 0x1D ("Na bitte...", sets 0x1D1)
+0x1F9 ROOM36_PYRAMID1_REVEALED  # medium: set when the bushes are cleared (pyramid visible and pushable); cleared when it is pressed
+0x1FA ROOM35_ASK_ZEP_WARNING_1  # medium: toggled by using the air bean in Room35 without asking Zep: "Hm. Vielleicht sollte ich vorher Zep lieber fragen...?"
+0x1FB ROOM35_ASK_ZEP_WARNING_2  # medium: second warning "Vielleicht sollte ich WIRKLICH Zep lieber fragen...!?"; the next use runs the fatal bean sequence
+0x1FC ATE_AIR_BEAN_UNDERWATER  # high: Room37 use item 0x3A: "Puuh... das ist echt starker Tobak !"; disables the air timer and allows the tunnel to 0x39
+0x1FD MAOMI_DEFENDED_HER_LOOKS  # low: Maomi dialog 26 No.3 ("Naja - so auffällig ist sie nun auch wieder nicht !"); tested at No.4
+0x1FE MAOMI_TOLD_STABLEMASTER_VANISHED  # low: 26 No.9 ("Der Stallmeister von Südmeerfleck ist verschwunden !"); set only
+0x1FF ROOM26_BOUGHT_CAN  # high: shop dialog 39 No.13/No.17 ("Hier ist Deine komische Dose"); Room26 shelf anim at "Dose"
+0x200 ROOM26_BOUGHT_CREAM_PIES  # high: 39 No.11 ("Hier, nimm alle beide !" Sahnetorten); shelf anim
+0x201 ROOM26_BOUGHT_LECTURE_TICKET  # medium: 39 No.6 ("Ich verkauf` nicht viele davon... Vorträgen"); shelf anim at "Karte"
+0x202 MAOMI_FAREWELL_DONE  # low: Maomi dialog 28 No.3 (parting with Maomi and Gusmar); set only
+0x203 ROOM22_MIRROR_CUTSCENE_PENDING  # high: transient: dialog 27 No.6 ("Gusmar hat die 3 Spiegel eingesetzt"); Room22Objects plays the cutscene, clears it, sets 0x18F/0x195/0x206
+0x204 SAW_LIGHTBEAM_ON_STATUE  # low: dialog 95 No.1 ("Der Lichtstrahl zeigt genau auf die alte Statue..."); set only
+0x205 ROOM22_ESCAPE_CUTSCENE_PENDING  # high: transient: dialog 96 No.1 ("lauft, was ihr könnt"); Room22Enter/Objects play the sequence, chapter 8, clear it
+0x206 ROOM20_LIGHTBEAM_DIALOG_PENDING  # high: transient: set by the Room22 mirror cutscene; the next Room20 entry starts dialog 0x5F (95) and clears it
+0x207 TOOK_CRYSTAL_FROM_STATUE  # high: Room21 take "funkelndes Etwas" (crystal) sets it (clears 0x195); Room20 return then starts dialog 0x1C
+0x208 CRYSTAL_DELIVERED_TO_CAL  # high: dialog 29 No.2 ("Du hast den Leuchtenden Kristall gefunden, und ihn Cal übergeben !"); Room20 switches to variant Room20a (LoadRoom/MapScreen/RunCurrentRoom)
+0x209 FIRST_MULLOOH_RIDE_DONE  # high: Room32 Mullooh ride sets chapter 12 once and this flag
+0x20A ROOM17_ARRESTED_SCENE_PENDING  # medium: Drakken dialog 69 No.2 ("einer von diesen Super-Frechlingen aus Akrania"); Room17 shows the captured layout and starts dialog 48 (cleared at 48 No.2 "Pssst ! Leise jetzt !"); LoadRoom shows the "HW" fullscreen picture

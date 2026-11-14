@@ -74,7 +74,13 @@ def catalogue_names(text):
         d = v - best[0]
         nm = best[1] if not d else '%s + %s' % (best[1], '%d' % d if d < 10 else '0x%X' % d)
         return m.group(1) + nm + m.group(3)
-    return re.sub(r'(\bc\.[gs](?:8|16|32)\()0x([0-9A-Fa-f]{2,4})([,)])', gn, text)
+    text = re.sub(r'(\bc\.[gs](?:8|16|32)\()0x([0-9A-Fa-f]{2,4})([,)])', gn, text)
+    # story flags by the names of tools/flags.txt
+    import gen_flags
+    fl = {off: name for off, name, _ in gen_flags.load()}
+    return re.sub(r'\bg_flags \+ (0x[0-9A-Fa-f]+|\d+)(?=[,)])',
+                  lambda m: 'g_flags + flag::' + fl[int(m.group(1), 0)] if int(m.group(1), 0) in fl
+                  else m.group(0), text)
 
 
 def addr_of(tok):
