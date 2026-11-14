@@ -30,10 +30,8 @@ void sub_1_000A(Ctx &c) {
 	if ((ax & 0xFF) >= 0x80) {
 		if ((uint8_t)(c.g8(g_key) + 0x80) == (ax & 0xFF)) {
 			c.s8(g_key, ax & 0xFF);
-		} else {
-			if ((uint8_t)(c.g8(g_mouseButton + 1) + 0x80) == (ax & 0xFF)) {
-				c.s8(g_mouseButton + 1, ax & 0xFF);
-			}
+		} else if ((uint8_t)(c.g8(g_mouseButton + 1) + 0x80) == (ax & 0xFF)) {
+			c.s8(g_mouseButton + 1, ax & 0xFF);
 		}
 	} else {
 		if ((ax & 0xFF) != c.g8(g_key)) {
@@ -352,8 +350,20 @@ L_0780:
 				c.callFar(25, 0x08E9, Args().p(c.ds(g_output))); // SYS_WriteLn
 				c.callFar(20, 0x0A17, Args().w(0x7D0)); // Delay
 				ax = (uint16_t)c.callImport("RTM", 35, Args().p(c.ds(0x10)).w(0xF).w(0x4240));
-				if (ax) {
-					if (ax != 1) {
+				if (!ax) {
+					c.callFar(25, 0x0A0D, Args().p(c.ds(g_output)).p(P(c.m.segSel[SEG], 0x27B)) /* "Swap-File geöffnet (1 MB) !" */.w(0)); // SYS_WriteStr
+					c.callFar(25, 0x08E9, Args().p(c.ds(g_output))); // SYS_WriteLn
+					goto L_0841;
+				} else {
+					if (ax == 1) {
+						c.callFar(25, 0x0A0D, Args().p(c.ds(g_output)).p(P(c.m.segSel[SEG], 0x297)) /* "Nicht genug Festplatten-Speicher für SWAP-File !" */.w(0)); // SYS_WriteStr
+						c.callFar(25, 0x08E9, Args().p(c.ds(g_output))); // SYS_WriteLn
+						c.callFar(25, 0x0A0D, Args().p(c.ds(g_output)).p(P(c.m.segSel[SEG], 0x2C8)) /* "Sie brauchen noch 1 MB Festplatten-Speicher für SWAP-File !" */.w(0)); // SYS_WriteStr
+						c.callFar(25, 0x08E9, Args().p(c.ds(g_output))); // SYS_WriteLn
+						ax = 0;
+						c.callRegs(25, 0x0271, true, r); // SYS_Halt
+						return;
+					} else {
 						if (ax != 0x22) {
 L_0841:
 							c.callFar(20, 0x0A17, Args().w(0x3E8)); // Delay
@@ -371,24 +381,18 @@ L_0850:
 								c.s16(g_winSize32M1, ax);
 								c.s16(0x34, 0);
 								ax = c.g16(g_vesaReadWin);
-								if (ax) {
-									if (ax != 3) {
-										if (ax != 5) {
-											if (ax == 7) {
-												c.s16(g_vesaReadWin, 0);
-												c.s16(g_vesaWriteWin, 0);
-											}
-										} else {
-											c.s16(g_vesaReadWin, 1);
-											c.s16(g_vesaWriteWin, 0);
-										}
-									} else {
-										c.s16(g_vesaReadWin, 0);
-										c.s16(g_vesaWriteWin, 1);
-									}
-								} else {
+								if (!ax) {
 									c.s16(g_vesaReadWin, 1);
 									c.s16(g_vesaWriteWin, 1);
+								} else if (ax == 3) {
+									c.s16(g_vesaReadWin, 0);
+									c.s16(g_vesaWriteWin, 1);
+								} else if (ax == 5) {
+									c.s16(g_vesaReadWin, 1);
+									c.s16(g_vesaWriteWin, 0);
+								} else if (ax == 7) {
+									c.s16(g_vesaReadWin, 0);
+									c.s16(g_vesaWriteWin, 0);
 								}
 								c.callFar(25, 0x0B86, Args().p(c.ds(0x27D6))); // SYS_Close
 								c.callFar(25, 0x0ACA, Args().p(c.ds(0x27D6)).p(P(c.m.segSel[SEG], 0x36C)) /* "hw.001" */); // SYS_Assign
@@ -652,19 +656,7 @@ L_09D2:
 							c.callRegs(25, 0x0271, true, r); // SYS_Halt
 							return;
 						}
-					} else {
-						c.callFar(25, 0x0A0D, Args().p(c.ds(g_output)).p(P(c.m.segSel[SEG], 0x297)) /* "Nicht genug Festplatten-Speicher für SWAP-File !" */.w(0)); // SYS_WriteStr
-						c.callFar(25, 0x08E9, Args().p(c.ds(g_output))); // SYS_WriteLn
-						c.callFar(25, 0x0A0D, Args().p(c.ds(g_output)).p(P(c.m.segSel[SEG], 0x2C8)) /* "Sie brauchen noch 1 MB Festplatten-Speicher für SWAP-File !" */.w(0)); // SYS_WriteStr
-						c.callFar(25, 0x08E9, Args().p(c.ds(g_output))); // SYS_WriteLn
-						ax = 0;
-						c.callRegs(25, 0x0271, true, r); // SYS_Halt
-						return;
 					}
-				} else {
-					c.callFar(25, 0x0A0D, Args().p(c.ds(g_output)).p(P(c.m.segSel[SEG], 0x27B)) /* "Swap-File geöffnet (1 MB) !" */.w(0)); // SYS_WriteStr
-					c.callFar(25, 0x08E9, Args().p(c.ds(g_output))); // SYS_WriteLn
-					goto L_0841;
 				}
 			} else {
 				if ((int16_t)dx <= 0x35) {
@@ -708,46 +700,38 @@ void sub_1_3D20(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	ax = c.g16(g_verb);
-	if (ax != 0x63) {
-		if (ax != 1) {
-			if (ax != 3) {
-				c.callRegs(22, 0x4773, true, r); // DefaultResponse
-			} else {
-				ax = c.g16(g_action);
-				if (ax == 0x12) {
-					c.callFar(19, 0x76DF, Args().w(0x3E).w(2).w(0x1B).w(0).w(0).w(0).w(0)); // StartDialog
-					ax = (uint16_t)c.cpu.r[R_AX];
-					dx = (uint16_t)c.cpu.r[R_DX];
-					bx = (uint16_t)c.cpu.r[R_BX];
-					cx = (uint16_t)c.cpu.r[R_CX];
-					si = (uint16_t)c.cpu.r[R_SI];
-					di = (uint16_t)c.cpu.r[R_DI];
-				}
-			}
-		} else {
-			ax = c.g16(g_action);
-			if (ax != 0x12) {
-				if (ax != 0x13) {
-					if (ax != 0x14) {
-						c.callRegs(22, 0x4773, true, r); // DefaultResponse
-					} else {
-						di = 0x3CD7;
-						c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x3CFD)) /* "Da gehts zurück in die Wirtsstube." */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */); // Say
-					}
-				} else {
-					di = 0x3CD7;
-					c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x3CD8)) /* "Da sind wohl die Zimmer der Pension." */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */); // Say
-				}
-			} else {
-				di = 0x3CD7;
-				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x3CB5)) /* "Tja, ich weiß gut, wer das ist..." */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */); // Say
-			}
-		}
-	} else {
+	if (ax == 0x63) {
 		ax = c.g16(g_action);
 		if (ax == 0x14) {
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, 0x2D);
+		}
+	} else if (ax == 1) {
+		ax = c.g16(g_action);
+		if (ax == 0x12) {
+			di = 0x3CD7;
+			c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x3CB5)) /* "Tja, ich weiß gut, wer das ist..." */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */); // Say
+		} else if (ax == 0x13) {
+			di = 0x3CD7;
+			c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x3CD8)) /* "Da sind wohl die Zimmer der Pension." */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */); // Say
+		} else if (ax != 0x14) {
+			c.callRegs(22, 0x4773, true, r); // DefaultResponse
+		} else {
+			di = 0x3CD7;
+			c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x3CFD)) /* "Da gehts zurück in die Wirtsstube." */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */); // Say
+		}
+	} else if (ax != 3) {
+		c.callRegs(22, 0x4773, true, r); // DefaultResponse
+	} else {
+		ax = c.g16(g_action);
+		if (ax == 0x12) {
+			c.callFar(19, 0x76DF, Args().w(0x3E).w(2).w(0x1B).w(0).w(0).w(0).w(0)); // StartDialog
+			ax = (uint16_t)c.cpu.r[R_AX];
+			dx = (uint16_t)c.cpu.r[R_DX];
+			bx = (uint16_t)c.cpu.r[R_BX];
+			cx = (uint16_t)c.cpu.r[R_CX];
+			si = (uint16_t)c.cpu.r[R_SI];
+			di = (uint16_t)c.cpu.r[R_DI];
 		}
 	}
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
@@ -1031,140 +1015,160 @@ void LoadRoom(Ctx &c) {
 	cx = (uint16_t)c.cpu.r[R_CX];
 	si = (uint16_t)c.cpu.r[R_SI];
 	ax = (ax & 0xFF00) | c.argB(18);
-	if ((ax & 0xFF) != 1) {
-		if ((ax & 0xFF) != 2) {
-			if ((ax & 0xFF) != 3) {
-				if ((ax & 0xFF) != 4) {
-					if ((ax & 0xFF) != 6) {
-						if ((ax & 0xFF) != 7) {
-							if ((ax & 0xFF) != 8) {
-								if ((ax & 0xFF) != 9) {
+	if ((ax & 0xFF) == 1) {
+		c.callRegs(20, 0x0098, true, r, Args().w(1)); // sub_20_0098
+	} else {
+		if ((ax & 0xFF) == 2) {
+			c.callRegs(18, 0x3B4B, true, r, Args().w(1)); // Room02Objects
+		} else {
+			if ((ax & 0xFF) == 3) {
+				c.callRegs(18, 0x3326, true, r, Args().w(1)); // Room03Objects
+			} else {
+				if ((ax & 0xFF) == 4) {
+					c.callRegs(18, 0x2F3B, true, r, Args().w(1)); // Room04Objects
+				} else {
+					if ((ax & 0xFF) == 6) {
+						c.callRegs(18, 0x2C6F, true, r, Args().w(1)); // Room06Objects
+					} else {
+						if ((ax & 0xFF) == 7) {
+							c.callRegs(18, 0x271F, true, r, Args().w(1)); // Room07Objects
+						} else {
+							if ((ax & 0xFF) == 8) {
+								c.callRegs(18, 0x23B6, true, r, Args().w(1)); // Room08Objects
+							} else {
+								if ((ax & 0xFF) == 9) {
+									c.callRegs(18, 0x1BBC, true, r, Args().w(1)); // Room09Objects
+								} else {
 									if ((ax & 0xFF) != 0xA) {
-										if ((ax & 0xFF) != 0xB) {
-											if ((ax & 0xFF) != 0xC) {
-												if ((ax & 0xFF) != 0xD) {
-													if ((ax & 0xFF) != 0xE) {
+										if ((ax & 0xFF) == 0xB) {
+											c.callRegs(18, 0x161C, true, r, Args().w(1)); // Room0BObjects
+										} else {
+											if ((ax & 0xFF) == 0xC) {
+												c.callRegs(18, 0x0EDC, true, r, Args().w(1)); // Room0CObjects
+											} else {
+												if ((ax & 0xFF) == 0xD) {
+													c.callRegs(18, 0x09D4, true, r, Args().w(1)); // Room0DObjects
+												} else {
+													if ((ax & 0xFF) == 0xE) {
+														c.callRegs(18, 0x04B9, true, r, Args().w(1)); // Room0EObjects
+													} else {
 														if ((ax & 0xFF) != 0xF) {
-															if ((ax & 0xFF) != 0x10) {
-																if ((ax & 0xFF) != 0x11) {
-																	if ((ax & 0xFF) != 0x12) {
-																		if ((ax & 0xFF) != 0x13) {
-																			if ((ax & 0xFF) != 0x14) {
-																				if ((ax & 0xFF) != 0x15) {
-																					if ((ax & 0xFF) != 0x16) {
-																						if ((ax & 0xFF) != 0x17) {
-																							if ((ax & 0xFF) != 0x18) {
-																								if ((ax & 0xFF) != 0x19) {
-																									if ((ax & 0xFF) != 0x1A) {
-																										if ((ax & 0xFF) != 0x1B) {
-																											if ((ax & 0xFF) != 0x1C) {
-																												if ((ax & 0xFF) != 0x1D) {
-																													if ((ax & 0xFF) != 0x1E) {
-																														if ((ax & 0xFF) != 0x1F) {
+															if ((ax & 0xFF) == 0x10) {
+																c.callRegs(17, 0x3774, true, r, Args().w(1)); // Room10Objects
+															} else {
+																if ((ax & 0xFF) == 0x11) {
+																	c.callRegs(17, 0x32D1, true, r, Args().w(1)); // Room11Objects
+																} else {
+																	if ((ax & 0xFF) == 0x12) {
+																		c.callRegs(17, 0x2DFC, true, r, Args().w(1)); // Room12Objects
+																	} else {
+																		if ((ax & 0xFF) == 0x13) {
+																			c.callRegs(17, 0x29FF, true, r, Args().w(1)); // Room13Objects
+																		} else {
+																			if ((ax & 0xFF) == 0x14) {
+																				c.callRegs(17, 0x23FF, true, r, Args().w(1)); // Room14Objects
+																			} else {
+																				if ((ax & 0xFF) == 0x15) {
+																					c.callRegs(17, 0x2110, true, r, Args().w(1)); // Room15Objects
+																				} else {
+																					if ((ax & 0xFF) == 0x16) {
+																						c.callRegs(17, 0x1BB7, true, r, Args().w(1)); // Room16Objects
+																					} else {
+																						if ((ax & 0xFF) == 0x17) {
+																							c.callRegs(17, 0x169C, true, r, Args().w(1)); // Room17Objects
+																						} else {
+																							if ((ax & 0xFF) == 0x18) {
+																								c.callRegs(15, 0x3205, true, r, Args().w(1)); // Room18Objects
+																							} else {
+																								if ((ax & 0xFF) == 0x19) {
+																									c.callRegs(15, 0x2D11, true, r, Args().w(1)); // Room19Objects
+																								} else {
+																									if ((ax & 0xFF) == 0x1A) {
+																										c.callRegs(15, 0x28FF, true, r, Args().w(1)); // Room1AObjects
+																									} else {
+																										if ((ax & 0xFF) == 0x1B) {
+																											c.callRegs(17, 0x0FB2, true, r, Args().w(1)); // Room1BObjects
+																										} else {
+																											if ((ax & 0xFF) == 0x1C) {
+																												c.callRegs(17, 0x0C20, true, r, Args().w(1)); // Room1CObjects
+																											} else {
+																												if ((ax & 0xFF) == 0x1D) {
+																													c.callRegs(17, 0x0978, true, r, Args().w(1)); // Room1DObjects
+																												} else {
+																													if ((ax & 0xFF) == 0x1E) {
+																														c.callRegs(17, 0x04E2, true, r, Args().w(1)); // Room1EObjects
+																													} else {
+																														if ((ax & 0xFF) == 0x1F) {
+																															c.callRegs(14, 0x18B3, true, r, Args().w(1)); // Room1FObjects
+																														} else {
 																															if ((ax & 0xFF) != 0x20) {
-																																if ((ax & 0xFF) != 0x21) {
-																																	if ((ax & 0xFF) != 0x22) {
-																																		if ((ax & 0xFF) != 0x23) {
-																																			if ((ax & 0xFF) != 0x24) {
+																																if ((ax & 0xFF) == 0x21) {
+																																	c.callRegs(14, 0x0D55, true, r, Args().w(1)); // Room21Objects
+																																} else {
+																																	if ((ax & 0xFF) == 0x22) {
+																																		c.callRegs(14, 0x0B39, true, r, Args().w(1)); // Room22Objects
+																																	} else {
+																																		if ((ax & 0xFF) == 0x23) {
+																																			c.callRegs(17, 0x003E, true, r, Args().w(1)); // Room23Objects
+																																		} else {
+																																			if ((ax & 0xFF) == 0x24) {
+																																				c.callRegs(16, 0x382E, true, r, Args().w(1)); // Room24Objects
+																																			} else {
 																																				if ((ax & 0xFF) != 0x25) {
-																																					if ((ax & 0xFF) != 0x26) {
-																																						if ((ax & 0xFF) != 0x27) {
-																																							if ((ax & 0xFF) != 0x28) {
-																																								if ((ax & 0xFF) != 0x29) {
-																																									if ((ax & 0xFF) != 0x2A) {
-																																										if ((ax & 0xFF) != 0x2B) {
-																																											if ((ax & 0xFF) != 0x2C) {
-																																												if ((ax & 0xFF) != 0x2D) {
-																																													if ((ax & 0xFF) != 0x2E) {
-																																														if ((ax & 0xFF) != 0x2F) {
-																																															if ((ax & 0xFF) != 0x30) {
-																																																if ((ax & 0xFF) != 0x31) {
-																																																	if ((ax & 0xFF) != 0x32) {
-																																																		if ((ax & 0xFF) != 0x33) {
-																																																			if ((ax & 0xFF) != 0x34) {
-																																																				if ((ax & 0xFF) != 0x35) {
-																																																					if ((ax & 0xFF) != 0x36) {
-																																																						if ((ax & 0xFF) != 0x37) {
-																																																							if ((ax & 0xFF) != 0x39) {
-																																																								if ((ax & 0xFF) != 0x3A) {
-																																																									if ((ax & 0xFF) != 0x3C) {
-																																																										if ((ax & 0xFF) != 0x3D) {
-																																																											if ((ax & 0xFF) == 0x3E) {
-																																																												c.callRegs(15, 0x376D, true, r, Args().w(1)); // Room3EObjects
-																																																											}
-																																																										} else {
-																																																											c.callRegs(12, 0x3A58, true, r, Args().w(1)); // sub_12_3A58
-																																																										}
-																																																									} else {
-																																																										if (!c.g8(g_flags + 0x1C7)) {
-																																																											c.callRegs(15, 0x0C86, true, r, Args().w(1)); // Room3CbObjects
-																																																										} else {
-																																																											c.callRegs(14, 0x0132, true, r, Args().w(1)); // Room3CaObjects
-																																																										}
-																																																									}
-																																																								} else {
-																																																									c.callRegs(14, 0x2080, true, r, Args().w(1)); // Room3AObjects
-																																																								}
-																																																							} else {
-																																																								c.callRegs(14, 0x2FF8, true, r, Args().w(1)); // Room39Objects
-																																																							}
-																																																						} else {
-																																																							c.callRegs(14, 0x34AA, true, r, Args().w(1)); // Room37Objects
-																																																						}
-																																																					} else {
-																																																						c.callRegs(15, 0x0033, true, r, Args().w(1)); // Room36Objects
-																																																					}
-																																																				} else {
-																																																					c.callRegs(14, 0x3A0B, true, r, Args().w(1)); // Room35Objects
-																																																				}
-																																																			} else {
-																																																				c.callRegs(15, 0x39B9, true, r, Args().w(1)); // Room34Objects
-																																																			}
-																																																		} else {
-																																																			c.callRegs(15, 0x3C30, true, r, Args().w(1)); // Room33Objects
-																																																		}
-																																																	} else {
-																																																		c.callRegs(16, 0x0027, true, r, Args().w(1)); // Room32Objects
-																																																	}
-																																																} else {
-																																																	c.callRegs(16, 0x0493, true, r, Args().w(1)); // Room31Objects
-																																																}
-																																															} else {
-																																																c.callRegs(16, 0x080F, true, r, Args().w(1)); // Room30Objects
-																																															}
-																																														} else {
-																																															c.callRegs(15, 0x2596, true, r, Args().w(1)); // Room2FObjects
-																																														}
-																																													} else {
-																																														c.callRegs(15, 0x1E68, true, r, Args().w(1)); // Room2EObjects
-																																													}
-																																												} else {
-																																													c.callRegs(15, 0x20FD, true, r, Args().w(1)); // Room2DObjects
-																																												}
-																																											} else {
-																																												c.callRegs(16, 0x0F06, true, r, Args().w(1)); // Room2CObjects
-																																											}
-																																										} else {
-																																											c.callRegs(16, 0x1639, true, r, Args().w(1)); // Room2BObjects
-																																										}
-																																									} else {
-																																										c.callRegs(15, 0x1AC2, true, r, Args().w(1)); // Room2AObjects
-																																									}
-																																								} else {
-																																									c.callRegs(15, 0x15D5, true, r, Args().w(1)); // Room29Objects
-																																								}
-																																							} else {
-																																								if (!c.g8(g_flags + 0x15B)) {
-																																									c.callRegs(16, 0x19B4, true, r, Args().w(1)); // Room28bObjects
-																																								} else {
-																																									c.callRegs(14, 0x1B1F, true, r, Args().w(1)); // Room28aObjects
-																																								}
-																																							}
-																																						} else {
-																																							c.callRegs(16, 0x1EEE, true, r, Args().w(1)); // Room27Objects
-																																						}
-																																					} else {
+																																					if ((ax & 0xFF) == 0x26) {
 																																						c.callRegs(16, 0x2397, true, r, Args().w(1)); // Room26Objects
+																																					} else if ((ax & 0xFF) == 0x27) {
+																																						c.callRegs(16, 0x1EEE, true, r, Args().w(1)); // Room27Objects
+																																					} else if ((ax & 0xFF) != 0x28) {
+																																						if ((ax & 0xFF) == 0x29) {
+																																							c.callRegs(15, 0x15D5, true, r, Args().w(1)); // Room29Objects
+																																						} else if ((ax & 0xFF) == 0x2A) {
+																																							c.callRegs(15, 0x1AC2, true, r, Args().w(1)); // Room2AObjects
+																																						} else if ((ax & 0xFF) == 0x2B) {
+																																							c.callRegs(16, 0x1639, true, r, Args().w(1)); // Room2BObjects
+																																						} else if ((ax & 0xFF) == 0x2C) {
+																																							c.callRegs(16, 0x0F06, true, r, Args().w(1)); // Room2CObjects
+																																						} else if ((ax & 0xFF) == 0x2D) {
+																																							c.callRegs(15, 0x20FD, true, r, Args().w(1)); // Room2DObjects
+																																						} else if ((ax & 0xFF) == 0x2E) {
+																																							c.callRegs(15, 0x1E68, true, r, Args().w(1)); // Room2EObjects
+																																						} else if ((ax & 0xFF) == 0x2F) {
+																																							c.callRegs(15, 0x2596, true, r, Args().w(1)); // Room2FObjects
+																																						} else if ((ax & 0xFF) == 0x30) {
+																																							c.callRegs(16, 0x080F, true, r, Args().w(1)); // Room30Objects
+																																						} else if ((ax & 0xFF) == 0x31) {
+																																							c.callRegs(16, 0x0493, true, r, Args().w(1)); // Room31Objects
+																																						} else if ((ax & 0xFF) == 0x32) {
+																																							c.callRegs(16, 0x0027, true, r, Args().w(1)); // Room32Objects
+																																						} else if ((ax & 0xFF) == 0x33) {
+																																							c.callRegs(15, 0x3C30, true, r, Args().w(1)); // Room33Objects
+																																						} else if ((ax & 0xFF) == 0x34) {
+																																							c.callRegs(15, 0x39B9, true, r, Args().w(1)); // Room34Objects
+																																						} else if ((ax & 0xFF) == 0x35) {
+																																							c.callRegs(14, 0x3A0B, true, r, Args().w(1)); // Room35Objects
+																																						} else if ((ax & 0xFF) == 0x36) {
+																																							c.callRegs(15, 0x0033, true, r, Args().w(1)); // Room36Objects
+																																						} else if ((ax & 0xFF) == 0x37) {
+																																							c.callRegs(14, 0x34AA, true, r, Args().w(1)); // Room37Objects
+																																						} else if ((ax & 0xFF) == 0x39) {
+																																							c.callRegs(14, 0x2FF8, true, r, Args().w(1)); // Room39Objects
+																																						} else if ((ax & 0xFF) == 0x3A) {
+																																							c.callRegs(14, 0x2080, true, r, Args().w(1)); // Room3AObjects
+																																						} else if ((ax & 0xFF) != 0x3C) {
+																																							if ((ax & 0xFF) == 0x3D) {
+																																								c.callRegs(12, 0x3A58, true, r, Args().w(1)); // sub_12_3A58
+																																							} else if ((ax & 0xFF) == 0x3E) {
+																																								c.callRegs(15, 0x376D, true, r, Args().w(1)); // Room3EObjects
+																																							}
+																																						} else if (!c.g8(g_flags + 0x1C7)) {
+																																							c.callRegs(15, 0x0C86, true, r, Args().w(1)); // Room3CbObjects
+																																						} else {
+																																							c.callRegs(14, 0x0132, true, r, Args().w(1)); // Room3CaObjects
+																																						}
+																																					} else if (!c.g8(g_flags + 0x15B)) {
+																																						c.callRegs(16, 0x19B4, true, r, Args().w(1)); // Room28bObjects
+																																					} else {
+																																						c.callRegs(14, 0x1B1F, true, r, Args().w(1)); // Room28aObjects
 																																					}
 																																				} else {
 																																					if (c.g8(g_flags + 0xB6)) {
@@ -1181,122 +1185,52 @@ L_3D57:
 																																						}
 																																					}
 																																				}
-																																			} else {
-																																				c.callRegs(16, 0x382E, true, r, Args().w(1)); // Room24Objects
 																																			}
-																																		} else {
-																																			c.callRegs(17, 0x003E, true, r, Args().w(1)); // Room23Objects
 																																		}
-																																	} else {
-																																		c.callRegs(14, 0x0B39, true, r, Args().w(1)); // Room22Objects
 																																	}
-																																} else {
-																																	c.callRegs(14, 0x0D55, true, r, Args().w(1)); // Room21Objects
 																																}
+																															} else if (!c.g8(g_flags + 0x208)) {
+																																c.callRegs(14, 0x0FB4, true, r, Args().w(1)); // Room20Objects
 																															} else {
-																																if (!c.g8(g_flags + 0x208)) {
-																																	c.callRegs(14, 0x0FB4, true, r, Args().w(1)); // Room20Objects
-																																} else {
-																																	c.callRegs(11, 0x3CFF, true, r, Args().w(1)); // sub_11_3CFF
-																																}
+																																c.callRegs(11, 0x3CFF, true, r, Args().w(1)); // sub_11_3CFF
 																															}
-																														} else {
-																															c.callRegs(14, 0x18B3, true, r, Args().w(1)); // Room1FObjects
 																														}
-																													} else {
-																														c.callRegs(17, 0x04E2, true, r, Args().w(1)); // Room1EObjects
 																													}
-																												} else {
-																													c.callRegs(17, 0x0978, true, r, Args().w(1)); // Room1DObjects
 																												}
-																											} else {
-																												c.callRegs(17, 0x0C20, true, r, Args().w(1)); // Room1CObjects
 																											}
-																										} else {
-																											c.callRegs(17, 0x0FB2, true, r, Args().w(1)); // Room1BObjects
 																										}
-																									} else {
-																										c.callRegs(15, 0x28FF, true, r, Args().w(1)); // Room1AObjects
 																									}
-																								} else {
-																									c.callRegs(15, 0x2D11, true, r, Args().w(1)); // Room19Objects
 																								}
-																							} else {
-																								c.callRegs(15, 0x3205, true, r, Args().w(1)); // Room18Objects
 																							}
-																						} else {
-																							c.callRegs(17, 0x169C, true, r, Args().w(1)); // Room17Objects
 																						}
-																					} else {
-																						c.callRegs(17, 0x1BB7, true, r, Args().w(1)); // Room16Objects
 																					}
-																				} else {
-																					c.callRegs(17, 0x2110, true, r, Args().w(1)); // Room15Objects
 																				}
-																			} else {
-																				c.callRegs(17, 0x23FF, true, r, Args().w(1)); // Room14Objects
 																			}
-																		} else {
-																			c.callRegs(17, 0x29FF, true, r, Args().w(1)); // Room13Objects
 																		}
-																	} else {
-																		c.callRegs(17, 0x2DFC, true, r, Args().w(1)); // Room12Objects
 																	}
-																} else {
-																	c.callRegs(17, 0x32D1, true, r, Args().w(1)); // Room11Objects
 																}
-															} else {
-																c.callRegs(17, 0x3774, true, r, Args().w(1)); // Room10Objects
 															}
+														} else if (!c.g8(g_flags + 0x166)) {
+															c.callRegs(18, 0x001F, true, r, Args().w(1)); // Room0FbObjects
 														} else {
-															if (!c.g8(g_flags + 0x166)) {
-																c.callRegs(18, 0x001F, true, r, Args().w(1)); // Room0FbObjects
-															} else {
-																c.callRegs(17, 0x393D, true, r, Args().w(1)); // Room0FaObjects
-															}
+															c.callRegs(17, 0x393D, true, r, Args().w(1)); // Room0FaObjects
 														}
-													} else {
-														c.callRegs(18, 0x04B9, true, r, Args().w(1)); // Room0EObjects
 													}
-												} else {
-													c.callRegs(18, 0x09D4, true, r, Args().w(1)); // Room0DObjects
 												}
-											} else {
-												c.callRegs(18, 0x0EDC, true, r, Args().w(1)); // Room0CObjects
 											}
-										} else {
-											c.callRegs(18, 0x161C, true, r, Args().w(1)); // Room0BObjects
 										}
+									} else if (!c.g8(g_flags + 0x1BE)) {
+										c.callRegs(12, 0x3CDE, true, r, Args().w(1)); // sub_12_3CDE
 									} else {
-										if (!c.g8(g_flags + 0x1BE)) {
-											c.callRegs(12, 0x3CDE, true, r, Args().w(1)); // sub_12_3CDE
-										} else {
-											c.callRegs(17, 0x3DBD, true, r, Args().w(1)); // Room0AObjects
-										}
+										c.callRegs(17, 0x3DBD, true, r, Args().w(1)); // Room0AObjects
 									}
-								} else {
-									c.callRegs(18, 0x1BBC, true, r, Args().w(1)); // Room09Objects
 								}
-							} else {
-								c.callRegs(18, 0x23B6, true, r, Args().w(1)); // Room08Objects
 							}
-						} else {
-							c.callRegs(18, 0x271F, true, r, Args().w(1)); // Room07Objects
 						}
-					} else {
-						c.callRegs(18, 0x2C6F, true, r, Args().w(1)); // Room06Objects
 					}
-				} else {
-					c.callRegs(18, 0x2F3B, true, r, Args().w(1)); // Room04Objects
 				}
-			} else {
-				c.callRegs(18, 0x3326, true, r, Args().w(1)); // Room03Objects
 			}
-		} else {
-			c.callRegs(18, 0x3B4B, true, r, Args().w(1)); // Room02Objects
 		}
-	} else {
-		c.callRegs(20, 0x0098, true, r, Args().w(1)); // sub_20_0098
 	}
 	c.s8(g_statusPending, 0);
 	c.callRegs(24, 0x470A, true, r, Args().p(c.ds(g_statusLine)).w(2)); // TextToObjects
@@ -1340,9 +1274,18 @@ void sub_3_0015(Ctx &c) {
 	if (c.g8(g_dialogActive + 1)) {
 L_0127:
 		ax = (ax & 0xFF00) | c.g8(g_musicType);
-		if ((ax & 0xFF) != 1) {
-			if ((ax & 0xFF) != 3) {
-				if ((ax & 0xFF) != 5) {
+		if ((ax & 0xFF) == 1) {
+			c.callRegs(23, 0x1AE2, true, r, Args().w(1).w(0x30A).w(0x9FDA)); // MusicLoad
+			c.callRegs(23, 0x1AE2, true, r, Args().w(2).w(0x30B).w(0xA048)); // MusicLoad
+		} else {
+			if ((ax & 0xFF) == 3) {
+				c.callRegs(23, 0x1AE2, true, r, Args().w(1).w(0x301).w(0x79B5)); // MusicLoad
+				c.callRegs(23, 0x1AE2, true, r, Args().w(2).w(0x303).w(0x31B6)); // MusicLoad
+			} else {
+				if ((ax & 0xFF) == 5) {
+					c.callRegs(23, 0x1AE2, true, r, Args().w(1).w(0x2FD).w(0x77D)); // MusicLoad
+					c.callRegs(23, 0x1AE2, true, r, Args().w(2).w(0x2FE).w(0xD4AF)); // MusicLoad
+				} else {
 					if ((ax & 0xFF) == 2) {
 L_0192:
 						c.callRegs(23, 0x1AE2, true, r, Args().w(1).w(0x2FD).w(0x77D)); // MusicLoad
@@ -1350,17 +1293,8 @@ L_0192:
 					} else {
 						if ((ax & 0xFF) == 4) goto L_0192;
 					}
-				} else {
-					c.callRegs(23, 0x1AE2, true, r, Args().w(1).w(0x2FD).w(0x77D)); // MusicLoad
-					c.callRegs(23, 0x1AE2, true, r, Args().w(2).w(0x2FE).w(0xD4AF)); // MusicLoad
 				}
-			} else {
-				c.callRegs(23, 0x1AE2, true, r, Args().w(1).w(0x301).w(0x79B5)); // MusicLoad
-				c.callRegs(23, 0x1AE2, true, r, Args().w(2).w(0x303).w(0x31B6)); // MusicLoad
 			}
-		} else {
-			c.callRegs(23, 0x1AE2, true, r, Args().w(1).w(0x30A).w(0x9FDA)); // MusicLoad
-			c.callRegs(23, 0x1AE2, true, r, Args().w(2).w(0x30B).w(0xA048)); // MusicLoad
 		}
 		c.callRegs(23, 0x1D97, true, r, Args().w(1).w(1)); // MusicPlay
 	} else {
@@ -1507,20 +1441,18 @@ void VerbMenu(Ctx &c) {
 		c.callFar(24, 0x384E); // RenderFrame
 		if (c.g8(g_barOpen + 1)) {
 			c.wb(c.ss(bp), -0xC, 0);
+		} else if (c.argB(8) <= 0x11) {
+			c.s8(g_objects + 0x379, 0xFF);
+			c.wb(c.ss(bp), -0xC, 0);
 		} else {
-			if (c.argB(8) <= 0x11) {
-				c.s8(g_objects + 0x379, 0xFF);
-				c.wb(c.ss(bp), -0xC, 0);
-			} else {
-				c.callFar(25, 0x0DCF, Args().p(c.ds((uint16_t)((unsigned)c.argB(8) * 0x2F) + g_hotspotInfo + 0x10)).p(c.ds(g_hotspotName)).w(0x14)); // SYS_StrStore
-				ax = (uint16_t)c.cpu.r[R_AX];
-				cx = (uint16_t)c.cpu.r[R_CX];
-				c.callRegs(24, 0x42A9, true, r, Args().p(c.ds(g_hotspotName)).w(0x3F)); // DrawHotspotName
-				c.s8(g_objects + 0x379, 3);
-				c.s8(g_barOpen + 1, 1);
-				c.s8(g_prevHotspot, c.argB(8));
-				c.wb(c.ss(bp), -0xC, 1);
-			}
+			c.callFar(25, 0x0DCF, Args().p(c.ds((uint16_t)((unsigned)c.argB(8) * 0x2F) + g_hotspotInfo + 0x10)).p(c.ds(g_hotspotName)).w(0x14)); // SYS_StrStore
+			ax = (uint16_t)c.cpu.r[R_AX];
+			cx = (uint16_t)c.cpu.r[R_CX];
+			c.callRegs(24, 0x42A9, true, r, Args().p(c.ds(g_hotspotName)).w(0x3F)); // DrawHotspotName
+			c.s8(g_objects + 0x379, 3);
+			c.s8(g_barOpen + 1, 1);
+			c.s8(g_prevHotspot, c.argB(8));
+			c.wb(c.ss(bp), -0xC, 1);
 		}
 		c.callFar(24, 0x3DAB, Args().p(c.ds(g_objects + 0x377)).w(c.g16(g_objects + 0x6BD) - c.rb(c.ss(bp), -6)).w(c.g16(g_objects + 0x6BF) - c.rb(c.ss(bp), -7))); // ObjectSetPos
 		cx = (uint16_t)c.cpu.r[R_CX];
@@ -1614,7 +1546,17 @@ L_0581:
 					c.s8(g_objects + 0x378, 1);
 					c.wb(c.ss(bp), -0xC, 0);
 				}
-				if (c.rb(c.ss(bp), -4) == c.rb(c.ss(bp), -3)) {
+				if (c.rb(c.ss(bp), -4) != c.rb(c.ss(bp), -3)) {
+					if (c.rb(c.ss(bp), -3) < c.rb(c.ss(bp), -0xA)) goto L_07EC;
+					c.callFar(25, 0x0DCF, Args().p(c.ds((uint16_t)((unsigned)c.g8((uint16_t)((uint16_t)((unsigned)c.argB(8) * 0x2F) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -3) - c.rb(c.ss(bp), -0xA)) + 1)) + g_itemNames + 0xCCB) * 0x15) + g_inventory + 0x1D)).p(c.ds(g_statusLine)).w(0x46)); // SYS_StrStore
+					ax = (uint16_t)c.cpu.r[R_AX];
+					dx = (uint16_t)c.cpu.r[R_DX];
+					bx = (uint16_t)c.cpu.r[R_BX];
+					cx = (uint16_t)c.cpu.r[R_CX];
+					si = (uint16_t)c.cpu.r[R_SI];
+					c.callRegs(24, 0x44FD, true, r, Args().p(c.ds(g_statusLine)).w(0x3F)); // DrawStatusLine
+					c.wb(c.ss(bp), -4, c.rb(c.ss(bp), -3));
+				} else {
 L_07EC:
 					if (c.rb(c.ss(bp), -4) != c.rb(c.ss(bp), -3)) {
 						if (c.rb(c.ss(bp), -3) < c.rb(c.ss(bp), -0xA)) {
@@ -1632,16 +1574,6 @@ L_07EC:
 							c.wb(c.ss(bp), -4, c.rb(c.ss(bp), -3));
 						}
 					}
-				} else {
-					if (c.rb(c.ss(bp), -3) < c.rb(c.ss(bp), -0xA)) goto L_07EC;
-					c.callFar(25, 0x0DCF, Args().p(c.ds((uint16_t)((unsigned)c.g8((uint16_t)((uint16_t)((unsigned)c.argB(8) * 0x2F) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -3) - c.rb(c.ss(bp), -0xA)) + 1)) + g_itemNames + 0xCCB) * 0x15) + g_inventory + 0x1D)).p(c.ds(g_statusLine)).w(0x46)); // SYS_StrStore
-					ax = (uint16_t)c.cpu.r[R_AX];
-					dx = (uint16_t)c.cpu.r[R_DX];
-					bx = (uint16_t)c.cpu.r[R_BX];
-					cx = (uint16_t)c.cpu.r[R_CX];
-					si = (uint16_t)c.cpu.r[R_SI];
-					c.callRegs(24, 0x44FD, true, r, Args().p(c.ds(g_statusLine)).w(0x3F)); // DrawStatusLine
-					c.wb(c.ss(bp), -4, c.rb(c.ss(bp), -3));
 				}
 				c.callRegs(22, 0x33DA, true, r); // AnimateObjects
 				c.callFar(24, 0x384E); // RenderFrame
@@ -1655,7 +1587,10 @@ L_07EC:
 				if (c.g8(g_mouseButton) == 2) break;
 				if (c.g8(g_mouseButton) == 1) break;
 			}
-			if (c.g8(g_mouseButton) == 1) {
+			if (c.g8(g_mouseButton) != 1) {
+				if (c.g8(g_mouseButton) == 2) goto L_087A;
+				goto L_0BB5;
+			} else {
 L_087A:
 				if (c.rb(c.ss(bp), -3) >= c.rb(c.ss(bp), -0xA)) {
 					c.s8(g_mouseButton, 1);
@@ -1670,21 +1605,17 @@ L_087A:
 					if ((ax & 0xFF) == 2) {
 L_0924:
 						ax = c.g8((uint16_t)((uint16_t)((unsigned)c.argB(8) * 0x2F) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -3) - c.rb(c.ss(bp), -0xA)) + 1)) + g_itemNames + 0xCCB);
-						if ((ax & 0xFF) != 2) {
-							if ((ax & 0xFF) != 0xE) {
-								if ((ax & 0xFF) == 0x11) {
-									c.callFar(25, 0x0DB5, Args().p(c.ss(bp - 0x10C)).p(c.ds(g_statusLine))); // SYS_StrLoad
-									c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x10C)).p(P(c.m.segSel[SEG], 0x41E)) /* " auf " */); // SYS_StrConcat
-									c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x10C)).p(c.ds(g_statusLine)).w(0x46)); // SYS_StrStore
-								}
-							} else {
-								c.callFar(25, 0x0DB5, Args().p(c.ss(bp - 0x10C)).p(c.ds(g_statusLine))); // SYS_StrLoad
-								c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x10C)).p(P(c.m.segSel[SEG], 0x419)) /* " in " */); // SYS_StrConcat
-								c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x10C)).p(c.ds(g_statusLine)).w(0x46)); // SYS_StrStore
-							}
-						} else {
+						if ((ax & 0xFF) == 2) {
 							c.callFar(25, 0x0DB5, Args().p(c.ss(bp - 0x10C)).p(c.ds(g_statusLine))); // SYS_StrLoad
 							c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x10C)).p(P(c.m.segSel[SEG], 0x413)) /* " mit " */); // SYS_StrConcat
+							c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x10C)).p(c.ds(g_statusLine)).w(0x46)); // SYS_StrStore
+						} else if ((ax & 0xFF) == 0xE) {
+							c.callFar(25, 0x0DB5, Args().p(c.ss(bp - 0x10C)).p(c.ds(g_statusLine))); // SYS_StrLoad
+							c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x10C)).p(P(c.m.segSel[SEG], 0x419)) /* " in " */); // SYS_StrConcat
+							c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x10C)).p(c.ds(g_statusLine)).w(0x46)); // SYS_StrStore
+						} else if ((ax & 0xFF) == 0x11) {
+							c.callFar(25, 0x0DB5, Args().p(c.ss(bp - 0x10C)).p(c.ds(g_statusLine))); // SYS_StrLoad
+							c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x10C)).p(P(c.m.segSel[SEG], 0x41E)) /* " auf " */); // SYS_StrConcat
 							c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x10C)).p(c.ds(g_statusLine)).w(0x46)); // SYS_StrStore
 						}
 						c.s8(g_useState, 1);
@@ -1718,19 +1649,17 @@ L_0924:
 							c.s16(g_verb, ax);
 							c.s16(g_object1, c.argB(8));
 							ax = c.g16(g_verb);
-							if (ax != 0xA) {
-								if (ax == 0x1E) {
-									c.callFar(25, 0x0DB5, Args().p(c.ss(bp - 0x10C)).p(P(c.m.segSel[SEG], 0x432)) /* "Reiße " */); // SYS_StrLoad
-									c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x10C)).p(c.ds((uint16_t)((unsigned)c.argB(8) * 0x2F) + g_hotspotInfo + 0x10))); // SYS_StrConcat
-									c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x10C)).p(P(c.m.segSel[SEG], 0x439)) /* " nieder" */); // SYS_StrConcat
-									c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x10C)).p(c.ds(g_statusLine)).w(0x46)); // SYS_StrStore
-									ax = (uint16_t)c.cpu.r[R_AX];
-									cx = (uint16_t)c.cpu.r[R_CX];
-								}
-							} else {
+							if (ax == 0xA) {
 								c.callFar(25, 0x0DB5, Args().p(c.ss(bp - 0x10C)).p(P(c.m.segSel[SEG], 0x424)) /* "Schlage " */); // SYS_StrLoad
 								c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x10C)).p(c.ds((uint16_t)((unsigned)c.argB(8) * 0x2F) + g_hotspotInfo + 0x10))); // SYS_StrConcat
 								c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x10C)).p(P(c.m.segSel[SEG], 0x42D)) /* " ein" */); // SYS_StrConcat
+								c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x10C)).p(c.ds(g_statusLine)).w(0x46)); // SYS_StrStore
+								ax = (uint16_t)c.cpu.r[R_AX];
+								cx = (uint16_t)c.cpu.r[R_CX];
+							} else if (ax == 0x1E) {
+								c.callFar(25, 0x0DB5, Args().p(c.ss(bp - 0x10C)).p(P(c.m.segSel[SEG], 0x432)) /* "Reiße " */); // SYS_StrLoad
+								c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x10C)).p(c.ds((uint16_t)((unsigned)c.argB(8) * 0x2F) + g_hotspotInfo + 0x10))); // SYS_StrConcat
+								c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x10C)).p(P(c.m.segSel[SEG], 0x439)) /* " nieder" */); // SYS_StrConcat
 								c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x10C)).p(c.ds(g_statusLine)).w(0x46)); // SYS_StrStore
 								ax = (uint16_t)c.cpu.r[R_AX];
 								cx = (uint16_t)c.cpu.r[R_CX];
@@ -1760,9 +1689,6 @@ L_0BB5:
 					c.setArgB(8, 0);
 					c.s8(g_mouseButton, 0xFF);
 				}
-			} else {
-				if (c.g8(g_mouseButton) == 2) goto L_087A;
-				goto L_0BB5;
 			}
 			ax = c.g8(g_numObjects);
 			c.wb(c.ss(bp), -0xD, ax & 0xFF);
@@ -1780,10 +1706,8 @@ L_0BB5:
 			if (!c.rb(c.ss(bp), -3)) {
 L_0C28:
 				c.s8(g_objects + 0x379, 1);
-			} else {
-				if (c.rb(c.ss(bp), -2) >= 2) {
-					if (c.rb(c.ss(bp), -2) <= 0xD) goto L_0C28;
-				}
+			} else if (c.rb(c.ss(bp), -2) >= 2) {
+				if (c.rb(c.ss(bp), -2) <= 0xD) goto L_0C28;
 			}
 			ax = (uint16_t)c.callFar(24, 0x384E); // RenderFrame
 			ax = (ax & 0xFF00) | c.rb(c.ss(bp), -8);
@@ -1811,36 +1735,22 @@ void SceneLampsKey(Ctx &c) {
 	di = bp - 2;
 	c.callRegs(22, 0x7A51, true, r, Args().w(s0).w(ax).p(c.ss(bp - 1)).p(c.ss(di))); // sub_22_7A51
 	ax = c.g8(0xFC22);
-	if ((ax & 0xFF) != 5) {
-		if ((ax & 0xFF) != 3) {
-			if ((ax & 0xFF) != 4) {
-				if ((ax & 0xFF) != 8) {
-					if ((ax & 0xFF) != 9) {
-						if ((ax & 0xFF) != 0xD) {
-							if ((ax & 0xFF) != 0xF) {
-								if ((ax & 0xFF) == 0xE) {
-									c.callFar(24, 0x4CD5, Args().w(2).w(1).w(1).w(1).w(1).w(1).w(2).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
-								}
-							} else {
-								c.callFar(24, 0x4CD5, Args().w(4).w(3).w(3).w(2).w(2).w(1).w(1).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
-							}
-						} else {
-							c.callFar(24, 0x4CD5, Args().w(1).w(2).w(2).w(3).w(3).w(4).w(4).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
-						}
-					} else {
-						c.callFar(24, 0x4CD5, Args().w(1).w(2).w(2).w(2).w(2).w(2).w(1).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
-					}
-				} else {
-					c.callFar(24, 0x4CD5, Args().w(1).w(2).w(2).w(3).w(2).w(2).w(3).w(2).w(1).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
-				}
-			} else {
-				c.callFar(24, 0x4CD5, Args().w(1).w(4).w(4).w(4).w(4).w(4).w(1).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
-			}
-		} else {
-			c.callFar(24, 0x4CD5, Args().w(1).w(2).w(3).w(3).w(3).w(3).w(2).w(1).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
-		}
-	} else {
+	if ((ax & 0xFF) == 5) {
 		c.callFar(24, 0x4CD5, Args().w(1).w(2).w(2).w(2).w(2).w(2).w(1).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
+	} else if ((ax & 0xFF) == 3) {
+		c.callFar(24, 0x4CD5, Args().w(1).w(2).w(3).w(3).w(3).w(3).w(2).w(1).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
+	} else if ((ax & 0xFF) == 4) {
+		c.callFar(24, 0x4CD5, Args().w(1).w(4).w(4).w(4).w(4).w(4).w(1).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
+	} else if ((ax & 0xFF) == 8) {
+		c.callFar(24, 0x4CD5, Args().w(1).w(2).w(2).w(3).w(2).w(2).w(3).w(2).w(1).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
+	} else if ((ax & 0xFF) == 9) {
+		c.callFar(24, 0x4CD5, Args().w(1).w(2).w(2).w(2).w(2).w(2).w(1).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
+	} else if ((ax & 0xFF) == 0xD) {
+		c.callFar(24, 0x4CD5, Args().w(1).w(2).w(2).w(3).w(3).w(4).w(4).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
+	} else if ((ax & 0xFF) == 0xF) {
+		c.callFar(24, 0x4CD5, Args().w(4).w(3).w(3).w(2).w(2).w(1).w(1).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
+	} else if ((ax & 0xFF) == 0xE) {
+		c.callFar(24, 0x4CD5, Args().w(2).w(1).w(1).w(1).w(1).w(1).w(2).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
 	}
 	di = (uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + 0x3633;
 	c.ww(c.ss(bp), -0x380, di);
@@ -1956,14 +1866,12 @@ void SceneLampsKey(Ctx &c) {
 					c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) - 1));
 				}
 				if (c.g8(0xFC24)) {
-					if (c.g8(0xFC24) != 0xFF) {
-						if (c.g8(0xFC25)) {
-							c.callFar(22, 0x08C5, Args().w((ax & 0xFF00) | c.g8(0xFC25)).w((ax & 0xFF00) | c.g8(0xFC24))); // InventoryReplace
-						} else {
-							c.callFar(22, 0x081C, Args().w((ax & 0xFF00) | c.g8(0xFC24))); // InventoryAdd
-						}
-					} else {
+					if (c.g8(0xFC24) == 0xFF) {
 						c.callFar(22, 0x0849, Args().w((ax & 0xFF00) | c.g8(0xFC25))); // InventoryRemove
+					} else if (c.g8(0xFC25)) {
+						c.callFar(22, 0x08C5, Args().w((ax & 0xFF00) | c.g8(0xFC25)).w((ax & 0xFF00) | c.g8(0xFC24))); // InventoryReplace
+					} else {
+						c.callFar(22, 0x081C, Args().w((ax & 0xFF00) | c.g8(0xFC24))); // InventoryAdd
 					}
 					c.callFar(22, 0x0508); // HotspotsEnable
 					if (c.g8(g_barOpen)) {
@@ -1984,26 +1892,22 @@ void SceneLampsKey(Ctx &c) {
 		if (!c.g8((uint16_t)((unsigned)c.rb(c.ss(bp), -3) * 0x377) + g_objects + 0x352)) break;
 	}
 	ax = c.g8(0xFC22);
-	if ((ax & 0xFF) != 8) {
-		if ((ax & 0xFF) != 9) {
-			if ((ax & 0xFF) != 0xE) {
-				ax = c.rb(c.ss(bp), -3);
-				di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-				c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(di)).w(4)); // SpriteSetFree
-			} else {
-				ax = c.rb(c.ss(bp), -3);
-				di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-				c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(di)).w(2)); // SpriteSetFree
-			}
-		} else {
-			ax = c.rb(c.ss(bp), -3);
-			di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-			c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(di)).w(4)); // SpriteSetFree
-		}
-	} else {
+	if ((ax & 0xFF) == 8) {
 		ax = c.rb(c.ss(bp), -3);
 		di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
 		c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(di)).w(3)); // SpriteSetFree
+	} else if ((ax & 0xFF) == 9) {
+		ax = c.rb(c.ss(bp), -3);
+		di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+		c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(di)).w(4)); // SpriteSetFree
+	} else if ((ax & 0xFF) != 0xE) {
+		ax = c.rb(c.ss(bp), -3);
+		di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+		c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(di)).w(4)); // SpriteSetFree
+	} else {
+		ax = c.rb(c.ss(bp), -3);
+		di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+		c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(di)).w(2)); // SpriteSetFree
 	}
 	c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) - 1));
 	c.callFar(25, 0x0EA6, Args().p(c.ds(0xF6CE)).p(P(c.m.segSel[SEG], 0x1097)) /* "MaskeAb" */); // SYS_StrCmp
@@ -2091,16 +1995,12 @@ void SceneSpecial2(Ctx &c) {
 	di = bp - 2;
 	c.callRegs(22, 0x7A51, true, r, Args().w(s0).w(ax).p(c.ss(bp - 1)).p(c.ss(di))); // sub_22_7A51
 	ax = c.g8(0xFC22);
-	if ((ax & 0xFF) != 5) {
-		if ((ax & 0xFF) != 3) {
-			if ((ax & 0xFF) == 4) {
-				c.callFar(24, 0x4CD5, Args().w(1).w(4).w(4).w(4).w(4).w(4).w(1).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
-			}
-		} else {
-			c.callFar(24, 0x4CD5, Args().w(1).w(2).w(3).w(3).w(3).w(3).w(2).w(1).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
-		}
-	} else {
+	if ((ax & 0xFF) == 5) {
 		c.callFar(24, 0x4CD5, Args().w(1).w(2).w(2).w(2).w(2).w(2).w(1).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
+	} else if ((ax & 0xFF) == 3) {
+		c.callFar(24, 0x4CD5, Args().w(1).w(2).w(3).w(3).w(3).w(3).w(2).w(1).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
+	} else if ((ax & 0xFF) == 4) {
+		c.callFar(24, 0x4CD5, Args().w(1).w(4).w(4).w(4).w(4).w(4).w(1).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
 	}
 	di = (uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + 0x3633;
 	c.ww(c.ss(bp), -0xA, di);
@@ -2203,14 +2103,12 @@ void SceneSpecial2(Ctx &c) {
 	c.callRegs(24, 0x3D65, true, r, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(ax)); // SpriteSetFree
 	c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) - 1));
 	if (c.g8(0xFC24)) {
-		if (c.g8(0xFC24) != 0xFF) {
-			if (c.g8(0xFC25)) {
-				c.callFar(22, 0x08C5, Args().w((ax & 0xFF00) | c.g8(0xFC25)).w((ax & 0xFF00) | c.g8(0xFC24))); // InventoryReplace
-			} else {
-				c.callFar(22, 0x081C, Args().w((ax & 0xFF00) | c.g8(0xFC24))); // InventoryAdd
-			}
-		} else {
+		if (c.g8(0xFC24) == 0xFF) {
 			c.callFar(22, 0x0849, Args().w((ax & 0xFF00) | c.g8(0xFC25))); // InventoryRemove
+		} else if (c.g8(0xFC25)) {
+			c.callFar(22, 0x08C5, Args().w((ax & 0xFF00) | c.g8(0xFC25)).w((ax & 0xFF00) | c.g8(0xFC24))); // InventoryReplace
+		} else {
+			c.callFar(22, 0x081C, Args().w((ax & 0xFF00) | c.g8(0xFC24))); // InventoryAdd
 		}
 		c.callFar(22, 0x0508); // HotspotsEnable
 		if (c.g8(g_barOpen)) {
@@ -2389,55 +2287,53 @@ void AnimLoad(Ctx &c) {
 			c.callFar(25, 0x0BF0, Args().p(c.ds(0x198)).w(c.g16((uint16_t)((unsigned)c.argB(10) * 0x50) + 0x1CA)).w(c.g16((uint16_t)((unsigned)c.argB(10) * 0x50) + 0x1C8)).w(c.rw(c.ss(bp), -8)).w(0).w(0)); // SYS_BlockRead
 			c.s8(c.argB(10) + g_animLast, 1);
 		}
-	} else {
-		if (c.rb(c.ss(bp), -0xB) >= 1) {
-			c.wb(c.ss(bp), -0x10F, c.rb(c.ss(bp), -0xB));
-			if (1 <= c.rb(c.ss(bp), -0x10F)) {
-				c.wb(c.ss(bp), -0xA, 1);
-				for (;;) {
-					ax = c.g8(g_allocFlag);
-					c.callRegs(9, 0x3E99, true, r, Args().w(ax).w(0).w(0xF618)); // MemAlloc
-					bx = dx;
-					dx = (uint16_t)(c.rb(c.ss(bp), -0xA) + c.g8(c.argB(10) + g_animLast)) << 2;
-					di = (uint16_t)((unsigned)c.argB(10) * 0x50) + dx;
-					c.s16(di + g_animBuffers, ax);
-					c.s16(di + 0x1C6, bx);
-					res = c.callFar(25, 0x0BF0, Args().p(c.ds(0x198)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -0xA) + c.g8(c.argB(10) + g_animLast)) << 2)) + 0x1C6)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -0xA) + c.g8(c.argB(10) + g_animLast)) << 2)) + g_animBuffers)).w(0xF618).w(0).w(0)); // SYS_BlockRead
-					dx = (uint16_t)(res >> 16);
-					if (c.rb(c.ss(bp), -0xA) == c.rb(c.ss(bp), -0x10F)) break;
-					c.wb(c.ss(bp), -0xA, (uint8_t)(c.rb(c.ss(bp), -0xA) + 1));
-				}
+	} else if (c.rb(c.ss(bp), -0xB) >= 1) {
+		c.wb(c.ss(bp), -0x10F, c.rb(c.ss(bp), -0xB));
+		if (1 <= c.rb(c.ss(bp), -0x10F)) {
+			c.wb(c.ss(bp), -0xA, 1);
+			for (;;) {
+				ax = c.g8(g_allocFlag);
+				c.callRegs(9, 0x3E99, true, r, Args().w(ax).w(0).w(0xF618)); // MemAlloc
+				bx = dx;
+				dx = (uint16_t)(c.rb(c.ss(bp), -0xA) + c.g8(c.argB(10) + g_animLast)) << 2;
+				di = (uint16_t)((unsigned)c.argB(10) * 0x50) + dx;
+				c.s16(di + g_animBuffers, ax);
+				c.s16(di + 0x1C6, bx);
+				res = c.callFar(25, 0x0BF0, Args().p(c.ds(0x198)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -0xA) + c.g8(c.argB(10) + g_animLast)) << 2)) + 0x1C6)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -0xA) + c.g8(c.argB(10) + g_animLast)) << 2)) + g_animBuffers)).w(0xF618).w(0).w(0)); // SYS_BlockRead
+				dx = (uint16_t)(res >> 16);
+				if (c.rb(c.ss(bp), -0xA) == c.rb(c.ss(bp), -0x10F)) break;
+				c.wb(c.ss(bp), -0xA, (uint8_t)(c.rb(c.ss(bp), -0xA) + 1));
 			}
-			c.ww(c.ss(bp), -4, c.rb(c.ss(bp), -0xB));
-			c.ww(c.ss(bp), -2, 0);
-			ax = c.rw(c.ss(bp), -4);
-			dx = c.rw(c.ss(bp), -2);
-			cx = 0xF618;
-			bx = 0;
-			c.callRegs(25, 0x0CA0, true, r); // SYS_LongMul
-			c.ww(c.ss(bp), -4, ax);
-			c.ww(c.ss(bp), -2, dx);
-			ax = c.rw(c.ss(bp), -8);
-			dx = (uint16_t)(c.rw(c.ss(bp), -6) - c.rw(c.ss(bp), -2)) - (ax < c.rw(c.ss(bp), -4));
-			c.ww(c.ss(bp), -8, ax - c.rw(c.ss(bp), -4));
-			c.ww(c.ss(bp), -6, dx);
-			bx = bp - 8;
-			c.ww(c.ss(bp), -0xE, c.rw(c.ss(bx)));
-			ax = c.rw(c.ss(bp), -0xE);
-			dx = 0;
-			c.callRegs(9, 0x3E99, true, r, Args().w(c.g8(g_allocFlag)).w(0).w(ax)); // MemAlloc
-			di = (uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -0xB) + 1) + c.g8(c.argB(10) + g_animLast)) << 2);
-			c.s16(di + g_animBuffers, ax);
-			c.s16(di + 0x1C6, dx);
-			c.callFar(25, 0x0BF0, Args().p(c.ds(0x198)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -0xB) + 1) + c.g8(c.argB(10) + g_animLast)) << 2)) + 0x1C6)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -0xB) + 1) + c.g8(c.argB(10) + g_animLast)) << 2)) + g_animBuffers)).w(c.rw(c.ss(bp), -0xE)).w(0).w(0)); // SYS_BlockRead
-		} else {
-			ax = c.g8(g_allocFlag);
-			c.callRegs(9, 0x3E99, true, r, Args().w(ax).w(c.rw(c.ss(bp), -6)).w(c.rw(c.ss(bp), -8))); // MemAlloc
-			di = (uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)(c.g8(c.argB(10) + g_animLast) + 1) << 2);
-			c.s16(di + g_animBuffers, ax);
-			c.s16(di + 0x1C6, dx);
-			c.callFar(25, 0x0BF0, Args().p(c.ds(0x198)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)(c.g8(c.argB(10) + g_animLast) + 1) << 2)) + 0x1C6)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)(c.g8(c.argB(10) + g_animLast) + 1) << 2)) + g_animBuffers)).w(c.rw(c.ss(bp), -8)).w(0).w(0)); // SYS_BlockRead
 		}
+		c.ww(c.ss(bp), -4, c.rb(c.ss(bp), -0xB));
+		c.ww(c.ss(bp), -2, 0);
+		ax = c.rw(c.ss(bp), -4);
+		dx = c.rw(c.ss(bp), -2);
+		cx = 0xF618;
+		bx = 0;
+		c.callRegs(25, 0x0CA0, true, r); // SYS_LongMul
+		c.ww(c.ss(bp), -4, ax);
+		c.ww(c.ss(bp), -2, dx);
+		ax = c.rw(c.ss(bp), -8);
+		dx = (uint16_t)(c.rw(c.ss(bp), -6) - c.rw(c.ss(bp), -2)) - (ax < c.rw(c.ss(bp), -4));
+		c.ww(c.ss(bp), -8, ax - c.rw(c.ss(bp), -4));
+		c.ww(c.ss(bp), -6, dx);
+		bx = bp - 8;
+		c.ww(c.ss(bp), -0xE, c.rw(c.ss(bx)));
+		ax = c.rw(c.ss(bp), -0xE);
+		dx = 0;
+		c.callRegs(9, 0x3E99, true, r, Args().w(c.g8(g_allocFlag)).w(0).w(ax)); // MemAlloc
+		di = (uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -0xB) + 1) + c.g8(c.argB(10) + g_animLast)) << 2);
+		c.s16(di + g_animBuffers, ax);
+		c.s16(di + 0x1C6, dx);
+		c.callFar(25, 0x0BF0, Args().p(c.ds(0x198)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -0xB) + 1) + c.g8(c.argB(10) + g_animLast)) << 2)) + 0x1C6)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -0xB) + 1) + c.g8(c.argB(10) + g_animLast)) << 2)) + g_animBuffers)).w(c.rw(c.ss(bp), -0xE)).w(0).w(0)); // SYS_BlockRead
+	} else {
+		ax = c.g8(g_allocFlag);
+		c.callRegs(9, 0x3E99, true, r, Args().w(ax).w(c.rw(c.ss(bp), -6)).w(c.rw(c.ss(bp), -8))); // MemAlloc
+		di = (uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)(c.g8(c.argB(10) + g_animLast) + 1) << 2);
+		c.s16(di + g_animBuffers, ax);
+		c.s16(di + 0x1C6, dx);
+		c.callFar(25, 0x0BF0, Args().p(c.ds(0x198)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)(c.g8(c.argB(10) + g_animLast) + 1) << 2)) + 0x1C6)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)(c.g8(c.argB(10) + g_animLast) + 1) << 2)) + g_animBuffers)).w(c.rw(c.ss(bp), -8)).w(0).w(0)); // SYS_BlockRead
 	}
 	c.callFar(25, 0x0B86, Args().p(c.ds(0x198))); // SYS_Close
 	dx = (uint16_t)c.cpu.r[R_DX];
@@ -2742,105 +2638,95 @@ void AnimPlayFrames(Ctx &c) {
 					c.callRegs(4, 0x3493, false, r, Args().w(s0)); // AnimNextBank
 					r.ds = 0;
 					continue;
+				} else if ((ax & 0xFF) == 2) {
+					ax = (uint16_t)((ax & 0xFF00) | c.rb(P(ds, si))); si += 1;
+					ax &= 0xFF;
+					cf = (uint32_t)(di + ax) > 0xFFFF;
+					di += ax;
+					if (cf) {
+						r.ds = ds;
+						c.callRegs(4, 0x3493, false, r, Args().w(s0)); // AnimNextBank
+						r.ds = 0;
+					}
+					c.ww(c.ss(bp), -0x5A, c.rw(c.ss(bp), -0x5A) + ax);
+					if (c.rw(c.ss(bp), -0x5A) < 0x140) continue;
+					c.ww(c.ss(bp), -0x5A, c.rw(c.ss(bp), -0x5A) - 0x140);
+					cf = (uint32_t)(di + 0x140) > 0xFFFF;
+					di += 0x140;
+					if (!cf) continue;
+					r.ds = ds;
+					c.callRegs(4, 0x3493, false, r, Args().w(s0)); // AnimNextBank
+					r.ds = 0;
+					continue;
 				} else {
-					if ((ax & 0xFF) == 2) {
-						ax = (uint16_t)((ax & 0xFF00) | c.rb(P(ds, si))); si += 1;
-						ax &= 0xFF;
-						cf = (uint32_t)(di + ax) > 0xFFFF;
-						di += ax;
+					c.ww(c.ss(bp), -0x5A, c.rw(c.ss(bp), -0x5A) + 1);
+					if (c.rw(c.ss(bp), -0x5A) >= 0x140) {
+						c.ww(c.ss(bp), -0x5A, 0);
+						cf = (uint32_t)(di + 0x140) > 0xFFFF;
+						di += 0x140;
 						if (cf) {
 							r.ds = ds;
 							c.callRegs(4, 0x3493, false, r, Args().w(s0)); // AnimNextBank
 							r.ds = 0;
 						}
-						c.ww(c.ss(bp), -0x5A, c.rw(c.ss(bp), -0x5A) + ax);
-						if (c.rw(c.ss(bp), -0x5A) < 0x140) continue;
-						c.ww(c.ss(bp), -0x5A, c.rw(c.ss(bp), -0x5A) - 0x140);
-						cf = (uint32_t)(di + 0x140) > 0xFFFF;
-						di += 0x140;
-						if (!cf) continue;
-						r.ds = ds;
-						c.callRegs(4, 0x3493, false, r, Args().w(s0)); // AnimNextBank
-						r.ds = 0;
-						continue;
-					} else {
-						c.ww(c.ss(bp), -0x5A, c.rw(c.ss(bp), -0x5A) + 1);
-						if (c.rw(c.ss(bp), -0x5A) >= 0x140) {
-							c.ww(c.ss(bp), -0x5A, 0);
-							cf = (uint32_t)(di + 0x140) > 0xFFFF;
-							di += 0x140;
-							if (cf) {
-								r.ds = ds;
-								c.callRegs(4, 0x3493, false, r, Args().w(s0)); // AnimNextBank
-								r.ds = 0;
-							}
-						}
-						cf = (uint32_t)(di + 1) > 0xFFFF;
-						di++;
-						if (!cf) continue;
-						r.ds = ds;
-						c.callRegs(4, 0x3493, false, r, Args().w(s0)); // AnimNextBank
-						r.ds = 0;
-						continue;
 					}
-				}
-			} else {
-				if ((ax & 0xFF) == 5) {
-					ax = c.rw(P(ds, si)); si += 2;
-					cx = ax & 0xFF;
-					ax = (ax & 0xFF00) | (ax >> 8);
+					cf = (uint32_t)(di + 1) > 0xFFFF;
+					di++;
+					if (!cf) continue;
 					r.ds = ds;
-					c.callRegs(4, 0x3597, false, r, Args().w(s0)); // AnimFillRun
+					c.callRegs(4, 0x3493, false, r, Args().w(s0)); // AnimNextBank
 					r.ds = 0;
 					continue;
-				} else {
-					if ((ax & 0xFF) < 5) {
-						ax = (uint16_t)((ax & 0xFF00) | c.rb(P(ds, si))); si += 1;
-						c.ww(c.ss(bp), -0x5A, c.rw(c.ss(bp), -0x5A) + 1);
-						if (c.rw(c.ss(bp), -0x5A) >= 0x140) {
-							c.ww(c.ss(bp), -0x5A, 0);
-							cf = (uint32_t)(di + 0x140) > 0xFFFF;
-							di += 0x140;
-							if (cf) {
-								r.ds = ds;
-								c.callRegs(4, 0x3493, false, r, Args().w(s0)); // AnimNextBank
-								r.ds = 0;
-							}
-						}
-						c.wb(P(es, di), 0, (uint8_t)ax); di += 1;
-						if (di) continue;
+				}
+			} else if ((ax & 0xFF) == 5) {
+				ax = c.rw(P(ds, si)); si += 2;
+				cx = ax & 0xFF;
+				ax = (ax & 0xFF00) | (ax >> 8);
+				r.ds = ds;
+				c.callRegs(4, 0x3597, false, r, Args().w(s0)); // AnimFillRun
+				r.ds = 0;
+				continue;
+			} else if ((ax & 0xFF) < 5) {
+				ax = (uint16_t)((ax & 0xFF00) | c.rb(P(ds, si))); si += 1;
+				c.ww(c.ss(bp), -0x5A, c.rw(c.ss(bp), -0x5A) + 1);
+				if (c.rw(c.ss(bp), -0x5A) >= 0x140) {
+					c.ww(c.ss(bp), -0x5A, 0);
+					cf = (uint32_t)(di + 0x140) > 0xFFFF;
+					di += 0x140;
+					if (cf) {
 						r.ds = ds;
 						c.callRegs(4, 0x3493, false, r, Args().w(s0)); // AnimNextBank
 						r.ds = 0;
-						continue;
-					} else {
-						if ((ax & 0xFF) == 7) {
-							ax = (uint16_t)((ax & 0xFF00) | c.rb(P(ds, si))); si += 1;
-							ax &= 0xFF;
-							r.ds = ds;
-							c.callRegs(4, 0x34AB, false, r, Args().w(s0)); // AnimCopyRun
-							r.ds = 0;
-							continue;
-						} else {
-							if ((ax & 0xFF) < 7) {
-								ax = c.rw(P(ds, si)); si += 2;
-								cx = ax;
-								ax = (uint16_t)((ax & 0xFF00) | c.rb(P(ds, si))); si += 1;
-								ax = (ax & 0xFF) | (uint16_t)((ax & 0xFF) << 8);
-								r.ds = ds;
-								c.callRegs(4, 0x3597, false, r, Args().w(s0)); // AnimFillRun
-								r.ds = 0;
-								continue;
-							} else {
-								ax = c.rw(P(ds, si)); si += 2;
-								r.ds = ds;
-								c.callRegs(4, 0x34AB, false, r, Args().w(s0)); // AnimCopyRun
-								r.ds = 0;
-								continue;
-							}
-						}
 					}
 				}
+				c.wb(P(es, di), 0, (uint8_t)ax); di += 1;
+				if (di) continue;
+				r.ds = ds;
+				c.callRegs(4, 0x3493, false, r, Args().w(s0)); // AnimNextBank
+				r.ds = 0;
+				continue;
+			} else if ((ax & 0xFF) == 7) {
+				ax = (uint16_t)((ax & 0xFF00) | c.rb(P(ds, si))); si += 1;
+				ax &= 0xFF;
+				r.ds = ds;
+				c.callRegs(4, 0x34AB, false, r, Args().w(s0)); // AnimCopyRun
+				r.ds = 0;
+				continue;
+			} else if ((ax & 0xFF) < 7) {
+				ax = c.rw(P(ds, si)); si += 2;
+				cx = ax;
+				ax = (uint16_t)((ax & 0xFF00) | c.rb(P(ds, si))); si += 1;
+				ax = (ax & 0xFF) | (uint16_t)((ax & 0xFF) << 8);
+				r.ds = ds;
+				c.callRegs(4, 0x3597, false, r, Args().w(s0)); // AnimFillRun
+				r.ds = 0;
+				continue;
+			} else {
+				ax = c.rw(P(ds, si)); si += 2;
+				r.ds = ds;
+				c.callRegs(4, 0x34AB, false, r, Args().w(s0)); // AnimCopyRun
+				r.ds = 0;
+				continue;
 			}
 		}
 		if ((ax & 0xFF) != 0xFD) {
@@ -3458,57 +3344,7 @@ void sub_5_0002(Ctx &c) {
 	cx = (ax ^ dx) - dx;
 	ax = c.rw(P(es, di), 0x368) - c.rw(P(es, di), 0x36C);
 	dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-	if ((int16_t)(uint16_t)((ax ^ dx) - dx) > (int16_t)cx) {
-		if ((int16_t)c.rw(P(es, di), 0x368) >= (int16_t)c.rw(P(es, di), 0x36C)) {
-			di = c.rw(c.ss(bp), -0xA);
-			es = c.rw(c.ss(bp), -8);
-			c.ww(P(es, di), 0x346, c.rw(P(es, di), 0x346) + 1);
-			ax = c.rw(P(es, di), 0x36E);
-			dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-			c.callRegs(25, 0x154E, true, r); // SYS_LongToReal
-			s0 = dx;
-			s1 = bx;
-			s2 = ax;
-			di = c.rw(c.ss(bp), -0xA);
-			es = c.rw(c.ss(bp), -8);
-			ax = c.rw(P(es, di), 0x346) - c.rw(P(es, di), 0x36C);
-			dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-			c.callRegs(25, 0x154E, true, r, Args().w(s0).w(s1).w(s2)); // SYS_LongToReal
-			cx = c.rw(c.ss(bp), -6);
-			si = c.rw(c.ss(bp), -4);
-			di = c.rw(c.ss(bp), -2);
-			c.callRegs(25, 0x153A, true, r, Args().w(s0).w(s1).w(s2)); // SYS_RealMul
-			cx = s2;
-			si = s1;
-			di = s0;
-			c.callRegs(25, 0x1528, true, r); // SYS_RealAdd
-			c.callRegs(25, 0x155A, true, r); // SYS_RealRound
-			c.ww(P(c.rw(c.ss(bp), -8), c.rw(c.ss(bp), -0xA)), 0x348, ax);
-		} else {
-			c.ww(P(es, di), 0x346, c.rw(P(es, di), 0x346) - 1);
-			ax = c.rw(P(es, di), 0x36E);
-			dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-			c.callRegs(25, 0x154E, true, r); // SYS_LongToReal
-			s0 = dx;
-			s1 = bx;
-			s2 = ax;
-			di = c.rw(c.ss(bp), -0xA);
-			es = c.rw(c.ss(bp), -8);
-			ax = c.rw(P(es, di), 0x346) - c.rw(P(es, di), 0x36C);
-			dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-			c.callRegs(25, 0x154E, true, r, Args().w(s0).w(s1).w(s2)); // SYS_LongToReal
-			cx = c.rw(c.ss(bp), -6);
-			si = c.rw(c.ss(bp), -4);
-			di = c.rw(c.ss(bp), -2);
-			c.callRegs(25, 0x153A, true, r, Args().w(s0).w(s1).w(s2)); // SYS_RealMul
-			cx = s2;
-			si = s1;
-			di = s0;
-			c.callRegs(25, 0x1528, true, r); // SYS_RealAdd
-			c.callRegs(25, 0x155A, true, r); // SYS_RealRound
-			c.ww(P(c.rw(c.ss(bp), -8), c.rw(c.ss(bp), -0xA)), 0x348, ax);
-		}
-	} else {
+	if ((int16_t)(uint16_t)((ax ^ dx) - dx) <= (int16_t)cx) {
 		di = c.rw(c.ss(bp), -0xA);
 		es = c.rw(c.ss(bp), -8);
 		if ((int16_t)c.rw(P(es, di), 0x36A) >= (int16_t)c.rw(P(es, di), 0x36E)) {
@@ -3583,6 +3419,54 @@ void sub_5_0002(Ctx &c) {
 				c.ww(P(c.rw(c.ss(bp), -8), c.rw(c.ss(bp), -0xA)), 0x346, ax);
 			}
 		}
+	} else if ((int16_t)c.rw(P(es, di), 0x368) >= (int16_t)c.rw(P(es, di), 0x36C)) {
+		di = c.rw(c.ss(bp), -0xA);
+		es = c.rw(c.ss(bp), -8);
+		c.ww(P(es, di), 0x346, c.rw(P(es, di), 0x346) + 1);
+		ax = c.rw(P(es, di), 0x36E);
+		dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
+		c.callRegs(25, 0x154E, true, r); // SYS_LongToReal
+		s0 = dx;
+		s1 = bx;
+		s2 = ax;
+		di = c.rw(c.ss(bp), -0xA);
+		es = c.rw(c.ss(bp), -8);
+		ax = c.rw(P(es, di), 0x346) - c.rw(P(es, di), 0x36C);
+		dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
+		c.callRegs(25, 0x154E, true, r, Args().w(s0).w(s1).w(s2)); // SYS_LongToReal
+		cx = c.rw(c.ss(bp), -6);
+		si = c.rw(c.ss(bp), -4);
+		di = c.rw(c.ss(bp), -2);
+		c.callRegs(25, 0x153A, true, r, Args().w(s0).w(s1).w(s2)); // SYS_RealMul
+		cx = s2;
+		si = s1;
+		di = s0;
+		c.callRegs(25, 0x1528, true, r); // SYS_RealAdd
+		c.callRegs(25, 0x155A, true, r); // SYS_RealRound
+		c.ww(P(c.rw(c.ss(bp), -8), c.rw(c.ss(bp), -0xA)), 0x348, ax);
+	} else {
+		c.ww(P(es, di), 0x346, c.rw(P(es, di), 0x346) - 1);
+		ax = c.rw(P(es, di), 0x36E);
+		dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
+		c.callRegs(25, 0x154E, true, r); // SYS_LongToReal
+		s0 = dx;
+		s1 = bx;
+		s2 = ax;
+		di = c.rw(c.ss(bp), -0xA);
+		es = c.rw(c.ss(bp), -8);
+		ax = c.rw(P(es, di), 0x346) - c.rw(P(es, di), 0x36C);
+		dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
+		c.callRegs(25, 0x154E, true, r, Args().w(s0).w(s1).w(s2)); // SYS_LongToReal
+		cx = c.rw(c.ss(bp), -6);
+		si = c.rw(c.ss(bp), -4);
+		di = c.rw(c.ss(bp), -2);
+		c.callRegs(25, 0x153A, true, r, Args().w(s0).w(s1).w(s2)); // SYS_RealMul
+		cx = s2;
+		si = s1;
+		di = s0;
+		c.callRegs(25, 0x1528, true, r); // SYS_RealAdd
+		c.callRegs(25, 0x155A, true, r); // SYS_RealRound
+		c.ww(P(c.rw(c.ss(bp), -8), c.rw(c.ss(bp), -0xA)), 0x348, ax);
 	}
 }
 
@@ -3599,7 +3483,10 @@ L_022E:
 		if ((ax & 0xFF) == 7) goto L_022E;
 		if ((ax & 0xFF) == 8) goto L_022E;
 		if ((ax & 0xFF) == 9) goto L_022E;
-		if ((ax & 0xFF) < 0xA) {
+		if ((ax & 0xFF) >= 0xA) {
+			if ((ax & 0xFF) <= 0x1A) goto L_0255;
+			goto L_024D;
+		} else {
 L_024D:
 			if ((ax & 0xFF) == 0x2F) {
 L_0255:
@@ -3629,10 +3516,17 @@ L_02E0:
 								c.callRegs(22, 0x7040, true, r, Args().w(0xB5).w(0x110).w(0).w(0xB4).w(0x461C).w(0)); // PlaceAnim
 							} else {
 								if ((ax & 0xFF) == 0x31) goto L_02E0;
-								if ((ax & 0xFF) < 0x35) {
+								if ((ax & 0xFF) >= 0x35) {
+									if ((ax & 0xFF) > 0x3A) goto L_0316;
+									c.callRegs(22, 0x7040, true, r, Args().w(0x54).w(0x77).w(0).w(0xB4).w(0x461C).w(0)); // PlaceAnim
+								} else {
 L_0316:
-									if ((ax & 0xFF) != 0x3E) {
-										if ((ax & 0xFF) != 0x1B) {
+									if ((ax & 0xFF) == 0x3E) {
+										c.callRegs(22, 0x7040, true, r, Args().w(0x172).w(0x3D).w(0).w(0xB4).w(0x461C).w(0)); // PlaceAnim
+									} else {
+										if ((ax & 0xFF) == 0x1B) {
+											c.callRegs(22, 0x7040, true, r, Args().w(0x17D).w(0x94).w(0).w(0xB4).w(0x461C).w(0)); // PlaceAnim
+										} else {
 											if ((ax & 0xFF) == 0x1C) {
 L_0359:
 												c.callRegs(22, 0x7040, true, r, Args().w(0x165).w(0x95).w(0).w(0xB4).w(0x461C).w(0)); // PlaceAnim
@@ -3645,47 +3539,33 @@ L_037D:
 												} else {
 													if ((ax & 0xFF) == 0x2A) goto L_037D;
 													if ((ax & 0xFF) == 0x2B) goto L_037D;
-													if ((ax & 0xFF) != 0x32) {
+													if ((ax & 0xFF) == 0x32) {
+														c.callRegs(22, 0x7040, true, r, Args().w(0xB5).w(0xFC).w(0).w(0xB4).w(0x461C).w(0)); // PlaceAnim
+													} else {
 														if ((ax & 0xFF) == 0x33) {
 L_03B8:
 															c.callRegs(22, 0x7040, true, r, Args().w(0xA8).w(0xD1).w(0).w(0xB4).w(0x461C).w(0)); // PlaceAnim
 														} else {
 															if ((ax & 0xFF) == 0x34) goto L_03B8;
-															if ((ax & 0xFF) != 0x1E) {
-																if ((ax & 0xFF) != 0x1F) {
-																	if ((ax & 0xFF) == 0x1D) {
-																		c.callRegs(22, 0x7040, true, r, Args().w(0x189).w(0x8B).w(0).w(0xB4).w(0x461C).w(0)); // PlaceAnim
-																	}
-																} else {
-																	c.callRegs(22, 0x7040, true, r, Args().w(0x190).w(0x9C).w(0).w(0xB4).w(0x461C).w(0)); // PlaceAnim
-																}
-															} else {
+															if ((ax & 0xFF) == 0x1E) {
 																c.callRegs(22, 0x7040, true, r, Args().w(0x190).w(0x8B).w(0).w(0xB4).w(0x461C).w(0)); // PlaceAnim
+															} else if ((ax & 0xFF) == 0x1F) {
+																c.callRegs(22, 0x7040, true, r, Args().w(0x190).w(0x9C).w(0).w(0xB4).w(0x461C).w(0)); // PlaceAnim
+															} else if ((ax & 0xFF) == 0x1D) {
+																c.callRegs(22, 0x7040, true, r, Args().w(0x189).w(0x8B).w(0).w(0xB4).w(0x461C).w(0)); // PlaceAnim
 															}
 														}
-													} else {
-														c.callRegs(22, 0x7040, true, r, Args().w(0xB5).w(0xFC).w(0).w(0xB4).w(0x461C).w(0)); // PlaceAnim
 													}
 												}
 											}
-										} else {
-											c.callRegs(22, 0x7040, true, r, Args().w(0x17D).w(0x94).w(0).w(0xB4).w(0x461C).w(0)); // PlaceAnim
 										}
-									} else {
-										c.callRegs(22, 0x7040, true, r, Args().w(0x172).w(0x3D).w(0).w(0xB4).w(0x461C).w(0)); // PlaceAnim
 									}
-								} else {
-									if ((ax & 0xFF) > 0x3A) goto L_0316;
-									c.callRegs(22, 0x7040, true, r, Args().w(0x54).w(0x77).w(0).w(0xB4).w(0x461C).w(0)); // PlaceAnim
 								}
 							}
 						}
 					}
 				}
 			}
-		} else {
-			if ((ax & 0xFF) <= 0x1A) goto L_0255;
-			goto L_024D;
 		}
 	}
 	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
@@ -3702,64 +3582,50 @@ void MapInitObjects(Ctx &c) {
 	uint16_t fs = c.cpu.s[S_FS].sel;
 	uint16_t gs = c.cpu.s[S_GS].sel;
 	ax = c.g8(g_room);
-	if ((ax & 0xFF) != 0x18) {
-		if ((ax & 0xFF) != 0x24) {
-			if ((ax & 0xFF) != 0x29) {
-				if ((ax & 0xFF) != 0x2C) {
-					if ((ax & 0xFF) != 0x30) {
-						if ((ax & 0xFF) != 0x32) {
-							if ((ax & 0xFF) != 0x33) {
-								if ((ax & 0xFF) == 0x35) {
-									c.callFar(24, 0x3CBB, Args().w(c.argW(8)).w(c.argW(6)).w(0x55).w(0x9C).w(0).w(0).w(1).w(1).w(4).w(1).w(0)); // ObjectInit
-									dx = (uint16_t)c.cpu.r[R_DX];
-									bx = (uint16_t)c.cpu.r[R_BX];
-									cx = (uint16_t)c.cpu.r[R_CX];
-									si = (uint16_t)c.cpu.r[R_SI];
-								}
-							} else {
-								c.callFar(24, 0x3CBB, Args().w(c.argW(8)).w(c.argW(6)).w(0xA9).w(0xF6).w(0).w(0).w(1).w(1).w(4).w(1).w(0)); // ObjectInit
-								dx = (uint16_t)c.cpu.r[R_DX];
-								bx = (uint16_t)c.cpu.r[R_BX];
-								cx = (uint16_t)c.cpu.r[R_CX];
-								si = (uint16_t)c.cpu.r[R_SI];
-							}
-						} else {
-							c.callFar(24, 0x3CBB, Args().w(c.argW(8)).w(c.argW(6)).w(0xB6).w(0x121).w(0).w(0).w(1).w(1).w(4).w(1).w(0)); // ObjectInit
-							dx = (uint16_t)c.cpu.r[R_DX];
-							bx = (uint16_t)c.cpu.r[R_BX];
-							cx = (uint16_t)c.cpu.r[R_CX];
-							si = (uint16_t)c.cpu.r[R_SI];
-						}
-					} else {
-						c.callFar(24, 0x3CBB, Args().w(c.argW(8)).w(c.argW(6)).w(0xB6).w(0x135).w(0).w(0).w(1).w(1).w(4).w(1).w(0)); // ObjectInit
-						dx = (uint16_t)c.cpu.r[R_DX];
-						bx = (uint16_t)c.cpu.r[R_BX];
-						cx = (uint16_t)c.cpu.r[R_CX];
-						si = (uint16_t)c.cpu.r[R_SI];
-					}
-				} else {
-					c.callFar(24, 0x3CBB, Args().w(c.argW(8)).w(c.argW(6)).w(0x188).w(0x106).w(0).w(0).w(1).w(1).w(4).w(1).w(0)); // ObjectInit
-					dx = (uint16_t)c.cpu.r[R_DX];
-					bx = (uint16_t)c.cpu.r[R_BX];
-					cx = (uint16_t)c.cpu.r[R_CX];
-					si = (uint16_t)c.cpu.r[R_SI];
-				}
-			} else {
-				c.callFar(24, 0x3CBB, Args().w(c.argW(8)).w(c.argW(6)).w(0x156).w(0xB2).w(0).w(0).w(1).w(1).w(4).w(1).w(0)); // ObjectInit
-				dx = (uint16_t)c.cpu.r[R_DX];
-				bx = (uint16_t)c.cpu.r[R_BX];
-				cx = (uint16_t)c.cpu.r[R_CX];
-				si = (uint16_t)c.cpu.r[R_SI];
-			}
-		} else {
-			c.callFar(24, 0x3CBB, Args().w(c.argW(8)).w(c.argW(6)).w(0x1A9).w(0xA8).w(0).w(0).w(1).w(1).w(4).w(1).w(0)); // ObjectInit
-			dx = (uint16_t)c.cpu.r[R_DX];
-			bx = (uint16_t)c.cpu.r[R_BX];
-			cx = (uint16_t)c.cpu.r[R_CX];
-			si = (uint16_t)c.cpu.r[R_SI];
-		}
-	} else {
+	if ((ax & 0xFF) == 0x18) {
 		c.callFar(24, 0x3CBB, Args().w(c.argW(8)).w(c.argW(6)).w(0x148).w(0x7F).w(0).w(0).w(1).w(1).w(4).w(1).w(0)); // ObjectInit
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+	} else if ((ax & 0xFF) == 0x24) {
+		c.callFar(24, 0x3CBB, Args().w(c.argW(8)).w(c.argW(6)).w(0x1A9).w(0xA8).w(0).w(0).w(1).w(1).w(4).w(1).w(0)); // ObjectInit
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+	} else if ((ax & 0xFF) == 0x29) {
+		c.callFar(24, 0x3CBB, Args().w(c.argW(8)).w(c.argW(6)).w(0x156).w(0xB2).w(0).w(0).w(1).w(1).w(4).w(1).w(0)); // ObjectInit
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+	} else if ((ax & 0xFF) == 0x2C) {
+		c.callFar(24, 0x3CBB, Args().w(c.argW(8)).w(c.argW(6)).w(0x188).w(0x106).w(0).w(0).w(1).w(1).w(4).w(1).w(0)); // ObjectInit
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+	} else if ((ax & 0xFF) == 0x30) {
+		c.callFar(24, 0x3CBB, Args().w(c.argW(8)).w(c.argW(6)).w(0xB6).w(0x135).w(0).w(0).w(1).w(1).w(4).w(1).w(0)); // ObjectInit
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+	} else if ((ax & 0xFF) == 0x32) {
+		c.callFar(24, 0x3CBB, Args().w(c.argW(8)).w(c.argW(6)).w(0xB6).w(0x121).w(0).w(0).w(1).w(1).w(4).w(1).w(0)); // ObjectInit
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+	} else if ((ax & 0xFF) == 0x33) {
+		c.callFar(24, 0x3CBB, Args().w(c.argW(8)).w(c.argW(6)).w(0xA9).w(0xF6).w(0).w(0).w(1).w(1).w(4).w(1).w(0)); // ObjectInit
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+	} else if ((ax & 0xFF) == 0x35) {
+		c.callFar(24, 0x3CBB, Args().w(c.argW(8)).w(c.argW(6)).w(0x55).w(0x9C).w(0).w(0).w(1).w(1).w(4).w(1).w(0)); // ObjectInit
 		dx = (uint16_t)c.cpu.r[R_DX];
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
@@ -3814,15 +3680,18 @@ void sub_5_062F(Ctx &c) {
 	uint16_t t1 = 0, t11 = 0, t3 = 0, t5 = 0, t7 = 0, t9 = 0;
 	bp = c.frame(0xC).off;
 	ax = c.g8(g_room);
-	if ((ax & 0xFF) != 0x18) {
-		if ((ax & 0xFF) == 0x24) {
-L_0665:
-			if (c.rb(c.ss(c.argW(6)), -0x24) != 0x35) {
-				c.wb(c.ss(bp), -3, 1);
-			} else {
-				c.wb(c.ss(bp), -3, 2);
-			}
+	if ((ax & 0xFF) == 0x18) {
+		ax = c.rb(c.ss(c.argW(6)), -0x24);
+		if ((ax & 0xFF) == 0x30) {
+L_064D:
+			c.wb(c.ss(bp), -3, 4);
 		} else {
+			if ((ax & 0xFF) == 0x32) goto L_064D;
+			if ((ax & 0xFF) == 0x35) goto L_064D;
+			c.wb(c.ss(bp), -3, 1);
+		}
+	} else {
+		if ((ax & 0xFF) != 0x24) {
 			if ((ax & 0xFF) == 0x29) goto L_0665;
 			if ((ax & 0xFF) == 0x2C) goto L_0665;
 			if ((ax & 0xFF) == 0x30) {
@@ -3849,16 +3718,13 @@ L_0693:
 					}
 				}
 			}
-		}
-	} else {
-		ax = c.rb(c.ss(c.argW(6)), -0x24);
-		if ((ax & 0xFF) == 0x30) {
-L_064D:
-			c.wb(c.ss(bp), -3, 4);
 		} else {
-			if ((ax & 0xFF) == 0x32) goto L_064D;
-			if ((ax & 0xFF) == 0x35) goto L_064D;
-			c.wb(c.ss(bp), -3, 1);
+L_0665:
+			if (c.rb(c.ss(c.argW(6)), -0x24) != 0x35) {
+				c.wb(c.ss(bp), -3, 1);
+			} else {
+				c.wb(c.ss(bp), -3, 2);
+			}
 		}
 	}
 	if (c.g8(g_barOpen + 1)) {
@@ -3882,22 +3748,18 @@ L_064D:
 	si = (uint16_t)c.cpu.r[R_SI];
 	if (!c.g8(g_remapOn + 1)) {
 		ax = (ax & 0xFF00) | c.rb(c.ss(bp), -3);
-		if ((ax & 0xFF) != 1) {
-			if ((ax & 0xFF) != 2) {
-				if ((ax & 0xFF) == 4) {
-					c.callRegs(22, 0x7040, true, r, Args().w(0x161).w(0xDE).w(0).w(0xC3).w(0xA4C5).w(0)); // PlaceAnim
-					c.ww(c.ss(bp), -6, 0x13E);
-					c.ww(c.ss(bp), -8, 0xC8);
-				}
-			} else {
-				c.callRegs(22, 0x7040, true, r, Args().w(0x161).w(0x16).w(0).w(0xC3).w(0xA4C5).w(0)); // PlaceAnim
-				c.ww(c.ss(bp), -6, 0x13E);
-				c.ww(c.ss(bp), -8, 0);
-			}
-		} else {
+		if ((ax & 0xFF) == 1) {
 			c.callRegs(22, 0x7040, true, r, Args().w(0x23).w(0x16).w(0).w(0xC3).w(0xA4C5).w(0)); // PlaceAnim
 			c.ww(c.ss(bp), -6, 0);
 			c.ww(c.ss(bp), -8, 0);
+		} else if ((ax & 0xFF) == 2) {
+			c.callRegs(22, 0x7040, true, r, Args().w(0x161).w(0x16).w(0).w(0xC3).w(0xA4C5).w(0)); // PlaceAnim
+			c.ww(c.ss(bp), -6, 0x13E);
+			c.ww(c.ss(bp), -8, 0);
+		} else if ((ax & 0xFF) == 4) {
+			c.callRegs(22, 0x7040, true, r, Args().w(0x161).w(0xDE).w(0).w(0xC3).w(0xA4C5).w(0)); // PlaceAnim
+			c.ww(c.ss(bp), -6, 0x13E);
+			c.ww(c.ss(bp), -8, 0xC8);
 		}
 		c.s8(g_animBuf + 1, 0);
 		c.callRegs(4, 0x2765, true, r, Args().w(1).w(0x5C9).w(0xEEF7)); // AnimLoad
@@ -4201,18 +4063,14 @@ void MapScreen(Ctx &c) {
 	}
 	c.s8(g_mouseButton, 0xFF);
 	c.s8(g_cursorVisible, 0);
-	if (!c.g8(g_flags + 0xE1)) {
-		if (!c.g8(g_flags + 0xE0)) {
-			if (!c.g8(g_flags + 0xDF)) {
-				c.callRegs(5, 0x1AEC, true, r, Args().w(0x530).w(0xB90B)); // LoadBackground
-			} else {
-				c.callRegs(5, 0x1AEC, true, r, Args().w(0x531).w(0x8BDC)); // LoadBackground
-			}
-		} else {
-			c.callRegs(5, 0x1AEC, true, r, Args().w(0x533).w(0x111B)); // LoadBackground
-		}
-	} else {
+	if (c.g8(g_flags + 0xE1)) {
 		c.callRegs(5, 0x1AEC, true, r, Args().w(0x2E5).w(0xFB29)); // LoadBackground
+	} else if (c.g8(g_flags + 0xE0)) {
+		c.callRegs(5, 0x1AEC, true, r, Args().w(0x533).w(0x111B)); // LoadBackground
+	} else if (!c.g8(g_flags + 0xDF)) {
+		c.callRegs(5, 0x1AEC, true, r, Args().w(0x530).w(0xB90B)); // LoadBackground
+	} else {
+		c.callRegs(5, 0x1AEC, true, r, Args().w(0x531).w(0x8BDC)); // LoadBackground
 	}
 	ax = c.g16(g_cdPath + 0xE);
 	dx = c.g16(g_cdPath + 0x10);
@@ -4469,38 +4327,26 @@ L_1274:
 			}
 			if (c.g8(g_mouseButton) == 1) {
 				ax = c.g8(g_hotspot);
-				if ((ax & 0xFF) != 0x12) {
-					if ((ax & 0xFF) != 0x13) {
-						if ((ax & 0xFF) != 0x14) {
-							if ((ax & 0xFF) != 0x16) {
-								if ((ax & 0xFF) != 0x17) {
-									if ((ax & 0xFF) != 0x19) {
-										if ((ax & 0xFF) == 0x1A) {
-											c.wb(c.ss(bp), -0x24, 0x32);
-											c.wb(c.ss(bp), -0x23, 1);
-										}
-									} else {
-										c.wb(c.ss(bp), -0x24, 0x35);
-										c.wb(c.ss(bp), -0x23, 1);
-									}
-								} else {
-									c.wb(c.ss(bp), -0x24, 0x30);
-									c.wb(c.ss(bp), -0x23, 1);
-								}
-							} else {
-								c.wb(c.ss(bp), -0x24, 0x2C);
-								c.wb(c.ss(bp), -0x23, 1);
-							}
-						} else {
-							c.wb(c.ss(bp), -0x24, 0x29);
-							c.wb(c.ss(bp), -0x23, 1);
-						}
-					} else {
-						c.wb(c.ss(bp), -0x24, 0x18);
-						c.wb(c.ss(bp), -0x23, 1);
-					}
-				} else {
+				if ((ax & 0xFF) == 0x12) {
 					c.wb(c.ss(bp), -0x24, 0x24);
+					c.wb(c.ss(bp), -0x23, 1);
+				} else if ((ax & 0xFF) == 0x13) {
+					c.wb(c.ss(bp), -0x24, 0x18);
+					c.wb(c.ss(bp), -0x23, 1);
+				} else if ((ax & 0xFF) == 0x14) {
+					c.wb(c.ss(bp), -0x24, 0x29);
+					c.wb(c.ss(bp), -0x23, 1);
+				} else if ((ax & 0xFF) == 0x16) {
+					c.wb(c.ss(bp), -0x24, 0x2C);
+					c.wb(c.ss(bp), -0x23, 1);
+				} else if ((ax & 0xFF) == 0x17) {
+					c.wb(c.ss(bp), -0x24, 0x30);
+					c.wb(c.ss(bp), -0x23, 1);
+				} else if ((ax & 0xFF) == 0x19) {
+					c.wb(c.ss(bp), -0x24, 0x35);
+					c.wb(c.ss(bp), -0x23, 1);
+				} else if ((ax & 0xFF) == 0x1A) {
+					c.wb(c.ss(bp), -0x24, 0x32);
 					c.wb(c.ss(bp), -0x23, 1);
 				}
 				if (c.rb(c.ss(bp), -0x23)) {
@@ -4581,140 +4427,160 @@ L_1274:
 	si = (uint16_t)c.cpu.r[R_SI];
 	di = (uint16_t)c.cpu.r[R_DI];
 	ax = (ax & 0xFF00) | c.g8(g_room);
-	if ((ax & 0xFF) != 1) {
-		if ((ax & 0xFF) != 2) {
-			if ((ax & 0xFF) != 3) {
-				if ((ax & 0xFF) != 4) {
-					if ((ax & 0xFF) != 6) {
-						if ((ax & 0xFF) != 7) {
-							if ((ax & 0xFF) != 8) {
-								if ((ax & 0xFF) != 9) {
+	if ((ax & 0xFF) == 1) {
+		c.callRegs(20, 0x0098, true, r, Args().w(0)); // sub_20_0098
+	} else {
+		if ((ax & 0xFF) == 2) {
+			c.callRegs(18, 0x3B4B, true, r, Args().w(0)); // Room02Objects
+		} else {
+			if ((ax & 0xFF) == 3) {
+				c.callRegs(18, 0x3326, true, r, Args().w(0)); // Room03Objects
+			} else {
+				if ((ax & 0xFF) == 4) {
+					c.callRegs(18, 0x2F3B, true, r, Args().w(0)); // Room04Objects
+				} else {
+					if ((ax & 0xFF) == 6) {
+						c.callRegs(18, 0x2C6F, true, r, Args().w(0)); // Room06Objects
+					} else {
+						if ((ax & 0xFF) == 7) {
+							c.callRegs(18, 0x271F, true, r, Args().w(0)); // Room07Objects
+						} else {
+							if ((ax & 0xFF) == 8) {
+								c.callRegs(18, 0x23B6, true, r, Args().w(0)); // Room08Objects
+							} else {
+								if ((ax & 0xFF) == 9) {
+									c.callRegs(18, 0x1BBC, true, r, Args().w(0)); // Room09Objects
+								} else {
 									if ((ax & 0xFF) != 0xA) {
-										if ((ax & 0xFF) != 0xB) {
-											if ((ax & 0xFF) != 0xC) {
-												if ((ax & 0xFF) != 0xD) {
-													if ((ax & 0xFF) != 0xE) {
+										if ((ax & 0xFF) == 0xB) {
+											c.callRegs(18, 0x161C, true, r, Args().w(0)); // Room0BObjects
+										} else {
+											if ((ax & 0xFF) == 0xC) {
+												c.callRegs(18, 0x0EDC, true, r, Args().w(0)); // Room0CObjects
+											} else {
+												if ((ax & 0xFF) == 0xD) {
+													c.callRegs(18, 0x09D4, true, r, Args().w(0)); // Room0DObjects
+												} else {
+													if ((ax & 0xFF) == 0xE) {
+														c.callRegs(18, 0x04B9, true, r, Args().w(0)); // Room0EObjects
+													} else {
 														if ((ax & 0xFF) != 0xF) {
-															if ((ax & 0xFF) != 0x10) {
-																if ((ax & 0xFF) != 0x11) {
-																	if ((ax & 0xFF) != 0x12) {
-																		if ((ax & 0xFF) != 0x13) {
-																			if ((ax & 0xFF) != 0x14) {
-																				if ((ax & 0xFF) != 0x15) {
-																					if ((ax & 0xFF) != 0x16) {
-																						if ((ax & 0xFF) != 0x17) {
-																							if ((ax & 0xFF) != 0x18) {
-																								if ((ax & 0xFF) != 0x19) {
-																									if ((ax & 0xFF) != 0x1A) {
-																										if ((ax & 0xFF) != 0x1B) {
-																											if ((ax & 0xFF) != 0x1C) {
-																												if ((ax & 0xFF) != 0x1D) {
-																													if ((ax & 0xFF) != 0x1E) {
-																														if ((ax & 0xFF) != 0x1F) {
+															if ((ax & 0xFF) == 0x10) {
+																c.callRegs(17, 0x3774, true, r, Args().w(0)); // Room10Objects
+															} else {
+																if ((ax & 0xFF) == 0x11) {
+																	c.callRegs(17, 0x32D1, true, r, Args().w(0)); // Room11Objects
+																} else {
+																	if ((ax & 0xFF) == 0x12) {
+																		c.callRegs(17, 0x2DFC, true, r, Args().w(0)); // Room12Objects
+																	} else {
+																		if ((ax & 0xFF) == 0x13) {
+																			c.callRegs(17, 0x29FF, true, r, Args().w(0)); // Room13Objects
+																		} else {
+																			if ((ax & 0xFF) == 0x14) {
+																				c.callRegs(17, 0x23FF, true, r, Args().w(0)); // Room14Objects
+																			} else {
+																				if ((ax & 0xFF) == 0x15) {
+																					c.callRegs(17, 0x2110, true, r, Args().w(0)); // Room15Objects
+																				} else {
+																					if ((ax & 0xFF) == 0x16) {
+																						c.callRegs(17, 0x1BB7, true, r, Args().w(0)); // Room16Objects
+																					} else {
+																						if ((ax & 0xFF) == 0x17) {
+																							c.callRegs(17, 0x169C, true, r, Args().w(0)); // Room17Objects
+																						} else {
+																							if ((ax & 0xFF) == 0x18) {
+																								c.callRegs(15, 0x3205, true, r, Args().w(0)); // Room18Objects
+																							} else {
+																								if ((ax & 0xFF) == 0x19) {
+																									c.callRegs(15, 0x2D11, true, r, Args().w(0)); // Room19Objects
+																								} else {
+																									if ((ax & 0xFF) == 0x1A) {
+																										c.callRegs(15, 0x28FF, true, r, Args().w(0)); // Room1AObjects
+																									} else {
+																										if ((ax & 0xFF) == 0x1B) {
+																											c.callRegs(17, 0x0FB2, true, r, Args().w(0)); // Room1BObjects
+																										} else {
+																											if ((ax & 0xFF) == 0x1C) {
+																												c.callRegs(17, 0x0C20, true, r, Args().w(0)); // Room1CObjects
+																											} else {
+																												if ((ax & 0xFF) == 0x1D) {
+																													c.callRegs(17, 0x0978, true, r, Args().w(0)); // Room1DObjects
+																												} else {
+																													if ((ax & 0xFF) == 0x1E) {
+																														c.callRegs(17, 0x04E2, true, r, Args().w(0)); // Room1EObjects
+																													} else {
+																														if ((ax & 0xFF) == 0x1F) {
+																															c.callRegs(14, 0x18B3, true, r, Args().w(0)); // Room1FObjects
+																														} else {
 																															if ((ax & 0xFF) != 0x20) {
-																																if ((ax & 0xFF) != 0x21) {
-																																	if ((ax & 0xFF) != 0x22) {
-																																		if ((ax & 0xFF) != 0x23) {
-																																			if ((ax & 0xFF) != 0x24) {
+																																if ((ax & 0xFF) == 0x21) {
+																																	c.callRegs(14, 0x0D55, true, r, Args().w(0)); // Room21Objects
+																																} else {
+																																	if ((ax & 0xFF) == 0x22) {
+																																		c.callRegs(14, 0x0B39, true, r, Args().w(0)); // Room22Objects
+																																	} else {
+																																		if ((ax & 0xFF) == 0x23) {
+																																			c.callRegs(17, 0x003E, true, r, Args().w(0)); // Room23Objects
+																																		} else {
+																																			if ((ax & 0xFF) == 0x24) {
+																																				c.callRegs(16, 0x382E, true, r, Args().w(0)); // Room24Objects
+																																			} else {
 																																				if ((ax & 0xFF) != 0x25) {
-																																					if ((ax & 0xFF) != 0x26) {
-																																						if ((ax & 0xFF) != 0x27) {
-																																							if ((ax & 0xFF) != 0x28) {
-																																								if ((ax & 0xFF) != 0x29) {
-																																									if ((ax & 0xFF) != 0x2A) {
-																																										if ((ax & 0xFF) != 0x2B) {
-																																											if ((ax & 0xFF) != 0x2C) {
-																																												if ((ax & 0xFF) != 0x2D) {
-																																													if ((ax & 0xFF) != 0x2E) {
-																																														if ((ax & 0xFF) != 0x2F) {
-																																															if ((ax & 0xFF) != 0x30) {
-																																																if ((ax & 0xFF) != 0x31) {
-																																																	if ((ax & 0xFF) != 0x32) {
-																																																		if ((ax & 0xFF) != 0x33) {
-																																																			if ((ax & 0xFF) != 0x34) {
-																																																				if ((ax & 0xFF) != 0x35) {
-																																																					if ((ax & 0xFF) != 0x36) {
-																																																						if ((ax & 0xFF) != 0x37) {
-																																																							if ((ax & 0xFF) != 0x39) {
-																																																								if ((ax & 0xFF) != 0x3A) {
-																																																									if ((ax & 0xFF) != 0x3C) {
-																																																										if ((ax & 0xFF) != 0x3D) {
-																																																											if ((ax & 0xFF) == 0x3E) {
-																																																												c.callRegs(15, 0x376D, true, r, Args().w(0)); // Room3EObjects
-																																																											}
-																																																										} else {
-																																																											c.callRegs(12, 0x3A58, true, r, Args().w(0)); // sub_12_3A58
-																																																										}
-																																																									} else {
-																																																										if (!c.g8(g_flags + 0x1C7)) {
-																																																											c.callRegs(15, 0x0C86, true, r, Args().w(0)); // Room3CbObjects
-																																																										} else {
-																																																											c.callRegs(14, 0x0132, true, r, Args().w(0)); // Room3CaObjects
-																																																										}
-																																																									}
-																																																								} else {
-																																																									c.callRegs(14, 0x2080, true, r, Args().w(0)); // Room3AObjects
-																																																								}
-																																																							} else {
-																																																								c.callRegs(14, 0x2FF8, true, r, Args().w(0)); // Room39Objects
-																																																							}
-																																																						} else {
-																																																							c.callRegs(14, 0x34AA, true, r, Args().w(0)); // Room37Objects
-																																																						}
-																																																					} else {
-																																																						c.callRegs(15, 0x0033, true, r, Args().w(0)); // Room36Objects
-																																																					}
-																																																				} else {
-																																																					c.callRegs(14, 0x3A0B, true, r, Args().w(0)); // Room35Objects
-																																																				}
-																																																			} else {
-																																																				c.callRegs(15, 0x39B9, true, r, Args().w(0)); // Room34Objects
-																																																			}
-																																																		} else {
-																																																			c.callRegs(15, 0x3C30, true, r, Args().w(0)); // Room33Objects
-																																																		}
-																																																	} else {
-																																																		c.callRegs(16, 0x0027, true, r, Args().w(0)); // Room32Objects
-																																																	}
-																																																} else {
-																																																	c.callRegs(16, 0x0493, true, r, Args().w(0)); // Room31Objects
-																																																}
-																																															} else {
-																																																c.callRegs(16, 0x080F, true, r, Args().w(0)); // Room30Objects
-																																															}
-																																														} else {
-																																															c.callRegs(15, 0x2596, true, r, Args().w(0)); // Room2FObjects
-																																														}
-																																													} else {
-																																														c.callRegs(15, 0x1E68, true, r, Args().w(0)); // Room2EObjects
-																																													}
-																																												} else {
-																																													c.callRegs(15, 0x20FD, true, r, Args().w(0)); // Room2DObjects
-																																												}
-																																											} else {
-																																												c.callRegs(16, 0x0F06, true, r, Args().w(0)); // Room2CObjects
-																																											}
-																																										} else {
-																																											c.callRegs(16, 0x1639, true, r, Args().w(0)); // Room2BObjects
-																																										}
-																																									} else {
-																																										c.callRegs(15, 0x1AC2, true, r, Args().w(0)); // Room2AObjects
-																																									}
-																																								} else {
-																																									c.callRegs(15, 0x15D5, true, r, Args().w(0)); // Room29Objects
-																																								}
-																																							} else {
-																																								if (!c.g8(g_flags + 0x15B)) {
-																																									c.callRegs(16, 0x19B4, true, r, Args().w(0)); // Room28bObjects
-																																								} else {
-																																									c.callRegs(14, 0x1B1F, true, r, Args().w(0)); // Room28aObjects
-																																								}
-																																							}
-																																						} else {
-																																							c.callRegs(16, 0x1EEE, true, r, Args().w(0)); // Room27Objects
-																																						}
-																																					} else {
+																																					if ((ax & 0xFF) == 0x26) {
 																																						c.callRegs(16, 0x2397, true, r, Args().w(0)); // Room26Objects
+																																					} else if ((ax & 0xFF) == 0x27) {
+																																						c.callRegs(16, 0x1EEE, true, r, Args().w(0)); // Room27Objects
+																																					} else if ((ax & 0xFF) != 0x28) {
+																																						if ((ax & 0xFF) == 0x29) {
+																																							c.callRegs(15, 0x15D5, true, r, Args().w(0)); // Room29Objects
+																																						} else if ((ax & 0xFF) == 0x2A) {
+																																							c.callRegs(15, 0x1AC2, true, r, Args().w(0)); // Room2AObjects
+																																						} else if ((ax & 0xFF) == 0x2B) {
+																																							c.callRegs(16, 0x1639, true, r, Args().w(0)); // Room2BObjects
+																																						} else if ((ax & 0xFF) == 0x2C) {
+																																							c.callRegs(16, 0x0F06, true, r, Args().w(0)); // Room2CObjects
+																																						} else if ((ax & 0xFF) == 0x2D) {
+																																							c.callRegs(15, 0x20FD, true, r, Args().w(0)); // Room2DObjects
+																																						} else if ((ax & 0xFF) == 0x2E) {
+																																							c.callRegs(15, 0x1E68, true, r, Args().w(0)); // Room2EObjects
+																																						} else if ((ax & 0xFF) == 0x2F) {
+																																							c.callRegs(15, 0x2596, true, r, Args().w(0)); // Room2FObjects
+																																						} else if ((ax & 0xFF) == 0x30) {
+																																							c.callRegs(16, 0x080F, true, r, Args().w(0)); // Room30Objects
+																																						} else if ((ax & 0xFF) == 0x31) {
+																																							c.callRegs(16, 0x0493, true, r, Args().w(0)); // Room31Objects
+																																						} else if ((ax & 0xFF) == 0x32) {
+																																							c.callRegs(16, 0x0027, true, r, Args().w(0)); // Room32Objects
+																																						} else if ((ax & 0xFF) == 0x33) {
+																																							c.callRegs(15, 0x3C30, true, r, Args().w(0)); // Room33Objects
+																																						} else if ((ax & 0xFF) == 0x34) {
+																																							c.callRegs(15, 0x39B9, true, r, Args().w(0)); // Room34Objects
+																																						} else if ((ax & 0xFF) == 0x35) {
+																																							c.callRegs(14, 0x3A0B, true, r, Args().w(0)); // Room35Objects
+																																						} else if ((ax & 0xFF) == 0x36) {
+																																							c.callRegs(15, 0x0033, true, r, Args().w(0)); // Room36Objects
+																																						} else if ((ax & 0xFF) == 0x37) {
+																																							c.callRegs(14, 0x34AA, true, r, Args().w(0)); // Room37Objects
+																																						} else if ((ax & 0xFF) == 0x39) {
+																																							c.callRegs(14, 0x2FF8, true, r, Args().w(0)); // Room39Objects
+																																						} else if ((ax & 0xFF) == 0x3A) {
+																																							c.callRegs(14, 0x2080, true, r, Args().w(0)); // Room3AObjects
+																																						} else if ((ax & 0xFF) != 0x3C) {
+																																							if ((ax & 0xFF) == 0x3D) {
+																																								c.callRegs(12, 0x3A58, true, r, Args().w(0)); // sub_12_3A58
+																																							} else if ((ax & 0xFF) == 0x3E) {
+																																								c.callRegs(15, 0x376D, true, r, Args().w(0)); // Room3EObjects
+																																							}
+																																						} else if (!c.g8(g_flags + 0x1C7)) {
+																																							c.callRegs(15, 0x0C86, true, r, Args().w(0)); // Room3CbObjects
+																																						} else {
+																																							c.callRegs(14, 0x0132, true, r, Args().w(0)); // Room3CaObjects
+																																						}
+																																					} else if (!c.g8(g_flags + 0x15B)) {
+																																						c.callRegs(16, 0x19B4, true, r, Args().w(0)); // Room28bObjects
+																																					} else {
+																																						c.callRegs(14, 0x1B1F, true, r, Args().w(0)); // Room28aObjects
 																																					}
 																																				} else {
 																																					if (c.g8(g_flags + 0xB6)) {
@@ -4731,122 +4597,52 @@ L_17CF:
 																																						}
 																																					}
 																																				}
-																																			} else {
-																																				c.callRegs(16, 0x382E, true, r, Args().w(0)); // Room24Objects
 																																			}
-																																		} else {
-																																			c.callRegs(17, 0x003E, true, r, Args().w(0)); // Room23Objects
 																																		}
-																																	} else {
-																																		c.callRegs(14, 0x0B39, true, r, Args().w(0)); // Room22Objects
 																																	}
-																																} else {
-																																	c.callRegs(14, 0x0D55, true, r, Args().w(0)); // Room21Objects
 																																}
+																															} else if (!c.g8(g_flags + 0x208)) {
+																																c.callRegs(14, 0x0FB4, true, r, Args().w(0)); // Room20Objects
 																															} else {
-																																if (!c.g8(g_flags + 0x208)) {
-																																	c.callRegs(14, 0x0FB4, true, r, Args().w(0)); // Room20Objects
-																																} else {
-																																	c.callRegs(11, 0x3CFF, true, r, Args().w(0)); // sub_11_3CFF
-																																}
+																																c.callRegs(11, 0x3CFF, true, r, Args().w(0)); // sub_11_3CFF
 																															}
-																														} else {
-																															c.callRegs(14, 0x18B3, true, r, Args().w(0)); // Room1FObjects
 																														}
-																													} else {
-																														c.callRegs(17, 0x04E2, true, r, Args().w(0)); // Room1EObjects
 																													}
-																												} else {
-																													c.callRegs(17, 0x0978, true, r, Args().w(0)); // Room1DObjects
 																												}
-																											} else {
-																												c.callRegs(17, 0x0C20, true, r, Args().w(0)); // Room1CObjects
 																											}
-																										} else {
-																											c.callRegs(17, 0x0FB2, true, r, Args().w(0)); // Room1BObjects
 																										}
-																									} else {
-																										c.callRegs(15, 0x28FF, true, r, Args().w(0)); // Room1AObjects
 																									}
-																								} else {
-																									c.callRegs(15, 0x2D11, true, r, Args().w(0)); // Room19Objects
 																								}
-																							} else {
-																								c.callRegs(15, 0x3205, true, r, Args().w(0)); // Room18Objects
 																							}
-																						} else {
-																							c.callRegs(17, 0x169C, true, r, Args().w(0)); // Room17Objects
 																						}
-																					} else {
-																						c.callRegs(17, 0x1BB7, true, r, Args().w(0)); // Room16Objects
 																					}
-																				} else {
-																					c.callRegs(17, 0x2110, true, r, Args().w(0)); // Room15Objects
 																				}
-																			} else {
-																				c.callRegs(17, 0x23FF, true, r, Args().w(0)); // Room14Objects
 																			}
-																		} else {
-																			c.callRegs(17, 0x29FF, true, r, Args().w(0)); // Room13Objects
 																		}
-																	} else {
-																		c.callRegs(17, 0x2DFC, true, r, Args().w(0)); // Room12Objects
 																	}
-																} else {
-																	c.callRegs(17, 0x32D1, true, r, Args().w(0)); // Room11Objects
 																}
-															} else {
-																c.callRegs(17, 0x3774, true, r, Args().w(0)); // Room10Objects
 															}
+														} else if (!c.g8(g_flags + 0x166)) {
+															c.callRegs(18, 0x001F, true, r, Args().w(0)); // Room0FbObjects
 														} else {
-															if (!c.g8(g_flags + 0x166)) {
-																c.callRegs(18, 0x001F, true, r, Args().w(0)); // Room0FbObjects
-															} else {
-																c.callRegs(17, 0x393D, true, r, Args().w(0)); // Room0FaObjects
-															}
+															c.callRegs(17, 0x393D, true, r, Args().w(0)); // Room0FaObjects
 														}
-													} else {
-														c.callRegs(18, 0x04B9, true, r, Args().w(0)); // Room0EObjects
 													}
-												} else {
-													c.callRegs(18, 0x09D4, true, r, Args().w(0)); // Room0DObjects
 												}
-											} else {
-												c.callRegs(18, 0x0EDC, true, r, Args().w(0)); // Room0CObjects
 											}
-										} else {
-											c.callRegs(18, 0x161C, true, r, Args().w(0)); // Room0BObjects
 										}
+									} else if (!c.g8(g_flags + 0x1BE)) {
+										c.callRegs(12, 0x3CDE, true, r, Args().w(0)); // sub_12_3CDE
 									} else {
-										if (!c.g8(g_flags + 0x1BE)) {
-											c.callRegs(12, 0x3CDE, true, r, Args().w(0)); // sub_12_3CDE
-										} else {
-											c.callRegs(17, 0x3DBD, true, r, Args().w(0)); // Room0AObjects
-										}
+										c.callRegs(17, 0x3DBD, true, r, Args().w(0)); // Room0AObjects
 									}
-								} else {
-									c.callRegs(18, 0x1BBC, true, r, Args().w(0)); // Room09Objects
 								}
-							} else {
-								c.callRegs(18, 0x23B6, true, r, Args().w(0)); // Room08Objects
 							}
-						} else {
-							c.callRegs(18, 0x271F, true, r, Args().w(0)); // Room07Objects
 						}
-					} else {
-						c.callRegs(18, 0x2C6F, true, r, Args().w(0)); // Room06Objects
 					}
-				} else {
-					c.callRegs(18, 0x2F3B, true, r, Args().w(0)); // Room04Objects
 				}
-			} else {
-				c.callRegs(18, 0x3326, true, r, Args().w(0)); // Room03Objects
 			}
-		} else {
-			c.callRegs(18, 0x3B4B, true, r, Args().w(0)); // Room02Objects
 		}
-	} else {
-		c.callRegs(20, 0x0098, true, r, Args().w(0)); // sub_20_0098
 	}
 	if (c.g8(g_room) == 5) {
 		if (!c.g8(g_flags + 0x56)) {
@@ -5105,10 +4901,8 @@ L_236C:
 						if ((int16_t)0 > (int16_t)c.rw(c.ss(bp), -0x88)) {
 L_247D:
 							c.callNear(5, 0x20A1, Args().w(bp)); // sub_5_20A1
-						} else {
-							if ((int16_t)0 >= (int16_t)c.rw(c.ss(bp), -0x88)) {
-								if (ax > c.rw(c.ss(bp), -0x8A)) goto L_247D;
-							}
+						} else if ((int16_t)0 >= (int16_t)c.rw(c.ss(bp), -0x88)) {
+							if (ax > c.rw(c.ss(bp), -0x8A)) goto L_247D;
 						}
 						if (c.rw(c.ss(bp), -0x90) == c.rw(c.ss(bp), -0x1AC)) break;
 						c.ww(c.ss(bp), -0x90, c.rw(c.ss(bp), -0x90) + 1);
@@ -5132,10 +4926,8 @@ L_24AE:
 							if ((int16_t)0 > (int16_t)c.rw(c.ss(bp), -0x88)) {
 L_253A:
 								c.callNear(5, 0x20A1, Args().w(bp)); // sub_5_20A1
-							} else {
-								if ((int16_t)0 >= (int16_t)c.rw(c.ss(bp), -0x88)) {
-									if (ax > c.rw(c.ss(bp), -0x8A)) goto L_253A;
-								}
+							} else if ((int16_t)0 >= (int16_t)c.rw(c.ss(bp), -0x88)) {
+								if (ax > c.rw(c.ss(bp), -0x8A)) goto L_253A;
 							}
 							if (c.rw(c.ss(bp), -0x90) == c.rw(c.ss(bp), -0x1AC)) break;
 							c.ww(c.ss(bp), -0x90, c.rw(c.ss(bp), -0x90) + 1);
@@ -5152,10 +4944,8 @@ L_254A:
 						if ((int16_t)0 > (int16_t)c.rw(c.ss(bp), -0x88)) {
 L_25AE:
 							c.callNear(5, 0x20A1, Args().w(bp)); // sub_5_20A1
-						} else {
-							if ((int16_t)0 >= (int16_t)c.rw(c.ss(bp), -0x88)) {
-								if (ax > c.rw(c.ss(bp), -0x8A)) goto L_25AE;
-							}
+						} else if ((int16_t)0 >= (int16_t)c.rw(c.ss(bp), -0x88)) {
+							if (ax > c.rw(c.ss(bp), -0x8A)) goto L_25AE;
 						}
 						c.ww(c.ss(bp), -0x8E, c.rw(c.ss(bp), -0x8E) + c.rb(c.ss(bp), -0x93));
 						if (c.rw(c.ss(bp), -0x8E) >= 0xFA00) {
@@ -5308,32 +5098,26 @@ void DrawCursor(Ctx &c) {
 	bp = c.frame(0x38).off;
 	c.wb(c.ss(bp), -2, bx & 0xFF);
 	ax = c.rb(c.ss(bp), -2);
-	if (ax & 0xFF) {
-		if ((ax & 0xFF) != 1) {
-			if ((ax & 0xFF) != 2) {
-				if ((ax & 0xFF) != 3) {
-					c.s8(g_mouseButton, c.rb(c.ss(bp), -2));
-				} else {
-					c.s8(g_mouseButton, 0);
-				}
+	if (!(ax & 0xFF)) {
+		c.s8(g_mouseButton, 0);
+	} else if ((ax & 0xFF) != 1) {
+		if ((ax & 0xFF) != 2) {
+			if ((ax & 0xFF) != 3) {
+				c.s8(g_mouseButton, c.rb(c.ss(bp), -2));
 			} else {
-				if (!c.g8(g_mouseButton)) {
-					c.s8(g_mouseButton, 2);
-					if ((int16_t)c.g16(g_sayTime) > 0) {
-						c.s16(g_sayTime, 0);
-					}
-				}
+				c.s8(g_mouseButton, 0);
 			}
-		} else {
-			if (!c.g8(g_mouseButton)) {
-				c.s8(g_mouseButton, 1);
-				if ((int16_t)c.g16(g_sayTime) > 0) {
-					c.s16(g_sayTime, 0);
-				}
+		} else if (!c.g8(g_mouseButton)) {
+			c.s8(g_mouseButton, 2);
+			if ((int16_t)c.g16(g_sayTime) > 0) {
+				c.s16(g_sayTime, 0);
 			}
 		}
-	} else {
-		c.s8(g_mouseButton, 0);
+	} else if (!c.g8(g_mouseButton)) {
+		c.s8(g_mouseButton, 1);
+		if ((int16_t)c.g16(g_sayTime) > 0) {
+			c.s16(g_sayTime, 0);
+		}
 	}
 	if (c.g8(g_cursorVisible)) {
 		if (!c.g8(0xFBBB)) {
@@ -5359,23 +5143,225 @@ void DrawCursor(Ctx &c) {
 			c.ww(c.ss(bp), -0x38, c.g8(0x826D) + c.rw(c.ss(bp), -0x36));
 			c.ww(c.ss(bp), -8, c.g16(g_mouseX));
 			c.ww(c.ss(bp), -0xA, c.g16(g_mouseY));
-			if (c.rw(c.ss(bp), -0x2C) < c.rw(c.ss(bp), -0x2E)) {
+			if (c.rw(c.ss(bp), -0x2C) >= c.rw(c.ss(bp), -0x2E)) {
+				if (c.rw(c.ss(bp), -0x2C) <= c.rw(c.ss(bp), -0x30)) goto L_2821;
+				goto L_27EB;
+			} else {
 L_27EB:
-				if (c.rw(c.ss(bp), -0x2A) < c.rw(c.ss(bp), -0x2E)) {
+				if (c.rw(c.ss(bp), -0x2A) >= c.rw(c.ss(bp), -0x2E)) {
+					if (c.rw(c.ss(bp), -0x2A) <= c.rw(c.ss(bp), -0x30)) goto L_2821;
+					goto L_27FB;
+				} else {
 L_27FB:
-					if (c.rw(c.ss(bp), -0x30) < c.rw(c.ss(bp), -0x2A)) {
+					if (c.rw(c.ss(bp), -0x30) >= c.rw(c.ss(bp), -0x2A)) {
+						if (c.rw(c.ss(bp), -0x30) <= c.rw(c.ss(bp), -0x2C)) goto L_2821;
+						goto L_280B;
+					} else {
 L_280B:
-						if (c.rw(c.ss(bp), -0x2E) >= c.rw(c.ss(bp), -0x2A)) {
-							if (c.rw(c.ss(bp), -0x2E) <= c.rw(c.ss(bp), -0x2C)) {
+						if (c.rw(c.ss(bp), -0x2E) < c.rw(c.ss(bp), -0x2A)) {
+							goto L_2B31;
+						} else {
+							if (c.rw(c.ss(bp), -0x2E) > c.rw(c.ss(bp), -0x2C)) {
+								goto L_2B31;
+							} else {
 L_2821:
-								if (c.rw(c.ss(bp), -0x34) < c.rw(c.ss(bp), -0x36)) {
+								if (c.rw(c.ss(bp), -0x34) >= c.rw(c.ss(bp), -0x36)) {
+									if (c.rw(c.ss(bp), -0x34) <= c.rw(c.ss(bp), -0x38)) goto L_2867;
+									goto L_2831;
+								} else {
 L_2831:
-									if (c.rw(c.ss(bp), -0x32) < c.rw(c.ss(bp), -0x36)) {
+									if (c.rw(c.ss(bp), -0x32) >= c.rw(c.ss(bp), -0x36)) {
+										if (c.rw(c.ss(bp), -0x32) <= c.rw(c.ss(bp), -0x38)) goto L_2867;
+										goto L_2841;
+									} else {
 L_2841:
-										if (c.rw(c.ss(bp), -0x38) < c.rw(c.ss(bp), -0x32)) {
+										if (c.rw(c.ss(bp), -0x38) >= c.rw(c.ss(bp), -0x32)) {
+											if (c.rw(c.ss(bp), -0x38) <= c.rw(c.ss(bp), -0x34)) goto L_2867;
+											goto L_2851;
+										} else {
 L_2851:
-											if (c.rw(c.ss(bp), -0x36) >= c.rw(c.ss(bp), -0x32)) {
-												if (c.rw(c.ss(bp), -0x36) <= c.rw(c.ss(bp), -0x34)) {
+											if (c.rw(c.ss(bp), -0x36) < c.rw(c.ss(bp), -0x32)) {
+												goto L_2B31;
+											} else {
+												if (c.rw(c.ss(bp), -0x36) > c.rw(c.ss(bp), -0x34)) {
+L_2B31:
+													ax = c.g16(0xFB8C);
+													t1 = 0x280;
+													{ uint32_t p = (uint32_t)ax * t1; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
+													cf = (uint32_t)(ax + c.g16(0xFB8A)) > 0xFFFF;
+													ax += c.g16(0xFB8A);
+													dx += cf;
+													c.ww(c.ss(bp), -0x20, ax);
+													c.ww(c.ss(bp), -0x1E, dx);
+													cx = c.g16(g_winM1) + 1;
+													if (!cx) {
+														c.s16(g_bank, dx);
+														c.ww(c.ss(bp), -0x10, ax);
+													} else {
+														t2 = cx;
+														{ uint32_t n = ((uint32_t)dx << 16) | ax; ax = (uint16_t)(n / t2); dx = (uint16_t)(n % t2); }
+														c.s16(g_bank, ax);
+														c.ww(c.ss(bp), -0x10, dx);
+													}
+													cx = 0xFA00;
+													ax = c.rw(c.ss(bp), -0x20);
+													dx = c.rw(c.ss(bp), -0x1E);
+													t3 = 0xFA00;
+													{ uint32_t n = ((uint32_t)dx << 16) | ax; ax = (uint16_t)(n / t3); dx = (uint16_t)(n % t3); }
+													c.s16(g_vramBank, ax << 2);
+													c.ww(c.ss(bp), -0xE, dx);
+													ax = 0x4F05;
+													bx = 0;
+													dx = c.g16(g_bank);
+													c.intRegs(0x10, r);
+													s0 = c.m.segSel[26];
+													es = c.g16(0xF6B0);
+													dx = 0x260;
+													si = c.g16(g_vramBank);
+													ds = c.g16(si - 0x968);
+													di = c.g16(g_window) + c.rw(c.ss(bp), -0x10);
+													si = c.g16(si + g_backBands) + c.rw(c.ss(bp), -0xE);
+													cx = 0;
+													bx = 0x2020;
+													do {
+														cx = (cx & 0xFF00) | (bx >> 8);
+														ax = di + cx;
+														if ((uint32_t)(di + cx) > 0xFFFF) {
+															cx -= ax;
+															for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
+															cx = ax;
+															c.callRegs(5, 0x260D, false, r, Args().w(s0)); // VesaNextBank
+															r.ds = 0;
+														}
+														for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
+														si += dx;
+														cf = (uint32_t)(di + dx) > 0xFFFF;
+														di += dx;
+														if (cf) {
+															c.callRegs(5, 0x260D, false, r, Args().w(s0)); // VesaNextBank
+															r.ds = 0;
+														}
+														if (si > 0xF9FF) {
+															c.callRegs(5, 0x25F2, false, r, Args().w(s0)); // NextBandSegment
+															r.ds = 0;
+															ds = r.dsOut;
+														}
+														bx = (bx & 0xFF00) | (uint8_t)((bx & 0xFF) - 1);
+													} while (bx & 0xFF);
+													ax = c.g16(g_cursorSprite);
+													dx = c.g16(0x7F3A);
+													c.ww(c.ss(bp), -0x14, ax);
+													c.ww(c.ss(bp), -0x12, dx);
+													dx = c.m.segSel[26];
+													c.ww(c.ss(bp), -0x18, 0xE544);
+													c.ww(c.ss(bp), -0x16, dx);
+													ax = c.g16(g_mouseY);
+													t5 = 0x280;
+													{ uint32_t p = (uint32_t)ax * t5; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
+													cf = (uint32_t)(ax + c.g16(g_mouseX)) > 0xFFFF;
+													ax += c.g16(g_mouseX);
+													dx += cf;
+													c.ww(c.ss(bp), -0x20, ax);
+													c.ww(c.ss(bp), -0x1E, dx);
+													t6 = 0xFA00;
+													{ uint32_t n = ((uint32_t)dx << 16) | ax; ax = (uint16_t)(n / t6); dx = (uint16_t)(n % t6); }
+													ax = ax << 2;
+													c.s16(g_vramBank, ax);
+													c.ww(c.ss(bp), -0xE, dx);
+													s0 = c.m.segSel[26];
+													di = c.rw(c.ss(bp), -0x18);
+													es = c.rw(c.ss(bp), -0x16);
+													dx = 0x260;
+													bx = 0x20;
+													si = c.g16(g_vramBank);
+													ds = c.g16(si - 0x968);
+													si = c.g16(si + g_backBands) + c.rw(c.ss(bp), -0xE);
+													cx = 0;
+													do {
+														cx = (cx & 0xFF00) | 8;
+														for (; cx; cx--) { c.wd(P(es, di), 0, c.rd(P(ds, si))); si += 4; di += 4; }
+														si += dx;
+														if (si > 0xF9FF) {
+															c.callRegs(5, 0x25F2, false, r, Args().w(s0)); // NextBandSegment
+															r.ds = 0;
+															ds = r.dsOut;
+														}
+														bx = (uint8_t)((bx & 0xFF) - 1);
+													} while (bx & 0xFF);
+													di = c.rw(c.ss(bp), -0x18);
+													es = c.rw(c.ss(bp), -0x16);
+													bx = 0x2020;
+													si = c.rw(c.ss(bp), -0x14);
+													ds = c.rw(c.ss(bp), -0x12);
+													for (;;) {
+														cx = (cx & 0xFF00) | (bx >> 8);
+														for (;;) {
+															if (!c.rb(P(ds, si))) {
+																ax = c.rw(P(ds, si)); si += 2;
+																ax = (uint16_t)((ax & 0xFF) << 8) | (uint8_t)((ax >> 8) - 1);
+																di = (uint16_t)(di + ax) + 1;
+																cx = (uint16_t)(cx - ax) - 1;
+																if (cx) continue;
+																break;
+															} else {
+																c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1;
+																cx--;
+																if (cx) continue;
+																break;
+															}
+															break;
+														}
+														bx = (bx & 0xFF00) | (uint8_t)((bx & 0xFF) - 1);
+														if (bx & 0xFF) continue;
+														break;
+													}
+													ax = c.rw(c.ss(bp), -0x20);
+													dx = c.rw(c.ss(bp), -0x1E);
+													cx = c.g16(g_winM1) + 1;
+													if (!cx) {
+														c.s16(g_bank, dx);
+														c.ww(c.ss(bp), -0x10, ax);
+													} else {
+														t11 = cx;
+														{ uint32_t n = ((uint32_t)dx << 16) | ax; ax = (uint16_t)(n / t11); dx = (uint16_t)(n % t11); }
+														c.s16(g_bank, ax);
+														c.ww(c.ss(bp), -0x10, dx);
+													}
+													ax = 0x4F05;
+													bx = 0;
+													dx = c.g16(g_bank);
+													c.intRegs(0x10, r);
+													s0 = c.m.segSel[26];
+													es = c.g16(0xF6B0);
+													dx = 0x260;
+													bx = (bx & 0xFF00) | 0x20;
+													si = c.rw(c.ss(bp), -0x18);
+													ds = c.rw(c.ss(bp), -0x16);
+													di = c.g16(g_window) + c.rw(c.ss(bp), -0x10);
+													cx = 0;
+													do {
+														cx = (cx & 0xFF00) | 0x20;
+														ax = di + cx;
+														if ((uint32_t)(di + cx) > 0xFFFF) {
+															cx -= ax;
+															for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
+															cx = ax;
+															c.callRegs(5, 0x260D, false, r, Args().w(s0)); // VesaNextBank
+															r.ds = 0;
+														}
+														for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
+														cf = (uint32_t)(di + dx) > 0xFFFF;
+														di += dx;
+														if (cf) {
+															c.callRegs(5, 0x260D, false, r, Args().w(s0)); // VesaNextBank
+															r.ds = 0;
+														}
+														bx = (bx & 0xFF00) | (uint8_t)((bx & 0xFF) - 1);
+													} while (bx & 0xFF);
+													c.s16(0xFB8C, c.rw(c.ss(bp), -0xA));
+													c.s16(0xFB8A, c.rw(c.ss(bp), -8));
+													c.s8(0xFBBB, 0);
+												} else {
 L_2867:
 													if (c.g16(0xFB8C) != c.rw(c.ss(bp), -0xA)) {
 L_287A:
@@ -5656,217 +5642,15 @@ L_28F3:
 														c.s16(0xFB8A, c.rw(c.ss(bp), -8));
 														c.s8(0xFBBB, 0);
 													}
-												} else {
-L_2B31:
-													ax = c.g16(0xFB8C);
-													t1 = 0x280;
-													{ uint32_t p = (uint32_t)ax * t1; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
-													cf = (uint32_t)(ax + c.g16(0xFB8A)) > 0xFFFF;
-													ax += c.g16(0xFB8A);
-													dx += cf;
-													c.ww(c.ss(bp), -0x20, ax);
-													c.ww(c.ss(bp), -0x1E, dx);
-													cx = c.g16(g_winM1) + 1;
-													if (!cx) {
-														c.s16(g_bank, dx);
-														c.ww(c.ss(bp), -0x10, ax);
-													} else {
-														t2 = cx;
-														{ uint32_t n = ((uint32_t)dx << 16) | ax; ax = (uint16_t)(n / t2); dx = (uint16_t)(n % t2); }
-														c.s16(g_bank, ax);
-														c.ww(c.ss(bp), -0x10, dx);
-													}
-													cx = 0xFA00;
-													ax = c.rw(c.ss(bp), -0x20);
-													dx = c.rw(c.ss(bp), -0x1E);
-													t3 = 0xFA00;
-													{ uint32_t n = ((uint32_t)dx << 16) | ax; ax = (uint16_t)(n / t3); dx = (uint16_t)(n % t3); }
-													c.s16(g_vramBank, ax << 2);
-													c.ww(c.ss(bp), -0xE, dx);
-													ax = 0x4F05;
-													bx = 0;
-													dx = c.g16(g_bank);
-													c.intRegs(0x10, r);
-													s0 = c.m.segSel[26];
-													es = c.g16(0xF6B0);
-													dx = 0x260;
-													si = c.g16(g_vramBank);
-													ds = c.g16(si - 0x968);
-													di = c.g16(g_window) + c.rw(c.ss(bp), -0x10);
-													si = c.g16(si + g_backBands) + c.rw(c.ss(bp), -0xE);
-													cx = 0;
-													bx = 0x2020;
-													do {
-														cx = (cx & 0xFF00) | (bx >> 8);
-														ax = di + cx;
-														if ((uint32_t)(di + cx) > 0xFFFF) {
-															cx -= ax;
-															for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
-															cx = ax;
-															c.callRegs(5, 0x260D, false, r, Args().w(s0)); // VesaNextBank
-															r.ds = 0;
-														}
-														for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
-														si += dx;
-														cf = (uint32_t)(di + dx) > 0xFFFF;
-														di += dx;
-														if (cf) {
-															c.callRegs(5, 0x260D, false, r, Args().w(s0)); // VesaNextBank
-															r.ds = 0;
-														}
-														if (si > 0xF9FF) {
-															c.callRegs(5, 0x25F2, false, r, Args().w(s0)); // NextBandSegment
-															r.ds = 0;
-															ds = r.dsOut;
-														}
-														bx = (bx & 0xFF00) | (uint8_t)((bx & 0xFF) - 1);
-													} while (bx & 0xFF);
-													ax = c.g16(g_cursorSprite);
-													dx = c.g16(0x7F3A);
-													c.ww(c.ss(bp), -0x14, ax);
-													c.ww(c.ss(bp), -0x12, dx);
-													dx = c.m.segSel[26];
-													c.ww(c.ss(bp), -0x18, 0xE544);
-													c.ww(c.ss(bp), -0x16, dx);
-													ax = c.g16(g_mouseY);
-													t5 = 0x280;
-													{ uint32_t p = (uint32_t)ax * t5; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
-													cf = (uint32_t)(ax + c.g16(g_mouseX)) > 0xFFFF;
-													ax += c.g16(g_mouseX);
-													dx += cf;
-													c.ww(c.ss(bp), -0x20, ax);
-													c.ww(c.ss(bp), -0x1E, dx);
-													t6 = 0xFA00;
-													{ uint32_t n = ((uint32_t)dx << 16) | ax; ax = (uint16_t)(n / t6); dx = (uint16_t)(n % t6); }
-													ax = ax << 2;
-													c.s16(g_vramBank, ax);
-													c.ww(c.ss(bp), -0xE, dx);
-													s0 = c.m.segSel[26];
-													di = c.rw(c.ss(bp), -0x18);
-													es = c.rw(c.ss(bp), -0x16);
-													dx = 0x260;
-													bx = 0x20;
-													si = c.g16(g_vramBank);
-													ds = c.g16(si - 0x968);
-													si = c.g16(si + g_backBands) + c.rw(c.ss(bp), -0xE);
-													cx = 0;
-													do {
-														cx = (cx & 0xFF00) | 8;
-														for (; cx; cx--) { c.wd(P(es, di), 0, c.rd(P(ds, si))); si += 4; di += 4; }
-														si += dx;
-														if (si > 0xF9FF) {
-															c.callRegs(5, 0x25F2, false, r, Args().w(s0)); // NextBandSegment
-															r.ds = 0;
-															ds = r.dsOut;
-														}
-														bx = (uint8_t)((bx & 0xFF) - 1);
-													} while (bx & 0xFF);
-													di = c.rw(c.ss(bp), -0x18);
-													es = c.rw(c.ss(bp), -0x16);
-													bx = 0x2020;
-													si = c.rw(c.ss(bp), -0x14);
-													ds = c.rw(c.ss(bp), -0x12);
-													for (;;) {
-														cx = (cx & 0xFF00) | (bx >> 8);
-														for (;;) {
-															if (!c.rb(P(ds, si))) {
-																ax = c.rw(P(ds, si)); si += 2;
-																ax = (uint16_t)((ax & 0xFF) << 8) | (uint8_t)((ax >> 8) - 1);
-																di = (uint16_t)(di + ax) + 1;
-																cx = (uint16_t)(cx - ax) - 1;
-																if (cx) continue;
-																break;
-															} else {
-																c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1;
-																cx--;
-																if (cx) continue;
-																break;
-															}
-															break;
-														}
-														bx = (bx & 0xFF00) | (uint8_t)((bx & 0xFF) - 1);
-														if (bx & 0xFF) continue;
-														break;
-													}
-													ax = c.rw(c.ss(bp), -0x20);
-													dx = c.rw(c.ss(bp), -0x1E);
-													cx = c.g16(g_winM1) + 1;
-													if (!cx) {
-														c.s16(g_bank, dx);
-														c.ww(c.ss(bp), -0x10, ax);
-													} else {
-														t11 = cx;
-														{ uint32_t n = ((uint32_t)dx << 16) | ax; ax = (uint16_t)(n / t11); dx = (uint16_t)(n % t11); }
-														c.s16(g_bank, ax);
-														c.ww(c.ss(bp), -0x10, dx);
-													}
-													ax = 0x4F05;
-													bx = 0;
-													dx = c.g16(g_bank);
-													c.intRegs(0x10, r);
-													s0 = c.m.segSel[26];
-													es = c.g16(0xF6B0);
-													dx = 0x260;
-													bx = (bx & 0xFF00) | 0x20;
-													si = c.rw(c.ss(bp), -0x18);
-													ds = c.rw(c.ss(bp), -0x16);
-													di = c.g16(g_window) + c.rw(c.ss(bp), -0x10);
-													cx = 0;
-													do {
-														cx = (cx & 0xFF00) | 0x20;
-														ax = di + cx;
-														if ((uint32_t)(di + cx) > 0xFFFF) {
-															cx -= ax;
-															for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
-															cx = ax;
-															c.callRegs(5, 0x260D, false, r, Args().w(s0)); // VesaNextBank
-															r.ds = 0;
-														}
-														for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
-														cf = (uint32_t)(di + dx) > 0xFFFF;
-														di += dx;
-														if (cf) {
-															c.callRegs(5, 0x260D, false, r, Args().w(s0)); // VesaNextBank
-															r.ds = 0;
-														}
-														bx = (bx & 0xFF00) | (uint8_t)((bx & 0xFF) - 1);
-													} while (bx & 0xFF);
-													c.s16(0xFB8C, c.rw(c.ss(bp), -0xA));
-													c.s16(0xFB8A, c.rw(c.ss(bp), -8));
-													c.s8(0xFBBB, 0);
 												}
-											} else {
-												goto L_2B31;
 											}
-										} else {
-											if (c.rw(c.ss(bp), -0x38) <= c.rw(c.ss(bp), -0x34)) goto L_2867;
-											goto L_2851;
 										}
-									} else {
-										if (c.rw(c.ss(bp), -0x32) <= c.rw(c.ss(bp), -0x38)) goto L_2867;
-										goto L_2841;
 									}
-								} else {
-									if (c.rw(c.ss(bp), -0x34) <= c.rw(c.ss(bp), -0x38)) goto L_2867;
-									goto L_2831;
 								}
-							} else {
-								goto L_2B31;
 							}
-						} else {
-							goto L_2B31;
 						}
-					} else {
-						if (c.rw(c.ss(bp), -0x30) <= c.rw(c.ss(bp), -0x2C)) goto L_2821;
-						goto L_280B;
 					}
-				} else {
-					if (c.rw(c.ss(bp), -0x2A) <= c.rw(c.ss(bp), -0x30)) goto L_2821;
-					goto L_27FB;
 				}
-			} else {
-				if (c.rw(c.ss(bp), -0x2C) <= c.rw(c.ss(bp), -0x30)) goto L_2821;
-				goto L_27EB;
 			}
 		}
 	}
@@ -7036,25 +6820,17 @@ L_07A3:
 								ax = (ax & 0xFF00) | l2;
 								l3 = ax & 0xFF;
 							}
-						} else {
-							if ((int16_t)0 >= (int16_t)bx) {
-								if (ax >= cx) goto L_07A3;
-							}
+						} else if ((int16_t)0 >= (int16_t)bx) {
+							if (ax >= cx) goto L_07A3;
 						}
-					} else {
-						if ((int16_t)0 <= (int16_t)bx) {
-							if (ax <= cx) goto L_077D;
-						}
+					} else if ((int16_t)0 <= (int16_t)bx) {
+						if (ax <= cx) goto L_077D;
 					}
-				} else {
-					if ((int16_t)0 >= (int16_t)bx) {
-						if (ax >= cx) goto L_0757;
-					}
+				} else if ((int16_t)0 >= (int16_t)bx) {
+					if (ax >= cx) goto L_0757;
 				}
-			} else {
-				if ((int16_t)0 <= (int16_t)bx) {
-					if (ax <= cx) goto L_0731;
-				}
+			} else if ((int16_t)0 <= (int16_t)bx) {
+				if (ax <= cx) goto L_0731;
 			}
 			ax = (ax & 0xFF00) | l2;
 			if ((ax & 0xFF) == l4) break;
@@ -7552,245 +7328,149 @@ void sub_6_1378(Ctx &c) {
 	c.ww(c.ss(bp), -4, ax);
 	c.wb(c.ss(bp), -1, 0);
 	ax = c.argB(6);
-	if ((ax & 0xFF) != 0x10) {
-		if ((ax & 0xFF) != 0x11) {
-			if ((ax & 0xFF) != 0x12) {
-				if ((ax & 0xFF) != 0x13) {
-					if ((ax & 0xFF) != 0x14) {
-						if ((ax & 0xFF) != 0x15) {
-							if ((ax & 0xFF) != 0x16) {
-								if ((ax & 0xFF) != 0x17) {
-									if ((ax & 0xFF) != 0x18) {
-										if ((ax & 0xFF) != 0x19) {
-											if ((ax & 0xFF) != 0x1E) {
-												if ((ax & 0xFF) != 0x1F) {
-													if ((ax & 0xFF) != 0x20) {
-														if ((ax & 0xFF) != 0x21) {
-															if ((ax & 0xFF) != 0x22) {
-																if ((ax & 0xFF) != 0x23) {
-																	if ((ax & 0xFF) != 0x24) {
-																		if ((ax & 0xFF) != 0x25) {
-																			if ((ax & 0xFF) != 0x26) {
-																				if ((ax & 0xFF) != 0x2C) {
-																					if ((ax & 0xFF) != 0x2D) {
-																						if ((ax & 0xFF) != 0x2E) {
-																							if ((ax & 0xFF) != 0x2F) {
-																								if ((ax & 0xFF) != 0x30) {
-																									if ((ax & 0xFF) != 0x31) {
-																										if ((ax & 0xFF) != 0x32) {
-																											if ((ax & 0xFF) != 0x39) {
-																												if ((ax & 0xFF) != 0x1A) {
-																													if ((ax & 0xFF) != 0xC) {
-																														if ((ax & 0xFF) != 0x27) {
-																															if ((ax & 0xFF) != 0x28) {
-																																if ((ax & 0xFF) != 0xB) {
-																																	if ((ax & 0xFF) != 2) {
-																																		if ((ax & 0xFF) != 3) {
-																																			if ((ax & 0xFF) != 4) {
-																																				if ((ax & 0xFF) != 5) {
-																																					if ((ax & 0xFF) != 6) {
-																																						if ((ax & 0xFF) != 7) {
-																																							if ((ax & 0xFF) != 8) {
-																																								if ((ax & 0xFF) != 0x34) {
-																																									if ((ax & 0xFF) != 0x33) {
-																																										if ((ax & 0xFF) != 0x35) {
-																																											if ((ax & 0xFF) != 9) {
-																																												if ((ax & 0xFF) != 0xA) {
-																																													if ((ax & 0xFF) != 0x1B) {
-																																														if ((ax & 0xFF) != 0x2B) {
-																																															if ((ax & 0xFF) != 0x53) {
-																																																if ((ax & 0xFF) == 0xE) {
-																																																	c.wb(c.ss(bp), -1, 0);
-																																																	di = c.argW(4);
-																																																	c.wb(c.ss(di), -0x7ECB, 0);
-																																																	if (c.rb(c.ss(di), -0x7EB2) <= 1) {
-																																																		c.wb(c.ss(c.argW(4)), -0x7EB2, 0);
-																																																		c.wb(c.ss(c.argW(4)), -0x7EB4, 0);
-																																																		c.ww(c.ss(c.argW(4)), -0x7EB8, 0);
-																																																		c.ww(c.ss(c.argW(4)), -0x7EB6, 0);
-																																																	} else {
-																																																		c.ww(c.ss(c.argW(4)), -0x7EB8, c.rw(c.ss(c.argW(4)), -0x7EB8) - c.rw(c.ss(di + (uint16_t)(c.rb(c.ss(di), -0x7EB2) << 1)), -0x7FD2));
-																																																		c.ww(c.ss(c.argW(4)), -0x7EB6, c.rw(c.ss(c.argW(4)), -0x7EB6) - c.rw(c.ss(c.argW(4) + (uint16_t)(c.rb(c.ss(c.argW(4)), -0x7EB2) << 1)), -0x7FD2));
-																																																		c.callFar(25, 0x0F5D, Args().p(c.ss(c.argW(4) - 0x7EB2)).w(c.rb(c.ss(c.argW(4)), -0x7EB2)).w(1)); // SYS_Insert
-																																																		c.wb(c.ss(c.argW(4)), -0x7EB4, 0);
-																																																	}
-																																																	c.wb(c.ss(c.argW(4)), -0x7EC9, 1);
-																																																} else {
-																																																	if ((ax & 0xFF) == 0x1C) {
-																																																		c.wb(c.ss(c.argW(4)), -0x7B2E, 1);
-																																																	}
-																																																}
-																																															} else {
-																																																di = c.argW(4);
-																																																c.wb(c.ss(di), -0x7EB2, 0);
-																																																c.ww(c.ss(di), -0x7EB8, 0);
-																																																c.ww(c.ss(di), -0x7EB6, 0);
-																																																dx = c.rw(c.ss(bp), -4) + c.rw(c.ss(bp), -4);
-																																																ax = 0x4F05;
-																																																bx = 0;
-																																																c.intRegs(0x10, r);
-																																																es = c.g16(0xF6B0);
-																																																di = c.g16(g_window) - 0x4374;
-																																																dx = 0xE3;
-																																																bx = 0x14;
-																																																ax = 0x1515;
-																																																do {
-																																																	cx = 0xCE;
-																																																	for (; cx; cx--) { c.ww(P(es, di), 0, ax); di += 2; }
-																																																	cx = (uint16_t)(cx << 1) | 1;
-																																																	for (; cx; cx--) { c.wb(P(es, di), 0, (uint8_t)ax); di += 1; }
-																																																	di += dx;
-																																																	bx = (uint8_t)((bx & 0xFF) - 1);
-																																																} while (bx & 0xFF);
-																																																es = c.g16(0xF6A0);
-																																																di = c.g16(0xF69E) - 0x3774;
-																																																bx = 0x14;
-																																																do {
-																																																	cx = 0xCE;
-																																																	for (; cx; cx--) { c.ww(P(es, di), 0, ax); di += 2; }
-																																																	cx = (uint16_t)(cx << 1) | 1;
-																																																	for (; cx; cx--) { c.wb(P(es, di), 0, (uint8_t)ax); di += 1; }
-																																																	di += dx;
-																																																	bx = (uint8_t)((bx & 0xFF) - 1);
-																																																} while (bx & 0xFF);
-																																															}
-																																														} else {
-																																															c.wb(c.ss(bp), -1, 0x27);
-																																														}
-																																													} else {
-																																														c.wb(c.ss(bp), -1, 0x2A);
-																																													}
-																																												} else {
-																																													c.wb(c.ss(bp), -1, 0x29);
-																																												}
-																																											} else {
-																																												c.wb(c.ss(bp), -1, 0x28);
-																																											}
-																																										} else {
-																																											c.wb(c.ss(bp), -1, 0x2D);
-																																										}
-																																									} else {
-																																										c.wb(c.ss(bp), -1, 0x3B);
-																																									}
-																																								} else {
-																																									c.wb(c.ss(bp), -1, 0x3A);
-																																								}
-																																							} else {
-																																								c.wb(c.ss(bp), -1, 0x2F);
-																																							}
-																																						} else {
-																																							c.wb(c.ss(bp), -1, 0x36);
-																																						}
-																																					} else {
-																																						c.wb(c.ss(bp), -1, 0x35);
-																																					}
-																																				} else {
-																																					c.wb(c.ss(bp), -1, 0x24);
-																																				}
-																																			} else {
-																																				c.wb(c.ss(bp), -1, 0x33);
-																																			}
-																																		} else {
-																																			c.wb(c.ss(bp), -1, 0x22);
-																																		}
-																																	} else {
-																																		c.wb(c.ss(bp), -1, 0x21);
-																																	}
-																																} else {
-																																	c.wb(c.ss(bp), -1, 0x3D);
-																																}
-																															} else {
-																																c.wb(c.ss(bp), -1, 0x8E);
-																															}
-																														} else {
-																															c.wb(c.ss(bp), -1, 0x99);
-																														}
-																													} else {
-																														c.wb(c.ss(bp), -1, 0x3F);
-																													}
-																												} else {
-																													c.wb(c.ss(bp), -1, 0x9A);
-																												}
-																											} else {
-																												c.wb(c.ss(bp), -1, 0x20);
-																											}
-																										} else {
-																											c.wb(c.ss(bp), -1, 0x4D);
-																										}
-																									} else {
-																										c.wb(c.ss(bp), -1, 0x4E);
-																									}
-																								} else {
-																									c.wb(c.ss(bp), -1, 0x42);
-																								}
-																							} else {
-																								c.wb(c.ss(bp), -1, 0x56);
-																							}
-																						} else {
-																							c.wb(c.ss(bp), -1, 0x43);
-																						}
-																					} else {
-																						c.wb(c.ss(bp), -1, 0x58);
-																					}
-																				} else {
-																					c.wb(c.ss(bp), -1, 0x59);
-																				}
-																			} else {
-																				c.wb(c.ss(bp), -1, 0x4C);
-																			}
-																		} else {
-																			c.wb(c.ss(bp), -1, 0x4B);
-																		}
-																	} else {
-																		c.wb(c.ss(bp), -1, 0x4A);
-																	}
-																} else {
-																	c.wb(c.ss(bp), -1, 0x48);
-																}
-															} else {
-																c.wb(c.ss(bp), -1, 0x47);
-															}
-														} else {
-															c.wb(c.ss(bp), -1, 0x46);
-														}
-													} else {
-														c.wb(c.ss(bp), -1, 0x44);
-													}
-												} else {
-													c.wb(c.ss(bp), -1, 0x53);
-												}
-											} else {
-												c.wb(c.ss(bp), -1, 0x41);
-											}
-										} else {
-											c.wb(c.ss(bp), -1, 0x50);
-										}
-									} else {
-										c.wb(c.ss(bp), -1, 0x4F);
-									}
-								} else {
-									c.wb(c.ss(bp), -1, 0x49);
-								}
-							} else {
-								c.wb(c.ss(bp), -1, 0x55);
-							}
-						} else {
-							c.wb(c.ss(bp), -1, 0x5A);
-						}
-					} else {
-						c.wb(c.ss(bp), -1, 0x54);
-					}
-				} else {
-					c.wb(c.ss(bp), -1, 0x52);
-				}
-			} else {
-				c.wb(c.ss(bp), -1, 0x45);
-			}
-		} else {
-			c.wb(c.ss(bp), -1, 0x57);
-		}
-	} else {
+	if ((ax & 0xFF) == 0x10) {
 		c.wb(c.ss(bp), -1, 0x51);
+	} else if ((ax & 0xFF) == 0x11) {
+		c.wb(c.ss(bp), -1, 0x57);
+	} else if ((ax & 0xFF) == 0x12) {
+		c.wb(c.ss(bp), -1, 0x45);
+	} else if ((ax & 0xFF) == 0x13) {
+		c.wb(c.ss(bp), -1, 0x52);
+	} else if ((ax & 0xFF) == 0x14) {
+		c.wb(c.ss(bp), -1, 0x54);
+	} else if ((ax & 0xFF) == 0x15) {
+		c.wb(c.ss(bp), -1, 0x5A);
+	} else if ((ax & 0xFF) == 0x16) {
+		c.wb(c.ss(bp), -1, 0x55);
+	} else if ((ax & 0xFF) == 0x17) {
+		c.wb(c.ss(bp), -1, 0x49);
+	} else if ((ax & 0xFF) == 0x18) {
+		c.wb(c.ss(bp), -1, 0x4F);
+	} else if ((ax & 0xFF) == 0x19) {
+		c.wb(c.ss(bp), -1, 0x50);
+	} else if ((ax & 0xFF) == 0x1E) {
+		c.wb(c.ss(bp), -1, 0x41);
+	} else if ((ax & 0xFF) == 0x1F) {
+		c.wb(c.ss(bp), -1, 0x53);
+	} else if ((ax & 0xFF) == 0x20) {
+		c.wb(c.ss(bp), -1, 0x44);
+	} else if ((ax & 0xFF) == 0x21) {
+		c.wb(c.ss(bp), -1, 0x46);
+	} else if ((ax & 0xFF) == 0x22) {
+		c.wb(c.ss(bp), -1, 0x47);
+	} else if ((ax & 0xFF) == 0x23) {
+		c.wb(c.ss(bp), -1, 0x48);
+	} else if ((ax & 0xFF) == 0x24) {
+		c.wb(c.ss(bp), -1, 0x4A);
+	} else if ((ax & 0xFF) == 0x25) {
+		c.wb(c.ss(bp), -1, 0x4B);
+	} else if ((ax & 0xFF) == 0x26) {
+		c.wb(c.ss(bp), -1, 0x4C);
+	} else if ((ax & 0xFF) == 0x2C) {
+		c.wb(c.ss(bp), -1, 0x59);
+	} else if ((ax & 0xFF) == 0x2D) {
+		c.wb(c.ss(bp), -1, 0x58);
+	} else if ((ax & 0xFF) == 0x2E) {
+		c.wb(c.ss(bp), -1, 0x43);
+	} else if ((ax & 0xFF) == 0x2F) {
+		c.wb(c.ss(bp), -1, 0x56);
+	} else if ((ax & 0xFF) == 0x30) {
+		c.wb(c.ss(bp), -1, 0x42);
+	} else if ((ax & 0xFF) == 0x31) {
+		c.wb(c.ss(bp), -1, 0x4E);
+	} else if ((ax & 0xFF) == 0x32) {
+		c.wb(c.ss(bp), -1, 0x4D);
+	} else if ((ax & 0xFF) == 0x39) {
+		c.wb(c.ss(bp), -1, 0x20);
+	} else if ((ax & 0xFF) == 0x1A) {
+		c.wb(c.ss(bp), -1, 0x9A);
+	} else if ((ax & 0xFF) == 0xC) {
+		c.wb(c.ss(bp), -1, 0x3F);
+	} else if ((ax & 0xFF) == 0x27) {
+		c.wb(c.ss(bp), -1, 0x99);
+	} else if ((ax & 0xFF) == 0x28) {
+		c.wb(c.ss(bp), -1, 0x8E);
+	} else if ((ax & 0xFF) == 0xB) {
+		c.wb(c.ss(bp), -1, 0x3D);
+	} else if ((ax & 0xFF) == 2) {
+		c.wb(c.ss(bp), -1, 0x21);
+	} else if ((ax & 0xFF) == 3) {
+		c.wb(c.ss(bp), -1, 0x22);
+	} else if ((ax & 0xFF) == 4) {
+		c.wb(c.ss(bp), -1, 0x33);
+	} else if ((ax & 0xFF) == 5) {
+		c.wb(c.ss(bp), -1, 0x24);
+	} else if ((ax & 0xFF) == 6) {
+		c.wb(c.ss(bp), -1, 0x35);
+	} else if ((ax & 0xFF) == 7) {
+		c.wb(c.ss(bp), -1, 0x36);
+	} else if ((ax & 0xFF) == 8) {
+		c.wb(c.ss(bp), -1, 0x2F);
+	} else if ((ax & 0xFF) == 0x34) {
+		c.wb(c.ss(bp), -1, 0x3A);
+	} else if ((ax & 0xFF) == 0x33) {
+		c.wb(c.ss(bp), -1, 0x3B);
+	} else if ((ax & 0xFF) == 0x35) {
+		c.wb(c.ss(bp), -1, 0x2D);
+	} else if ((ax & 0xFF) == 9) {
+		c.wb(c.ss(bp), -1, 0x28);
+	} else if ((ax & 0xFF) == 0xA) {
+		c.wb(c.ss(bp), -1, 0x29);
+	} else if ((ax & 0xFF) == 0x1B) {
+		c.wb(c.ss(bp), -1, 0x2A);
+	} else if ((ax & 0xFF) == 0x2B) {
+		c.wb(c.ss(bp), -1, 0x27);
+	} else if ((ax & 0xFF) == 0x53) {
+		di = c.argW(4);
+		c.wb(c.ss(di), -0x7EB2, 0);
+		c.ww(c.ss(di), -0x7EB8, 0);
+		c.ww(c.ss(di), -0x7EB6, 0);
+		dx = c.rw(c.ss(bp), -4) + c.rw(c.ss(bp), -4);
+		ax = 0x4F05;
+		bx = 0;
+		c.intRegs(0x10, r);
+		es = c.g16(0xF6B0);
+		di = c.g16(g_window) - 0x4374;
+		dx = 0xE3;
+		bx = 0x14;
+		ax = 0x1515;
+		do {
+			cx = 0xCE;
+			for (; cx; cx--) { c.ww(P(es, di), 0, ax); di += 2; }
+			cx = (uint16_t)(cx << 1) | 1;
+			for (; cx; cx--) { c.wb(P(es, di), 0, (uint8_t)ax); di += 1; }
+			di += dx;
+			bx = (uint8_t)((bx & 0xFF) - 1);
+		} while (bx & 0xFF);
+		es = c.g16(0xF6A0);
+		di = c.g16(0xF69E) - 0x3774;
+		bx = 0x14;
+		do {
+			cx = 0xCE;
+			for (; cx; cx--) { c.ww(P(es, di), 0, ax); di += 2; }
+			cx = (uint16_t)(cx << 1) | 1;
+			for (; cx; cx--) { c.wb(P(es, di), 0, (uint8_t)ax); di += 1; }
+			di += dx;
+			bx = (uint8_t)((bx & 0xFF) - 1);
+		} while (bx & 0xFF);
+	} else if ((ax & 0xFF) == 0xE) {
+		c.wb(c.ss(bp), -1, 0);
+		di = c.argW(4);
+		c.wb(c.ss(di), -0x7ECB, 0);
+		if (c.rb(c.ss(di), -0x7EB2) <= 1) {
+			c.wb(c.ss(c.argW(4)), -0x7EB2, 0);
+			c.wb(c.ss(c.argW(4)), -0x7EB4, 0);
+			c.ww(c.ss(c.argW(4)), -0x7EB8, 0);
+			c.ww(c.ss(c.argW(4)), -0x7EB6, 0);
+		} else {
+			c.ww(c.ss(c.argW(4)), -0x7EB8, c.rw(c.ss(c.argW(4)), -0x7EB8) - c.rw(c.ss(di + (uint16_t)(c.rb(c.ss(di), -0x7EB2) << 1)), -0x7FD2));
+			c.ww(c.ss(c.argW(4)), -0x7EB6, c.rw(c.ss(c.argW(4)), -0x7EB6) - c.rw(c.ss(c.argW(4) + (uint16_t)(c.rb(c.ss(c.argW(4)), -0x7EB2) << 1)), -0x7FD2));
+			c.callFar(25, 0x0F5D, Args().p(c.ss(c.argW(4) - 0x7EB2)).w(c.rb(c.ss(c.argW(4)), -0x7EB2)).w(1)); // SYS_Insert
+			c.wb(c.ss(c.argW(4)), -0x7EB4, 0);
+		}
+		c.wb(c.ss(c.argW(4)), -0x7EC9, 1);
+	} else if ((ax & 0xFF) == 0x1C) {
+		c.wb(c.ss(c.argW(4)), -0x7B2E, 1);
 	}
 	if (c.g8(g_mouseButton + 1) == 0x2A) {
 L_16A5:
@@ -7807,70 +7487,40 @@ L_16A5:
 		if (c.rb(P(c.m.segSel[SEG], dx), 0x1358) & (ax & 0xFF)) {
 			if (!c.rb(c.ss(bp), -2)) {
 				ax = c.rb(c.ss(bp), -1);
-				if ((ax & 0xFF) != 0x2A) {
-					if ((ax & 0xFF) != 0x27) {
-						if ((ax & 0xFF) != 0x3B) {
-							if ((ax & 0xFF) != 0x22) {
-								if ((ax & 0xFF) != 0x24) {
-									if ((ax & 0xFF) != 0x28) {
-										if ((ax & 0xFF) != 0x29) {
-											if ((ax & 0xFF) != 0x2F) {
-												if ((ax & 0xFF) != 0x3D) {
-													if ((ax & 0xFF) != 0x9A) {
-														if ((ax & 0xFF) != 0x99) {
-															if ((ax & 0xFF) != 0x8E) {
-																if ((ax & 0xFF) != 0x3F) {
-																	if ((ax & 0xFF) != 0x3A) {
-																		if ((ax & 0xFF) == 0x21) {
-																			c.wb(c.ss(bp), -1, 0x31);
-																		}
-																	} else {
-																		c.wb(c.ss(bp), -1, 0x2E);
-																	}
-																} else {
-																	c.wb(c.ss(bp), -1, 0xE1);
-																}
-															} else {
-																c.wb(c.ss(bp), -1, 0x84);
-															}
-														} else {
-															c.wb(c.ss(bp), -1, 0x94);
-														}
-													} else {
-														c.wb(c.ss(bp), -1, 0x81);
-													}
-												} else {
-													c.wb(c.ss(bp), -1, 0x30);
-												}
-											} else {
-												c.wb(c.ss(bp), -1, 0x37);
-											}
-										} else {
-											c.wb(c.ss(bp), -1, 0x39);
-										}
-									} else {
-										c.wb(c.ss(bp), -1, 0x38);
-									}
-								} else {
-									c.wb(c.ss(bp), -1, 0x34);
-								}
-							} else {
-								c.wb(c.ss(bp), -1, 0x32);
-							}
-						} else {
-							c.wb(c.ss(bp), -1, 0x2C);
-						}
-					} else {
-						c.wb(c.ss(bp), -1, 0x23);
-					}
-				} else {
+				if ((ax & 0xFF) == 0x2A) {
 					c.wb(c.ss(bp), -1, 0x2B);
+				} else if ((ax & 0xFF) == 0x27) {
+					c.wb(c.ss(bp), -1, 0x23);
+				} else if ((ax & 0xFF) == 0x3B) {
+					c.wb(c.ss(bp), -1, 0x2C);
+				} else if ((ax & 0xFF) == 0x22) {
+					c.wb(c.ss(bp), -1, 0x32);
+				} else if ((ax & 0xFF) == 0x24) {
+					c.wb(c.ss(bp), -1, 0x34);
+				} else if ((ax & 0xFF) == 0x28) {
+					c.wb(c.ss(bp), -1, 0x38);
+				} else if ((ax & 0xFF) == 0x29) {
+					c.wb(c.ss(bp), -1, 0x39);
+				} else if ((ax & 0xFF) == 0x2F) {
+					c.wb(c.ss(bp), -1, 0x37);
+				} else if ((ax & 0xFF) == 0x3D) {
+					c.wb(c.ss(bp), -1, 0x30);
+				} else if ((ax & 0xFF) == 0x9A) {
+					c.wb(c.ss(bp), -1, 0x81);
+				} else if ((ax & 0xFF) == 0x99) {
+					c.wb(c.ss(bp), -1, 0x94);
+				} else if ((ax & 0xFF) == 0x8E) {
+					c.wb(c.ss(bp), -1, 0x84);
+				} else if ((ax & 0xFF) == 0x3F) {
+					c.wb(c.ss(bp), -1, 0xE1);
+				} else if ((ax & 0xFF) == 0x3A) {
+					c.wb(c.ss(bp), -1, 0x2E);
+				} else if ((ax & 0xFF) == 0x21) {
+					c.wb(c.ss(bp), -1, 0x31);
 				}
 			}
-		} else {
-			if (!c.rb(c.ss(bp), -2)) {
-				c.wb(c.ss(bp), -1, (uint8_t)(c.rb(c.ss(bp), -1) + 0x20));
-			}
+		} else if (!c.rb(c.ss(bp), -2)) {
+			c.wb(c.ss(bp), -1, (uint8_t)(c.rb(c.ss(bp), -1) + 0x20));
 		}
 		ax = (uint16_t)c.callFar(25, 0x0DB5, Args().p(c.ss(bp - 0x204)).p(c.ss(c.argW(4) - 0x7EB2))); // SYS_StrLoad
 		c.callFar(25, 0x0ED1, Args().p(c.ss(bp - 0x204)).p(c.ss(bp - 0x104)).w((ax & 0xFF00) | c.rb(c.ss(bp), -1))); // SYS_CharToStr
@@ -8686,10 +8336,8 @@ void SaveGame(Ctx &c) {
 	if ((int16_t)dx > 0) {
 L_26F9:
 		c.ww(c.ss(c.argW(4)), 0x6BBA, c.rw(c.ss(c.argW(4)), 0x6BBA) + 1);
-	} else {
-		if ((int16_t)dx >= 0) {
-			if (ax > cx) goto L_26F9;
-		}
+	} else if ((int16_t)dx >= 0) {
+		if (ax > cx) goto L_26F9;
 	}
 	if (c.rb(c.ss(bp), -0x1FF) == 0x20) {
 		c.wb(c.ss(bp), -0x1FF, 0x30);
@@ -8799,10 +8447,8 @@ void LoadGame(Ctx &c) {
 	if ((int16_t)dx > 0) {
 L_2AB0:
 		c.ww(c.ss(c.argW(4)), 0x6BBA, c.rw(c.ss(c.argW(4)), 0x6BBA) + 1);
-	} else {
-		if ((int16_t)dx >= 0) {
-			if (ax > cx) goto L_2AB0;
-		}
+	} else if ((int16_t)dx >= 0) {
+		if (ax > cx) goto L_2AB0;
 	}
 	if (c.rb(c.ss(bp), -0x1FF) == 0x20) {
 		c.wb(c.ss(bp), -0x1FF, 0x30);
@@ -8909,7 +8555,24 @@ void sub_6_2CE9(Ctx &c) {
 		c.s8(g_hotspot, ax & 0xFF);
 		if (c.g8(g_mouseButton) == 1) {
 			ax = c.g8(g_hotspot);
-			if ((ax & 0xFF) != 0x13) {
+			if ((ax & 0xFF) == 0x13) {
+				di = c.argW(4);
+				if ((int16_t)c.rw(c.ss(di), 0x7FAA) > 0) {
+					c.wb(c.ss(di), -0x5668, 2);
+					c.callFar(24, 0x3B16, Args().p(c.ss(di - 0x59A8)).w(3)); // DrawUiSprite
+					do {
+						ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // MenuButtonAtMouse
+						c.wb(c.ss(bp), -1, ax & 0xFF);
+						if (c.g8(g_mouseButton) != 1) break;
+					} while (c.g8(g_hotspot) == c.rb(c.ss(bp), -1));
+					c.wb(c.ss(c.argW(4)), -0x5668, 1);
+					c.callFar(24, 0x3B16, Args().p(c.ss(c.argW(4) - 0x59A8)).w(3)); // DrawUiSprite
+					if (c.g8(g_hotspot) == c.rb(c.ss(bp), -1)) {
+						c.ww(c.ss(c.argW(4)), 0x7FAA, c.rw(c.ss(c.argW(4)), 0x7FAA) - 1);
+						c.callNear(6, 0x1B42, Args().w(c.argW(4))); // SaveSlotList
+					}
+				}
+			} else {
 				if ((ax & 0xFF) == 0x14) {
 					c.wb(c.ss(c.argW(4)), -0x52F1, 3);
 					c.wb(c.ss(c.argW(4)), -0x5D56, 1);
@@ -8946,28 +8609,26 @@ void sub_6_2CE9(Ctx &c) {
 									c.wb(c.ss(c.argW(4)), -0x7562, 1);
 									c.callNear(6, 0x26A5, Args().w(c.argW(4))); // SaveGame
 								}
-							} else {
-								if ((ax & 0xFF) == 0x12) {
-									c.wb(c.ss(c.argW(4)), -0x59DF, 2);
-									c.callFar(24, 0x3B16, Args().p(c.ss(c.argW(4) - 0x5D1F)).w(3)); // DrawUiSprite
-									do {
-										ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // MenuButtonAtMouse
-										c.wb(c.ss(bp), -1, ax & 0xFF);
-										if (c.g8(g_mouseButton) != 1) break;
-									} while (c.g8(g_hotspot) == c.rb(c.ss(bp), -1));
-									c.wb(c.ss(c.argW(4)), -0x59DF, 1);
-									c.callFar(24, 0x3B16, Args().p(c.ss(c.argW(4) - 0x5D1F)).w(3)); // DrawUiSprite
-									c.s16(0x17C, 0);
-									for (;;) {
-										c.s8((uint16_t)((uint16_t)(c.g16(0x17C) << 1) + c.g16(0x17C)) + g_palette, c.rb(c.ss(c.argW(4) + (uint16_t)((uint16_t)(c.g16(0x17C) << 1) + c.g16(0x17C))), -0x7E2E));
-										c.s8((uint16_t)((uint16_t)(c.g16(0x17C) << 1) + c.g16(0x17C)) + g_palette + 1, c.rb(c.ss(c.argW(4) + (uint16_t)((uint16_t)(c.g16(0x17C) << 1) + c.g16(0x17C))), -0x7E2D));
-										c.s8((uint16_t)((uint16_t)(c.g16(0x17C) << 1) + c.g16(0x17C)) + g_palette + 2, c.rb(c.ss(c.argW(4) + (uint16_t)((uint16_t)(c.g16(0x17C) << 1) + c.g16(0x17C))), -0x7E2C));
-										if (c.g16(0x17C) == 0xFF) break;
-										c.s16(0x17C, c.g16(0x17C) + 1);
-									}
-									if (c.g8(g_hotspot) == c.rb(c.ss(bp), -1)) {
-										c.wb(c.ss(c.argW(4)), -0x7562, 1);
-									}
+							} else if ((ax & 0xFF) == 0x12) {
+								c.wb(c.ss(c.argW(4)), -0x59DF, 2);
+								c.callFar(24, 0x3B16, Args().p(c.ss(c.argW(4) - 0x5D1F)).w(3)); // DrawUiSprite
+								do {
+									ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // MenuButtonAtMouse
+									c.wb(c.ss(bp), -1, ax & 0xFF);
+									if (c.g8(g_mouseButton) != 1) break;
+								} while (c.g8(g_hotspot) == c.rb(c.ss(bp), -1));
+								c.wb(c.ss(c.argW(4)), -0x59DF, 1);
+								c.callFar(24, 0x3B16, Args().p(c.ss(c.argW(4) - 0x5D1F)).w(3)); // DrawUiSprite
+								c.s16(0x17C, 0);
+								for (;;) {
+									c.s8((uint16_t)((uint16_t)(c.g16(0x17C) << 1) + c.g16(0x17C)) + g_palette, c.rb(c.ss(c.argW(4) + (uint16_t)((uint16_t)(c.g16(0x17C) << 1) + c.g16(0x17C))), -0x7E2E));
+									c.s8((uint16_t)((uint16_t)(c.g16(0x17C) << 1) + c.g16(0x17C)) + g_palette + 1, c.rb(c.ss(c.argW(4) + (uint16_t)((uint16_t)(c.g16(0x17C) << 1) + c.g16(0x17C))), -0x7E2D));
+									c.s8((uint16_t)((uint16_t)(c.g16(0x17C) << 1) + c.g16(0x17C)) + g_palette + 2, c.rb(c.ss(c.argW(4) + (uint16_t)((uint16_t)(c.g16(0x17C) << 1) + c.g16(0x17C))), -0x7E2C));
+									if (c.g16(0x17C) == 0xFF) break;
+									c.s16(0x17C, c.g16(0x17C) + 1);
+								}
+								if (c.g8(g_hotspot) == c.rb(c.ss(bp), -1)) {
+									c.wb(c.ss(c.argW(4)), -0x7562, 1);
 								}
 							}
 						}
@@ -9014,7 +8675,23 @@ void sub_6_2CE9(Ctx &c) {
 					c.wb(c.ss(di), -0x7A2D, 0);
 					c.callNear(6, 0x0320, Args().w(1).w(7).w(di)); // MenuRedrawButton
 				} else {
-					if ((ax & 0xFF) != 0x16) {
+					if ((ax & 0xFF) == 0x16) {
+						c.wb(c.ss(c.argW(4)), -0x5668, 3);
+						c.wb(c.ss(c.argW(4)), -0x4F7A, 3);
+						c.callNear(6, 0x0320, Args().w(9).w(2).w(c.argW(4))); // MenuRedrawButton
+						c.callFar(5, 0x2DB6); // CursorHide
+						c.callFar(5, 0x2CD6); // CursorBankOffset
+						c.callNear(6, 0x17E6, Args().w(c.argW(4))); // sub_6_17E6
+						c.wb(c.ss(c.argW(4)), -0x7A1E, 0);
+						c.wb(c.ss(c.argW(4)), -0x7A0F, 1);
+						c.wb(c.ss(c.argW(4)), -0x7A00, 0);
+						c.wb(c.ss(c.argW(4)), -0x79F1, 0);
+						c.wb(c.ss(c.argW(4)), -0x5668, 3);
+						c.wb(c.ss(c.argW(4)), -0x52F1, 1);
+						c.wb(c.ss(c.argW(4)), -0x4F7A, 3);
+						c.callFar(5, 0x2D83); // CursorShow
+						c.callNear(6, 0x0320, Args().w(9).w(2).w(c.argW(4))); // MenuRedrawButton
+					} else {
 						if ((ax & 0xFF) == 0x15) {
 							cx = c.rw(c.ss(c.argW(4)), 0x6BBA);
 							ax = c.rw(c.ss(c.argW(4)), 0x7FAA) + 2;
@@ -9034,45 +8711,10 @@ L_317A:
 									c.ww(c.ss(c.argW(4)), 0x7FAA, c.rw(c.ss(c.argW(4)), 0x7FAA) + 1);
 									c.callNear(6, 0x1B42, Args().w(c.argW(4))); // SaveSlotList
 								}
-							} else {
-								if ((int16_t)dx <= 0) {
-									if (ax <= cx) goto L_317A;
-								}
+							} else if ((int16_t)dx <= 0) {
+								if (ax <= cx) goto L_317A;
 							}
 						}
-					} else {
-						c.wb(c.ss(c.argW(4)), -0x5668, 3);
-						c.wb(c.ss(c.argW(4)), -0x4F7A, 3);
-						c.callNear(6, 0x0320, Args().w(9).w(2).w(c.argW(4))); // MenuRedrawButton
-						c.callFar(5, 0x2DB6); // CursorHide
-						c.callFar(5, 0x2CD6); // CursorBankOffset
-						c.callNear(6, 0x17E6, Args().w(c.argW(4))); // sub_6_17E6
-						c.wb(c.ss(c.argW(4)), -0x7A1E, 0);
-						c.wb(c.ss(c.argW(4)), -0x7A0F, 1);
-						c.wb(c.ss(c.argW(4)), -0x7A00, 0);
-						c.wb(c.ss(c.argW(4)), -0x79F1, 0);
-						c.wb(c.ss(c.argW(4)), -0x5668, 3);
-						c.wb(c.ss(c.argW(4)), -0x52F1, 1);
-						c.wb(c.ss(c.argW(4)), -0x4F7A, 3);
-						c.callFar(5, 0x2D83); // CursorShow
-						c.callNear(6, 0x0320, Args().w(9).w(2).w(c.argW(4))); // MenuRedrawButton
-					}
-				}
-			} else {
-				di = c.argW(4);
-				if ((int16_t)c.rw(c.ss(di), 0x7FAA) > 0) {
-					c.wb(c.ss(di), -0x5668, 2);
-					c.callFar(24, 0x3B16, Args().p(c.ss(di - 0x59A8)).w(3)); // DrawUiSprite
-					do {
-						ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // MenuButtonAtMouse
-						c.wb(c.ss(bp), -1, ax & 0xFF);
-						if (c.g8(g_mouseButton) != 1) break;
-					} while (c.g8(g_hotspot) == c.rb(c.ss(bp), -1));
-					c.wb(c.ss(c.argW(4)), -0x5668, 1);
-					c.callFar(24, 0x3B16, Args().p(c.ss(c.argW(4) - 0x59A8)).w(3)); // DrawUiSprite
-					if (c.g8(g_hotspot) == c.rb(c.ss(bp), -1)) {
-						c.ww(c.ss(c.argW(4)), 0x7FAA, c.rw(c.ss(c.argW(4)), 0x7FAA) - 1);
-						c.callNear(6, 0x1B42, Args().w(c.argW(4))); // SaveSlotList
 					}
 				}
 			}
@@ -9190,30 +8832,7 @@ void sub_6_31F8(Ctx &c) {
 						c.s8(g_hotspot, ax & 0xFF);
 						if (c.g8(g_mouseButton) == 1) {
 							ax = c.g8(g_hotspot);
-							if ((ax & 0xFF) != 0x11) {
-								if ((ax & 0xFF) == 0x12) {
-									c.wb(c.ss(c.argW(4)), -0x59DF, 2);
-									c.callFar(24, 0x3B16, Args().p(c.ss(c.argW(4) - 0x5D1F)).w(3)); // DrawUiSprite
-									do {
-										ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // MenuButtonAtMouse
-										c.wb(c.ss(bp), -1, ax & 0xFF);
-										if (c.g8(g_mouseButton) != 1) break;
-									} while (c.g8(g_hotspot) == c.rb(c.ss(bp), -1));
-									c.wb(c.ss(c.argW(4)), -0x59DF, 1);
-									c.callFar(24, 0x3B16, Args().p(c.ss(c.argW(4) - 0x5D1F)).w(3)); // DrawUiSprite
-									c.s16(0x17C, 0);
-									for (;;) {
-										c.s8((uint16_t)((uint16_t)(c.g16(0x17C) << 1) + c.g16(0x17C)) + g_palette, c.rb(c.ss(c.argW(4) + (uint16_t)((uint16_t)(c.g16(0x17C) << 1) + c.g16(0x17C))), -0x7E2E));
-										c.s8((uint16_t)((uint16_t)(c.g16(0x17C) << 1) + c.g16(0x17C)) + g_palette + 1, c.rb(c.ss(c.argW(4) + (uint16_t)((uint16_t)(c.g16(0x17C) << 1) + c.g16(0x17C))), -0x7E2D));
-										c.s8((uint16_t)((uint16_t)(c.g16(0x17C) << 1) + c.g16(0x17C)) + g_palette + 2, c.rb(c.ss(c.argW(4) + (uint16_t)((uint16_t)(c.g16(0x17C) << 1) + c.g16(0x17C))), -0x7E2C));
-										if (c.g16(0x17C) == 0xFF) break;
-										c.s16(0x17C, c.g16(0x17C) + 1);
-									}
-									if (c.g8(g_hotspot) == c.rb(c.ss(bp), -1)) {
-										c.wb(c.ss(c.argW(4)), -0x7562, 1);
-									}
-								}
-							} else {
+							if ((ax & 0xFF) == 0x11) {
 								c.wb(c.ss(c.argW(4)), -0x5D56, 2);
 								c.callFar(24, 0x3B16, Args().p(c.ss(c.argW(4) - 0x6096)).w(3)); // DrawUiSprite
 								do {
@@ -9226,6 +8845,27 @@ void sub_6_31F8(Ctx &c) {
 								if (c.g8(g_hotspot) == c.rb(c.ss(bp), -1)) {
 									c.wb(c.ss(c.argW(4)), -0x7562, 1);
 									c.callNear(6, 0x2A5C, Args().w(c.argW(4))); // LoadGame
+								}
+							} else if ((ax & 0xFF) == 0x12) {
+								c.wb(c.ss(c.argW(4)), -0x59DF, 2);
+								c.callFar(24, 0x3B16, Args().p(c.ss(c.argW(4) - 0x5D1F)).w(3)); // DrawUiSprite
+								do {
+									ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // MenuButtonAtMouse
+									c.wb(c.ss(bp), -1, ax & 0xFF);
+									if (c.g8(g_mouseButton) != 1) break;
+								} while (c.g8(g_hotspot) == c.rb(c.ss(bp), -1));
+								c.wb(c.ss(c.argW(4)), -0x59DF, 1);
+								c.callFar(24, 0x3B16, Args().p(c.ss(c.argW(4) - 0x5D1F)).w(3)); // DrawUiSprite
+								c.s16(0x17C, 0);
+								for (;;) {
+									c.s8((uint16_t)((uint16_t)(c.g16(0x17C) << 1) + c.g16(0x17C)) + g_palette, c.rb(c.ss(c.argW(4) + (uint16_t)((uint16_t)(c.g16(0x17C) << 1) + c.g16(0x17C))), -0x7E2E));
+									c.s8((uint16_t)((uint16_t)(c.g16(0x17C) << 1) + c.g16(0x17C)) + g_palette + 1, c.rb(c.ss(c.argW(4) + (uint16_t)((uint16_t)(c.g16(0x17C) << 1) + c.g16(0x17C))), -0x7E2D));
+									c.s8((uint16_t)((uint16_t)(c.g16(0x17C) << 1) + c.g16(0x17C)) + g_palette + 2, c.rb(c.ss(c.argW(4) + (uint16_t)((uint16_t)(c.g16(0x17C) << 1) + c.g16(0x17C))), -0x7E2C));
+									if (c.g16(0x17C) == 0xFF) break;
+									c.s16(0x17C, c.g16(0x17C) + 1);
+								}
+								if (c.g8(g_hotspot) == c.rb(c.ss(bp), -1)) {
+									c.wb(c.ss(c.argW(4)), -0x7562, 1);
 								}
 							}
 						}
@@ -9296,10 +8936,8 @@ L_3641:
 								c.ww(c.ss(c.argW(4)), 0x7FAA, c.rw(c.ss(c.argW(4)), 0x7FAA) + 1);
 								c.callNear(6, 0x1B42, Args().w(c.argW(4))); // SaveSlotList
 							}
-						} else {
-							if ((int16_t)dx <= 0) {
-								if (ax < cx) goto L_3641;
-							}
+						} else if ((int16_t)dx <= 0) {
+							if (ax < cx) goto L_3641;
 						}
 					}
 				}
@@ -9348,222 +8986,206 @@ void sub_6_36C9(Ctx &c) {
 				di = (uint16_t)c.cpu.r[R_DI];
 				if (c.rb(c.ss(bp), -1) == c.g8(g_hotspot)) {
 					ax = c.g8(g_hotspot);
-					if ((ax & 0xFF) != 0xB) {
-						if ((ax & 0xFF) == 0xC) {
-							c.wb(c.ss(c.argW(4)), -0x7220, 3);
-							c.wb(c.ss(c.argW(4)), -0x6EA9, 3);
-							c.wb(c.ss(c.argW(4)), -0x6B32, 3);
-							c.wb(c.ss(c.argW(4)), -0x67BB, 3);
-							c.wb(c.ss(c.argW(4)), -0x6444, 3);
-							c.wb(c.ss(c.argW(4)), -0x60CD, 3);
-							c.wb(c.ss(c.argW(4)), -0x5D56, 1);
-							c.wb(c.ss(c.argW(4)), -0x59DF, 1);
-							c.wb(c.ss(c.argW(4)), -0x5668, 3);
-							c.wb(c.ss(c.argW(4)), -0x52F1, 3);
-							c.wb(c.ss(c.argW(4)), -0x4F7A, 3);
-							c.wb(c.ss(c.argW(4)), -0x7A96, 0);
-							c.wb(c.ss(c.argW(4)), -0x7A87, 0);
-							c.wb(c.ss(c.argW(4)), -0x7A78, 0);
-							c.wb(c.ss(c.argW(4)), -0x7A69, 0);
-							c.wb(c.ss(c.argW(4)), -0x7A5A, 0);
-							c.wb(c.ss(c.argW(4)), -0x7A4B, 0);
-							c.wb(c.ss(c.argW(4)), -0x7A3C, 1);
-							c.wb(c.ss(c.argW(4)), -0x7A2D, 1);
-							c.wb(c.ss(c.argW(4)), -0x7A1E, 0);
-							c.wb(c.ss(c.argW(4)), -0x7A0F, 0);
-							c.wb(c.ss(c.argW(4)), -0x7A00, 0);
-							c.wb(c.ss(c.argW(4)), -0x79F1, 0);
-							c.callNear(6, 0x0320, Args().w(1).w(0xA).w(c.argW(4))); // MenuRedrawButton
+					if ((ax & 0xFF) == 0xB) {
+						c.callNear(6, 0x2CE9, Args().w(c.argW(4))); // sub_6_2CE9
+						dx = (uint16_t)c.cpu.r[R_DX];
+						si = (uint16_t)c.cpu.r[R_SI];
+						di = (uint16_t)c.cpu.r[R_DI];
+					} else if ((ax & 0xFF) == 0xC) {
+						c.wb(c.ss(c.argW(4)), -0x7220, 3);
+						c.wb(c.ss(c.argW(4)), -0x6EA9, 3);
+						c.wb(c.ss(c.argW(4)), -0x6B32, 3);
+						c.wb(c.ss(c.argW(4)), -0x67BB, 3);
+						c.wb(c.ss(c.argW(4)), -0x6444, 3);
+						c.wb(c.ss(c.argW(4)), -0x60CD, 3);
+						c.wb(c.ss(c.argW(4)), -0x5D56, 1);
+						c.wb(c.ss(c.argW(4)), -0x59DF, 1);
+						c.wb(c.ss(c.argW(4)), -0x5668, 3);
+						c.wb(c.ss(c.argW(4)), -0x52F1, 3);
+						c.wb(c.ss(c.argW(4)), -0x4F7A, 3);
+						c.wb(c.ss(c.argW(4)), -0x7A96, 0);
+						c.wb(c.ss(c.argW(4)), -0x7A87, 0);
+						c.wb(c.ss(c.argW(4)), -0x7A78, 0);
+						c.wb(c.ss(c.argW(4)), -0x7A69, 0);
+						c.wb(c.ss(c.argW(4)), -0x7A5A, 0);
+						c.wb(c.ss(c.argW(4)), -0x7A4B, 0);
+						c.wb(c.ss(c.argW(4)), -0x7A3C, 1);
+						c.wb(c.ss(c.argW(4)), -0x7A2D, 1);
+						c.wb(c.ss(c.argW(4)), -0x7A1E, 0);
+						c.wb(c.ss(c.argW(4)), -0x7A0F, 0);
+						c.wb(c.ss(c.argW(4)), -0x7A00, 0);
+						c.wb(c.ss(c.argW(4)), -0x79F1, 0);
+						c.callNear(6, 0x0320, Args().w(1).w(0xA).w(c.argW(4))); // MenuRedrawButton
+						dx = (uint16_t)c.cpu.r[R_DX];
+						si = (uint16_t)c.cpu.r[R_SI];
+						di = c.argW(4);
+						c.wb(c.ss(di), -0x7563, 0xC);
+					} else if ((ax & 0xFF) == 0xD) {
+						c.callNear(6, 0x31F8, Args().w(c.argW(4))); // sub_6_31F8
+						dx = (uint16_t)c.cpu.r[R_DX];
+						si = (uint16_t)c.cpu.r[R_SI];
+						di = (uint16_t)c.cpu.r[R_DI];
+					} else if ((ax & 0xFF) == 0xE) {
+						c.s8(g_cursorVisible, 0);
+						c.callFar(5, 0x3744, Args().w(3).w(0)); // FadeOut
+						c.wb(c.ss(bp), -3, 1);
+						for (;;) {
+							c.callFar(25, 0x0C88, Args().p(c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -3) * 0x377) + g_objects)).p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)c.rb(c.ss(bp), -3) * 0x377)) - 0x4C41)).w(0x377)); // SYS_Move
+							if (c.rb(c.ss(bp), -3) == 0x10) break;
+							c.wb(c.ss(bp), -3, (uint8_t)(c.rb(c.ss(bp), -3) + 1));
+						}
+						c.callFar(25, 0x0C88, Args().p(c.ds(g_palette)).p(c.ss(c.argW(4) - 0x4BCA)).w(0x300)); // SYS_Move
+						ax = (uint16_t)c.cpu.r[R_AX];
+						dx = (uint16_t)c.cpu.r[R_DX];
+						cx = (uint16_t)c.cpu.r[R_CX];
+						si = (uint16_t)c.cpu.r[R_SI];
+						di = (uint16_t)c.cpu.r[R_DI];
+						c.callRegs(21, 0x3FBD, true, r); // Intro
+						c.callFar(25, 0x0C88, Args().p(c.ss(c.argW(4) - 0x4BCA)).p(c.ds(g_palette)).w(0x300)); // SYS_Move
+						cx = (uint16_t)c.cpu.r[R_CX];
+						si = (uint16_t)c.cpu.r[R_SI];
+						di = (uint16_t)c.cpu.r[R_DI];
+						c.callRegs(5, 0x1AEC, true, r, Args().w(0x2E4).w(0x8C22)); // LoadBackground
+						c.wb(c.ss(bp), -3, 1);
+						for (;;) {
+							c.callFar(25, 0x0C88, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)c.rb(c.ss(bp), -3) * 0x377)) - 0x4C41)).p(c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -3) * 0x377) + g_objects)).w(0x377)); // SYS_Move
+							cx = (uint16_t)c.cpu.r[R_CX];
+							si = (uint16_t)c.cpu.r[R_SI];
+							di = (uint16_t)c.cpu.r[R_DI];
+							if (c.rb(c.ss(bp), -3) == 0x10) break;
+							c.wb(c.ss(bp), -3, (uint8_t)(c.rb(c.ss(bp), -3) + 1));
+						}
+						c.callRegs(24, 0x5593, true, r); // SaveScreen
+						c.wb(c.ss(bp), -3, 1);
+						for (;;) {
+							c.callFar(24, 0x17EA, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)c.rb(c.ss(bp), -3) * 0x377)) - 0xDE1))); // DrawObject
+							c.callFar(24, 0x041E, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)c.rb(c.ss(bp), -3) * 0x377)) - 0xDE1))); // PresentObjectRect
+							if (c.rb(c.ss(bp), -3) == 3) break;
+							c.wb(c.ss(bp), -3, (uint8_t)(c.rb(c.ss(bp), -3) + 1));
+						}
+						c.callFar(5, 0x382A, Args().p(c.ds(g_palette)).w(3).w(0)); // FadeIn
+						ax = (uint16_t)c.cpu.r[R_AX];
+						dx = (uint16_t)c.cpu.r[R_DX];
+						bx = (uint16_t)c.cpu.r[R_BX];
+						cx = (uint16_t)c.cpu.r[R_CX];
+						si = (uint16_t)c.cpu.r[R_SI];
+						di = (uint16_t)c.cpu.r[R_DI];
+						c.callRegs(23, 0x1D97, true, r, Args().w(1).w(1)); // MusicPlay
+						c.s8(g_cursorVisible, 1);
+					} else if ((ax & 0xFF) == 0xF) {
+						c.wb(c.ss(c.argW(4)), -0x7220, 3);
+						c.wb(c.ss(c.argW(4)), -0x6EA9, 3);
+						c.wb(c.ss(c.argW(4)), -0x6B32, 3);
+						c.wb(c.ss(c.argW(4)), -0x67BB, 3);
+						c.wb(c.ss(c.argW(4)), -0x6444, 3);
+						c.wb(c.ss(c.argW(4)), -0x60CD, 3);
+						c.wb(c.ss(c.argW(4)), -0x5D56, 1);
+						c.wb(c.ss(c.argW(4)), -0x59DF, 1);
+						c.wb(c.ss(c.argW(4)), -0x5668, 3);
+						c.wb(c.ss(c.argW(4)), -0x52F1, 3);
+						c.wb(c.ss(c.argW(4)), -0x4F7A, 3);
+						c.wb(c.ss(c.argW(4)), -0x7A96, 0);
+						c.wb(c.ss(c.argW(4)), -0x7A87, 0);
+						c.wb(c.ss(c.argW(4)), -0x7A78, 0);
+						c.wb(c.ss(c.argW(4)), -0x7A69, 0);
+						c.wb(c.ss(c.argW(4)), -0x7A5A, 0);
+						c.wb(c.ss(c.argW(4)), -0x7A4B, 0);
+						c.wb(c.ss(c.argW(4)), -0x7A3C, 1);
+						c.wb(c.ss(c.argW(4)), -0x7A2D, 1);
+						c.wb(c.ss(c.argW(4)), -0x7A1E, 0);
+						c.wb(c.ss(c.argW(4)), -0x7A0F, 0);
+						c.wb(c.ss(c.argW(4)), -0x7A00, 0);
+						c.wb(c.ss(c.argW(4)), -0x79F1, 0);
+						c.callNear(6, 0x0320, Args().w(1).w(0xA).w(c.argW(4))); // MenuRedrawButton
+						dx = (uint16_t)c.cpu.r[R_DX];
+						si = (uint16_t)c.cpu.r[R_SI];
+						di = c.argW(4);
+						c.wb(c.ss(di), -0x7563, 0xF);
+					} else if ((ax & 0xFF) == 0x10) {
+						di = c.argW(4);
+						c.wb(c.ss(di), -0x7562, 1);
+					} else if ((ax & 0xFF) == 0x11) {
+						di = c.argW(4);
+						ax = c.rb(c.ss(di), -0x7563);
+						if ((ax & 0xFF) == 0xF) {
+							c.callFar(20, 0x0A17, Args().w(0x5DC)); // Delay
+							dx = (uint16_t)c.cpu.r[R_DX];
+							bx = (uint16_t)c.cpu.r[R_BX];
+							cx = (uint16_t)c.cpu.r[R_CX];
+							si = (uint16_t)c.cpu.r[R_SI];
+							di = (uint16_t)c.cpu.r[R_DI];
+							ax = 0x1201;
+							bx = (bx & 0xFF00) | 0x36;
+							c.intRegs(0x10, r);
+							c.s8(g_quit, 1);
+							di = c.argW(4);
+							c.wb(c.ss(di), -0x7562, 1);
+						} else if ((ax & 0xFF) == 0xC) {
+							if (c.g8(g_flags + 0xB) == 1) {
+								c.wb(c.ss(c.argW(4)), -0x7561, 1);
+							}
+							c.callFar(21, 0x0EE4); // NewGame
 							dx = (uint16_t)c.cpu.r[R_DX];
 							si = (uint16_t)c.cpu.r[R_SI];
 							di = c.argW(4);
-							c.wb(c.ss(di), -0x7563, 0xC);
-						} else {
-							if ((ax & 0xFF) != 0xD) {
-								if ((ax & 0xFF) == 0xE) {
-									c.s8(g_cursorVisible, 0);
-									c.callFar(5, 0x3744, Args().w(3).w(0)); // FadeOut
-									c.wb(c.ss(bp), -3, 1);
-									for (;;) {
-										c.callFar(25, 0x0C88, Args().p(c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -3) * 0x377) + g_objects)).p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)c.rb(c.ss(bp), -3) * 0x377)) - 0x4C41)).w(0x377)); // SYS_Move
-										if (c.rb(c.ss(bp), -3) == 0x10) break;
-										c.wb(c.ss(bp), -3, (uint8_t)(c.rb(c.ss(bp), -3) + 1));
-									}
-									c.callFar(25, 0x0C88, Args().p(c.ds(g_palette)).p(c.ss(c.argW(4) - 0x4BCA)).w(0x300)); // SYS_Move
-									ax = (uint16_t)c.cpu.r[R_AX];
-									dx = (uint16_t)c.cpu.r[R_DX];
-									cx = (uint16_t)c.cpu.r[R_CX];
-									si = (uint16_t)c.cpu.r[R_SI];
-									di = (uint16_t)c.cpu.r[R_DI];
-									c.callRegs(21, 0x3FBD, true, r); // Intro
-									c.callFar(25, 0x0C88, Args().p(c.ss(c.argW(4) - 0x4BCA)).p(c.ds(g_palette)).w(0x300)); // SYS_Move
-									cx = (uint16_t)c.cpu.r[R_CX];
-									si = (uint16_t)c.cpu.r[R_SI];
-									di = (uint16_t)c.cpu.r[R_DI];
-									c.callRegs(5, 0x1AEC, true, r, Args().w(0x2E4).w(0x8C22)); // LoadBackground
-									c.wb(c.ss(bp), -3, 1);
-									for (;;) {
-										c.callFar(25, 0x0C88, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)c.rb(c.ss(bp), -3) * 0x377)) - 0x4C41)).p(c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -3) * 0x377) + g_objects)).w(0x377)); // SYS_Move
-										cx = (uint16_t)c.cpu.r[R_CX];
-										si = (uint16_t)c.cpu.r[R_SI];
-										di = (uint16_t)c.cpu.r[R_DI];
-										if (c.rb(c.ss(bp), -3) == 0x10) break;
-										c.wb(c.ss(bp), -3, (uint8_t)(c.rb(c.ss(bp), -3) + 1));
-									}
-									c.callRegs(24, 0x5593, true, r); // SaveScreen
-									c.wb(c.ss(bp), -3, 1);
-									for (;;) {
-										c.callFar(24, 0x17EA, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)c.rb(c.ss(bp), -3) * 0x377)) - 0xDE1))); // DrawObject
-										c.callFar(24, 0x041E, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)c.rb(c.ss(bp), -3) * 0x377)) - 0xDE1))); // PresentObjectRect
-										if (c.rb(c.ss(bp), -3) == 3) break;
-										c.wb(c.ss(bp), -3, (uint8_t)(c.rb(c.ss(bp), -3) + 1));
-									}
-									c.callFar(5, 0x382A, Args().p(c.ds(g_palette)).w(3).w(0)); // FadeIn
-									ax = (uint16_t)c.cpu.r[R_AX];
-									dx = (uint16_t)c.cpu.r[R_DX];
-									bx = (uint16_t)c.cpu.r[R_BX];
-									cx = (uint16_t)c.cpu.r[R_CX];
-									si = (uint16_t)c.cpu.r[R_SI];
-									di = (uint16_t)c.cpu.r[R_DI];
-									c.callRegs(23, 0x1D97, true, r, Args().w(1).w(1)); // MusicPlay
-									c.s8(g_cursorVisible, 1);
-								} else {
-									if ((ax & 0xFF) == 0xF) {
-										c.wb(c.ss(c.argW(4)), -0x7220, 3);
-										c.wb(c.ss(c.argW(4)), -0x6EA9, 3);
-										c.wb(c.ss(c.argW(4)), -0x6B32, 3);
-										c.wb(c.ss(c.argW(4)), -0x67BB, 3);
-										c.wb(c.ss(c.argW(4)), -0x6444, 3);
-										c.wb(c.ss(c.argW(4)), -0x60CD, 3);
-										c.wb(c.ss(c.argW(4)), -0x5D56, 1);
-										c.wb(c.ss(c.argW(4)), -0x59DF, 1);
-										c.wb(c.ss(c.argW(4)), -0x5668, 3);
-										c.wb(c.ss(c.argW(4)), -0x52F1, 3);
-										c.wb(c.ss(c.argW(4)), -0x4F7A, 3);
-										c.wb(c.ss(c.argW(4)), -0x7A96, 0);
-										c.wb(c.ss(c.argW(4)), -0x7A87, 0);
-										c.wb(c.ss(c.argW(4)), -0x7A78, 0);
-										c.wb(c.ss(c.argW(4)), -0x7A69, 0);
-										c.wb(c.ss(c.argW(4)), -0x7A5A, 0);
-										c.wb(c.ss(c.argW(4)), -0x7A4B, 0);
-										c.wb(c.ss(c.argW(4)), -0x7A3C, 1);
-										c.wb(c.ss(c.argW(4)), -0x7A2D, 1);
-										c.wb(c.ss(c.argW(4)), -0x7A1E, 0);
-										c.wb(c.ss(c.argW(4)), -0x7A0F, 0);
-										c.wb(c.ss(c.argW(4)), -0x7A00, 0);
-										c.wb(c.ss(c.argW(4)), -0x79F1, 0);
-										c.callNear(6, 0x0320, Args().w(1).w(0xA).w(c.argW(4))); // MenuRedrawButton
-										dx = (uint16_t)c.cpu.r[R_DX];
-										si = (uint16_t)c.cpu.r[R_SI];
-										di = c.argW(4);
-										c.wb(c.ss(di), -0x7563, 0xF);
-									} else {
-										if ((ax & 0xFF) != 0x10) {
-											if ((ax & 0xFF) != 0x11) {
-												if ((ax & 0xFF) == 0x12) {
-													if (c.g8(g_flags + 0x1C)) {
-														c.wb(c.ss(c.argW(4)), -0x7220, 3);
-													} else {
-														c.wb(c.ss(c.argW(4)), -0x7220, 1);
-													}
-													di = c.argW(4);
-													c.wb(c.ss(di), -0x6EA9, 1);
-													c.wb(c.ss(di), -0x6B32, 1);
-													if (c.g8(g_remapOn + 1)) {
-														c.wb(c.ss(c.argW(4)), -0x67BB, 3);
-													} else {
-														c.wb(c.ss(di), -0x67BB, 1);
-													}
-													di = c.argW(4);
-													c.wb(c.ss(di), -0x6444, 1);
-													if (c.g8(g_flags + 0x1C)) {
-														c.wb(c.ss(c.argW(4)), -0x60CD, 3);
-													} else {
-														c.wb(c.ss(di), -0x60CD, 1);
-													}
-													di = c.argW(4);
-													c.wb(c.ss(di), -0x5D56, 3);
-													c.wb(c.ss(di), -0x59DF, 3);
-													c.wb(c.ss(di), -0x5668, 3);
-													c.wb(c.ss(di), -0x52F1, 3);
-													c.wb(c.ss(di), -0x4F7A, 3);
-													ax = 0;
-													if (!c.g8(g_flags + 0x1C)) {
-														ax = 1;
-													}
-													c.wb(c.ss(di), -0x7A96, ax & 0xFF);
-													c.wb(c.ss(di), -0x7A87, 1);
-													c.wb(c.ss(di), -0x7A78, 1);
-													ax = 0;
-													if (!c.g8(g_remapOn + 1)) {
-														ax = 1;
-													}
-													c.wb(c.ss(di), -0x7A69, ax & 0xFF);
-													c.wb(c.ss(di), -0x7A5A, 1);
-													ax = 0;
-													if (!c.g8(g_flags + 0x1C)) {
-														ax = 1;
-													}
-													c.wb(c.ss(di), -0x7A4B, ax & 0xFF);
-													c.wb(c.ss(di), -0x7A3C, 0);
-													c.wb(c.ss(di), -0x7A2D, 0);
-													c.wb(c.ss(di), -0x7A1E, 0);
-													c.wb(c.ss(di), -0x7A0F, 0);
-													c.wb(c.ss(di), -0x7A00, 0);
-													c.wb(c.ss(di), -0x79F1, 0);
-													c.callNear(6, 0x0320, Args().w(1).w(0xA).w(di)); // MenuRedrawButton
-													dx = (uint16_t)c.cpu.r[R_DX];
-													si = (uint16_t)c.cpu.r[R_SI];
-													di = (uint16_t)c.cpu.r[R_DI];
-												}
-											} else {
-												di = c.argW(4);
-												ax = c.rb(c.ss(di), -0x7563);
-												if ((ax & 0xFF) != 0xF) {
-													if ((ax & 0xFF) == 0xC) {
-														if (c.g8(g_flags + 0xB) == 1) {
-															c.wb(c.ss(c.argW(4)), -0x7561, 1);
-														}
-														c.callFar(21, 0x0EE4); // NewGame
-														dx = (uint16_t)c.cpu.r[R_DX];
-														si = (uint16_t)c.cpu.r[R_SI];
-														di = c.argW(4);
-														c.wb(c.ss(di), -0x7562, 1);
-														c.s8(g_leaveRoom, 1);
-														c.s8(0xFBDC, 1);
-														c.wb(c.ss(di), -0x7B2D, 1);
-														c.s8(0xFBE7, 1);
-													}
-												} else {
-													c.callFar(20, 0x0A17, Args().w(0x5DC)); // Delay
-													dx = (uint16_t)c.cpu.r[R_DX];
-													bx = (uint16_t)c.cpu.r[R_BX];
-													cx = (uint16_t)c.cpu.r[R_CX];
-													si = (uint16_t)c.cpu.r[R_SI];
-													di = (uint16_t)c.cpu.r[R_DI];
-													ax = 0x1201;
-													bx = (bx & 0xFF00) | 0x36;
-													c.intRegs(0x10, r);
-													c.s8(g_quit, 1);
-													di = c.argW(4);
-													c.wb(c.ss(di), -0x7562, 1);
-												}
-											}
-										} else {
-											di = c.argW(4);
-											c.wb(c.ss(di), -0x7562, 1);
-										}
-									}
-								}
-							} else {
-								c.callNear(6, 0x31F8, Args().w(c.argW(4))); // sub_6_31F8
-								dx = (uint16_t)c.cpu.r[R_DX];
-								si = (uint16_t)c.cpu.r[R_SI];
-								di = (uint16_t)c.cpu.r[R_DI];
-							}
+							c.wb(c.ss(di), -0x7562, 1);
+							c.s8(g_leaveRoom, 1);
+							c.s8(0xFBDC, 1);
+							c.wb(c.ss(di), -0x7B2D, 1);
+							c.s8(0xFBE7, 1);
 						}
-					} else {
-						c.callNear(6, 0x2CE9, Args().w(c.argW(4))); // sub_6_2CE9
+					} else if ((ax & 0xFF) == 0x12) {
+						if (c.g8(g_flags + 0x1C)) {
+							c.wb(c.ss(c.argW(4)), -0x7220, 3);
+						} else {
+							c.wb(c.ss(c.argW(4)), -0x7220, 1);
+						}
+						di = c.argW(4);
+						c.wb(c.ss(di), -0x6EA9, 1);
+						c.wb(c.ss(di), -0x6B32, 1);
+						if (c.g8(g_remapOn + 1)) {
+							c.wb(c.ss(c.argW(4)), -0x67BB, 3);
+						} else {
+							c.wb(c.ss(di), -0x67BB, 1);
+						}
+						di = c.argW(4);
+						c.wb(c.ss(di), -0x6444, 1);
+						if (c.g8(g_flags + 0x1C)) {
+							c.wb(c.ss(c.argW(4)), -0x60CD, 3);
+						} else {
+							c.wb(c.ss(di), -0x60CD, 1);
+						}
+						di = c.argW(4);
+						c.wb(c.ss(di), -0x5D56, 3);
+						c.wb(c.ss(di), -0x59DF, 3);
+						c.wb(c.ss(di), -0x5668, 3);
+						c.wb(c.ss(di), -0x52F1, 3);
+						c.wb(c.ss(di), -0x4F7A, 3);
+						ax = 0;
+						if (!c.g8(g_flags + 0x1C)) {
+							ax = 1;
+						}
+						c.wb(c.ss(di), -0x7A96, ax & 0xFF);
+						c.wb(c.ss(di), -0x7A87, 1);
+						c.wb(c.ss(di), -0x7A78, 1);
+						ax = 0;
+						if (!c.g8(g_remapOn + 1)) {
+							ax = 1;
+						}
+						c.wb(c.ss(di), -0x7A69, ax & 0xFF);
+						c.wb(c.ss(di), -0x7A5A, 1);
+						ax = 0;
+						if (!c.g8(g_flags + 0x1C)) {
+							ax = 1;
+						}
+						c.wb(c.ss(di), -0x7A4B, ax & 0xFF);
+						c.wb(c.ss(di), -0x7A3C, 0);
+						c.wb(c.ss(di), -0x7A2D, 0);
+						c.wb(c.ss(di), -0x7A1E, 0);
+						c.wb(c.ss(di), -0x7A0F, 0);
+						c.wb(c.ss(di), -0x7A00, 0);
+						c.wb(c.ss(di), -0x79F1, 0);
+						c.callNear(6, 0x0320, Args().w(1).w(0xA).w(di)); // MenuRedrawButton
 						dx = (uint16_t)c.cpu.r[R_DX];
 						si = (uint16_t)c.cpu.r[R_SI];
 						di = (uint16_t)c.cpu.r[R_DI];
@@ -9733,9 +9355,18 @@ void GameMenu(Ctx &c) {
 			c.setArgW(27570, dx);
 		}
 		ax = (ax & 0xFF00) | c.g8(g_musicType);
-		if ((ax & 0xFF) != 1) {
-			if ((ax & 0xFF) != 3) {
-				if ((ax & 0xFF) != 5) {
+		if ((ax & 0xFF) == 1) {
+			c.callRegs(23, 0x1AE2, true, r, Args().w(1).w(0x308).w(0x9B74)); // MusicLoad
+			c.callRegs(23, 0x1AE2, true, r, Args().w(2).w(0x5F5).w(0xE0FF)); // MusicLoad
+		} else {
+			if ((ax & 0xFF) == 3) {
+				c.callRegs(23, 0x1AE2, true, r, Args().w(1).w(0x301).w(0x9F06)); // MusicLoad
+				c.callRegs(23, 0x1AE2, true, r, Args().w(2).w(0x5F5).w(0xE0FF)); // MusicLoad
+			} else {
+				if ((ax & 0xFF) == 5) {
+					c.callRegs(23, 0x1AE2, true, r, Args().w(1).w(0x2FD).w(0x3336)); // MusicLoad
+					c.callRegs(23, 0x1AE2, true, r, Args().w(2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				} else {
 					if ((ax & 0xFF) == 2) {
 L_3F63:
 						c.callRegs(23, 0x1AE2, true, r, Args().w(1).w(0x2FD).w(0x3336)); // MusicLoad
@@ -9743,17 +9374,8 @@ L_3F63:
 					} else {
 						if ((ax & 0xFF) == 4) goto L_3F63;
 					}
-				} else {
-					c.callRegs(23, 0x1AE2, true, r, Args().w(1).w(0x2FD).w(0x3336)); // MusicLoad
-					c.callRegs(23, 0x1AE2, true, r, Args().w(2).w(0x5F5).w(0xE0FF)); // MusicLoad
 				}
-			} else {
-				c.callRegs(23, 0x1AE2, true, r, Args().w(1).w(0x301).w(0x9F06)); // MusicLoad
-				c.callRegs(23, 0x1AE2, true, r, Args().w(2).w(0x5F5).w(0xE0FF)); // MusicLoad
 			}
-		} else {
-			c.callRegs(23, 0x1AE2, true, r, Args().w(1).w(0x308).w(0x9B74)); // MusicLoad
-			c.callRegs(23, 0x1AE2, true, r, Args().w(2).w(0x5F5).w(0xE0FF)); // MusicLoad
 		}
 		c.callRegs(23, 0x1D97, true, r, Args().w(1).w(1)); // MusicPlay
 		c.callRegs(5, 0x1AEC, true, r, Args().w(0x73C).w(0xB69B)); // LoadBackground
@@ -10100,165 +9722,220 @@ L_3F63:
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
 		ax = (ax & 0xFF00) | c.g8(g_room);
-		if ((ax & 0xFF) != 1) {
-			if ((ax & 0xFF) != 2) {
-				if ((ax & 0xFF) != 3) {
-					if ((ax & 0xFF) != 4) {
-						if ((ax & 0xFF) != 6) {
-							if ((ax & 0xFF) != 7) {
-								if ((ax & 0xFF) != 8) {
-									if ((ax & 0xFF) != 9) {
+		if ((ax & 0xFF) == 1) {
+			ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+			c.callRegs(20, 0x0098, true, r, Args().w(ax)); // sub_20_0098
+		} else {
+			if ((ax & 0xFF) == 2) {
+				ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+				c.callRegs(18, 0x3B4B, true, r, Args().w(ax)); // Room02Objects
+			} else {
+				if ((ax & 0xFF) == 3) {
+					ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+					c.callRegs(18, 0x3326, true, r, Args().w(ax)); // Room03Objects
+				} else {
+					if ((ax & 0xFF) == 4) {
+						ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+						c.callRegs(18, 0x2F3B, true, r, Args().w(ax)); // Room04Objects
+					} else {
+						if ((ax & 0xFF) == 6) {
+							ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+							c.callRegs(18, 0x2C6F, true, r, Args().w(ax)); // Room06Objects
+						} else {
+							if ((ax & 0xFF) == 7) {
+								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+								c.callRegs(18, 0x271F, true, r, Args().w(ax)); // Room07Objects
+							} else {
+								if ((ax & 0xFF) == 8) {
+									ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+									c.callRegs(18, 0x23B6, true, r, Args().w(ax)); // Room08Objects
+								} else {
+									if ((ax & 0xFF) == 9) {
+										ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+										c.callRegs(18, 0x1BBC, true, r, Args().w(ax)); // Room09Objects
+									} else {
 										if ((ax & 0xFF) != 0xA) {
-											if ((ax & 0xFF) != 0xB) {
-												if ((ax & 0xFF) != 0xC) {
-													if ((ax & 0xFF) != 0xD) {
-														if ((ax & 0xFF) != 0xE) {
+											if ((ax & 0xFF) == 0xB) {
+												ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+												c.callRegs(18, 0x161C, true, r, Args().w(ax)); // Room0BObjects
+											} else {
+												if ((ax & 0xFF) == 0xC) {
+													ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+													c.callRegs(18, 0x0EDC, true, r, Args().w(ax)); // Room0CObjects
+												} else {
+													if ((ax & 0xFF) == 0xD) {
+														ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+														c.callRegs(18, 0x09D4, true, r, Args().w(ax)); // Room0DObjects
+													} else {
+														if ((ax & 0xFF) == 0xE) {
+															ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+															c.callRegs(18, 0x04B9, true, r, Args().w(ax)); // Room0EObjects
+														} else {
 															if ((ax & 0xFF) != 0xF) {
-																if ((ax & 0xFF) != 0x10) {
-																	if ((ax & 0xFF) != 0x11) {
-																		if ((ax & 0xFF) != 0x12) {
-																			if ((ax & 0xFF) != 0x13) {
-																				if ((ax & 0xFF) != 0x14) {
-																					if ((ax & 0xFF) != 0x15) {
-																						if ((ax & 0xFF) != 0x16) {
-																							if ((ax & 0xFF) != 0x17) {
-																								if ((ax & 0xFF) != 0x18) {
-																									if ((ax & 0xFF) != 0x19) {
-																										if ((ax & 0xFF) != 0x1A) {
-																											if ((ax & 0xFF) != 0x1B) {
-																												if ((ax & 0xFF) != 0x1C) {
-																													if ((ax & 0xFF) != 0x1D) {
-																														if ((ax & 0xFF) != 0x1E) {
-																															if ((ax & 0xFF) != 0x1F) {
-																																if ((ax & 0xFF) != 0x20) {
-																																	if ((ax & 0xFF) != 0x21) {
-																																		if ((ax & 0xFF) != 0x22) {
-																																			if ((ax & 0xFF) != 0x23) {
-																																				if ((ax & 0xFF) != 0x24) {
+																if ((ax & 0xFF) == 0x10) {
+																	ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																	c.callRegs(17, 0x3774, true, r, Args().w(ax)); // Room10Objects
+																} else {
+																	if ((ax & 0xFF) == 0x11) {
+																		ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																		c.callRegs(17, 0x32D1, true, r, Args().w(ax)); // Room11Objects
+																	} else {
+																		if ((ax & 0xFF) == 0x12) {
+																			ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																			c.callRegs(17, 0x2DFC, true, r, Args().w(ax)); // Room12Objects
+																		} else {
+																			if ((ax & 0xFF) == 0x13) {
+																				ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																				c.callRegs(17, 0x29FF, true, r, Args().w(ax)); // Room13Objects
+																			} else {
+																				if ((ax & 0xFF) == 0x14) {
+																					ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																					c.callRegs(17, 0x23FF, true, r, Args().w(ax)); // Room14Objects
+																				} else {
+																					if ((ax & 0xFF) == 0x15) {
+																						ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																						c.callRegs(17, 0x2110, true, r, Args().w(ax)); // Room15Objects
+																					} else {
+																						if ((ax & 0xFF) == 0x16) {
+																							ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																							c.callRegs(17, 0x1BB7, true, r, Args().w(ax)); // Room16Objects
+																						} else {
+																							if ((ax & 0xFF) == 0x17) {
+																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																								c.callRegs(17, 0x169C, true, r, Args().w(ax)); // Room17Objects
+																							} else {
+																								if ((ax & 0xFF) == 0x18) {
+																									ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																									c.callRegs(15, 0x3205, true, r, Args().w(ax)); // Room18Objects
+																								} else {
+																									if ((ax & 0xFF) == 0x19) {
+																										ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																										c.callRegs(15, 0x2D11, true, r, Args().w(ax)); // Room19Objects
+																									} else {
+																										if ((ax & 0xFF) == 0x1A) {
+																											ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																											c.callRegs(15, 0x28FF, true, r, Args().w(ax)); // Room1AObjects
+																										} else {
+																											if ((ax & 0xFF) == 0x1B) {
+																												ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																												c.callRegs(17, 0x0FB2, true, r, Args().w(ax)); // Room1BObjects
+																											} else {
+																												if ((ax & 0xFF) == 0x1C) {
+																													ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																													c.callRegs(17, 0x0C20, true, r, Args().w(ax)); // Room1CObjects
+																												} else {
+																													if ((ax & 0xFF) == 0x1D) {
+																														ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																														c.callRegs(17, 0x0978, true, r, Args().w(ax)); // Room1DObjects
+																													} else {
+																														if ((ax & 0xFF) == 0x1E) {
+																															ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																															c.callRegs(17, 0x04E2, true, r, Args().w(ax)); // Room1EObjects
+																														} else {
+																															if ((ax & 0xFF) == 0x1F) {
+																																ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																c.callRegs(14, 0x18B3, true, r, Args().w(ax)); // Room1FObjects
+																															} else {
+																																if ((ax & 0xFF) == 0x20) {
+																																	ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																	c.callRegs(14, 0x0FB4, true, r, Args().w(ax)); // Room20Objects
+																																} else {
+																																	if ((ax & 0xFF) == 0x21) {
+																																		ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																		c.callRegs(14, 0x0D55, true, r, Args().w(ax)); // Room21Objects
+																																	} else {
+																																		if ((ax & 0xFF) == 0x22) {
+																																			ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																			c.callRegs(14, 0x0B39, true, r, Args().w(ax)); // Room22Objects
+																																		} else {
+																																			if ((ax & 0xFF) == 0x23) {
+																																				ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																				c.callRegs(17, 0x003E, true, r, Args().w(ax)); // Room23Objects
+																																			} else {
+																																				if ((ax & 0xFF) == 0x24) {
+																																					ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																					c.callRegs(16, 0x382E, true, r, Args().w(ax)); // Room24Objects
+																																				} else {
 																																					if ((ax & 0xFF) != 0x25) {
-																																						if ((ax & 0xFF) != 0x26) {
-																																							if ((ax & 0xFF) != 0x27) {
-																																								if ((ax & 0xFF) != 0x28) {
-																																									if ((ax & 0xFF) != 0x29) {
-																																										if ((ax & 0xFF) != 0x2A) {
-																																											if ((ax & 0xFF) != 0x2B) {
-																																												if ((ax & 0xFF) != 0x2C) {
-																																													if ((ax & 0xFF) != 0x2D) {
-																																														if ((ax & 0xFF) != 0x2E) {
-																																															if ((ax & 0xFF) != 0x2F) {
-																																																if ((ax & 0xFF) != 0x30) {
-																																																	if ((ax & 0xFF) != 0x31) {
-																																																		if ((ax & 0xFF) != 0x32) {
-																																																			if ((ax & 0xFF) != 0x33) {
-																																																				if ((ax & 0xFF) != 0x34) {
-																																																					if ((ax & 0xFF) != 0x35) {
-																																																						if ((ax & 0xFF) != 0x36) {
-																																																							if ((ax & 0xFF) != 0x37) {
-																																																								if ((ax & 0xFF) != 0x39) {
-																																																									if ((ax & 0xFF) != 0x3A) {
-																																																										if ((ax & 0xFF) != 0x3C) {
-																																																											if ((ax & 0xFF) != 0x3D) {
-																																																												if ((ax & 0xFF) == 0x3E) {
-																																																													ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																													c.callRegs(15, 0x376D, true, r, Args().w(ax)); // Room3EObjects
-																																																												}
-																																																											} else {
-																																																												ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																												c.callRegs(12, 0x3A58, true, r, Args().w(ax)); // sub_12_3A58
-																																																											}
-																																																										} else {
-																																																											if (!c.g8(g_flags + 0x1C7)) {
-																																																												ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																												c.callRegs(15, 0x0C86, true, r, Args().w(ax)); // Room3CbObjects
-																																																											} else {
-																																																												ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																												c.callRegs(14, 0x0132, true, r, Args().w(ax)); // Room3CaObjects
-																																																											}
-																																																										}
-																																																									} else {
-																																																										ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																										c.callRegs(14, 0x2080, true, r, Args().w(ax)); // Room3AObjects
-																																																									}
-																																																								} else {
-																																																									ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																									c.callRegs(14, 0x2FF8, true, r, Args().w(ax)); // Room39Objects
-																																																								}
-																																																							} else {
-																																																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																								c.callRegs(14, 0x34AA, true, r, Args().w(ax)); // Room37Objects
-																																																							}
-																																																						} else {
-																																																							ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																							c.callRegs(15, 0x0033, true, r, Args().w(ax)); // Room36Objects
-																																																						}
-																																																					} else {
-																																																						ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																						c.callRegs(14, 0x3A0B, true, r, Args().w(ax)); // Room35Objects
-																																																					}
-																																																				} else {
-																																																					ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																					c.callRegs(15, 0x39B9, true, r, Args().w(ax)); // Room34Objects
-																																																				}
-																																																			} else {
-																																																				ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																				c.callRegs(15, 0x3C30, true, r, Args().w(ax)); // Room33Objects
-																																																			}
-																																																		} else {
-																																																			ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																			c.callRegs(16, 0x0027, true, r, Args().w(ax)); // Room32Objects
-																																																		}
-																																																	} else {
-																																																		ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																		c.callRegs(16, 0x0493, true, r, Args().w(ax)); // Room31Objects
-																																																	}
-																																																} else {
-																																																	ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																	c.callRegs(16, 0x080F, true, r, Args().w(ax)); // Room30Objects
-																																																}
-																																															} else {
-																																																ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																c.callRegs(15, 0x2596, true, r, Args().w(ax)); // Room2FObjects
-																																															}
-																																														} else {
-																																															ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																															c.callRegs(15, 0x1E68, true, r, Args().w(ax)); // Room2EObjects
-																																														}
-																																													} else {
-																																														ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																														c.callRegs(15, 0x20FD, true, r, Args().w(ax)); // Room2DObjects
-																																													}
-																																												} else {
-																																													ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																													c.callRegs(16, 0x0F06, true, r, Args().w(ax)); // Room2CObjects
-																																												}
-																																											} else {
-																																												ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																												c.callRegs(16, 0x1639, true, r, Args().w(ax)); // Room2BObjects
-																																											}
-																																										} else {
-																																											ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																											c.callRegs(15, 0x1AC2, true, r, Args().w(ax)); // Room2AObjects
-																																										}
-																																									} else {
-																																										ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																										c.callRegs(15, 0x15D5, true, r, Args().w(ax)); // Room29Objects
-																																									}
-																																								} else {
-																																									if (!c.g8(g_flags + 0x15B)) {
-																																										ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																										c.callRegs(16, 0x19B4, true, r, Args().w(ax)); // Room28bObjects
-																																									} else {
-																																										ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																										c.callRegs(14, 0x1B1F, true, r, Args().w(ax)); // Room28aObjects
-																																									}
-																																								}
-																																							} else {
-																																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																								c.callRegs(16, 0x1EEE, true, r, Args().w(ax)); // Room27Objects
-																																							}
-																																						} else {
+																																						if ((ax & 0xFF) == 0x26) {
 																																							ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
 																																							c.callRegs(16, 0x2397, true, r, Args().w(ax)); // Room26Objects
+																																						} else if ((ax & 0xFF) == 0x27) {
+																																							ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																							c.callRegs(16, 0x1EEE, true, r, Args().w(ax)); // Room27Objects
+																																						} else if ((ax & 0xFF) != 0x28) {
+																																							if ((ax & 0xFF) == 0x29) {
+																																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																								c.callRegs(15, 0x15D5, true, r, Args().w(ax)); // Room29Objects
+																																							} else if ((ax & 0xFF) == 0x2A) {
+																																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																								c.callRegs(15, 0x1AC2, true, r, Args().w(ax)); // Room2AObjects
+																																							} else if ((ax & 0xFF) == 0x2B) {
+																																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																								c.callRegs(16, 0x1639, true, r, Args().w(ax)); // Room2BObjects
+																																							} else if ((ax & 0xFF) == 0x2C) {
+																																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																								c.callRegs(16, 0x0F06, true, r, Args().w(ax)); // Room2CObjects
+																																							} else if ((ax & 0xFF) == 0x2D) {
+																																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																								c.callRegs(15, 0x20FD, true, r, Args().w(ax)); // Room2DObjects
+																																							} else if ((ax & 0xFF) == 0x2E) {
+																																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																								c.callRegs(15, 0x1E68, true, r, Args().w(ax)); // Room2EObjects
+																																							} else if ((ax & 0xFF) == 0x2F) {
+																																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																								c.callRegs(15, 0x2596, true, r, Args().w(ax)); // Room2FObjects
+																																							} else if ((ax & 0xFF) == 0x30) {
+																																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																								c.callRegs(16, 0x080F, true, r, Args().w(ax)); // Room30Objects
+																																							} else if ((ax & 0xFF) == 0x31) {
+																																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																								c.callRegs(16, 0x0493, true, r, Args().w(ax)); // Room31Objects
+																																							} else if ((ax & 0xFF) == 0x32) {
+																																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																								c.callRegs(16, 0x0027, true, r, Args().w(ax)); // Room32Objects
+																																							} else if ((ax & 0xFF) == 0x33) {
+																																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																								c.callRegs(15, 0x3C30, true, r, Args().w(ax)); // Room33Objects
+																																							} else if ((ax & 0xFF) == 0x34) {
+																																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																								c.callRegs(15, 0x39B9, true, r, Args().w(ax)); // Room34Objects
+																																							} else if ((ax & 0xFF) == 0x35) {
+																																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																								c.callRegs(14, 0x3A0B, true, r, Args().w(ax)); // Room35Objects
+																																							} else if ((ax & 0xFF) == 0x36) {
+																																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																								c.callRegs(15, 0x0033, true, r, Args().w(ax)); // Room36Objects
+																																							} else if ((ax & 0xFF) == 0x37) {
+																																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																								c.callRegs(14, 0x34AA, true, r, Args().w(ax)); // Room37Objects
+																																							} else if ((ax & 0xFF) == 0x39) {
+																																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																								c.callRegs(14, 0x2FF8, true, r, Args().w(ax)); // Room39Objects
+																																							} else if ((ax & 0xFF) == 0x3A) {
+																																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																								c.callRegs(14, 0x2080, true, r, Args().w(ax)); // Room3AObjects
+																																							} else if ((ax & 0xFF) != 0x3C) {
+																																								if ((ax & 0xFF) == 0x3D) {
+																																									ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																									c.callRegs(12, 0x3A58, true, r, Args().w(ax)); // sub_12_3A58
+																																								} else if ((ax & 0xFF) == 0x3E) {
+																																									ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																									c.callRegs(15, 0x376D, true, r, Args().w(ax)); // Room3EObjects
+																																								}
+																																							} else if (!c.g8(g_flags + 0x1C7)) {
+																																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																								c.callRegs(15, 0x0C86, true, r, Args().w(ax)); // Room3CbObjects
+																																							} else {
+																																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																								c.callRegs(14, 0x0132, true, r, Args().w(ax)); // Room3CaObjects
+																																							}
+																																						} else if (!c.g8(g_flags + 0x15B)) {
+																																							ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																							c.callRegs(16, 0x19B4, true, r, Args().w(ax)); // Room28bObjects
+																																						} else {
+																																							ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																																							c.callRegs(14, 0x1B1F, true, r, Args().w(ax)); // Room28aObjects
 																																						}
 																																					} else {
 																																						if (c.g8(g_flags + 0xB6)) {
@@ -10278,155 +9955,52 @@ L_4C17:
 																																							}
 																																						}
 																																					}
-																																				} else {
-																																					ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																					c.callRegs(16, 0x382E, true, r, Args().w(ax)); // Room24Objects
 																																				}
-																																			} else {
-																																				ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																				c.callRegs(17, 0x003E, true, r, Args().w(ax)); // Room23Objects
 																																			}
-																																		} else {
-																																			ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																			c.callRegs(14, 0x0B39, true, r, Args().w(ax)); // Room22Objects
 																																		}
-																																	} else {
-																																		ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																		c.callRegs(14, 0x0D55, true, r, Args().w(ax)); // Room21Objects
 																																	}
-																																} else {
-																																	ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																	c.callRegs(14, 0x0FB4, true, r, Args().w(ax)); // Room20Objects
 																																}
-																															} else {
-																																ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																c.callRegs(14, 0x18B3, true, r, Args().w(ax)); // Room1FObjects
 																															}
-																														} else {
-																															ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																															c.callRegs(17, 0x04E2, true, r, Args().w(ax)); // Room1EObjects
 																														}
-																													} else {
-																														ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																														c.callRegs(17, 0x0978, true, r, Args().w(ax)); // Room1DObjects
 																													}
-																												} else {
-																													ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																													c.callRegs(17, 0x0C20, true, r, Args().w(ax)); // Room1CObjects
 																												}
-																											} else {
-																												ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																												c.callRegs(17, 0x0FB2, true, r, Args().w(ax)); // Room1BObjects
 																											}
-																										} else {
-																											ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																											c.callRegs(15, 0x28FF, true, r, Args().w(ax)); // Room1AObjects
 																										}
-																									} else {
-																										ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																										c.callRegs(15, 0x2D11, true, r, Args().w(ax)); // Room19Objects
 																									}
-																								} else {
-																									ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																									c.callRegs(15, 0x3205, true, r, Args().w(ax)); // Room18Objects
 																								}
-																							} else {
-																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																								c.callRegs(17, 0x169C, true, r, Args().w(ax)); // Room17Objects
 																							}
-																						} else {
-																							ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																							c.callRegs(17, 0x1BB7, true, r, Args().w(ax)); // Room16Objects
 																						}
-																					} else {
-																						ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																						c.callRegs(17, 0x2110, true, r, Args().w(ax)); // Room15Objects
 																					}
-																				} else {
-																					ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																					c.callRegs(17, 0x23FF, true, r, Args().w(ax)); // Room14Objects
 																				}
-																			} else {
-																				ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																				c.callRegs(17, 0x29FF, true, r, Args().w(ax)); // Room13Objects
 																			}
-																		} else {
-																			ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																			c.callRegs(17, 0x2DFC, true, r, Args().w(ax)); // Room12Objects
 																		}
-																	} else {
-																		ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																		c.callRegs(17, 0x32D1, true, r, Args().w(ax)); // Room11Objects
 																	}
-																} else {
-																	ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																	c.callRegs(17, 0x3774, true, r, Args().w(ax)); // Room10Objects
 																}
+															} else if (!c.g8(g_flags + 0x166)) {
+																ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																c.callRegs(18, 0x001F, true, r, Args().w(ax)); // Room0FbObjects
 															} else {
-																if (!c.g8(g_flags + 0x166)) {
-																	ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																	c.callRegs(18, 0x001F, true, r, Args().w(ax)); // Room0FbObjects
-																} else {
-																	ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																	c.callRegs(17, 0x393D, true, r, Args().w(ax)); // Room0FaObjects
-																}
+																ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+																c.callRegs(17, 0x393D, true, r, Args().w(ax)); // Room0FaObjects
 															}
-														} else {
-															ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-															c.callRegs(18, 0x04B9, true, r, Args().w(ax)); // Room0EObjects
 														}
-													} else {
-														ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-														c.callRegs(18, 0x09D4, true, r, Args().w(ax)); // Room0DObjects
 													}
-												} else {
-													ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-													c.callRegs(18, 0x0EDC, true, r, Args().w(ax)); // Room0CObjects
 												}
-											} else {
-												ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-												c.callRegs(18, 0x161C, true, r, Args().w(ax)); // Room0BObjects
 											}
+										} else if (!c.g8(g_flags + 0x1BE)) {
+											ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+											c.callRegs(12, 0x3CDE, true, r, Args().w(ax)); // sub_12_3CDE
 										} else {
-											if (!c.g8(g_flags + 0x1BE)) {
-												ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-												c.callRegs(12, 0x3CDE, true, r, Args().w(ax)); // sub_12_3CDE
-											} else {
-												ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-												c.callRegs(17, 0x3DBD, true, r, Args().w(ax)); // Room0AObjects
-											}
+											ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
+											c.callRegs(17, 0x3DBD, true, r, Args().w(ax)); // Room0AObjects
 										}
-									} else {
-										ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-										c.callRegs(18, 0x1BBC, true, r, Args().w(ax)); // Room09Objects
 									}
-								} else {
-									ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-									c.callRegs(18, 0x23B6, true, r, Args().w(ax)); // Room08Objects
 								}
-							} else {
-								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-								c.callRegs(18, 0x271F, true, r, Args().w(ax)); // Room07Objects
 							}
-						} else {
-							ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-							c.callRegs(18, 0x2C6F, true, r, Args().w(ax)); // Room06Objects
 						}
-					} else {
-						ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-						c.callRegs(18, 0x2F3B, true, r, Args().w(ax)); // Room04Objects
 					}
-				} else {
-					ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-					c.callRegs(18, 0x3326, true, r, Args().w(ax)); // Room03Objects
 				}
-			} else {
-				ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-				c.callRegs(18, 0x3B4B, true, r, Args().w(ax)); // Room02Objects
 			}
-		} else {
-			ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-			c.callRegs(20, 0x0098, true, r, Args().w(ax)); // sub_20_0098
 		}
 		if (c.g8(g_room) == 5) {
 			c.callRegs(22, 0x0A4F, true, r, Args().w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x3D1B)) /* "Globales Menu" */.w(1).w(1).w(0).w(0).w(0x280).w(0x10).w(1).w(0).w(0).w(0)); // DefineHotspot
@@ -10534,41 +10108,25 @@ void sub_7_1E1C(Ctx &c) {
 	if (!ax) {
 		c.s8(g_flags + 0x1E7, (uint8_t)(c.g8(g_flags + 0x1E7) + 1));
 	}
-	if (c.g8(g_flags + 0x1E7) != 3) {
+	if (c.g8(g_flags + 0x1E7) == 3) {
+		if (c.g8(g_flags + 0x1FC)) goto L_1E61;
+		di = 0x1BBA;
+		c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1B98)) /* "Mir geht langsam die Luft aus...!" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
+	} else {
 L_1E61:
-		if (c.g8(g_flags + 0x1E7) != 5) {
+		if (c.g8(g_flags + 0x1E7) == 5) {
+			if (c.g8(g_flags + 0x1FC)) goto L_1E94;
+			di = 0x1BBA;
+			c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1BBB)) /* "...urks... jetzt muß ich aber hoch..." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
+			c.s8(g_flags + 0x1E7, (uint8_t)(c.g8(g_flags + 0x1E7) + 1));
+		} else {
 L_1E94:
 			if (c.g8(g_flags + 0x1E7) != 7) {
 L_1F06:
 				ax = c.g16(g_verb);
 				if (ax == 0x63) {
 					ax = c.g16(g_action);
-					if (ax != 0x12) {
-						if (ax == 0x13) {
-							if (!c.g8(g_flags + 0x1D1)) {
-L_1FE6:
-								if (c.g8(g_flags + 0x1D1)) {
-									if (!c.g8(g_flags + 0x1FC)) {
-										di = 0x1BBA;
-										c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1BE1)) /* "Dazu fehlt`s mir an Atemluft..." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
-									}
-								}
-							} else {
-								if (!c.g8(g_flags + 0x1C2)) goto L_1FE6;
-								if (!c.g8(g_flags + 0x1FC)) goto L_1FE6;
-								c.callFar(22, 0x0003, Args().w(0xE4).w(0xA7).w(0x5E6).w(0xFA64).w(6).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0)); // SeqSetup1
-								c.callFar(22, 0x01DA, Args().w(4).w(0).w(0).w(1).w(0).w(0).w(1).w(0).w(0)); // SetObjectStates
-								ax = (uint16_t)c.cpu.r[R_AX];
-								dx = (uint16_t)c.cpu.r[R_DX];
-								bx = (uint16_t)c.cpu.r[R_BX];
-								cx = (uint16_t)c.cpu.r[R_CX];
-								si = (uint16_t)c.cpu.r[R_SI];
-								di = (uint16_t)c.cpu.r[R_DI];
-								c.s8(g_leaveRoom, 1);
-								c.s8(g_room, 0x39);
-							}
-						}
-					} else {
+					if (ax == 0x12) {
 						c.callFar(22, 0x0003, Args().w(0).w(0).w(0x68E).w(0xD7DC).w(5).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(1)); // SeqSetup1
 						c.s8(g_leaveRoom, 1);
 						c.callFar(22, 0x01DA, Args().w(4).w(0).w(0).w(1).w(0).w(0).w(1).w(0).w(0)); // SetObjectStates
@@ -10584,11 +10142,39 @@ L_1FE6:
 						cx = (uint16_t)c.cpu.r[R_CX];
 						si = (uint16_t)c.cpu.r[R_SI];
 						di = (uint16_t)c.cpu.r[R_DI];
+					} else {
+						if (ax == 0x13) {
+							if (c.g8(g_flags + 0x1D1)) {
+								if (!c.g8(g_flags + 0x1C2)) goto L_1FE6;
+								if (!c.g8(g_flags + 0x1FC)) goto L_1FE6;
+								c.callFar(22, 0x0003, Args().w(0xE4).w(0xA7).w(0x5E6).w(0xFA64).w(6).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0)); // SeqSetup1
+								c.callFar(22, 0x01DA, Args().w(4).w(0).w(0).w(1).w(0).w(0).w(1).w(0).w(0)); // SetObjectStates
+								ax = (uint16_t)c.cpu.r[R_AX];
+								dx = (uint16_t)c.cpu.r[R_DX];
+								bx = (uint16_t)c.cpu.r[R_BX];
+								cx = (uint16_t)c.cpu.r[R_CX];
+								si = (uint16_t)c.cpu.r[R_SI];
+								di = (uint16_t)c.cpu.r[R_DI];
+								c.s8(g_leaveRoom, 1);
+								c.s8(g_room, 0x39);
+							} else {
+L_1FE6:
+								if (c.g8(g_flags + 0x1D1)) {
+									if (!c.g8(g_flags + 0x1FC)) {
+										di = 0x1BBA;
+										c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1BE1)) /* "Dazu fehlt`s mir an Atemluft..." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
+									}
+								}
+							}
+						}
 					}
 				} else {
 					if (ax == 1) {
 						ax = c.g16(g_action);
-						if (ax != 0x12) {
+						if (ax == 0x12) {
+							di = 0x1BBA;
+							c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1C01)) /* "Das ist die WasserUNTERfläche." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
+						} else {
 							if (ax != 0x13) {
 								if (ax != 0x14) {
 									if (ax < 0x15) {
@@ -10599,63 +10185,23 @@ L_2108:
 										di = 0x1BBA;
 										c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1D15)) /* "Da sind kleine Kügelchen an den Enden" */.p(P(c.m.segSel[SEG], 0x1D3B)) /* "der Fangarme. Wahrscheinlich enthalten sie" */.p(P(c.m.segSel[SEG], 0x1D66)) /* "ein furchtbar gefährliches Gift oder so." */.p(P(c.m.segSel[SEG], 0x1D8F)) /* "Oder auch nicht. Hm." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
 									}
+								} else if (c.g8(g_flags + 0x1C2)) {
+									di = 0x1BBA;
+									c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1CD3)) /* "Na, die ist erstmal k.o." */.p(P(c.m.segSel[SEG], 0x1CEC)) /* "Fragt sich nur, wie lange das vorhält..." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
 								} else {
-									if (c.g8(g_flags + 0x1C2)) {
-										di = 0x1BBA;
-										c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1CD3)) /* "Na, die ist erstmal k.o." */.p(P(c.m.segSel[SEG], 0x1CEC)) /* "Fragt sich nur, wie lange das vorhält..." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
-									} else {
-										di = 0x1BBA;
-										c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1C8E)) /* "Was für ein Herzchen..." */.p(P(c.m.segSel[SEG], 0x1CA6)) /* "Sowas fehlt mir noch für mein Goldfischglas." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
-									}
+									di = 0x1BBA;
+									c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1C8E)) /* "Was für ein Herzchen..." */.p(P(c.m.segSel[SEG], 0x1CA6)) /* "Sowas fehlt mir noch für mein Goldfischglas." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
 								}
+							} else if (c.g8(g_flags + 0x1D1)) {
+								di = 0x1BBA;
+								c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1C48)) /* "Aha. Meine Pyramiden-Drückerei hat sich" */.p(P(c.m.segSel[SEG], 0x1C70)) /* "ausgezahlt, wie es scheint..." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
 							} else {
-								if (c.g8(g_flags + 0x1D1)) {
-									di = 0x1BBA;
-									c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1C48)) /* "Aha. Meine Pyramiden-Drückerei hat sich" */.p(P(c.m.segSel[SEG], 0x1C70)) /* "ausgezahlt, wie es scheint..." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
-								} else {
-									di = 0x1BBA;
-									c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1C20)) /* "Da lehnt...ein Felsen an der Wand. Tja." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
-								}
+								di = 0x1BBA;
+								c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1C20)) /* "Da lehnt...ein Felsen an der Wand. Tja." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
 							}
-						} else {
-							di = 0x1BBA;
-							c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1C01)) /* "Das ist die WasserUNTERfläche." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
 						}
 					} else {
-						if (ax != 0x1F4) {
-							if (ax == 4) {
-								ax = c.g16(g_action);
-								if (ax >= 0x15) {
-									if (ax <= 0x17) {
-										if (!c.g8(g_flags + 0x17C)) {
-											c.callFar(22, 0x0003, Args().w(0xEB).w(0xC8).w(0x5BB).w(0x152A).w(5).w(0).w(1).w(0x172).w(0x12B).w(9).w(0xCB).w(0x4269).w(0).w(0x3A).w(0).w(0)); // SeqSetup1
-											ax = (uint16_t)c.cpu.r[R_AX];
-											cx = (uint16_t)c.cpu.r[R_CX];
-											c.callRegs(22, 0x0A4F, true, r, Args().w(1).w(0).w(4).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x1DC9)) /* "Kügelchen" */.w(0x17).w(1).w(0x171).w(0x129).w(0x180).w(0x139).w(0).w(0x6F).w(0x6F).w(0x11)); // DefineHotspot
-											c.callFar(22, 0x02DC, Args().w(4).w(0).w(0).w(1).w(0).w(0)); // SeqAfterStates
-											ax = (uint16_t)c.cpu.r[R_AX];
-											dx = (uint16_t)c.cpu.r[R_DX];
-											bx = (uint16_t)c.cpu.r[R_BX];
-											cx = (uint16_t)c.cpu.r[R_CX];
-											si = (uint16_t)c.cpu.r[R_SI];
-											c.s8(g_flags + 0x17C, 1);
-											di = 0x1BBA;
-											c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1DD3)) /* "Man muß alles mitnehmen," */.p(P(c.m.segSel[SEG], 0x1DEC)) /* "was man kriegen kann..." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
-										} else {
-											di = 0x1BBA;
-											c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1E04)) /* "Eines sollte reichen..." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
-										}
-									} else {
-L_225B:
-										c.callRegs(22, 0x4773, true, r); // DefaultResponse
-									}
-								} else {
-									goto L_225B;
-								}
-							} else {
-								c.callRegs(22, 0x4773, true, r); // DefaultResponse
-							}
-						} else {
+						if (ax == 0x1F4) {
 							ax = c.g16(g_action);
 							if (ax == 0x3A) {
 								c.s8(g_flags + 0x1FC, 1);
@@ -10668,6 +10214,37 @@ L_225B:
 								si = (uint16_t)c.cpu.r[R_SI];
 								di = 0x1BBA;
 								c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1DA4)) /* "Puuh... das ist echt starker Tobak !" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
+							}
+						} else {
+							if (ax == 4) {
+								ax = c.g16(g_action);
+								if (ax < 0x15) {
+									goto L_225B;
+								} else {
+									if (ax > 0x17) {
+L_225B:
+										c.callRegs(22, 0x4773, true, r); // DefaultResponse
+									} else if (!c.g8(g_flags + 0x17C)) {
+										c.callFar(22, 0x0003, Args().w(0xEB).w(0xC8).w(0x5BB).w(0x152A).w(5).w(0).w(1).w(0x172).w(0x12B).w(9).w(0xCB).w(0x4269).w(0).w(0x3A).w(0).w(0)); // SeqSetup1
+										ax = (uint16_t)c.cpu.r[R_AX];
+										cx = (uint16_t)c.cpu.r[R_CX];
+										c.callRegs(22, 0x0A4F, true, r, Args().w(1).w(0).w(4).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x1DC9)) /* "Kügelchen" */.w(0x17).w(1).w(0x171).w(0x129).w(0x180).w(0x139).w(0).w(0x6F).w(0x6F).w(0x11)); // DefineHotspot
+										c.callFar(22, 0x02DC, Args().w(4).w(0).w(0).w(1).w(0).w(0)); // SeqAfterStates
+										ax = (uint16_t)c.cpu.r[R_AX];
+										dx = (uint16_t)c.cpu.r[R_DX];
+										bx = (uint16_t)c.cpu.r[R_BX];
+										cx = (uint16_t)c.cpu.r[R_CX];
+										si = (uint16_t)c.cpu.r[R_SI];
+										c.s8(g_flags + 0x17C, 1);
+										di = 0x1BBA;
+										c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1DD3)) /* "Man muß alles mitnehmen," */.p(P(c.m.segSel[SEG], 0x1DEC)) /* "was man kriegen kann..." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
+									} else {
+										di = 0x1BBA;
+										c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1E04)) /* "Eines sollte reichen..." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
+									}
+								}
+							} else {
+								c.callRegs(22, 0x4773, true, r); // DefaultResponse
 							}
 						}
 					}
@@ -10690,16 +10267,7 @@ L_225B:
 				di = (uint16_t)c.cpu.r[R_DI];
 				c.s8(g_room, 0x36);
 			}
-		} else {
-			if (c.g8(g_flags + 0x1FC)) goto L_1E94;
-			di = 0x1BBA;
-			c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1BBB)) /* "...urks... jetzt muß ich aber hoch..." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
-			c.s8(g_flags + 0x1E7, (uint8_t)(c.g8(g_flags + 0x1E7) + 1));
 		}
-	} else {
-		if (c.g8(g_flags + 0x1FC)) goto L_1E61;
-		di = 0x1BBA;
-		c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1B98)) /* "Mir geht langsam die Luft aus...!" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
 	}
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
@@ -10773,8 +10341,35 @@ void sub_9_2018(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	ax = c.g16(g_verb);
-	if (ax != 0x63) {
-		if (ax != 1) {
+	if (ax == 0x63) {
+		ax = c.g16(g_action);
+		if (ax == 0x1C) {
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 0x28);
+		} else if (ax == 0x1D) {
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, 0x1C);
+		} else if (ax == 0x1E) {
+			di = 0x1ED4;
+			c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1E52)) /* "Jetzt wird`s langsam lebensgefährlich." */.p(P(c.m.segSel[SEG], 0x1E79)) /* "Ich glaube, ich sollte den Versuch lieber als" */.p(P(c.m.segSel[SEG], 0x1EA7)) /* "gescheitert betrachten." */.p(P(c.m.segSel[SEG], 0x1EBF)) /* "Ich kehre besser um." */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */); // Say
+		}
+	} else {
+		if (ax == 1) {
+			ax = c.g16(g_action);
+			if (ax >= 0x12) {
+				if (ax > 0x1B) goto L_20A0;
+				di = 0x1ED4;
+				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1ED5)) /* "Jede Menge Büsche." */.p(P(c.m.segSel[SEG], 0x1EE8)) /* "An denen kann ich mich gut festhalten." */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */); // Say
+			} else {
+L_20A0:
+				if (ax != 0x1C) {
+					c.callRegs(22, 0x4773, true, r); // DefaultResponse
+				} else {
+					di = 0x1ED4;
+					c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1F0F)) /* "Da ist eine Höhle." */.p(P(c.m.segSel[SEG], 0x1F22)) /* "Was für ein Segen, da kann ich mich" */.p(P(c.m.segSel[SEG], 0x1F46)) /* "ein bißchen ausruhen." */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */); // Say
+				}
+			}
+		} else {
 			if (ax == 0x1E) {
 				ax = c.g16(g_action);
 				if (ax == 0x12) {
@@ -10807,7 +10402,10 @@ void sub_9_2018(Ctx &c) {
 					ax = (ax & 0xFF00) | c.g8(g_flags + 0x6D);
 					c.callRegs(22, 0x0A4F, true, r, Args().w(1).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x1F79)) /* "Höhle" */.w(0x1C).w(1).w(0x1BA).w(0x1A).w(0x1D3).w(0x22).w(ax).w(0x1C7).w(0x35).w(1)); // DefineHotspot
 				} else {
-					if (ax != 0xF) {
+					if (ax == 0xF) {
+						di = 0x1ED4;
+						c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1F7F)) /* "Der Busch hier oben ist lockerer." */.p(P(c.m.segSel[SEG], 0x1FA1)) /* "Ich schaffe es aber immer noch nicht," */.p(P(c.m.segSel[SEG], 0x1FC7)) /* "den Busch rauszureißen !" */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */); // Say
+					} else {
 						if (ax < 0x10) {
 L_2299:
 							c.callRegs(22, 0x4773, true, r); // DefaultResponse
@@ -10816,45 +10414,11 @@ L_2299:
 							di = 0x1ED4;
 							c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1FE0)) /* "Das schaffe ich nicht !" */.p(P(c.m.segSel[SEG], 0x1FF8)) /* "Der Busch sitzt fest im Felsen." */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */); // Say
 						}
-					} else {
-						di = 0x1ED4;
-						c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1F7F)) /* "Der Busch hier oben ist lockerer." */.p(P(c.m.segSel[SEG], 0x1FA1)) /* "Ich schaffe es aber immer noch nicht," */.p(P(c.m.segSel[SEG], 0x1FC7)) /* "den Busch rauszureißen !" */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */); // Say
 					}
 				}
 			} else {
 				c.callRegs(22, 0x4773, true, r); // DefaultResponse
 			}
-		} else {
-			ax = c.g16(g_action);
-			if (ax < 0x12) {
-L_20A0:
-				if (ax != 0x1C) {
-					c.callRegs(22, 0x4773, true, r); // DefaultResponse
-				} else {
-					di = 0x1ED4;
-					c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1F0F)) /* "Da ist eine Höhle." */.p(P(c.m.segSel[SEG], 0x1F22)) /* "Was für ein Segen, da kann ich mich" */.p(P(c.m.segSel[SEG], 0x1F46)) /* "ein bißchen ausruhen." */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */); // Say
-				}
-			} else {
-				if (ax > 0x1B) goto L_20A0;
-				di = 0x1ED4;
-				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1ED5)) /* "Jede Menge Büsche." */.p(P(c.m.segSel[SEG], 0x1EE8)) /* "An denen kann ich mich gut festhalten." */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */); // Say
-			}
-		}
-	} else {
-		ax = c.g16(g_action);
-		if (ax != 0x1C) {
-			if (ax != 0x1D) {
-				if (ax == 0x1E) {
-					di = 0x1ED4;
-					c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1E52)) /* "Jetzt wird`s langsam lebensgefährlich." */.p(P(c.m.segSel[SEG], 0x1E79)) /* "Ich glaube, ich sollte den Versuch lieber als" */.p(P(c.m.segSel[SEG], 0x1EA7)) /* "gescheitert betrachten." */.p(P(c.m.segSel[SEG], 0x1EBF)) /* "Ich kehre besser um." */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */); // Say
-				}
-			} else {
-				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 0x1C);
-			}
-		} else {
-			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 0x28);
 		}
 	}
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
@@ -10995,59 +10559,63 @@ void sub_11_022C(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	ax = c.g16(g_verb);
-	if (ax != 0x63) {
+	if (ax == 0x63) {
+		ax = c.g16(g_action);
+		if (ax == 0x13) {
+			if (!c.g8(g_flags + 0x63)) {
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, 0x14);
+			}
+		}
+	} else {
 		if (ax == 1) {
 			ax = c.g16(g_action);
-			if (ax != 0x12) {
-				if (ax != 0x13) {
-					if (ax != 0x14) {
-						if (ax != 0x15) {
-							if (ax != 0x16) {
-								if (ax != 0x17) {
-									c.callRegs(22, 0x4773, true, r); // DefaultResponse
-								} else {
-									di = 0x1D;
-									c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0xC6)) /* "Die Pritschen sind hier alle gleich." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
-								}
-							} else {
-								di = 0x1D;
-								c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x8D)) /* "Wer hier mal festsitzt..." */.p(P(c.m.segSel[SEG], 0xA7)) /* "...der kommt nicht mehr `raus." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
-							}
-						} else {
-							di = 0x1D;
-							c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x73)) /* "Bester Höhlenwelt-Fels..." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
-						}
-					} else {
-						di = 0x1D;
-						c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x3C)) /* "Solide Wand - ob man wenigstens" */.p(P(c.m.segSel[SEG], 0x5C)) /* "mit ihr reden kann...?" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
-					}
-				} else {
-					di = 0x1D;
-					c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1E)) /* "Ziemlich kräftig, das Ding..." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
-				}
-			} else {
+			if (ax == 0x12) {
 				di = 0x1D;
 				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 2)).p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
+			} else if (ax == 0x13) {
+				di = 0x1D;
+				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1E)) /* "Ziemlich kräftig, das Ding..." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
+			} else if (ax == 0x14) {
+				di = 0x1D;
+				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x3C)) /* "Solide Wand - ob man wenigstens" */.p(P(c.m.segSel[SEG], 0x5C)) /* "mit ihr reden kann...?" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
+			} else if (ax == 0x15) {
+				di = 0x1D;
+				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x73)) /* "Bester Höhlenwelt-Fels..." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
+			} else if (ax == 0x16) {
+				di = 0x1D;
+				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x8D)) /* "Wer hier mal festsitzt..." */.p(P(c.m.segSel[SEG], 0xA7)) /* "...der kommt nicht mehr `raus." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
+			} else if (ax != 0x17) {
+				c.callRegs(22, 0x4773, true, r); // DefaultResponse
+			} else {
+				di = 0x1D;
+				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0xC6)) /* "Die Pritschen sind hier alle gleich." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
 			}
 		} else {
-			if (ax != 5) {
+			if (ax == 5) {
+				ax = c.g16(g_action);
+				if (ax != 0x17) {
+					c.callRegs(22, 0x4773, true, r); // DefaultResponse
+				} else {
+					di = 0x1D;
+					c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0xEB)) /* "Zum Schafen habe ich nun wirklich keine Zeit." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
+				}
+			} else {
 				if (ax == 7) {
 					ax = c.g16(g_action);
-					if (ax == 0x17) {
-						if (!c.g8(g_flags + 0x60)) {
-							c.s8(g_flags + 0x60, 1);
-							c.callRegs(22, 0x72B4, true, r, Args().w(6).w(1).w(4).p(P(c.m.segSel[SEG], 0x1D)) /* "" */.w(4).w(0xA0).w(0xD0D4).w(0).w(0).w(0x3A).w(0x107).w(9).w(0).w(0).w(0)); // sub_22_72B4
-							c.callRegs(22, 0x0A4F, true, r, Args().w(1).w(0).w(5).w(0).w(0x13).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x119)) /* "Pritsche" */.w(0x17).w(1).w(0x3C).w(0x108).w(0x9C).w(0x149).w(1).w(0xA3).w(0x158).w(0x55)); // DefineHotspot
-							c.callFar(22, 0x941C, Args().w(1).w(3).w(0xC).w(0).w(0)); // SetHotspotState
-							ax = (uint16_t)c.cpu.r[R_AX];
-							dx = (uint16_t)c.cpu.r[R_DX];
-							bx = (uint16_t)c.cpu.r[R_BX];
-							cx = (uint16_t)c.cpu.r[R_CX];
-							si = (uint16_t)c.cpu.r[R_SI];
-							di = (uint16_t)c.cpu.r[R_DI];
-						}
-					} else {
+					if (ax != 0x17) {
 						c.callRegs(22, 0x4773, true, r); // DefaultResponse
+					} else if (!c.g8(g_flags + 0x60)) {
+						c.s8(g_flags + 0x60, 1);
+						c.callRegs(22, 0x72B4, true, r, Args().w(6).w(1).w(4).p(P(c.m.segSel[SEG], 0x1D)) /* "" */.w(4).w(0xA0).w(0xD0D4).w(0).w(0).w(0x3A).w(0x107).w(9).w(0).w(0).w(0)); // sub_22_72B4
+						c.callRegs(22, 0x0A4F, true, r, Args().w(1).w(0).w(5).w(0).w(0x13).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x119)) /* "Pritsche" */.w(0x17).w(1).w(0x3C).w(0x108).w(0x9C).w(0x149).w(1).w(0xA3).w(0x158).w(0x55)); // DefineHotspot
+						c.callFar(22, 0x941C, Args().w(1).w(3).w(0xC).w(0).w(0)); // SetHotspotState
+						ax = (uint16_t)c.cpu.r[R_AX];
+						dx = (uint16_t)c.cpu.r[R_DX];
+						bx = (uint16_t)c.cpu.r[R_BX];
+						cx = (uint16_t)c.cpu.r[R_CX];
+						si = (uint16_t)c.cpu.r[R_SI];
+						di = (uint16_t)c.cpu.r[R_DI];
 					}
 				} else {
 					if (ax == 0xC) {
@@ -11067,55 +10635,25 @@ void sub_11_022C(Ctx &c) {
 					} else {
 						if (ax == 0x13) {
 							ax = c.g16(g_action);
-							if (ax == 0x17) {
-								if (c.g8(g_flags + 0x60)) {
-									c.s8(g_flags + 0x60, 0);
-									c.callRegs(22, 0x72B4, true, r, Args().w(6).w(2).w(3).p(P(c.m.segSel[SEG], 0x1D)) /* "" */.w(5).w(0xA0).w(0xD0D4).w(0).w(0).w(0x3A).w(0x107).w(9).w(0).w(0).w(0)); // sub_22_72B4
-									c.callRegs(22, 0x0A4F, true, r, Args().w(1).w(0).w(5).w(0).w(7).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x119)) /* "Pritsche" */.w(0x17).w(1).w(0x3E).w(0x129).w(0xAB).w(0x14B).w(1).w(0xA3).w(0x158).w(0x55)); // DefineHotspot
-									c.s8(g_flags + 0x5A, 0);
-									c.callFar(22, 0x941C, Args().w(1).w(3).w(0xA).w(0).w(0)); // SetHotspotState
-									ax = (uint16_t)c.cpu.r[R_AX];
-									dx = (uint16_t)c.cpu.r[R_DX];
-									bx = (uint16_t)c.cpu.r[R_BX];
-									cx = (uint16_t)c.cpu.r[R_CX];
-									si = (uint16_t)c.cpu.r[R_SI];
-									di = (uint16_t)c.cpu.r[R_DI];
-								}
-							} else {
+							if (ax != 0x17) {
 								c.callRegs(22, 0x4773, true, r); // DefaultResponse
+							} else if (c.g8(g_flags + 0x60)) {
+								c.s8(g_flags + 0x60, 0);
+								c.callRegs(22, 0x72B4, true, r, Args().w(6).w(2).w(3).p(P(c.m.segSel[SEG], 0x1D)) /* "" */.w(5).w(0xA0).w(0xD0D4).w(0).w(0).w(0x3A).w(0x107).w(9).w(0).w(0).w(0)); // sub_22_72B4
+								c.callRegs(22, 0x0A4F, true, r, Args().w(1).w(0).w(5).w(0).w(7).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x119)) /* "Pritsche" */.w(0x17).w(1).w(0x3E).w(0x129).w(0xAB).w(0x14B).w(1).w(0xA3).w(0x158).w(0x55)); // DefineHotspot
+								c.s8(g_flags + 0x5A, 0);
+								c.callFar(22, 0x941C, Args().w(1).w(3).w(0xA).w(0).w(0)); // SetHotspotState
+								ax = (uint16_t)c.cpu.r[R_AX];
+								dx = (uint16_t)c.cpu.r[R_DX];
+								bx = (uint16_t)c.cpu.r[R_BX];
+								cx = (uint16_t)c.cpu.r[R_CX];
+								si = (uint16_t)c.cpu.r[R_SI];
+								di = (uint16_t)c.cpu.r[R_DI];
 							}
 						} else {
 							if (ax == 0x1F) {
 								ax = c.g16(g_action);
-								if (ax != 0x14) {
-									if (ax != 0x15) {
-										if (ax != 0x16) {
-											c.callRegs(22, 0x4773, true, r); // DefaultResponse
-										} else {
-											c.callRegs(22, 0x720B, true, r, Args().p(P(c.m.segSel[SEG], 0x1D)) /* "" */.w(9).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0)); // HeroUseAnim
-											c.callFar(22, 0x941C, Args().w(1).w(4).w(1).w(0).w(0)); // SetHotspotState
-											c.callFar(22, 0x941C, Args().w(2).w(4).w(6).w(0).w(0)); // SetHotspotState
-											ax = (uint16_t)c.cpu.r[R_AX];
-											dx = (uint16_t)c.cpu.r[R_DX];
-											bx = (uint16_t)c.cpu.r[R_BX];
-											cx = (uint16_t)c.cpu.r[R_CX];
-											si = (uint16_t)c.cpu.r[R_SI];
-											di = 0x1D;
-											c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x165)) /* "Nein. Alles kompakt." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
-										}
-									} else {
-										c.callRegs(22, 0x720B, true, r, Args().p(P(c.m.segSel[SEG], 0x1D)) /* "" */.w(8).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0)); // HeroUseAnim
-										c.callFar(22, 0x941C, Args().w(1).w(4).w(4).w(0).w(0)); // SetHotspotState
-										c.callFar(22, 0x941C, Args().w(2).w(4).w(0xB).w(0).w(0)); // SetHotspotState
-										ax = (uint16_t)c.cpu.r[R_AX];
-										dx = (uint16_t)c.cpu.r[R_DX];
-										bx = (uint16_t)c.cpu.r[R_BX];
-										cx = (uint16_t)c.cpu.r[R_CX];
-										si = (uint16_t)c.cpu.r[R_SI];
-										di = 0x1D;
-										c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x13D)) /* "Hier führt auch kein Geheimgang weiter." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
-									}
-								} else {
+								if (ax == 0x14) {
 									c.callRegs(22, 0x720B, true, r, Args().p(P(c.m.segSel[SEG], 0x1D)) /* "" */.w(8).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0)); // HeroUseAnim
 									c.callFar(22, 0x941C, Args().w(1).w(4).w(4).w(0).w(0)); // SetHotspotState
 									c.callFar(22, 0x941C, Args().w(2).w(4).w(0xB).w(0).w(0)); // SetHotspotState
@@ -11126,6 +10664,30 @@ void sub_11_022C(Ctx &c) {
 									si = (uint16_t)c.cpu.r[R_SI];
 									di = 0x1D;
 									c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x12C)) /* "Klingt wie Fels." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
+								} else if (ax == 0x15) {
+									c.callRegs(22, 0x720B, true, r, Args().p(P(c.m.segSel[SEG], 0x1D)) /* "" */.w(8).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0)); // HeroUseAnim
+									c.callFar(22, 0x941C, Args().w(1).w(4).w(4).w(0).w(0)); // SetHotspotState
+									c.callFar(22, 0x941C, Args().w(2).w(4).w(0xB).w(0).w(0)); // SetHotspotState
+									ax = (uint16_t)c.cpu.r[R_AX];
+									dx = (uint16_t)c.cpu.r[R_DX];
+									bx = (uint16_t)c.cpu.r[R_BX];
+									cx = (uint16_t)c.cpu.r[R_CX];
+									si = (uint16_t)c.cpu.r[R_SI];
+									di = 0x1D;
+									c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x13D)) /* "Hier führt auch kein Geheimgang weiter." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
+								} else if (ax != 0x16) {
+									c.callRegs(22, 0x4773, true, r); // DefaultResponse
+								} else {
+									c.callRegs(22, 0x720B, true, r, Args().p(P(c.m.segSel[SEG], 0x1D)) /* "" */.w(9).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0)); // HeroUseAnim
+									c.callFar(22, 0x941C, Args().w(1).w(4).w(1).w(0).w(0)); // SetHotspotState
+									c.callFar(22, 0x941C, Args().w(2).w(4).w(6).w(0).w(0)); // SetHotspotState
+									ax = (uint16_t)c.cpu.r[R_AX];
+									dx = (uint16_t)c.cpu.r[R_DX];
+									bx = (uint16_t)c.cpu.r[R_BX];
+									cx = (uint16_t)c.cpu.r[R_CX];
+									si = (uint16_t)c.cpu.r[R_SI];
+									di = 0x1D;
+									c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x165)) /* "Nein. Alles kompakt." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
 								}
 							} else {
 								if (ax == 0xC8) {
@@ -11143,8 +10705,14 @@ L_069D:
 										if (ax == 0x1463) goto L_069D;
 										if (ax == 0x152B) goto L_069D;
 										if (ax == 0x158F) goto L_069D;
-										if (ax != 0x526) {
-											if (ax == 0x45F) {
+										if (ax == 0x526) {
+											di = 0x1D;
+											c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1A5)) /* "Der Boden ist hier steinhart." */.p(P(c.m.segSel[SEG], 0x1C3)) /* "Ich sollte mir eine weichere Stelle suchen !" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
+										} else {
+											if (ax != 0x45F) {
+												if (ax == 0x14C7) goto L_070D;
+												c.callRegs(22, 0x4773, true, r); // DefaultResponse
+											} else {
 L_070D:
 												if (!c.g8(g_flags + 0x63)) {
 													di = 0x1D;
@@ -11161,13 +10729,7 @@ L_070D:
 													si = (uint16_t)c.cpu.r[R_SI];
 													di = (uint16_t)c.cpu.r[R_DI];
 												}
-											} else {
-												if (ax == 0x14C7) goto L_070D;
-												c.callRegs(22, 0x4773, true, r); // DefaultResponse
 											}
-										} else {
-											di = 0x1D;
-											c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1A5)) /* "Der Boden ist hier steinhart." */.p(P(c.m.segSel[SEG], 0x1C3)) /* "Ich sollte mir eine weichere Stelle suchen !" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
 										}
 									}
 								} else {
@@ -11177,22 +10739,6 @@ L_070D:
 						}
 					}
 				}
-			} else {
-				ax = c.g16(g_action);
-				if (ax != 0x17) {
-					c.callRegs(22, 0x4773, true, r); // DefaultResponse
-				} else {
-					di = 0x1D;
-					c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0xEB)) /* "Zum Schafen habe ich nun wirklich keine Zeit." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
-				}
-			}
-		}
-	} else {
-		ax = c.g16(g_action);
-		if (ax == 0x13) {
-			if (!c.g8(g_flags + 0x63)) {
-				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 0x14);
 			}
 		}
 	}
@@ -11469,8 +11015,12 @@ void sub_19_0002(Ctx &c) {
 	uint16_t &ax = r.ax, &cx = r.cx, &si = r.si, &di = r.di, &es = r.es;
 	uint16_t ds = c.cpu.s[S_DS].sel;
 	uint8_t l1 = 0, l2 = 0;
-	if (!c.g8(g_barOpen)) {
-		if (c.g8(0xFC3D) == 1) {
+	if (c.g8(g_barOpen)) {
+		goto L_00F2;
+	} else {
+		if (c.g8(0xFC3D) != 1) {
+			goto L_00F2;
+		} else {
 			if (!c.g8(g_sayActive + 1)) {
 L_0034:
 				c.callFar(5, 0x2DB6); // CursorHide
@@ -11535,65 +11085,20 @@ L_00F2:
 											ax = ((uint16_t)((uint16_t)(c.g8(g_inventoryScroll) + c.g8(0xFC3D)) - 2) & 0xFF00) | c.g8((uint16_t)(c.g8(g_inventoryScroll) + c.g8(0xFC3D)) + g_inventory - 3);
 											c.s8(0xFC3C, ax & 0xFF);
 										}
+									} else if (c.g8(g_flags + 0x8E) <= 0) {
+										c.callFar(22, 0x3BFC, Args().w(((uint16_t)((uint16_t)(c.g8(g_inventoryScroll) + c.g8(0xFC3D)) - 2) & 0xFF00) | c.g8((uint16_t)(c.g8(g_inventoryScroll) + c.g8(0xFC3D)) + g_inventory - 3)).w(1)); // SetItemCursor
+										ax = ((uint16_t)((uint16_t)(c.g8(g_inventoryScroll) + c.g8(0xFC3D)) - 2) & 0xFF00) | c.g8((uint16_t)(c.g8(g_inventoryScroll) + c.g8(0xFC3D)) + g_inventory - 3);
+										c.s8(0xFC3C, ax & 0xFF);
 									} else {
-										if (c.g8(g_flags + 0x8E) <= 0) {
-											c.callFar(22, 0x3BFC, Args().w(((uint16_t)((uint16_t)(c.g8(g_inventoryScroll) + c.g8(0xFC3D)) - 2) & 0xFF00) | c.g8((uint16_t)(c.g8(g_inventoryScroll) + c.g8(0xFC3D)) + g_inventory - 3)).w(1)); // SetItemCursor
-											ax = ((uint16_t)((uint16_t)(c.g8(g_inventoryScroll) + c.g8(0xFC3D)) - 2) & 0xFF00) | c.g8((uint16_t)(c.g8(g_inventoryScroll) + c.g8(0xFC3D)) + g_inventory - 3);
-											c.s8(0xFC3C, ax & 0xFF);
-										} else {
-											ax = (uint16_t)c.callFar(22, 0x3BFC, Args().w(0x1E).w(1)); // SetItemCursor
-											c.s8(0xFC3C, 0x1E);
-										}
+										ax = (uint16_t)c.callFar(22, 0x3BFC, Args().w(0x1E).w(1)); // SetItemCursor
+										c.s8(0xFC3C, 0x1E);
 									}
 								}
 							}
 						}
 					}
 					ax = (ax & 0xFF00) | c.g8(0xFC3D);
-					if (ax & 0xFF) {
-						if ((ax & 0xFF) != 0x10) {
-							if ((ax & 0xFF) != 0x11) {
-								ax = (uint16_t)c.callFar(22, 0x39BD, Args().w((ax & 0xFF00) | c.g8(g_defaultCursor)).w(0)); // SetCursorShape
-							} else {
-								ax = (uint16_t)c.callFar(22, 0x39BD, Args().w(0).w(0)); // SetCursorShape
-								if (c.g8(g_mouseButton) == 1) {
-									c.s8(g_uiObjects + 0x6B7, 1);
-									c.callFar(24, 0x3B16, Args().p(c.ds(g_uiObjects + 0x377)).w(3)); // DrawUiSprite
-									if (c.g8(g_leftPressed)) {
-										c.s8(g_uiObjects + 0x6B7, 2);
-										c.callFar(24, 0x3B16, Args().p(c.ds(g_uiObjects + 0x377)).w(3)); // DrawUiSprite
-										c.s8(g_leftPressed, 0);
-									}
-									c.s8(g_pressTime, 5);
-									c.s8(g_rightPressed, 1);
-									ax = c.g8(g_inventoryScroll) + 0xC;
-									if (c.g8(ax + g_invItems) != 1) {
-										c.s8(g_inventoryScroll, (uint8_t)(c.g8(g_inventoryScroll) + 1));
-										c.callFar(22, 0x0508); // HotspotsEnable
-										ax = (uint16_t)c.callFar(22, 0x2E07, Args().w(1)); // InventoryDraw
-									}
-								}
-							}
-						} else {
-							ax = (uint16_t)c.callFar(22, 0x39BD, Args().w(0).w(0)); // SetCursorShape
-							if (c.g8(g_mouseButton) == 1) {
-								c.s8(g_uiObjects + 0x340, 1);
-								ax = (uint16_t)c.callFar(24, 0x3B16, Args().p(c.ds(g_uiObjects)).w(3)); // DrawUiSprite
-								if (c.g8(g_rightPressed)) {
-									c.s8(g_uiObjects + 0x6B7, 2);
-									ax = (uint16_t)c.callFar(24, 0x3B16, Args().p(c.ds(g_uiObjects + 0x377)).w(3)); // DrawUiSprite
-									c.s8(g_rightPressed, 0);
-								}
-								c.s8(g_pressTime, 4);
-								c.s8(g_leftPressed, 1);
-								if (c.g8(g_inventoryScroll) > 1) {
-									c.s8(g_inventoryScroll, (uint8_t)(c.g8(g_inventoryScroll) - 1));
-									c.callFar(22, 0x0508); // HotspotsEnable
-									ax = (uint16_t)c.callFar(22, 0x2E07, Args().w(1)); // InventoryDraw
-								}
-							}
-						}
-					} else {
+					if (!(ax & 0xFF)) {
 						c.callFar(22, 0x39BD, Args().w((ax & 0xFF00) | c.g8(g_defaultCursor)).w(0)); // SetCursorShape
 						if (!c.g8(g_sayActive)) {
 							ax = (uint16_t)c.callFar(22, 0x2CA6); // HideHotspotName
@@ -11601,6 +11106,45 @@ L_00F2:
 							ax = c.g8(g_textFirstObj);
 							if ((int16_t)c.g16((uint16_t)((unsigned)ax * 0x377) + g_objects + 0x348) > 0x32) {
 								ax = (uint16_t)c.callFar(22, 0x2CA6); // HideHotspotName
+							}
+						}
+					} else if ((ax & 0xFF) == 0x10) {
+						ax = (uint16_t)c.callFar(22, 0x39BD, Args().w(0).w(0)); // SetCursorShape
+						if (c.g8(g_mouseButton) == 1) {
+							c.s8(g_uiObjects + 0x340, 1);
+							ax = (uint16_t)c.callFar(24, 0x3B16, Args().p(c.ds(g_uiObjects)).w(3)); // DrawUiSprite
+							if (c.g8(g_rightPressed)) {
+								c.s8(g_uiObjects + 0x6B7, 2);
+								ax = (uint16_t)c.callFar(24, 0x3B16, Args().p(c.ds(g_uiObjects + 0x377)).w(3)); // DrawUiSprite
+								c.s8(g_rightPressed, 0);
+							}
+							c.s8(g_pressTime, 4);
+							c.s8(g_leftPressed, 1);
+							if (c.g8(g_inventoryScroll) > 1) {
+								c.s8(g_inventoryScroll, (uint8_t)(c.g8(g_inventoryScroll) - 1));
+								c.callFar(22, 0x0508); // HotspotsEnable
+								ax = (uint16_t)c.callFar(22, 0x2E07, Args().w(1)); // InventoryDraw
+							}
+						}
+					} else if ((ax & 0xFF) != 0x11) {
+						ax = (uint16_t)c.callFar(22, 0x39BD, Args().w((ax & 0xFF00) | c.g8(g_defaultCursor)).w(0)); // SetCursorShape
+					} else {
+						ax = (uint16_t)c.callFar(22, 0x39BD, Args().w(0).w(0)); // SetCursorShape
+						if (c.g8(g_mouseButton) == 1) {
+							c.s8(g_uiObjects + 0x6B7, 1);
+							c.callFar(24, 0x3B16, Args().p(c.ds(g_uiObjects + 0x377)).w(3)); // DrawUiSprite
+							if (c.g8(g_leftPressed)) {
+								c.s8(g_uiObjects + 0x6B7, 2);
+								c.callFar(24, 0x3B16, Args().p(c.ds(g_uiObjects + 0x377)).w(3)); // DrawUiSprite
+								c.s8(g_leftPressed, 0);
+							}
+							c.s8(g_pressTime, 5);
+							c.s8(g_rightPressed, 1);
+							ax = c.g8(g_inventoryScroll) + 0xC;
+							if (c.g8(ax + g_invItems) != 1) {
+								c.s8(g_inventoryScroll, (uint8_t)(c.g8(g_inventoryScroll) + 1));
+								c.callFar(22, 0x0508); // HotspotsEnable
+								ax = (uint16_t)c.callFar(22, 0x2E07, Args().w(1)); // InventoryDraw
 							}
 						}
 					}
@@ -11629,11 +11173,7 @@ L_032B:
 				ax = c.g8(g_textFirstObj);
 				if ((int16_t)c.g16((uint16_t)((unsigned)ax * 0x377) + g_objects + 0x348) >= 0x32) goto L_0034;
 			}
-		} else {
-			goto L_00F2;
 		}
-	} else {
-		goto L_00F2;
 	}
 	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
 }
@@ -11650,1331 +11190,1225 @@ void DialogActorSetup(Ctx &c) {
 	c.ww(c.ss(bp), -4, di);
 	c.ww(c.ss(bp), -2, es);
 	ax = (ax & 0xFF00) | c.argB(6);
-	if ((ax & 0xFF) != 1) {
-		if ((ax & 0xFF) == 2) {
-			di = c.rw(c.ss(bp), -4);
-			es = c.rw(c.ss(bp), -2);
-			c.wb(P(es, di), 0, 0x36);
-			c.wb(P(es, di), 1, 5);
-			c.ww(P(es, di), 2, 0x2486);
-			c.ww(P(es, di), 4, 0x9C);
-			c.ww(P(es, di), 6, 0x9858);
-			c.ww(P(es, di), 8, 0x9C);
-			c.ww(P(es, di), 0xA, 0);
-			c.ww(P(es, di), 0xC, 0);
-			es = c.rw(c.ss(bp), -2);
-			di = c.rw(c.ss(bp), -4) + 0x12;
-			c.ww(P(es, di), 0, 0xC2A);
-			c.ww(P(es, di), 2, 0x9D);
-			c.ww(P(es, di), 4, 0);
-			c.ww(P(es, di), 6, 0);
-			ax = 0;
-			c.ww(P(es, di), 8, 0);
-			c.ww(P(es, di), 0xA, 0);
-			es = c.rw(c.ss(bp), -2);
-			di = c.rw(c.ss(bp), -4) + 0x62;
-		} else {
-			if ((ax & 0xFF) != 3) {
-				if ((ax & 0xFF) != 4) {
-					if ((ax & 0xFF) == 5) {
-						di = c.rw(c.ss(bp), -4);
-						es = c.rw(c.ss(bp), -2);
-						c.wb(P(es, di), 0, 0x1E);
-						c.wb(P(es, di), 1, 9);
-						c.ww(P(es, di), 2, 0x61DA);
-						c.ww(P(es, di), 4, 0xA7);
-						c.ww(P(es, di), 6, 0);
-						c.ww(P(es, di), 8, 0);
-						c.ww(P(es, di), 0xA, 0);
-						c.ww(P(es, di), 0xC, 0);
-						es = c.rw(c.ss(bp), -2);
-						di = c.rw(c.ss(bp), -4) + 0x12;
-						c.ww(P(es, di), 0, 0x79DF);
-						c.ww(P(es, di), 2, 0xA7);
-						c.ww(P(es, di), 4, 0);
-						c.ww(P(es, di), 6, 0);
-						c.ww(P(es, di), 8, 0);
-						c.ww(P(es, di), 0xA, 0);
-						es = c.rw(c.ss(bp), -2);
-						di = c.rw(c.ss(bp), -4) + 0x42;
-						c.ww(P(es, di), 0, 0xC1E6);
-						c.ww(P(es, di), 2, 0xA7);
-						c.ww(P(es, di), 4, 0);
-						c.ww(P(es, di), 6, 0);
-						ax = 0;
-						c.ww(P(es, di), 8, 0);
-						c.ww(P(es, di), 0xA, 0);
-						es = c.rw(c.ss(bp), -2);
-						di = c.rw(c.ss(bp), -4) + 0x62;
-					} else {
-						if ((ax & 0xFF) == 6) {
-							di = c.rw(c.ss(bp), -4);
-							es = c.rw(c.ss(bp), -2);
-							c.wb(P(es, di), 0, 0x3C);
-							c.wb(P(es, di), 1, 4);
-							c.ww(P(es, di), 2, 0x1CB8);
-							c.ww(P(es, di), 4, 0x9F);
-							c.ww(P(es, di), 6, 0);
-							c.ww(P(es, di), 8, 0);
-							c.ww(P(es, di), 0xA, 0);
-							c.ww(P(es, di), 0xC, 0);
-							es = c.rw(c.ss(bp), -2);
-							di = c.rw(c.ss(bp), -4) + 0x12;
-							c.ww(P(es, di), 0, 0x1D67);
-							c.ww(P(es, di), 2, 0x9F);
-							c.ww(P(es, di), 4, 0);
-							c.ww(P(es, di), 6, 0);
-							c.ww(P(es, di), 8, 0);
-							c.ww(P(es, di), 0xA, 0);
-							es = c.rw(c.ss(bp), -2);
-							di = c.rw(c.ss(bp), -4) + 0x42;
-							c.ww(P(es, di), 0, 0);
-							c.ww(P(es, di), 2, 0);
-							c.ww(P(es, di), 4, 0);
-							c.ww(P(es, di), 6, 0);
-							ax = 0;
-							c.ww(P(es, di), 8, 0);
-							c.ww(P(es, di), 0xA, 0);
-							es = c.rw(c.ss(bp), -2);
-							di = c.rw(c.ss(bp), -4) + 0x62;
-						} else {
-							if ((ax & 0xFF) == 7) {
-								di = c.rw(c.ss(bp), -4);
-								es = c.rw(c.ss(bp), -2);
-								c.wb(P(es, di), 0, 0x3C);
-								c.wb(P(es, di), 1, 4);
-								c.ww(P(es, di), 2, 0xE42D);
-								c.ww(P(es, di), 4, 0xAB);
-								c.ww(P(es, di), 6, 0);
-								c.ww(P(es, di), 8, 0);
-								c.ww(P(es, di), 0xA, 0);
-								c.ww(P(es, di), 0xC, 0);
-								es = c.rw(c.ss(bp), -2);
-								di = c.rw(c.ss(bp), -4) + 0x12;
-								c.ww(P(es, di), 0, 0xE5A4);
-								c.ww(P(es, di), 2, 0xAB);
-								c.ww(P(es, di), 4, 0);
-								c.ww(P(es, di), 6, 0);
-								c.ww(P(es, di), 8, 0);
-								c.ww(P(es, di), 0xA, 0);
-								es = c.rw(c.ss(bp), -2);
-								di = c.rw(c.ss(bp), -4) + 0x42;
-								c.ww(P(es, di), 0, 0);
-								c.ww(P(es, di), 2, 0);
-								c.ww(P(es, di), 4, 0);
-								c.ww(P(es, di), 6, 0);
-								ax = 0;
-								c.ww(P(es, di), 8, 0);
-								c.ww(P(es, di), 0xA, 0);
-								es = c.rw(c.ss(bp), -2);
-								di = c.rw(c.ss(bp), -4) + 0x62;
-							} else {
-								if ((ax & 0xFF) == 8) {
-									di = c.rw(c.ss(bp), -4);
-									es = c.rw(c.ss(bp), -2);
-									c.wb(P(es, di), 0, 0x1E);
-									c.wb(P(es, di), 1, 5);
-									c.ww(P(es, di), 2, 0xEC80);
-									c.ww(P(es, di), 4, 0xAB);
-									c.ww(P(es, di), 6, 0);
-									c.ww(P(es, di), 8, 0);
-									c.ww(P(es, di), 0xA, 0);
-									c.ww(P(es, di), 0xC, 0);
-									es = c.rw(c.ss(bp), -2);
-									di = c.rw(c.ss(bp), -4) + 0x12;
-									c.ww(P(es, di), 0, 0xF343);
-									c.ww(P(es, di), 2, 0xAB);
-									c.ww(P(es, di), 4, 0);
-									c.ww(P(es, di), 6, 0);
-									c.ww(P(es, di), 8, 0);
-									c.ww(P(es, di), 0xA, 0);
-									es = c.rw(c.ss(bp), -2);
-									di = c.rw(c.ss(bp), -4) + 0x42;
-									c.ww(P(es, di), 0, 0);
-									c.ww(P(es, di), 2, 0);
-									c.ww(P(es, di), 4, 0);
-									c.ww(P(es, di), 6, 0);
-									ax = 0;
-									c.ww(P(es, di), 8, 0);
-									c.ww(P(es, di), 0xA, 0);
-									es = c.rw(c.ss(bp), -2);
-									di = c.rw(c.ss(bp), -4) + 0x62;
-								} else {
-									if ((ax & 0xFF) == 9) {
-										di = c.rw(c.ss(bp), -4);
-										es = c.rw(c.ss(bp), -2);
-										c.wb(P(es, di), 0, 0x36);
-										c.wb(P(es, di), 1, 4);
-										c.ww(P(es, di), 2, 0x3F24);
-										c.ww(P(es, di), 4, 0x9F);
-										c.ww(P(es, di), 6, 0);
-										c.ww(P(es, di), 8, 0);
-										c.ww(P(es, di), 0xA, 0);
-										c.ww(P(es, di), 0xC, 0);
-										es = c.rw(c.ss(bp), -2);
-										di = c.rw(c.ss(bp), -4) + 0x12;
-										c.ww(P(es, di), 0, 0x3F6B);
-										c.ww(P(es, di), 2, 0x9F);
-										c.ww(P(es, di), 4, 0);
-										c.ww(P(es, di), 6, 0);
-										c.ww(P(es, di), 8, 0);
-										c.ww(P(es, di), 0xA, 0);
-										es = c.rw(c.ss(bp), -2);
-										di = c.rw(c.ss(bp), -4) + 0x42;
-										c.ww(P(es, di), 0, 0x85D1);
-										c.ww(P(es, di), 2, 0xAE);
-										c.ww(P(es, di), 0xC, 0xC4);
-										c.ww(P(es, di), 0xE, 0xD9);
-										c.ww(P(es, di), 4, 0);
-										c.ww(P(es, di), 6, 0);
-										c.ww(P(es, di), 8, 0);
-										c.ww(P(es, di), 0xA, 0);
-										es = c.rw(c.ss(bp), -2);
-										di = c.rw(c.ss(bp), -4) + 0x52;
-										c.ww(P(es, di), 0, 0x8B7E);
-										c.ww(P(es, di), 2, 0xAE);
-										c.ww(P(es, di), 0xC, 0x13E);
-										c.ww(P(es, di), 0xE, 0xD3);
-										c.ww(P(es, di), 4, 0);
-										c.ww(P(es, di), 6, 0);
-										ax = 0;
-										c.ww(P(es, di), 8, 0);
-										c.ww(P(es, di), 0xA, 0);
-										es = c.rw(c.ss(bp), -2);
-										di = c.rw(c.ss(bp), -4) + 0x62;
-									} else {
-										if ((ax & 0xFF) == 0xA) {
-											di = c.rw(c.ss(bp), -4);
-											es = c.rw(c.ss(bp), -2);
-											c.wb(P(es, di), 0, 0x11);
-											c.wb(P(es, di), 1, 9);
-											c.ww(P(es, di), 2, 0x39F2);
-											c.ww(P(es, di), 4, 0xCC);
-											c.ww(P(es, di), 6, 0);
-											c.ww(P(es, di), 8, 0);
-											c.ww(P(es, di), 0xA, 0);
-											c.ww(P(es, di), 0xC, 0);
-											es = c.rw(c.ss(bp), -2);
-											di = c.rw(c.ss(bp), -4) + 0x12;
-											c.ww(P(es, di), 0, 0x3CD1);
-											c.ww(P(es, di), 2, 0xCC);
-											c.ww(P(es, di), 4, 0);
-											c.ww(P(es, di), 6, 0);
-											c.ww(P(es, di), 8, 0);
-											c.ww(P(es, di), 0xA, 0);
-											es = c.rw(c.ss(bp), -2);
-											di = c.rw(c.ss(bp), -4) + 0x42;
-											c.ww(P(es, di), 0, 0);
-											c.ww(P(es, di), 2, 0);
-											c.ww(P(es, di), 4, 0);
-											c.ww(P(es, di), 6, 0);
-											c.ww(P(es, di), 8, 0);
-											c.ww(P(es, di), 0xA, 0);
-											es = c.rw(c.ss(bp), -2);
-											di = c.rw(c.ss(bp), -4) + 0x52;
-											c.ww(P(es, di), 0, 0);
-											c.ww(P(es, di), 2, 0);
-											c.ww(P(es, di), 4, 0);
-											c.ww(P(es, di), 6, 0);
-											ax = 0;
-											c.ww(P(es, di), 8, 0);
-											c.ww(P(es, di), 0xA, 0);
-											es = c.rw(c.ss(bp), -2);
-											di = c.rw(c.ss(bp), -4) + 0x62;
-										} else {
-											if ((ax & 0xFF) == 0xB) {
-												di = c.rw(c.ss(bp), -4);
-												es = c.rw(c.ss(bp), -2);
-												c.wb(P(es, di), 0, 0x36);
-												c.wb(P(es, di), 1, 8);
-												c.ww(P(es, di), 2, 0x2BA3);
-												c.ww(P(es, di), 4, 0xCC);
-												c.ww(P(es, di), 6, 0);
-												c.ww(P(es, di), 8, 0);
-												c.ww(P(es, di), 0xA, 0);
-												c.ww(P(es, di), 0xC, 0);
-												es = c.rw(c.ss(bp), -2);
-												di = c.rw(c.ss(bp), -4) + 0x12;
-												c.ww(P(es, di), 0, 0x2E82);
-												c.ww(P(es, di), 2, 0xCC);
-												c.ww(P(es, di), 4, 0);
-												c.ww(P(es, di), 6, 0);
-												c.ww(P(es, di), 8, 0);
-												c.ww(P(es, di), 0xA, 0);
-												es = c.rw(c.ss(bp), -2);
-												di = c.rw(c.ss(bp), -4) + 0x42;
-												c.ww(P(es, di), 0, 0);
-												c.ww(P(es, di), 2, 0);
-												c.ww(P(es, di), 4, 0);
-												c.ww(P(es, di), 6, 0);
-												c.ww(P(es, di), 8, 0);
-												c.ww(P(es, di), 0xA, 0);
-												es = c.rw(c.ss(bp), -2);
-												di = c.rw(c.ss(bp), -4) + 0x52;
-												c.ww(P(es, di), 0, 0);
-												c.ww(P(es, di), 2, 0);
-												c.ww(P(es, di), 4, 0);
-												c.ww(P(es, di), 6, 0);
-												ax = 0;
-												c.ww(P(es, di), 8, 0);
-												c.ww(P(es, di), 0xA, 0);
-												es = c.rw(c.ss(bp), -2);
-												di = c.rw(c.ss(bp), -4) + 0x62;
-											} else {
-												if ((ax & 0xFF) == 0xC) {
-													di = c.rw(c.ss(bp), -4);
-													es = c.rw(c.ss(bp), -2);
-													c.wb(P(es, di), 0, 0x3C);
-													c.wb(P(es, di), 1, 5);
-													c.ww(P(es, di), 2, 0x52ED);
-													c.ww(P(es, di), 4, 0xAF);
-													c.ww(P(es, di), 6, 0);
-													c.ww(P(es, di), 8, 0);
-													c.ww(P(es, di), 0xA, 0);
-													c.ww(P(es, di), 0xC, 0);
-													es = c.rw(c.ss(bp), -2);
-													di = c.rw(c.ss(bp), -4) + 0x12;
-													c.ww(P(es, di), 0, 0x538E);
-													c.ww(P(es, di), 2, 0xAF);
-													c.ww(P(es, di), 4, 0);
-													c.ww(P(es, di), 6, 0);
-													c.ww(P(es, di), 8, 0);
-													c.ww(P(es, di), 0xA, 0);
-													es = c.rw(c.ss(bp), -2);
-													di = c.rw(c.ss(bp), -4) + 0x42;
-													c.ww(P(es, di), 0, 0);
-													c.ww(P(es, di), 2, 0);
-													c.ww(P(es, di), 4, 0);
-													c.ww(P(es, di), 6, 0);
-													c.ww(P(es, di), 8, 0);
-													c.ww(P(es, di), 0xA, 0);
-													es = c.rw(c.ss(bp), -2);
-													di = c.rw(c.ss(bp), -4) + 0x52;
-													c.ww(P(es, di), 0, 0);
-													c.ww(P(es, di), 2, 0);
-													c.ww(P(es, di), 4, 0);
-													c.ww(P(es, di), 6, 0);
-													ax = 0;
-													c.ww(P(es, di), 8, 0);
-													c.ww(P(es, di), 0xA, 0);
-													es = c.rw(c.ss(bp), -2);
-													di = c.rw(c.ss(bp), -4) + 0x62;
-												} else {
-													if ((ax & 0xFF) != 0xD) {
-														if ((ax & 0xFF) != 0xE) {
-															if ((ax & 0xFF) != 0xF) {
-																if ((ax & 0xFF) != 0x10) {
-																	if ((ax & 0xFF) != 0x11) {
-																		if ((ax & 0xFF) != 0x12) {
-																			if ((ax & 0xFF) != 0x13) {
-																				if ((ax & 0xFF) != 0x14) {
-																					if ((ax & 0xFF) == 0x15) {
-																						di = c.rw(c.ss(bp), -4);
-																						es = c.rw(c.ss(bp), -2);
-																						c.wb(P(es, di), 0, 4);
-																						c.wb(P(es, di), 1, 8);
-																						c.ww(P(es, di), 2, 0x9F36);
-																						c.ww(P(es, di), 4, 0xB1);
-																						c.ww(P(es, di), 6, 0);
-																						c.ww(P(es, di), 8, 0);
-																						c.ww(P(es, di), 0xA, 0);
-																						c.ww(P(es, di), 0xC, 0);
-																						es = c.rw(c.ss(bp), -2);
-																						di = c.rw(c.ss(bp), -4) + 0x12;
-																						c.ww(P(es, di), 0, 0x9F36);
-																						c.ww(P(es, di), 2, 0xB1);
-																						c.ww(P(es, di), 4, 0);
-																						c.ww(P(es, di), 6, 0);
-																						c.ww(P(es, di), 8, 0);
-																						c.ww(P(es, di), 0xA, 0);
-																						es = c.rw(c.ss(bp), -2);
-																						di = c.rw(c.ss(bp), -4) + 0x42;
-																						c.ww(P(es, di), 0, 0xAD4D);
-																						c.ww(P(es, di), 2, 0xB1);
-																						c.ww(P(es, di), 4, 0);
-																						c.ww(P(es, di), 6, 0);
-																						c.ww(P(es, di), 8, 0);
-																						c.ww(P(es, di), 0xA, 0);
-																						es = c.rw(c.ss(bp), -2);
-																						di = c.rw(c.ss(bp), -4) + 0x52;
-																						c.ww(P(es, di), 0, 0xC977);
-																						c.ww(P(es, di), 2, 0xB1);
-																						c.ww(P(es, di), 4, 0);
-																						c.ww(P(es, di), 6, 0);
-																						c.ww(P(es, di), 8, 0);
-																						c.ww(P(es, di), 0xA, 0);
-																						es = c.rw(c.ss(bp), -2);
-																						di = c.rw(c.ss(bp), -4) + 0x62;
-																						c.ww(P(es, di), 0, 0x1C7);
-																						c.ww(P(es, di), 2, 0xB2);
-																						c.ww(P(es, di), 4, 0);
-																						c.ww(P(es, di), 6, 0);
-																						ax = 0;
-																						c.ww(P(es, di), 8, 0);
-																						c.ww(P(es, di), 0xA, 0);
-																					} else {
-																						if ((ax & 0xFF) != 0x16) {
-																							if ((ax & 0xFF) != 0x17) {
-																								if ((ax & 0xFF) != 0x18) {
-																									if ((ax & 0xFF) != 0x19) {
-																										if ((ax & 0xFF) != 0x1A) {
-																											if ((ax & 0xFF) != 0x1B) {
-																												if ((ax & 0xFF) != 0x1C) {
-																													if ((ax & 0xFF) != 0x1D) {
-																														if ((ax & 0xFF) != 0x1E) {
-																															if ((ax & 0xFF) != 0x1F) {
-																																if ((ax & 0xFF) != 0x20) {
-																																	if ((ax & 0xFF) != 0x21) {
-																																		if ((ax & 0xFF) != 0x22) {
-																																			if ((ax & 0xFF) != 0x23) {
-																																				if ((ax & 0xFF) != 0x24) {
-																																					if ((ax & 0xFF) != 0x25) {
-																																						if ((ax & 0xFF) != 0x26) {
-																																							if ((ax & 0xFF) != 0x27) {
-																																								if ((ax & 0xFF) != 0x28) {
-																																									if ((ax & 0xFF) != 0x29) {
-																																										if ((ax & 0xFF) != 0x2A) {
-																																											if ((ax & 0xFF) != 0x2B) {
-																																												if ((ax & 0xFF) != 0x2C) {
-																																													if ((ax & 0xFF) != 0x2D) {
-																																														if ((ax & 0xFF) != 0x2E) {
-																																															if ((ax & 0xFF) != 0x2F) {
-																																																if ((ax & 0xFF) != 0x30) {
-																																																	if ((ax & 0xFF) != 0x31) {
-																																																		if ((ax & 0xFF) != 0x32) {
-																																																			if ((ax & 0xFF) == 0x33) {
-																																																				di = c.rw(c.ss(bp), -4);
-																																																				es = c.rw(c.ss(bp), -2);
-																																																				c.wb(P(es, di), 0, 0x3D);
-																																																				c.wb(P(es, di), 1, 5);
-																																																				c.ww(P(es, di), 2, 0xFBD8);
-																																																				c.ww(P(es, di), 4, 0xC8);
-																																																				c.ww(P(es, di), 6, 0);
-																																																				c.ww(P(es, di), 8, 0);
-																																																				c.ww(P(es, di), 0xA, 0);
-																																																				c.ww(P(es, di), 0xC, 0);
-																																																				es = c.rw(c.ss(bp), -2);
-																																																				di = c.rw(c.ss(bp), -4) + 0x12;
-																																																				c.ww(P(es, di), 0, 0xFD4D);
-																																																				c.ww(P(es, di), 2, 0xC8);
-																																																				c.ww(P(es, di), 4, 0);
-																																																				c.ww(P(es, di), 6, 0);
-																																																				c.ww(P(es, di), 8, 0);
-																																																				c.ww(P(es, di), 0xA, 0);
-																																																				es = c.rw(c.ss(bp), -2);
-																																																				di = c.rw(c.ss(bp), -4) + 0x42;
-																																																				c.ww(P(es, di), 0, 0x33);
-																																																				c.ww(P(es, di), 2, 0xC9);
-																																																				c.ww(P(es, di), 4, 0);
-																																																				c.ww(P(es, di), 6, 0);
-																																																				ax = 0;
-																																																				c.ww(P(es, di), 8, 0);
-																																																				c.ww(P(es, di), 0xA, 0);
-																																																			} else {
-																																																				if ((ax & 0xFF) != 0x34) {
-																																																					if ((ax & 0xFF) != 0x35) {
-																																																						if ((ax & 0xFF) == 0x36) {
-																																																							di = c.rw(c.ss(bp), -4);
-																																																							es = c.rw(c.ss(bp), -2);
-																																																							c.wb(P(es, di), 0, 0x36);
-																																																							c.wb(P(es, di), 1, 6);
-																																																							c.ww(P(es, di), 2, 0x4E8);
-																																																							c.ww(P(es, di), 4, 0xC9);
-																																																							c.ww(P(es, di), 6, 0);
-																																																							c.ww(P(es, di), 8, 0);
-																																																							c.ww(P(es, di), 0xA, 0);
-																																																							c.ww(P(es, di), 0xC, 0);
-																																																							es = c.rw(c.ss(bp), -2);
-																																																							di = c.rw(c.ss(bp), -4) + 0x12;
-																																																							c.ww(P(es, di), 0, 0x67B);
-																																																							c.ww(P(es, di), 2, 0xC9);
-																																																							c.ww(P(es, di), 4, 0);
-																																																							c.ww(P(es, di), 6, 0);
-																																																							ax = 0;
-																																																							c.ww(P(es, di), 8, 0);
-																																																							c.ww(P(es, di), 0xA, 0);
-																																																						}
-																																																					} else {
-																																																						di = c.rw(c.ss(bp), -4);
-																																																						es = c.rw(c.ss(bp), -2);
-																																																						c.wb(P(es, di), 0, 0x3D);
-																																																						c.wb(P(es, di), 1, 5);
-																																																						c.ww(P(es, di), 2, 0x355);
-																																																						c.ww(P(es, di), 4, 0xC9);
-																																																						c.ww(P(es, di), 6, 0);
-																																																						c.ww(P(es, di), 8, 0);
-																																																						c.ww(P(es, di), 0xA, 0);
-																																																						c.ww(P(es, di), 0xC, 0);
-																																																						es = c.rw(c.ss(bp), -2);
-																																																						di = c.rw(c.ss(bp), -4) + 0x12;
-																																																						c.ww(P(es, di), 0, 0x355);
-																																																						c.ww(P(es, di), 2, 0xC9);
-																																																						c.ww(P(es, di), 4, 0);
-																																																						c.ww(P(es, di), 6, 0);
-																																																						ax = 0;
-																																																						c.ww(P(es, di), 8, 0);
-																																																						c.ww(P(es, di), 0xA, 0);
-																																																					}
-																																																				} else {
-																																																					di = c.rw(c.ss(bp), -4);
-																																																					es = c.rw(c.ss(bp), -2);
-																																																					c.wb(P(es, di), 0, 0x1D);
-																																																					c.wb(P(es, di), 1, 6);
-																																																					c.ww(P(es, di), 2, 0xE4A);
-																																																					c.ww(P(es, di), 4, 0xC9);
-																																																					c.ww(P(es, di), 6, 0);
-																																																					c.ww(P(es, di), 8, 0);
-																																																					c.ww(P(es, di), 0xA, 0);
-																																																					c.ww(P(es, di), 0xC, 0);
-																																																					es = c.rw(c.ss(bp), -2);
-																																																					di = c.rw(c.ss(bp), -4) + 0x12;
-																																																					c.ww(P(es, di), 0, 0xEBF);
-																																																					c.ww(P(es, di), 2, 0xC9);
-																																																					c.ww(P(es, di), 4, 0);
-																																																					c.ww(P(es, di), 6, 0);
-																																																					ax = 0;
-																																																					c.ww(P(es, di), 8, 0);
-																																																					c.ww(P(es, di), 0xA, 0);
-																																																				}
-																																																			}
-																																																		} else {
-																																																			di = c.rw(c.ss(bp), -4);
-																																																			es = c.rw(c.ss(bp), -2);
-																																																			c.wb(P(es, di), 0, 0x1E);
-																																																			c.wb(P(es, di), 1, 4);
-																																																			c.ww(P(es, di), 2, 0xF8B9);
-																																																			c.ww(P(es, di), 4, 0xC8);
-																																																			c.ww(P(es, di), 6, 0);
-																																																			c.ww(P(es, di), 8, 0);
-																																																			c.ww(P(es, di), 0xA, 0);
-																																																			c.ww(P(es, di), 0xC, 0);
-																																																			es = c.rw(c.ss(bp), -2);
-																																																			di = c.rw(c.ss(bp), -4) + 0x12;
-																																																			c.ww(P(es, di), 0, 0xF92E);
-																																																			c.ww(P(es, di), 2, 0xC8);
-																																																			c.ww(P(es, di), 4, 0);
-																																																			c.ww(P(es, di), 6, 0);
-																																																			ax = 0;
-																																																			c.ww(P(es, di), 8, 0);
-																																																			c.ww(P(es, di), 0xA, 0);
-																																																		}
-																																																	} else {
-																																																		di = c.rw(c.ss(bp), -4);
-																																																		es = c.rw(c.ss(bp), -2);
-																																																		c.wb(P(es, di), 0, 0x3B);
-																																																		c.wb(P(es, di), 1, 5);
-																																																		c.ww(P(es, di), 2, 0xBFB1);
-																																																		c.ww(P(es, di), 4, 0xAF);
-																																																		c.ww(P(es, di), 6, 0);
-																																																		c.ww(P(es, di), 8, 0);
-																																																		c.ww(P(es, di), 0xA, 0);
-																																																		c.ww(P(es, di), 0xC, 0);
-																																																		es = c.rw(c.ss(bp), -2);
-																																																		di = c.rw(c.ss(bp), -4) + 0x12;
-																																																		c.ww(P(es, di), 0, 0xFA08);
-																																																		c.ww(P(es, di), 2, 0xAF);
-																																																		c.ww(P(es, di), 4, 0);
-																																																		c.ww(P(es, di), 6, 0);
-																																																		ax = 0;
-																																																		c.ww(P(es, di), 8, 0);
-																																																		c.ww(P(es, di), 0xA, 0);
-																																																	}
-																																																} else {
-																																																	di = c.rw(c.ss(bp), -4);
-																																																	es = c.rw(c.ss(bp), -2);
-																																																	c.wb(P(es, di), 0, 0x1D);
-																																																	c.wb(P(es, di), 1, 4);
-																																																	c.ww(P(es, di), 2, 0xAC2A);
-																																																	c.ww(P(es, di), 4, 0xB6);
-																																																	c.ww(P(es, di), 6, 0);
-																																																	c.ww(P(es, di), 8, 0);
-																																																	c.ww(P(es, di), 0xA, 0);
-																																																	c.ww(P(es, di), 0xC, 0);
-																																																	es = c.rw(c.ss(bp), -2);
-																																																	di = c.rw(c.ss(bp), -4) + 0x12;
-																																																	c.ww(P(es, di), 0, 0xADB8);
-																																																	c.ww(P(es, di), 2, 0xB6);
-																																																	c.ww(P(es, di), 4, 0);
-																																																	c.ww(P(es, di), 6, 0);
-																																																	ax = 0;
-																																																	c.ww(P(es, di), 8, 0);
-																																																	c.ww(P(es, di), 0xA, 0);
-																																																}
-																																															} else {
-																																																di = c.rw(c.ss(bp), -4);
-																																																es = c.rw(c.ss(bp), -2);
-																																																c.wb(P(es, di), 0, 0x1E);
-																																																c.wb(P(es, di), 1, 5);
-																																																c.ww(P(es, di), 2, 0xA2E6);
-																																																c.ww(P(es, di), 4, 0xB6);
-																																																c.ww(P(es, di), 6, 0);
-																																																c.ww(P(es, di), 8, 0);
-																																																c.ww(P(es, di), 0xA, 0);
-																																																c.ww(P(es, di), 0xC, 0);
-																																																es = c.rw(c.ss(bp), -2);
-																																																di = c.rw(c.ss(bp), -4) + 0x12;
-																																																c.ww(P(es, di), 0, 0xA474);
-																																																c.ww(P(es, di), 2, 0xB6);
-																																																c.ww(P(es, di), 4, 0);
-																																																c.ww(P(es, di), 6, 0);
-																																																ax = 0;
-																																																c.ww(P(es, di), 8, 0);
-																																																c.ww(P(es, di), 0xA, 0);
-																																															}
-																																														} else {
-																																															di = c.rw(c.ss(bp), -4);
-																																															es = c.rw(c.ss(bp), -2);
-																																															c.wb(P(es, di), 0, 0x36);
-																																															c.wb(P(es, di), 1, 4);
-																																															c.ww(P(es, di), 2, 0x9B2C);
-																																															c.ww(P(es, di), 4, 0xB6);
-																																															c.ww(P(es, di), 6, 0);
-																																															c.ww(P(es, di), 8, 0);
-																																															c.ww(P(es, di), 0xA, 0);
-																																															c.ww(P(es, di), 0xC, 0);
-																																															es = c.rw(c.ss(bp), -2);
-																																															di = c.rw(c.ss(bp), -4) + 0x12;
-																																															c.ww(P(es, di), 0, 0x9CBA);
-																																															c.ww(P(es, di), 2, 0xB6);
-																																															c.ww(P(es, di), 4, 0);
-																																															c.ww(P(es, di), 6, 0);
-																																															ax = 0;
-																																															c.ww(P(es, di), 8, 0);
-																																															c.ww(P(es, di), 0xA, 0);
-																																														}
-																																													} else {
-																																														di = c.rw(c.ss(bp), -4);
-																																														es = c.rw(c.ss(bp), -2);
-																																														c.wb(P(es, di), 0, 0x1E);
-																																														c.wb(P(es, di), 1, 4);
-																																														c.ww(P(es, di), 2, 0x965C);
-																																														c.ww(P(es, di), 4, 0xB6);
-																																														c.ww(P(es, di), 6, 0);
-																																														c.ww(P(es, di), 8, 0);
-																																														c.ww(P(es, di), 0xA, 0);
-																																														c.ww(P(es, di), 0xC, 0);
-																																														es = c.rw(c.ss(bp), -2);
-																																														di = c.rw(c.ss(bp), -4) + 0x12;
-																																														c.ww(P(es, di), 0, 0x9717);
-																																														c.ww(P(es, di), 2, 0xB6);
-																																														c.ww(P(es, di), 4, 0);
-																																														c.ww(P(es, di), 6, 0);
-																																														ax = 0;
-																																														c.ww(P(es, di), 8, 0);
-																																														c.ww(P(es, di), 0xA, 0);
-																																													}
-																																												} else {
-																																													di = c.rw(c.ss(bp), -4);
-																																													es = c.rw(c.ss(bp), -2);
-																																													c.wb(P(es, di), 0, 0x1E);
-																																													c.wb(P(es, di), 1, 5);
-																																													c.ww(P(es, di), 2, 0xBD28);
-																																													c.ww(P(es, di), 4, 0xB6);
-																																													c.ww(P(es, di), 6, 0);
-																																													c.ww(P(es, di), 8, 0);
-																																													c.ww(P(es, di), 0xA, 0);
-																																													c.ww(P(es, di), 0xC, 0);
-																																													es = c.rw(c.ss(bp), -2);
-																																													di = c.rw(c.ss(bp), -4) + 0x12;
-																																													c.ww(P(es, di), 0, 0xBEB6);
-																																													c.ww(P(es, di), 2, 0xB6);
-																																													c.ww(P(es, di), 4, 0);
-																																													c.ww(P(es, di), 6, 0);
-																																													ax = 0;
-																																													c.ww(P(es, di), 8, 0);
-																																													c.ww(P(es, di), 0xA, 0);
-																																												}
-																																											} else {
-																																												di = c.rw(c.ss(bp), -4);
-																																												es = c.rw(c.ss(bp), -2);
-																																												c.wb(P(es, di), 0, 4);
-																																												c.wb(P(es, di), 1, 4);
-																																												c.ww(P(es, di), 2, 0xB25A);
-																																												c.ww(P(es, di), 4, 0xB6);
-																																												c.ww(P(es, di), 6, 0);
-																																												c.ww(P(es, di), 8, 0);
-																																												c.ww(P(es, di), 0xA, 0);
-																																												c.ww(P(es, di), 0xC, 0);
-																																												es = c.rw(c.ss(bp), -2);
-																																												di = c.rw(c.ss(bp), -4) + 0x12;
-																																												c.ww(P(es, di), 0, 0xB3E8);
-																																												c.ww(P(es, di), 2, 0xB6);
-																																												c.ww(P(es, di), 4, 0);
-																																												c.ww(P(es, di), 6, 0);
-																																												ax = 0;
-																																												c.ww(P(es, di), 8, 0);
-																																												c.ww(P(es, di), 0xA, 0);
-																																											}
-																																										} else {
-																																											di = c.rw(c.ss(bp), -4);
-																																											es = c.rw(c.ss(bp), -2);
-																																											c.wb(P(es, di), 0, 0x1E);
-																																											c.wb(P(es, di), 1, 4);
-																																											c.ww(P(es, di), 2, 0xB1EB);
-																																											c.ww(P(es, di), 4, 0xBB);
-																																											c.ww(P(es, di), 6, 0);
-																																											c.ww(P(es, di), 8, 0);
-																																											c.ww(P(es, di), 0xA, 0);
-																																											c.ww(P(es, di), 0xC, 0);
-																																											es = c.rw(c.ss(bp), -2);
-																																											di = c.rw(c.ss(bp), -4) + 0x12;
-																																											c.ww(P(es, di), 0, 0xC7E4);
-																																											c.ww(P(es, di), 2, 0xBB);
-																																											c.ww(P(es, di), 4, 0);
-																																											c.ww(P(es, di), 6, 0);
-																																											ax = 0;
-																																											c.ww(P(es, di), 8, 0);
-																																											c.ww(P(es, di), 0xA, 0);
-																																										}
-																																									} else {
-																																										di = c.rw(c.ss(bp), -4);
-																																										es = c.rw(c.ss(bp), -2);
-																																										c.wb(P(es, di), 0, 0x1E);
-																																										c.wb(P(es, di), 1, 4);
-																																										c.ww(P(es, di), 2, 0x4046);
-																																										c.ww(P(es, di), 4, 0xBB);
-																																										c.ww(P(es, di), 6, 0);
-																																										c.ww(P(es, di), 8, 0);
-																																										c.ww(P(es, di), 0xA, 0);
-																																										c.ww(P(es, di), 0xC, 0);
-																																										es = c.rw(c.ss(bp), -2);
-																																										di = c.rw(c.ss(bp), -4) + 0x12;
-																																										c.ww(P(es, di), 0, 0x4046);
-																																										c.ww(P(es, di), 2, 0xBB);
-																																										c.ww(P(es, di), 4, 0);
-																																										c.ww(P(es, di), 6, 0);
-																																										ax = 0;
-																																										c.ww(P(es, di), 8, 0);
-																																										c.ww(P(es, di), 0xA, 0);
-																																									}
-																																								} else {
-																																									di = c.rw(c.ss(bp), -4);
-																																									es = c.rw(c.ss(bp), -2);
-																																									c.wb(P(es, di), 0, 0x1E);
-																																									c.wb(P(es, di), 1, 4);
-																																									c.ww(P(es, di), 2, 0x3F88);
-																																									c.ww(P(es, di), 4, 0xBB);
-																																									c.ww(P(es, di), 6, 0);
-																																									c.ww(P(es, di), 8, 0);
-																																									c.ww(P(es, di), 0xA, 0);
-																																									c.ww(P(es, di), 0xC, 0);
-																																									es = c.rw(c.ss(bp), -2);
-																																									di = c.rw(c.ss(bp), -4) + 0x12;
-																																									c.ww(P(es, di), 0, 0x3F88);
-																																									c.ww(P(es, di), 2, 0xBB);
-																																									c.ww(P(es, di), 4, 0);
-																																									c.ww(P(es, di), 6, 0);
-																																									ax = 0;
-																																									c.ww(P(es, di), 8, 0);
-																																									c.ww(P(es, di), 0xA, 0);
-																																								}
-																																							} else {
-																																								di = c.rw(c.ss(bp), -4);
-																																								es = c.rw(c.ss(bp), -2);
-																																								c.wb(P(es, di), 0, 0x1E);
-																																								c.wb(P(es, di), 1, 7);
-																																								c.ww(P(es, di), 2, 0x959F);
-																																								c.ww(P(es, di), 4, 0xB6);
-																																								c.ww(P(es, di), 6, 0);
-																																								c.ww(P(es, di), 8, 0);
-																																								c.ww(P(es, di), 0xA, 0);
-																																								c.ww(P(es, di), 0xC, 0);
-																																								es = c.rw(c.ss(bp), -2);
-																																								di = c.rw(c.ss(bp), -4) + 0x12;
-																																								c.ww(P(es, di), 0, 0x95DE);
-																																								c.ww(P(es, di), 2, 0xB6);
-																																								c.ww(P(es, di), 4, 0);
-																																								c.ww(P(es, di), 6, 0);
-																																								ax = 0;
-																																								c.ww(P(es, di), 8, 0);
-																																								c.ww(P(es, di), 0xA, 0);
-																																							}
-																																						} else {
-																																							di = c.rw(c.ss(bp), -4);
-																																							es = c.rw(c.ss(bp), -2);
-																																							c.wb(P(es, di), 0, 0x1E);
-																																							c.wb(P(es, di), 1, 4);
-																																							c.ww(P(es, di), 2, 0x9447);
-																																							c.ww(P(es, di), 4, 0xB6);
-																																							c.ww(P(es, di), 6, 0);
-																																							c.ww(P(es, di), 8, 0);
-																																							c.ww(P(es, di), 0xA, 0);
-																																							c.ww(P(es, di), 0xC, 0);
-																																							es = c.rw(c.ss(bp), -2);
-																																							di = c.rw(c.ss(bp), -4) + 0x12;
-																																							c.ww(P(es, di), 0, 0x949F);
-																																							c.ww(P(es, di), 2, 0xB6);
-																																							c.ww(P(es, di), 4, 0);
-																																							c.ww(P(es, di), 6, 0);
-																																							ax = 0;
-																																							c.ww(P(es, di), 8, 0);
-																																							c.ww(P(es, di), 0xA, 0);
-																																						}
-																																					} else {
-																																						di = c.rw(c.ss(bp), -4);
-																																						es = c.rw(c.ss(bp), -2);
-																																						c.wb(P(es, di), 0, 0x36);
-																																						c.wb(P(es, di), 1, 4);
-																																						c.ww(P(es, di), 2, 0x9217);
-																																						c.ww(P(es, di), 4, 0xB6);
-																																						c.ww(P(es, di), 6, 0);
-																																						c.ww(P(es, di), 8, 0);
-																																						c.ww(P(es, di), 0xA, 0);
-																																						c.ww(P(es, di), 0xC, 0);
-																																						es = c.rw(c.ss(bp), -2);
-																																						di = c.rw(c.ss(bp), -4) + 0x12;
-																																						c.ww(P(es, di), 0, 0x92A5);
-																																						c.ww(P(es, di), 2, 0xB6);
-																																						c.ww(P(es, di), 4, 0);
-																																						c.ww(P(es, di), 6, 0);
-																																						ax = 0;
-																																						c.ww(P(es, di), 8, 0);
-																																						c.ww(P(es, di), 0xA, 0);
-																																					}
-																																				} else {
-																																					di = c.rw(c.ss(bp), -4);
-																																					es = c.rw(c.ss(bp), -2);
-																																					c.wb(P(es, di), 0, 0x36);
-																																					c.wb(P(es, di), 1, 9);
-																																					c.ww(P(es, di), 2, 0xE29B);
-																																					c.ww(P(es, di), 4, 0xB6);
-																																					c.ww(P(es, di), 6, 0);
-																																					c.ww(P(es, di), 8, 0);
-																																					c.ww(P(es, di), 0xA, 0);
-																																					c.ww(P(es, di), 0xC, 0);
-																																					es = c.rw(c.ss(bp), -2);
-																																					di = c.rw(c.ss(bp), -4) + 0x12;
-																																					c.ww(P(es, di), 0, 0xE326);
-																																					c.ww(P(es, di), 2, 0xB6);
-																																					c.ww(P(es, di), 4, 0);
-																																					c.ww(P(es, di), 6, 0);
-																																					ax = 0;
-																																					c.ww(P(es, di), 8, 0);
-																																					c.ww(P(es, di), 0xA, 0);
-																																				}
-																																			} else {
-																																				di = c.rw(c.ss(bp), -4);
-																																				es = c.rw(c.ss(bp), -2);
-																																				c.wb(P(es, di), 0, 0x35);
-																																				c.wb(P(es, di), 1, 7);
-																																				c.ww(P(es, di), 2, 0x3473);
-																																				c.ww(P(es, di), 4, 0xB2);
-																																				c.ww(P(es, di), 6, 0);
-																																				c.ww(P(es, di), 8, 0);
-																																				c.ww(P(es, di), 0xA, 0);
-																																				c.ww(P(es, di), 0xC, 0);
-																																				es = c.rw(c.ss(bp), -2);
-																																				di = c.rw(c.ss(bp), -4) + 0x12;
-																																				c.ww(P(es, di), 0, 0x920F);
-																																				c.ww(P(es, di), 2, 0xB2);
-																																				c.ww(P(es, di), 4, 0);
-																																				c.ww(P(es, di), 6, 0);
-																																				ax = 0;
-																																				c.ww(P(es, di), 8, 0);
-																																				c.ww(P(es, di), 0xA, 0);
-																																			}
-																																		} else {
-																																			di = c.rw(c.ss(bp), -4);
-																																			es = c.rw(c.ss(bp), -2);
-																																			c.wb(P(es, di), 0, 0x3B);
-																																			c.wb(P(es, di), 1, 4);
-																																			c.ww(P(es, di), 2, 0xBFB1);
-																																			c.ww(P(es, di), 4, 0xAF);
-																																			c.ww(P(es, di), 6, 0);
-																																			c.ww(P(es, di), 8, 0);
-																																			c.ww(P(es, di), 0xA, 0);
-																																			c.ww(P(es, di), 0xC, 0);
-																																			es = c.rw(c.ss(bp), -2);
-																																			di = c.rw(c.ss(bp), -4) + 0x12;
-																																			c.ww(P(es, di), 0, 0xFA08);
-																																			c.ww(P(es, di), 2, 0xAF);
-																																			c.ww(P(es, di), 4, 0);
-																																			c.ww(P(es, di), 6, 0);
-																																			ax = 0;
-																																			c.ww(P(es, di), 8, 0);
-																																			c.ww(P(es, di), 0xA, 0);
-																																		}
-																																	} else {
-																																		di = c.rw(c.ss(bp), -4);
-																																		es = c.rw(c.ss(bp), -2);
-																																		c.wb(P(es, di), 0, 0x1E);
-																																		c.wb(P(es, di), 1, 5);
-																																		c.ww(P(es, di), 2, 0xD2B4);
-																																		c.ww(P(es, di), 4, 0xB6);
-																																		c.ww(P(es, di), 6, 0);
-																																		c.ww(P(es, di), 8, 0);
-																																		c.ww(P(es, di), 0xA, 0);
-																																		c.ww(P(es, di), 0xC, 0);
-																																		es = c.rw(c.ss(bp), -2);
-																																		di = c.rw(c.ss(bp), -4) + 0x12;
-																																		c.ww(P(es, di), 0, 0xD355);
-																																		c.ww(P(es, di), 2, 0xB6);
-																																		c.ww(P(es, di), 4, 0);
-																																		c.ww(P(es, di), 6, 0);
-																																		ax = 0;
-																																		c.ww(P(es, di), 8, 0);
-																																		c.ww(P(es, di), 0xA, 0);
-																																	}
-																																} else {
-																																	di = c.rw(c.ss(bp), -4);
-																																	es = c.rw(c.ss(bp), -2);
-																																	c.wb(P(es, di), 0, 0x2D);
-																																	c.wb(P(es, di), 1, 8);
-																																	c.ww(P(es, di), 2, 0x47EE);
-																																	c.ww(P(es, di), 4, 0xB9);
-																																	c.ww(P(es, di), 6, 0);
-																																	c.ww(P(es, di), 8, 0);
-																																	c.ww(P(es, di), 0xA, 0);
-																																	c.ww(P(es, di), 0xC, 0);
-																																	es = c.rw(c.ss(bp), -2);
-																																	di = c.rw(c.ss(bp), -4) + 0x12;
-																																	c.ww(P(es, di), 0, 0x480E);
-																																	c.ww(P(es, di), 2, 0xB9);
-																																	c.ww(P(es, di), 4, 0);
-																																	c.ww(P(es, di), 6, 0);
-																																	ax = 0;
-																																	c.ww(P(es, di), 8, 0);
-																																	c.ww(P(es, di), 0xA, 0);
-																																}
-																															} else {
-																																di = c.rw(c.ss(bp), -4);
-																																es = c.rw(c.ss(bp), -2);
-																																c.wb(P(es, di), 0, 0x2D);
-																																c.wb(P(es, di), 1, 4);
-																																c.ww(P(es, di), 2, 0x3F30);
-																																c.ww(P(es, di), 4, 0xB9);
-																																c.ww(P(es, di), 6, 0);
-																																c.ww(P(es, di), 8, 0);
-																																c.ww(P(es, di), 0xA, 0);
-																																c.ww(P(es, di), 0xC, 0);
-																																es = c.rw(c.ss(bp), -2);
-																																di = c.rw(c.ss(bp), -4) + 0x12;
-																																c.ww(P(es, di), 0, 0x4013);
-																																c.ww(P(es, di), 2, 0xB9);
-																																c.ww(P(es, di), 4, 0);
-																																c.ww(P(es, di), 6, 0);
-																																ax = 0;
-																																c.ww(P(es, di), 8, 0);
-																																c.ww(P(es, di), 0xA, 0);
-																															}
-																														} else {
-																															di = c.rw(c.ss(bp), -4);
-																															es = c.rw(c.ss(bp), -2);
-																															c.wb(P(es, di), 0, 0x3C);
-																															c.wb(P(es, di), 1, 9);
-																															c.ww(P(es, di), 2, 0x4F4D);
-																															c.ww(P(es, di), 4, 0xB4);
-																															c.ww(P(es, di), 6, 0);
-																															c.ww(P(es, di), 8, 0);
-																															c.ww(P(es, di), 0xA, 0);
-																															c.ww(P(es, di), 0xC, 0);
-																															es = c.rw(c.ss(bp), -2);
-																															di = c.rw(c.ss(bp), -4) + 0x12;
-																															c.ww(P(es, di), 0, 0x4FAE);
-																															c.ww(P(es, di), 2, 0xB4);
-																															c.ww(P(es, di), 4, 0);
-																															c.ww(P(es, di), 6, 0);
-																															ax = 0;
-																															c.ww(P(es, di), 8, 0);
-																															c.ww(P(es, di), 0xA, 0);
-																														}
-																													} else {
-																														di = c.rw(c.ss(bp), -4);
-																														es = c.rw(c.ss(bp), -2);
-																														c.wb(P(es, di), 0, 0x2D);
-																														c.wb(P(es, di), 1, 7);
-																														c.ww(P(es, di), 2, 0xE39E);
-																														c.ww(P(es, di), 4, 0xB8);
-																														c.ww(P(es, di), 6, 0);
-																														c.ww(P(es, di), 8, 0);
-																														c.ww(P(es, di), 0xA, 0);
-																														c.ww(P(es, di), 0xC, 0);
-																														es = c.rw(c.ss(bp), -2);
-																														di = c.rw(c.ss(bp), -4) + 0x12;
-																														c.ww(P(es, di), 0, 0xE3F2);
-																														c.ww(P(es, di), 2, 0xB8);
-																														c.ww(P(es, di), 4, 0);
-																														c.ww(P(es, di), 6, 0);
-																														ax = 0;
-																														c.ww(P(es, di), 8, 0);
-																														c.ww(P(es, di), 0xA, 0);
-																													}
-																												} else {
-																													di = c.rw(c.ss(bp), -4);
-																													es = c.rw(c.ss(bp), -2);
-																													c.wb(P(es, di), 0, 0x2D);
-																													c.wb(P(es, di), 1, 6);
-																													c.ww(P(es, di), 2, 0xE10E);
-																													c.ww(P(es, di), 4, 0xB8);
-																													c.ww(P(es, di), 6, 0);
-																													c.ww(P(es, di), 8, 0);
-																													c.ww(P(es, di), 0xA, 0);
-																													c.ww(P(es, di), 0xC, 0);
-																													es = c.rw(c.ss(bp), -2);
-																													di = c.rw(c.ss(bp), -4) + 0x12;
-																													c.ww(P(es, di), 0, 0xE163);
-																													c.ww(P(es, di), 2, 0xB8);
-																													c.ww(P(es, di), 4, 0);
-																													c.ww(P(es, di), 6, 0);
-																													ax = 0;
-																													c.ww(P(es, di), 8, 0);
-																													c.ww(P(es, di), 0xA, 0);
-																												}
-																											} else {
-																												di = c.rw(c.ss(bp), -4);
-																												es = c.rw(c.ss(bp), -2);
-																												c.wb(P(es, di), 0, 0x2D);
-																												c.wb(P(es, di), 1, 4);
-																												c.ww(P(es, di), 2, 0xEC46);
-																												c.ww(P(es, di), 4, 0xB7);
-																												c.ww(P(es, di), 6, 0);
-																												c.ww(P(es, di), 8, 0);
-																												c.ww(P(es, di), 0xA, 0);
-																												c.ww(P(es, di), 0xC, 0);
-																												es = c.rw(c.ss(bp), -2);
-																												di = c.rw(c.ss(bp), -4) + 0x12;
-																												c.ww(P(es, di), 0, 0xE246);
-																												c.ww(P(es, di), 2, 0xB7);
-																												c.ww(P(es, di), 4, 0);
-																												c.ww(P(es, di), 6, 0);
-																												ax = 0;
-																												c.ww(P(es, di), 8, 0);
-																												c.ww(P(es, di), 0xA, 0);
-																											}
-																										} else {
-																											di = c.rw(c.ss(bp), -4);
-																											es = c.rw(c.ss(bp), -2);
-																											c.wb(P(es, di), 0, 0x2D);
-																											c.wb(P(es, di), 1, 5);
-																											c.ww(P(es, di), 2, 0xCD25);
-																											c.ww(P(es, di), 4, 0xB6);
-																											c.ww(P(es, di), 6, 0);
-																											c.ww(P(es, di), 8, 0);
-																											c.ww(P(es, di), 0xA, 0);
-																											c.ww(P(es, di), 0xC, 0);
-																											es = c.rw(c.ss(bp), -2);
-																											di = c.rw(c.ss(bp), -4) + 0x12;
-																											c.ww(P(es, di), 0, 0xCE44);
-																											c.ww(P(es, di), 2, 0xB6);
-																											c.ww(P(es, di), 4, 0);
-																											c.ww(P(es, di), 6, 0);
-																											ax = 0;
-																											c.ww(P(es, di), 8, 0);
-																											c.ww(P(es, di), 0xA, 0);
-																										}
-																									} else {
-																										di = c.rw(c.ss(bp), -4);
-																										es = c.rw(c.ss(bp), -2);
-																										c.wb(P(es, di), 0, 0x2D);
-																										c.wb(P(es, di), 1, 6);
-																										c.ww(P(es, di), 2, 0xCC3E);
-																										c.ww(P(es, di), 4, 0xB6);
-																										c.ww(P(es, di), 6, 0);
-																										c.ww(P(es, di), 8, 0);
-																										c.ww(P(es, di), 0xA, 0);
-																										c.ww(P(es, di), 0xC, 0);
-																										es = c.rw(c.ss(bp), -2);
-																										di = c.rw(c.ss(bp), -4) + 0x12;
-																										c.ww(P(es, di), 0, 0xCA74);
-																										c.ww(P(es, di), 2, 0xB6);
-																										c.ww(P(es, di), 4, 0);
-																										c.ww(P(es, di), 6, 0);
-																										ax = 0;
-																										c.ww(P(es, di), 8, 0);
-																										c.ww(P(es, di), 0xA, 0);
-																									}
-																								} else {
-																									di = c.rw(c.ss(bp), -4);
-																									es = c.rw(c.ss(bp), -2);
-																									c.wb(P(es, di), 0, 0xF);
-																									c.wb(P(es, di), 1, 4);
-																									c.ww(P(es, di), 2, 0xD1DB);
-																									c.ww(P(es, di), 4, 0x9E);
-																									c.ww(P(es, di), 6, 0);
-																									c.ww(P(es, di), 8, 0);
-																									c.ww(P(es, di), 0xA, 0);
-																									c.ww(P(es, di), 0xC, 0);
-																									es = c.rw(c.ss(bp), -2);
-																									di = c.rw(c.ss(bp), -4) + 0x12;
-																									c.ww(P(es, di), 0, 0xD57C);
-																									c.ww(P(es, di), 2, 0x9E);
-																									c.ww(P(es, di), 4, 0);
-																									c.ww(P(es, di), 6, 0);
-																									ax = 0;
-																									c.ww(P(es, di), 8, 0);
-																									c.ww(P(es, di), 0xA, 0);
-																								}
-																							} else {
-																								di = c.rw(c.ss(bp), -4);
-																								es = c.rw(c.ss(bp), -2);
-																								c.wb(P(es, di), 0, 0x1F);
-																								c.wb(P(es, di), 1, 4);
-																								c.ww(P(es, di), 2, 0xAD6A);
-																								c.ww(P(es, di), 4, 0xB4);
-																								c.ww(P(es, di), 6, 0);
-																								c.ww(P(es, di), 8, 0);
-																								c.ww(P(es, di), 0xA, 0);
-																								c.ww(P(es, di), 0xC, 0);
-																								es = c.rw(c.ss(bp), -2);
-																								di = c.rw(c.ss(bp), -4) + 0x12;
-																								c.ww(P(es, di), 0, 0x2519);
-																								c.ww(P(es, di), 2, 0xB5);
-																								c.ww(P(es, di), 4, 0);
-																								c.ww(P(es, di), 6, 0);
-																								ax = 0;
-																								c.ww(P(es, di), 8, 0);
-																								c.ww(P(es, di), 0xA, 0);
-																							}
-																						} else {
-																							di = c.rw(c.ss(bp), -4);
-																							es = c.rw(c.ss(bp), -2);
-																							c.wb(P(es, di), 0, 0x36);
-																							c.wb(P(es, di), 1, 8);
-																							c.ww(P(es, di), 2, 0x31A8);
-																							c.ww(P(es, di), 4, 0xB2);
-																							c.ww(P(es, di), 6, 0);
-																							c.ww(P(es, di), 8, 0);
-																							c.ww(P(es, di), 0xA, 0);
-																							c.ww(P(es, di), 0xC, 0);
-																							es = c.rw(c.ss(bp), -2);
-																							di = c.rw(c.ss(bp), -4) + 0x12;
-																							c.ww(P(es, di), 0, 0x31EF);
-																							c.ww(P(es, di), 2, 0xB2);
-																							c.ww(P(es, di), 4, 0);
-																							c.ww(P(es, di), 6, 0);
-																							ax = 0;
-																							c.ww(P(es, di), 8, 0);
-																							c.ww(P(es, di), 0xA, 0);
-																						}
-																					}
-																				} else {
-																					di = c.rw(c.ss(bp), -4);
-																					es = c.rw(c.ss(bp), -2);
-																					c.wb(P(es, di), 0, 0x28);
-																					c.wb(P(es, di), 1, 4);
-																					c.ww(P(es, di), 2, 0xEE60);
-																					c.ww(P(es, di), 4, 0xB2);
-																					c.ww(P(es, di), 6, 0);
-																					c.ww(P(es, di), 8, 0);
-																					c.ww(P(es, di), 0xA, 0);
-																					c.ww(P(es, di), 0xC, 0);
-																					es = c.rw(c.ss(bp), -2);
-																					di = c.rw(c.ss(bp), -4) + 0x12;
-																					c.ww(P(es, di), 0, 0xEE77);
-																					c.ww(P(es, di), 2, 0xB2);
-																					c.ww(P(es, di), 4, 0);
-																					c.ww(P(es, di), 6, 0);
-																					ax = 0;
-																					c.ww(P(es, di), 8, 0);
-																					c.ww(P(es, di), 0xA, 0);
-																				}
-																			} else {
-																				di = c.rw(c.ss(bp), -4);
-																				es = c.rw(c.ss(bp), -2);
-																				c.wb(P(es, di), 0, 0x1E);
-																				c.wb(P(es, di), 1, 6);
-																				c.ww(P(es, di), 2, 0xBA9C);
-																				c.ww(P(es, di), 4, 0xB0);
-																				c.ww(P(es, di), 6, 0);
-																				c.ww(P(es, di), 8, 0);
-																				c.ww(P(es, di), 0xA, 0);
-																				c.ww(P(es, di), 0xC, 0);
-																				es = c.rw(c.ss(bp), -2);
-																				di = c.rw(c.ss(bp), -4) + 0x12;
-																				c.ww(P(es, di), 0, 0x7133);
-																				c.ww(P(es, di), 2, 0xB1);
-																				c.ww(P(es, di), 4, 0);
-																				c.ww(P(es, di), 6, 0);
-																				ax = 0;
-																				c.ww(P(es, di), 8, 0);
-																				c.ww(P(es, di), 0xA, 0);
-																			}
-																		} else {
-																			di = c.rw(c.ss(bp), -4);
-																			es = c.rw(c.ss(bp), -2);
-																			c.wb(P(es, di), 0, 0xF);
-																			c.wb(P(es, di), 1, 7);
-																			c.ww(P(es, di), 2, 0x5E83);
-																			c.ww(P(es, di), 4, 0xB1);
-																			c.ww(P(es, di), 6, 0);
-																			c.ww(P(es, di), 8, 0);
-																			c.ww(P(es, di), 0xA, 0);
-																			c.ww(P(es, di), 0xC, 0);
-																			es = c.rw(c.ss(bp), -2);
-																			di = c.rw(c.ss(bp), -4) + 0x12;
-																			c.ww(P(es, di), 0, 0x6331);
-																			c.ww(P(es, di), 2, 0xB1);
-																			c.ww(P(es, di), 4, 0);
-																			c.ww(P(es, di), 6, 0);
-																			ax = 0;
-																			c.ww(P(es, di), 8, 0);
-																			c.ww(P(es, di), 0xA, 0);
-																		}
-																	} else {
-																		di = c.rw(c.ss(bp), -4);
-																		es = c.rw(c.ss(bp), -2);
-																		c.wb(P(es, di), 0, 0xF);
-																		c.wb(P(es, di), 1, 6);
-																		c.ww(P(es, di), 2, 0x4E28);
-																		c.ww(P(es, di), 4, 0xB1);
-																		c.ww(P(es, di), 6, 0);
-																		c.ww(P(es, di), 8, 0);
-																		c.ww(P(es, di), 0xA, 0);
-																		c.ww(P(es, di), 0xC, 0);
-																		es = c.rw(c.ss(bp), -2);
-																		di = c.rw(c.ss(bp), -4) + 0x12;
-																		c.ww(P(es, di), 0, 0x52D6);
-																		c.ww(P(es, di), 2, 0xB1);
-																		c.ww(P(es, di), 4, 0);
-																		c.ww(P(es, di), 6, 0);
-																		ax = 0;
-																		c.ww(P(es, di), 8, 0);
-																		c.ww(P(es, di), 0xA, 0);
-																	}
-																} else {
-																	di = c.rw(c.ss(bp), -4);
-																	es = c.rw(c.ss(bp), -2);
-																	c.wb(P(es, di), 0, 0xF);
-																	c.wb(P(es, di), 1, 5);
-																	c.ww(P(es, di), 2, 0x3B78);
-																	c.ww(P(es, di), 4, 0xB1);
-																	c.ww(P(es, di), 6, 0);
-																	c.ww(P(es, di), 8, 0);
-																	c.ww(P(es, di), 0xA, 0);
-																	c.ww(P(es, di), 0xC, 0);
-																	es = c.rw(c.ss(bp), -2);
-																	di = c.rw(c.ss(bp), -4) + 0x12;
-																	c.ww(P(es, di), 0, 0x4026);
-																	c.ww(P(es, di), 2, 0xB1);
-																	c.ww(P(es, di), 4, 0);
-																	c.ww(P(es, di), 6, 0);
-																	ax = 0;
-																	c.ww(P(es, di), 8, 0);
-																	c.ww(P(es, di), 0xA, 0);
-																}
-															} else {
-																di = c.rw(c.ss(bp), -4);
-																es = c.rw(c.ss(bp), -2);
-																c.wb(P(es, di), 0, 0x36);
-																c.wb(P(es, di), 1, 4);
-																c.ww(P(es, di), 2, 0x13F8);
-																c.ww(P(es, di), 4, 0xB0);
-																c.ww(P(es, di), 6, 0);
-																c.ww(P(es, di), 8, 0);
-																c.ww(P(es, di), 0xA, 0);
-																c.ww(P(es, di), 0xC, 0);
-																es = c.rw(c.ss(bp), -2);
-																di = c.rw(c.ss(bp), -4) + 0x12;
-																c.ww(P(es, di), 0, 0x2122);
-																c.ww(P(es, di), 2, 0xB0);
-																c.ww(P(es, di), 4, 0);
-																c.ww(P(es, di), 6, 0);
-																ax = 0;
-																c.ww(P(es, di), 8, 0);
-																c.ww(P(es, di), 0xA, 0);
-															}
-														} else {
-															di = c.rw(c.ss(bp), -4);
-															es = c.rw(c.ss(bp), -2);
-															c.wb(P(es, di), 0, 0x11);
-															c.wb(P(es, di), 1, 4);
-															c.ww(P(es, di), 2, 0x2E84);
-															c.ww(P(es, di), 4, 0xAF);
-															c.ww(P(es, di), 6, 0);
-															c.ww(P(es, di), 8, 0);
-															c.ww(P(es, di), 0xA, 0);
-															c.ww(P(es, di), 0xC, 0);
-															es = c.rw(c.ss(bp), -2);
-															di = c.rw(c.ss(bp), -4) + 0x12;
-															c.ww(P(es, di), 0, 0x34F2);
-															c.ww(P(es, di), 2, 0xAF);
-															c.ww(P(es, di), 4, 0);
-															c.ww(P(es, di), 6, 0);
-															ax = 0;
-															c.ww(P(es, di), 8, 0);
-															c.ww(P(es, di), 0xA, 0);
-														}
-													} else {
-														di = c.rw(c.ss(bp), -4);
-														es = c.rw(c.ss(bp), -2);
-														c.wb(P(es, di), 0, 0xF0);
-														c.wb(P(es, di), 1, 4);
-														c.ww(P(es, di), 2, 0x7D2B);
-														c.ww(P(es, di), 4, 0xAF);
-														c.ww(P(es, di), 6, 0);
-														c.ww(P(es, di), 8, 0);
-														c.ww(P(es, di), 0xA, 0);
-														c.ww(P(es, di), 0xC, 0);
-														es = c.rw(c.ss(bp), -2);
-														di = c.rw(c.ss(bp), -4) + 0x12;
-														c.ww(P(es, di), 0, 0x7ED6);
-														c.ww(P(es, di), 2, 0xAF);
-														c.ww(P(es, di), 4, 0);
-														c.ww(P(es, di), 6, 0);
-														ax = 0;
-														c.ww(P(es, di), 8, 0);
-														c.ww(P(es, di), 0xA, 0);
-													}
-												}
-											}
-										}
-									}
-								}
-							}
-						}
-					}
-				} else {
-					di = c.rw(c.ss(bp), -4);
-					es = c.rw(c.ss(bp), -2);
-					c.wb(P(es, di), 0, 0x36);
-					c.wb(P(es, di), 1, 4);
-					c.ww(P(es, di), 2, 0x922A);
-					c.ww(P(es, di), 4, 0xA6);
-					c.ww(P(es, di), 6, 0);
-					c.ww(P(es, di), 8, 0);
-					c.ww(P(es, di), 0xA, 0);
-					c.ww(P(es, di), 0xC, 0);
-					es = c.rw(c.ss(bp), -2);
-					di = c.rw(c.ss(bp), -4) + 0x12;
-					c.ww(P(es, di), 0, 0xD3B6);
-					c.ww(P(es, di), 2, 0xA6);
-					c.ww(P(es, di), 4, 0);
-					c.ww(P(es, di), 6, 0);
-					ax = 0;
-					c.ww(P(es, di), 8, 0);
-					c.ww(P(es, di), 0xA, 0);
-					es = c.rw(c.ss(bp), -2);
-					di = c.rw(c.ss(bp), -4) + 0x62;
-				}
-			} else {
-				di = c.rw(c.ss(bp), -4);
-				es = c.rw(c.ss(bp), -2);
-				c.wb(P(es, di), 0, 0xF);
-				c.wb(P(es, di), 1, 4);
-				c.ww(P(es, di), 2, 0xD9D6);
-				c.ww(P(es, di), 4, 0x9E);
-				c.ww(P(es, di), 6, 0);
-				c.ww(P(es, di), 8, 0);
-				c.ww(P(es, di), 0xA, 0);
-				c.ww(P(es, di), 0xC, 0);
-				es = c.rw(c.ss(bp), -2);
-				di = c.rw(c.ss(bp), -4) + 0x12;
-				c.ww(P(es, di), 0, 0xD9D6);
-				c.ww(P(es, di), 2, 0x9E);
-				c.ww(P(es, di), 4, 0);
-				c.ww(P(es, di), 6, 0);
-				ax = 0;
-				c.ww(P(es, di), 8, 0);
-				c.ww(P(es, di), 0xA, 0);
-				es = c.rw(c.ss(bp), -2);
-				di = c.rw(c.ss(bp), -4) + 0x62;
-			}
-		}
-	} else {
+	if ((ax & 0xFF) == 1) {
 		c.wb(P(es, di), 0, 0xFF);
 		c.wb(P(es, di), 1, 2);
 		es = c.rw(c.ss(bp), -2);
 		di = c.rw(c.ss(bp), -4) + 0x62;
+	} else if ((ax & 0xFF) == 2) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x36);
+		c.wb(P(es, di), 1, 5);
+		c.ww(P(es, di), 2, 0x2486);
+		c.ww(P(es, di), 4, 0x9C);
+		c.ww(P(es, di), 6, 0x9858);
+		c.ww(P(es, di), 8, 0x9C);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0xC2A);
+		c.ww(P(es, di), 2, 0x9D);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x62;
+	} else if ((ax & 0xFF) == 3) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0xF);
+		c.wb(P(es, di), 1, 4);
+		c.ww(P(es, di), 2, 0xD9D6);
+		c.ww(P(es, di), 4, 0x9E);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0xD9D6);
+		c.ww(P(es, di), 2, 0x9E);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x62;
+	} else if ((ax & 0xFF) == 4) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x36);
+		c.wb(P(es, di), 1, 4);
+		c.ww(P(es, di), 2, 0x922A);
+		c.ww(P(es, di), 4, 0xA6);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0xD3B6);
+		c.ww(P(es, di), 2, 0xA6);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x62;
+	} else if ((ax & 0xFF) == 5) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x1E);
+		c.wb(P(es, di), 1, 9);
+		c.ww(P(es, di), 2, 0x61DA);
+		c.ww(P(es, di), 4, 0xA7);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x79DF);
+		c.ww(P(es, di), 2, 0xA7);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x42;
+		c.ww(P(es, di), 0, 0xC1E6);
+		c.ww(P(es, di), 2, 0xA7);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x62;
+	} else if ((ax & 0xFF) == 6) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x3C);
+		c.wb(P(es, di), 1, 4);
+		c.ww(P(es, di), 2, 0x1CB8);
+		c.ww(P(es, di), 4, 0x9F);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x1D67);
+		c.ww(P(es, di), 2, 0x9F);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x42;
+		c.ww(P(es, di), 0, 0);
+		c.ww(P(es, di), 2, 0);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x62;
+	} else if ((ax & 0xFF) == 7) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x3C);
+		c.wb(P(es, di), 1, 4);
+		c.ww(P(es, di), 2, 0xE42D);
+		c.ww(P(es, di), 4, 0xAB);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0xE5A4);
+		c.ww(P(es, di), 2, 0xAB);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x42;
+		c.ww(P(es, di), 0, 0);
+		c.ww(P(es, di), 2, 0);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x62;
+	} else if ((ax & 0xFF) == 8) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x1E);
+		c.wb(P(es, di), 1, 5);
+		c.ww(P(es, di), 2, 0xEC80);
+		c.ww(P(es, di), 4, 0xAB);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0xF343);
+		c.ww(P(es, di), 2, 0xAB);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x42;
+		c.ww(P(es, di), 0, 0);
+		c.ww(P(es, di), 2, 0);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x62;
+	} else if ((ax & 0xFF) == 9) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x36);
+		c.wb(P(es, di), 1, 4);
+		c.ww(P(es, di), 2, 0x3F24);
+		c.ww(P(es, di), 4, 0x9F);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x3F6B);
+		c.ww(P(es, di), 2, 0x9F);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x42;
+		c.ww(P(es, di), 0, 0x85D1);
+		c.ww(P(es, di), 2, 0xAE);
+		c.ww(P(es, di), 0xC, 0xC4);
+		c.ww(P(es, di), 0xE, 0xD9);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x52;
+		c.ww(P(es, di), 0, 0x8B7E);
+		c.ww(P(es, di), 2, 0xAE);
+		c.ww(P(es, di), 0xC, 0x13E);
+		c.ww(P(es, di), 0xE, 0xD3);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x62;
+	} else if ((ax & 0xFF) == 0xA) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x11);
+		c.wb(P(es, di), 1, 9);
+		c.ww(P(es, di), 2, 0x39F2);
+		c.ww(P(es, di), 4, 0xCC);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x3CD1);
+		c.ww(P(es, di), 2, 0xCC);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x42;
+		c.ww(P(es, di), 0, 0);
+		c.ww(P(es, di), 2, 0);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x52;
+		c.ww(P(es, di), 0, 0);
+		c.ww(P(es, di), 2, 0);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x62;
+	} else if ((ax & 0xFF) == 0xB) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x36);
+		c.wb(P(es, di), 1, 8);
+		c.ww(P(es, di), 2, 0x2BA3);
+		c.ww(P(es, di), 4, 0xCC);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x2E82);
+		c.ww(P(es, di), 2, 0xCC);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x42;
+		c.ww(P(es, di), 0, 0);
+		c.ww(P(es, di), 2, 0);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x52;
+		c.ww(P(es, di), 0, 0);
+		c.ww(P(es, di), 2, 0);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x62;
+	} else if ((ax & 0xFF) == 0xC) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x3C);
+		c.wb(P(es, di), 1, 5);
+		c.ww(P(es, di), 2, 0x52ED);
+		c.ww(P(es, di), 4, 0xAF);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x538E);
+		c.ww(P(es, di), 2, 0xAF);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x42;
+		c.ww(P(es, di), 0, 0);
+		c.ww(P(es, di), 2, 0);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x52;
+		c.ww(P(es, di), 0, 0);
+		c.ww(P(es, di), 2, 0);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x62;
+	} else if ((ax & 0xFF) == 0xD) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0xF0);
+		c.wb(P(es, di), 1, 4);
+		c.ww(P(es, di), 2, 0x7D2B);
+		c.ww(P(es, di), 4, 0xAF);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x7ED6);
+		c.ww(P(es, di), 2, 0xAF);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0xE) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x11);
+		c.wb(P(es, di), 1, 4);
+		c.ww(P(es, di), 2, 0x2E84);
+		c.ww(P(es, di), 4, 0xAF);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x34F2);
+		c.ww(P(es, di), 2, 0xAF);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0xF) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x36);
+		c.wb(P(es, di), 1, 4);
+		c.ww(P(es, di), 2, 0x13F8);
+		c.ww(P(es, di), 4, 0xB0);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x2122);
+		c.ww(P(es, di), 2, 0xB0);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x10) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0xF);
+		c.wb(P(es, di), 1, 5);
+		c.ww(P(es, di), 2, 0x3B78);
+		c.ww(P(es, di), 4, 0xB1);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x4026);
+		c.ww(P(es, di), 2, 0xB1);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x11) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0xF);
+		c.wb(P(es, di), 1, 6);
+		c.ww(P(es, di), 2, 0x4E28);
+		c.ww(P(es, di), 4, 0xB1);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x52D6);
+		c.ww(P(es, di), 2, 0xB1);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x12) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0xF);
+		c.wb(P(es, di), 1, 7);
+		c.ww(P(es, di), 2, 0x5E83);
+		c.ww(P(es, di), 4, 0xB1);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x6331);
+		c.ww(P(es, di), 2, 0xB1);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x13) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x1E);
+		c.wb(P(es, di), 1, 6);
+		c.ww(P(es, di), 2, 0xBA9C);
+		c.ww(P(es, di), 4, 0xB0);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x7133);
+		c.ww(P(es, di), 2, 0xB1);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x14) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x28);
+		c.wb(P(es, di), 1, 4);
+		c.ww(P(es, di), 2, 0xEE60);
+		c.ww(P(es, di), 4, 0xB2);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0xEE77);
+		c.ww(P(es, di), 2, 0xB2);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x15) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 4);
+		c.wb(P(es, di), 1, 8);
+		c.ww(P(es, di), 2, 0x9F36);
+		c.ww(P(es, di), 4, 0xB1);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x9F36);
+		c.ww(P(es, di), 2, 0xB1);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x42;
+		c.ww(P(es, di), 0, 0xAD4D);
+		c.ww(P(es, di), 2, 0xB1);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x52;
+		c.ww(P(es, di), 0, 0xC977);
+		c.ww(P(es, di), 2, 0xB1);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x62;
+		c.ww(P(es, di), 0, 0x1C7);
+		c.ww(P(es, di), 2, 0xB2);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x16) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x36);
+		c.wb(P(es, di), 1, 8);
+		c.ww(P(es, di), 2, 0x31A8);
+		c.ww(P(es, di), 4, 0xB2);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x31EF);
+		c.ww(P(es, di), 2, 0xB2);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x17) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x1F);
+		c.wb(P(es, di), 1, 4);
+		c.ww(P(es, di), 2, 0xAD6A);
+		c.ww(P(es, di), 4, 0xB4);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x2519);
+		c.ww(P(es, di), 2, 0xB5);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x18) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0xF);
+		c.wb(P(es, di), 1, 4);
+		c.ww(P(es, di), 2, 0xD1DB);
+		c.ww(P(es, di), 4, 0x9E);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0xD57C);
+		c.ww(P(es, di), 2, 0x9E);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x19) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x2D);
+		c.wb(P(es, di), 1, 6);
+		c.ww(P(es, di), 2, 0xCC3E);
+		c.ww(P(es, di), 4, 0xB6);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0xCA74);
+		c.ww(P(es, di), 2, 0xB6);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x1A) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x2D);
+		c.wb(P(es, di), 1, 5);
+		c.ww(P(es, di), 2, 0xCD25);
+		c.ww(P(es, di), 4, 0xB6);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0xCE44);
+		c.ww(P(es, di), 2, 0xB6);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x1B) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x2D);
+		c.wb(P(es, di), 1, 4);
+		c.ww(P(es, di), 2, 0xEC46);
+		c.ww(P(es, di), 4, 0xB7);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0xE246);
+		c.ww(P(es, di), 2, 0xB7);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x1C) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x2D);
+		c.wb(P(es, di), 1, 6);
+		c.ww(P(es, di), 2, 0xE10E);
+		c.ww(P(es, di), 4, 0xB8);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0xE163);
+		c.ww(P(es, di), 2, 0xB8);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x1D) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x2D);
+		c.wb(P(es, di), 1, 7);
+		c.ww(P(es, di), 2, 0xE39E);
+		c.ww(P(es, di), 4, 0xB8);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0xE3F2);
+		c.ww(P(es, di), 2, 0xB8);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x1E) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x3C);
+		c.wb(P(es, di), 1, 9);
+		c.ww(P(es, di), 2, 0x4F4D);
+		c.ww(P(es, di), 4, 0xB4);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x4FAE);
+		c.ww(P(es, di), 2, 0xB4);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x1F) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x2D);
+		c.wb(P(es, di), 1, 4);
+		c.ww(P(es, di), 2, 0x3F30);
+		c.ww(P(es, di), 4, 0xB9);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x4013);
+		c.ww(P(es, di), 2, 0xB9);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x20) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x2D);
+		c.wb(P(es, di), 1, 8);
+		c.ww(P(es, di), 2, 0x47EE);
+		c.ww(P(es, di), 4, 0xB9);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x480E);
+		c.ww(P(es, di), 2, 0xB9);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x21) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x1E);
+		c.wb(P(es, di), 1, 5);
+		c.ww(P(es, di), 2, 0xD2B4);
+		c.ww(P(es, di), 4, 0xB6);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0xD355);
+		c.ww(P(es, di), 2, 0xB6);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x22) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x3B);
+		c.wb(P(es, di), 1, 4);
+		c.ww(P(es, di), 2, 0xBFB1);
+		c.ww(P(es, di), 4, 0xAF);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0xFA08);
+		c.ww(P(es, di), 2, 0xAF);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x23) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x35);
+		c.wb(P(es, di), 1, 7);
+		c.ww(P(es, di), 2, 0x3473);
+		c.ww(P(es, di), 4, 0xB2);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x920F);
+		c.ww(P(es, di), 2, 0xB2);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x24) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x36);
+		c.wb(P(es, di), 1, 9);
+		c.ww(P(es, di), 2, 0xE29B);
+		c.ww(P(es, di), 4, 0xB6);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0xE326);
+		c.ww(P(es, di), 2, 0xB6);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x25) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x36);
+		c.wb(P(es, di), 1, 4);
+		c.ww(P(es, di), 2, 0x9217);
+		c.ww(P(es, di), 4, 0xB6);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x92A5);
+		c.ww(P(es, di), 2, 0xB6);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x26) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x1E);
+		c.wb(P(es, di), 1, 4);
+		c.ww(P(es, di), 2, 0x9447);
+		c.ww(P(es, di), 4, 0xB6);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x949F);
+		c.ww(P(es, di), 2, 0xB6);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x27) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x1E);
+		c.wb(P(es, di), 1, 7);
+		c.ww(P(es, di), 2, 0x959F);
+		c.ww(P(es, di), 4, 0xB6);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x95DE);
+		c.ww(P(es, di), 2, 0xB6);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x28) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x1E);
+		c.wb(P(es, di), 1, 4);
+		c.ww(P(es, di), 2, 0x3F88);
+		c.ww(P(es, di), 4, 0xBB);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x3F88);
+		c.ww(P(es, di), 2, 0xBB);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x29) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x1E);
+		c.wb(P(es, di), 1, 4);
+		c.ww(P(es, di), 2, 0x4046);
+		c.ww(P(es, di), 4, 0xBB);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x4046);
+		c.ww(P(es, di), 2, 0xBB);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x2A) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x1E);
+		c.wb(P(es, di), 1, 4);
+		c.ww(P(es, di), 2, 0xB1EB);
+		c.ww(P(es, di), 4, 0xBB);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0xC7E4);
+		c.ww(P(es, di), 2, 0xBB);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x2B) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 4);
+		c.wb(P(es, di), 1, 4);
+		c.ww(P(es, di), 2, 0xB25A);
+		c.ww(P(es, di), 4, 0xB6);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0xB3E8);
+		c.ww(P(es, di), 2, 0xB6);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x2C) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x1E);
+		c.wb(P(es, di), 1, 5);
+		c.ww(P(es, di), 2, 0xBD28);
+		c.ww(P(es, di), 4, 0xB6);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0xBEB6);
+		c.ww(P(es, di), 2, 0xB6);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x2D) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x1E);
+		c.wb(P(es, di), 1, 4);
+		c.ww(P(es, di), 2, 0x965C);
+		c.ww(P(es, di), 4, 0xB6);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x9717);
+		c.ww(P(es, di), 2, 0xB6);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x2E) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x36);
+		c.wb(P(es, di), 1, 4);
+		c.ww(P(es, di), 2, 0x9B2C);
+		c.ww(P(es, di), 4, 0xB6);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x9CBA);
+		c.ww(P(es, di), 2, 0xB6);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x2F) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x1E);
+		c.wb(P(es, di), 1, 5);
+		c.ww(P(es, di), 2, 0xA2E6);
+		c.ww(P(es, di), 4, 0xB6);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0xA474);
+		c.ww(P(es, di), 2, 0xB6);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x30) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x1D);
+		c.wb(P(es, di), 1, 4);
+		c.ww(P(es, di), 2, 0xAC2A);
+		c.ww(P(es, di), 4, 0xB6);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0xADB8);
+		c.ww(P(es, di), 2, 0xB6);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x31) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x3B);
+		c.wb(P(es, di), 1, 5);
+		c.ww(P(es, di), 2, 0xBFB1);
+		c.ww(P(es, di), 4, 0xAF);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0xFA08);
+		c.ww(P(es, di), 2, 0xAF);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x32) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x1E);
+		c.wb(P(es, di), 1, 4);
+		c.ww(P(es, di), 2, 0xF8B9);
+		c.ww(P(es, di), 4, 0xC8);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0xF92E);
+		c.ww(P(es, di), 2, 0xC8);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x33) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x3D);
+		c.wb(P(es, di), 1, 5);
+		c.ww(P(es, di), 2, 0xFBD8);
+		c.ww(P(es, di), 4, 0xC8);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0xFD4D);
+		c.ww(P(es, di), 2, 0xC8);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x42;
+		c.ww(P(es, di), 0, 0x33);
+		c.ww(P(es, di), 2, 0xC9);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x34) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x1D);
+		c.wb(P(es, di), 1, 6);
+		c.ww(P(es, di), 2, 0xE4A);
+		c.ww(P(es, di), 4, 0xC9);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0xEBF);
+		c.ww(P(es, di), 2, 0xC9);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x35) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x3D);
+		c.wb(P(es, di), 1, 5);
+		c.ww(P(es, di), 2, 0x355);
+		c.ww(P(es, di), 4, 0xC9);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x355);
+		c.ww(P(es, di), 2, 0xC9);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+	} else if ((ax & 0xFF) == 0x36) {
+		di = c.rw(c.ss(bp), -4);
+		es = c.rw(c.ss(bp), -2);
+		c.wb(P(es, di), 0, 0x36);
+		c.wb(P(es, di), 1, 6);
+		c.ww(P(es, di), 2, 0x4E8);
+		c.ww(P(es, di), 4, 0xC9);
+		c.ww(P(es, di), 6, 0);
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
+		c.ww(P(es, di), 0xC, 0);
+		es = c.rw(c.ss(bp), -2);
+		di = c.rw(c.ss(bp), -4) + 0x12;
+		c.ww(P(es, di), 0, 0x67B);
+		c.ww(P(es, di), 2, 0xC9);
+		c.ww(P(es, di), 4, 0);
+		c.ww(P(es, di), 6, 0);
+		ax = 0;
+		c.ww(P(es, di), 8, 0);
+		c.ww(P(es, di), 0xA, 0);
 	}
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
 }
@@ -13169,816 +12603,7 @@ void StartDialog(Ctx &c) {
 		l1++;
 	}
 	ax = c.argB(18);
-	if ((ax & 0xFF) != 1) {
-		if ((ax & 0xFF) != 2) {
-			if ((ax & 0xFF) != 3) {
-				if ((ax & 0xFF) != 5) {
-					if ((ax & 0xFF) != 6) {
-						if ((ax & 0xFF) != 8) {
-							if ((ax & 0xFF) != 0xA) {
-								if ((ax & 0xFF) != 0xB) {
-									if ((ax & 0xFF) != 0xC) {
-										if ((ax & 0xFF) != 0xD) {
-											if ((ax & 0xFF) != 0xE) {
-												if ((ax & 0xFF) != 0xF) {
-													if ((ax & 0xFF) != 0x10) {
-														if ((ax & 0xFF) != 0x11) {
-															if ((ax & 0xFF) != 0x14) {
-																if ((ax & 0xFF) != 0x15) {
-																	if ((ax & 0xFF) != 0x16) {
-																		if ((ax & 0xFF) != 0x17) {
-																			if ((ax & 0xFF) != 0x18) {
-																				if ((ax & 0xFF) != 0x19) {
-																					if ((ax & 0xFF) != 0x1A) {
-																						if ((ax & 0xFF) != 0x1B) {
-																							if ((ax & 0xFF) != 0x1C) {
-																								if ((ax & 0xFF) != 0x1D) {
-																									if ((ax & 0xFF) != 0x1E) {
-																										if ((ax & 0xFF) != 0x1F) {
-																											if ((ax & 0xFF) != 0x20) {
-																												if ((ax & 0xFF) != 0x21) {
-																													if ((ax & 0xFF) != 0x23) {
-																														if ((ax & 0xFF) != 0x24) {
-																															if ((ax & 0xFF) != 0x25) {
-																																if ((ax & 0xFF) != 0x26) {
-																																	if ((ax & 0xFF) != 0x27) {
-																																		if ((ax & 0xFF) != 0x28) {
-																																			if ((ax & 0xFF) != 0x29) {
-																																				if ((ax & 0xFF) != 0x2A) {
-																																					if ((ax & 0xFF) != 0x2B) {
-																																						if ((ax & 0xFF) != 0x2C) {
-																																							if ((ax & 0xFF) != 0x2D) {
-																																								if ((ax & 0xFF) != 0x2E) {
-																																									if ((ax & 0xFF) != 0x30) {
-																																										if ((ax & 0xFF) != 0x32) {
-																																											if ((ax & 0xFF) != 0x35) {
-																																												if ((ax & 0xFF) != 0x38) {
-																																													if ((ax & 0xFF) != 0x39) {
-																																														if ((ax & 0xFF) != 0x3B) {
-																																															if ((ax & 0xFF) != 0x3C) {
-																																																if ((ax & 0xFF) != 0x3D) {
-																																																	if ((ax & 0xFF) != 0x3E) {
-																																																		if ((ax & 0xFF) != 0x3F) {
-																																																			if ((ax & 0xFF) != 0x41) {
-																																																				if ((ax & 0xFF) != 0x42) {
-																																																					if ((ax & 0xFF) != 0x43) {
-																																																						if ((ax & 0xFF) != 0x45) {
-																																																							if ((ax & 0xFF) != 0x46) {
-																																																								if ((ax & 0xFF) != 0x48) {
-																																																									if ((ax & 0xFF) != 0x49) {
-																																																										if ((ax & 0xFF) != 0x4A) {
-																																																											if ((ax & 0xFF) != 0x4D) {
-																																																												if ((ax & 0xFF) != 0x5A) {
-																																																													if ((ax & 0xFF) != 0x5D) {
-																																																														if ((ax & 0xFF) != 0x5E) {
-																																																															if ((ax & 0xFF) != 0x5F) {
-																																																																if ((ax & 0xFF) != 0x60) {
-																																																																	if ((ax & 0xFF) != 0x62) {
-																																																																		if ((ax & 0xFF) == 0x63) {
-																																																																			c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																																																			c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x15)); // DialogActorSetup
-																																																																			ax = (uint16_t)c.cpu.r[R_AX];
-																																																																			dx = (uint16_t)c.cpu.r[R_DX];
-																																																																			bx = (uint16_t)c.cpu.r[R_BX];
-																																																																			cx = (uint16_t)c.cpu.r[R_CX];
-																																																																			si = (uint16_t)c.cpu.r[R_SI];
-																																																																			di = (uint16_t)c.cpu.r[R_DI];
-																																																																			c.s8(g_dialogRecord, 0x23);
-																																																																		}
-																																																																	} else {
-																																																																		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																																																		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x28)); // DialogActorSetup
-																																																																		ax = (uint16_t)c.cpu.r[R_AX];
-																																																																		dx = (uint16_t)c.cpu.r[R_DX];
-																																																																		bx = (uint16_t)c.cpu.r[R_BX];
-																																																																		cx = (uint16_t)c.cpu.r[R_CX];
-																																																																		si = (uint16_t)c.cpu.r[R_SI];
-																																																																		di = (uint16_t)c.cpu.r[R_DI];
-																																																																		c.s8(g_dialogRecord, 0x32);
-																																																																	}
-																																																																} else {
-																																																																	c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																																																	c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x35)); // DialogActorSetup
-																																																																	c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x36)); // DialogActorSetup
-																																																																	c.callFar(19, 0x5D0C, Args().p(c.ds(0xDACC)).w(0x32)); // DialogActorSetup
-																																																																	ax = (uint16_t)c.cpu.r[R_AX];
-																																																																	dx = (uint16_t)c.cpu.r[R_DX];
-																																																																	bx = (uint16_t)c.cpu.r[R_BX];
-																																																																	cx = (uint16_t)c.cpu.r[R_CX];
-																																																																	si = (uint16_t)c.cpu.r[R_SI];
-																																																																	di = (uint16_t)c.cpu.r[R_DI];
-																																																																	c.s8(g_dialogRecord, 0x42);
-																																																																}
-																																																															} else {
-																																																																c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																																																c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x33)); // DialogActorSetup
-																																																																c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x32)); // DialogActorSetup
-																																																																ax = (uint16_t)c.cpu.r[R_AX];
-																																																																dx = (uint16_t)c.cpu.r[R_DX];
-																																																																bx = (uint16_t)c.cpu.r[R_BX];
-																																																																cx = (uint16_t)c.cpu.r[R_CX];
-																																																																si = (uint16_t)c.cpu.r[R_SI];
-																																																																di = (uint16_t)c.cpu.r[R_DI];
-																																																																c.s8(g_dialogRecord, 0x41);
-																																																															}
-																																																														} else {
-																																																															c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																																															c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x31)); // DialogActorSetup
-																																																															ax = (uint16_t)c.cpu.r[R_AX];
-																																																															dx = (uint16_t)c.cpu.r[R_DX];
-																																																															bx = (uint16_t)c.cpu.r[R_BX];
-																																																															cx = (uint16_t)c.cpu.r[R_CX];
-																																																															si = (uint16_t)c.cpu.r[R_SI];
-																																																															di = (uint16_t)c.cpu.r[R_DI];
-																																																															c.s8(g_dialogRecord, 0x3C);
-																																																														}
-																																																													} else {
-																																																														c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																																														c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x30)); // DialogActorSetup
-																																																														ax = (uint16_t)c.cpu.r[R_AX];
-																																																														dx = (uint16_t)c.cpu.r[R_DX];
-																																																														bx = (uint16_t)c.cpu.r[R_BX];
-																																																														cx = (uint16_t)c.cpu.r[R_CX];
-																																																														si = (uint16_t)c.cpu.r[R_SI];
-																																																														di = (uint16_t)c.cpu.r[R_DI];
-																																																														c.s8(g_dialogRecord, 0x38);
-																																																													}
-																																																												} else {
-																																																													c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																																													c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x33)); // DialogActorSetup
-																																																													ax = (uint16_t)c.cpu.r[R_AX];
-																																																													dx = (uint16_t)c.cpu.r[R_DX];
-																																																													bx = (uint16_t)c.cpu.r[R_BX];
-																																																													cx = (uint16_t)c.cpu.r[R_CX];
-																																																													si = (uint16_t)c.cpu.r[R_SI];
-																																																													di = (uint16_t)c.cpu.r[R_DI];
-																																																													c.s8(g_dialogRecord, 0x39);
-																																																												}
-																																																											} else {
-																																																												c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																																												c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x2A)); // DialogActorSetup
-																																																												ax = (uint16_t)c.cpu.r[R_AX];
-																																																												dx = (uint16_t)c.cpu.r[R_DX];
-																																																												bx = (uint16_t)c.cpu.r[R_BX];
-																																																												cx = (uint16_t)c.cpu.r[R_CX];
-																																																												si = (uint16_t)c.cpu.r[R_SI];
-																																																												di = (uint16_t)c.cpu.r[R_DI];
-																																																												c.s8(g_dialogRecord, 0x33);
-																																																											}
-																																																										} else {
-																																																											c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																																											c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x18)); // DialogActorSetup
-																																																											ax = (uint16_t)c.cpu.r[R_AX];
-																																																											dx = (uint16_t)c.cpu.r[R_DX];
-																																																											bx = (uint16_t)c.cpu.r[R_BX];
-																																																											cx = (uint16_t)c.cpu.r[R_CX];
-																																																											si = (uint16_t)c.cpu.r[R_SI];
-																																																											di = (uint16_t)c.cpu.r[R_DI];
-																																																											c.s8(g_dialogRecord, 0x34);
-																																																										}
-																																																									} else {
-																																																										c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																																										c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x18)); // DialogActorSetup
-																																																										ax = (uint16_t)c.cpu.r[R_AX];
-																																																										dx = (uint16_t)c.cpu.r[R_DX];
-																																																										bx = (uint16_t)c.cpu.r[R_BX];
-																																																										cx = (uint16_t)c.cpu.r[R_CX];
-																																																										si = (uint16_t)c.cpu.r[R_SI];
-																																																										di = (uint16_t)c.cpu.r[R_DI];
-																																																										c.s8(g_dialogRecord, 0x28);
-																																																									}
-																																																								} else {
-																																																									c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																																									c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x17)); // DialogActorSetup
-																																																									ax = (uint16_t)c.cpu.r[R_AX];
-																																																									dx = (uint16_t)c.cpu.r[R_DX];
-																																																									bx = (uint16_t)c.cpu.r[R_BX];
-																																																									cx = (uint16_t)c.cpu.r[R_CX];
-																																																									si = (uint16_t)c.cpu.r[R_SI];
-																																																									di = (uint16_t)c.cpu.r[R_DI];
-																																																									c.s8(g_dialogRecord, 0x26);
-																																																								}
-																																																							} else {
-																																																								c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																																								c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x17)); // DialogActorSetup
-																																																								c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x1E)); // DialogActorSetup
-																																																								ax = (uint16_t)c.cpu.r[R_AX];
-																																																								dx = (uint16_t)c.cpu.r[R_DX];
-																																																								bx = (uint16_t)c.cpu.r[R_BX];
-																																																								cx = (uint16_t)c.cpu.r[R_CX];
-																																																								si = (uint16_t)c.cpu.r[R_SI];
-																																																								di = (uint16_t)c.cpu.r[R_DI];
-																																																								c.s8(g_dialogRecord, 0x2A);
-																																																							}
-																																																						} else {
-																																																							c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																																							c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0xA)); // DialogActorSetup
-																																																							c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0xB)); // DialogActorSetup
-																																																							ax = (uint16_t)c.cpu.r[R_AX];
-																																																							dx = (uint16_t)c.cpu.r[R_DX];
-																																																							bx = (uint16_t)c.cpu.r[R_BX];
-																																																							cx = (uint16_t)c.cpu.r[R_CX];
-																																																							si = (uint16_t)c.cpu.r[R_SI];
-																																																							di = (uint16_t)c.cpu.r[R_DI];
-																																																							c.s8(g_dialogRecord, 6);
-																																																						}
-																																																					} else {
-																																																						c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																																						c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x1D)); // DialogActorSetup
-																																																						ax = (uint16_t)c.cpu.r[R_AX];
-																																																						dx = (uint16_t)c.cpu.r[R_DX];
-																																																						bx = (uint16_t)c.cpu.r[R_BX];
-																																																						cx = (uint16_t)c.cpu.r[R_CX];
-																																																						si = (uint16_t)c.cpu.r[R_SI];
-																																																						di = (uint16_t)c.cpu.r[R_DI];
-																																																						c.s8(g_dialogRecord, 0x2E);
-																																																					}
-																																																				} else {
-																																																					c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																																					c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x1D)); // DialogActorSetup
-																																																					ax = (uint16_t)c.cpu.r[R_AX];
-																																																					dx = (uint16_t)c.cpu.r[R_DX];
-																																																					bx = (uint16_t)c.cpu.r[R_BX];
-																																																					cx = (uint16_t)c.cpu.r[R_CX];
-																																																					si = (uint16_t)c.cpu.r[R_SI];
-																																																					di = (uint16_t)c.cpu.r[R_DI];
-																																																					c.s8(g_dialogRecord, 0x2D);
-																																																				}
-																																																			} else {
-																																																				c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																																				c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x20)); // DialogActorSetup
-																																																				ax = (uint16_t)c.cpu.r[R_AX];
-																																																				dx = (uint16_t)c.cpu.r[R_DX];
-																																																				bx = (uint16_t)c.cpu.r[R_BX];
-																																																				cx = (uint16_t)c.cpu.r[R_CX];
-																																																				si = (uint16_t)c.cpu.r[R_SI];
-																																																				di = (uint16_t)c.cpu.r[R_DI];
-																																																				c.s8(g_dialogRecord, 0x30);
-																																																			}
-																																																		} else {
-																																																			c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																																			c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x20)); // DialogActorSetup
-																																																			ax = (uint16_t)c.cpu.r[R_AX];
-																																																			dx = (uint16_t)c.cpu.r[R_DX];
-																																																			bx = (uint16_t)c.cpu.r[R_BX];
-																																																			cx = (uint16_t)c.cpu.r[R_CX];
-																																																			si = (uint16_t)c.cpu.r[R_SI];
-																																																			di = (uint16_t)c.cpu.r[R_DI];
-																																																			c.s8(g_dialogRecord, 0x37);
-																																																		}
-																																																	} else {
-																																																		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																																		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x1B)); // DialogActorSetup
-																																																		ax = (uint16_t)c.cpu.r[R_AX];
-																																																		dx = (uint16_t)c.cpu.r[R_DX];
-																																																		bx = (uint16_t)c.cpu.r[R_BX];
-																																																		cx = (uint16_t)c.cpu.r[R_CX];
-																																																		si = (uint16_t)c.cpu.r[R_SI];
-																																																		di = (uint16_t)c.cpu.r[R_DI];
-																																																		c.s8(g_dialogRecord, 0x2B);
-																																																	}
-																																																} else {
-																																																	c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																																	c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x19)); // DialogActorSetup
-																																																	ax = (uint16_t)c.cpu.r[R_AX];
-																																																	dx = (uint16_t)c.cpu.r[R_DX];
-																																																	bx = (uint16_t)c.cpu.r[R_BX];
-																																																	cx = (uint16_t)c.cpu.r[R_CX];
-																																																	si = (uint16_t)c.cpu.r[R_SI];
-																																																	di = (uint16_t)c.cpu.r[R_DI];
-																																																	c.s8(g_dialogRecord, 0x27);
-																																																}
-																																															} else {
-																																																c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																																c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x1C)); // DialogActorSetup
-																																																ax = (uint16_t)c.cpu.r[R_AX];
-																																																dx = (uint16_t)c.cpu.r[R_DX];
-																																																bx = (uint16_t)c.cpu.r[R_BX];
-																																																cx = (uint16_t)c.cpu.r[R_CX];
-																																																si = (uint16_t)c.cpu.r[R_SI];
-																																																di = (uint16_t)c.cpu.r[R_DI];
-																																																c.s8(g_dialogRecord, 0x2C);
-																																															}
-																																														} else {
-																																															c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																															c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x19)); // DialogActorSetup
-																																															ax = (uint16_t)c.cpu.r[R_AX];
-																																															dx = (uint16_t)c.cpu.r[R_DX];
-																																															bx = (uint16_t)c.cpu.r[R_BX];
-																																															cx = (uint16_t)c.cpu.r[R_CX];
-																																															si = (uint16_t)c.cpu.r[R_SI];
-																																															di = (uint16_t)c.cpu.r[R_DI];
-																																															c.s8(g_dialogRecord, 0x1B);
-																																														}
-																																													} else {
-																																														c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																														c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x1D)); // DialogActorSetup
-																																														ax = (uint16_t)c.cpu.r[R_AX];
-																																														dx = (uint16_t)c.cpu.r[R_DX];
-																																														bx = (uint16_t)c.cpu.r[R_BX];
-																																														cx = (uint16_t)c.cpu.r[R_CX];
-																																														si = (uint16_t)c.cpu.r[R_SI];
-																																														di = (uint16_t)c.cpu.r[R_DI];
-																																														c.s8(g_dialogRecord, 0x19);
-																																													}
-																																												} else {
-																																													c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																													c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x1D)); // DialogActorSetup
-																																													ax = (uint16_t)c.cpu.r[R_AX];
-																																													dx = (uint16_t)c.cpu.r[R_DX];
-																																													bx = (uint16_t)c.cpu.r[R_BX];
-																																													cx = (uint16_t)c.cpu.r[R_CX];
-																																													si = (uint16_t)c.cpu.r[R_SI];
-																																													di = (uint16_t)c.cpu.r[R_DI];
-																																													c.s8(g_dialogRecord, 0x1A);
-																																												}
-																																											} else {
-																																												c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																												c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x1F)); // DialogActorSetup
-																																												ax = (uint16_t)c.cpu.r[R_AX];
-																																												dx = (uint16_t)c.cpu.r[R_DX];
-																																												bx = (uint16_t)c.cpu.r[R_BX];
-																																												cx = (uint16_t)c.cpu.r[R_CX];
-																																												si = (uint16_t)c.cpu.r[R_SI];
-																																												di = (uint16_t)c.cpu.r[R_DI];
-																																												c.s8(g_dialogRecord, 0x2F);
-																																											}
-																																										} else {
-																																											c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																											c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x2E)); // DialogActorSetup
-																																											ax = (uint16_t)c.cpu.r[R_AX];
-																																											dx = (uint16_t)c.cpu.r[R_DX];
-																																											bx = (uint16_t)c.cpu.r[R_BX];
-																																											cx = (uint16_t)c.cpu.r[R_CX];
-																																											si = (uint16_t)c.cpu.r[R_SI];
-																																											di = (uint16_t)c.cpu.r[R_DI];
-																																											c.s8(g_dialogRecord, 0x3B);
-																																										}
-																																									} else {
-																																										c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																										c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0xB)); // DialogActorSetup
-																																										ax = (uint16_t)c.cpu.r[R_AX];
-																																										dx = (uint16_t)c.cpu.r[R_DX];
-																																										bx = (uint16_t)c.cpu.r[R_BX];
-																																										cx = (uint16_t)c.cpu.r[R_CX];
-																																										si = (uint16_t)c.cpu.r[R_SI];
-																																										di = (uint16_t)c.cpu.r[R_DI];
-																																										c.s8(g_dialogRecord, 7);
-																																									}
-																																								} else {
-																																									c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																									c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(9)); // DialogActorSetup
-																																									ax = (uint16_t)c.cpu.r[R_AX];
-																																									dx = (uint16_t)c.cpu.r[R_DX];
-																																									bx = (uint16_t)c.cpu.r[R_BX];
-																																									cx = (uint16_t)c.cpu.r[R_CX];
-																																									si = (uint16_t)c.cpu.r[R_SI];
-																																									di = (uint16_t)c.cpu.r[R_DI];
-																																									c.s8(g_dialogRecord, 8);
-																																								}
-																																							} else {
-																																								c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																								c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x10)); // DialogActorSetup
-																																								c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x11)); // DialogActorSetup
-																																								c.callFar(19, 0x5D0C, Args().p(c.ds(0xDACC)).w(0x12)); // DialogActorSetup
-																																								ax = (uint16_t)c.cpu.r[R_AX];
-																																								dx = (uint16_t)c.cpu.r[R_DX];
-																																								bx = (uint16_t)c.cpu.r[R_BX];
-																																								cx = (uint16_t)c.cpu.r[R_CX];
-																																								si = (uint16_t)c.cpu.r[R_SI];
-																																								di = (uint16_t)c.cpu.r[R_DI];
-																																								c.s8(g_dialogRecord, 0x20);
-																																							}
-																																						} else {
-																																							c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																							c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x10)); // DialogActorSetup
-																																							c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x11)); // DialogActorSetup
-																																							c.callFar(19, 0x5D0C, Args().p(c.ds(0xDACC)).w(0x12)); // DialogActorSetup
-																																							ax = (uint16_t)c.cpu.r[R_AX];
-																																							dx = (uint16_t)c.cpu.r[R_DX];
-																																							bx = (uint16_t)c.cpu.r[R_BX];
-																																							cx = (uint16_t)c.cpu.r[R_CX];
-																																							si = (uint16_t)c.cpu.r[R_SI];
-																																							di = (uint16_t)c.cpu.r[R_DI];
-																																							c.s8(g_dialogRecord, 0x1F);
-																																						}
-																																					} else {
-																																						c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																						c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x10)); // DialogActorSetup
-																																						c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x11)); // DialogActorSetup
-																																						c.callFar(19, 0x5D0C, Args().p(c.ds(0xDACC)).w(0x12)); // DialogActorSetup
-																																						ax = (uint16_t)c.cpu.r[R_AX];
-																																						dx = (uint16_t)c.cpu.r[R_DX];
-																																						bx = (uint16_t)c.cpu.r[R_BX];
-																																						cx = (uint16_t)c.cpu.r[R_CX];
-																																						si = (uint16_t)c.cpu.r[R_SI];
-																																						di = (uint16_t)c.cpu.r[R_DI];
-																																						c.s8(g_dialogRecord, 0x1E);
-																																					}
-																																				} else {
-																																					c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																					c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x10)); // DialogActorSetup
-																																					c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x11)); // DialogActorSetup
-																																					c.callFar(19, 0x5D0C, Args().p(c.ds(0xDACC)).w(0x12)); // DialogActorSetup
-																																					ax = (uint16_t)c.cpu.r[R_AX];
-																																					dx = (uint16_t)c.cpu.r[R_DX];
-																																					bx = (uint16_t)c.cpu.r[R_BX];
-																																					cx = (uint16_t)c.cpu.r[R_CX];
-																																					si = (uint16_t)c.cpu.r[R_SI];
-																																					di = (uint16_t)c.cpu.r[R_DI];
-																																					c.s8(g_dialogRecord, 0x1D);
-																																				}
-																																			} else {
-																																				c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																				c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x10)); // DialogActorSetup
-																																				c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x11)); // DialogActorSetup
-																																				c.callFar(19, 0x5D0C, Args().p(c.ds(0xDACC)).w(0x12)); // DialogActorSetup
-																																				ax = (uint16_t)c.cpu.r[R_AX];
-																																				dx = (uint16_t)c.cpu.r[R_DX];
-																																				bx = (uint16_t)c.cpu.r[R_BX];
-																																				cx = (uint16_t)c.cpu.r[R_CX];
-																																				si = (uint16_t)c.cpu.r[R_SI];
-																																				di = (uint16_t)c.cpu.r[R_DI];
-																																				c.s8(g_dialogRecord, 0x1C);
-																																			}
-																																		} else {
-																																			c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																			c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x16)); // DialogActorSetup
-																																			ax = (uint16_t)c.cpu.r[R_AX];
-																																			dx = (uint16_t)c.cpu.r[R_DX];
-																																			bx = (uint16_t)c.cpu.r[R_BX];
-																																			cx = (uint16_t)c.cpu.r[R_CX];
-																																			si = (uint16_t)c.cpu.r[R_SI];
-																																			di = (uint16_t)c.cpu.r[R_DI];
-																																			c.s8(g_dialogRecord, 0x24);
-																																		}
-																																	} else {
-																																		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0xF)); // DialogActorSetup
-																																		ax = (uint16_t)c.cpu.r[R_AX];
-																																		dx = (uint16_t)c.cpu.r[R_DX];
-																																		bx = (uint16_t)c.cpu.r[R_BX];
-																																		cx = (uint16_t)c.cpu.r[R_CX];
-																																		si = (uint16_t)c.cpu.r[R_SI];
-																																		di = (uint16_t)c.cpu.r[R_DI];
-																																		c.s8(g_dialogRecord, 0x16);
-																																	}
-																																} else {
-																																	c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																	c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x21)); // DialogActorSetup
-																																	c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x22)); // DialogActorSetup
-																																	c.callFar(19, 0x5D0C, Args().p(c.ds(0xDACC)).w(0x23)); // DialogActorSetup
-																																	c.callFar(19, 0x5D0C, Args().p(c.ds(0xDB3E)).w(0x24)); // DialogActorSetup
-																																	ax = (uint16_t)c.cpu.r[R_AX];
-																																	dx = (uint16_t)c.cpu.r[R_DX];
-																																	bx = (uint16_t)c.cpu.r[R_BX];
-																																	cx = (uint16_t)c.cpu.r[R_CX];
-																																	si = (uint16_t)c.cpu.r[R_SI];
-																																	di = (uint16_t)c.cpu.r[R_DI];
-																																	c.s8(g_dialogRecord, 0x31);
-																																}
-																															} else {
-																																c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																																c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x13)); // DialogActorSetup
-																																ax = (uint16_t)c.cpu.r[R_AX];
-																																dx = (uint16_t)c.cpu.r[R_DX];
-																																bx = (uint16_t)c.cpu.r[R_BX];
-																																cx = (uint16_t)c.cpu.r[R_CX];
-																																si = (uint16_t)c.cpu.r[R_SI];
-																																di = (uint16_t)c.cpu.r[R_DI];
-																																c.s8(g_dialogRecord, 0x25);
-																															}
-																														} else {
-																															c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																															c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x13)); // DialogActorSetup
-																															ax = (uint16_t)c.cpu.r[R_AX];
-																															dx = (uint16_t)c.cpu.r[R_DX];
-																															bx = (uint16_t)c.cpu.r[R_BX];
-																															cx = (uint16_t)c.cpu.r[R_CX];
-																															si = (uint16_t)c.cpu.r[R_SI];
-																															di = (uint16_t)c.cpu.r[R_DI];
-																															c.s8(g_dialogRecord, 0x22);
-																														}
-																													} else {
-																														c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																														c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0xE)); // DialogActorSetup
-																														ax = (uint16_t)c.cpu.r[R_AX];
-																														dx = (uint16_t)c.cpu.r[R_DX];
-																														bx = (uint16_t)c.cpu.r[R_BX];
-																														cx = (uint16_t)c.cpu.r[R_CX];
-																														si = (uint16_t)c.cpu.r[R_SI];
-																														di = (uint16_t)c.cpu.r[R_DI];
-																														c.s8(g_dialogRecord, 0x18);
-																													}
-																												} else {
-																													c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																													c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0xE)); // DialogActorSetup
-																													ax = (uint16_t)c.cpu.r[R_AX];
-																													dx = (uint16_t)c.cpu.r[R_DX];
-																													bx = (uint16_t)c.cpu.r[R_BX];
-																													cx = (uint16_t)c.cpu.r[R_CX];
-																													si = (uint16_t)c.cpu.r[R_SI];
-																													di = (uint16_t)c.cpu.r[R_DI];
-																													c.s8(g_dialogRecord, 0x21);
-																												}
-																											} else {
-																												c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																												c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x1A)); // DialogActorSetup
-																												ax = (uint16_t)c.cpu.r[R_AX];
-																												dx = (uint16_t)c.cpu.r[R_DX];
-																												bx = (uint16_t)c.cpu.r[R_BX];
-																												cx = (uint16_t)c.cpu.r[R_CX];
-																												si = (uint16_t)c.cpu.r[R_SI];
-																												di = (uint16_t)c.cpu.r[R_DI];
-																												c.s8(g_dialogRecord, 0x29);
-																											}
-																										} else {
-																											c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																											c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0xE)); // DialogActorSetup
-																											ax = (uint16_t)c.cpu.r[R_AX];
-																											dx = (uint16_t)c.cpu.r[R_DX];
-																											bx = (uint16_t)c.cpu.r[R_BX];
-																											cx = (uint16_t)c.cpu.r[R_CX];
-																											si = (uint16_t)c.cpu.r[R_SI];
-																											di = (uint16_t)c.cpu.r[R_DI];
-																											c.s8(g_dialogRecord, 0x17);
-																										}
-																									} else {
-																										c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																										c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0xC)); // DialogActorSetup
-																										ax = (uint16_t)c.cpu.r[R_AX];
-																										dx = (uint16_t)c.cpu.r[R_DX];
-																										bx = (uint16_t)c.cpu.r[R_BX];
-																										cx = (uint16_t)c.cpu.r[R_CX];
-																										si = (uint16_t)c.cpu.r[R_SI];
-																										di = (uint16_t)c.cpu.r[R_DI];
-																										c.s8(g_dialogRecord, 0x15);
-																									}
-																								} else {
-																									c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																									c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x34)); // DialogActorSetup
-																									c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x32)); // DialogActorSetup
-																									c.callFar(19, 0x5D0C, Args().p(c.ds(0xDACC)).w(0x33)); // DialogActorSetup
-																									ax = (uint16_t)c.cpu.r[R_AX];
-																									dx = (uint16_t)c.cpu.r[R_DX];
-																									bx = (uint16_t)c.cpu.r[R_BX];
-																									cx = (uint16_t)c.cpu.r[R_CX];
-																									si = (uint16_t)c.cpu.r[R_SI];
-																									di = (uint16_t)c.cpu.r[R_DI];
-																									c.s8(g_dialogRecord, 0x43);
-																								}
-																							} else {
-																								c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																								c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x33)); // DialogActorSetup
-																								ax = (uint16_t)c.cpu.r[R_AX];
-																								dx = (uint16_t)c.cpu.r[R_DX];
-																								bx = (uint16_t)c.cpu.r[R_BX];
-																								cx = (uint16_t)c.cpu.r[R_CX];
-																								si = (uint16_t)c.cpu.r[R_SI];
-																								di = (uint16_t)c.cpu.r[R_DI];
-																								c.s8(g_dialogRecord, 0x40);
-																							}
-																						} else {
-																							c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																							c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x33)); // DialogActorSetup
-																							c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x32)); // DialogActorSetup
-																							ax = (uint16_t)c.cpu.r[R_AX];
-																							dx = (uint16_t)c.cpu.r[R_DX];
-																							bx = (uint16_t)c.cpu.r[R_BX];
-																							cx = (uint16_t)c.cpu.r[R_CX];
-																							si = (uint16_t)c.cpu.r[R_SI];
-																							di = (uint16_t)c.cpu.r[R_DI];
-																							c.s8(g_dialogRecord, 0x3F);
-																						}
-																					} else {
-																						c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																						c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x32)); // DialogActorSetup
-																						c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x33)); // DialogActorSetup
-																						ax = (uint16_t)c.cpu.r[R_AX];
-																						dx = (uint16_t)c.cpu.r[R_DX];
-																						bx = (uint16_t)c.cpu.r[R_BX];
-																						cx = (uint16_t)c.cpu.r[R_CX];
-																						si = (uint16_t)c.cpu.r[R_SI];
-																						di = (uint16_t)c.cpu.r[R_DI];
-																						c.s8(g_dialogRecord, 0x3E);
-																					}
-																				} else {
-																					c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																					c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x33)); // DialogActorSetup
-																					c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x32)); // DialogActorSetup
-																					ax = (uint16_t)c.cpu.r[R_AX];
-																					dx = (uint16_t)c.cpu.r[R_DX];
-																					bx = (uint16_t)c.cpu.r[R_BX];
-																					cx = (uint16_t)c.cpu.r[R_CX];
-																					si = (uint16_t)c.cpu.r[R_SI];
-																					di = (uint16_t)c.cpu.r[R_DI];
-																					c.s8(g_dialogRecord, 0x3D);
-																				}
-																			} else {
-																				c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																				c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x32)); // DialogActorSetup
-																				c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x33)); // DialogActorSetup
-																				ax = (uint16_t)c.cpu.r[R_AX];
-																				dx = (uint16_t)c.cpu.r[R_DX];
-																				bx = (uint16_t)c.cpu.r[R_BX];
-																				cx = (uint16_t)c.cpu.r[R_CX];
-																				si = (uint16_t)c.cpu.r[R_SI];
-																				di = (uint16_t)c.cpu.r[R_DI];
-																				c.s8(g_dialogRecord, 0);
-																			}
-																		} else {
-																			c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																			c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x14)); // DialogActorSetup
-																			ax = (uint16_t)c.cpu.r[R_AX];
-																			dx = (uint16_t)c.cpu.r[R_DX];
-																			bx = (uint16_t)c.cpu.r[R_BX];
-																			cx = (uint16_t)c.cpu.r[R_CX];
-																			si = (uint16_t)c.cpu.r[R_SI];
-																			di = (uint16_t)c.cpu.r[R_DI];
-																			c.s8(g_dialogRecord, 0x14);
-																		}
-																	} else {
-																		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x14)); // DialogActorSetup
-																		ax = (uint16_t)c.cpu.r[R_AX];
-																		dx = (uint16_t)c.cpu.r[R_DX];
-																		bx = (uint16_t)c.cpu.r[R_BX];
-																		cx = (uint16_t)c.cpu.r[R_CX];
-																		si = (uint16_t)c.cpu.r[R_SI];
-																		di = (uint16_t)c.cpu.r[R_DI];
-																		c.s8(g_dialogRecord, 0x13);
-																	}
-																} else {
-																	c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																	c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0xD)); // DialogActorSetup
-																	ax = (uint16_t)c.cpu.r[R_AX];
-																	dx = (uint16_t)c.cpu.r[R_DX];
-																	bx = (uint16_t)c.cpu.r[R_BX];
-																	cx = (uint16_t)c.cpu.r[R_CX];
-																	si = (uint16_t)c.cpu.r[R_SI];
-																	di = (uint16_t)c.cpu.r[R_DI];
-																	c.s8(g_dialogRecord, 9);
-																}
-															} else {
-																c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-																c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(5)); // DialogActorSetup
-																ax = (uint16_t)c.cpu.r[R_AX];
-																dx = (uint16_t)c.cpu.r[R_DX];
-																bx = (uint16_t)c.cpu.r[R_BX];
-																cx = (uint16_t)c.cpu.r[R_CX];
-																si = (uint16_t)c.cpu.r[R_SI];
-																di = (uint16_t)c.cpu.r[R_DI];
-																c.s8(g_dialogRecord, 0xA);
-															}
-														} else {
-															c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-															c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x2E)); // DialogActorSetup
-															c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x2F)); // DialogActorSetup
-															ax = (uint16_t)c.cpu.r[R_AX];
-															dx = (uint16_t)c.cpu.r[R_DX];
-															bx = (uint16_t)c.cpu.r[R_BX];
-															cx = (uint16_t)c.cpu.r[R_CX];
-															si = (uint16_t)c.cpu.r[R_SI];
-															di = (uint16_t)c.cpu.r[R_DI];
-															c.s8(g_dialogRecord, 0x3A);
-														}
-													} else {
-														c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-														c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x29)); // DialogActorSetup
-														ax = (uint16_t)c.cpu.r[R_AX];
-														dx = (uint16_t)c.cpu.r[R_DX];
-														bx = (uint16_t)c.cpu.r[R_BX];
-														cx = (uint16_t)c.cpu.r[R_CX];
-														si = (uint16_t)c.cpu.r[R_SI];
-														di = (uint16_t)c.cpu.r[R_DI];
-														c.s8(g_dialogRecord, 0xD);
-													}
-												} else {
-													c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-													c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x26)); // DialogActorSetup
-													ax = (uint16_t)c.cpu.r[R_AX];
-													dx = (uint16_t)c.cpu.r[R_DX];
-													bx = (uint16_t)c.cpu.r[R_BX];
-													cx = (uint16_t)c.cpu.r[R_CX];
-													si = (uint16_t)c.cpu.r[R_SI];
-													di = (uint16_t)c.cpu.r[R_DI];
-													c.s8(g_dialogRecord, 0xE);
-												}
-											} else {
-												c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-												c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x2B)); // DialogActorSetup
-												c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x2C)); // DialogActorSetup
-												ax = (uint16_t)c.cpu.r[R_AX];
-												dx = (uint16_t)c.cpu.r[R_DX];
-												bx = (uint16_t)c.cpu.r[R_BX];
-												cx = (uint16_t)c.cpu.r[R_CX];
-												si = (uint16_t)c.cpu.r[R_SI];
-												di = (uint16_t)c.cpu.r[R_DI];
-												c.s8(g_dialogRecord, 0xF);
-											}
-										} else {
-											c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-											c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x2D)); // DialogActorSetup
-											ax = (uint16_t)c.cpu.r[R_AX];
-											dx = (uint16_t)c.cpu.r[R_DX];
-											bx = (uint16_t)c.cpu.r[R_BX];
-											cx = (uint16_t)c.cpu.r[R_CX];
-											si = (uint16_t)c.cpu.r[R_SI];
-											di = (uint16_t)c.cpu.r[R_DI];
-											c.s8(g_dialogRecord, 0x10);
-										}
-									} else {
-										c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-										c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x2B)); // DialogActorSetup
-										c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x2C)); // DialogActorSetup
-										ax = (uint16_t)c.cpu.r[R_AX];
-										dx = (uint16_t)c.cpu.r[R_DX];
-										bx = (uint16_t)c.cpu.r[R_BX];
-										cx = (uint16_t)c.cpu.r[R_CX];
-										si = (uint16_t)c.cpu.r[R_SI];
-										di = (uint16_t)c.cpu.r[R_DI];
-										c.s8(g_dialogRecord, 0x35);
-									}
-								} else {
-									c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-									c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(8)); // DialogActorSetup
-									c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(7)); // DialogActorSetup
-									ax = (uint16_t)c.cpu.r[R_AX];
-									dx = (uint16_t)c.cpu.r[R_DX];
-									bx = (uint16_t)c.cpu.r[R_BX];
-									cx = (uint16_t)c.cpu.r[R_CX];
-									si = (uint16_t)c.cpu.r[R_SI];
-									di = (uint16_t)c.cpu.r[R_DI];
-									c.s8(g_dialogRecord, 4);
-								}
-							} else {
-								c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-								c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x2B)); // DialogActorSetup
-								c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x2C)); // DialogActorSetup
-								ax = (uint16_t)c.cpu.r[R_AX];
-								dx = (uint16_t)c.cpu.r[R_DX];
-								bx = (uint16_t)c.cpu.r[R_BX];
-								cx = (uint16_t)c.cpu.r[R_CX];
-								si = (uint16_t)c.cpu.r[R_SI];
-								di = (uint16_t)c.cpu.r[R_DI];
-								c.s8(g_dialogRecord, 0x36);
-							}
-						} else {
-							c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-							c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x25)); // DialogActorSetup
-							ax = (uint16_t)c.cpu.r[R_AX];
-							dx = (uint16_t)c.cpu.r[R_DX];
-							bx = (uint16_t)c.cpu.r[R_BX];
-							cx = (uint16_t)c.cpu.r[R_CX];
-							si = (uint16_t)c.cpu.r[R_SI];
-							di = (uint16_t)c.cpu.r[R_DI];
-							c.s8(g_dialogRecord, 0x12);
-						}
-					} else {
-						c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-						c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x27)); // DialogActorSetup
-						ax = (uint16_t)c.cpu.r[R_AX];
-						dx = (uint16_t)c.cpu.r[R_DX];
-						bx = (uint16_t)c.cpu.r[R_BX];
-						cx = (uint16_t)c.cpu.r[R_CX];
-						si = (uint16_t)c.cpu.r[R_SI];
-						di = (uint16_t)c.cpu.r[R_DI];
-						c.s8(g_dialogRecord, 5);
-					}
-				} else {
-					c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-					c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(4)); // DialogActorSetup
-					ax = (uint16_t)c.cpu.r[R_AX];
-					dx = (uint16_t)c.cpu.r[R_DX];
-					bx = (uint16_t)c.cpu.r[R_BX];
-					cx = (uint16_t)c.cpu.r[R_CX];
-					si = (uint16_t)c.cpu.r[R_SI];
-					di = (uint16_t)c.cpu.r[R_DI];
-					c.s8(g_dialogRecord, 3);
-				}
-			} else {
-				c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-				c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(2)); // DialogActorSetup
-				ax = (uint16_t)c.cpu.r[R_AX];
-				dx = (uint16_t)c.cpu.r[R_DX];
-				bx = (uint16_t)c.cpu.r[R_BX];
-				cx = (uint16_t)c.cpu.r[R_CX];
-				si = (uint16_t)c.cpu.r[R_SI];
-				di = (uint16_t)c.cpu.r[R_DI];
-				c.s8(g_dialogRecord, 2);
-			}
-		} else {
-			c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-			c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(6)); // DialogActorSetup
-			ax = (uint16_t)c.cpu.r[R_AX];
-			dx = (uint16_t)c.cpu.r[R_DX];
-			bx = (uint16_t)c.cpu.r[R_BX];
-			cx = (uint16_t)c.cpu.r[R_CX];
-			si = (uint16_t)c.cpu.r[R_SI];
-			di = (uint16_t)c.cpu.r[R_DI];
-			c.s8(g_dialogRecord, 1);
-		}
-	} else {
+	if ((ax & 0xFF) == 1) {
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
 		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(3)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
@@ -13988,6 +12613,685 @@ void StartDialog(Ctx &c) {
 		si = (uint16_t)c.cpu.r[R_SI];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0);
+	} else if ((ax & 0xFF) == 2) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(6)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 1);
+	} else if ((ax & 0xFF) == 3) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(2)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 2);
+	} else if ((ax & 0xFF) == 5) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(4)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 3);
+	} else if ((ax & 0xFF) == 6) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x27)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 5);
+	} else if ((ax & 0xFF) == 8) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x25)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x12);
+	} else if ((ax & 0xFF) == 0xA) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x2B)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x2C)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x36);
+	} else if ((ax & 0xFF) == 0xB) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(8)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(7)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 4);
+	} else if ((ax & 0xFF) == 0xC) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x2B)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x2C)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x35);
+	} else if ((ax & 0xFF) == 0xD) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x2D)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x10);
+	} else if ((ax & 0xFF) == 0xE) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x2B)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x2C)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0xF);
+	} else if ((ax & 0xFF) == 0xF) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x26)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0xE);
+	} else if ((ax & 0xFF) == 0x10) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x29)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0xD);
+	} else if ((ax & 0xFF) == 0x11) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x2E)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x2F)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x3A);
+	} else if ((ax & 0xFF) == 0x14) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(5)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0xA);
+	} else if ((ax & 0xFF) == 0x15) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0xD)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 9);
+	} else if ((ax & 0xFF) == 0x16) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x14)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x13);
+	} else if ((ax & 0xFF) == 0x17) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x14)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x14);
+	} else if ((ax & 0xFF) == 0x18) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x32)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x33)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0);
+	} else if ((ax & 0xFF) == 0x19) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x33)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x32)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x3D);
+	} else if ((ax & 0xFF) == 0x1A) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x32)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x33)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x3E);
+	} else if ((ax & 0xFF) == 0x1B) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x33)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x32)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x3F);
+	} else if ((ax & 0xFF) == 0x1C) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x33)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x40);
+	} else if ((ax & 0xFF) == 0x1D) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x34)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x32)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDACC)).w(0x33)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x43);
+	} else if ((ax & 0xFF) == 0x1E) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0xC)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x15);
+	} else if ((ax & 0xFF) == 0x1F) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0xE)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x17);
+	} else if ((ax & 0xFF) == 0x20) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x1A)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x29);
+	} else if ((ax & 0xFF) == 0x21) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0xE)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x21);
+	} else if ((ax & 0xFF) == 0x23) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0xE)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x18);
+	} else if ((ax & 0xFF) == 0x24) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x13)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x22);
+	} else if ((ax & 0xFF) == 0x25) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x13)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x25);
+	} else if ((ax & 0xFF) == 0x26) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x21)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x22)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDACC)).w(0x23)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDB3E)).w(0x24)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x31);
+	} else if ((ax & 0xFF) == 0x27) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0xF)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x16);
+	} else if ((ax & 0xFF) == 0x28) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x16)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x24);
+	} else if ((ax & 0xFF) == 0x29) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x10)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x11)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDACC)).w(0x12)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x1C);
+	} else if ((ax & 0xFF) == 0x2A) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x10)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x11)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDACC)).w(0x12)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x1D);
+	} else if ((ax & 0xFF) == 0x2B) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x10)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x11)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDACC)).w(0x12)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x1E);
+	} else if ((ax & 0xFF) == 0x2C) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x10)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x11)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDACC)).w(0x12)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x1F);
+	} else if ((ax & 0xFF) == 0x2D) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x10)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x11)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDACC)).w(0x12)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x20);
+	} else if ((ax & 0xFF) == 0x2E) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(9)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 8);
+	} else if ((ax & 0xFF) == 0x30) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0xB)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 7);
+	} else if ((ax & 0xFF) == 0x32) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x2E)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x3B);
+	} else if ((ax & 0xFF) == 0x35) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x1F)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x2F);
+	} else if ((ax & 0xFF) == 0x38) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x1D)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x1A);
+	} else if ((ax & 0xFF) == 0x39) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x1D)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x19);
+	} else if ((ax & 0xFF) == 0x3B) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x19)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x1B);
+	} else if ((ax & 0xFF) == 0x3C) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x1C)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x2C);
+	} else if ((ax & 0xFF) == 0x3D) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x19)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x27);
+	} else if ((ax & 0xFF) == 0x3E) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x1B)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x2B);
+	} else if ((ax & 0xFF) == 0x3F) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x20)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x37);
+	} else if ((ax & 0xFF) == 0x41) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x20)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x30);
+	} else if ((ax & 0xFF) == 0x42) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x1D)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x2D);
+	} else if ((ax & 0xFF) == 0x43) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x1D)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x2E);
+	} else if ((ax & 0xFF) == 0x45) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0xA)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0xB)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 6);
+	} else if ((ax & 0xFF) == 0x46) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x17)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x1E)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x2A);
+	} else if ((ax & 0xFF) == 0x48) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x17)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x26);
+	} else if ((ax & 0xFF) == 0x49) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x18)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x28);
+	} else if ((ax & 0xFF) == 0x4A) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x18)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x34);
+	} else if ((ax & 0xFF) == 0x4D) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x2A)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x33);
+	} else if ((ax & 0xFF) == 0x5A) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x33)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x39);
+	} else if ((ax & 0xFF) == 0x5D) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x30)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x38);
+	} else if ((ax & 0xFF) == 0x5E) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x31)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x3C);
+	} else if ((ax & 0xFF) == 0x5F) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x33)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x32)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x41);
+	} else if ((ax & 0xFF) == 0x60) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x35)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x36)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDACC)).w(0x32)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x42);
+	} else if ((ax & 0xFF) == 0x62) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x28)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x32);
+	} else if ((ax & 0xFF) == 0x63) {
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x15)); // DialogActorSetup
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(g_dialogRecord, 0x23);
 	}
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
@@ -15057,23 +14361,17 @@ void DialogChooseOption(Ctx &c) {
 	c.s8(g_sayActive, 0);
 	c.s8(g_lastSay, 0);
 	ax = (uint16_t)(c.rb(c.ss(bp), -0x15) - c.rb(c.ss(bp), -0x13)) + 1;
-	if (ax != 1) {
-		if (ax != 2) {
-			if (ax != 3) {
-				if (ax == 4) {
-					ax = (ax & 0xFF00) | c.argB(6);
-					c.wb(c.ss(bp), -1, ax & 0xFF);
-				}
-			} else {
-				ax = (ax & 0xFF00) | c.argB(8);
-				c.wb(c.ss(bp), -1, ax & 0xFF);
-			}
-		} else {
-			ax = (ax & 0xFF00) | c.argB(10);
-			c.wb(c.ss(bp), -1, ax & 0xFF);
-		}
-	} else {
+	if (ax == 1) {
 		ax = (ax & 0xFF00) | c.argB(12);
+		c.wb(c.ss(bp), -1, ax & 0xFF);
+	} else if (ax == 2) {
+		ax = (ax & 0xFF00) | c.argB(10);
+		c.wb(c.ss(bp), -1, ax & 0xFF);
+	} else if (ax == 3) {
+		ax = (ax & 0xFF00) | c.argB(8);
+		c.wb(c.ss(bp), -1, ax & 0xFF);
+	} else if (ax == 4) {
+		ax = (ax & 0xFF00) | c.argB(6);
 		c.wb(c.ss(bp), -1, ax & 0xFF);
 	}
 	ax = (ax & 0xFF00) | c.rb(c.ss(bp), -1);
@@ -15098,12 +14396,48 @@ void sub_19_9C38(Ctx &c) {
 	c.s8(0xFC38, ax & 0xFF);
 	c.s8(0xFC39, 0);
 	ax = c.g8(g_dialogMode);
-	if ((ax & 0xFF) != 0x14) {
-		if ((ax & 0xFF) != 6) {
-			if ((ax & 0xFF) != 0x13) {
-				if ((ax & 0xFF) != 0xA) {
-					if ((ax & 0xFF) != 0xC) {
-						if ((ax & 0xFF) != 0x12) {
+	if ((ax & 0xFF) == 0x14) {
+		ax = c.g8(0xFC38);
+		di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0xB6).w(0x961D).w(0)); // SpriteSetLoad
+		c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(0x1ED).w(0x9E).w(0).w(0).w(1).w(9).w(4).w(1).w(1)); // ObjectInit
+		c.s8(0xFC39, 1);
+	} else {
+		if ((ax & 0xFF) == 6) {
+			ax = c.g8(0xFC38);
+			di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+			c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x9B).w(0xF6B0).w(0)); // SpriteSetLoad
+			c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(0x83).w(0xAB).w(0).w(0).w(1).w(9).w(4).w(1).w(1)); // ObjectInit
+			c.s8(0xFC39, 4);
+		} else {
+			if ((ax & 0xFF) == 0x13) {
+				ax = c.g8(0xFC38);
+				di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+				c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0xBB).w(0x402B).w(0)); // SpriteSetLoad
+				c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(0x111).w(0x152).w(0).w(0).w(1).w(9).w(4).w(1).w(1)); // ObjectInit
+				c.s8(0xFC39, 1);
+			} else {
+				if ((ax & 0xFF) == 0xA) {
+					ax = c.g8(0xFC38);
+					di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+					c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0xA7).w(0x1542).w(0)); // SpriteSetLoad
+					c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(0xA6).w(0xA2).w(0).w(0).w(1).w(9).w(4).w(1).w(1)); // ObjectInit
+					c.s8(0xFC39, 3);
+				} else {
+					if ((ax & 0xFF) == 0xC) {
+						ax = c.g8(0xFC38);
+						di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+						c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x9F).w(0x2218).w(0)); // SpriteSetLoad
+						c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(0x12F).w(0x32).w(0).w(0).w(1).w(9).w(4).w(1).w(1)); // ObjectInit
+						c.s8(0xFC39, 5);
+					} else {
+						if ((ax & 0xFF) == 0x12) {
+							ax = c.g8(0xFC38);
+							di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+							c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0xCC).w(0x2033).w(0)); // SpriteSetLoad
+							c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(0xE9).w(0x85).w(0).w(0).w(1).w(9).w(4).w(1).w(1)); // ObjectInit
+							c.s8(0xFC39, 4);
+						} else {
 							if ((ax & 0xFF) == 1) {
 								ax = c.g8(g_heroScale);
 								if ((ax & 0xFF) == 1) {
@@ -15311,47 +14645,11 @@ L_A46F:
 									}
 								}
 							}
-						} else {
-							ax = c.g8(0xFC38);
-							di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-							c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0xCC).w(0x2033).w(0)); // SpriteSetLoad
-							c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(0xE9).w(0x85).w(0).w(0).w(1).w(9).w(4).w(1).w(1)); // ObjectInit
-							c.s8(0xFC39, 4);
 						}
-					} else {
-						ax = c.g8(0xFC38);
-						di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-						c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x9F).w(0x2218).w(0)); // SpriteSetLoad
-						c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(0x12F).w(0x32).w(0).w(0).w(1).w(9).w(4).w(1).w(1)); // ObjectInit
-						c.s8(0xFC39, 5);
 					}
-				} else {
-					ax = c.g8(0xFC38);
-					di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-					c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0xA7).w(0x1542).w(0)); // SpriteSetLoad
-					c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(0xA6).w(0xA2).w(0).w(0).w(1).w(9).w(4).w(1).w(1)); // ObjectInit
-					c.s8(0xFC39, 3);
 				}
-			} else {
-				ax = c.g8(0xFC38);
-				di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-				c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0xBB).w(0x402B).w(0)); // SpriteSetLoad
-				c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(0x111).w(0x152).w(0).w(0).w(1).w(9).w(4).w(1).w(1)); // ObjectInit
-				c.s8(0xFC39, 1);
 			}
-		} else {
-			ax = c.g8(0xFC38);
-			di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-			c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x9B).w(0xF6B0).w(0)); // SpriteSetLoad
-			c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(0x83).w(0xAB).w(0).w(0).w(1).w(9).w(4).w(1).w(1)); // ObjectInit
-			c.s8(0xFC39, 4);
 		}
-	} else {
-		ax = c.g8(0xFC38);
-		di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0xB6).w(0x961D).w(0)); // SpriteSetLoad
-		c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(0x1ED).w(0x9E).w(0).w(0).w(1).w(9).w(4).w(1).w(1)); // ObjectInit
-		c.s8(0xFC39, 1);
 	}
 	if (c.g8(0xFC39)) {
 		c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(c.g8(0xFC39)).w(2)); // ObjectSetAnimMode8
@@ -15431,23 +14729,19 @@ void sub_19_A6E7(Ctx &c) {
 	uint16_t s1 = 0;
 	bp = c.frame(0xA).off;
 	ax = c.g8(g_dialogMode);
-	if ((ax & 0xFF) != 0xA) {
-		if ((ax & 0xFF) != 0xC) {
-			if ((ax & 0xFF) != 0x12) {
-				ax = c.g8(0xFC38);
-				di = (uint16_t)((unsigned)ax * 0x377);
-				ax = (ax & 0xFF00) | c.g8(di + g_objects + 0x341);
-				c.callRegs(24, 0x3D65, true, r, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(ax)); // SpriteSetFree
-			} else {
-				ax = c.g8(0xFC38);
-				di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-				c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(di)).w(4)); // SpriteSetFree
-			}
-		} else {
-			ax = c.g8(0xFC38);
-			di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-			c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(di)).w(6)); // SpriteSetFree
-		}
+	if ((ax & 0xFF) == 0xA) {
+		ax = c.g8(0xFC38);
+		di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+		c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(di)).w(4)); // SpriteSetFree
+	} else if ((ax & 0xFF) == 0xC) {
+		ax = c.g8(0xFC38);
+		di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+		c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(di)).w(6)); // SpriteSetFree
+	} else if ((ax & 0xFF) != 0x12) {
+		ax = c.g8(0xFC38);
+		di = (uint16_t)((unsigned)ax * 0x377);
+		ax = (ax & 0xFF00) | c.g8(di + g_objects + 0x341);
+		c.callRegs(24, 0x3D65, true, r, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(ax)); // SpriteSetFree
 	} else {
 		ax = c.g8(0xFC38);
 		di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
@@ -15594,7 +14888,10 @@ void sub_19_A6E7(Ctx &c) {
 		c.s8(g_objects + 0x1154, 1);
 	}
 	ax = c.g8(g_dialogId);
-	if ((ax & 0xFF) == 0xA) {
+	if ((ax & 0xFF) != 0xA) {
+		if ((ax & 0xFF) == 0xC) goto L_AAF6;
+		if ((ax & 0xFF) == 0xE) goto L_AAF6;
+	} else {
 L_AAF6:
 		if (c.g8(g_flags + 0x1BB)) {
 			c.s8(g_objects + 0xDDE, 1);
@@ -15602,9 +14899,6 @@ L_AAF6:
 			c.s8(g_objects + 0x1155, 1);
 			c.s8(g_objects + 0x1154, 1);
 		}
-	} else {
-		if ((ax & 0xFF) == 0xC) goto L_AAF6;
-		if ((ax & 0xFF) == 0xE) goto L_AAF6;
 	}
 	if (c.g8(g_dialogId) == 0x30) {
 		c.s8(g_objects + 0x1BBA, 1);
@@ -15645,15 +14939,15 @@ L_AAF6:
 		c.s8(g_objects + 0x1155, 0xFF);
 	}
 	ax = (ax & 0xFF00) | c.g8(g_dialogId);
-	if ((ax & 0xFF) == 0xA) {
+	if ((ax & 0xFF) != 0xA) {
+		if ((ax & 0xFF) == 0xC) goto L_ABA5;
+		if ((ax & 0xFF) == 0xE) goto L_ABA5;
+	} else {
 L_ABA5:
 		if (c.g8(g_flags + 0x1BB)) {
 			c.s8(g_objects + 0xDDE, 0xFF);
 			c.s8(g_objects + 0x1155, 0xFF);
 		}
-	} else {
-		if ((ax & 0xFF) == 0xC) goto L_ABA5;
-		if ((ax & 0xFF) == 0xE) goto L_ABA5;
 	}
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
@@ -15784,23 +15078,21 @@ void DialogRun(Ctx &c) {
 			}
 		}
 		if (c.argB(8525)) {
-			if (c.g8(g_dialogId) >= 0x15) {
-				if (c.g8(g_dialogId) >= 0x28) {
-					ax = (ax & 0xFF00) | c.g8(g_dialogId);
-					s0 = ax;
-					ax = (ax & 0xFF00) | c.argB(8525);
-					c.callRegs(19, 0x04B5, false, r, Args().w(s0).w(ax)); // DialogEvents1
-				} else {
-					ax = (ax & 0xFF00) | c.g8(g_dialogId);
-					s0 = ax;
-					ax = (ax & 0xFF00) | c.argB(8525);
-					c.callRegs(19, 0x3A52, false, r, Args().w(s0).w(ax)); // DialogEvents3
-				}
-			} else {
+			if (c.g8(g_dialogId) < 0x15) {
 				ax = (ax & 0xFF00) | c.g8(g_dialogId);
 				s0 = ax;
 				ax = (ax & 0xFF00) | c.argB(8525);
 				c.callRegs(19, 0x2589, false, r, Args().w(s0).w(ax)); // DialogEvents2
+			} else if (c.g8(g_dialogId) >= 0x28) {
+				ax = (ax & 0xFF00) | c.g8(g_dialogId);
+				s0 = ax;
+				ax = (ax & 0xFF00) | c.argB(8525);
+				c.callRegs(19, 0x04B5, false, r, Args().w(s0).w(ax)); // DialogEvents1
+			} else {
+				ax = (ax & 0xFF00) | c.g8(g_dialogId);
+				s0 = ax;
+				ax = (ax & 0xFF00) | c.argB(8525);
+				c.callRegs(19, 0x3A52, false, r, Args().w(s0).w(ax)); // DialogEvents3
 			}
 			c.setArgB(8525, 0);
 		}
@@ -15851,25 +15143,23 @@ void DialogRun(Ctx &c) {
 		if (!c.g8(g_dialogActive)) break;
 	}
 	ax = (ax & 0xFF00) | c.g8(g_dialogMode);
-	if ((ax & 0xFF) != 0xA) {
-		if ((ax & 0xFF) == 0xC) {
-			ax = c.g8(0xFC38);
-			di = (uint16_t)((unsigned)ax * 0x377);
-			c.s8(di + g_objects + 0x340, 6);
-			ax = c.g8(0xFC38);
-			c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 1, 1);
-			c.callFar(24, 0x384E); // RenderFrame
-			ax = (uint16_t)c.cpu.r[R_AX];
-			dx = (uint16_t)c.cpu.r[R_DX];
-			bx = (uint16_t)c.cpu.r[R_BX];
-			cx = (uint16_t)c.cpu.r[R_CX];
-			si = (uint16_t)c.cpu.r[R_SI];
-			di = (uint16_t)c.cpu.r[R_DI];
-		}
-	} else {
+	if ((ax & 0xFF) == 0xA) {
 		ax = c.g8(0xFC38);
 		di = (uint16_t)((unsigned)ax * 0x377);
 		c.s8(di + g_objects + 0x340, 4);
+		ax = c.g8(0xFC38);
+		c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 1, 1);
+		c.callFar(24, 0x384E); // RenderFrame
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+	} else if ((ax & 0xFF) == 0xC) {
+		ax = c.g8(0xFC38);
+		di = (uint16_t)((unsigned)ax * 0x377);
+		c.s8(di + g_objects + 0x340, 6);
 		ax = c.g8(0xFC38);
 		c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 1, 1);
 		c.callFar(24, 0x384E); // RenderFrame
@@ -16940,23 +16230,17 @@ void sub_19_C49C(Ctx &c) {
 	c.s8(g_sayActive, 0);
 	c.s8(g_lastSay, 0);
 	ax = (uint16_t)(c.rb(c.ss(bp), -0x15) - c.rb(c.ss(bp), -0x13)) + 1;
-	if (ax != 1) {
-		if (ax != 2) {
-			if (ax != 3) {
-				if (ax == 4) {
-					ax = (ax & 0xFF00) | c.argB(6);
-					c.wb(c.ss(bp), -1, ax & 0xFF);
-				}
-			} else {
-				ax = (ax & 0xFF00) | c.argB(8);
-				c.wb(c.ss(bp), -1, ax & 0xFF);
-			}
-		} else {
-			ax = (ax & 0xFF00) | c.argB(10);
-			c.wb(c.ss(bp), -1, ax & 0xFF);
-		}
-	} else {
+	if (ax == 1) {
 		ax = (ax & 0xFF00) | c.argB(12);
+		c.wb(c.ss(bp), -1, ax & 0xFF);
+	} else if (ax == 2) {
+		ax = (ax & 0xFF00) | c.argB(10);
+		c.wb(c.ss(bp), -1, ax & 0xFF);
+	} else if (ax == 3) {
+		ax = (ax & 0xFF00) | c.argB(8);
+		c.wb(c.ss(bp), -1, ax & 0xFF);
+	} else if (ax == 4) {
+		ax = (ax & 0xFF00) | c.argB(6);
 		c.wb(c.ss(bp), -1, ax & 0xFF);
 	}
 	ax = (ax & 0xFF00) | c.rb(c.ss(bp), -1);
@@ -16981,12 +16265,48 @@ void sub_19_C87D(Ctx &c) {
 	c.s8(0xFC38, ax & 0xFF);
 	c.s8(0xFC39, 0);
 	ax = c.g8(g_dialogMode);
-	if ((ax & 0xFF) != 0x14) {
-		if ((ax & 0xFF) != 6) {
-			if ((ax & 0xFF) != 0x13) {
-				if ((ax & 0xFF) != 0xA) {
-					if ((ax & 0xFF) != 0xC) {
-						if ((ax & 0xFF) != 0x12) {
+	if ((ax & 0xFF) == 0x14) {
+		ax = c.g8(0xFC38);
+		di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0xB6).w(0x961D).w(0)); // SpriteSetLoad
+		c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(0x1ED).w(0x9E).w(0).w(0).w(1).w(9).w(4).w(1).w(1)); // ObjectInit
+		c.s8(0xFC39, 1);
+	} else {
+		if ((ax & 0xFF) == 6) {
+			ax = c.g8(0xFC38);
+			di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+			c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x9B).w(0xF6B0).w(0)); // SpriteSetLoad
+			c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(0x83).w(0xAB).w(0).w(0).w(1).w(9).w(4).w(1).w(1)); // ObjectInit
+			c.s8(0xFC39, 4);
+		} else {
+			if ((ax & 0xFF) == 0x13) {
+				ax = c.g8(0xFC38);
+				di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+				c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0xBB).w(0x402B).w(0)); // SpriteSetLoad
+				c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(0x111).w(0x152).w(0).w(0).w(1).w(9).w(4).w(1).w(1)); // ObjectInit
+				c.s8(0xFC39, 1);
+			} else {
+				if ((ax & 0xFF) == 0xA) {
+					ax = c.g8(0xFC38);
+					di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+					c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0xA7).w(0x1542).w(0)); // SpriteSetLoad
+					c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(0xA6).w(0xA2).w(0).w(0).w(1).w(9).w(4).w(1).w(1)); // ObjectInit
+					c.s8(0xFC39, 3);
+				} else {
+					if ((ax & 0xFF) == 0xC) {
+						ax = c.g8(0xFC38);
+						di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+						c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x9F).w(0x2218).w(0)); // SpriteSetLoad
+						c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(0x12F).w(0x32).w(0).w(0).w(1).w(9).w(4).w(1).w(1)); // ObjectInit
+						c.s8(0xFC39, 5);
+					} else {
+						if ((ax & 0xFF) == 0x12) {
+							ax = c.g8(0xFC38);
+							di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+							c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0xCC).w(0x2033).w(0)); // SpriteSetLoad
+							c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(0xE9).w(0x85).w(0).w(0).w(1).w(9).w(4).w(1).w(1)); // ObjectInit
+							c.s8(0xFC39, 2);
+						} else {
 							if ((ax & 0xFF) == 1) {
 								ax = c.g8(g_heroScale);
 								if ((ax & 0xFF) == 1) {
@@ -17184,47 +16504,11 @@ L_D05B:
 									}
 								}
 							}
-						} else {
-							ax = c.g8(0xFC38);
-							di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-							c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0xCC).w(0x2033).w(0)); // SpriteSetLoad
-							c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(0xE9).w(0x85).w(0).w(0).w(1).w(9).w(4).w(1).w(1)); // ObjectInit
-							c.s8(0xFC39, 2);
 						}
-					} else {
-						ax = c.g8(0xFC38);
-						di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-						c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x9F).w(0x2218).w(0)); // SpriteSetLoad
-						c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(0x12F).w(0x32).w(0).w(0).w(1).w(9).w(4).w(1).w(1)); // ObjectInit
-						c.s8(0xFC39, 5);
 					}
-				} else {
-					ax = c.g8(0xFC38);
-					di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-					c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0xA7).w(0x1542).w(0)); // SpriteSetLoad
-					c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(0xA6).w(0xA2).w(0).w(0).w(1).w(9).w(4).w(1).w(1)); // ObjectInit
-					c.s8(0xFC39, 3);
 				}
-			} else {
-				ax = c.g8(0xFC38);
-				di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-				c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0xBB).w(0x402B).w(0)); // SpriteSetLoad
-				c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(0x111).w(0x152).w(0).w(0).w(1).w(9).w(4).w(1).w(1)); // ObjectInit
-				c.s8(0xFC39, 1);
 			}
-		} else {
-			ax = c.g8(0xFC38);
-			di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-			c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x9B).w(0xF6B0).w(0)); // SpriteSetLoad
-			c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(0x83).w(0xAB).w(0).w(0).w(1).w(9).w(4).w(1).w(1)); // ObjectInit
-			c.s8(0xFC39, 4);
 		}
-	} else {
-		ax = c.g8(0xFC38);
-		di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0xB6).w(0x961D).w(0)); // SpriteSetLoad
-		c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(0x1ED).w(0x9E).w(0).w(0).w(1).w(9).w(4).w(1).w(1)); // ObjectInit
-		c.s8(0xFC39, 1);
 	}
 	if (c.g8(0xFC39)) {
 		c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(c.g8(0xFC39)).w(2)); // ObjectSetAnimMode8
@@ -17304,23 +16588,19 @@ void sub_19_D2D3(Ctx &c) {
 	uint16_t s1 = 0;
 	bp = c.frame(0xA).off;
 	ax = c.g8(g_dialogMode);
-	if ((ax & 0xFF) != 0xA) {
-		if ((ax & 0xFF) != 0xC) {
-			if ((ax & 0xFF) != 0x12) {
-				ax = c.g8(0xFC38);
-				di = (uint16_t)((unsigned)ax * 0x377);
-				ax = (ax & 0xFF00) | c.g8(di + g_objects + 0x341);
-				c.callRegs(24, 0x3D65, true, r, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(ax)); // SpriteSetFree
-			} else {
-				ax = c.g8(0xFC38);
-				di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-				c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(di)).w(4)); // SpriteSetFree
-			}
-		} else {
-			ax = c.g8(0xFC38);
-			di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-			c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(di)).w(6)); // SpriteSetFree
-		}
+	if ((ax & 0xFF) == 0xA) {
+		ax = c.g8(0xFC38);
+		di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+		c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(di)).w(4)); // SpriteSetFree
+	} else if ((ax & 0xFF) == 0xC) {
+		ax = c.g8(0xFC38);
+		di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+		c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(di)).w(6)); // SpriteSetFree
+	} else if ((ax & 0xFF) != 0x12) {
+		ax = c.g8(0xFC38);
+		di = (uint16_t)((unsigned)ax * 0x377);
+		ax = (ax & 0xFF00) | c.g8(di + g_objects + 0x341);
+		c.callRegs(24, 0x3D65, true, r, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(ax)); // SpriteSetFree
 	} else {
 		ax = c.g8(0xFC38);
 		di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
@@ -17601,23 +16881,21 @@ void DialogRun010(Ctx &c) {
 			}
 		}
 		if (c.argB(11783)) {
-			if (c.g8(g_dialogId) >= 0x15) {
-				if (c.g8(g_dialogId) >= 0x28) {
-					ax = (ax & 0xFF00) | c.g8(g_dialogId);
-					s0 = ax;
-					ax = (ax & 0xFF00) | c.argB(11783);
-					c.callRegs(19, 0x04B5, false, r, Args().w(s0).w(ax)); // DialogEvents1
-				} else {
-					ax = (ax & 0xFF00) | c.g8(g_dialogId);
-					s0 = ax;
-					ax = (ax & 0xFF00) | c.argB(11783);
-					c.callRegs(19, 0x3A52, false, r, Args().w(s0).w(ax)); // DialogEvents3
-				}
-			} else {
+			if (c.g8(g_dialogId) < 0x15) {
 				ax = (ax & 0xFF00) | c.g8(g_dialogId);
 				s0 = ax;
 				ax = (ax & 0xFF00) | c.argB(11783);
 				c.callRegs(19, 0x2589, false, r, Args().w(s0).w(ax)); // DialogEvents2
+			} else if (c.g8(g_dialogId) >= 0x28) {
+				ax = (ax & 0xFF00) | c.g8(g_dialogId);
+				s0 = ax;
+				ax = (ax & 0xFF00) | c.argB(11783);
+				c.callRegs(19, 0x04B5, false, r, Args().w(s0).w(ax)); // DialogEvents1
+			} else {
+				ax = (ax & 0xFF00) | c.g8(g_dialogId);
+				s0 = ax;
+				ax = (ax & 0xFF00) | c.argB(11783);
+				c.callRegs(19, 0x3A52, false, r, Args().w(s0).w(ax)); // DialogEvents3
 			}
 			c.setArgB(11783, 0);
 		}
@@ -17668,25 +16946,23 @@ void DialogRun010(Ctx &c) {
 		if (!c.g8(g_dialogActive)) break;
 	}
 	ax = (ax & 0xFF00) | c.g8(g_dialogMode);
-	if ((ax & 0xFF) != 0xA) {
-		if ((ax & 0xFF) == 0xC) {
-			ax = c.g8(0xFC38);
-			di = (uint16_t)((unsigned)ax * 0x377);
-			c.s8(di + g_objects + 0x340, 6);
-			ax = c.g8(0xFC38);
-			c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 1, 1);
-			c.callFar(24, 0x384E); // RenderFrame
-			ax = (uint16_t)c.cpu.r[R_AX];
-			dx = (uint16_t)c.cpu.r[R_DX];
-			bx = (uint16_t)c.cpu.r[R_BX];
-			cx = (uint16_t)c.cpu.r[R_CX];
-			si = (uint16_t)c.cpu.r[R_SI];
-			di = (uint16_t)c.cpu.r[R_DI];
-		}
-	} else {
+	if ((ax & 0xFF) == 0xA) {
 		ax = c.g8(0xFC38);
 		di = (uint16_t)((unsigned)ax * 0x377);
 		c.s8(di + g_objects + 0x340, 4);
+		ax = c.g8(0xFC38);
+		c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 1, 1);
+		c.callFar(24, 0x384E); // RenderFrame
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+	} else if ((ax & 0xFF) == 0xC) {
+		ax = c.g8(0xFC38);
+		di = (uint16_t)((unsigned)ax * 0x377);
+		c.s8(di + g_objects + 0x340, 6);
 		ax = c.g8(0xFC38);
 		c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 1, 1);
 		c.callFar(24, 0x384E); // RenderFrame
@@ -18178,25 +17454,86 @@ void sub_21_31A1(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &es = r.es, &fs = r.fs, &gs = r.gs;
 	ax = c.g8(g_introStep);
-	if ((ax & 0xFF) != 1) {
-		if ((ax & 0xFF) != 2) {
-			if ((ax & 0xFF) != 3) {
-				if ((ax & 0xFF) != 4) {
-					if ((ax & 0xFF) != 5) {
-						if ((ax & 0xFF) != 6) {
-							if ((ax & 0xFF) != 7) {
-								if ((ax & 0xFF) != 8) {
-									if ((ax & 0xFF) != 9) {
-										if ((ax & 0xFF) != 0xA) {
-											if ((ax & 0xFF) != 0xB) {
-												if ((ax & 0xFF) != 0xC) {
-													if ((ax & 0xFF) != 0xD) {
-														if ((ax & 0xFF) != 0xE) {
-															if ((ax & 0xFF) != 0xF) {
-																if ((ax & 0xFF) != 0x10) {
-																	if ((ax & 0xFF) != 0x11) {
-																		if ((ax & 0xFF) != 0x12) {
-																			if ((ax & 0xFF) != 0x13) {
+	if ((ax & 0xFF) == 1) {
+		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14F).w(0x5A50).w(0)); // SpriteSetLoad
+		goto L_338F;
+	} else {
+		if ((ax & 0xFF) == 2) {
+			c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14F).w(0xC34E).w(1)); // SpriteSetLoad
+			goto L_338F;
+		} else {
+			if ((ax & 0xFF) == 3) {
+				c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x150).w(0x2C4C).w(2)); // SpriteSetLoad
+				goto L_338F;
+			} else {
+				if ((ax & 0xFF) == 4) {
+					c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x150).w(0x954A).w(3)); // SpriteSetLoad
+					goto L_338F;
+				} else {
+					if ((ax & 0xFF) == 5) {
+						c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x150).w(0xFE48).w(4)); // SpriteSetLoad
+						goto L_338F;
+					} else {
+						if ((ax & 0xFF) == 6) {
+							c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x151).w(0x6746).w(5)); // SpriteSetLoad
+							goto L_338F;
+						} else {
+							if ((ax & 0xFF) == 7) {
+								c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x151).w(0xD044).w(6)); // SpriteSetLoad
+								goto L_338F;
+							} else {
+								if ((ax & 0xFF) == 8) {
+									c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x152).w(0x3942).w(7)); // SpriteSetLoad
+									goto L_338F;
+								} else {
+									if ((ax & 0xFF) == 9) {
+										c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x152).w(0xA240).w(8)); // SpriteSetLoad
+										goto L_338F;
+									} else {
+										if ((ax & 0xFF) == 0xA) {
+											c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x153).w(0xB3E).w(9)); // SpriteSetLoad
+											goto L_338F;
+										} else {
+											if ((ax & 0xFF) == 0xB) {
+												c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x153).w(0x743C).w(0xA)); // SpriteSetLoad
+												goto L_338F;
+											} else {
+												if ((ax & 0xFF) == 0xC) {
+													c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x153).w(0xDD3A).w(0xB)); // SpriteSetLoad
+													goto L_338F;
+												} else {
+													if ((ax & 0xFF) == 0xD) {
+														c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x154).w(0x4638).w(0xC)); // SpriteSetLoad
+														goto L_338F;
+													} else {
+														if ((ax & 0xFF) == 0xE) {
+															c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x154).w(0xAF36).w(0xD)); // SpriteSetLoad
+															goto L_338F;
+														} else {
+															if ((ax & 0xFF) == 0xF) {
+																c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x155).w(0x1834).w(0xE)); // SpriteSetLoad
+																goto L_338F;
+															} else {
+																if ((ax & 0xFF) == 0x10) {
+																	c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x155).w(0x8132).w(0xF)); // SpriteSetLoad
+																	goto L_338F;
+																} else {
+																	if ((ax & 0xFF) == 0x11) {
+																		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x155).w(0xEA30).w(0x10)); // SpriteSetLoad
+																		goto L_338F;
+																	} else {
+																		if ((ax & 0xFF) == 0x12) {
+																			c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x156).w(0x532E).w(0x11)); // SpriteSetLoad
+																			goto L_338F;
+																		} else {
+																			if ((ax & 0xFF) == 0x13) {
+																				c.callFar(24, 0x3CBB, Args().p(c.ds(g_objects + 0x377)).w(0x1CB).w(0).w(0).w(0).w(1).w(4).w(4).w(1).w(0)); // ObjectInit
+																				dx = (uint16_t)c.cpu.r[R_DX];
+																				bx = (uint16_t)c.cpu.r[R_BX];
+																				cx = (uint16_t)c.cpu.r[R_CX];
+																				si = (uint16_t)c.cpu.r[R_SI];
+																				goto L_338F;
+																			} else {
 																				if ((ax & 0xFF) != 0xFF) {
 L_338F:
 																					if (c.g8(g_introStep) < 0x14) {
@@ -18236,85 +17573,24 @@ L_338F:
 																						}
 																					}
 																				}
-																			} else {
-																				c.callFar(24, 0x3CBB, Args().p(c.ds(g_objects + 0x377)).w(0x1CB).w(0).w(0).w(0).w(1).w(4).w(4).w(1).w(0)); // ObjectInit
-																				dx = (uint16_t)c.cpu.r[R_DX];
-																				bx = (uint16_t)c.cpu.r[R_BX];
-																				cx = (uint16_t)c.cpu.r[R_CX];
-																				si = (uint16_t)c.cpu.r[R_SI];
-																				goto L_338F;
 																			}
-																		} else {
-																			c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x156).w(0x532E).w(0x11)); // SpriteSetLoad
-																			goto L_338F;
 																		}
-																	} else {
-																		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x155).w(0xEA30).w(0x10)); // SpriteSetLoad
-																		goto L_338F;
 																	}
-																} else {
-																	c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x155).w(0x8132).w(0xF)); // SpriteSetLoad
-																	goto L_338F;
 																}
-															} else {
-																c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x155).w(0x1834).w(0xE)); // SpriteSetLoad
-																goto L_338F;
 															}
-														} else {
-															c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x154).w(0xAF36).w(0xD)); // SpriteSetLoad
-															goto L_338F;
 														}
-													} else {
-														c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x154).w(0x4638).w(0xC)); // SpriteSetLoad
-														goto L_338F;
 													}
-												} else {
-													c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x153).w(0xDD3A).w(0xB)); // SpriteSetLoad
-													goto L_338F;
 												}
-											} else {
-												c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x153).w(0x743C).w(0xA)); // SpriteSetLoad
-												goto L_338F;
 											}
-										} else {
-											c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x153).w(0xB3E).w(9)); // SpriteSetLoad
-											goto L_338F;
 										}
-									} else {
-										c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x152).w(0xA240).w(8)); // SpriteSetLoad
-										goto L_338F;
 									}
-								} else {
-									c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x152).w(0x3942).w(7)); // SpriteSetLoad
-									goto L_338F;
 								}
-							} else {
-								c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x151).w(0xD044).w(6)); // SpriteSetLoad
-								goto L_338F;
 							}
-						} else {
-							c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x151).w(0x6746).w(5)); // SpriteSetLoad
-							goto L_338F;
 						}
-					} else {
-						c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x150).w(0xFE48).w(4)); // SpriteSetLoad
-						goto L_338F;
 					}
-				} else {
-					c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x150).w(0x954A).w(3)); // SpriteSetLoad
-					goto L_338F;
 				}
-			} else {
-				c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x150).w(0x2C4C).w(2)); // SpriteSetLoad
-				goto L_338F;
 			}
-		} else {
-			c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14F).w(0xC34E).w(1)); // SpriteSetLoad
-			goto L_338F;
 		}
-	} else {
-		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14F).w(0x5A50).w(0)); // SpriteSetLoad
-		goto L_338F;
 	}
 	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
@@ -18324,25 +17600,86 @@ void sub_21_3414(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &es = r.es, &fs = r.fs, &gs = r.gs;
 	ax = c.g8(g_introStep);
-	if ((ax & 0xFF) != 1) {
-		if ((ax & 0xFF) != 2) {
-			if ((ax & 0xFF) != 3) {
-				if ((ax & 0xFF) != 4) {
-					if ((ax & 0xFF) != 5) {
-						if ((ax & 0xFF) != 6) {
-							if ((ax & 0xFF) != 7) {
-								if ((ax & 0xFF) != 8) {
-									if ((ax & 0xFF) != 9) {
-										if ((ax & 0xFF) != 0xA) {
-											if ((ax & 0xFF) != 0xB) {
-												if ((ax & 0xFF) != 0xC) {
-													if ((ax & 0xFF) != 0xD) {
-														if ((ax & 0xFF) != 0xE) {
-															if ((ax & 0xFF) != 0xF) {
-																if ((ax & 0xFF) != 0x10) {
-																	if ((ax & 0xFF) != 0x11) {
-																		if ((ax & 0xFF) != 0x12) {
-																			if ((ax & 0xFF) != 0x13) {
+	if ((ax & 0xFF) == 1) {
+		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x156).w(0xBC2C).w(0)); // SpriteSetLoad
+		goto L_3602;
+	} else {
+		if ((ax & 0xFF) == 2) {
+			c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x157).w(0x2740).w(1)); // SpriteSetLoad
+			goto L_3602;
+		} else {
+			if ((ax & 0xFF) == 3) {
+				c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x157).w(0x9254).w(2)); // SpriteSetLoad
+				goto L_3602;
+			} else {
+				if ((ax & 0xFF) == 4) {
+					c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x157).w(0xFD68).w(3)); // SpriteSetLoad
+					goto L_3602;
+				} else {
+					if ((ax & 0xFF) == 5) {
+						c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x158).w(0x687C).w(4)); // SpriteSetLoad
+						goto L_3602;
+					} else {
+						if ((ax & 0xFF) == 6) {
+							c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x158).w(0xD390).w(5)); // SpriteSetLoad
+							goto L_3602;
+						} else {
+							if ((ax & 0xFF) == 7) {
+								c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x159).w(0x3EA4).w(6)); // SpriteSetLoad
+								goto L_3602;
+							} else {
+								if ((ax & 0xFF) == 8) {
+									c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x159).w(0xA9B8).w(7)); // SpriteSetLoad
+									goto L_3602;
+								} else {
+									if ((ax & 0xFF) == 9) {
+										c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15A).w(0x14CC).w(8)); // SpriteSetLoad
+										goto L_3602;
+									} else {
+										if ((ax & 0xFF) == 0xA) {
+											c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15A).w(0x7FE0).w(9)); // SpriteSetLoad
+											goto L_3602;
+										} else {
+											if ((ax & 0xFF) == 0xB) {
+												c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15A).w(0xEAF4).w(0xA)); // SpriteSetLoad
+												goto L_3602;
+											} else {
+												if ((ax & 0xFF) == 0xC) {
+													c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15B).w(0x5608).w(0xB)); // SpriteSetLoad
+													goto L_3602;
+												} else {
+													if ((ax & 0xFF) == 0xD) {
+														c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15B).w(0xC11C).w(0xC)); // SpriteSetLoad
+														goto L_3602;
+													} else {
+														if ((ax & 0xFF) == 0xE) {
+															c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15C).w(0x2C30).w(0xD)); // SpriteSetLoad
+															goto L_3602;
+														} else {
+															if ((ax & 0xFF) == 0xF) {
+																c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15C).w(0x9744).w(0xE)); // SpriteSetLoad
+																goto L_3602;
+															} else {
+																if ((ax & 0xFF) == 0x10) {
+																	c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15D).w(0x258).w(0xF)); // SpriteSetLoad
+																	goto L_3602;
+																} else {
+																	if ((ax & 0xFF) == 0x11) {
+																		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15D).w(0x6D6C).w(0x10)); // SpriteSetLoad
+																		goto L_3602;
+																	} else {
+																		if ((ax & 0xFF) == 0x12) {
+																			c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15D).w(0xD880).w(0x11)); // SpriteSetLoad
+																			goto L_3602;
+																		} else {
+																			if ((ax & 0xFF) == 0x13) {
+																				c.callFar(24, 0x3CBB, Args().p(c.ds(g_objects + 0x377)).w(0x1B0).w(9).w(0).w(0).w(1).w(4).w(4).w(1).w(0)); // ObjectInit
+																				dx = (uint16_t)c.cpu.r[R_DX];
+																				bx = (uint16_t)c.cpu.r[R_BX];
+																				cx = (uint16_t)c.cpu.r[R_CX];
+																				si = (uint16_t)c.cpu.r[R_SI];
+																				goto L_3602;
+																			} else {
 																				if ((ax & 0xFF) != 0xFF) {
 L_3602:
 																					if (c.g8(g_introStep) < 0x14) {
@@ -18382,85 +17719,24 @@ L_3602:
 																						}
 																					}
 																				}
-																			} else {
-																				c.callFar(24, 0x3CBB, Args().p(c.ds(g_objects + 0x377)).w(0x1B0).w(9).w(0).w(0).w(1).w(4).w(4).w(1).w(0)); // ObjectInit
-																				dx = (uint16_t)c.cpu.r[R_DX];
-																				bx = (uint16_t)c.cpu.r[R_BX];
-																				cx = (uint16_t)c.cpu.r[R_CX];
-																				si = (uint16_t)c.cpu.r[R_SI];
-																				goto L_3602;
 																			}
-																		} else {
-																			c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15D).w(0xD880).w(0x11)); // SpriteSetLoad
-																			goto L_3602;
 																		}
-																	} else {
-																		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15D).w(0x6D6C).w(0x10)); // SpriteSetLoad
-																		goto L_3602;
 																	}
-																} else {
-																	c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15D).w(0x258).w(0xF)); // SpriteSetLoad
-																	goto L_3602;
 																}
-															} else {
-																c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15C).w(0x9744).w(0xE)); // SpriteSetLoad
-																goto L_3602;
 															}
-														} else {
-															c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15C).w(0x2C30).w(0xD)); // SpriteSetLoad
-															goto L_3602;
 														}
-													} else {
-														c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15B).w(0xC11C).w(0xC)); // SpriteSetLoad
-														goto L_3602;
 													}
-												} else {
-													c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15B).w(0x5608).w(0xB)); // SpriteSetLoad
-													goto L_3602;
 												}
-											} else {
-												c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15A).w(0xEAF4).w(0xA)); // SpriteSetLoad
-												goto L_3602;
 											}
-										} else {
-											c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15A).w(0x7FE0).w(9)); // SpriteSetLoad
-											goto L_3602;
 										}
-									} else {
-										c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15A).w(0x14CC).w(8)); // SpriteSetLoad
-										goto L_3602;
 									}
-								} else {
-									c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x159).w(0xA9B8).w(7)); // SpriteSetLoad
-									goto L_3602;
 								}
-							} else {
-								c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x159).w(0x3EA4).w(6)); // SpriteSetLoad
-								goto L_3602;
 							}
-						} else {
-							c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x158).w(0xD390).w(5)); // SpriteSetLoad
-							goto L_3602;
 						}
-					} else {
-						c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x158).w(0x687C).w(4)); // SpriteSetLoad
-						goto L_3602;
 					}
-				} else {
-					c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x157).w(0xFD68).w(3)); // SpriteSetLoad
-					goto L_3602;
 				}
-			} else {
-				c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x157).w(0x9254).w(2)); // SpriteSetLoad
-				goto L_3602;
 			}
-		} else {
-			c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x157).w(0x2740).w(1)); // SpriteSetLoad
-			goto L_3602;
 		}
-	} else {
-		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x156).w(0xBC2C).w(0)); // SpriteSetLoad
-		goto L_3602;
 	}
 	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
@@ -18470,25 +17746,86 @@ void sub_21_3687(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &es = r.es, &fs = r.fs, &gs = r.gs;
 	ax = c.g8(g_introStep);
-	if ((ax & 0xFF) != 1) {
-		if ((ax & 0xFF) != 2) {
-			if ((ax & 0xFF) != 3) {
-				if ((ax & 0xFF) != 4) {
-					if ((ax & 0xFF) != 5) {
-						if ((ax & 0xFF) != 6) {
-							if ((ax & 0xFF) != 7) {
-								if ((ax & 0xFF) != 8) {
-									if ((ax & 0xFF) != 9) {
-										if ((ax & 0xFF) != 0xA) {
-											if ((ax & 0xFF) != 0xB) {
-												if ((ax & 0xFF) != 0xC) {
-													if ((ax & 0xFF) != 0xD) {
-														if ((ax & 0xFF) != 0xE) {
-															if ((ax & 0xFF) != 0xF) {
-																if ((ax & 0xFF) != 0x10) {
-																	if ((ax & 0xFF) != 0x11) {
-																		if ((ax & 0xFF) != 0x12) {
-																			if ((ax & 0xFF) != 0x13) {
+	if ((ax & 0xFF) == 1) {
+		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15E).w(0x4394).w(0)); // SpriteSetLoad
+		goto L_3875;
+	} else {
+		if ((ax & 0xFF) == 2) {
+			c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15E).w(0xB33B).w(1)); // SpriteSetLoad
+			goto L_3875;
+		} else {
+			if ((ax & 0xFF) == 3) {
+				c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15F).w(0x22E2).w(2)); // SpriteSetLoad
+				goto L_3875;
+			} else {
+				if ((ax & 0xFF) == 4) {
+					c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15F).w(0x9289).w(3)); // SpriteSetLoad
+					goto L_3875;
+				} else {
+					if ((ax & 0xFF) == 5) {
+						c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x160).w(0x230).w(4)); // SpriteSetLoad
+						goto L_3875;
+					} else {
+						if ((ax & 0xFF) == 6) {
+							c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x160).w(0x71D7).w(5)); // SpriteSetLoad
+							goto L_3875;
+						} else {
+							if ((ax & 0xFF) == 7) {
+								c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x160).w(0xE17E).w(6)); // SpriteSetLoad
+								goto L_3875;
+							} else {
+								if ((ax & 0xFF) == 8) {
+									c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x161).w(0x5125).w(7)); // SpriteSetLoad
+									goto L_3875;
+								} else {
+									if ((ax & 0xFF) == 9) {
+										c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x161).w(0xC0CC).w(8)); // SpriteSetLoad
+										goto L_3875;
+									} else {
+										if ((ax & 0xFF) == 0xA) {
+											c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x162).w(0x3073).w(9)); // SpriteSetLoad
+											goto L_3875;
+										} else {
+											if ((ax & 0xFF) == 0xB) {
+												c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x162).w(0xA01A).w(0xA)); // SpriteSetLoad
+												goto L_3875;
+											} else {
+												if ((ax & 0xFF) == 0xC) {
+													c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x163).w(0xFC1).w(0xB)); // SpriteSetLoad
+													goto L_3875;
+												} else {
+													if ((ax & 0xFF) == 0xD) {
+														c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x163).w(0x7F68).w(0xC)); // SpriteSetLoad
+														goto L_3875;
+													} else {
+														if ((ax & 0xFF) == 0xE) {
+															c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x163).w(0xEF0F).w(0xD)); // SpriteSetLoad
+															goto L_3875;
+														} else {
+															if ((ax & 0xFF) == 0xF) {
+																c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x164).w(0x5EB6).w(0xE)); // SpriteSetLoad
+																goto L_3875;
+															} else {
+																if ((ax & 0xFF) == 0x10) {
+																	c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x164).w(0xCE5D).w(0xF)); // SpriteSetLoad
+																	goto L_3875;
+																} else {
+																	if ((ax & 0xFF) == 0x11) {
+																		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x165).w(0x3E04).w(0x10)); // SpriteSetLoad
+																		goto L_3875;
+																	} else {
+																		if ((ax & 0xFF) == 0x12) {
+																			c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x165).w(0xADAB).w(0x11)); // SpriteSetLoad
+																			goto L_3875;
+																		} else {
+																			if ((ax & 0xFF) == 0x13) {
+																				c.callFar(24, 0x3CBB, Args().p(c.ds(g_objects + 0x377)).w(0x1B7).w(1).w(0).w(0).w(1).w(4).w(4).w(1).w(0)); // ObjectInit
+																				dx = (uint16_t)c.cpu.r[R_DX];
+																				bx = (uint16_t)c.cpu.r[R_BX];
+																				cx = (uint16_t)c.cpu.r[R_CX];
+																				si = (uint16_t)c.cpu.r[R_SI];
+																				goto L_3875;
+																			} else {
 																				if ((ax & 0xFF) != 0xFF) {
 L_3875:
 																					if (c.g8(g_introStep) < 0x14) {
@@ -18528,85 +17865,24 @@ L_3875:
 																						}
 																					}
 																				}
-																			} else {
-																				c.callFar(24, 0x3CBB, Args().p(c.ds(g_objects + 0x377)).w(0x1B7).w(1).w(0).w(0).w(1).w(4).w(4).w(1).w(0)); // ObjectInit
-																				dx = (uint16_t)c.cpu.r[R_DX];
-																				bx = (uint16_t)c.cpu.r[R_BX];
-																				cx = (uint16_t)c.cpu.r[R_CX];
-																				si = (uint16_t)c.cpu.r[R_SI];
-																				goto L_3875;
 																			}
-																		} else {
-																			c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x165).w(0xADAB).w(0x11)); // SpriteSetLoad
-																			goto L_3875;
 																		}
-																	} else {
-																		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x165).w(0x3E04).w(0x10)); // SpriteSetLoad
-																		goto L_3875;
 																	}
-																} else {
-																	c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x164).w(0xCE5D).w(0xF)); // SpriteSetLoad
-																	goto L_3875;
 																}
-															} else {
-																c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x164).w(0x5EB6).w(0xE)); // SpriteSetLoad
-																goto L_3875;
 															}
-														} else {
-															c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x163).w(0xEF0F).w(0xD)); // SpriteSetLoad
-															goto L_3875;
 														}
-													} else {
-														c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x163).w(0x7F68).w(0xC)); // SpriteSetLoad
-														goto L_3875;
 													}
-												} else {
-													c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x163).w(0xFC1).w(0xB)); // SpriteSetLoad
-													goto L_3875;
 												}
-											} else {
-												c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x162).w(0xA01A).w(0xA)); // SpriteSetLoad
-												goto L_3875;
 											}
-										} else {
-											c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x162).w(0x3073).w(9)); // SpriteSetLoad
-											goto L_3875;
 										}
-									} else {
-										c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x161).w(0xC0CC).w(8)); // SpriteSetLoad
-										goto L_3875;
 									}
-								} else {
-									c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x161).w(0x5125).w(7)); // SpriteSetLoad
-									goto L_3875;
 								}
-							} else {
-								c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x160).w(0xE17E).w(6)); // SpriteSetLoad
-								goto L_3875;
 							}
-						} else {
-							c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x160).w(0x71D7).w(5)); // SpriteSetLoad
-							goto L_3875;
 						}
-					} else {
-						c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x160).w(0x230).w(4)); // SpriteSetLoad
-						goto L_3875;
 					}
-				} else {
-					c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15F).w(0x9289).w(3)); // SpriteSetLoad
-					goto L_3875;
 				}
-			} else {
-				c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15F).w(0x22E2).w(2)); // SpriteSetLoad
-				goto L_3875;
 			}
-		} else {
-			c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15E).w(0xB33B).w(1)); // SpriteSetLoad
-			goto L_3875;
 		}
-	} else {
-		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x15E).w(0x4394).w(0)); // SpriteSetLoad
-		goto L_3875;
 	}
 	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
@@ -18616,25 +17892,86 @@ void sub_21_38FA(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &es = r.es, &fs = r.fs, &gs = r.gs;
 	ax = c.g8(g_introStep);
-	if ((ax & 0xFF) != 1) {
-		if ((ax & 0xFF) != 2) {
-			if ((ax & 0xFF) != 3) {
-				if ((ax & 0xFF) != 4) {
-					if ((ax & 0xFF) != 5) {
-						if ((ax & 0xFF) != 6) {
-							if ((ax & 0xFF) != 7) {
-								if ((ax & 0xFF) != 8) {
-									if ((ax & 0xFF) != 9) {
-										if ((ax & 0xFF) != 0xA) {
-											if ((ax & 0xFF) != 0xB) {
-												if ((ax & 0xFF) != 0xC) {
-													if ((ax & 0xFF) != 0xD) {
-														if ((ax & 0xFF) != 0xE) {
-															if ((ax & 0xFF) != 0xF) {
-																if ((ax & 0xFF) != 0x10) {
-																	if ((ax & 0xFF) != 0x11) {
-																		if ((ax & 0xFF) != 0x12) {
-																			if ((ax & 0xFF) != 0x13) {
+	if ((ax & 0xFF) == 1) {
+		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x147).w(0x2E3C).w(0)); // SpriteSetLoad
+		goto L_3AE8;
+	} else {
+		if ((ax & 0xFF) == 2) {
+			c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x147).w(0xA276).w(1)); // SpriteSetLoad
+			goto L_3AE8;
+		} else {
+			if ((ax & 0xFF) == 3) {
+				c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x148).w(0x16B0).w(2)); // SpriteSetLoad
+				goto L_3AE8;
+			} else {
+				if ((ax & 0xFF) == 4) {
+					c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x148).w(0x8AEA).w(3)); // SpriteSetLoad
+					goto L_3AE8;
+				} else {
+					if ((ax & 0xFF) == 5) {
+						c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x148).w(0xFF24).w(4)); // SpriteSetLoad
+						goto L_3AE8;
+					} else {
+						if ((ax & 0xFF) == 6) {
+							c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x149).w(0x735E).w(5)); // SpriteSetLoad
+							goto L_3AE8;
+						} else {
+							if ((ax & 0xFF) == 7) {
+								c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x149).w(0xE798).w(6)); // SpriteSetLoad
+								goto L_3AE8;
+							} else {
+								if ((ax & 0xFF) == 8) {
+									c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14A).w(0x5BD2).w(7)); // SpriteSetLoad
+									goto L_3AE8;
+								} else {
+									if ((ax & 0xFF) == 9) {
+										c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14A).w(0xD00C).w(8)); // SpriteSetLoad
+										goto L_3AE8;
+									} else {
+										if ((ax & 0xFF) == 0xA) {
+											c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14B).w(0x4446).w(9)); // SpriteSetLoad
+											goto L_3AE8;
+										} else {
+											if ((ax & 0xFF) == 0xB) {
+												c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14B).w(0xB880).w(0xA)); // SpriteSetLoad
+												goto L_3AE8;
+											} else {
+												if ((ax & 0xFF) == 0xC) {
+													c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14C).w(0x2CBA).w(0xB)); // SpriteSetLoad
+													goto L_3AE8;
+												} else {
+													if ((ax & 0xFF) == 0xD) {
+														c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14C).w(0xA0F4).w(0xC)); // SpriteSetLoad
+														goto L_3AE8;
+													} else {
+														if ((ax & 0xFF) == 0xE) {
+															c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14D).w(0x152E).w(0xD)); // SpriteSetLoad
+															goto L_3AE8;
+														} else {
+															if ((ax & 0xFF) == 0xF) {
+																c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14D).w(0x8968).w(0xE)); // SpriteSetLoad
+																goto L_3AE8;
+															} else {
+																if ((ax & 0xFF) == 0x10) {
+																	c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14D).w(0xFDA2).w(0xF)); // SpriteSetLoad
+																	goto L_3AE8;
+																} else {
+																	if ((ax & 0xFF) == 0x11) {
+																		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14E).w(0x71DC).w(0x10)); // SpriteSetLoad
+																		goto L_3AE8;
+																	} else {
+																		if ((ax & 0xFF) == 0x12) {
+																			c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14E).w(0xE616).w(0x11)); // SpriteSetLoad
+																			goto L_3AE8;
+																		} else {
+																			if ((ax & 0xFF) == 0x13) {
+																				c.callFar(24, 0x3CBB, Args().p(c.ds(g_objects + 0x377)).w(0x1AE).w(0).w(0).w(0).w(1).w(4).w(4).w(1).w(0)); // ObjectInit
+																				dx = (uint16_t)c.cpu.r[R_DX];
+																				bx = (uint16_t)c.cpu.r[R_BX];
+																				cx = (uint16_t)c.cpu.r[R_CX];
+																				si = (uint16_t)c.cpu.r[R_SI];
+																				goto L_3AE8;
+																			} else {
 																				if ((ax & 0xFF) != 0xFF) {
 L_3AE8:
 																					if (c.g8(g_introStep) < 0x14) {
@@ -18674,85 +18011,24 @@ L_3AE8:
 																						}
 																					}
 																				}
-																			} else {
-																				c.callFar(24, 0x3CBB, Args().p(c.ds(g_objects + 0x377)).w(0x1AE).w(0).w(0).w(0).w(1).w(4).w(4).w(1).w(0)); // ObjectInit
-																				dx = (uint16_t)c.cpu.r[R_DX];
-																				bx = (uint16_t)c.cpu.r[R_BX];
-																				cx = (uint16_t)c.cpu.r[R_CX];
-																				si = (uint16_t)c.cpu.r[R_SI];
-																				goto L_3AE8;
 																			}
-																		} else {
-																			c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14E).w(0xE616).w(0x11)); // SpriteSetLoad
-																			goto L_3AE8;
 																		}
-																	} else {
-																		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14E).w(0x71DC).w(0x10)); // SpriteSetLoad
-																		goto L_3AE8;
 																	}
-																} else {
-																	c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14D).w(0xFDA2).w(0xF)); // SpriteSetLoad
-																	goto L_3AE8;
 																}
-															} else {
-																c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14D).w(0x8968).w(0xE)); // SpriteSetLoad
-																goto L_3AE8;
 															}
-														} else {
-															c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14D).w(0x152E).w(0xD)); // SpriteSetLoad
-															goto L_3AE8;
 														}
-													} else {
-														c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14C).w(0xA0F4).w(0xC)); // SpriteSetLoad
-														goto L_3AE8;
 													}
-												} else {
-													c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14C).w(0x2CBA).w(0xB)); // SpriteSetLoad
-													goto L_3AE8;
 												}
-											} else {
-												c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14B).w(0xB880).w(0xA)); // SpriteSetLoad
-												goto L_3AE8;
 											}
-										} else {
-											c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14B).w(0x4446).w(9)); // SpriteSetLoad
-											goto L_3AE8;
 										}
-									} else {
-										c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14A).w(0xD00C).w(8)); // SpriteSetLoad
-										goto L_3AE8;
 									}
-								} else {
-									c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x14A).w(0x5BD2).w(7)); // SpriteSetLoad
-									goto L_3AE8;
 								}
-							} else {
-								c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x149).w(0xE798).w(6)); // SpriteSetLoad
-								goto L_3AE8;
 							}
-						} else {
-							c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x149).w(0x735E).w(5)); // SpriteSetLoad
-							goto L_3AE8;
 						}
-					} else {
-						c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x148).w(0xFF24).w(4)); // SpriteSetLoad
-						goto L_3AE8;
 					}
-				} else {
-					c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x148).w(0x8AEA).w(3)); // SpriteSetLoad
-					goto L_3AE8;
 				}
-			} else {
-				c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x148).w(0x16B0).w(2)); // SpriteSetLoad
-				goto L_3AE8;
 			}
-		} else {
-			c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x147).w(0xA276).w(1)); // SpriteSetLoad
-			goto L_3AE8;
 		}
-	} else {
-		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x147).w(0x2E3C).w(0)); // SpriteSetLoad
-		goto L_3AE8;
 	}
 	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
@@ -18872,64 +18148,37 @@ void IntroScene(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &es = r.es, &fs = r.fs, &gs = r.gs;
 	ax = c.g8(g_introStep);
-	if ((ax & 0xFF) != 1) {
-		if ((ax & 0xFF) != 2) {
-			if ((ax & 0xFF) != 3) {
-				if ((ax & 0xFF) != 4) {
+	if ((ax & 0xFF) == 1) {
+		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(c.argW(20)).w(c.argW(18)).w(0)); // SpriteSetLoad
+		goto L_3D69;
+	} else {
+		if ((ax & 0xFF) == 2) {
+			c.callFar(24, 0x3CBB, Args().p(c.ds(g_objects + 0x377)).w(c.argW(12)).w(c.argW(10)).w(0).w(0).w(1).w(4).w(4).w(1).w(0)); // ObjectInit
+			dx = (uint16_t)c.cpu.r[R_DX];
+			bx = (uint16_t)c.cpu.r[R_BX];
+			cx = (uint16_t)c.cpu.r[R_CX];
+			si = (uint16_t)c.cpu.r[R_SI];
+			goto L_3D69;
+		} else {
+			if ((ax & 0xFF) == 3) {
+				c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_hero)).w(c.argW(16)).w(c.argW(14)).w(0)); // SpriteSetLoad
+				goto L_3D69;
+			} else {
+				if ((ax & 0xFF) == 4) {
+					c.callFar(24, 0x3CBB, Args().p(c.ds(g_hero)).w(c.argW(8)).w(c.argW(6)).w(0).w(0).w(1).w(4).w(4).w(1).w(0)); // ObjectInit
+					dx = (uint16_t)c.cpu.r[R_DX];
+					bx = (uint16_t)c.cpu.r[R_BX];
+					cx = (uint16_t)c.cpu.r[R_CX];
+					si = (uint16_t)c.cpu.r[R_SI];
+					goto L_3D69;
+				} else {
 					if ((ax & 0xFF) != 0xFF) {
 L_3D69:
 						if (c.g8(g_introStep) < 5) {
 							c.s8(g_introStep, (uint8_t)(c.g8(g_introStep) + 1));
 						}
 						ax = c.g8(g_introStep);
-						if ((ax & 0xFF) != 5) {
-							if ((ax & 0xFF) != 6) {
-								if ((ax & 0xFF) != 7) {
-									if ((ax & 0xFF) != 8) {
-										if ((ax & 0xFF) != 9) {
-											if ((ax & 0xFF) == 0xA) {
-												c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(g_objects + 0x377)).w(1)); // SpriteSetFree
-												c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(g_hero)).w(1)); // SpriteSetFree
-												c.s8(g_leaveRoom, 1);
-												c.s8(g_introStep, 0xFF);
-											}
-										} else {
-											c.s8(0xFBF4, 1);
-											c.callFar(21, 0x3C37); // sub_21_3C37
-											dx = (uint16_t)c.cpu.r[R_DX];
-											bx = (uint16_t)c.cpu.r[R_BX];
-											cx = (uint16_t)c.cpu.r[R_CX];
-											si = (uint16_t)c.cpu.r[R_SI];
-										}
-									} else {
-										c.callFar(21, 0x3B6D, Args().w(0xFFF9)); // sub_21_3B6D
-										dx = (uint16_t)c.cpu.r[R_DX];
-										bx = (uint16_t)c.cpu.r[R_BX];
-										cx = (uint16_t)c.cpu.r[R_CX];
-										si = (uint16_t)c.cpu.r[R_SI];
-									}
-								} else {
-									c.s8(0xFBF4, 1);
-									c.s8(g_introStep + 1, 0);
-									c.s8(g_palette + 0x2EB, 0x3B);
-									c.s8(g_palette + 0x2EC, 0x1C);
-									c.s8(g_palette + 0x2ED, 0);
-									c.callFar(5, 0x36A9, Args().p(c.ds(g_palette))); // SetDacPalette
-									c.callFar(25, 0x0C88, Args().p(c.ds(g_palette)).p(c.ds(g_fadePal)).w(0x300)); // SYS_Move
-									dx = (uint16_t)c.cpu.r[R_DX];
-									bx = (uint16_t)c.cpu.r[R_BX];
-									cx = (uint16_t)c.cpu.r[R_CX];
-									si = (uint16_t)c.cpu.r[R_SI];
-									c.s8(g_introStep, 8);
-								}
-							} else {
-								c.callFar(21, 0x3B6D, Args().w(0xFFF8)); // sub_21_3B6D
-								dx = (uint16_t)c.cpu.r[R_DX];
-								bx = (uint16_t)c.cpu.r[R_BX];
-								cx = (uint16_t)c.cpu.r[R_CX];
-								si = (uint16_t)c.cpu.r[R_SI];
-							}
-						} else {
+						if ((ax & 0xFF) == 5) {
 							c.s8(g_palette + 0x2EB, 0x3B);
 							c.s8(g_palette + 0x2EC, 0x1C);
 							c.s8(g_palette + 0x2ED, 0);
@@ -18942,31 +18191,48 @@ L_3D69:
 							c.s8(0xFBF4, 1);
 							c.s8(g_introStep + 1, 0);
 							c.s8(g_introStep, 6);
+						} else if ((ax & 0xFF) == 6) {
+							c.callFar(21, 0x3B6D, Args().w(0xFFF8)); // sub_21_3B6D
+							dx = (uint16_t)c.cpu.r[R_DX];
+							bx = (uint16_t)c.cpu.r[R_BX];
+							cx = (uint16_t)c.cpu.r[R_CX];
+							si = (uint16_t)c.cpu.r[R_SI];
+						} else if ((ax & 0xFF) == 7) {
+							c.s8(0xFBF4, 1);
+							c.s8(g_introStep + 1, 0);
+							c.s8(g_palette + 0x2EB, 0x3B);
+							c.s8(g_palette + 0x2EC, 0x1C);
+							c.s8(g_palette + 0x2ED, 0);
+							c.callFar(5, 0x36A9, Args().p(c.ds(g_palette))); // SetDacPalette
+							c.callFar(25, 0x0C88, Args().p(c.ds(g_palette)).p(c.ds(g_fadePal)).w(0x300)); // SYS_Move
+							dx = (uint16_t)c.cpu.r[R_DX];
+							bx = (uint16_t)c.cpu.r[R_BX];
+							cx = (uint16_t)c.cpu.r[R_CX];
+							si = (uint16_t)c.cpu.r[R_SI];
+							c.s8(g_introStep, 8);
+						} else if ((ax & 0xFF) == 8) {
+							c.callFar(21, 0x3B6D, Args().w(0xFFF9)); // sub_21_3B6D
+							dx = (uint16_t)c.cpu.r[R_DX];
+							bx = (uint16_t)c.cpu.r[R_BX];
+							cx = (uint16_t)c.cpu.r[R_CX];
+							si = (uint16_t)c.cpu.r[R_SI];
+						} else if ((ax & 0xFF) == 9) {
+							c.s8(0xFBF4, 1);
+							c.callFar(21, 0x3C37); // sub_21_3C37
+							dx = (uint16_t)c.cpu.r[R_DX];
+							bx = (uint16_t)c.cpu.r[R_BX];
+							cx = (uint16_t)c.cpu.r[R_CX];
+							si = (uint16_t)c.cpu.r[R_SI];
+						} else if ((ax & 0xFF) == 0xA) {
+							c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(g_objects + 0x377)).w(1)); // SpriteSetFree
+							c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(g_hero)).w(1)); // SpriteSetFree
+							c.s8(g_leaveRoom, 1);
+							c.s8(g_introStep, 0xFF);
 						}
 					}
-				} else {
-					c.callFar(24, 0x3CBB, Args().p(c.ds(g_hero)).w(c.argW(8)).w(c.argW(6)).w(0).w(0).w(1).w(4).w(4).w(1).w(0)); // ObjectInit
-					dx = (uint16_t)c.cpu.r[R_DX];
-					bx = (uint16_t)c.cpu.r[R_BX];
-					cx = (uint16_t)c.cpu.r[R_CX];
-					si = (uint16_t)c.cpu.r[R_SI];
-					goto L_3D69;
 				}
-			} else {
-				c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_hero)).w(c.argW(16)).w(c.argW(14)).w(0)); // SpriteSetLoad
-				goto L_3D69;
 			}
-		} else {
-			c.callFar(24, 0x3CBB, Args().p(c.ds(g_objects + 0x377)).w(c.argW(12)).w(c.argW(10)).w(0).w(0).w(1).w(4).w(4).w(1).w(0)); // ObjectInit
-			dx = (uint16_t)c.cpu.r[R_DX];
-			bx = (uint16_t)c.cpu.r[R_BX];
-			cx = (uint16_t)c.cpu.r[R_CX];
-			si = (uint16_t)c.cpu.r[R_SI];
-			goto L_3D69;
 		}
-	} else {
-		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(c.argW(20)).w(c.argW(18)).w(0)); // SpriteSetLoad
-		goto L_3D69;
 	}
 	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
@@ -18976,79 +18242,69 @@ void IntroFrame(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &cx = r.cx, &es = r.es;
 	ax = c.g8(g_introStep);
-	if ((ax & 0xFF) != 1) {
-		if ((ax & 0xFF) != 2) {
-			if ((ax & 0xFF) != 3) {
-				if ((ax & 0xFF) != 4) {
+	if ((ax & 0xFF) == 1) {
+		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(c.argW(20)).w(c.argW(18)).w(0)); // SpriteSetLoad
+		goto L_3ED3;
+	} else {
+		if ((ax & 0xFF) == 2) {
+			c.callFar(24, 0x3CBB, Args().p(c.ds(g_objects + 0x377)).w(c.argW(12)).w(c.argW(10)).w(0).w(0).w(1).w(4).w(4).w(1).w(0)); // ObjectInit
+			cx = (uint16_t)c.cpu.r[R_CX];
+			goto L_3ED3;
+		} else {
+			if ((ax & 0xFF) == 3) {
+				c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_hero)).w(c.argW(16)).w(c.argW(14)).w(0)); // SpriteSetLoad
+				goto L_3ED3;
+			} else {
+				if ((ax & 0xFF) == 4) {
+					c.callFar(24, 0x3CBB, Args().p(c.ds(g_hero)).w(c.argW(8)).w(c.argW(6)).w(0).w(0).w(1).w(4).w(4).w(1).w(0)); // ObjectInit
+					cx = (uint16_t)c.cpu.r[R_CX];
+					goto L_3ED3;
+				} else {
 					if ((ax & 0xFF) != 0xFF) {
 L_3ED3:
 						if (c.g8(g_introStep) < 5) {
 							c.s8(g_introStep, (uint8_t)(c.g8(g_introStep) + 1));
 						}
 						ax = c.g8(g_introStep);
-						if ((ax & 0xFF) != 5) {
-							if ((ax & 0xFF) != 6) {
-								if ((ax & 0xFF) != 7) {
-									if ((ax & 0xFF) != 8) {
-										if ((ax & 0xFF) != 9) {
-											if ((ax & 0xFF) == 0xA) {
-												c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(g_objects + 0x377)).w(1)); // SpriteSetFree
-												c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(g_hero)).w(1)); // SpriteSetFree
-												c.s16(g_timerTicks, c.g16(g_timerTicks) + 0x3E8);
-												c.s8(g_leaveRoom, 1);
-												c.s8(g_introStep, 0xFF);
-											}
-										} else {
-											c.s8(0xFBF4, 1);
-											c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0xDDC))); // DrawObjectToScreen
-											c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x1153))); // DrawObjectToScreen
-											cx = (uint16_t)c.cpu.r[R_CX];
-											c.s8(g_introStep, 0xA);
-										}
-									} else {
-										c.s16(g_frameCounter, c.g16(g_frameCounter) + 1);
-										if (c.g16(g_frameCounter) == 0x1F) {
-											c.s8(g_introStep, 9);
-										}
-									}
-								} else {
-									c.s8(0xFBF4, 1);
-									c.s8(g_introStep + 1, 0);
-									c.callFar(25, 0x0C88, Args().p(c.ds(g_palette)).p(c.ds(g_fadePal)).w(0x300)); // SYS_Move
-									cx = (uint16_t)c.cpu.r[R_CX];
-									c.s8(g_introStep, 8);
-								}
-							} else {
-								c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // DrawObjectToScreen
-								c.callFar(24, 0x16D0, Args().p(c.ds(g_hero))); // DrawObjectToScreen
-								cx = (uint16_t)c.cpu.r[R_CX];
-								c.s8(g_introStep, 7);
-							}
-						} else {
+						if ((ax & 0xFF) == 5) {
 							c.callFar(25, 0x0C88, Args().p(c.ds(g_palette)).p(c.ds(g_fadePal)).w(0x300)); // SYS_Move
 							cx = (uint16_t)c.cpu.r[R_CX];
 							c.s8(0xFBF4, 1);
 							c.s8(g_introStep + 1, 0);
 							c.s8(g_introStep, 6);
+						} else if ((ax & 0xFF) == 6) {
+							c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // DrawObjectToScreen
+							c.callFar(24, 0x16D0, Args().p(c.ds(g_hero))); // DrawObjectToScreen
+							cx = (uint16_t)c.cpu.r[R_CX];
+							c.s8(g_introStep, 7);
+						} else if ((ax & 0xFF) == 7) {
+							c.s8(0xFBF4, 1);
+							c.s8(g_introStep + 1, 0);
+							c.callFar(25, 0x0C88, Args().p(c.ds(g_palette)).p(c.ds(g_fadePal)).w(0x300)); // SYS_Move
+							cx = (uint16_t)c.cpu.r[R_CX];
+							c.s8(g_introStep, 8);
+						} else if ((ax & 0xFF) == 8) {
+							c.s16(g_frameCounter, c.g16(g_frameCounter) + 1);
+							if (c.g16(g_frameCounter) == 0x1F) {
+								c.s8(g_introStep, 9);
+							}
+						} else if ((ax & 0xFF) == 9) {
+							c.s8(0xFBF4, 1);
+							c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0xDDC))); // DrawObjectToScreen
+							c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x1153))); // DrawObjectToScreen
+							cx = (uint16_t)c.cpu.r[R_CX];
+							c.s8(g_introStep, 0xA);
+						} else if ((ax & 0xFF) == 0xA) {
+							c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(g_objects + 0x377)).w(1)); // SpriteSetFree
+							c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(g_hero)).w(1)); // SpriteSetFree
+							c.s16(g_timerTicks, c.g16(g_timerTicks) + 0x3E8);
+							c.s8(g_leaveRoom, 1);
+							c.s8(g_introStep, 0xFF);
 						}
 					}
-				} else {
-					c.callFar(24, 0x3CBB, Args().p(c.ds(g_hero)).w(c.argW(8)).w(c.argW(6)).w(0).w(0).w(1).w(4).w(4).w(1).w(0)); // ObjectInit
-					cx = (uint16_t)c.cpu.r[R_CX];
-					goto L_3ED3;
 				}
-			} else {
-				c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_hero)).w(c.argW(16)).w(c.argW(14)).w(0)); // SpriteSetLoad
-				goto L_3ED3;
 			}
-		} else {
-			c.callFar(24, 0x3CBB, Args().p(c.ds(g_objects + 0x377)).w(c.argW(12)).w(c.argW(10)).w(0).w(0).w(1).w(4).w(4).w(1).w(0)); // ObjectInit
-			cx = (uint16_t)c.cpu.r[R_CX];
-			goto L_3ED3;
 		}
-	} else {
-		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(c.argW(20)).w(c.argW(18)).w(0)); // SpriteSetLoad
-		goto L_3ED3;
 	}
 	c.cpu.set16(R_CX, cx); c.cpu.loadSeg(S_ES, es);
 }
@@ -19204,179 +18460,133 @@ void Intro(Ctx &c) {
 				c.callRegs(4, 0x2C36, true, r, Args().w(3).w(1).w(7)); // AnimDecodeFrame
 			}
 			ax = l9;
-			if ((ax & 0xFF) != 1) {
-				if ((ax & 0xFF) != 2) {
-					if ((ax & 0xFF) != 3) {
-						if ((ax & 0xFF) != 5) {
-							if ((ax & 0xFF) != 7) {
-								if ((ax & 0xFF) != 8) {
-									if ((ax & 0xFF) != 9) {
-										if ((ax & 0xFF) != 0xA) {
-											if ((ax & 0xFF) != 0xB) {
-												if ((ax & 0xFF) != 0xC) {
-													if ((ax & 0xFF) != 0xD) {
-														if ((ax & 0xFF) == 0xE) {
-															if (!l17) {
-																ax = 0;
-																c.s16(g_frameCounter, 0);
-																l17 = 1;
-																c.s8(g_introStep, 1);
-																c.s8(g_leaveRoom, 0);
-															}
-															c.callRegs(21, 0x3CE3, true, r, Args().w(0x143).w(0xDE54).w(0x142).w(0x933B).w(0xC).w(0x156).w(0x1BD).w(0x163)); // IntroScene
-														}
-													} else {
-														if (!l16) {
-															ax = 0;
-															c.s16(g_frameCounter, 0);
-															l16 = 1;
-															c.s8(g_introStep, 1);
-															c.s8(g_leaveRoom, 0);
-														}
-														c.callRegs(21, 0x3CE3, true, r, Args().w(0x142).w(0x583E).w(0x142).w(0x702D).w(0x13).w(0x156).w(0x1CD).w(0x14E)); // IntroScene
-													}
-												} else {
-													if (!l15) {
-														ax = 0;
-														c.s16(g_frameCounter, 0);
-														l15 = 1;
-														c.s8(g_introStep, 1);
-														c.s8(g_leaveRoom, 0);
-													}
-													c.callRegs(21, 0x3CE3, true, r, Args().w(0x142).w(0x244A).w(0x142).w(0x3251).w(0x17).w(0x15E).w(0x1C6).w(0x14E)); // IntroScene
-												}
-											} else {
-												if (!l14) {
-													ax = 0;
-													c.s16(g_frameCounter, 0);
-													l14 = 1;
-													c.s8(g_introStep, 1);
-													c.s8(g_leaveRoom, 0);
-												}
-												c.callRegs(21, 0x3CE3, true, r, Args().w(0x142).w(0x1B3B).w(0x141).w(0x2D43).w(8).w(0x164).w(0x1D6).w(0x163)); // IntroScene
-											}
-										} else {
-											if (!l13) {
-												ax = 0;
-												c.s16(g_frameCounter, 0);
-												l13 = 1;
-												c.s8(g_introStep, 1);
-												c.s8(g_leaveRoom, 0);
-											}
-											c.callRegs(21, 0x3CE3, true, r, Args().w(0x142).w(0xB3D).w(0x142).w(0x1264).w(0x14).w(0x165).w(0x1CE).w(0x164)); // IntroScene
-										}
-									} else {
-										if (!l12) {
-											ax = 0;
-											c.s16(g_frameCounter, 0);
-											l12 = 1;
-											c.s8(g_introStep, 1);
-											c.s8(g_leaveRoom, 0);
-										}
-										c.callRegs(21, 0x3CE3, true, r, Args().w(0x141).w(0x47FC).w(0x141).w(0xE276).w(4).w(0x164).w(0x1C2).w(0x14D)); // IntroScene
-									}
-								} else {
-									if (!l11) {
-										c.s8(g_leaveRoom, 0);
-										ax = 0;
-										c.s16(g_frameCounter, 0);
-										l11 = 1;
-										c.s8(g_introStep, 1);
-									}
-									c.callRegs(21, 0x3CE3, true, r, Args().w(0x141).w(0x35DE).w(0x141).w(0x3D45).w(0x13).w(0x165).w(0x1C8).w(0x163)); // IntroScene
-								}
-							} else {
-								if (!l10) {
-									ax = 0;
-									c.s16(g_frameCounter, 0);
-									l10 = 1;
-									c.s8(g_introStep, 1);
-									c.s8(g_leaveRoom, 0);
-								}
-								c.callRegs(21, 0x3CE3, true, r, Args().w(0x141).w(0x19E9).w(0x141).w(0x2D43).w(0x1F).w(0x156).w(0x1D6).w(0x163)); // IntroScene
-							}
-						} else {
-							if (!lE) {
-								lE = 1;
-								c.s8(g_introStep, 1);
-								c.s8(g_leaveRoom, 0);
-							}
-							c.callRegs(21, 0x38FA, true, r); // sub_21_38FA
-						}
-					} else {
-						if (!lC) {
-							lC = 1;
-							c.s8(g_introStep, 1);
-							c.s8(g_leaveRoom, 0);
-						}
-						c.callRegs(21, 0x3687, true, r); // sub_21_3687
-					}
-				} else {
-					if (!lB) {
-						c.s8(g_leaveRoom, 0);
-						lB = 1;
-						c.s8(g_introStep, 1);
-					}
-					c.callRegs(21, 0x3414, true, r); // sub_21_3414
-				}
-			} else {
+			if ((ax & 0xFF) == 1) {
 				if (!lA) {
 					lA = 1;
 					c.s8(g_introStep, 1);
 					c.s8(g_leaveRoom, 0);
 				}
 				c.callRegs(21, 0x31A1, true, r); // sub_21_31A1
-			}
-			if (c.g16(g_timerTicks) <= 0xF9B) {
-				if (c.g16(g_timerTicks) <= 0xE6B) {
-					if (c.g16(g_timerTicks) <= 0xDAC) {
-						if (c.g16(g_timerTicks) <= 0xC3A) {
-							if (c.g16(g_timerTicks) <= 0xA97) {
-								if (c.g16(g_timerTicks) <= 0x885) {
-									if (c.g16(g_timerTicks) <= 0x802) {
-										if (c.g16(g_timerTicks) <= 0x740) {
-											if (c.g16(g_timerTicks) <= 0x63F) {
-												if (c.g16(g_timerTicks) <= 0x578) {
-													if (c.g16(g_timerTicks) <= 0x42D) {
-														if (c.g16(g_timerTicks) <= 0x370) {
-															if (c.g16(g_timerTicks) > 0x2D8) {
-																l9 = 7;
-															}
-														} else {
-															l9 = 8;
-														}
-													} else {
-														l9 = 1;
-													}
-												} else {
-													l9 = 9;
-												}
-											} else {
-												l9 = 2;
-											}
-										} else {
-											l9 = 0xA;
-										}
-									} else {
-										l9 = 0xB;
-									}
-								} else {
-									l9 = 3;
-								}
-							} else {
-								l9 = 0xC;
-							}
-						} else {
-							l9 = 0xD;
-						}
-					} else {
-						l9 = 0xE;
-					}
-				} else {
-					l9 = 5;
+			} else if ((ax & 0xFF) == 2) {
+				if (!lB) {
+					c.s8(g_leaveRoom, 0);
+					lB = 1;
+					c.s8(g_introStep, 1);
 				}
-			} else {
+				c.callRegs(21, 0x3414, true, r); // sub_21_3414
+			} else if ((ax & 0xFF) == 3) {
+				if (!lC) {
+					lC = 1;
+					c.s8(g_introStep, 1);
+					c.s8(g_leaveRoom, 0);
+				}
+				c.callRegs(21, 0x3687, true, r); // sub_21_3687
+			} else if ((ax & 0xFF) == 5) {
+				if (!lE) {
+					lE = 1;
+					c.s8(g_introStep, 1);
+					c.s8(g_leaveRoom, 0);
+				}
+				c.callRegs(21, 0x38FA, true, r); // sub_21_38FA
+			} else if ((ax & 0xFF) == 7) {
+				if (!l10) {
+					ax = 0;
+					c.s16(g_frameCounter, 0);
+					l10 = 1;
+					c.s8(g_introStep, 1);
+					c.s8(g_leaveRoom, 0);
+				}
+				c.callRegs(21, 0x3CE3, true, r, Args().w(0x141).w(0x19E9).w(0x141).w(0x2D43).w(0x1F).w(0x156).w(0x1D6).w(0x163)); // IntroScene
+			} else if ((ax & 0xFF) == 8) {
+				if (!l11) {
+					c.s8(g_leaveRoom, 0);
+					ax = 0;
+					c.s16(g_frameCounter, 0);
+					l11 = 1;
+					c.s8(g_introStep, 1);
+				}
+				c.callRegs(21, 0x3CE3, true, r, Args().w(0x141).w(0x35DE).w(0x141).w(0x3D45).w(0x13).w(0x165).w(0x1C8).w(0x163)); // IntroScene
+			} else if ((ax & 0xFF) == 9) {
+				if (!l12) {
+					ax = 0;
+					c.s16(g_frameCounter, 0);
+					l12 = 1;
+					c.s8(g_introStep, 1);
+					c.s8(g_leaveRoom, 0);
+				}
+				c.callRegs(21, 0x3CE3, true, r, Args().w(0x141).w(0x47FC).w(0x141).w(0xE276).w(4).w(0x164).w(0x1C2).w(0x14D)); // IntroScene
+			} else if ((ax & 0xFF) == 0xA) {
+				if (!l13) {
+					ax = 0;
+					c.s16(g_frameCounter, 0);
+					l13 = 1;
+					c.s8(g_introStep, 1);
+					c.s8(g_leaveRoom, 0);
+				}
+				c.callRegs(21, 0x3CE3, true, r, Args().w(0x142).w(0xB3D).w(0x142).w(0x1264).w(0x14).w(0x165).w(0x1CE).w(0x164)); // IntroScene
+			} else if ((ax & 0xFF) == 0xB) {
+				if (!l14) {
+					ax = 0;
+					c.s16(g_frameCounter, 0);
+					l14 = 1;
+					c.s8(g_introStep, 1);
+					c.s8(g_leaveRoom, 0);
+				}
+				c.callRegs(21, 0x3CE3, true, r, Args().w(0x142).w(0x1B3B).w(0x141).w(0x2D43).w(8).w(0x164).w(0x1D6).w(0x163)); // IntroScene
+			} else if ((ax & 0xFF) == 0xC) {
+				if (!l15) {
+					ax = 0;
+					c.s16(g_frameCounter, 0);
+					l15 = 1;
+					c.s8(g_introStep, 1);
+					c.s8(g_leaveRoom, 0);
+				}
+				c.callRegs(21, 0x3CE3, true, r, Args().w(0x142).w(0x244A).w(0x142).w(0x3251).w(0x17).w(0x15E).w(0x1C6).w(0x14E)); // IntroScene
+			} else if ((ax & 0xFF) == 0xD) {
+				if (!l16) {
+					ax = 0;
+					c.s16(g_frameCounter, 0);
+					l16 = 1;
+					c.s8(g_introStep, 1);
+					c.s8(g_leaveRoom, 0);
+				}
+				c.callRegs(21, 0x3CE3, true, r, Args().w(0x142).w(0x583E).w(0x142).w(0x702D).w(0x13).w(0x156).w(0x1CD).w(0x14E)); // IntroScene
+			} else if ((ax & 0xFF) == 0xE) {
+				if (!l17) {
+					ax = 0;
+					c.s16(g_frameCounter, 0);
+					l17 = 1;
+					c.s8(g_introStep, 1);
+					c.s8(g_leaveRoom, 0);
+				}
+				c.callRegs(21, 0x3CE3, true, r, Args().w(0x143).w(0xDE54).w(0x142).w(0x933B).w(0xC).w(0x156).w(0x1BD).w(0x163)); // IntroScene
+			}
+			if (c.g16(g_timerTicks) > 0xF9B) {
 				l9 = 6;
+			} else if (c.g16(g_timerTicks) > 0xE6B) {
+				l9 = 5;
+			} else if (c.g16(g_timerTicks) > 0xDAC) {
+				l9 = 0xE;
+			} else if (c.g16(g_timerTicks) > 0xC3A) {
+				l9 = 0xD;
+			} else if (c.g16(g_timerTicks) > 0xA97) {
+				l9 = 0xC;
+			} else if (c.g16(g_timerTicks) > 0x885) {
+				l9 = 3;
+			} else if (c.g16(g_timerTicks) > 0x802) {
+				l9 = 0xB;
+			} else if (c.g16(g_timerTicks) > 0x740) {
+				l9 = 0xA;
+			} else if (c.g16(g_timerTicks) > 0x63F) {
+				l9 = 2;
+			} else if (c.g16(g_timerTicks) > 0x578) {
+				l9 = 9;
+			} else if (c.g16(g_timerTicks) > 0x42D) {
+				l9 = 1;
+			} else if (c.g16(g_timerTicks) > 0x370) {
+				l9 = 8;
+			} else if (c.g16(g_timerTicks) > 0x2D8) {
+				l9 = 7;
 			}
 			if (c.g16(g_timerTicks) > 0xFF0) break;
 			if (!c.g8(g_quit + 1)) continue;
@@ -19461,29 +18671,7 @@ void Intro(Ctx &c) {
 		if (!c.g8(g_quit + 1)) {
 			for (;;) {
 				ax = l9;
-				if ((ax & 0xFF) != 3) {
-					if ((ax & 0xFF) != 1) {
-						if ((ax & 0xFF) == 2) {
-							if (!lB) {
-								c.s8(g_leaveRoom, 0);
-								ax = 0;
-								c.s16(g_frameCounter, 0);
-								lB = 1;
-								c.s8(g_introStep, 1);
-							}
-							c.callRegs(21, 0x3E4D, true, r, Args().w(0x142).w(0xC41A).w(0x142).w(0xE301).w(0x25).w(0xDD).w(0x27).w(0x14F)); // IntroFrame
-						}
-					} else {
-						if (!lA) {
-							c.s8(g_leaveRoom, 0);
-							ax = 0;
-							c.s16(g_frameCounter, 0);
-							lA = 1;
-							c.s8(g_introStep, 1);
-						}
-						c.callRegs(21, 0x3E4D, true, r, Args().w(0x142).w(0x9F48).w(0x142).w(0xAA3F).w(0xF).w(0xDD).w(0x1A).w(0x14F)); // IntroFrame
-					}
-				} else {
+				if ((ax & 0xFF) == 3) {
 					if (!lC) {
 						c.s8(g_leaveRoom, 0);
 						ax = 0;
@@ -19492,23 +18680,35 @@ void Intro(Ctx &c) {
 						c.s8(g_introStep, 1);
 					}
 					c.callRegs(21, 0x3E4D, true, r, Args().w(0x142).w(0xEE84).w(0x143).w(0x223).w(0x25).w(0xDC).w(0x44).w(0x14F)); // IntroFrame
+				} else if ((ax & 0xFF) == 1) {
+					if (!lA) {
+						c.s8(g_leaveRoom, 0);
+						ax = 0;
+						c.s16(g_frameCounter, 0);
+						lA = 1;
+						c.s8(g_introStep, 1);
+					}
+					c.callRegs(21, 0x3E4D, true, r, Args().w(0x142).w(0x9F48).w(0x142).w(0xAA3F).w(0xF).w(0xDD).w(0x1A).w(0x14F)); // IntroFrame
+				} else if ((ax & 0xFF) == 2) {
+					if (!lB) {
+						c.s8(g_leaveRoom, 0);
+						ax = 0;
+						c.s16(g_frameCounter, 0);
+						lB = 1;
+						c.s8(g_introStep, 1);
+					}
+					c.callRegs(21, 0x3E4D, true, r, Args().w(0x142).w(0xC41A).w(0x142).w(0xE301).w(0x25).w(0xDD).w(0x27).w(0x14F)); // IntroFrame
 				}
 				c.callRegs(4, 0x2C36, true, r, Args().w(2).w(1).w(7)); // AnimDecodeFrame
 				l1 = ax & 0xFF;
-				if (c.g16(g_timerTicks) <= 0xBB8) {
-					if (c.g16(g_timerTicks) <= 0x7D0) {
-						if (c.g16(g_timerTicks) <= 0x3E8) {
-							if (c.g16(g_timerTicks) > 0) {
-								l9 = 1;
-							}
-						} else {
-							l9 = 2;
-						}
-					} else {
-						l9 = 3;
-					}
-				} else {
+				if (c.g16(g_timerTicks) > 0xBB8) {
 					l9 = 4;
+				} else if (c.g16(g_timerTicks) > 0x7D0) {
+					l9 = 3;
+				} else if (c.g16(g_timerTicks) > 0x3E8) {
+					l9 = 2;
+				} else if (c.g16(g_timerTicks) > 0) {
+					l9 = 1;
 				}
 				if (l1) break;
 			}
@@ -19516,51 +18716,7 @@ void Intro(Ctx &c) {
 		if (!c.g8(g_quit + 1)) {
 			for (;;) {
 				ax = l9;
-				if ((ax & 0xFF) != 3) {
-					if ((ax & 0xFF) != 5) {
-						if ((ax & 0xFF) != 6) {
-							if ((ax & 0xFF) != 4) {
-								if ((ax & 0xFF) == 2) {
-									if (!lB) {
-										c.s8(g_leaveRoom, 0);
-										ax = 0;
-										c.s16(g_frameCounter, 0);
-										lB = 1;
-										c.s8(g_introStep, 1);
-									}
-									c.callRegs(21, 0x3E4D, true, r, Args().w(0x142).w(0xC41A).w(0x142).w(0xE301).w(0x25).w(0xDD).w(0x27).w(0x14F)); // IntroFrame
-								}
-							} else {
-								if (!lD) {
-									c.s8(g_leaveRoom, 0);
-									ax = 0;
-									c.s16(g_frameCounter, 0);
-									lD = 1;
-									c.s8(g_introStep, 1);
-								}
-								c.callRegs(21, 0x3E4D, true, r, Args().w(0x143).w(0x824).w(0x143).w(0xF24).w(0x3B).w(0xDD).w(0x23).w(0x102)); // IntroFrame
-							}
-						} else {
-							if (!lF) {
-								c.s8(g_leaveRoom, 0);
-								ax = 0;
-								c.s16(g_frameCounter, 0);
-								lF = 1;
-								c.s8(g_introStep, 1);
-							}
-							c.callRegs(21, 0x3E4D, true, r, Args().w(0x143).w(0xD3E5).w(0x143).w(0x7196).w(0x26).w(0xDD).w(0x1F).w(0xF1)); // IntroFrame
-						}
-					} else {
-						if (!lE) {
-							c.s8(g_leaveRoom, 0);
-							ax = 0;
-							c.s16(g_frameCounter, 0);
-							lE = 1;
-							c.s8(g_introStep, 1);
-						}
-						c.callRegs(21, 0x3E4D, true, r, Args().w(0x143).w(0x5DF9).w(0x143).w(0xF8A7).w(0x38).w(0xDC).w(0x17).w(0x129)); // IntroFrame
-					}
-				} else {
+				if ((ax & 0xFF) == 3) {
 					if (!lC) {
 						c.s8(g_leaveRoom, 0);
 						ax = 0;
@@ -19569,27 +18725,55 @@ void Intro(Ctx &c) {
 						c.s8(g_introStep, 1);
 					}
 					c.callRegs(21, 0x3E4D, true, r, Args().w(0x142).w(0xEE84).w(0x143).w(0x223).w(0x25).w(0xDC).w(0x44).w(0x14F)); // IntroFrame
+				} else if ((ax & 0xFF) == 5) {
+					if (!lE) {
+						c.s8(g_leaveRoom, 0);
+						ax = 0;
+						c.s16(g_frameCounter, 0);
+						lE = 1;
+						c.s8(g_introStep, 1);
+					}
+					c.callRegs(21, 0x3E4D, true, r, Args().w(0x143).w(0x5DF9).w(0x143).w(0xF8A7).w(0x38).w(0xDC).w(0x17).w(0x129)); // IntroFrame
+				} else if ((ax & 0xFF) == 6) {
+					if (!lF) {
+						c.s8(g_leaveRoom, 0);
+						ax = 0;
+						c.s16(g_frameCounter, 0);
+						lF = 1;
+						c.s8(g_introStep, 1);
+					}
+					c.callRegs(21, 0x3E4D, true, r, Args().w(0x143).w(0xD3E5).w(0x143).w(0x7196).w(0x26).w(0xDD).w(0x1F).w(0xF1)); // IntroFrame
+				} else if ((ax & 0xFF) == 4) {
+					if (!lD) {
+						c.s8(g_leaveRoom, 0);
+						ax = 0;
+						c.s16(g_frameCounter, 0);
+						lD = 1;
+						c.s8(g_introStep, 1);
+					}
+					c.callRegs(21, 0x3E4D, true, r, Args().w(0x143).w(0x824).w(0x143).w(0xF24).w(0x3B).w(0xDD).w(0x23).w(0x102)); // IntroFrame
+				} else if ((ax & 0xFF) == 2) {
+					if (!lB) {
+						c.s8(g_leaveRoom, 0);
+						ax = 0;
+						c.s16(g_frameCounter, 0);
+						lB = 1;
+						c.s8(g_introStep, 1);
+					}
+					c.callRegs(21, 0x3E4D, true, r, Args().w(0x142).w(0xC41A).w(0x142).w(0xE301).w(0x25).w(0xDD).w(0x27).w(0x14F)); // IntroFrame
 				}
 				c.callRegs(4, 0x2C36, true, r, Args().w(3).w(1).w(7)); // AnimDecodeFrame
 				l1 = ax & 0xFF;
-				if (c.g16(g_timerTicks) <= 0x1388) {
-					if (c.g16(g_timerTicks) <= 0xFA0) {
-						if (c.g16(g_timerTicks) <= 0xBB8) {
-							if (c.g16(g_timerTicks) <= 0x7D0) {
-								if (c.g16(g_timerTicks) > 0x3E8) {
-									l9 = 2;
-								}
-							} else {
-								l9 = 3;
-							}
-						} else {
-							l9 = 4;
-						}
-					} else {
-						l9 = 5;
-					}
-				} else {
+				if (c.g16(g_timerTicks) > 0x1388) {
 					l9 = 6;
+				} else if (c.g16(g_timerTicks) > 0xFA0) {
+					l9 = 5;
+				} else if (c.g16(g_timerTicks) > 0xBB8) {
+					l9 = 4;
+				} else if (c.g16(g_timerTicks) > 0x7D0) {
+					l9 = 3;
+				} else if (c.g16(g_timerTicks) > 0x3E8) {
+					l9 = 2;
 				}
 				if (l1) break;
 			}
@@ -19600,29 +18784,7 @@ void Intro(Ctx &c) {
 			c.callRegs(4, 0x2765, true, r, Args().w(3).w(0x802).w(0x673C)); // AnimLoad
 			for (;;) {
 				ax = l9;
-				if ((ax & 0xFF) != 5) {
-					if ((ax & 0xFF) != 6) {
-						if ((ax & 0xFF) == 7) {
-							if (!l10) {
-								c.s8(g_leaveRoom, 0);
-								ax = 0;
-								c.s16(g_frameCounter, 0);
-								l10 = 1;
-								c.s8(g_introStep, 1);
-							}
-							c.callRegs(21, 0x3E4D, true, r, Args().w(0x144).w(0x1F7E).w(0x143).w(0x655F).w(0x22).w(0xDD).w(0x23).w(0xF2)); // IntroFrame
-						}
-					} else {
-						if (!lF) {
-							c.s8(g_leaveRoom, 0);
-							ax = 0;
-							c.s16(g_frameCounter, 0);
-							lF = 1;
-							c.s8(g_introStep, 1);
-						}
-						c.callRegs(21, 0x3E4D, true, r, Args().w(0x143).w(0xD3E5).w(0x143).w(0x7196).w(0x26).w(0xDD).w(0x1F).w(0xF1)); // IntroFrame
-					}
-				} else {
+				if ((ax & 0xFF) == 5) {
 					if (!lE) {
 						c.s8(g_leaveRoom, 0);
 						ax = 0;
@@ -19631,19 +18793,33 @@ void Intro(Ctx &c) {
 						c.s8(g_introStep, 1);
 					}
 					c.callRegs(21, 0x3E4D, true, r, Args().w(0x143).w(0x5DF9).w(0x143).w(0xF8A7).w(0x38).w(0xDC).w(0x17).w(0x129)); // IntroFrame
+				} else if ((ax & 0xFF) == 6) {
+					if (!lF) {
+						c.s8(g_leaveRoom, 0);
+						ax = 0;
+						c.s16(g_frameCounter, 0);
+						lF = 1;
+						c.s8(g_introStep, 1);
+					}
+					c.callRegs(21, 0x3E4D, true, r, Args().w(0x143).w(0xD3E5).w(0x143).w(0x7196).w(0x26).w(0xDD).w(0x1F).w(0xF1)); // IntroFrame
+				} else if ((ax & 0xFF) == 7) {
+					if (!l10) {
+						c.s8(g_leaveRoom, 0);
+						ax = 0;
+						c.s16(g_frameCounter, 0);
+						l10 = 1;
+						c.s8(g_introStep, 1);
+					}
+					c.callRegs(21, 0x3E4D, true, r, Args().w(0x144).w(0x1F7E).w(0x143).w(0x655F).w(0x22).w(0xDD).w(0x23).w(0xF2)); // IntroFrame
 				}
 				c.callRegs(4, 0x2C36, true, r, Args().w(3).w(1).w(7)); // AnimDecodeFrame
 				l1 = ax & 0xFF;
-				if (c.g16(g_timerTicks) <= 0x1770) {
-					if (c.g16(g_timerTicks) <= 0x1388) {
-						if (c.g16(g_timerTicks) > 0xFA0) {
-							l9 = 5;
-						}
-					} else {
-						l9 = 6;
-					}
-				} else {
+				if (c.g16(g_timerTicks) > 0x1770) {
 					l9 = 7;
+				} else if (c.g16(g_timerTicks) > 0x1388) {
+					l9 = 6;
+				} else if (c.g16(g_timerTicks) > 0xFA0) {
+					l9 = 5;
 				}
 				if (l1) break;
 			}
@@ -19809,29 +18985,77 @@ void Intro(Ctx &c) {
 				}
 				l8 = c.g16(g_timerTicks);
 				ax = l8;
-				if (ax < 0x3B2) {
+				if (ax >= 0x3B2) {
+					if (ax > 0x5D4) goto L_519A;
+					c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // DrawObjectToScreen
+					si = (uint16_t)c.cpu.r[R_SI];
+				} else {
 L_519A:
-					if (ax < 0x5F8) {
+					if (ax >= 0x5F8) {
+						if (ax > 0x6D3) goto L_51B1;
+						c.callFar(24, 0x16D0, Args().p(c.ds(g_hero))); // DrawObjectToScreen
+						si = (uint16_t)c.cpu.r[R_SI];
+					} else {
 L_51B1:
-						if (ax < 0x6F7) {
+						if (ax >= 0x6F7) {
+							if (ax > 0x779) goto L_51C8;
+							c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0xA65))); // DrawObjectToScreen
+							si = (uint16_t)c.cpu.r[R_SI];
+						} else {
 L_51C8:
-							if (ax < 0x789) {
+							if (ax >= 0x789) {
+								if (ax > 0xAE0) goto L_51DF;
+								c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0xDDC))); // DrawObjectToScreen
+								si = (uint16_t)c.cpu.r[R_SI];
+							} else {
 L_51DF:
-								if (ax < 0x888) {
+								if (ax >= 0x888) {
+									if (ax > 0xAE0) goto L_51F6;
+									c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x14CA))); // DrawObjectToScreen
+									si = (uint16_t)c.cpu.r[R_SI];
+								} else {
 L_51F6:
-									if (ax < 0xB05) {
+									if (ax >= 0xB05) {
+										if (ax > 0xC3A) goto L_520D;
+										c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x1F2F))); // DrawObjectToScreen
+										si = (uint16_t)c.cpu.r[R_SI];
+									} else {
 L_520D:
-										if (ax < 0xC5E) {
+										if (ax >= 0xC5E) {
+											if (ax > 0xCF0) goto L_5224;
+											c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x1841))); // DrawObjectToScreen
+											si = (uint16_t)c.cpu.r[R_SI];
+										} else {
 L_5224:
-											if (ax < 0xD27) {
+											if (ax >= 0xD27) {
+												if (ax > 0xD94) goto L_523A;
+												c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x22A6))); // DrawObjectToScreen
+												si = (uint16_t)c.cpu.r[R_SI];
+											} else {
 L_523A:
-												if (ax < 0xDA6) {
+												if (ax >= 0xDA6) {
+													if (ax > 0xE93) goto L_5250;
+													c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x261D))); // DrawObjectToScreen
+													si = (uint16_t)c.cpu.r[R_SI];
+												} else {
 L_5250:
-													if (ax < 0xEC9) {
+													if (ax >= 0xEC9) {
+														if (ax > 0x1090) goto L_5266;
+														c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // DrawObjectToScreen
+														si = (uint16_t)c.cpu.r[R_SI];
+													} else {
 L_5266:
-														if (ax < 0x10B5) {
+														if (ax >= 0x10B5) {
+															if (ax > 0x13FA) goto L_527C;
+															c.callFar(24, 0x16D0, Args().p(c.ds(g_hero))); // DrawObjectToScreen
+															si = (uint16_t)c.cpu.r[R_SI];
+														} else {
 L_527C:
-															if (ax < 0x141E) {
+															if (ax >= 0x141E) {
+																if (ax > 0x1578) goto L_5292;
+																c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x1BB8))); // DrawObjectToScreen
+																si = (uint16_t)c.cpu.r[R_SI];
+															} else {
 L_5292:
 																if (ax < 0x159C) {
 L_52A8:
@@ -19842,118 +19066,148 @@ L_52A8:
 																	c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x1841))); // DrawObjectToScreen
 																	si = (uint16_t)c.cpu.r[R_SI];
 																}
-															} else {
-																if (ax > 0x1578) goto L_5292;
-																c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x1BB8))); // DrawObjectToScreen
-																si = (uint16_t)c.cpu.r[R_SI];
 															}
-														} else {
-															if (ax > 0x13FA) goto L_527C;
-															c.callFar(24, 0x16D0, Args().p(c.ds(g_hero))); // DrawObjectToScreen
-															si = (uint16_t)c.cpu.r[R_SI];
 														}
-													} else {
-														if (ax > 0x1090) goto L_5266;
-														c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // DrawObjectToScreen
-														si = (uint16_t)c.cpu.r[R_SI];
 													}
-												} else {
-													if (ax > 0xE93) goto L_5250;
-													c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x261D))); // DrawObjectToScreen
-													si = (uint16_t)c.cpu.r[R_SI];
 												}
-											} else {
-												if (ax > 0xD94) goto L_523A;
-												c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x22A6))); // DrawObjectToScreen
-												si = (uint16_t)c.cpu.r[R_SI];
 											}
-										} else {
-											if (ax > 0xCF0) goto L_5224;
-											c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x1841))); // DrawObjectToScreen
-											si = (uint16_t)c.cpu.r[R_SI];
 										}
-									} else {
-										if (ax > 0xC3A) goto L_520D;
-										c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x1F2F))); // DrawObjectToScreen
-										si = (uint16_t)c.cpu.r[R_SI];
 									}
-								} else {
-									if (ax > 0xAE0) goto L_51F6;
-									c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x14CA))); // DrawObjectToScreen
-									si = (uint16_t)c.cpu.r[R_SI];
 								}
-							} else {
-								if (ax > 0xAE0) goto L_51DF;
-								c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0xDDC))); // DrawObjectToScreen
-								si = (uint16_t)c.cpu.r[R_SI];
 							}
-						} else {
-							if (ax > 0x779) goto L_51C8;
-							c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0xA65))); // DrawObjectToScreen
-							si = (uint16_t)c.cpu.r[R_SI];
 						}
-					} else {
-						if (ax > 0x6D3) goto L_51B1;
-						c.callFar(24, 0x16D0, Args().p(c.ds(g_hero))); // DrawObjectToScreen
-						si = (uint16_t)c.cpu.r[R_SI];
 					}
-				} else {
-					if (ax > 0x5D4) goto L_519A;
-					c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // DrawObjectToScreen
-					si = (uint16_t)c.cpu.r[R_SI];
 				}
 				ax = l8;
-				if (ax < 0x72E) {
+				if (ax >= 0x72E) {
+					if (ax > 0x749) goto L_52C6;
+					l3 = 1;
+				} else {
 L_52C6:
-					if (ax < 0x75B) {
+					if (ax >= 0x75B) {
+						if (ax > 0x789) goto L_52D7;
+						l3 = 1;
+					} else {
 L_52D7:
-						if (ax < 0x888) {
+						if (ax >= 0x888) {
+							if (ax > 0x89A) goto L_52E8;
+							l3 = 1;
+						} else {
 L_52E8:
-							if (ax < 0x8B5) {
+							if (ax >= 0x8B5) {
+								if (ax > 0x8D0) goto L_52F9;
+								l3 = 1;
+							} else {
 L_52F9:
-								if (ax < 0x950) {
+								if (ax >= 0x950) {
+									if (ax > 0x962) goto L_530A;
+									l3 = 1;
+								} else {
 L_530A:
-									if (ax < 0xABC) {
+									if (ax >= 0xABC) {
+										if (ax > 0xAF2) goto L_531B;
+										l3 = 1;
+									} else {
 L_531B:
-										if (ax < 0xC28) {
+										if (ax >= 0xC28) {
+											if (ax > 0xC4C) goto L_532C;
+											l3 = 1;
+										} else {
 L_532C:
-											if (ax < 0xCCC) {
+											if (ax >= 0xCCC) {
+												if (ax > 0xD14) goto L_533D;
+												l3 = 1;
+											} else {
 L_533D:
-												if (ax < 0xE80) {
+												if (ax >= 0xE80) {
+													if (ax > 0xEDB) goto L_534E;
+													l3 = 1;
+												} else {
 L_534E:
-													if (ax < 0x1011) {
+													if (ax >= 0x1011) {
+														if (ax > 0x1023) goto L_535F;
+														l3 = 1;
+													} else {
 L_535F:
-														if (ax < 0x103E) {
+														if (ax >= 0x103E) {
+															if (ax > 0x10AB) goto L_5370;
+															l3 = 1;
+														} else {
 L_5370:
-															if (ax < 0x11A1) {
+															if (ax >= 0x11A1) {
+																if (ax > 0x11AA) goto L_5381;
+																l3 = 1;
+															} else {
 L_5381:
-																if (ax < 0x11BC) {
+																if (ax >= 0x11BC) {
+																	if (ax > 0x11D8) goto L_5392;
+																	l3 = 1;
+																} else {
 L_5392:
-																	if (ax < 0x1221) {
+																	if (ax >= 0x1221) {
+																		if (ax > 0x122A) goto L_53A3;
+																		l3 = 1;
+																	} else {
 L_53A3:
-																		if (ax < 0x123C) {
+																		if (ax >= 0x123C) {
+																			if (ax > 0x124E) goto L_53B4;
+																			l3 = 1;
+																		} else {
 L_53B4:
-																			if (ax < 0x12C4) {
+																			if (ax >= 0x12C4) {
+																				if (ax > 0x12E9) goto L_53C5;
+																				l3 = 1;
+																			} else {
 L_53C5:
-																				if (ax < 0x130D) {
+																				if (ax >= 0x130D) {
+																					if (ax > 0x1332) goto L_53D6;
+																					l3 = 1;
+																				} else {
 L_53D6:
-																					if (ax < 0x138D) {
+																					if (ax >= 0x138D) {
+																						if (ax > 0x13D5) goto L_53E7;
+																						l3 = 1;
+																					} else {
 L_53E7:
-																						if (ax < 0x13E8) {
+																						if (ax >= 0x13E8) {
+																							if (ax > 0x140C) goto L_53F8;
+																							l3 = 1;
+																						} else {
 L_53F8:
-																							if (ax < 0x1566) {
+																							if (ax >= 0x1566) {
+																								if (ax > 0x15AF) goto L_5409;
+																								l3 = 1;
+																							} else {
 L_5409:
-																								if (ax < 0x16AD) {
+																								if (ax >= 0x16AD) {
+																									if (ax > 0x16B6) goto L_5419;
+																									l3 = 1;
+																								} else {
 L_5419:
-																									if (ax < 0x16C9) {
+																									if (ax >= 0x16C9) {
+																										if (ax > 0x16D2) goto L_5429;
+																										l3 = 1;
+																									} else {
 L_5429:
-																										if (ax < 0x16ED) {
+																										if (ax >= 0x16ED) {
+																											if (ax > 0x1708) goto L_5439;
+																											l3 = 1;
+																										} else {
 L_5439:
-																											if (ax < 0x1887) {
+																											if (ax >= 0x1887) {
+																												if (ax > 0x188F) goto L_5449;
+																												l3 = 1;
+																											} else {
 L_5449:
-																												if (ax < 0x1973) {
+																												if (ax >= 0x1973) {
+																													if (ax > 0x197C) goto L_5459;
+																													l3 = 1;
+																												} else {
 L_5459:
-																													if (ax < 0x198E) {
+																													if (ax >= 0x198E) {
+																														if (ax > 0x19CE) goto L_5469;
+																														l3 = 1;
+																													} else {
 L_5469:
 																														if (ax < 0x1BA7) {
 L_5479:
@@ -19966,194 +19220,242 @@ L_5479:
 																															if (ax > 0x1BBA) goto L_5479;
 																															l3 = 1;
 																														}
-																													} else {
-																														if (ax > 0x19CE) goto L_5469;
-																														l3 = 1;
 																													}
-																												} else {
-																													if (ax > 0x197C) goto L_5459;
-																													l3 = 1;
 																												}
-																											} else {
-																												if (ax > 0x188F) goto L_5449;
-																												l3 = 1;
 																											}
-																										} else {
-																											if (ax > 0x1708) goto L_5439;
-																											l3 = 1;
 																										}
-																									} else {
-																										if (ax > 0x16D2) goto L_5429;
-																										l3 = 1;
 																									}
-																								} else {
-																									if (ax > 0x16B6) goto L_5419;
-																									l3 = 1;
 																								}
-																							} else {
-																								if (ax > 0x15AF) goto L_5409;
-																								l3 = 1;
 																							}
-																						} else {
-																							if (ax > 0x140C) goto L_53F8;
-																							l3 = 1;
 																						}
-																					} else {
-																						if (ax > 0x13D5) goto L_53E7;
-																						l3 = 1;
 																					}
-																				} else {
-																					if (ax > 0x1332) goto L_53D6;
-																					l3 = 1;
 																				}
-																			} else {
-																				if (ax > 0x12E9) goto L_53C5;
-																				l3 = 1;
 																			}
-																		} else {
-																			if (ax > 0x124E) goto L_53B4;
-																			l3 = 1;
 																		}
-																	} else {
-																		if (ax > 0x122A) goto L_53A3;
-																		l3 = 1;
 																	}
-																} else {
-																	if (ax > 0x11D8) goto L_5392;
-																	l3 = 1;
 																}
-															} else {
-																if (ax > 0x11AA) goto L_5381;
-																l3 = 1;
 															}
-														} else {
-															if (ax > 0x10AB) goto L_5370;
-															l3 = 1;
 														}
-													} else {
-														if (ax > 0x1023) goto L_535F;
-														l3 = 1;
 													}
-												} else {
-													if (ax > 0xEDB) goto L_534E;
-													l3 = 1;
 												}
-											} else {
-												if (ax > 0xD14) goto L_533D;
-												l3 = 1;
 											}
-										} else {
-											if (ax > 0xC4C) goto L_532C;
-											l3 = 1;
 										}
-									} else {
-										if (ax > 0xAF2) goto L_531B;
-										l3 = 1;
 									}
-								} else {
-									if (ax > 0x962) goto L_530A;
-									l3 = 1;
 								}
-							} else {
-								if (ax > 0x8D0) goto L_52F9;
-								l3 = 1;
 							}
-						} else {
-							if (ax > 0x89A) goto L_52E8;
-							l3 = 1;
 						}
-					} else {
-						if (ax > 0x789) goto L_52D7;
-						l3 = 1;
 					}
-				} else {
-					if (ax > 0x749) goto L_52C6;
-					l3 = 1;
 				}
 				ax = l8;
-				if (ax < 0x3BA) {
+				if (ax >= 0x3BA) {
+					if (ax > 0x41F) goto L_54A1;
+					l4 = 1;
+				} else {
 L_54A1:
-					if (ax < 0x431) {
+					if (ax >= 0x431) {
+						if (ax > 0x49F) goto L_54B2;
+						l4 = 1;
+					} else {
 L_54B2:
-						if (ax < 0x4BA) {
+						if (ax >= 0x4BA) {
+							if (ax > 0x539) goto L_54C3;
+							l4 = 1;
+						} else {
 L_54C3:
-							if (ax < 0x55E) {
+							if (ax >= 0x55E) {
+								if (ax > 0x5C2) goto L_54D4;
+								l4 = 1;
+							} else {
 L_54D4:
-								if (ax < 0x5F8) {
+								if (ax >= 0x5F8) {
+									if (ax > 0x641) goto L_54E5;
+									l4 = 1;
+								} else {
 L_54E5:
-									if (ax < 0x65C) {
+									if (ax >= 0x65C) {
+										if (ax > 0x69C) goto L_54F6;
+										l4 = 1;
+									} else {
 L_54F6:
-										if (ax < 0x6AE) {
+										if (ax >= 0x6AE) {
+											if (ax > 0x71C) goto L_5507;
+											l4 = 1;
+										} else {
 L_5507:
-											if (ax < 0x789) {
+											if (ax >= 0x789) {
+												if (ax > 0x792) goto L_5518;
+												l4 = 1;
+											} else {
 L_5518:
-												if (ax < 0x7A4) {
+												if (ax >= 0x7A4) {
+													if (ax > 0x7ED) goto L_5529;
+													l4 = 1;
+												} else {
 L_5529:
-													if (ax < 0x811) {
+													if (ax >= 0x811) {
+														if (ax > 0x875) goto L_553A;
+														l4 = 1;
+													} else {
 L_553A:
-														if (ax < 0x8E3) {
+														if (ax >= 0x8E3) {
+															if (ax > 0x8F5) goto L_554B;
+															l4 = 1;
+														} else {
 L_554B:
-															if (ax < 0x919) {
+															if (ax >= 0x919) {
+																if (ax > 0x92B) goto L_555C;
+																l4 = 1;
+															} else {
 L_555C:
-																if (ax < 0x9AB) {
+																if (ax >= 0x9AB) {
+																	if (ax > 0xA0F) goto L_556D;
+																	l4 = 1;
+																} else {
 L_556D:
-																	if (ax < 0xA2A) {
+																	if (ax >= 0xA2A) {
+																		if (ax > 0xAAA) goto L_557E;
+																		l4 = 1;
+																	} else {
 L_557E:
-																		if (ax < 0xB05) {
+																		if (ax >= 0xB05) {
+																			if (ax > 0xB0E) goto L_558F;
+																			l4 = 1;
+																		} else {
 L_558F:
-																			if (ax < 0xB29) {
+																			if (ax >= 0xB29) {
+																				if (ax > 0xB44) goto L_55A0;
+																				l4 = 1;
+																			} else {
 L_55A0:
-																				if (ax < 0xB60) {
+																				if (ax >= 0xB60) {
+																					if (ax > 0xB7B) goto L_55B1;
+																					l4 = 1;
+																				} else {
 L_55B1:
-																					if (ax < 0xB8D) {
+																					if (ax >= 0xB8D) {
+																						if (ax > 0xBF1) goto L_55C2;
+																						l4 = 1;
+																					} else {
 L_55C2:
-																						if (ax < 0xC5E) {
+																						if (ax >= 0xC5E) {
+																							if (ax > 0xC7A) goto L_55D3;
+																							l4 = 1;
+																						} else {
 L_55D3:
-																							if (ax < 0xC8C) {
+																							if (ax >= 0xC8C) {
+																								if (ax > 0xCB9) goto L_55E4;
+																								l4 = 1;
+																							} else {
 L_55E4:
-																								if (ax < 0xD27) {
+																								if (ax >= 0xD27) {
+																									if (ax > 0xD82) goto L_55F5;
+																									l4 = 1;
+																								} else {
 L_55F5:
-																									if (ax < 0xD9D) {
+																									if (ax >= 0xD9D) {
+																										if (ax > 0xE13) goto L_5606;
+																										l4 = 1;
+																									} else {
 L_5606:
-																										if (ax < 0xF00) {
+																										if (ax >= 0xF00) {
+																											if (ax > 0xF49) goto L_5617;
+																											l4 = 1;
+																										} else {
 L_5617:
-																											if (ax < 0xF64) {
+																											if (ax >= 0xF64) {
+																												if (ax > 0xFC8) goto L_5628;
+																												l4 = 1;
+																											} else {
 L_5628:
-																												if (ax < 0x10B5) {
+																												if (ax >= 0x10B5) {
+																													if (ax > 0x10D0) goto L_5639;
+																													l4 = 1;
+																												} else {
 L_5639:
-																													if (ax < 0x10E2) {
+																													if (ax >= 0x10E2) {
+																														if (ax > 0x1110) goto L_564A;
+																														l4 = 1;
+																													} else {
 L_564A:
-																														if (ax < 0x1122) {
+																														if (ax >= 0x1122) {
+																															if (ax > 0x117D) goto L_565B;
+																															l4 = 1;
+																														} else {
 L_565B:
-																															if (ax < 0x11EA) {
+																															if (ax >= 0x11EA) {
+																																if (ax > 0x11F3) goto L_566C;
+																																l4 = 1;
+																															} else {
 L_566C:
-																																if (ax < 0x1205) {
+																																if (ax >= 0x1205) {
+																																	if (ax > 0x120E) goto L_567D;
+																																	l4 = 1;
+																																} else {
 L_567D:
-																																	if (ax < 0x1269) {
+																																	if (ax >= 0x1269) {
+																																		if (ax > 0x127C) goto L_568E;
+																																		l4 = 1;
+																																	} else {
 L_568E:
-																																		if (ax < 0x128E) {
+																																		if (ax >= 0x128E) {
+																																			if (ax > 0x124E) goto L_569F;
+																																			l4 = 1;
+																																		} else {
 L_569F:
-																																			if (ax < 0x1344) {
+																																			if (ax >= 0x1344) {
+																																				if (ax > 0x137A) goto L_56B0;
+																																				l4 = 1;
+																																			} else {
 L_56B0:
-																																				if (ax < 0x141E) {
+																																				if (ax >= 0x141E) {
+																																					if (ax > 0x150B) goto L_56C1;
+																																					l4 = 1;
+																																				} else {
 L_56C1:
-																																					if (ax < 0x159C) {
+																																					if (ax >= 0x159C) {
+																																						if (ax > 0x1652) goto L_56D2;
+																																						l4 = 1;
+																																					} else {
 L_56D2:
-																																						if (ax < 0x171B) {
+																																						if (ax >= 0x171B) {
+																																							if (ax > 0x172D) goto L_56E3;
+																																							l4 = 1;
+																																						} else {
 L_56E3:
-																																							if (ax < 0x1751) {
+																																							if (ax >= 0x1751) {
+																																								if (ax > 0x182C) goto L_56F4;
+																																								l4 = 1;
+																																							} else {
 L_56F4:
-																																								if (ax < 0x1899) {
+																																								if (ax >= 0x1899) {
+																																									if (ax > 0x194F) goto L_5704;
+																																									l4 = 1;
+																																								} else {
 L_5704:
-																																									if (ax < 0x19E0) {
+																																									if (ax >= 0x19E0) {
+																																										if (ax > 0x19F3) goto L_5714;
+																																										l4 = 1;
+																																									} else {
 L_5714:
-																																										if (ax < 0x1A29) {
+																																										if (ax >= 0x1A29) {
+																																											if (ax > 0x1AD6) goto L_5724;
+																																											l4 = 1;
+																																										} else {
 L_5724:
-																																											if (ax < 0x1AF1) {
+																																											if (ax >= 0x1AF1) {
+																																												if (ax > 0x1B1F) goto L_5734;
+																																												l4 = 1;
+																																											} else {
 L_5734:
-																																												if (ax < 0x1B3A) {
+																																												if (ax >= 0x1B3A) {
+																																													if (ax > 0x1B43) goto L_5744;
+																																													l4 = 1;
+																																												} else {
 L_5744:
-																																													if (ax < 0x1B5F) {
+																																													if (ax >= 0x1B5F) {
+																																														if (ax > 0x1B7A) goto L_5754;
+																																														l4 = 1;
+																																													} else {
 L_5754:
 																																														if (ax < 0x1B3A) {
 L_5764:
@@ -20166,173 +19468,47 @@ L_5764:
 																																															if (ax > 0x1B43) goto L_5764;
 																																															l4 = 1;
 																																														}
-																																													} else {
-																																														if (ax > 0x1B7A) goto L_5754;
-																																														l4 = 1;
 																																													}
-																																												} else {
-																																													if (ax > 0x1B43) goto L_5744;
-																																													l4 = 1;
 																																												}
-																																											} else {
-																																												if (ax > 0x1B1F) goto L_5734;
-																																												l4 = 1;
 																																											}
-																																										} else {
-																																											if (ax > 0x1AD6) goto L_5724;
-																																											l4 = 1;
 																																										}
-																																									} else {
-																																										if (ax > 0x19F3) goto L_5714;
-																																										l4 = 1;
 																																									}
-																																								} else {
-																																									if (ax > 0x194F) goto L_5704;
-																																									l4 = 1;
 																																								}
-																																							} else {
-																																								if (ax > 0x182C) goto L_56F4;
-																																								l4 = 1;
 																																							}
-																																						} else {
-																																							if (ax > 0x172D) goto L_56E3;
-																																							l4 = 1;
 																																						}
-																																					} else {
-																																						if (ax > 0x1652) goto L_56D2;
-																																						l4 = 1;
 																																					}
-																																				} else {
-																																					if (ax > 0x150B) goto L_56C1;
-																																					l4 = 1;
 																																				}
-																																			} else {
-																																				if (ax > 0x137A) goto L_56B0;
-																																				l4 = 1;
 																																			}
-																																		} else {
-																																			if (ax > 0x124E) goto L_569F;
-																																			l4 = 1;
 																																		}
-																																	} else {
-																																		if (ax > 0x127C) goto L_568E;
-																																		l4 = 1;
 																																	}
-																																} else {
-																																	if (ax > 0x120E) goto L_567D;
-																																	l4 = 1;
 																																}
-																															} else {
-																																if (ax > 0x11F3) goto L_566C;
-																																l4 = 1;
 																															}
-																														} else {
-																															if (ax > 0x117D) goto L_565B;
-																															l4 = 1;
 																														}
-																													} else {
-																														if (ax > 0x1110) goto L_564A;
-																														l4 = 1;
 																													}
-																												} else {
-																													if (ax > 0x10D0) goto L_5639;
-																													l4 = 1;
 																												}
-																											} else {
-																												if (ax > 0xFC8) goto L_5628;
-																												l4 = 1;
 																											}
-																										} else {
-																											if (ax > 0xF49) goto L_5617;
-																											l4 = 1;
 																										}
-																									} else {
-																										if (ax > 0xE13) goto L_5606;
-																										l4 = 1;
 																									}
-																								} else {
-																									if (ax > 0xD82) goto L_55F5;
-																									l4 = 1;
 																								}
-																							} else {
-																								if (ax > 0xCB9) goto L_55E4;
-																								l4 = 1;
 																							}
-																						} else {
-																							if (ax > 0xC7A) goto L_55D3;
-																							l4 = 1;
 																						}
-																					} else {
-																						if (ax > 0xBF1) goto L_55C2;
-																						l4 = 1;
 																					}
-																				} else {
-																					if (ax > 0xB7B) goto L_55B1;
-																					l4 = 1;
 																				}
-																			} else {
-																				if (ax > 0xB44) goto L_55A0;
-																				l4 = 1;
 																			}
-																		} else {
-																			if (ax > 0xB0E) goto L_558F;
-																			l4 = 1;
 																		}
-																	} else {
-																		if (ax > 0xAAA) goto L_557E;
-																		l4 = 1;
 																	}
-																} else {
-																	if (ax > 0xA0F) goto L_556D;
-																	l4 = 1;
 																}
-															} else {
-																if (ax > 0x92B) goto L_555C;
-																l4 = 1;
 															}
-														} else {
-															if (ax > 0x8F5) goto L_554B;
-															l4 = 1;
 														}
-													} else {
-														if (ax > 0x875) goto L_553A;
-														l4 = 1;
 													}
-												} else {
-													if (ax > 0x7ED) goto L_5529;
-													l4 = 1;
 												}
-											} else {
-												if (ax > 0x792) goto L_5518;
-												l4 = 1;
 											}
-										} else {
-											if (ax > 0x71C) goto L_5507;
-											l4 = 1;
 										}
-									} else {
-										if (ax > 0x69C) goto L_54F6;
-										l4 = 1;
 									}
-								} else {
-									if (ax > 0x641) goto L_54E5;
-									l4 = 1;
 								}
-							} else {
-								if (ax > 0x5C2) goto L_54D4;
-								l4 = 1;
 							}
-						} else {
-							if (ax > 0x539) goto L_54C3;
-							l4 = 1;
 						}
-					} else {
-						if (ax > 0x49F) goto L_54B2;
-						l4 = 1;
 					}
-				} else {
-					if (ax > 0x41F) goto L_54A1;
-					l4 = 1;
 				}
 				if (c.g16(g_timerTicks) > 0x1C20) break;
 				if (c.g8(g_quit + 1)) break;
@@ -21666,95 +20842,7 @@ void sub_22_7A51(Ctx &c) {
 L_7A62:
 		ax = c.argB(14);
 		if ((ax & 0xFF) != 0x11) {
-			if ((ax & 0xFF) != 0x22) {
-				if ((ax & 0xFF) == 0x55) {
-					if (c.g8(0xFC22) != 8) {
-						if (!c.g8(g_flags + 0xB)) {
-							ax = c.g8(g_numObjects);
-							di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-							c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43B).w(0x5819).w(0)); // SpriteSetLoad
-							ax = c.g8(g_numObjects);
-							di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-							c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43B).w(0x2B47).w(1)); // SpriteSetLoad
-						} else {
-							ax = c.g8(g_numObjects);
-							di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-							c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43D).w(0x9A81).w(0)); // SpriteSetLoad
-							ax = c.g8(g_numObjects);
-							di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-							c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43D).w(0x6DA1).w(1)); // SpriteSetLoad
-						}
-						c.wb(P(c.argW(12), c.argW(10)), 0, 0xF6);
-						c.wb(P(c.argW(8), c.argW(6)), 0, 0xFE);
-					} else {
-						ax = c.g8(g_numObjects);
-						di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-						c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x436).w(0xC10).w(0)); // SpriteSetLoad
-						c.wb(P(c.argW(12), c.argW(10)), 0, 0);
-						c.wb(P(c.argW(8), c.argW(6)), 0, 0);
-					}
-				} else {
-					if ((ax & 0xFF) != 0x44) {
-						if ((ax & 0xFF) != 0x66) {
-							if ((ax & 0xFF) != 0x77) {
-								if ((ax & 0xFF) == 0x88) {
-									if (!c.g8(g_flags + 0xB)) {
-										if (c.g8(0xFC22) != 8) {
-											ax = c.g8(g_numObjects);
-											di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-											c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43B).w(0xB579).w(0)); // SpriteSetLoad
-											c.wb(P(c.argW(12), c.argW(10)), 0, 0xFF);
-											c.wb(P(c.argW(8), c.argW(6)), 0, 0xFD);
-										} else {
-											ax = c.g8(g_numObjects);
-											di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-											c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x436).w(0x38CA).w(0)); // SpriteSetLoad
-											c.wb(P(c.argW(12), c.argW(10)), 0, 0xFF);
-											c.wb(P(c.argW(8), c.argW(6)), 0, 0);
-										}
-									} else {
-										ax = c.g8(g_numObjects);
-										di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-										c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43D).w(0xE9D2).w(0)); // SpriteSetLoad
-										c.wb(P(c.argW(12), c.argW(10)), 0, 0xFF);
-										c.wb(P(c.argW(8), c.argW(6)), 0, 0xFD);
-									}
-								}
-							} else {
-								ax = c.g8(g_numObjects);
-								di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-								c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43C).w(0x37A6).w(0)); // SpriteSetLoad
-								c.wb(P(c.argW(12), c.argW(10)), 0, 4);
-								c.wb(P(c.argW(8), c.argW(6)), 0, 0xFE);
-							}
-						} else {
-							if (!c.g8(g_flags + 0xB)) {
-								ax = c.g8(g_numObjects);
-								di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-								c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43B).w(0x7467).w(0)); // SpriteSetLoad
-							} else {
-								ax = c.g8(g_numObjects);
-								di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-								c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43D).w(0xA8AE).w(0)); // SpriteSetLoad
-							}
-							c.wb(P(c.argW(12), c.argW(10)), 0, 6);
-							c.wb(P(c.argW(8), c.argW(6)), 0, 0xFD);
-						}
-					} else {
-						if (!c.g8(g_flags + 0xB)) {
-							ax = c.g8(g_numObjects);
-							di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-							c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43B).w(0xF68B).w(0)); // SpriteSetLoad
-						} else {
-							ax = c.g8(g_numObjects);
-							di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-							c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43E).w(0x7B45).w(0)); // SpriteSetLoad
-						}
-						c.wb(P(c.argW(12), c.argW(10)), 0, 0xFC);
-						c.wb(P(c.argW(8), c.argW(6)), 0, 0);
-					}
-				}
-			} else {
+			if ((ax & 0xFF) == 0x22) {
 				ax = c.g8(0xFC22);
 				if ((ax & 0xFF) == 0xD) {
 L_7AF4:
@@ -21766,90 +20854,112 @@ L_7AF4:
 				} else {
 					if ((ax & 0xFF) == 0xF) goto L_7AF4;
 				}
-			}
-		} else {
-			if (c.g8(0xFC22) != 8) {
-				ax = c.g8(g_numObjects);
-				di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-				c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43B).w(0x6640).w(0)); // SpriteSetLoad
-				ax = c.g8(g_numObjects);
-				di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-				c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43A).w(0xFE75).w(1)); // SpriteSetLoad
-				c.wb(P(c.argW(12), c.argW(10)), 0, 0xF1);
-				c.wb(P(c.argW(8), c.argW(6)), 0, 0xFE);
-			} else {
-				ax = c.g8(g_numObjects);
-				di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-				c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x435).w(0xDF56).w(0)); // SpriteSetLoad
-				c.wb(P(c.argW(12), c.argW(10)), 0, 0);
+			} else if ((ax & 0xFF) == 0x55) {
+				if (c.g8(0xFC22) != 8) {
+					if (!c.g8(g_flags + 0xB)) {
+						ax = c.g8(g_numObjects);
+						di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+						c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43B).w(0x5819).w(0)); // SpriteSetLoad
+						ax = c.g8(g_numObjects);
+						di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+						c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43B).w(0x2B47).w(1)); // SpriteSetLoad
+					} else {
+						ax = c.g8(g_numObjects);
+						di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+						c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43D).w(0x9A81).w(0)); // SpriteSetLoad
+						ax = c.g8(g_numObjects);
+						di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+						c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43D).w(0x6DA1).w(1)); // SpriteSetLoad
+					}
+					c.wb(P(c.argW(12), c.argW(10)), 0, 0xF6);
+					c.wb(P(c.argW(8), c.argW(6)), 0, 0xFE);
+				} else {
+					ax = c.g8(g_numObjects);
+					di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+					c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x436).w(0xC10).w(0)); // SpriteSetLoad
+					c.wb(P(c.argW(12), c.argW(10)), 0, 0);
+					c.wb(P(c.argW(8), c.argW(6)), 0, 0);
+				}
+			} else if ((ax & 0xFF) == 0x44) {
+				if (!c.g8(g_flags + 0xB)) {
+					ax = c.g8(g_numObjects);
+					di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+					c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43B).w(0xF68B).w(0)); // SpriteSetLoad
+				} else {
+					ax = c.g8(g_numObjects);
+					di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+					c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43E).w(0x7B45).w(0)); // SpriteSetLoad
+				}
+				c.wb(P(c.argW(12), c.argW(10)), 0, 0xFC);
 				c.wb(P(c.argW(8), c.argW(6)), 0, 0);
+			} else if ((ax & 0xFF) == 0x66) {
+				if (!c.g8(g_flags + 0xB)) {
+					ax = c.g8(g_numObjects);
+					di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+					c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43B).w(0x7467).w(0)); // SpriteSetLoad
+				} else {
+					ax = c.g8(g_numObjects);
+					di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+					c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43D).w(0xA8AE).w(0)); // SpriteSetLoad
+				}
+				c.wb(P(c.argW(12), c.argW(10)), 0, 6);
+				c.wb(P(c.argW(8), c.argW(6)), 0, 0xFD);
+			} else if ((ax & 0xFF) == 0x77) {
+				ax = c.g8(g_numObjects);
+				di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+				c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43C).w(0x37A6).w(0)); // SpriteSetLoad
+				c.wb(P(c.argW(12), c.argW(10)), 0, 4);
+				c.wb(P(c.argW(8), c.argW(6)), 0, 0xFE);
+			} else if ((ax & 0xFF) == 0x88) {
+				if (c.g8(g_flags + 0xB)) {
+					ax = c.g8(g_numObjects);
+					di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+					c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43D).w(0xE9D2).w(0)); // SpriteSetLoad
+					c.wb(P(c.argW(12), c.argW(10)), 0, 0xFF);
+					c.wb(P(c.argW(8), c.argW(6)), 0, 0xFD);
+				} else if (c.g8(0xFC22) != 8) {
+					ax = c.g8(g_numObjects);
+					di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+					c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43B).w(0xB579).w(0)); // SpriteSetLoad
+					c.wb(P(c.argW(12), c.argW(10)), 0, 0xFF);
+					c.wb(P(c.argW(8), c.argW(6)), 0, 0xFD);
+				} else {
+					ax = c.g8(g_numObjects);
+					di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+					c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x436).w(0x38CA).w(0)); // SpriteSetLoad
+					c.wb(P(c.argW(12), c.argW(10)), 0, 0xFF);
+					c.wb(P(c.argW(8), c.argW(6)), 0, 0);
+				}
 			}
+		} else if (c.g8(0xFC22) != 8) {
+			ax = c.g8(g_numObjects);
+			di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+			c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43B).w(0x6640).w(0)); // SpriteSetLoad
+			ax = c.g8(g_numObjects);
+			di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+			c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43A).w(0xFE75).w(1)); // SpriteSetLoad
+			c.wb(P(c.argW(12), c.argW(10)), 0, 0xF1);
+			c.wb(P(c.argW(8), c.argW(6)), 0, 0xFE);
+		} else {
+			ax = c.g8(g_numObjects);
+			di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+			c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x435).w(0xDF56).w(0)); // SpriteSetLoad
+			c.wb(P(c.argW(12), c.argW(10)), 0, 0);
+			c.wb(P(c.argW(8), c.argW(6)), 0, 0);
 		}
 	} else {
 		if ((ax & 0xFF) == 2) goto L_7A62;
 		if ((ax & 0xFF) == 3) {
 L_7D68:
 			ax = c.argB(14);
-			if ((ax & 0xFF) != 0x11) {
-				if ((ax & 0xFF) != 0x22) {
-					if ((ax & 0xFF) != 0x44) {
-						if ((ax & 0xFF) != 0x55) {
-							if ((ax & 0xFF) != 0x66) {
-								if ((ax & 0xFF) != 0x77) {
-									if ((ax & 0xFF) == 0x88) {
-										if (!c.g8(g_flags + 0xB)) {
-											ax = c.g8(g_numObjects);
-											di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-											c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43C).w(0xA2C6).w(0)); // SpriteSetLoad
-										} else {
-											ax = c.g8(g_numObjects);
-											di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-											c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43E).w(0x531B).w(0)); // SpriteSetLoad
-										}
-										c.wb(P(c.argW(12), c.argW(10)), 0, 6);
-										c.wb(P(c.argW(8), c.argW(6)), 0, 0x1C);
-									}
-								} else {
-									ax = c.g8(g_numObjects);
-									di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-									c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43D).w(0x3B9B).w(0)); // SpriteSetLoad
-									c.wb(P(c.argW(12), c.argW(10)), 0, 0xA);
-									c.wb(P(c.argW(8), c.argW(6)), 0, 0x1C);
-								}
-							} else {
-								if (!c.g8(g_flags + 0xB)) {
-									ax = c.g8(g_numObjects);
-									di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-									c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43C).w(0x7AA5).w(0)); // SpriteSetLoad
-								} else {
-									ax = c.g8(g_numObjects);
-									di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-									c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43E).w(0x2AF7).w(0)); // SpriteSetLoad
-								}
-								c.wb(P(c.argW(12), c.argW(10)), 0, 0xB);
-								c.wb(P(c.argW(8), c.argW(6)), 0, 0x1C);
-							}
-						} else {
-							ax = c.g8(g_numObjects);
-							di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-							c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43C).w(0xF2A5).w(0)); // SpriteSetLoad
-							c.wb(P(c.argW(12), c.argW(10)), 0, 0);
-							c.wb(P(c.argW(8), c.argW(6)), 0, 0x1D);
-						}
-					} else {
-						if (!c.g8(g_flags + 0xB)) {
-							ax = c.g8(g_numObjects);
-							di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-							c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43C).w(0xCAEB).w(0)); // SpriteSetLoad
-						} else {
-							ax = c.g8(g_numObjects);
-							di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-							c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43E).w(0xBC60).w(0)); // SpriteSetLoad
-						}
-						c.wb(P(c.argW(12), c.argW(10)), 0, 0xA);
-						c.wb(P(c.argW(8), c.argW(6)), 0, 0x1E);
-					}
-				} else {
+			if ((ax & 0xFF) == 0x11) {
+				ax = c.g8(g_numObjects);
+				di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+				c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43D).w(0x1720).w(0)); // SpriteSetLoad
+				c.wb(P(c.argW(12), c.argW(10)), 0, 0xFA);
+				c.wb(P(c.argW(8), c.argW(6)), 0, 0x1D);
+			} else {
+				if ((ax & 0xFF) == 0x22) {
 					ax = c.g8(0xFC22);
 					if ((ax & 0xFF) == 0xD) {
 L_7DAB:
@@ -21861,41 +20971,81 @@ L_7DAB:
 					} else {
 						if ((ax & 0xFF) == 0xF) goto L_7DAB;
 					}
+				} else if ((ax & 0xFF) == 0x44) {
+					if (!c.g8(g_flags + 0xB)) {
+						ax = c.g8(g_numObjects);
+						di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+						c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43C).w(0xCAEB).w(0)); // SpriteSetLoad
+					} else {
+						ax = c.g8(g_numObjects);
+						di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+						c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43E).w(0xBC60).w(0)); // SpriteSetLoad
+					}
+					c.wb(P(c.argW(12), c.argW(10)), 0, 0xA);
+					c.wb(P(c.argW(8), c.argW(6)), 0, 0x1E);
+				} else if ((ax & 0xFF) == 0x55) {
+					ax = c.g8(g_numObjects);
+					di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+					c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43C).w(0xF2A5).w(0)); // SpriteSetLoad
+					c.wb(P(c.argW(12), c.argW(10)), 0, 0);
+					c.wb(P(c.argW(8), c.argW(6)), 0, 0x1D);
+				} else if ((ax & 0xFF) == 0x66) {
+					if (!c.g8(g_flags + 0xB)) {
+						ax = c.g8(g_numObjects);
+						di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+						c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43C).w(0x7AA5).w(0)); // SpriteSetLoad
+					} else {
+						ax = c.g8(g_numObjects);
+						di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+						c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43E).w(0x2AF7).w(0)); // SpriteSetLoad
+					}
+					c.wb(P(c.argW(12), c.argW(10)), 0, 0xB);
+					c.wb(P(c.argW(8), c.argW(6)), 0, 0x1C);
+				} else if ((ax & 0xFF) == 0x77) {
+					ax = c.g8(g_numObjects);
+					di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+					c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43D).w(0x3B9B).w(0)); // SpriteSetLoad
+					c.wb(P(c.argW(12), c.argW(10)), 0, 0xA);
+					c.wb(P(c.argW(8), c.argW(6)), 0, 0x1C);
+				} else if ((ax & 0xFF) == 0x88) {
+					if (!c.g8(g_flags + 0xB)) {
+						ax = c.g8(g_numObjects);
+						di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+						c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43C).w(0xA2C6).w(0)); // SpriteSetLoad
+					} else {
+						ax = c.g8(g_numObjects);
+						di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+						c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43E).w(0x531B).w(0)); // SpriteSetLoad
+					}
+					c.wb(P(c.argW(12), c.argW(10)), 0, 6);
+					c.wb(P(c.argW(8), c.argW(6)), 0, 0x1C);
 				}
-			} else {
-				ax = c.g8(g_numObjects);
-				di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-				c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43D).w(0x1720).w(0)); // SpriteSetLoad
-				c.wb(P(c.argW(12), c.argW(10)), 0, 0xFA);
-				c.wb(P(c.argW(8), c.argW(6)), 0, 0x1D);
 			}
 		} else {
 			if ((ax & 0xFF) == 4) goto L_7D68;
 			if ((ax & 0xFF) == 6) {
 L_7F46:
 				ax = c.argB(14);
-				if ((ax & 0xFF) != 0x77) {
-					if ((ax & 0xFF) == 0x11) {
-						if (c.g8(g_room) != 5) {
-							ax = c.g8(g_numObjects);
-							di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-							c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0xAD).w(0xD040).w(0)); // SpriteSetLoad
-							c.wb(P(c.argW(12), c.argW(10)), 0, 0);
-							c.wb(P(c.argW(8), c.argW(6)), 0, 0);
-						} else {
-							ax = c.g8(g_numObjects);
-							di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
-							c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0xAC).w(0x8077).w(0)); // SpriteSetLoad
-							c.wb(P(c.argW(12), c.argW(10)), 0, 0);
-							c.wb(P(c.argW(8), c.argW(6)), 0, 0);
-						}
-					}
-				} else {
+				if ((ax & 0xFF) == 0x77) {
 					ax = c.g8(g_numObjects);
 					di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
 					c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x43D).w(0x64E9).w(0)); // SpriteSetLoad
 					c.wb(P(c.argW(12), c.argW(10)), 0, 0x15);
 					c.wb(P(c.argW(8), c.argW(6)), 0, 0x58);
+				} else if ((ax & 0xFF) == 0x11) {
+					if (c.g8(g_room) != 5) {
+						ax = c.g8(g_numObjects);
+						di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+						c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0xAD).w(0xD040).w(0)); // SpriteSetLoad
+						c.wb(P(c.argW(12), c.argW(10)), 0, 0);
+						c.wb(P(c.argW(8), c.argW(6)), 0, 0);
+					} else {
+						ax = c.g8(g_numObjects);
+						di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
+						c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0xAC).w(0x8077).w(0)); // SpriteSetLoad
+						c.wb(P(c.argW(12), c.argW(10)), 0, 0);
+						c.wb(P(c.argW(8), c.argW(6)), 0, 0);
+					}
 				}
 			} else {
 				if ((ax & 0xFF) == 7) goto L_7F46;
@@ -22142,11 +21292,17 @@ L_8400:
 		c.s8(0xFBD6, 0);
 	}
 	if (c.g8(g_room) == 0x28) {
-		if (c.g16(g_cdPath + 0x30) != 0x3E9) {
+		if (c.g16(g_cdPath + 0x30) == 0x3E9) {
+			if (c.g16(g_cdPath + 0x2E) != 0x332C) goto L_8440;
+		} else {
 L_8440:
-			if (c.g16(g_cdPath + 0x30) != 0x429) {
+			if (c.g16(g_cdPath + 0x30) == 0x429) {
+				if (c.g16(g_cdPath + 0x2E) != 0xD1E9) goto L_8450;
+			} else {
 L_8450:
-				if (c.g16(g_cdPath + 0x30) != 0x582) {
+				if (c.g16(g_cdPath + 0x30) == 0x582) {
+					if (c.g16(g_cdPath + 0x2E) != 0x7E11) goto L_8460;
+				} else {
 L_8460:
 					if (c.g16(g_cdPath + 0x30) != 0x582) {
 L_8473:
@@ -22182,34 +21338,55 @@ L_8473:
 					} else {
 						if (c.g16(g_cdPath + 0x2E) != 0xD676) goto L_8473;
 					}
-				} else {
-					if (c.g16(g_cdPath + 0x2E) != 0x7E11) goto L_8460;
 				}
-			} else {
-				if (c.g16(g_cdPath + 0x2E) != 0xD1E9) goto L_8450;
 			}
-		} else {
-			if (c.g16(g_cdPath + 0x2E) != 0x332C) goto L_8440;
 		}
 	}
 	if (c.g8(g_remapOn + 1)) {
-		if (c.g16(g_cdPath + 0x30) != 0x3E1) {
+		if (c.g16(g_cdPath + 0x30) == 0x3E1) {
+			if (c.g16(g_cdPath + 0x2E) != 0xE339) goto L_858A;
+			goto L_861D;
+		} else {
 L_858A:
-			if (c.g16(g_cdPath + 0x30) != 0x3D1) {
+			if (c.g16(g_cdPath + 0x30) == 0x3D1) {
+				if (c.g16(g_cdPath + 0x2E) != 0x62D9) goto L_859D;
+				goto L_861D;
+			} else {
 L_859D:
-				if (c.g16(g_cdPath + 0x30) != 0x40C) {
+				if (c.g16(g_cdPath + 0x30) == 0x40C) {
+					if (c.g16(g_cdPath + 0x2E) == 0x6FA7) goto L_861D;
+					goto L_85AD;
+				} else {
 L_85AD:
-					if (c.g16(g_cdPath + 0x30) != 0x41E) {
+					if (c.g16(g_cdPath + 0x30) == 0x41E) {
+						if (c.g16(g_cdPath + 0x2E) == 0xFF5A) goto L_861D;
+						goto L_85BD;
+					} else {
 L_85BD:
-						if (c.g16(g_cdPath + 0x30) != 0x57D) {
+						if (c.g16(g_cdPath + 0x30) == 0x57D) {
+							if (c.g16(g_cdPath + 0x2E) == 0xF028) goto L_861D;
+							goto L_85CD;
+						} else {
 L_85CD:
-							if (c.g16(g_cdPath + 0x30) != 0x3B6) {
+							if (c.g16(g_cdPath + 0x30) == 0x3B6) {
+								if (c.g16(g_cdPath + 0x2E) == 0x27CB) goto L_861D;
+								goto L_85DD;
+							} else {
 L_85DD:
-								if (c.g16(g_cdPath + 0x30) != 0x6BE) {
+								if (c.g16(g_cdPath + 0x30) == 0x6BE) {
+									if (c.g16(g_cdPath + 0x2E) == 0xA672) goto L_861D;
+									goto L_85ED;
+								} else {
 L_85ED:
-									if (c.g16(g_cdPath + 0x30) != 0x3A5) {
+									if (c.g16(g_cdPath + 0x30) == 0x3A5) {
+										if (c.g16(g_cdPath + 0x2E) == 0xC61E) goto L_861D;
+										goto L_85FD;
+									} else {
 L_85FD:
-										if (c.g16(g_cdPath + 0x30) != 0x592) {
+										if (c.g16(g_cdPath + 0x30) == 0x592) {
+											if (c.g16(g_cdPath + 0x2E) == 0x5F1) goto L_861D;
+											goto L_860D;
+										} else {
 L_860D:
 											if (c.g16(g_cdPath + 0x30) == 0x5A1) {
 												if (c.g16(g_cdPath + 0x2E) == 0xB5F) {
@@ -22218,41 +21395,14 @@ L_861D:
 													c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(0x2BCE)).w(0xFF88)); // SpriteSetFree
 												}
 											}
-										} else {
-											if (c.g16(g_cdPath + 0x2E) == 0x5F1) goto L_861D;
-											goto L_860D;
 										}
-									} else {
-										if (c.g16(g_cdPath + 0x2E) == 0xC61E) goto L_861D;
-										goto L_85FD;
 									}
-								} else {
-									if (c.g16(g_cdPath + 0x2E) == 0xA672) goto L_861D;
-									goto L_85ED;
 								}
-							} else {
-								if (c.g16(g_cdPath + 0x2E) == 0x27CB) goto L_861D;
-								goto L_85DD;
 							}
-						} else {
-							if (c.g16(g_cdPath + 0x2E) == 0xF028) goto L_861D;
-							goto L_85CD;
 						}
-					} else {
-						if (c.g16(g_cdPath + 0x2E) == 0xFF5A) goto L_861D;
-						goto L_85BD;
 					}
-				} else {
-					if (c.g16(g_cdPath + 0x2E) == 0x6FA7) goto L_861D;
-					goto L_85AD;
 				}
-			} else {
-				if (c.g16(g_cdPath + 0x2E) != 0x62D9) goto L_859D;
-				goto L_861D;
 			}
-		} else {
-			if (c.g16(g_cdPath + 0x2E) != 0xE339) goto L_858A;
-			goto L_861D;
 		}
 	}
 	c.callRegs(4, 0x2765, true, r, Args().w(1).w(c.g16(g_cdPath + 0x30)).w(c.g16(g_cdPath + 0x2E))); // AnimLoad
@@ -22368,11 +21518,17 @@ L_876D:
 		if (c.g8(g_sequenceActive)) break;
 	}
 	if (c.g8(g_room) == 0x28) {
-		if (c.g16(g_cdPath + 0x30) != 0x3E9) {
+		if (c.g16(g_cdPath + 0x30) == 0x3E9) {
+			if (c.g16(g_cdPath + 0x2E) != 0x332C) goto L_8801;
+		} else {
 L_8801:
-			if (c.g16(g_cdPath + 0x30) != 0x429) {
+			if (c.g16(g_cdPath + 0x30) == 0x429) {
+				if (c.g16(g_cdPath + 0x2E) != 0xD1E9) goto L_8811;
+			} else {
 L_8811:
-				if (c.g16(g_cdPath + 0x30) != 0x582) {
+				if (c.g16(g_cdPath + 0x30) == 0x582) {
+					if (c.g16(g_cdPath + 0x2E) != 0x7E11) goto L_8821;
+				} else {
 L_8821:
 					if (c.g16(g_cdPath + 0x30) != 0x582) {
 L_8833:
@@ -22389,14 +21545,8 @@ L_8833:
 					} else {
 						if (c.g16(g_cdPath + 0x2E) != 0xD676) goto L_8833;
 					}
-				} else {
-					if (c.g16(g_cdPath + 0x2E) != 0x7E11) goto L_8821;
 				}
-			} else {
-				if (c.g16(g_cdPath + 0x2E) != 0xD1E9) goto L_8811;
 			}
-		} else {
-			if (c.g16(g_cdPath + 0x2E) != 0x332C) goto L_8801;
 		}
 	}
 	ax = c.g16(g_cdPath + 0x32) | c.g16(g_cdPath + 0x34);
@@ -22492,23 +21642,50 @@ L_8989:
 		c.callRegs(4, 0x379B, true, r, Args().w(1).w(c.g16(g_cdPath + 0x30)).w(c.g16(g_cdPath + 0x2E))); // AnimFree
 		c.callRegs(4, 0x379B, true, r, Args().w(2).w(c.g16(g_cdPath + 0x34)).w(c.g16(g_cdPath + 0x32))); // AnimFree
 		if (c.g8(g_remapOn + 1)) {
-			if (c.g16(g_cdPath + 0x30) != 0x3E1) {
+			if (c.g16(g_cdPath + 0x30) == 0x3E1) {
+				if (c.g16(g_cdPath + 0x2E) != 0xE339) goto L_8A03;
+				goto L_8A96;
+			} else {
 L_8A03:
-				if (c.g16(g_cdPath + 0x30) != 0x3D1) {
+				if (c.g16(g_cdPath + 0x30) == 0x3D1) {
+					if (c.g16(g_cdPath + 0x2E) != 0x62D9) goto L_8A16;
+					goto L_8A96;
+				} else {
 L_8A16:
-					if (c.g16(g_cdPath + 0x30) != 0x40C) {
+					if (c.g16(g_cdPath + 0x30) == 0x40C) {
+						if (c.g16(g_cdPath + 0x2E) == 0x6FA7) goto L_8A96;
+						goto L_8A26;
+					} else {
 L_8A26:
-						if (c.g16(g_cdPath + 0x30) != 0x41E) {
+						if (c.g16(g_cdPath + 0x30) == 0x41E) {
+							if (c.g16(g_cdPath + 0x2E) == 0xFF5A) goto L_8A96;
+							goto L_8A36;
+						} else {
 L_8A36:
-							if (c.g16(g_cdPath + 0x30) != 0x57D) {
+							if (c.g16(g_cdPath + 0x30) == 0x57D) {
+								if (c.g16(g_cdPath + 0x2E) == 0xF028) goto L_8A96;
+								goto L_8A46;
+							} else {
 L_8A46:
-								if (c.g16(g_cdPath + 0x30) != 0x3B6) {
+								if (c.g16(g_cdPath + 0x30) == 0x3B6) {
+									if (c.g16(g_cdPath + 0x2E) == 0x27CB) goto L_8A96;
+									goto L_8A56;
+								} else {
 L_8A56:
-									if (c.g16(g_cdPath + 0x30) != 0x6BE) {
+									if (c.g16(g_cdPath + 0x30) == 0x6BE) {
+										if (c.g16(g_cdPath + 0x2E) == 0xA672) goto L_8A96;
+										goto L_8A66;
+									} else {
 L_8A66:
-										if (c.g16(g_cdPath + 0x30) != 0x3A5) {
+										if (c.g16(g_cdPath + 0x30) == 0x3A5) {
+											if (c.g16(g_cdPath + 0x2E) == 0xC61E) goto L_8A96;
+											goto L_8A76;
+										} else {
 L_8A76:
-											if (c.g16(g_cdPath + 0x30) != 0x592) {
+											if (c.g16(g_cdPath + 0x30) == 0x592) {
+												if (c.g16(g_cdPath + 0x2E) == 0x5F1) goto L_8A96;
+												goto L_8A86;
+											} else {
 L_8A86:
 												if (c.g16(g_cdPath + 0x30) == 0x5A1) {
 													if (c.g16(g_cdPath + 0x2E) == 0xB5F) {
@@ -22517,41 +21694,14 @@ L_8A96:
 														c.callRegs(22, 0x9B80, true, r, Args().w(ax)); // sub_22_9B80
 													}
 												}
-											} else {
-												if (c.g16(g_cdPath + 0x2E) == 0x5F1) goto L_8A96;
-												goto L_8A86;
 											}
-										} else {
-											if (c.g16(g_cdPath + 0x2E) == 0xC61E) goto L_8A96;
-											goto L_8A76;
 										}
-									} else {
-										if (c.g16(g_cdPath + 0x2E) == 0xA672) goto L_8A96;
-										goto L_8A66;
 									}
-								} else {
-									if (c.g16(g_cdPath + 0x2E) == 0x27CB) goto L_8A96;
-									goto L_8A56;
 								}
-							} else {
-								if (c.g16(g_cdPath + 0x2E) == 0xF028) goto L_8A96;
-								goto L_8A46;
 							}
-						} else {
-							if (c.g16(g_cdPath + 0x2E) == 0xFF5A) goto L_8A96;
-							goto L_8A36;
 						}
-					} else {
-						if (c.g16(g_cdPath + 0x2E) == 0x6FA7) goto L_8A96;
-						goto L_8A26;
 					}
-				} else {
-					if (c.g16(g_cdPath + 0x2E) != 0x62D9) goto L_8A16;
-					goto L_8A96;
 				}
-			} else {
-				if (c.g16(g_cdPath + 0x2E) != 0xE339) goto L_8A03;
-				goto L_8A96;
 			}
 		}
 		if (c.g8(g_room) == 0x28) {
@@ -22594,23 +21744,50 @@ L_8A96:
 	} else {
 		c.callRegs(4, 0x379B, true, r, Args().w(1).w(c.g16(g_cdPath + 0x30)).w(c.g16(g_cdPath + 0x2E))); // AnimFree
 		if (c.g8(g_remapOn + 1)) {
-			if (c.g16(g_cdPath + 0x30) != 0x3E1) {
+			if (c.g16(g_cdPath + 0x30) == 0x3E1) {
+				if (c.g16(g_cdPath + 0x2E) != 0xE339) goto L_8BB2;
+				goto L_8C45;
+			} else {
 L_8BB2:
-				if (c.g16(g_cdPath + 0x30) != 0x3D1) {
+				if (c.g16(g_cdPath + 0x30) == 0x3D1) {
+					if (c.g16(g_cdPath + 0x2E) != 0x62D9) goto L_8BC5;
+					goto L_8C45;
+				} else {
 L_8BC5:
-					if (c.g16(g_cdPath + 0x30) != 0x40C) {
+					if (c.g16(g_cdPath + 0x30) == 0x40C) {
+						if (c.g16(g_cdPath + 0x2E) == 0x6FA7) goto L_8C45;
+						goto L_8BD5;
+					} else {
 L_8BD5:
-						if (c.g16(g_cdPath + 0x30) != 0x41E) {
+						if (c.g16(g_cdPath + 0x30) == 0x41E) {
+							if (c.g16(g_cdPath + 0x2E) == 0xFF5A) goto L_8C45;
+							goto L_8BE5;
+						} else {
 L_8BE5:
-							if (c.g16(g_cdPath + 0x30) != 0x57D) {
+							if (c.g16(g_cdPath + 0x30) == 0x57D) {
+								if (c.g16(g_cdPath + 0x2E) == 0xF028) goto L_8C45;
+								goto L_8BF5;
+							} else {
 L_8BF5:
-								if (c.g16(g_cdPath + 0x30) != 0x3B6) {
+								if (c.g16(g_cdPath + 0x30) == 0x3B6) {
+									if (c.g16(g_cdPath + 0x2E) == 0x27CB) goto L_8C45;
+									goto L_8C05;
+								} else {
 L_8C05:
-									if (c.g16(g_cdPath + 0x30) != 0x6BE) {
+									if (c.g16(g_cdPath + 0x30) == 0x6BE) {
+										if (c.g16(g_cdPath + 0x2E) == 0xA672) goto L_8C45;
+										goto L_8C15;
+									} else {
 L_8C15:
-										if (c.g16(g_cdPath + 0x30) != 0x3A5) {
+										if (c.g16(g_cdPath + 0x30) == 0x3A5) {
+											if (c.g16(g_cdPath + 0x2E) == 0xC61E) goto L_8C45;
+											goto L_8C25;
+										} else {
 L_8C25:
-											if (c.g16(g_cdPath + 0x30) != 0x592) {
+											if (c.g16(g_cdPath + 0x30) == 0x592) {
+												if (c.g16(g_cdPath + 0x2E) == 0x5F1) goto L_8C45;
+												goto L_8C35;
+											} else {
 L_8C35:
 												if (c.g16(g_cdPath + 0x30) == 0x5A1) {
 													if (c.g16(g_cdPath + 0x2E) == 0xB5F) {
@@ -22619,41 +21796,14 @@ L_8C45:
 														c.callRegs(22, 0x9B80, true, r, Args().w(ax)); // sub_22_9B80
 													}
 												}
-											} else {
-												if (c.g16(g_cdPath + 0x2E) == 0x5F1) goto L_8C45;
-												goto L_8C35;
 											}
-										} else {
-											if (c.g16(g_cdPath + 0x2E) == 0xC61E) goto L_8C45;
-											goto L_8C25;
 										}
-									} else {
-										if (c.g16(g_cdPath + 0x2E) == 0xA672) goto L_8C45;
-										goto L_8C15;
 									}
-								} else {
-									if (c.g16(g_cdPath + 0x2E) == 0x27CB) goto L_8C45;
-									goto L_8C05;
 								}
-							} else {
-								if (c.g16(g_cdPath + 0x2E) == 0xF028) goto L_8C45;
-								goto L_8BF5;
 							}
-						} else {
-							if (c.g16(g_cdPath + 0x2E) == 0xFF5A) goto L_8C45;
-							goto L_8BE5;
 						}
-					} else {
-						if (c.g16(g_cdPath + 0x2E) == 0x6FA7) goto L_8C45;
-						goto L_8BD5;
 					}
-				} else {
-					if (c.g16(g_cdPath + 0x2E) != 0x62D9) goto L_8BC5;
-					goto L_8C45;
 				}
-			} else {
-				if (c.g16(g_cdPath + 0x2E) != 0xE339) goto L_8BB2;
-				goto L_8C45;
 			}
 		}
 	}
@@ -22695,16 +21845,14 @@ L_8D70:
 				c.s8(g_hero + 2, 0xFF);
 				c.s8(g_hero + 1, 0);
 			}
-		} else {
-			if ((ax & 0xFF) > 0xA) {
-				if ((ax & 0xFF) != 0x10) {
-					if ((ax & 0xFF) != 0x15) {
-						if ((ax & 0xFF) != 0x17) {
-							if ((ax & 0xFF) != 0x21) {
-								if ((ax & 0xFF) != 0x2F) {
-									if ((ax & 0xFF) != 0x37) {
-										if ((ax & 0xFF) != 0x3E) goto L_8D56;
-									}
+		} else if ((ax & 0xFF) > 0xA) {
+			if ((ax & 0xFF) != 0x10) {
+				if ((ax & 0xFF) != 0x15) {
+					if ((ax & 0xFF) != 0x17) {
+						if ((ax & 0xFF) != 0x21) {
+							if ((ax & 0xFF) != 0x2F) {
+								if ((ax & 0xFF) != 0x37) {
+									if ((ax & 0xFF) != 0x3E) goto L_8D56;
 								}
 							}
 						}
@@ -22761,7 +21909,10 @@ L_8D1F:
 			c.s8(g_objects + 0x1BBA, 3);
 		}
 	}
-	if (c.g16(g_cdPath + 0x30) != 0x5B5) {
+	if (c.g16(g_cdPath + 0x30) == 0x5B5) {
+		if (c.g16(g_cdPath + 0x2E) == 0xE064) goto L_8E3A;
+		goto L_8E2A;
+	} else {
 L_8E2A:
 		if (c.g16(g_cdPath + 0x30) == 0x6A8) {
 			if (c.g16(g_cdPath + 0x2E) == 0x791C) {
@@ -22769,9 +21920,6 @@ L_8E3A:
 				c.s8(g_objects + 0xDDE, 3);
 			}
 		}
-	} else {
-		if (c.g16(g_cdPath + 0x2E) == 0xE064) goto L_8E3A;
-		goto L_8E2A;
 	}
 	if (c.g16(g_cdPath + 0x30) == 0x5A9) {
 		if (c.g16(g_cdPath + 0x2E) == 0x87B2) {
@@ -22803,7 +21951,10 @@ L_8E3A:
 			c.s8(g_objects + 0xDDE, 3);
 		}
 	}
-	if (c.g16(g_cdPath + 0x30) != 0x598) {
+	if (c.g16(g_cdPath + 0x30) == 0x598) {
+		if (c.g16(g_cdPath + 0x2E) == 0xF535) goto L_8EE8;
+		goto L_8ED8;
+	} else {
 L_8ED8:
 		if (c.g16(g_cdPath + 0x30) == 0x59D) {
 			if (c.g16(g_cdPath + 0x2E) == 0xF761) {
@@ -22821,9 +21972,6 @@ L_8EE8:
 				c.s8(g_objects + 0xDDE, 3);
 			}
 		}
-	} else {
-		if (c.g16(g_cdPath + 0x2E) == 0xF535) goto L_8EE8;
-		goto L_8ED8;
 	}
 	if (c.g16(g_cdPath + 0x30) == 0x59B) {
 		if (c.g16(g_cdPath + 0x2E) == 0xA393) {
@@ -22841,7 +21989,10 @@ L_8EE8:
 			c.s8(g_objects + 0xDDD, 0);
 		}
 	}
-	if (c.g16(g_cdPath + 0x30) != 0x3D8) {
+	if (c.g16(g_cdPath + 0x30) == 0x3D8) {
+		if (c.g16(g_cdPath + 0x2E) == 0xD1DE) goto L_8F89;
+		goto L_8F79;
+	} else {
 L_8F79:
 		if (c.g16(g_cdPath + 0x30) == 0x3DC) {
 			if (c.g16(g_cdPath + 0x2E) == 0x43B0) {
@@ -22858,9 +22009,6 @@ L_8F89:
 				c.s8(g_objects + 0x1154, 0);
 			}
 		}
-	} else {
-		if (c.g16(g_cdPath + 0x2E) == 0xD1DE) goto L_8F89;
-		goto L_8F79;
 	}
 	if (c.g16(g_cdPath + 0x30) == 0x59F) {
 		if (c.g16(g_cdPath + 0x2E) == 0xA834) {
@@ -22870,7 +22018,10 @@ L_8F89:
 			c.callRegs(22, 0x0A4F, true, r, Args().w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x8172)) /* " " */.w(0x14).w(2).w(0).w(0).w(0x27F).w(0x18F).w(1).w(0x237).w(0xE1).w(0xFF88)); // DefineHotspot
 		}
 	}
-	if (c.g16(g_cdPath + 0x30) != 0x5E9) {
+	if (c.g16(g_cdPath + 0x30) == 0x5E9) {
+		if (c.g16(g_cdPath + 0x2E) == 0x8ED3) goto L_9017;
+		goto L_9007;
+	} else {
 L_9007:
 		if (c.g16(g_cdPath + 0x30) == 0x68E) {
 			if (c.g16(g_cdPath + 0x2E) == 0x8480) {
@@ -22882,9 +22033,6 @@ L_9017:
 				c.callRegs(22, 0x0A4F, true, r, Args().w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x8172)) /* " " */.w(0x14).w(2).w(0).w(0).w(0x27F).w(0x18F).w(0).w(0x237).w(0xE1).w(0xFF88)); // DefineHotspot
 			}
 		}
-	} else {
-		if (c.g16(g_cdPath + 0x2E) == 0x8ED3) goto L_9017;
-		goto L_9007;
 	}
 	if (c.g16(g_cdPath + 0x30) == 0x3D7) {
 		if (c.g16(g_cdPath + 0x2E) == 0xA3BF) {
@@ -23009,14 +22157,12 @@ L_9017:
 		}
 	}
 	if (c.g8(0xFC24)) {
-		if (c.g8(0xFC24) != 0xFF) {
-			if (c.g8(0xFC25)) {
-				c.callFar(22, 0x08C5, Args().w((ax & 0xFF00) | c.g8(0xFC25)).w((ax & 0xFF00) | c.g8(0xFC24))); // InventoryReplace
-			} else {
-				c.callFar(22, 0x081C, Args().w((ax & 0xFF00) | c.g8(0xFC24))); // InventoryAdd
-			}
-		} else {
+		if (c.g8(0xFC24) == 0xFF) {
 			c.callFar(22, 0x0849, Args().w((ax & 0xFF00) | c.g8(0xFC25))); // InventoryRemove
+		} else if (c.g8(0xFC25)) {
+			c.callFar(22, 0x08C5, Args().w((ax & 0xFF00) | c.g8(0xFC25)).w((ax & 0xFF00) | c.g8(0xFC24))); // InventoryReplace
+		} else {
+			c.callFar(22, 0x081C, Args().w((ax & 0xFF00) | c.g8(0xFC24))); // InventoryAdd
 		}
 		c.callFar(22, 0x0508); // HotspotsEnable
 		ax = (uint16_t)c.cpu.r[R_AX];
@@ -23604,23 +22750,7 @@ void sub_23_025E(Ctx &c) {
 void sub_23_02D8(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
-	if (c.g8(0xF3C) != 0xF6) {
-		if (c.g8(0xF3C) != 0xF2) {
-			if (c.g8(0xF3C) != 0xF3) {
-				c.callNear(23, 0x015D); // BeepTwice
-				ax = (uint16_t)c.cpu.r[R_AX];
-				dx = (uint16_t)c.cpu.r[R_DX];
-				bx = (uint16_t)c.cpu.r[R_BX];
-				cx = (uint16_t)c.cpu.r[R_CX];
-				si = (uint16_t)c.cpu.r[R_SI];
-				di = (uint16_t)c.cpu.r[R_DI];
-			} else {
-				c.callRegs(23, 0x0217, false, r); // sub_23_0217
-			}
-		} else {
-			c.callRegs(23, 0x025E, false, r); // sub_23_025E
-		}
-	} else {
+	if (c.g8(0xF3C) == 0xF6) {
 		c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
 		c.callNear(23, 0x0139); // MusicNextByte
 		ax = (uint16_t)c.cpu.r[R_AX];
@@ -23630,6 +22760,18 @@ void sub_23_02D8(Ctx &c) {
 		si = (uint16_t)c.cpu.r[R_SI];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(0xF3C, ax & 0xFF);
+	} else if (c.g8(0xF3C) == 0xF2) {
+		c.callRegs(23, 0x025E, false, r); // sub_23_025E
+	} else if (c.g8(0xF3C) != 0xF3) {
+		c.callNear(23, 0x015D); // BeepTwice
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+	} else {
+		c.callRegs(23, 0x0217, false, r); // sub_23_0217
 	}
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
@@ -23642,285 +22784,7 @@ void sub_23_0310(Ctx &c) {
 	ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 	c.s8(0xF3C, ax & 0xFF);
 	ax = c.g8(0xF3C);
-	if ((ax & 0xFF) != 2) {
-		if ((ax & 0xFF) != 3) {
-			if ((ax & 0xFF) != 4) {
-				if ((ax & 0xFF) != 0x2F) {
-					if ((ax & 0xFF) == 0x51) {
-						c.callNear(23, 0x0139); // MusicNextByte
-						ax = (uint16_t)c.cpu.r[R_AX];
-						dx = (uint16_t)c.cpu.r[R_DX];
-						bx = (uint16_t)c.cpu.r[R_BX];
-						cx = (uint16_t)c.cpu.r[R_CX];
-						si = (uint16_t)c.cpu.r[R_SI];
-						di = (uint16_t)c.cpu.r[R_DI];
-						c.s8(0xF3C, ax & 0xFF);
-						if (c.g8(0xF3C) == 3) {
-							ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
-							c.s8(0xF3C, ax & 0xFF);
-							ax = c.g8(0xF3C);
-							dx = 0;
-							cx = 0;
-							bx = 1;
-							c.callRegs(25, 0x0CA0, true, r); // SYS_LongMul
-							c.s16(0xF28, ax);
-							c.s16(0xF2A, dx);
-							ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
-							c.s8(0xF3C, ax & 0xFF);
-							ax = c.g8(0xF3C) << 8;
-							dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-							cf = (uint32_t)(c.g16(0xF28) + ax) > 0xFFFF;
-							c.s16(0xF28, c.g16(0xF28) + ax);
-							c.s16(0xF2A, (uint16_t)(c.g16(0xF2A) + dx) + cf);
-							c.callNear(23, 0x0139); // MusicNextByte
-							ax = (uint16_t)c.cpu.r[R_AX];
-							bx = (uint16_t)c.cpu.r[R_BX];
-							c.s8(0xF3C, ax & 0xFF);
-							ax = c.g8(0xF3C);
-							cf = (uint32_t)(c.g16(0xF28) + ax) > 0xFFFF;
-							c.s16(0xF28, c.g16(0xF28) + ax);
-							c.s16(0xF2A, c.g16(0xF2A) + cf);
-							ax = c.g16(0x1214);
-							dx = 0;
-							c.callRegs(25, 0x154E, true, r); // SYS_LongToReal
-							s0 = dx;
-							s1 = bx;
-							s2 = ax;
-							ax = c.g16(0xF28);
-							dx = c.g16(0xF2A);
-							c.callRegs(25, 0x154E, true, r, Args().w(s0).w(s1).w(s2)); // SYS_LongToReal
-							s3 = dx;
-							s4 = bx;
-							s5 = ax;
-							ax = 0x94;
-							bx = 0;
-							dx = 0x7424;
-							cx = s5;
-							si = s4;
-							di = s3;
-							c.callRegs(25, 0x1540, true, r, Args().w(s0).w(s1).w(s2)); // SYS_RealDiv
-							cx = s2;
-							si = s1;
-							di = s0;
-							c.callRegs(25, 0x153A, true, r); // SYS_RealMul
-							c.s16(0x11E6, ax);
-							c.s16(0x11E8, bx);
-							c.s16(0x11EA, dx);
-							ax = c.g16(0x11E6);
-							bx = c.g16(0x11E8);
-							dx = c.g16(0x11EA);
-							cx = 0x85;
-							si = 0;
-							di = 0x1800;
-							c.callRegs(25, 0x154A, true, r); // SYS_RealCmp
-							t1 = (uint16_t)c.cpu.flags;
-							if (t1 & 1) {
-								c.s8(0x1201, 0x12);
-							} else {
-								c.s8(0x1201, 1);
-							}
-							ax = c.g8(0x1201);
-							c.s16(0x1218, ax);
-							c.s8(0x11F8, 1);
-							ax = c.g16(0x11E6);
-							bx = c.g16(0x11E8);
-							dx = c.g16(0x11EA);
-							c.callRegs(25, 0x155A, true, r); // SYS_RealRound
-							c.callFar(23, 0x2276, Args().w(dx).w(ax)); // SetTimerRate
-							c.s16(0xF3E, 0);
-							c.s16(0xF40, 0);
-							c.callNear(23, 0x0139); // MusicNextByte
-							ax = (uint16_t)c.cpu.r[R_AX];
-							dx = (uint16_t)c.cpu.r[R_DX];
-							bx = (uint16_t)c.cpu.r[R_BX];
-							cx = (uint16_t)c.cpu.r[R_CX];
-							si = (uint16_t)c.cpu.r[R_SI];
-							di = (uint16_t)c.cpu.r[R_DI];
-							c.s8(0xF3C, ax & 0xFF);
-						}
-					} else {
-						if ((ax & 0xFF) != 0x54) {
-							if ((ax & 0xFF) != 0x58) {
-								if ((ax & 0xFF) != 0x59) {
-									do {
-										c.callNear(23, 0x0139); // MusicNextByte
-										ax = (uint16_t)c.cpu.r[R_AX];
-										dx = (uint16_t)c.cpu.r[R_DX];
-										bx = (uint16_t)c.cpu.r[R_BX];
-										cx = (uint16_t)c.cpu.r[R_CX];
-										si = (uint16_t)c.cpu.r[R_SI];
-										di = (uint16_t)c.cpu.r[R_DI];
-										c.s8(0xF3C, ax & 0xFF);
-									} while (c.g8(0xF3C) >= 0x80);
-								} else {
-									c.callNear(23, 0x0139); // MusicNextByte
-									ax = (uint16_t)c.cpu.r[R_AX];
-									dx = (uint16_t)c.cpu.r[R_DX];
-									bx = (uint16_t)c.cpu.r[R_BX];
-									cx = (uint16_t)c.cpu.r[R_CX];
-									si = (uint16_t)c.cpu.r[R_SI];
-									di = (uint16_t)c.cpu.r[R_DI];
-									c.s8(0xF3C, ax & 0xFF);
-									if (c.g8(0xF3C) == 2) {
-										l4 = 0;
-										for (;;) {
-											c.callNear(23, 0x0139); // MusicNextByte
-											ax = (uint16_t)c.cpu.r[R_AX];
-											dx = (uint16_t)c.cpu.r[R_DX];
-											bx = (uint16_t)c.cpu.r[R_BX];
-											cx = (uint16_t)c.cpu.r[R_CX];
-											si = (uint16_t)c.cpu.r[R_SI];
-											di = (uint16_t)c.cpu.r[R_DI];
-											c.s8(0xF3C, ax & 0xFF);
-											if (l4 == 2) break;
-											l4++;
-										}
-									}
-								}
-							} else {
-								c.callNear(23, 0x0139); // MusicNextByte
-								ax = (uint16_t)c.cpu.r[R_AX];
-								dx = (uint16_t)c.cpu.r[R_DX];
-								bx = (uint16_t)c.cpu.r[R_BX];
-								cx = (uint16_t)c.cpu.r[R_CX];
-								si = (uint16_t)c.cpu.r[R_SI];
-								di = (uint16_t)c.cpu.r[R_DI];
-								c.s8(0xF3C, ax & 0xFF);
-								if (c.g8(0xF3C) == 4) {
-									ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
-									c.s8(0xF2C, ax & 0xFF);
-									ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
-									c.s8(0xF2D, ax & 0xFF);
-									ax = c.g8(0xF2D);
-									if ((ax & 0xFF) != 1) {
-										if ((ax & 0xFF) != 2) {
-											if ((ax & 0xFF) != 3) {
-												if ((ax & 0xFF) != 4) {
-													if ((ax & 0xFF) == 5) {
-														c.s8(0xF2D, 0x20);
-													}
-												} else {
-													c.s8(0xF2D, 0x10);
-												}
-											} else {
-												c.s8(0xF2D, 8);
-											}
-										} else {
-											c.s8(0xF2D, 4);
-										}
-									} else {
-										c.s8(0xF2D, 2);
-									}
-									ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
-									c.s8(0xF2E, ax & 0xFF);
-									ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
-									c.s8(0xF2F, ax & 0xFF);
-									c.callNear(23, 0x0139); // MusicNextByte
-									ax = (uint16_t)c.cpu.r[R_AX];
-									dx = (uint16_t)c.cpu.r[R_DX];
-									bx = (uint16_t)c.cpu.r[R_BX];
-									cx = (uint16_t)c.cpu.r[R_CX];
-									si = (uint16_t)c.cpu.r[R_SI];
-									di = (uint16_t)c.cpu.r[R_DI];
-									c.s8(0xF3C, ax & 0xFF);
-								}
-							}
-						} else {
-							c.callNear(23, 0x0139); // MusicNextByte
-							ax = (uint16_t)c.cpu.r[R_AX];
-							dx = (uint16_t)c.cpu.r[R_DX];
-							bx = (uint16_t)c.cpu.r[R_BX];
-							cx = (uint16_t)c.cpu.r[R_CX];
-							si = (uint16_t)c.cpu.r[R_SI];
-							di = (uint16_t)c.cpu.r[R_DI];
-							c.s8(0xF3C, ax & 0xFF);
-							if (c.g8(0xF3C) == 5) {
-								l4 = 0;
-								for (;;) {
-									c.callNear(23, 0x0139); // MusicNextByte
-									ax = (uint16_t)c.cpu.r[R_AX];
-									dx = (uint16_t)c.cpu.r[R_DX];
-									bx = (uint16_t)c.cpu.r[R_BX];
-									cx = (uint16_t)c.cpu.r[R_CX];
-									si = (uint16_t)c.cpu.r[R_SI];
-									di = (uint16_t)c.cpu.r[R_DI];
-									c.s8(0xF3C, ax & 0xFF);
-									if (l4 == 5) break;
-									l4++;
-								}
-							}
-						}
-					}
-				} else {
-					c.callNear(23, 0x0139); // MusicNextByte
-					ax = (uint16_t)c.cpu.r[R_AX];
-					dx = (uint16_t)c.cpu.r[R_DX];
-					bx = (uint16_t)c.cpu.r[R_BX];
-					cx = (uint16_t)c.cpu.r[R_CX];
-					si = (uint16_t)c.cpu.r[R_SI];
-					di = (uint16_t)c.cpu.r[R_DI];
-					c.s8(0xF3C, ax & 0xFF);
-					if (!c.g8(0xF3C)) {
-						if (!c.g8(0x11F7)) {
-							ax = 0;
-							c.s16(0xFB48, 0);
-							c.s8(0x11F4, 1);
-						} else {
-							if (c.g8(g_musicTrack) != 1) {
-								c.callRegs(23, 0x1D97, true, r, Args().w(1).w(1)); // MusicPlay
-							} else {
-								if (c.g8(0x1595)) {
-									c.callRegs(23, 0x1D97, true, r, Args().w(2).w(1)); // MusicPlay
-								} else {
-									ax = c.g16(0xF26);
-									c.s16(g_musicPos, ax);
-									c.callNear(23, 0x0139); // MusicNextByte
-									ax = (uint16_t)c.cpu.r[R_AX];
-									dx = (uint16_t)c.cpu.r[R_DX];
-									bx = (uint16_t)c.cpu.r[R_BX];
-									cx = (uint16_t)c.cpu.r[R_CX];
-									si = (uint16_t)c.cpu.r[R_SI];
-									di = (uint16_t)c.cpu.r[R_DI];
-									c.s8(0xF3C, ax & 0xFF);
-									c.s8(0x11F4, 0);
-									c.s8(0xF1F, 0);
-								}
-							}
-						}
-					}
-				}
-			} else {
-				c.callFar(25, 0x0987, Args().p(c.ds(g_output)).w(7).w(0)); // SYS_WriteChar
-				ax = (uint16_t)c.cpu.r[R_AX];
-				dx = (uint16_t)c.cpu.r[R_DX];
-				bx = (uint16_t)c.cpu.r[R_BX];
-				cx = (uint16_t)c.cpu.r[R_CX];
-				si = (uint16_t)c.cpu.r[R_SI];
-				di = (uint16_t)c.cpu.r[R_DI];
-				c.callRegs(25, 0x090A, true, r, Args().p(c.ds(g_output))); // SYS_WriteEnd
-			}
-		} else {
-			ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
-			l6 = (ax & 0xFF) - 1;
-			if ((int16_t)0 <= (int16_t)l6) {
-				l4 = 0;
-				for (;;) {
-					ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
-					c.s8(0xF3C, ax & 0xFF);
-					if (l4 == l6) break;
-					l4++;
-				}
-			}
-			c.callNear(23, 0x0139); // MusicNextByte
-			ax = (uint16_t)c.cpu.r[R_AX];
-			dx = (uint16_t)c.cpu.r[R_DX];
-			bx = (uint16_t)c.cpu.r[R_BX];
-			cx = (uint16_t)c.cpu.r[R_CX];
-			si = (uint16_t)c.cpu.r[R_SI];
-			di = (uint16_t)c.cpu.r[R_DI];
-			c.s8(0xF3C, ax & 0xFF);
-		}
-	} else {
+	if ((ax & 0xFF) == 2) {
 		ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 		l6 = (ax & 0xFF) - 1;
 		if ((int16_t)0 <= (int16_t)l6) {
@@ -23940,6 +22804,258 @@ void sub_23_0310(Ctx &c) {
 		si = (uint16_t)c.cpu.r[R_SI];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(0xF3C, ax & 0xFF);
+	} else if ((ax & 0xFF) == 3) {
+		ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
+		l6 = (ax & 0xFF) - 1;
+		if ((int16_t)0 <= (int16_t)l6) {
+			l4 = 0;
+			for (;;) {
+				ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
+				c.s8(0xF3C, ax & 0xFF);
+				if (l4 == l6) break;
+				l4++;
+			}
+		}
+		c.callNear(23, 0x0139); // MusicNextByte
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(0xF3C, ax & 0xFF);
+	} else if ((ax & 0xFF) == 4) {
+		c.callFar(25, 0x0987, Args().p(c.ds(g_output)).w(7).w(0)); // SYS_WriteChar
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.callRegs(25, 0x090A, true, r, Args().p(c.ds(g_output))); // SYS_WriteEnd
+	} else if ((ax & 0xFF) == 0x2F) {
+		c.callNear(23, 0x0139); // MusicNextByte
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(0xF3C, ax & 0xFF);
+		if (!c.g8(0xF3C)) {
+			if (!c.g8(0x11F7)) {
+				ax = 0;
+				c.s16(0xFB48, 0);
+				c.s8(0x11F4, 1);
+			} else if (c.g8(g_musicTrack) != 1) {
+				c.callRegs(23, 0x1D97, true, r, Args().w(1).w(1)); // MusicPlay
+			} else if (c.g8(0x1595)) {
+				c.callRegs(23, 0x1D97, true, r, Args().w(2).w(1)); // MusicPlay
+			} else {
+				ax = c.g16(0xF26);
+				c.s16(g_musicPos, ax);
+				c.callNear(23, 0x0139); // MusicNextByte
+				ax = (uint16_t)c.cpu.r[R_AX];
+				dx = (uint16_t)c.cpu.r[R_DX];
+				bx = (uint16_t)c.cpu.r[R_BX];
+				cx = (uint16_t)c.cpu.r[R_CX];
+				si = (uint16_t)c.cpu.r[R_SI];
+				di = (uint16_t)c.cpu.r[R_DI];
+				c.s8(0xF3C, ax & 0xFF);
+				c.s8(0x11F4, 0);
+				c.s8(0xF1F, 0);
+			}
+		}
+	} else if ((ax & 0xFF) == 0x51) {
+		c.callNear(23, 0x0139); // MusicNextByte
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(0xF3C, ax & 0xFF);
+		if (c.g8(0xF3C) == 3) {
+			ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
+			c.s8(0xF3C, ax & 0xFF);
+			ax = c.g8(0xF3C);
+			dx = 0;
+			cx = 0;
+			bx = 1;
+			c.callRegs(25, 0x0CA0, true, r); // SYS_LongMul
+			c.s16(0xF28, ax);
+			c.s16(0xF2A, dx);
+			ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
+			c.s8(0xF3C, ax & 0xFF);
+			ax = c.g8(0xF3C) << 8;
+			dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
+			cf = (uint32_t)(c.g16(0xF28) + ax) > 0xFFFF;
+			c.s16(0xF28, c.g16(0xF28) + ax);
+			c.s16(0xF2A, (uint16_t)(c.g16(0xF2A) + dx) + cf);
+			c.callNear(23, 0x0139); // MusicNextByte
+			ax = (uint16_t)c.cpu.r[R_AX];
+			bx = (uint16_t)c.cpu.r[R_BX];
+			c.s8(0xF3C, ax & 0xFF);
+			ax = c.g8(0xF3C);
+			cf = (uint32_t)(c.g16(0xF28) + ax) > 0xFFFF;
+			c.s16(0xF28, c.g16(0xF28) + ax);
+			c.s16(0xF2A, c.g16(0xF2A) + cf);
+			ax = c.g16(0x1214);
+			dx = 0;
+			c.callRegs(25, 0x154E, true, r); // SYS_LongToReal
+			s0 = dx;
+			s1 = bx;
+			s2 = ax;
+			ax = c.g16(0xF28);
+			dx = c.g16(0xF2A);
+			c.callRegs(25, 0x154E, true, r, Args().w(s0).w(s1).w(s2)); // SYS_LongToReal
+			s3 = dx;
+			s4 = bx;
+			s5 = ax;
+			ax = 0x94;
+			bx = 0;
+			dx = 0x7424;
+			cx = s5;
+			si = s4;
+			di = s3;
+			c.callRegs(25, 0x1540, true, r, Args().w(s0).w(s1).w(s2)); // SYS_RealDiv
+			cx = s2;
+			si = s1;
+			di = s0;
+			c.callRegs(25, 0x153A, true, r); // SYS_RealMul
+			c.s16(0x11E6, ax);
+			c.s16(0x11E8, bx);
+			c.s16(0x11EA, dx);
+			ax = c.g16(0x11E6);
+			bx = c.g16(0x11E8);
+			dx = c.g16(0x11EA);
+			cx = 0x85;
+			si = 0;
+			di = 0x1800;
+			c.callRegs(25, 0x154A, true, r); // SYS_RealCmp
+			t1 = (uint16_t)c.cpu.flags;
+			if (t1 & 1) {
+				c.s8(0x1201, 0x12);
+			} else {
+				c.s8(0x1201, 1);
+			}
+			ax = c.g8(0x1201);
+			c.s16(0x1218, ax);
+			c.s8(0x11F8, 1);
+			ax = c.g16(0x11E6);
+			bx = c.g16(0x11E8);
+			dx = c.g16(0x11EA);
+			c.callRegs(25, 0x155A, true, r); // SYS_RealRound
+			c.callFar(23, 0x2276, Args().w(dx).w(ax)); // SetTimerRate
+			c.s16(0xF3E, 0);
+			c.s16(0xF40, 0);
+			c.callNear(23, 0x0139); // MusicNextByte
+			ax = (uint16_t)c.cpu.r[R_AX];
+			dx = (uint16_t)c.cpu.r[R_DX];
+			bx = (uint16_t)c.cpu.r[R_BX];
+			cx = (uint16_t)c.cpu.r[R_CX];
+			si = (uint16_t)c.cpu.r[R_SI];
+			di = (uint16_t)c.cpu.r[R_DI];
+			c.s8(0xF3C, ax & 0xFF);
+		}
+	} else if ((ax & 0xFF) == 0x54) {
+		c.callNear(23, 0x0139); // MusicNextByte
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(0xF3C, ax & 0xFF);
+		if (c.g8(0xF3C) == 5) {
+			l4 = 0;
+			for (;;) {
+				c.callNear(23, 0x0139); // MusicNextByte
+				ax = (uint16_t)c.cpu.r[R_AX];
+				dx = (uint16_t)c.cpu.r[R_DX];
+				bx = (uint16_t)c.cpu.r[R_BX];
+				cx = (uint16_t)c.cpu.r[R_CX];
+				si = (uint16_t)c.cpu.r[R_SI];
+				di = (uint16_t)c.cpu.r[R_DI];
+				c.s8(0xF3C, ax & 0xFF);
+				if (l4 == 5) break;
+				l4++;
+			}
+		}
+	} else if ((ax & 0xFF) == 0x58) {
+		c.callNear(23, 0x0139); // MusicNextByte
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(0xF3C, ax & 0xFF);
+		if (c.g8(0xF3C) == 4) {
+			ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
+			c.s8(0xF2C, ax & 0xFF);
+			ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
+			c.s8(0xF2D, ax & 0xFF);
+			ax = c.g8(0xF2D);
+			if ((ax & 0xFF) == 1) {
+				c.s8(0xF2D, 2);
+			} else if ((ax & 0xFF) == 2) {
+				c.s8(0xF2D, 4);
+			} else if ((ax & 0xFF) == 3) {
+				c.s8(0xF2D, 8);
+			} else if ((ax & 0xFF) == 4) {
+				c.s8(0xF2D, 0x10);
+			} else if ((ax & 0xFF) == 5) {
+				c.s8(0xF2D, 0x20);
+			}
+			ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
+			c.s8(0xF2E, ax & 0xFF);
+			ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
+			c.s8(0xF2F, ax & 0xFF);
+			c.callNear(23, 0x0139); // MusicNextByte
+			ax = (uint16_t)c.cpu.r[R_AX];
+			dx = (uint16_t)c.cpu.r[R_DX];
+			bx = (uint16_t)c.cpu.r[R_BX];
+			cx = (uint16_t)c.cpu.r[R_CX];
+			si = (uint16_t)c.cpu.r[R_SI];
+			di = (uint16_t)c.cpu.r[R_DI];
+			c.s8(0xF3C, ax & 0xFF);
+		}
+	} else if ((ax & 0xFF) != 0x59) {
+		do {
+			c.callNear(23, 0x0139); // MusicNextByte
+			ax = (uint16_t)c.cpu.r[R_AX];
+			dx = (uint16_t)c.cpu.r[R_DX];
+			bx = (uint16_t)c.cpu.r[R_BX];
+			cx = (uint16_t)c.cpu.r[R_CX];
+			si = (uint16_t)c.cpu.r[R_SI];
+			di = (uint16_t)c.cpu.r[R_DI];
+			c.s8(0xF3C, ax & 0xFF);
+		} while (c.g8(0xF3C) >= 0x80);
+	} else {
+		c.callNear(23, 0x0139); // MusicNextByte
+		ax = (uint16_t)c.cpu.r[R_AX];
+		dx = (uint16_t)c.cpu.r[R_DX];
+		bx = (uint16_t)c.cpu.r[R_BX];
+		cx = (uint16_t)c.cpu.r[R_CX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		c.s8(0xF3C, ax & 0xFF);
+		if (c.g8(0xF3C) == 2) {
+			l4 = 0;
+			for (;;) {
+				c.callNear(23, 0x0139); // MusicNextByte
+				ax = (uint16_t)c.cpu.r[R_AX];
+				dx = (uint16_t)c.cpu.r[R_DX];
+				bx = (uint16_t)c.cpu.r[R_BX];
+				cx = (uint16_t)c.cpu.r[R_CX];
+				si = (uint16_t)c.cpu.r[R_SI];
+				di = (uint16_t)c.cpu.r[R_DI];
+				c.s8(0xF3C, ax & 0xFF);
+				if (l4 == 2) break;
+				l4++;
+			}
+		}
 	}
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
@@ -23954,10 +23070,8 @@ void sub_23_05D0(Ctx &c) {
 		} else {
 			c.callRegs(23, 0x0188, false, r); // sub_23_0188
 		}
-	} else {
-		if (c.g8(0xF3C) == 0xFF) {
-			c.callRegs(23, 0x0310, false, r); // sub_23_0310
-		}
+	} else if (c.g8(0xF3C) == 0xFF) {
+		c.callRegs(23, 0x0310, false, r); // sub_23_0310
 	}
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
@@ -24094,12 +23208,10 @@ void sub_23_06FD(Ctx &c) {
 			ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 			c.s8(0xF3C, ax & 0xFF);
 		}
+	} else if (c.g8(0xF3C) < 0xF0) {
+		c.callRegs(23, 0x06E1, false, r); // sub_23_06E1
 	} else {
-		if (c.g8(0xF3C) < 0xF0) {
-			c.callRegs(23, 0x06E1, false, r); // sub_23_06E1
-		} else {
-			c.callRegs(23, 0x05D0, false, r); // sub_23_05D0
-		}
+		c.callRegs(23, 0x05D0, false, r); // sub_23_05D0
 	}
 	if (c.g8(0x11E4)) {
 		l1 = 0;
@@ -25035,13 +24147,11 @@ L_1455:
 			si = (uint16_t)c.cpu.r[R_SI];
 		} else {
 			if (!c.g8(0x11FC)) goto L_1455;
-			if (c.argB(8) != 6) {
-				if (c.argB(8) == 8) {
-					c.callNear(23, 0x0C6B, Args().w(8).w(c.argW(6)).w(0)); // AdlibNote
-					c.callNear(23, 0x0C6B, Args().w(7).w(c.argW(6) + 7).w(0)); // AdlibNote
-				}
-			} else {
+			if (c.argB(8) == 6) {
 				c.callNear(23, 0x0C6B, Args().w(6).w(c.argW(6)).w(0)); // AdlibNote
+			} else if (c.argB(8) == 8) {
+				c.callNear(23, 0x0C6B, Args().w(8).w(c.argW(6)).w(0)); // AdlibNote
+				c.callNear(23, 0x0C6B, Args().w(7).w(c.argW(6) + 7).w(0)); // AdlibNote
 			}
 			c.s8(0x11FD, c.g8(c.argB(8) + 0xFE) | c.g8(0x11FD));
 			c.callNear(23, 0x0BB6); // AdlibUpdateRhythm
@@ -25160,33 +24270,29 @@ L_161E:
 						if (c.rb(c.ss(bp), -2) == 0xA) break;
 						c.wb(c.ss(bp), -2, (uint8_t)(c.rb(c.ss(bp), -2) + 1));
 					}
+				} else if (c.g8(g_musicTrack) != 1) {
+					c.callRegs(23, 0x1D97, true, r, Args().w(1).w(1)); // MusicPlay
 				} else {
-					if (c.g8(g_musicTrack) != 1) {
-						c.callRegs(23, 0x1D97, true, r, Args().w(1).w(1)); // MusicPlay
-					} else {
-						c.s16(0x11F0, 1);
-						c.s16(0x11F2, 0);
-						di = (uint16_t)((unsigned)c.g8(g_musicTrack) * 0x109);
-						dx = c.g16(di + 0x1381);
-						c.s16(0x1480, c.g16(di + 0x137F));
-						c.s16(0x1482, dx);
-						c.s16(0x1480, c.g16(0x1480) + 0xA);
-						c.wb(c.ss(bp), -2, 0);
-						for (;;) {
-							di = c.rb(c.ss(bp), -2) << 2;
-							t1 = c.g16(di + 0x1F22);
-							di = c.g16(di + 0x1F20);
-							c.ww(P(t1, di), 0, 0);
-							c.ww(P(t1, di), 2, 0);
-							if (c.rb(c.ss(bp), -2) == 0xA) break;
-							c.wb(c.ss(bp), -2, (uint8_t)(c.rb(c.ss(bp), -2) + 1));
-						}
+					c.s16(0x11F0, 1);
+					c.s16(0x11F2, 0);
+					di = (uint16_t)((unsigned)c.g8(g_musicTrack) * 0x109);
+					dx = c.g16(di + 0x1381);
+					c.s16(0x1480, c.g16(di + 0x137F));
+					c.s16(0x1482, dx);
+					c.s16(0x1480, c.g16(0x1480) + 0xA);
+					c.wb(c.ss(bp), -2, 0);
+					for (;;) {
+						di = c.rb(c.ss(bp), -2) << 2;
+						t1 = c.g16(di + 0x1F22);
+						di = c.g16(di + 0x1F20);
+						c.ww(P(t1, di), 0, 0);
+						c.ww(P(t1, di), 2, 0);
+						if (c.rb(c.ss(bp), -2) == 0xA) break;
+						c.wb(c.ss(bp), -2, (uint8_t)(c.rb(c.ss(bp), -2) + 1));
 					}
 				}
-			} else {
-				if ((int16_t)0 <= (int16_t)c.g16(0x11F2)) {
-					if (ax < c.g16(0x11F0)) goto L_161E;
-				}
+			} else if ((int16_t)0 <= (int16_t)c.g16(0x11F2)) {
+				if (ax < c.g16(0x11F0)) goto L_161E;
 			}
 			if (!c.g16(0x11F2)) {
 				if (c.g16(0x11F0) == 1) {
@@ -25218,7 +24324,10 @@ L_161E:
 						c.s8(c.rb(c.ss(bp), -1) + 0x1474, (uint8_t)(c.g8(c.rb(c.ss(bp), -1) + 0x1474) - c.g8(g_musicTrack + 1)));
 						c.s8(0x11F5, 0);
 					}
-					if (c.g16(0x1208)) {
+					if (!c.g16(0x1208)) {
+						if (c.rb(c.ss(bp), -1) <= 8) goto L_1765;
+						goto L_175E;
+					} else {
 L_175E:
 						if (c.g16(0x1208) == 1) {
 L_1765:
@@ -25233,9 +24342,6 @@ L_1765:
 								bx = (uint16_t)c.cpu.r[R_BX];
 							}
 						}
-					} else {
-						if (c.rb(c.ss(bp), -1) <= 8) goto L_1765;
-						goto L_175E;
 					}
 					if (c.rb(c.ss(bp), -1) == 0xA) break;
 					c.wb(c.ss(bp), -1, (uint8_t)(c.rb(c.ss(bp), -1) + 1));
@@ -25279,21 +24385,24 @@ L_1765:
 								dx = c.g16(0x1482);
 								c.s16(0x1484, c.g16(0x1480));
 								c.s16(0x1486, dx);
-								if (c.g16(0x1208)) {
+								if (!c.g16(0x1208)) {
+									if (c.g16(0x1210) <= 8) goto L_18F0;
+									goto L_18E9;
+								} else {
 L_18E9:
 									if (c.g16(0x1208) == 1) {
 L_18F0:
 										c.callFar(23, 0x1503, Args().w(c.g16(0x1210)).w(c.g16(0x1486)).w(c.g16(0x1484))); // sub_23_1503
 										bx = (uint16_t)c.cpu.r[R_BX];
 									}
-								} else {
-									if (c.g16(0x1210) <= 8) goto L_18F0;
-									goto L_18E9;
 								}
 								c.s16(0x1480, c.g16(0x1480) + 0x1C);
 							}
 						} else {
-							if (c.g16(0x1208)) {
+							if (!c.g16(0x1208)) {
+								if (c.g8(0x1210) <= 8) goto L_1898;
+								goto L_1891;
+							} else {
 L_1891:
 								if (c.g16(0x1208) == 1) {
 L_1898:
@@ -25309,14 +24418,14 @@ L_1898:
 									c.callFar(23, 0x13D6, Args().w(s0).w(ax)); // sub_23_13D6
 									bx = (uint16_t)c.cpu.r[R_BX];
 								}
-							} else {
-								if (c.g8(0x1210) <= 8) goto L_1898;
-								goto L_1891;
 							}
 						}
 					} else {
 						if (!c.g8(0x11F6)) {
-							if (c.g16(0x1208)) {
+							if (!c.g16(0x1208)) {
+								if (c.g8(0x1210) <= 8) goto L_183B;
+								goto L_1834;
+							} else {
 L_1834:
 								if (c.g16(0x1208) == 1) {
 L_183B:
@@ -25332,9 +24441,6 @@ L_183B:
 									}
 									c.s8(c.g8(0x1210) + 0x1474, c.g8(0x1211));
 								}
-							} else {
-								if (c.g8(0x1210) <= 8) goto L_183B;
-								goto L_1834;
 							}
 						}
 					}
@@ -25371,10 +24477,8 @@ L_199F:
 					cf = c.g16(0xF3E) < 1;
 					c.s16(0xF3E, c.g16(0xF3E) - 1);
 					c.s16(0xF40, c.g16(0xF40) - cf);
-				} else {
-					if ((int16_t)c.g16(0xF40) >= 0) {
-						if (c.g16(0xF3E) > 0) goto L_199F;
-					}
+				} else if ((int16_t)c.g16(0xF40) >= 0) {
+					if (c.g16(0xF3E) > 0) goto L_199F;
 				}
 				if (!(c.g16(0xF3E) | c.g16(0xF40))) {
 					for (;;) {
@@ -25426,34 +24530,11 @@ void MusicStop(Ctx &c) {
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &es = r.es, &fs = r.fs, &gs = r.gs;
 	uint8_t l1 = 0;
 	ax = (ax & 0xFF00) | c.g8(g_musicType);
-	if ((ax & 0xFF) != 4) {
-		if ((ax & 0xFF) != 1) {
-			if ((ax & 0xFF) == 2) {
-L_1A97:
-				if (c.g8(0x11F8)) {
-					c.callRegs(23, 0x19CC, false, r); // MusicFree
-					l1 = 0;
-					for (;;) {
-						c.callFar(23, 0x0050, Args().w(l1 + 0xB0)); // MidiOut
-						c.callFar(23, 0x0050, Args().w(0x7B)); // MidiOut
-						c.callFar(23, 0x0050, Args().w(0)); // MidiOut
-						ax = (uint16_t)c.cpu.r[R_AX];
-						dx = (uint16_t)c.cpu.r[R_DX];
-						bx = (uint16_t)c.cpu.r[R_BX];
-						cx = (uint16_t)c.cpu.r[R_CX];
-						si = (uint16_t)c.cpu.r[R_SI];
-						if (l1 == 0xF) break;
-						l1++;
-					}
-				}
-				c.s8(0x11F8, 0);
-				c.callRegs(23, 0x19CC, false, r); // MusicFree
-				c.s8(0x11F6, 0);
-			} else {
-				if ((ax & 0xFF) == 3) goto L_1A97;
-				if ((ax & 0xFF) == 5) goto L_1A97;
-			}
-		} else {
+	if ((ax & 0xFF) == 4) {
+		c.s8(0x11F8, 0);
+		c.callRegs(23, 0x31B0, true, r); // CdStop
+	} else {
+		if ((ax & 0xFF) == 1) {
 			if (c.g8(0x11F8)) {
 				if (c.g8(0x11F6)) {
 					while (!c.g8(0x11F5))
@@ -25480,10 +24561,33 @@ L_1A97:
 				}
 			}
 			c.s8(0x11F6, 0);
+		} else {
+			if ((ax & 0xFF) == 2) {
+L_1A97:
+				if (c.g8(0x11F8)) {
+					c.callRegs(23, 0x19CC, false, r); // MusicFree
+					l1 = 0;
+					for (;;) {
+						c.callFar(23, 0x0050, Args().w(l1 + 0xB0)); // MidiOut
+						c.callFar(23, 0x0050, Args().w(0x7B)); // MidiOut
+						c.callFar(23, 0x0050, Args().w(0)); // MidiOut
+						ax = (uint16_t)c.cpu.r[R_AX];
+						dx = (uint16_t)c.cpu.r[R_DX];
+						bx = (uint16_t)c.cpu.r[R_BX];
+						cx = (uint16_t)c.cpu.r[R_CX];
+						si = (uint16_t)c.cpu.r[R_SI];
+						if (l1 == 0xF) break;
+						l1++;
+					}
+				}
+				c.s8(0x11F8, 0);
+				c.callRegs(23, 0x19CC, false, r); // MusicFree
+				c.s8(0x11F6, 0);
+			} else {
+				if ((ax & 0xFF) == 3) goto L_1A97;
+				if ((ax & 0xFF) == 5) goto L_1A97;
+			}
 		}
-	} else {
-		c.s8(0x11F8, 0);
-		c.callRegs(23, 0x31B0, true, r); // CdStop
 	}
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
@@ -25638,7 +24742,14 @@ void MusicPlay(Ctx &c) {
 	bp = c.frame(0xA).off;
 	if (!c.g8(g_quit)) {
 		ax = (ax & 0xFF00) | c.g8(g_musicType);
-		if ((ax & 0xFF) != 4) {
+		if ((ax & 0xFF) == 4) {
+			c.s8(g_musicTrack, c.argB(8));
+			c.s8(0x11F4, 0);
+			c.s8(0x11F8, 1);
+			di = c.argB(8);
+			ax = c.g8(di + 0x236D);
+			c.callRegs(23, 0x3165, true, r, Args().w(ax)); // CdPlayTrack
+		} else {
 			if ((ax & 0xFF) == 1) {
 				if (c.g8(0x11F6)) {
 					while (!c.g8(0x11F5))
@@ -25842,13 +24953,6 @@ L_1F58:
 					c.s8(0x11F4, 1);
 				}
 			}
-		} else {
-			c.s8(g_musicTrack, c.argB(8));
-			c.s8(0x11F4, 0);
-			c.s8(0x11F8, 1);
-			di = c.argB(8);
-			ax = c.g8(di + 0x236D);
-			c.callRegs(23, 0x3165, true, r, Args().w(ax)); // CdPlayTrack
 		}
 	}
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
@@ -25919,7 +25023,31 @@ void sub_23_213E(Ctx &c) {
 	uint16_t gs = c.cpu.s[S_GS].sel;
 	uint8_t l1 = 0;
 	ax = c.g8(g_musicType);
-	if ((ax & 0xFF) != 1) {
+	if ((ax & 0xFF) == 1) {
+		c.s8(0x11DA, 0);
+		c.s8(0x11F6, 0);
+		c.s8(g_musicTrack + 1, 1);
+		c.s8(0x11F5, 1);
+		c.s8(0x11F8, 0);
+		c.s8(0x11F7, 0);
+		c.s8(0x11F4, 0);
+		c.s16(0x11EC, 0xFFFF);
+		c.s16(0x11EE, 0x7FFF);
+		c.s16(0x121A, 0);
+		c.s8(0x11FF, 0);
+		c.s8(0x11F9, 0);
+		c.s8(0x1202, 0);
+		c.s8(0x1200, 0);
+		c.s8(0x11FE, 0);
+		c.s16(0xFB48, 0);
+		l1 = 1;
+		for (;;) {
+			di = (uint16_t)((unsigned)l1 * 0x109);
+			c.s8(di + 0x1383, 0);
+			if (l1 == 0xA) break;
+			l1++;
+		}
+	} else {
 		if ((ax & 0xFF) == 2) {
 L_21C6:
 			c.s8(0x11DA, 0);
@@ -25947,30 +25075,6 @@ L_21C6:
 			if ((ax & 0xFF) == 3) goto L_21C6;
 			if ((ax & 0xFF) == 5) goto L_21C6;
 			c.s8(0x11F4, 1);
-		}
-	} else {
-		c.s8(0x11DA, 0);
-		c.s8(0x11F6, 0);
-		c.s8(g_musicTrack + 1, 1);
-		c.s8(0x11F5, 1);
-		c.s8(0x11F8, 0);
-		c.s8(0x11F7, 0);
-		c.s8(0x11F4, 0);
-		c.s16(0x11EC, 0xFFFF);
-		c.s16(0x11EE, 0x7FFF);
-		c.s16(0x121A, 0);
-		c.s8(0x11FF, 0);
-		c.s8(0x11F9, 0);
-		c.s8(0x1202, 0);
-		c.s8(0x1200, 0);
-		c.s8(0x11FE, 0);
-		c.s16(0xFB48, 0);
-		l1 = 1;
-		for (;;) {
-			di = (uint16_t)((unsigned)l1 * 0x109);
-			c.s8(di + 0x1383, 0);
-			if (l1 == 0xA) break;
-			l1++;
 		}
 	}
 	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
@@ -26077,54 +25181,49 @@ void sub_23_2349(Ctx &c) {
 	uint16_t t10 = 0, t11 = 0, t13 = 0, t15 = 0, t16 = 0, t18 = 0, t3 = 0, t4 = 0, t5 = 0, t9 = 0;
 	uint8_t l1 = 0;
 	ax = c.g8(g_sbDma);
-	if (ax & 0xFF) {
-		if ((ax & 0xFF) != 1) {
-			if ((ax & 0xFF) != 2) {
-				if ((ax & 0xFF) == 3) {
-					l1 = 0x82;
-				}
-			} else {
-				l1 = 0x81;
-			}
-		} else {
-			l1 = 0x83;
-		}
-	} else {
+	if (!(ax & 0xFF)) {
 		l1 = 0x87;
+	} else if ((ax & 0xFF) == 1) {
+		l1 = 0x83;
+	} else if ((ax & 0xFF) == 2) {
+		l1 = 0x81;
+	} else if ((ax & 0xFF) == 3) {
+		l1 = 0x82;
 	}
 	dx = c.g16(g_sbPort) + 0xE;
 	c.in8(dx);
 	di = (uint16_t)((unsigned)(uint8_t)(c.g8(0xF1C) - 1) * 0x1A);
-	if (!c.g8(0xF1E)) {
-		if (!c.g8(0x11DA)) {
-			if (c.g8(g_sbIrq) < 8) {
-				cx = (cx & 0xFF00) | c.g8(g_sbIrq);
-				bx = (bx & 0xFF00) | (uint8_t)(1 << (cx & 0x1F));
-				t16 = c.in8(0x21);
-				c.out8(0x21, (t16 & 0xFF) | (bx & 0xFF));
-				ax = 0x2500 | (uint8_t)(c.g8(g_sbIrq) + 8);
-				dx = c.g16(0xF20);
-				ds = c.g16(0xF22);
-				r.ds = ds; c.intRegs(0x21, r); r.ds = 0;
-				t18 = c.in8(0x21);
-				c.out8(0x21, (t18 & 0xFF) & ((uint8_t)(1 << (c.g8(g_sbIrq) & 0x1F)) ^ 0xFF));
-L_24EF:
-				c.out8(0x20, 0x20);
-			} else {
-				cx = (cx & 0xFF00) | (uint8_t)(c.g8(g_sbIrq) - 8);
-				bx = (bx & 0xFF00) | (uint8_t)(1 << (cx & 0x1F));
-				t13 = c.in8(0xA1);
-				c.out8(0xA1, (t13 & 0xFF) | (bx & 0xFF));
-				ax = 0x2500 | (uint8_t)(c.g8(g_sbIrq) + 0x68);
-				dx = c.g16(0xF20);
-				ds = c.g16(0xF22);
-				r.ds = ds; c.intRegs(0x21, r); r.ds = 0;
-				t15 = c.in8(0xA1);
-				c.out8(0xA1, (t15 & 0xFF) & ((uint8_t)(1 << ((uint8_t)((c.g8(g_sbIrq) & 0x1F) - 8) & 0x1F)) ^ 0xFF));
-				c.out8(0xA0, 0x20);
-				c.out8(0x20, 0x20);
-			}
-		} else {
+	if (c.g8(0xF1E)) {
+		c.out8(0xA, (uint8_t)(c.g8(g_sbDma) + 4));
+		c.out8(0xC, 0);
+		c.out8(0xB, (uint8_t)(0x48 + c.g8(g_sbDma)));
+		dx = (uint8_t)(c.g8(g_sbDma) + c.g8(g_sbDma));
+		c.out8(dx, 0);
+		c.out8(dx, 0);
+		c.out8((dx & 0xFF00) | l1, (uint8_t)(c.g8(di + 0xFCC) + 1));
+		ax = c.g16(di + 0xFD1);
+		c.out8(dx + 1, ax & 0xFF);
+		c.out8(dx + 1, ax >> 8);
+		c.out8(0xA, c.g8(g_sbDma));
+		dx = c.g16(g_sbPort) + 0xC;
+		do {
+			t3 = c.in8(dx);
+		} while (t3 & 0x80);
+		c.out8(dx, 0x14);
+		do {
+			t4 = c.in8(dx);
+		} while (t4 & 0x80);
+		ax = c.g16(di + 0xFD1) - 1;
+		c.out8(dx, ax & 0xFF);
+		do {
+			t5 = c.in8(dx);
+			ax = (ax & 0xFF00) | (t5 & 0x80);
+		} while (ax & 0xFF);
+		c.out8(dx, ax >> 8);
+		c.s8(0xF1E, 0);
+		goto L_24EF;
+	} else {
+		if (c.g8(0x11DA)) {
 			if (c.g16(di + 0xFD1)) {
 				c.s8(0xF1E, 1);
 			}
@@ -26156,36 +25255,35 @@ L_24EF:
 			} while (ax & 0xFF);
 			c.out8(dx, ax >> 8);
 			goto L_24EF;
+		} else {
+			if (c.g8(g_sbIrq) < 8) {
+				cx = (cx & 0xFF00) | c.g8(g_sbIrq);
+				bx = (bx & 0xFF00) | (uint8_t)(1 << (cx & 0x1F));
+				t16 = c.in8(0x21);
+				c.out8(0x21, (t16 & 0xFF) | (bx & 0xFF));
+				ax = 0x2500 | (uint8_t)(c.g8(g_sbIrq) + 8);
+				dx = c.g16(0xF20);
+				ds = c.g16(0xF22);
+				r.ds = ds; c.intRegs(0x21, r); r.ds = 0;
+				t18 = c.in8(0x21);
+				c.out8(0x21, (t18 & 0xFF) & ((uint8_t)(1 << (c.g8(g_sbIrq) & 0x1F)) ^ 0xFF));
+L_24EF:
+				c.out8(0x20, 0x20);
+			} else {
+				cx = (cx & 0xFF00) | (uint8_t)(c.g8(g_sbIrq) - 8);
+				bx = (bx & 0xFF00) | (uint8_t)(1 << (cx & 0x1F));
+				t13 = c.in8(0xA1);
+				c.out8(0xA1, (t13 & 0xFF) | (bx & 0xFF));
+				ax = 0x2500 | (uint8_t)(c.g8(g_sbIrq) + 0x68);
+				dx = c.g16(0xF20);
+				ds = c.g16(0xF22);
+				r.ds = ds; c.intRegs(0x21, r); r.ds = 0;
+				t15 = c.in8(0xA1);
+				c.out8(0xA1, (t15 & 0xFF) & ((uint8_t)(1 << ((uint8_t)((c.g8(g_sbIrq) & 0x1F) - 8) & 0x1F)) ^ 0xFF));
+				c.out8(0xA0, 0x20);
+				c.out8(0x20, 0x20);
+			}
 		}
-	} else {
-		c.out8(0xA, (uint8_t)(c.g8(g_sbDma) + 4));
-		c.out8(0xC, 0);
-		c.out8(0xB, (uint8_t)(0x48 + c.g8(g_sbDma)));
-		dx = (uint8_t)(c.g8(g_sbDma) + c.g8(g_sbDma));
-		c.out8(dx, 0);
-		c.out8(dx, 0);
-		c.out8((dx & 0xFF00) | l1, (uint8_t)(c.g8(di + 0xFCC) + 1));
-		ax = c.g16(di + 0xFD1);
-		c.out8(dx + 1, ax & 0xFF);
-		c.out8(dx + 1, ax >> 8);
-		c.out8(0xA, c.g8(g_sbDma));
-		dx = c.g16(g_sbPort) + 0xC;
-		do {
-			t3 = c.in8(dx);
-		} while (t3 & 0x80);
-		c.out8(dx, 0x14);
-		do {
-			t4 = c.in8(dx);
-		} while (t4 & 0x80);
-		ax = c.g16(di + 0xFD1) - 1;
-		c.out8(dx, ax & 0xFF);
-		do {
-			t5 = c.in8(dx);
-			ax = (ax & 0xFF00) | (t5 & 0x80);
-		} while (ax & 0xFF);
-		c.out8(dx, ax >> 8);
-		c.s8(0xF1E, 0);
-		goto L_24EF;
 	}
 }
 
@@ -26453,20 +25551,14 @@ void SamplePlay(Ctx &c) {
 		c.callRegs(25, 0x0CDD, true, r); // SYS_LongDivMod
 		c.callNear(23, 0x24FD, Args().w(0x100 - ax)); // SbDspWrite
 		ax = c.g8(g_sbDma);
-		if (ax & 0xFF) {
-			if ((ax & 0xFF) != 1) {
-				if ((ax & 0xFF) != 2) {
-					if ((ax & 0xFF) == 3) {
-						c.wb(c.ss(bp), -3, 0x82);
-					}
-				} else {
-					c.wb(c.ss(bp), -3, 0x81);
-				}
-			} else {
-				c.wb(c.ss(bp), -3, 0x83);
-			}
-		} else {
+		if (!(ax & 0xFF)) {
 			c.wb(c.ss(bp), -3, 0x87);
+		} else if ((ax & 0xFF) == 1) {
+			c.wb(c.ss(bp), -3, 0x83);
+		} else if ((ax & 0xFF) == 2) {
+			c.wb(c.ss(bp), -3, 0x81);
+		} else if ((ax & 0xFF) == 3) {
+			c.wb(c.ss(bp), -3, 0x82);
 		}
 		c.out8(0xA, (uint8_t)(c.g8(g_sbDma) + 4));
 		c.out8(0xC, 0);
@@ -26616,12 +25708,10 @@ void sub_23_2E7F(Ctx &c) {
 	if (ax == 0x100) {
 		if (c.g8(g_musicTrack) != 1) {
 			c.callRegs(23, 0x1D97, true, r, Args().w(1).w(1)); // MusicPlay
+		} else if (c.g8(0x236F)) {
+			c.callRegs(23, 0x1D97, true, r, Args().w(2).w(1)); // MusicPlay
 		} else {
-			if (c.g8(0x236F)) {
-				c.callRegs(23, 0x1D97, true, r, Args().w(2).w(1)); // MusicPlay
-			} else {
-				c.callRegs(23, 0x1D97, true, r, Args().w(1).w(1)); // MusicPlay
-			}
+			c.callRegs(23, 0x1D97, true, r, Args().w(1).w(1)); // MusicPlay
 		}
 	}
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
@@ -27299,7 +26389,9 @@ L_0828:
 	ax += cx;
 	dx += cf;
 	if ((int16_t)dx >= 0) {
-		if ((int16_t)dx > 0) {
+		if ((int16_t)dx <= 0) {
+			if (ax > 0) goto L_0857;
+		} else {
 L_0857:
 			if (!c.rw(c.ss(bp), -0x394)) {
 				s0 = c.m.segSel[26];
@@ -27354,7 +26446,14 @@ L_0938:
 							} while (cx);
 							cx = (uint16_t)(s1 - c.rw(c.ss(bp), -0x39E)) + 1;
 						} else {
-							if (!c.rb(c.ss(bp), -0x39F)) {
+							if (c.rb(c.ss(bp), -0x39F)) {
+								c.ww(c.ss(bp), -0x3A2, c.rw(c.ss(bp), -0x3A2) - 0x64);
+								if (c.rw(c.ss(bp), -0x3A2) > 0x64) goto L_08F5;
+								c.wb(c.ss(bp), -0x39F, (uint8_t)(c.rb(c.ss(bp), -0x39F) - 1));
+								ax = c.rw(c.ss(bp), -0x17);
+								c.ww(c.ss(bp), -0x3A2, c.rw(c.ss(bp), -0x3A2) + ax);
+								si++;
+							} else {
 L_08F5:
 								if (c.rw(c.ss(bp), -0x398) > 0x27F) {
 L_0947:
@@ -27367,13 +26466,6 @@ L_0947:
 									c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1;
 									c.ww(c.ss(bp), -0x398, c.rw(c.ss(bp), -0x398) + 1);
 								}
-							} else {
-								c.ww(c.ss(bp), -0x3A2, c.rw(c.ss(bp), -0x3A2) - 0x64);
-								if (c.rw(c.ss(bp), -0x3A2) > 0x64) goto L_08F5;
-								c.wb(c.ss(bp), -0x39F, (uint8_t)(c.rb(c.ss(bp), -0x39F) - 1));
-								ax = c.rw(c.ss(bp), -0x17);
-								c.ww(c.ss(bp), -0x3A2, c.rw(c.ss(bp), -0x3A2) + ax);
-								si++;
 							}
 						}
 						cx--;
@@ -27463,7 +26555,14 @@ L_0A89:
 							} while (cx);
 							cx = (uint16_t)(s1 - c.rw(c.ss(bp), -0x39E)) + 1;
 						} else {
-							if (!c.rb(c.ss(bp), -0x39F)) {
+							if (c.rb(c.ss(bp), -0x39F)) {
+								c.ww(c.ss(bp), -0x3A2, c.rw(c.ss(bp), -0x3A2) - 0x64);
+								if (c.rw(c.ss(bp), -0x3A2) > 0x64) goto L_0A3D;
+								c.wb(c.ss(bp), -0x39F, (uint8_t)(c.rb(c.ss(bp), -0x39F) - 1));
+								ax = c.rw(c.ss(bp), -0x17);
+								c.ww(c.ss(bp), -0x3A2, c.rw(c.ss(bp), -0x3A2) + ax);
+								si++;
+							} else {
 L_0A3D:
 								if (c.rw(c.ss(bp), -0x396) < 0x1F4) {
 L_0A98:
@@ -27480,13 +26579,6 @@ L_0A98:
 									c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1;
 									c.ww(c.ss(bp), -0x396, c.rw(c.ss(bp), -0x396) + 1);
 								}
-							} else {
-								c.ww(c.ss(bp), -0x3A2, c.rw(c.ss(bp), -0x3A2) - 0x64);
-								if (c.rw(c.ss(bp), -0x3A2) > 0x64) goto L_0A3D;
-								c.wb(c.ss(bp), -0x39F, (uint8_t)(c.rb(c.ss(bp), -0x39F) - 1));
-								ax = c.rw(c.ss(bp), -0x17);
-								c.ww(c.ss(bp), -0x3A2, c.rw(c.ss(bp), -0x3A2) + ax);
-								si++;
 							}
 						}
 						cx--;
@@ -27524,8 +26616,6 @@ L_0AE4:
 					if (!(bx & 0xFF)) break;
 				}
 			}
-		} else {
-			if (ax > 0) goto L_0857;
 		}
 	}
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
@@ -27642,7 +26732,9 @@ L_0C83:
 	ax += cx;
 	dx += cf;
 	if ((int16_t)dx >= 0) {
-		if ((int16_t)dx > 0) {
+		if ((int16_t)dx <= 0) {
+			if (ax > 0) goto L_0CB2;
+		} else {
 L_0CB2:
 			if (!c.rw(c.ss(bp), -0x394)) {
 				s0 = c.m.segSel[26];
@@ -27697,7 +26789,14 @@ L_0DA6:
 							} while (cx);
 							cx = (uint16_t)(s1 - c.rw(c.ss(bp), -0x39E)) + 1;
 						} else {
-							if (!c.rb(c.ss(bp), -0x39F)) {
+							if (c.rb(c.ss(bp), -0x39F)) {
+								c.ww(c.ss(bp), -0x3A2, c.rw(c.ss(bp), -0x3A2) - 0x64);
+								if (c.rw(c.ss(bp), -0x3A2) > 0x64) goto L_0D50;
+								c.wb(c.ss(bp), -0x39F, (uint8_t)(c.rb(c.ss(bp), -0x39F) - 1));
+								ax = c.rw(c.ss(bp), -0x17);
+								c.ww(c.ss(bp), -0x3A2, c.rw(c.ss(bp), -0x3A2) + ax);
+								si++;
+							} else {
 L_0D50:
 								if (c.rw(c.ss(bp), -0x398) > 0x27F) {
 L_0DB5:
@@ -27723,13 +26822,6 @@ L_0E13:
 										goto L_0E13;
 									}
 								}
-							} else {
-								c.ww(c.ss(bp), -0x3A2, c.rw(c.ss(bp), -0x3A2) - 0x64);
-								if (c.rw(c.ss(bp), -0x3A2) > 0x64) goto L_0D50;
-								c.wb(c.ss(bp), -0x39F, (uint8_t)(c.rb(c.ss(bp), -0x39F) - 1));
-								ax = c.rw(c.ss(bp), -0x17);
-								c.ww(c.ss(bp), -0x3A2, c.rw(c.ss(bp), -0x3A2) + ax);
-								si++;
 							}
 						}
 						cx--;
@@ -27819,7 +26911,14 @@ L_0F0F:
 							} while (cx);
 							cx = (uint16_t)(s1 - c.rw(c.ss(bp), -0x39E)) + 1;
 						} else {
-							if (!c.rb(c.ss(bp), -0x39F)) {
+							if (c.rb(c.ss(bp), -0x39F)) {
+								c.ww(c.ss(bp), -0x3A2, c.rw(c.ss(bp), -0x3A2) - 0x64);
+								if (c.rw(c.ss(bp), -0x3A2) > 0x64) goto L_0EB9;
+								c.wb(c.ss(bp), -0x39F, (uint8_t)(c.rb(c.ss(bp), -0x39F) - 1));
+								ax = c.rw(c.ss(bp), -0x17);
+								c.ww(c.ss(bp), -0x3A2, c.rw(c.ss(bp), -0x3A2) + ax);
+								si++;
+							} else {
 L_0EB9:
 								if (c.rw(c.ss(bp), -0x396) < 0x1F4) {
 L_0F1E:
@@ -27845,13 +26944,6 @@ L_0F7C:
 										goto L_0F7C;
 									}
 								}
-							} else {
-								c.ww(c.ss(bp), -0x3A2, c.rw(c.ss(bp), -0x3A2) - 0x64);
-								if (c.rw(c.ss(bp), -0x3A2) > 0x64) goto L_0EB9;
-								c.wb(c.ss(bp), -0x39F, (uint8_t)(c.rb(c.ss(bp), -0x39F) - 1));
-								ax = c.rw(c.ss(bp), -0x17);
-								c.ww(c.ss(bp), -0x3A2, c.rw(c.ss(bp), -0x3A2) + ax);
-								si++;
 							}
 						}
 						cx--;
@@ -27889,8 +26981,6 @@ L_0F6A:
 					if (!(bx & 0xFF)) break;
 				}
 			}
-		} else {
-			if (ax > 0) goto L_0CB2;
 		}
 	}
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
@@ -27979,7 +27069,9 @@ L_108F:
 			ax += cx;
 			dx += cf;
 			if ((int16_t)dx >= 0) {
-				if ((int16_t)dx > 0) {
+				if ((int16_t)dx <= 0) {
+					if (ax > 0) goto L_10B0;
+				} else {
 L_10B0:
 					if (!c.rw(c.ss(bp), -0x38C)) {
 						s0 = c.m.segSel[26];
@@ -28106,8 +27198,6 @@ L_11B2:
 							break;
 						}
 					}
-				} else {
-					if (ax > 0) goto L_10B0;
 				}
 			}
 		}
@@ -28201,7 +27291,9 @@ L_12DF:
 			ax += cx;
 			dx += cf;
 			if ((int16_t)dx >= 0) {
-				if ((int16_t)dx > 0) {
+				if ((int16_t)dx <= 0) {
+					if (ax > 0) goto L_1300;
+				} else {
 L_1300:
 					if (!c.rw(c.ss(bp), -0x38C)) {
 						s0 = c.m.segSel[26];
@@ -28348,8 +27440,6 @@ L_13FE:
 							break;
 						}
 					}
-				} else {
-					if (ax > 0) goto L_1300;
 				}
 			}
 		}
@@ -29588,9 +28678,15 @@ void sub_24_2BD0(Ctx &c) {
 						if ((int16_t)l6 < 0) {
 							l6 = 0;
 						}
-						if ((int16_t)lE < (int16_t)l10) {
+						if ((int16_t)lE >= (int16_t)l10) {
+							if ((int16_t)lE <= (int16_t)l12) goto L_3148;
+							goto L_3118;
+						} else {
 L_3118:
-							if ((int16_t)lC < (int16_t)l10) {
+							if ((int16_t)lC >= (int16_t)l10) {
+								if ((int16_t)lC <= (int16_t)l12) goto L_3148;
+								goto L_3128;
+							} else {
 L_3128:
 								if ((int16_t)l12 < (int16_t)lC) {
 L_3138:
@@ -29605,9 +28701,17 @@ L_3191:
 										ax = l10;
 										if ((int16_t)ax > (int16_t)lE) goto L_3191;
 L_3148:
-										if ((int16_t)l6 < (int16_t)l8) {
+										if ((int16_t)l6 >= (int16_t)l8) {
+											ax = l6;
+											if ((int16_t)ax <= (int16_t)lA) break;
+											goto L_3158;
+										} else {
 L_3158:
-											if ((int16_t)l4 < (int16_t)l8) {
+											if ((int16_t)l4 >= (int16_t)l8) {
+												ax = l4;
+												if ((int16_t)ax <= (int16_t)lA) break;
+												goto L_3168;
+											} else {
 L_3168:
 												if ((int16_t)lA < (int16_t)l4) {
 L_3178:
@@ -29621,28 +28725,14 @@ L_3178:
 													if ((int16_t)ax <= (int16_t)l6) break;
 													goto L_3178;
 												}
-											} else {
-												ax = l4;
-												if ((int16_t)ax <= (int16_t)lA) break;
-												goto L_3168;
 											}
-										} else {
-											ax = l6;
-											if ((int16_t)ax <= (int16_t)lA) break;
-											goto L_3158;
 										}
 									}
 								} else {
 									if ((int16_t)l12 <= (int16_t)lE) goto L_3148;
 									goto L_3138;
 								}
-							} else {
-								if ((int16_t)lC <= (int16_t)l12) goto L_3148;
-								goto L_3128;
 							}
-						} else {
-							if ((int16_t)lE <= (int16_t)l12) goto L_3148;
-							goto L_3118;
 						}
 					} else {
 						goto L_3191;
@@ -29799,9 +28889,15 @@ L_319C:
 								if ((int16_t)l6 < 0) {
 									l6 = 0;
 								}
-								if ((int16_t)lE < (int16_t)l10) {
+								if ((int16_t)lE >= (int16_t)l10) {
+									if ((int16_t)lE <= (int16_t)l12) goto L_3496;
+									goto L_3466;
+								} else {
 L_3466:
-									if ((int16_t)lC < (int16_t)l10) {
+									if ((int16_t)lC >= (int16_t)l10) {
+										if ((int16_t)lC <= (int16_t)l12) goto L_3496;
+										goto L_3476;
+									} else {
 L_3476:
 										if ((int16_t)l12 < (int16_t)lC) {
 L_3486:
@@ -29816,9 +28912,17 @@ L_34DE:
 												ax = l10;
 												if ((int16_t)ax > (int16_t)lE) goto L_34DE;
 L_3496:
-												if ((int16_t)l6 < (int16_t)l8) {
+												if ((int16_t)l6 >= (int16_t)l8) {
+													ax = l6;
+													if ((int16_t)ax <= (int16_t)lA) break;
+													goto L_34A6;
+												} else {
 L_34A6:
-													if ((int16_t)l4 < (int16_t)l8) {
+													if ((int16_t)l4 >= (int16_t)l8) {
+														ax = l4;
+														if ((int16_t)ax <= (int16_t)lA) break;
+														goto L_34B6;
+													} else {
 L_34B6:
 														if ((int16_t)lA < (int16_t)l4) {
 L_34C6:
@@ -29832,28 +28936,14 @@ L_34C6:
 															if ((int16_t)ax <= (int16_t)l6) break;
 															goto L_34C6;
 														}
-													} else {
-														ax = l4;
-														if ((int16_t)ax <= (int16_t)lA) break;
-														goto L_34B6;
 													}
-												} else {
-													ax = l6;
-													if ((int16_t)ax <= (int16_t)lA) break;
-													goto L_34A6;
 												}
 											}
 										} else {
 											if ((int16_t)l12 <= (int16_t)lE) goto L_3496;
 											goto L_3486;
 										}
-									} else {
-										if ((int16_t)lC <= (int16_t)l12) goto L_3496;
-										goto L_3476;
 									}
-								} else {
-									if ((int16_t)lE <= (int16_t)l12) goto L_3496;
-									goto L_3466;
 								}
 							} else {
 								goto L_34DE;
@@ -30765,25 +29855,17 @@ L_54D5:
 L_54F6:
 							ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x379);
 							c.wb(c.ss(bp), -0x37A, ax & 0xFF);
-						} else {
-							if ((int16_t)0 >= (int16_t)bx) {
-								if (ax >= cx) goto L_54F6;
-							}
+						} else if ((int16_t)0 >= (int16_t)bx) {
+							if (ax >= cx) goto L_54F6;
 						}
-					} else {
-						if ((int16_t)0 <= (int16_t)bx) {
-							if (ax <= cx) goto L_54D5;
-						}
+					} else if ((int16_t)0 <= (int16_t)bx) {
+						if (ax <= cx) goto L_54D5;
 					}
-				} else {
-					if ((int16_t)0 >= (int16_t)bx) {
-						if (ax >= cx) goto L_54B4;
-					}
+				} else if ((int16_t)0 >= (int16_t)bx) {
+					if (ax >= cx) goto L_54B4;
 				}
-			} else {
-				if ((int16_t)0 <= (int16_t)bx) {
-					if (ax <= cx) goto L_5493;
-				}
+			} else if ((int16_t)0 <= (int16_t)bx) {
+				if (ax <= cx) goto L_5493;
 			}
 			ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x379);
 			if ((ax & 0xFF) == c.rb(c.ss(bp), -0x37B)) break;
@@ -30816,18 +29898,14 @@ void sub_24_552F(Ctx &c) {
 	if ((ax & 0xFF) != c.argB(6)) {
 		c.s8(0xFC35, c.argB(6));
 		ax = c.argB(6);
-		if ((ax & 0xFF) != 4) {
-			if ((ax & 0xFF) != 3) {
-				if ((ax & 0xFF) == 5) {
-					c.ww(c.ss(bp), -4, 0xE1C);
-					c.ww(c.ss(bp), -2, c.m.segSel[26]);
-				}
-			} else {
-				c.ww(c.ss(bp), -4, 0xD1C);
-				c.ww(c.ss(bp), -2, c.m.segSel[26]);
-			}
-		} else {
+		if ((ax & 0xFF) == 4) {
 			c.ww(c.ss(bp), -4, 0xC1C);
+			c.ww(c.ss(bp), -2, c.m.segSel[26]);
+		} else if ((ax & 0xFF) == 3) {
+			c.ww(c.ss(bp), -4, 0xD1C);
+			c.ww(c.ss(bp), -2, c.m.segSel[26]);
+		} else if ((ax & 0xFF) == 5) {
+			c.ww(c.ss(bp), -4, 0xE1C);
 			c.ww(c.ss(bp), -2, c.m.segSel[26]);
 		}
 		ax = 0xB1C;
@@ -31454,7 +30532,11 @@ void SYS_RangeCheckLong(Ctx &c) {
 	uint16_t es = c.cpu.s[S_ES].sel;
 	si = (uint16_t)(c.cpu.r[R_SP] - 0);
 	es = c.argW(4);
-	if ((int16_t)dx > (int16_t)c.rw(P(es, di), 2)) {
+	if ((int16_t)dx <= (int16_t)c.rw(P(es, di), 2)) {
+		if ((int16_t)dx < (int16_t)c.rw(P(es, di), 2)) goto L_05C1;
+		if (ax < c.rw(P(es, di))) goto L_05C1;
+		goto L_05B2;
+	} else {
 L_05B2:
 		if ((int16_t)dx < (int16_t)c.rw(P(es, di), 6)) {
 L_05C0:
@@ -31472,10 +30554,6 @@ L_05C1:
 				goto L_05C0;
 			}
 		}
-	} else {
-		if ((int16_t)dx < (int16_t)c.rw(P(es, di), 2)) goto L_05C1;
-		if (ax < c.rw(P(es, di))) goto L_05C1;
-		goto L_05B2;
 	}
 }
 
@@ -31613,16 +30691,14 @@ L_06F2:
 			c.callRegs(25, 0x0706, false, r); // SYS_TextCall
 			c.ww(P(es, di), 2, 0xD7B0);
 		}
+	} else if (c.rw(P(es, di), 2) == 0xD7B2) {
+		s0 = ax;
+		bx = 0x14;
+		c.callRegs(25, 0x0706, false, r, Args().w(s0)); // SYS_TextCall
+		ax = s0;
+		goto L_06F2;
 	} else {
-		if (c.rw(P(es, di), 2) == 0xD7B2) {
-			s0 = ax;
-			bx = 0x14;
-			c.callRegs(25, 0x0706, false, r, Args().w(s0)); // SYS_TextCall
-			ax = s0;
-			goto L_06F2;
-		} else {
-			c.s16(0x124, 0x67);
-		}
+		c.s16(0x124, 0x67);
 	}
 	c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
 }
@@ -31663,43 +30739,41 @@ void sub_25_0803(Ctx &c) {
 L_084A:
 		c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 		return;
+	} else if (c.rw(P(es, bx), 2) != 0xD7B2) {
+		c.s16(0x124, 0x69);
+		c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
+		return;
 	} else {
-		if (c.rw(P(es, bx), 2) != 0xD7B2) {
-			c.s16(0x124, 0x69);
-			c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
-			return;
-		} else {
-			do {
-				di = c.rw(P(es, bx), 8);
-				cx = c.rw(P(es, bx), 4) - di;
-				cf = dx < cx;
-				dx -= cx;
-				if (cf) {
-					cx += dx;
-					dx = 0;
-				}
-				s0 = es;
-				si = c.rw(P(es, bx), 0xC);
-				es = c.rw(P(es, bx), 0xE);
-				di += si;
-				ax = (ax & 0xFF00) | 0x20;
-				for (; cx; cx--) { c.wb(P(es, di), 0, (uint8_t)ax); di += 1; }
-				di -= si;
-				es = s0;
-				c.ww(P(es, bx), 8, di);
-				if (di == c.rw(P(es, bx), 4)) {
-					s0 = dx;
-					s1 = es;
-					s2 = bx;
-					c.callRegs(25, 0x0925, false, r, Args().w(s0).w(s1).w(s2)); // SYS_TextInOut
-					bx = s2;
-					es = s1;
-					dx = s0;
-				}
-				dx = dx;
-			} while (dx);
-			goto L_084A;
-		}
+		do {
+			di = c.rw(P(es, bx), 8);
+			cx = c.rw(P(es, bx), 4) - di;
+			cf = dx < cx;
+			dx -= cx;
+			if (cf) {
+				cx += dx;
+				dx = 0;
+			}
+			s0 = es;
+			si = c.rw(P(es, bx), 0xC);
+			es = c.rw(P(es, bx), 0xE);
+			di += si;
+			ax = (ax & 0xFF00) | 0x20;
+			for (; cx; cx--) { c.wb(P(es, di), 0, (uint8_t)ax); di += 1; }
+			di -= si;
+			es = s0;
+			c.ww(P(es, bx), 8, di);
+			if (di == c.rw(P(es, bx), 4)) {
+				s0 = dx;
+				s1 = es;
+				s2 = bx;
+				c.callRegs(25, 0x0925, false, r, Args().w(s0).w(s1).w(s2)); // SYS_TextInOut
+				bx = s2;
+				es = s1;
+				dx = s0;
+			}
+			dx = dx;
+		} while (dx);
+		goto L_084A;
 	}
 }
 
@@ -31717,53 +30791,51 @@ L_08A1:
 		c.cpu.flags = (c.cpu.flags & ~(uint32_t)(F_ZF)) | (t5 ? (uint32_t)F_ZF : 0u);
 		c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 		return;
+	} else if (c.rw(P(es, bx), 2) != 0xD7B2) {
+		c.s16(0x124, 0x69);
+		t4 = c.rw(P(es, bx), 2) == 0xD7B2;
+		c.cpu.flags = (c.cpu.flags & ~(uint32_t)(F_ZF)) | (t4 ? (uint32_t)F_ZF : 0u);
+		c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
+		return;
 	} else {
-		if (c.rw(P(es, bx), 2) != 0xD7B2) {
-			c.s16(0x124, 0x69);
-			t4 = c.rw(P(es, bx), 2) == 0xD7B2;
-			c.cpu.flags = (c.cpu.flags & ~(uint32_t)(F_ZF)) | (t4 ? (uint32_t)F_ZF : 0u);
-			c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
-			return;
-		} else {
-			do {
-				di = c.rw(P(es, bx), 8);
-				cx = c.rw(P(es, bx), 4) - di;
-				cf = ax < cx;
-				ax -= cx;
-				if (cf) {
-					cx += ax;
-					ax = 0;
-				}
-				s1 = es;
-				s2 = bx;
-				ds = dx;
-				t2 = c.rw(P(es, bx), 0xE);
-				bx = c.rw(P(es, bx), 0xC);
-				es = t2;
-				di += bx;
-				for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
-				di -= bx;
-				bx = s2;
-				es = s1;
-				c.ww(P(es, bx), 8, di);
-				if (di == c.rw(P(es, bx), 4)) {
-					s0 = ax;
-					s1 = dx;
-					s2 = si;
-					s3 = es;
-					s4 = bx;
-					c.callRegs(25, 0x0925, false, r, Args().w(s0).w(s1).w(s2).w(s3).w(s4)); // SYS_TextInOut
-					bx = s4;
-					es = s3;
-					si = s2;
-					dx = s1;
-					ax = s0;
-				}
-				ax = ax;
-				fZ = !ax;
-			} while (ax);
-			goto L_08A1;
-		}
+		do {
+			di = c.rw(P(es, bx), 8);
+			cx = c.rw(P(es, bx), 4) - di;
+			cf = ax < cx;
+			ax -= cx;
+			if (cf) {
+				cx += ax;
+				ax = 0;
+			}
+			s1 = es;
+			s2 = bx;
+			ds = dx;
+			t2 = c.rw(P(es, bx), 0xE);
+			bx = c.rw(P(es, bx), 0xC);
+			es = t2;
+			di += bx;
+			for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
+			di -= bx;
+			bx = s2;
+			es = s1;
+			c.ww(P(es, bx), 8, di);
+			if (di == c.rw(P(es, bx), 4)) {
+				s0 = ax;
+				s1 = dx;
+				s2 = si;
+				s3 = es;
+				s4 = bx;
+				c.callRegs(25, 0x0925, false, r, Args().w(s0).w(s1).w(s2).w(s3).w(s4)); // SYS_TextInOut
+				bx = s4;
+				es = s3;
+				si = s2;
+				dx = s1;
+				ax = s0;
+			}
+			ax = ax;
+			fZ = !ax;
+		} while (ax);
+		goto L_08A1;
 	}
 }
 
@@ -31984,18 +31056,16 @@ L_0B56:
 			if (!(fl & 1)) goto L_0B56;
 			c.s16(0x124, ax);
 		}
+	} else if (c.rw(P(es, di), 2) == 0xD7B3) {
+		s0 = ax;
+		c.callFar(25, 0x0B86, Args().w(s0).w(0).w(es).w(di)); // SYS_Close
+		bx = (uint16_t)c.cpu.r[R_BX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		ax = s0;
+		goto L_0B3C;
 	} else {
-		if (c.rw(P(es, di), 2) == 0xD7B3) {
-			s0 = ax;
-			c.callFar(25, 0x0B86, Args().w(s0).w(0).w(es).w(di)); // SYS_Close
-			bx = (uint16_t)c.cpu.r[R_BX];
-			si = (uint16_t)c.cpu.r[R_SI];
-			di = (uint16_t)c.cpu.r[R_DI];
-			ax = s0;
-			goto L_0B3C;
-		} else {
-			c.s16(0x124, 0x66);
-		}
+		c.s16(0x124, 0x66);
 	}
 	c.cpu.loadSeg(S_ES, es);
 }
@@ -32026,17 +31096,15 @@ L_0B56:
 			if (!(fl & 1)) goto L_0B56;
 			c.s16(0x124, ax);
 		}
+	} else if (c.rw(P(es, di), 2) == 0xD7B3) {
+		c.callFar(25, 0x0B86, Args().w(0x3C00).w(1).w(es).w(di)); // SYS_Close
+		bx = (uint16_t)c.cpu.r[R_BX];
+		si = (uint16_t)c.cpu.r[R_SI];
+		di = (uint16_t)c.cpu.r[R_DI];
+		ax = 0x3C00;
+		goto L_0B3C;
 	} else {
-		if (c.rw(P(es, di), 2) == 0xD7B3) {
-			c.callFar(25, 0x0B86, Args().w(0x3C00).w(1).w(es).w(di)); // SYS_Close
-			bx = (uint16_t)c.cpu.r[R_BX];
-			si = (uint16_t)c.cpu.r[R_SI];
-			di = (uint16_t)c.cpu.r[R_DI];
-			ax = 0x3C00;
-			goto L_0B3C;
-		} else {
-			c.s16(0x124, 0x66);
-		}
+		c.s16(0x124, 0x66);
 	}
 	c.cpu.loadSeg(S_ES, es);
 }
@@ -32104,11 +31172,9 @@ void SYS_ReadRec(Ctx &c) {
 		if (fl & 1) {
 L_0BE9:
 			c.s16(0x124, ax);
-		} else {
-			if (ax != cx) {
-				ax = dx;
-				goto L_0BE9;
-			}
+		} else if (ax != cx) {
+			ax = dx;
+			goto L_0BE9;
 		}
 	}
 	c.cpu.loadSeg(S_ES, es);
@@ -32138,11 +31204,9 @@ void SYS_WriteRec(Ctx &c) {
 		if (fl & 1) {
 L_0BE9:
 			c.s16(0x124, ax);
-		} else {
-			if (ax != cx) {
-				ax = dx;
-				goto L_0BE9;
-			}
+		} else if (ax != cx) {
+			ax = dx;
+			goto L_0BE9;
 		}
 	}
 	c.cpu.loadSeg(S_ES, es);
@@ -32176,12 +31240,10 @@ L_0C2A:
 			di = c.argW(6);
 			es = c.argW(8);
 			dx = es | di;
-			if (!dx) {
-				if (ax != c.argW(10)) {
-					c.s16(0x124, cx);
-				}
-			} else {
+			if (dx) {
 				c.ww(P(es, di), 0, ax);
+			} else if (ax != c.argW(10)) {
+				c.s16(0x124, cx);
 			}
 		} else {
 			s1 = cx;
@@ -32804,7 +31866,15 @@ void sub_25_1454(Ctx &c) {
 	uint8_t fC = 0, fZ = 0;
 	t1 = dx ^ di;
 	dx = dx;
-	if ((int16_t)t1 >= 0) {
+	if ((int16_t)t1 < 0) {
+		t3 = dx >> 0xF;
+		dx = dx;
+		t4 = t3;
+		t5 = !t1;
+		c.cpu.flags = (c.cpu.flags & ~(uint32_t)(F_CF | F_ZF)) | (t4 ? (uint32_t)F_CF : 0u) | (t5 ? (uint32_t)F_ZF : 0u);
+		c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
+		return;
+	} else {
 		if (!((dx >> 8) & 0x80)) {
 			fC = (ax & 0xFF) < (cx & 0xFF);
 			fZ = (ax & 0xFF) == (cx & 0xFF);
@@ -32843,14 +31913,6 @@ L_147D:
 			c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 			return;
 		}
-	} else {
-		t3 = dx >> 0xF;
-		dx = dx;
-		t4 = t3;
-		t5 = !t1;
-		c.cpu.flags = (c.cpu.flags & ~(uint32_t)(F_CF | F_ZF)) | (t4 ? (uint32_t)F_CF : 0u) | (t5 ? (uint32_t)F_ZF : 0u);
-		c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
-		return;
 	}
 }
 
@@ -33226,37 +32288,35 @@ L_164D:
 		c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx);
 		c.retD(((uint32_t)dx << 16) | ax);
 		return;
+	} else if ((dx >> 8) & 0x80) {
+		ax = 0xCF;
+		c.cpu.set16(R_AX, ax);
+		c.jumpOut(0x026D);
+		c.retD(((uint32_t)dx << 16) | ax);
+		return;
 	} else {
-		if ((dx >> 8) & 0x80) {
-			ax = 0xCF;
-			c.cpu.set16(R_AX, ax);
-			c.jumpOut(0x026D);
-			c.retD(((uint32_t)dx << 16) | ax);
-			return;
-		} else {
-			c.ww(c.ss(bp), -8, ax);
-			c.ww(c.ss(bp), -6, bx);
-			c.ww(c.ss(bp), -4, dx);
-			cx = (cx & 0xFF00) | (uint8_t)((cx & 0xFF) + 0x80);
-			cx = (cx & 0xFF00) | (uint8_t)((uint8_t)((int8_t)(cx & 0xFF) >> 1) + 0x80);
-			c.wb(c.ss(bp), -2, (uint8_t)((cx & 0xFF) - 0x14));
-			do {
-				ax = c.rw(c.ss(bp), -8);
-				bx = c.rw(c.ss(bp), -6);
-				dx = c.rw(c.ss(bp), -4);
-				c.callRegs(25, 0x1592, false, r); // sub_25_1592
-				c.callRegs(25, 0x1574, false, r); // sub_25_1574
-				ax = (ax & 0xFF00) | (uint8_t)((ax & 0xFF) - 1);
-				s0 = dx;
-				s1 = bx;
-				s2 = ax;
-				c.callRegs(25, 0x1213, false, r, Args().w(s0).w(s1).w(s2)); // RealSubCore
-				cx = s2;
-				si = s1;
-				di = s0;
-			} while ((ax & 0xFF) >= c.rb(c.ss(bp), -2));
-			goto L_164D;
-		}
+		c.ww(c.ss(bp), -8, ax);
+		c.ww(c.ss(bp), -6, bx);
+		c.ww(c.ss(bp), -4, dx);
+		cx = (cx & 0xFF00) | (uint8_t)((cx & 0xFF) + 0x80);
+		cx = (cx & 0xFF00) | (uint8_t)((uint8_t)((int8_t)(cx & 0xFF) >> 1) + 0x80);
+		c.wb(c.ss(bp), -2, (uint8_t)((cx & 0xFF) - 0x14));
+		do {
+			ax = c.rw(c.ss(bp), -8);
+			bx = c.rw(c.ss(bp), -6);
+			dx = c.rw(c.ss(bp), -4);
+			c.callRegs(25, 0x1592, false, r); // sub_25_1592
+			c.callRegs(25, 0x1574, false, r); // sub_25_1574
+			ax = (ax & 0xFF00) | (uint8_t)((ax & 0xFF) - 1);
+			s0 = dx;
+			s1 = bx;
+			s2 = ax;
+			c.callRegs(25, 0x1213, false, r, Args().w(s0).w(s1).w(s2)); // RealSubCore
+			cx = s2;
+			si = s1;
+			di = s0;
+		} while ((ax & 0xFF) >= c.rb(c.ss(bp), -2));
+		goto L_164D;
 	}
 }
 
