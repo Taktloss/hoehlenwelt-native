@@ -941,6 +941,7 @@ def results_needed(seg, off):
 
 _RN = {}
 RECURSIVE_RESULTS = not os.environ.get('DECOMP_FLAT_RESULTS')
+MIXED_LOCALS = not os.environ.get('DECOMP_NO_MIXED_LOCALS')
 
 
 def target_of(name, seg):
@@ -1452,19 +1453,38 @@ class Func:
                                     sz = 16
                         for b in range(sz // 8):
                             acc.setdefault(x[4] + b, set()).add((x[4], sz))
+        # slots read with different sizes (a word and its bytes): one 16-bit
+        # variable each, the bytes are its halves. Anything wider or
+        # overlapping in another way stays in guest memory.
+        self.lgroup = {}
+        spans = set()
         for off, s in acc.items():
-            if len(s) > 1:
-                need = True
+            for o2, sz in s:
+                if sz == 32:
+                    spans |= {(o2, 2), (o2 + 2, 2)}
+                else:
+                    spans.add((o2, sz // 8))
+        byte_span = {}
+        for o2, n in spans:
+            for b in range(n):
+                byte_span.setdefault(o2 + b, set()).add((o2, n))
+        for off, ss in byte_span.items():
+            if len(ss) > 1:
+                lo_ = min(o2 for o2, n in ss)
+                hi_ = max(o2 + n for o2, n in ss)
+                if hi_ - lo_ != 2 or not MIXED_LOCALS:
+                    need = True
+                else:
+                    self.lgroup[lo_] = self.lgroup[lo_ + 1] = lo_
         if need:
             self.frame = size
+            self.lgroup = {}
         else:
-            for off, s in acc.items():
-                for o2, sz in s:
-                    if sz == 32:
-                        self.locals[o2] = 16
-                        self.locals[o2 + 2] = 16
-                    else:
-                        self.locals[o2] = sz
+            for o2, n in spans:
+                if o2 in self.lgroup:
+                    self.locals[self.lgroup[o2]] = 16
+                else:
+                    self.locals[o2] = n * 8
 
     def build_blocks(self):
         ins = self.ins
@@ -1592,6 +1612,12 @@ class Func:
             if regs == ('bp',) and self.frame is None:
                 if disp > 0:
                     return ('arg', disp, sz)
+                part = self.local_part(disp, sz)
+                if part:
+                    v = ('v', part[0])
+                    return and_mask(op('>>', v, C(8)), 0xFF) if part[1] else and_mask(v, 0xFF)
+                if sz == 16 and disp in getattr(self, 'lgroup', {}):
+                    return ('v', self.local(self.lgroup[disp], 16))
                 return ('v', self.local(disp, sz))
             if regs == ('bp',) and disp > 0:
                 return ('arg', disp, sz)
@@ -1618,6 +1644,14 @@ class Func:
         n = 'l%X' % -disp
         VARSIZE[n] = sz
         return n
+
+    def local_part(self, disp, sz):
+        """(word variable, shift) when the byte slot disp is half of a
+        16-bit local that is also read as a word, else None"""
+        b = getattr(self, 'lgroup', {}).get(disp)
+        if b is None or sz != 8:
+            return None
+        return self.local(b, 16), 8 * (disp - b)
 
     def write(self, x, val, st, out, size=None):
         k = x[0]
@@ -1675,6 +1709,17 @@ class Func:
                 out.append(('setarg', disp, sz, val))
                 return
             if regs == ('bp',) and self.frame is None:
+                part = self.local_part(disp, sz)
+                if part:
+                    v = ('v', part[0])
+                    val = and_mask(val, 0xFF)
+                    nv = op('|', and_mask(v, 0x00FF), op('<<', val, C(8))) if part[1] else \
+                        op('|', and_mask(v, 0xFF00), val)
+                    out.append(('set', part[0], nv))
+                    return
+                if sz == 16 and disp in getattr(self, 'lgroup', {}):
+                    out.append(('set', self.local(self.lgroup[disp], 16), and_mask(val, 0xFFFF)))
+                    return
                 out.append(('set', self.local(disp, sz), and_mask(val, MASK[sz])))
                 return
             seg, off = self.addr(x, st)
