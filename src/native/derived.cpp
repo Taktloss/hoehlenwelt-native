@@ -25,8 +25,8 @@ Ptr codeStr(Ctx &c, int seg, uint16_t off) { return {off, c.m.segSel[seg]}; }
 	c.callFar(22, 0x32CB, a); // Say
 }
 
-// procedure sub_1_1585   (1:1585), derived by tools/derive_setup.py
-void sub_1_1585(Ctx &c) {
+// procedure Room3DActionUnitInit   (1:1585), derived by tools/derive_setup.py
+void Room3DActionUnitInit(Ctx &c) {
 }
 
 // procedure sub_1_26BB   (1:26BB), derived by tools/derive_setup.py
@@ -51,8 +51,8 @@ void sub_7_3779(Ctx &c) {
 void sub_9_05C0(Ctx &c) {
 }
 
-// procedure sub_9_1028   (9:1028), derived by tools/derive_setup.py
-void sub_9_1028(Ctx &c) {
+// procedure Room2BActionUnitInit   (9:1028), derived by tools/derive_setup.py
+void Room2BActionUnitInit(Ctx &c) {
 }
 
 // procedure sub_9_1E4D   (9:1E4D), derived by tools/derive_setup.py
@@ -175,8 +175,8 @@ void Room20aObjects(Ctx &c) {
 void sub_12_1D25(Ctx &c) {
 }
 
-// procedure sub_12_2AED   (12:2AED), derived by tools/derive_setup.py
-void sub_12_2AED(Ctx &c) {
+// procedure Room2ActionUnitInit   (12:2AED), derived by tools/derive_setup.py
+void Room2ActionUnitInit(Ctx &c) {
 }
 
 // procedure Room3DObjects   (12:3A58), derived by tools/derive_setup.py
@@ -4809,7 +4809,7 @@ void DialogEvents2(Ctx &c) {
 																	c.s8(0xFC0C, 13);
 																	c.s8(0x2485, 1);
 																	c.s8(0xFC44, 3);
-																	c.callFar(22, 0x9AD0, Args()); // sub_22_9AD0
+																	c.callFar(22, 0x9AD0, Args()); // InventoryRemoveColoredKeys
 																}
 															}
 														} else {
@@ -7353,8 +7353,8 @@ void sub_12_23BF(Ctx &c) {
 void sub_12_2707(Ctx &c) {
 }
 
-// procedure sub_13_274E   (13:274E), derived by tools/derive_setup.py
-void sub_13_274E(Ctx &c) {
+// procedure CaveOverviewActionUnitInit   (13:274E), derived by tools/derive_setup.py
+void CaveOverviewActionUnitInit(Ctx &c) {
 }
 
 // procedure sub_14_0F58   (14:0F58), derived by tools/derive_setup.py
@@ -7500,7 +7500,7 @@ Register reg({
 	{"sub_12_1789", 12, 0x1789, 0, FAR, sub_12_1789},
 	{"sub_12_23BF", 12, 0x23BF, 0, FAR, sub_12_23BF},
 	{"sub_12_2707", 12, 0x2707, 0, FAR, sub_12_2707},
-	{"sub_13_274E", 13, 0x274E, 0, FAR, sub_13_274E},
+	{"CaveOverviewActionUnitInit", 13, 0x274E, 0, FAR, CaveOverviewActionUnitInit},
 	{"sub_14_0F58", 14, 0x0F58, 0, FAR, sub_14_0F58},
 	{"sub_15_0B50", 15, 0x0B50, 0, FAR, sub_15_0B50},
 	{"sub_15_2C9C", 15, 0x2C9C, 0, FAR, sub_15_2C9C},
@@ -7512,13 +7512,13 @@ Register reg({
 	{"DialogEvents1", 19, 0x04B5, 4, NEAR, DialogEvents1},
 	{"DialogEvents2", 19, 0x2589, 4, NEAR, DialogEvents2},
 	{"DialogEvents3", 19, 0x3A52, 4, NEAR, DialogEvents3},
-	{"sub_1_1585", 1, 0x1585, 0, FAR, sub_1_1585},
+	{"Room3DActionUnitInit", 1, 0x1585, 0, FAR, Room3DActionUnitInit},
 	{"sub_1_26BB", 1, 0x26BB, 0, FAR, sub_1_26BB},
 	{"sub_7_1B93", 7, 0x1B93, 0, FAR, sub_7_1B93},
 	{"sub_7_2269", 7, 0x2269, 0, FAR, sub_7_2269},
 	{"sub_7_3779", 7, 0x3779, 0, FAR, sub_7_3779},
 	{"sub_9_05C0", 9, 0x05C0, 0, FAR, sub_9_05C0},
-	{"sub_9_1028", 9, 0x1028, 0, FAR, sub_9_1028},
+	{"Room2BActionUnitInit", 9, 0x1028, 0, FAR, Room2BActionUnitInit},
 	{"sub_9_1E4D", 9, 0x1E4D, 0, FAR, sub_9_1E4D},
 	{"sub_9_2B85", 9, 0x2B85, 0, FAR, sub_9_2B85},
 	{"sub_9_33B4", 9, 0x33B4, 0, FAR, sub_9_33B4},
@@ -7527,7 +7527,7 @@ Register reg({
 	{"sub_11_24C1", 11, 0x24C1, 0, FAR, sub_11_24C1},
 	{"Room20aObjects", 11, 0x3CFF, 2, FAR, Room20aObjects},
 	{"sub_12_1D25", 12, 0x1D25, 0, FAR, sub_12_1D25},
-	{"sub_12_2AED", 12, 0x2AED, 0, FAR, sub_12_2AED},
+	{"Room2ActionUnitInit", 12, 0x2AED, 0, FAR, Room2ActionUnitInit},
 	{"Room3DObjects", 12, 0x3A58, 2, FAR, Room3DObjects},
 	{"Room0AbObjects", 12, 0x3CDE, 2, FAR, Room0AbObjects},
 	{"Room01Objects", 20, 0x0098, 2, FAR, Room01Objects},
