@@ -47,24 +47,24 @@ void Room37ActionUnitInit(Ctx &c) {
 void Room36ActionUnitInit(Ctx &c) {
 }
 
-// procedure sub_9_05C0   (9:05C0), derived by tools/derive_setup.py
-void sub_9_05C0(Ctx &c) {
+// procedure Room30ActionUnitInit   (9:05C0), derived by tools/derive_setup.py
+void Room30ActionUnitInit(Ctx &c) {
 }
 
 // procedure Room2BActionUnitInit   (9:1028), derived by tools/derive_setup.py
 void Room2BActionUnitInit(Ctx &c) {
 }
 
-// procedure sub_9_1E4D   (9:1E4D), derived by tools/derive_setup.py
-void sub_9_1E4D(Ctx &c) {
+// procedure Room28bActionUnitInit   (9:1E4D), derived by tools/derive_setup.py
+void Room28bActionUnitInit(Ctx &c) {
 }
 
 // procedure Room25cActionUnitInit   (9:2B85), derived by tools/derive_setup.py
 void Room25cActionUnitInit(Ctx &c) {
 }
 
-// procedure sub_9_33B4   (9:33B4), derived by tools/derive_setup.py
-void sub_9_33B4(Ctx &c) {
+// procedure Room24ActionUnitInit   (9:33B4), derived by tools/derive_setup.py
+void Room24ActionUnitInit(Ctx &c) {
 }
 
 // procedure Room12ActionUnitInit   (11:07BA), derived by tools/derive_setup.py
@@ -171,8 +171,8 @@ void Room20aObjects(Ctx &c) {
 	c.callFar(22, 0x5638, Args().w(c.g16(0x4069))); // HeroScaleByY
 }
 
-// procedure sub_12_1D25   (12:1D25), derived by tools/derive_setup.py
-void sub_12_1D25(Ctx &c) {
+// procedure Room7ActionUnitInit   (12:1D25), derived by tools/derive_setup.py
+void Room7ActionUnitInit(Ctx &c) {
 }
 
 // procedure Room2ActionUnitInit   (12:2AED), derived by tools/derive_setup.py
@@ -962,7 +962,7 @@ void InitTables(Ctx &c) {
 	constexpr int SEG = 21;
 	c.callFar(25, 0x1A7C, Args()); // SYS_Randomize
 	c.callFar(5, 0x2E67, Args().w(0x1)); // SetVideoMode
-	c.callFar(5, 0x367E, Args()); // sub_5_367E
+	c.callFar(5, 0x367E, Args()); // ClearVgaMemory
 	c.callFar(5, 0x2639, Args()); // MouseHide
 	c.callFar(5, 0x2641, Args()); // MouseInit
 	c.callFar(5, 0x36FB, Args()); // SetBlackPalette
@@ -6717,16 +6717,16 @@ void DialogEvents3(Ctx &c) {
 	}
 }
 
-// procedure sub_1_238D   (1:238D), derived by tools/derive_setup.py
-void sub_1_238D(Ctx &c) {
+// procedure Room22ActionUnitInit   (1:238D), derived by tools/derive_setup.py
+void Room22ActionUnitInit(Ctx &c) {
 }
 
-// procedure sub_1_2E61   (1:2E61), derived by tools/derive_setup.py
-void sub_1_2E61(Ctx &c) {
+// procedure Room1FActionUnitInit   (1:2E61), derived by tools/derive_setup.py
+void Room1FActionUnitInit(Ctx &c) {
 }
 
-// procedure sub_1_3253   (1:3253), derived by tools/derive_setup.py
-void sub_1_3253(Ctx &c) {
+// procedure Room28aActionUnitInit   (1:3253), derived by tools/derive_setup.py
+void Room28aActionUnitInit(Ctx &c) {
 }
 
 
@@ -7051,36 +7051,36 @@ void Room3AAction(Ctx &c) {
 	}
 }
 
-// procedure sub_8_18F5   (8:18F5), derived by tools/derive_setup.py
-void sub_8_18F5(Ctx &c) {
+// procedure Room3CbActionUnitInit   (8:18F5), derived by tools/derive_setup.py
+void Room3CbActionUnitInit(Ctx &c) {
 }
 
-// procedure sub_8_1D35   (8:1D35), derived by tools/derive_setup.py
-void sub_8_1D35(Ctx &c) {
+// procedure Room29ActionUnitInit   (8:1D35), derived by tools/derive_setup.py
+void Room29ActionUnitInit(Ctx &c) {
 }
 
-// procedure sub_8_208F   (8:208F), derived by tools/derive_setup.py
-void sub_8_208F(Ctx &c) {
+// procedure Room2AActionUnitInit   (8:208F), derived by tools/derive_setup.py
+void Room2AActionUnitInit(Ctx &c) {
 }
 
-// procedure sub_8_2537   (8:2537), derived by tools/derive_setup.py
-void sub_8_2537(Ctx &c) {
+// procedure Room2DActionUnitInit   (8:2537), derived by tools/derive_setup.py
+void Room2DActionUnitInit(Ctx &c) {
 }
 
-// procedure sub_8_2818   (8:2818), derived by tools/derive_setup.py
-void sub_8_2818(Ctx &c) {
+// procedure Room1AActionUnitInit   (8:2818), derived by tools/derive_setup.py
+void Room1AActionUnitInit(Ctx &c) {
 }
 
-// procedure sub_8_2C90   (8:2C90), derived by tools/derive_setup.py
-void sub_8_2C90(Ctx &c) {
+// procedure Room19ActionUnitInit   (8:2C90), derived by tools/derive_setup.py
+void Room19ActionUnitInit(Ctx &c) {
 }
 
-// procedure sub_8_3C3E   (8:3C3E), derived by tools/derive_setup.py
-void sub_8_3C3E(Ctx &c) {
+// procedure Room31ActionUnitInit   (8:3C3E), derived by tools/derive_setup.py
+void Room31ActionUnitInit(Ctx &c) {
 }
 
-// procedure sub_9_0C4A   (9:0C4A), derived by tools/derive_setup.py
-void sub_9_0C4A(Ctx &c) {
+// procedure Room2CActionUnitInit   (9:0C4A), derived by tools/derive_setup.py
+void Room2CActionUnitInit(Ctx &c) {
 }
 
 // procedure Room28bAction   (9:14E9), derived by tools/derive_setup.py
@@ -7308,24 +7308,24 @@ void Room28bAction(Ctx &c) {
 	}
 }
 
-// procedure sub_9_37A4   (9:37A4), derived by tools/derive_setup.py
-void sub_9_37A4(Ctx &c) {
+// procedure Room23ActionUnitInit   (9:37A4), derived by tools/derive_setup.py
+void Room23ActionUnitInit(Ctx &c) {
 }
 
 // procedure Room1EActionUnitInit   (10:0A36), derived by tools/derive_setup.py
 void Room1EActionUnitInit(Ctx &c) {
 }
 
-// procedure sub_10_1F4B   (10:1F4B), derived by tools/derive_setup.py
-void sub_10_1F4B(Ctx &c) {
+// procedure Room1BActionUnitInit   (10:1F4B), derived by tools/derive_setup.py
+void Room1BActionUnitInit(Ctx &c) {
 }
 
-// procedure sub_10_25BE   (10:25BE), derived by tools/derive_setup.py
-void sub_10_25BE(Ctx &c) {
+// procedure Room16ActionUnitInit   (10:25BE), derived by tools/derive_setup.py
+void Room16ActionUnitInit(Ctx &c) {
 }
 
-// procedure sub_10_29C5   (10:29C5), derived by tools/derive_setup.py
-void sub_10_29C5(Ctx &c) {
+// procedure Room15ActionUnitInit   (10:29C5), derived by tools/derive_setup.py
+void Room15ActionUnitInit(Ctx &c) {
 }
 
 // procedure Room14ActionUnitInit   (10:3101), derived by tools/derive_setup.py
@@ -7333,52 +7333,52 @@ void Room14ActionUnitInit(Ctx &c) {
 }
 
 
-// procedure sub_11_146D   (11:146D), derived by tools/derive_setup.py
-void sub_11_146D(Ctx &c) {
+// procedure Room0FaActionUnitInit   (11:146D), derived by tools/derive_setup.py
+void Room0FaActionUnitInit(Ctx &c) {
 }
 
-// procedure sub_11_3958   (11:3958), derived by tools/derive_setup.py
-void sub_11_3958(Ctx &c) {
+// procedure Room09ActionUnitInit   (11:3958), derived by tools/derive_setup.py
+void Room09ActionUnitInit(Ctx &c) {
 }
 
-// procedure sub_12_1789   (12:1789), derived by tools/derive_setup.py
-void sub_12_1789(Ctx &c) {
+// procedure Room0CActionUnitInit   (12:1789), derived by tools/derive_setup.py
+void Room0CActionUnitInit(Ctx &c) {
 }
 
-// procedure sub_12_23BF   (12:23BF), derived by tools/derive_setup.py
-void sub_12_23BF(Ctx &c) {
+// procedure Room6ActionUnitInit   (12:23BF), derived by tools/derive_setup.py
+void Room6ActionUnitInit(Ctx &c) {
 }
 
-// procedure sub_12_2707   (12:2707), derived by tools/derive_setup.py
-void sub_12_2707(Ctx &c) {
+// procedure Room4ActionUnitInit   (12:2707), derived by tools/derive_setup.py
+void Room4ActionUnitInit(Ctx &c) {
 }
 
 // procedure CaveOverviewActionUnitInit   (13:274E), derived by tools/derive_setup.py
 void CaveOverviewActionUnitInit(Ctx &c) {
 }
 
-// procedure sub_14_0F58   (14:0F58), derived by tools/derive_setup.py
-void sub_14_0F58(Ctx &c) {
+// procedure Room21ObjectsUnitInit   (14:0F58), derived by tools/derive_setup.py
+void Room21ObjectsUnitInit(Ctx &c) {
 }
 
 // procedure Room36ObjectsUnitInit   (15:0B50), derived by tools/derive_setup.py
 void Room36ObjectsUnitInit(Ctx &c) {
 }
 
-// procedure sub_15_2C9C   (15:2C9C), derived by tools/derive_setup.py
-void sub_15_2C9C(Ctx &c) {
+// procedure Room1AObjectsUnitInit   (15:2C9C), derived by tools/derive_setup.py
+void Room1AObjectsUnitInit(Ctx &c) {
 }
 
-// procedure sub_16_1952   (16:1952), derived by tools/derive_setup.py
-void sub_16_1952(Ctx &c) {
+// procedure Room2BObjectsUnitInit   (16:1952), derived by tools/derive_setup.py
+void Room2BObjectsUnitInit(Ctx &c) {
 }
 
-// procedure sub_18_26A1   (18:26A1), derived by tools/derive_setup.py
-void sub_18_26A1(Ctx &c) {
+// procedure Room08ObjectsUnitInit   (18:26A1), derived by tools/derive_setup.py
+void Room08ObjectsUnitInit(Ctx &c) {
 }
 
-// procedure sub_18_3293   (18:3293), derived by tools/derive_setup.py
-void sub_18_3293(Ctx &c) {
+// procedure Room04ObjectsUnitInit   (18:3293), derived by tools/derive_setup.py
+void Room04ObjectsUnitInit(Ctx &c) {
 }
 
 // procedure FreeRoom   (22:17C2), derived by tools/derive_setup.py
@@ -7475,38 +7475,38 @@ void ChapterScreen(Ctx &c) {
 }
 
 Register reg({
-	{"sub_1_238D", 1, 0x238D, 0, FAR, sub_1_238D},
-	{"sub_1_2E61", 1, 0x2E61, 0, FAR, sub_1_2E61},
-	{"sub_1_3253", 1, 0x3253, 0, FAR, sub_1_3253},
+	{"Room22ActionUnitInit", 1, 0x238D, 0, FAR, Room22ActionUnitInit},
+	{"Room1FActionUnitInit", 1, 0x2E61, 0, FAR, Room1FActionUnitInit},
+	{"Room28aActionUnitInit", 1, 0x3253, 0, FAR, Room28aActionUnitInit},
 	{"OverviewStep", 3, 0x56DB, 0, FAR, OverviewStep},
 	{"Room3AAction", 7, 0x0128, 0, FAR, Room3AAction},
-	{"sub_8_18F5", 8, 0x18F5, 0, FAR, sub_8_18F5},
-	{"sub_8_1D35", 8, 0x1D35, 0, FAR, sub_8_1D35},
-	{"sub_8_208F", 8, 0x208F, 0, FAR, sub_8_208F},
-	{"sub_8_2537", 8, 0x2537, 0, FAR, sub_8_2537},
-	{"sub_8_2818", 8, 0x2818, 0, FAR, sub_8_2818},
-	{"sub_8_2C90", 8, 0x2C90, 0, FAR, sub_8_2C90},
-	{"sub_8_3C3E", 8, 0x3C3E, 0, FAR, sub_8_3C3E},
-	{"sub_9_0C4A", 9, 0x0C4A, 0, FAR, sub_9_0C4A},
+	{"Room3CbActionUnitInit", 8, 0x18F5, 0, FAR, Room3CbActionUnitInit},
+	{"Room29ActionUnitInit", 8, 0x1D35, 0, FAR, Room29ActionUnitInit},
+	{"Room2AActionUnitInit", 8, 0x208F, 0, FAR, Room2AActionUnitInit},
+	{"Room2DActionUnitInit", 8, 0x2537, 0, FAR, Room2DActionUnitInit},
+	{"Room1AActionUnitInit", 8, 0x2818, 0, FAR, Room1AActionUnitInit},
+	{"Room19ActionUnitInit", 8, 0x2C90, 0, FAR, Room19ActionUnitInit},
+	{"Room31ActionUnitInit", 8, 0x3C3E, 0, FAR, Room31ActionUnitInit},
+	{"Room2CActionUnitInit", 9, 0x0C4A, 0, FAR, Room2CActionUnitInit},
 	{"Room28bAction", 9, 0x14E9, 0, FAR, Room28bAction},
-	{"sub_9_37A4", 9, 0x37A4, 0, FAR, sub_9_37A4},
+	{"Room23ActionUnitInit", 9, 0x37A4, 0, FAR, Room23ActionUnitInit},
 	{"Room1EActionUnitInit", 10, 0x0A36, 0, FAR, Room1EActionUnitInit},
-	{"sub_10_1F4B", 10, 0x1F4B, 0, FAR, sub_10_1F4B},
-	{"sub_10_25BE", 10, 0x25BE, 0, FAR, sub_10_25BE},
-	{"sub_10_29C5", 10, 0x29C5, 0, FAR, sub_10_29C5},
+	{"Room1BActionUnitInit", 10, 0x1F4B, 0, FAR, Room1BActionUnitInit},
+	{"Room16ActionUnitInit", 10, 0x25BE, 0, FAR, Room16ActionUnitInit},
+	{"Room15ActionUnitInit", 10, 0x29C5, 0, FAR, Room15ActionUnitInit},
 	{"Room14ActionUnitInit", 10, 0x3101, 0, FAR, Room14ActionUnitInit},
-	{"sub_11_146D", 11, 0x146D, 0, FAR, sub_11_146D},
-	{"sub_11_3958", 11, 0x3958, 0, FAR, sub_11_3958},
-	{"sub_12_1789", 12, 0x1789, 0, FAR, sub_12_1789},
-	{"sub_12_23BF", 12, 0x23BF, 0, FAR, sub_12_23BF},
-	{"sub_12_2707", 12, 0x2707, 0, FAR, sub_12_2707},
+	{"Room0FaActionUnitInit", 11, 0x146D, 0, FAR, Room0FaActionUnitInit},
+	{"Room09ActionUnitInit", 11, 0x3958, 0, FAR, Room09ActionUnitInit},
+	{"Room0CActionUnitInit", 12, 0x1789, 0, FAR, Room0CActionUnitInit},
+	{"Room6ActionUnitInit", 12, 0x23BF, 0, FAR, Room6ActionUnitInit},
+	{"Room4ActionUnitInit", 12, 0x2707, 0, FAR, Room4ActionUnitInit},
 	{"CaveOverviewActionUnitInit", 13, 0x274E, 0, FAR, CaveOverviewActionUnitInit},
-	{"sub_14_0F58", 14, 0x0F58, 0, FAR, sub_14_0F58},
+	{"Room21ObjectsUnitInit", 14, 0x0F58, 0, FAR, Room21ObjectsUnitInit},
 	{"Room36ObjectsUnitInit", 15, 0x0B50, 0, FAR, Room36ObjectsUnitInit},
-	{"sub_15_2C9C", 15, 0x2C9C, 0, FAR, sub_15_2C9C},
-	{"sub_16_1952", 16, 0x1952, 0, FAR, sub_16_1952},
-	{"sub_18_26A1", 18, 0x26A1, 0, FAR, sub_18_26A1},
-	{"sub_18_3293", 18, 0x3293, 0, FAR, sub_18_3293},
+	{"Room1AObjectsUnitInit", 15, 0x2C9C, 0, FAR, Room1AObjectsUnitInit},
+	{"Room2BObjectsUnitInit", 16, 0x1952, 0, FAR, Room2BObjectsUnitInit},
+	{"Room08ObjectsUnitInit", 18, 0x26A1, 0, FAR, Room08ObjectsUnitInit},
+	{"Room04ObjectsUnitInit", 18, 0x3293, 0, FAR, Room04ObjectsUnitInit},
 	{"FreeRoom", 22, 0x17C2, 0, FAR, FreeRoom},
 	{"ChapterScreen", 22, 0x9720, 2, FAR, ChapterScreen},
 	{"DialogEvents1", 19, 0x04B5, 4, NEAR, DialogEvents1},
@@ -7517,16 +7517,16 @@ Register reg({
 	{"Room3AActionUnitInit", 7, 0x1B93, 0, FAR, Room3AActionUnitInit},
 	{"Room37ActionUnitInit", 7, 0x2269, 0, FAR, Room37ActionUnitInit},
 	{"Room36ActionUnitInit", 7, 0x3779, 0, FAR, Room36ActionUnitInit},
-	{"sub_9_05C0", 9, 0x05C0, 0, FAR, sub_9_05C0},
+	{"Room30ActionUnitInit", 9, 0x05C0, 0, FAR, Room30ActionUnitInit},
 	{"Room2BActionUnitInit", 9, 0x1028, 0, FAR, Room2BActionUnitInit},
-	{"sub_9_1E4D", 9, 0x1E4D, 0, FAR, sub_9_1E4D},
+	{"Room28bActionUnitInit", 9, 0x1E4D, 0, FAR, Room28bActionUnitInit},
 	{"Room25cActionUnitInit", 9, 0x2B85, 0, FAR, Room25cActionUnitInit},
-	{"sub_9_33B4", 9, 0x33B4, 0, FAR, sub_9_33B4},
+	{"Room24ActionUnitInit", 9, 0x33B4, 0, FAR, Room24ActionUnitInit},
 	{"Room12ActionUnitInit", 11, 0x07BA, 0, FAR, Room12ActionUnitInit},
 	{"Room0FbActionUnitInit", 11, 0x17DD, 0, FAR, Room0FbActionUnitInit},
 	{"Room0EActionUnitInit", 11, 0x24C1, 0, FAR, Room0EActionUnitInit},
 	{"Room20aObjects", 11, 0x3CFF, 2, FAR, Room20aObjects},
-	{"sub_12_1D25", 12, 0x1D25, 0, FAR, sub_12_1D25},
+	{"Room7ActionUnitInit", 12, 0x1D25, 0, FAR, Room7ActionUnitInit},
 	{"Room2ActionUnitInit", 12, 0x2AED, 0, FAR, Room2ActionUnitInit},
 	{"Room3DObjects", 12, 0x3A58, 2, FAR, Room3DObjects},
 	{"Room0AbObjects", 12, 0x3CDE, 2, FAR, Room0AbObjects},

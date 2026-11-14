@@ -1767,7 +1767,7 @@ void Room0BAction(Ctx &c) {
 			}
 			break;
 		case 0x14:
-			c.callFar(22, 0x7399, Args().w(0x172).w(0xDD).w(0x11)); // sub_22_7399
+			c.callFar(22, 0x7399, Args().w(0x172).w(0xDD).w(0x11)); // SetHeroExitWalk
 			c.s8(0xFBD9, 1);
 			c.s8(0xFC0C, 15);
 			break;

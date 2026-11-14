@@ -1,13 +1,13 @@
 // Derived with tools/derive_setup.py --tables but NOT registered: no test
 // scenario reaches them. Register in src/native/derived.cpp:
-//   {"sub_5_0214", 5, 0x0214, 0, FAR, ...}, {"MapPlaceStoryAnims", 5, 0x0567, 0, FAR, ...},
-//   {"sub_21_31A1", 21, 0x31A1, 0, FAR, ...} (also 3414, 3687, 38FA),
+//   {"MapPlaceRoomMarker", 5, 0x0214, 0, FAR, ...}, {"MapPlaceStoryAnims", 5, 0x0567, 0, FAR, ...},
+//   {"IntroAnimPhase1", 21, 0x31A1, 0, FAR, ...} (also 3414, 3687, 38FA),
 //   {"Room2EAction", 1, 0x3D20, 0, FAR, ...},
 //   {"Room12Action", 11, 0x022C, 0, FAR, ...} (room 12 starts a dialogue and a
 //   cutscene on entry, no scenario gets to its verbs yet).
 
-// procedure sub_5_0214   (5:0214), derived by tools/derive_setup.py
-void sub_5_0214(Ctx &c) {
+// procedure MapPlaceRoomMarker   (5:0214), derived by tools/derive_setup.py
+void MapPlaceRoomMarker(Ctx &c) {
 	if (c.g8(0xFC0C) == 5) {
 		c.callFar(22, 0x7040, Args().w(0x195).w(0x10).w(0x0).w(0xB4).w(0x461C).w(0x0)); // PlaceAnim
 	} else {
@@ -179,8 +179,8 @@ void MapPlaceStoryAnims(Ctx &c) {
 	}
 }
 
-// procedure sub_21_31A1   (21:31A1), derived by tools/derive_setup.py
-void sub_21_31A1(Ctx &c) {
+// procedure IntroAnimPhase1   (21:31A1), derived by tools/derive_setup.py
+void IntroAnimPhase1(Ctx &c) {
 	if (c.g8(0xFC46) != 1) {
 		if (c.g8(0xFC46) != 2) {
 			if (c.g8(0xFC46) != 3) {
@@ -821,8 +821,8 @@ void sub_21_31A1(Ctx &c) {
 	}
 }
 
-// procedure sub_21_3414   (21:3414), derived by tools/derive_setup.py
-void sub_21_3414(Ctx &c) {
+// procedure IntroAnimPhase2   (21:3414), derived by tools/derive_setup.py
+void IntroAnimPhase2(Ctx &c) {
 	if (c.g8(0xFC46) != 1) {
 		if (c.g8(0xFC46) != 2) {
 			if (c.g8(0xFC46) != 3) {
@@ -1463,8 +1463,8 @@ void sub_21_3414(Ctx &c) {
 	}
 }
 
-// procedure sub_21_3687   (21:3687), derived by tools/derive_setup.py
-void sub_21_3687(Ctx &c) {
+// procedure IntroAnimPhase3   (21:3687), derived by tools/derive_setup.py
+void IntroAnimPhase3(Ctx &c) {
 	if (c.g8(0xFC46) != 1) {
 		if (c.g8(0xFC46) != 2) {
 			if (c.g8(0xFC46) != 3) {
@@ -2105,8 +2105,8 @@ void sub_21_3687(Ctx &c) {
 	}
 }
 
-// procedure sub_21_38FA   (21:38FA), derived by tools/derive_setup.py
-void sub_21_38FA(Ctx &c) {
+// procedure IntroAnimPhase5   (21:38FA), derived by tools/derive_setup.py
+void IntroAnimPhase5(Ctx &c) {
 	if (c.g8(0xFC46) != 1) {
 		if (c.g8(0xFC46) != 2) {
 			if (c.g8(0xFC46) != 3) {
