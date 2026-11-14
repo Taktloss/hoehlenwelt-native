@@ -477,7 +477,9 @@ def ins_ud(i, seg):
         d |= {'ah'}
     elif o in ('call', 'callf'):
         d |= ALLUNITS - {'es'}
-        if dst and dst[0] in ('n', 'l'):
+        if dst and dst[0] == 'n' and dst[1] in IMPORT_POP and dst[1] not in IMPORT_REGS:
+            pass  # KERNEL/RTM import: stack arguments only
+        elif dst and dst[0] in ('n', 'l'):
             try:
                 ts, to = (seg, dst[1]) if dst[0] == 'l' else target_of(dst[1], seg)
                 for r in callee_inputs(ts, to):
