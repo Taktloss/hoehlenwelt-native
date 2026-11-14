@@ -620,8 +620,9 @@ def int_function(seg, insn, preds, a):
             return None
         i = insn[p]
         o, ops = i['op'], i['ops']
-        if o == 'mov' and ops[0] in (('r', 'ax'), ('r8', 'ah')) and ops[1][0] == 'i':
-            v = ops[1][1] & 0xFFFF
+        zero = o in ('xor', 'sub') and len(ops) == 2 and ops[0] == ops[1] and ops[0] in (('r', 'ax'), ('r8', 'ah'))
+        if zero or (o == 'mov' and ops[0] in (('r', 'ax'), ('r8', 'ah')) and ops[1][0] == 'i'):
+            v = 0 if zero else ops[1][1] & 0xFFFF
             if ops[0] == ('r', 'ax'):
                 return v if n in (0x31, 0x33) else v >> 8
             return None if n in (0x31, 0x33) else v
