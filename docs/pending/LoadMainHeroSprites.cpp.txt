@@ -2,7 +2,7 @@
 // calls them (9B80 from RunSequence for a few sequences, 9AD0 from a
 // dialogue at 19:35BC). Register in src/native/engine.cpp:
 //   {"LoadMainHeroSprites", 22, 0x9B80, 2, FAR, LoadMainHeroSprites},
-//   {"sub_22_9AD0", 22, 0x9AD0, 0, FAR, sub_22_9AD0},
+//   {"InventoryRemoveColoredKeys", 22, 0x9AD0, 0, FAR, InventoryRemoveColoredKeys},
 
 // procedure LoadMainHeroSprites(mask: Boolean)   (22:9B80)
 // The first 40 SpriteSetLoad calls of RegisterHeroSprites: reloads only the
@@ -14,8 +14,8 @@ void LoadMainHeroSprites(Ctx &c) {
 }
 
 
-// procedure sub_22_9AD0   (22:9AD0), derived by tools/derive_setup.py
-void sub_22_9AD0(Ctx &c) {
+// procedure InventoryRemoveColoredKeys   (22:9AD0), derived by tools/derive_setup.py
+void InventoryRemoveColoredKeys(Ctx &c) {
 	if (c.g8(0x251F)) {
 		c.callFar(22, 0x0849, Args().w(0x2F)); // InventoryRemove
 		c.callFar(22, 0x0508, Args()); // HotspotsEnable
