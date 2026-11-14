@@ -337,8 +337,6 @@ L_06E2:
 		c.callFar(25, 0x08E9, Args().p(c.ds(g_output))); // SYS_WriteLn
 		c.callFar(25, 0x0A0D, Args().p(c.ds(g_output)).p(P(c.m.segSel[SEG], 0x203)) /* "lesen Sie die Hinweise unter dem Punkt README.HLP !!" */.w(0)); // SYS_WriteStr
 		c.callFar(25, 0x08E9, Args().p(c.ds(g_output))); // SYS_WriteLn
-		si = (uint16_t)c.cpu.r[R_SI];
-		di = (uint16_t)c.cpu.r[R_DI];
 		ax = 0;
 		c.callRegs(25, 0x0271, true, r); // SYS_Halt
 		return;
@@ -362,7 +360,6 @@ L_0841:
 L_0850:
 							c.callFar(25, 0x0ACA, Args().p(c.ds(0x27D6)).p(P(c.m.segSel[SEG], 0x342)) /* "HW.WSA" */); // SYS_Assign
 							bx = (uint16_t)c.cpu.r[R_BX];
-							cx = (uint16_t)c.cpu.r[R_CX];
 							si = (uint16_t)c.cpu.r[R_SI];
 							c.callRegs(25, 0x0B05, true, r, Args().p(c.ds(0x27D6)).w(2)); // SYS_Reset
 							ax = (uint16_t)c.callFar(25, 0x058A); // SYS_IOResult
@@ -396,13 +393,9 @@ L_0850:
 								c.callFar(25, 0x0B86, Args().p(c.ds(0x27D6))); // SYS_Close
 								c.callFar(25, 0x0ACA, Args().p(c.ds(0x27D6)).p(P(c.m.segSel[SEG], 0x36C)) /* "hw.001" */); // SYS_Assign
 								bx = (uint16_t)c.cpu.r[R_BX];
-								cx = (uint16_t)c.cpu.r[R_CX];
 								si = (uint16_t)c.cpu.r[R_SI];
 								c.callRegs(25, 0x0B05, true, r, Args().p(c.ds(0x27D6)).w(2)); // SYS_Reset
-								c.callFar(25, 0x058A); // SYS_IOResult
-								ax = (uint16_t)c.cpu.r[R_AX];
-								dx = (uint16_t)c.cpu.r[R_DX];
-								si = (uint16_t)c.cpu.r[R_SI];
+								ax = (uint16_t)c.callFar(25, 0x058A); // SYS_IOResult
 								ax = ax;
 								if (ax) {
 									c.callRegs(23, 0x2E4A, true, r); // MscdexPresent
@@ -632,8 +625,6 @@ L_09D2:
 										c.callFar(25, 0x08E9, Args().p(c.ds(g_output))); // SYS_WriteLn
 										c.callFar(25, 0x0A0D, Args().p(c.ds(g_output)).p(P(c.m.segSel[SEG], 0x391)) /* "Programm abgebrochen." */.w(0)); // SYS_WriteStr
 										c.callFar(25, 0x08E9, Args().p(c.ds(g_output))); // SYS_WriteLn
-										si = (uint16_t)c.cpu.r[R_SI];
-										di = (uint16_t)c.cpu.r[R_DI];
 										ax = 0;
 										c.callRegs(25, 0x0271, true, r); // SYS_Halt
 										return;
@@ -648,8 +639,6 @@ L_09D2:
 							} else {
 								c.callFar(25, 0x0A0D, Args().p(c.ds(g_output)).p(P(c.m.segSel[SEG], 0x349)) /* "! Bitte erst INSTALL.EXE starten !" */.w(0)); // SYS_WriteStr
 								c.callFar(25, 0x08E9, Args().p(c.ds(g_output))); // SYS_WriteLn
-								si = (uint16_t)c.cpu.r[R_SI];
-								di = (uint16_t)c.cpu.r[R_DI];
 								ax = 0;
 								c.callRegs(25, 0x0271, true, r); // SYS_Halt
 								return;
@@ -659,8 +648,6 @@ L_09D2:
 							c.callFar(25, 0x08E9, Args().p(c.ds(g_output))); // SYS_WriteLn
 							c.callFar(25, 0x0A0D, Args().p(c.ds(g_output)).p(P(c.m.segSel[SEG], 0x32B)) /* "Programm abgebrochen !" */.w(0)); // SYS_WriteStr
 							c.callFar(25, 0x08E9, Args().p(c.ds(g_output))); // SYS_WriteLn
-							si = (uint16_t)c.cpu.r[R_SI];
-							di = (uint16_t)c.cpu.r[R_DI];
 							ax = 0;
 							c.callRegs(25, 0x0271, true, r); // SYS_Halt
 							return;
@@ -670,8 +657,6 @@ L_09D2:
 						c.callFar(25, 0x08E9, Args().p(c.ds(g_output))); // SYS_WriteLn
 						c.callFar(25, 0x0A0D, Args().p(c.ds(g_output)).p(P(c.m.segSel[SEG], 0x2C8)) /* "Sie brauchen noch 1 MB Festplatten-Speicher für SWAP-File !" */.w(0)); // SYS_WriteStr
 						c.callFar(25, 0x08E9, Args().p(c.ds(g_output))); // SYS_WriteLn
-						si = (uint16_t)c.cpu.r[R_SI];
-						di = (uint16_t)c.cpu.r[R_DI];
 						ax = 0;
 						c.callRegs(25, 0x0271, true, r); // SYS_Halt
 						return;
@@ -887,6 +872,7 @@ void LoadRoom(Ctx &c) {
 	constexpr int SEG = 2;
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es;
+	uint32_t res; // result of a call (dx:ax)
 	uint16_t l380 = 0, t1 = 0, t2 = 0;
 	uint8_t l1 = 0, l2 = 0;
 	c.s8(g_cursorVisible, 0);
@@ -926,10 +912,9 @@ void LoadRoom(Ctx &c) {
 	if (c.g8(g_chapter)) {
 		ax = (ax & 0xFF00) | c.g8(g_chapter);
 		c.callRegs(22, 0x9720, true, r, Args().w(ax)); // ChapterScreen
-		c.callFar(5, 0x382A, Args().p(c.ds(g_palette)).w(3).w(0)); // FadeIn
-		ax = (uint16_t)c.cpu.r[R_AX];
-		dx = (uint16_t)c.cpu.r[R_DX];
-		si = (uint16_t)c.cpu.r[R_SI];
+		res = c.callFar(5, 0x382A, Args().p(c.ds(g_palette)).w(3).w(0)); // FadeIn
+		ax = (uint16_t)res;
+		dx = (uint16_t)(res >> 16);
 		if (!c.g8(g_cdOk)) {
 			while (c.g8(g_mouseButton) != 1)
 				c.poll();
@@ -1468,7 +1453,6 @@ L_0192:
 	c.callFar(22, 0x5638, Args().w(0x25)); // HeroScaleByY
 	ax = (uint16_t)c.cpu.r[R_AX];
 	cx = (uint16_t)c.cpu.r[R_CX];
-	si = (uint16_t)c.cpu.r[R_SI];
 	c.callRegs(5, 0x2ED0, true, r, Args().p(P(c.m.segSel[SEG], 0x12)) /* "HW" */.w(0x8F0).w(0xE190)); // LoadPalette
 	if (!c.g8(g_flags + 0x56)) {
 		c.callRegs(22, 0x7040, true, r, Args().w(0x36).w(0x87).w(0).w(0xAC).w(0x7EDA).w(0x14)); // PlaceAnim
@@ -1906,14 +1890,9 @@ void SceneLampsKey(Ctx &c) {
 						ax = (ax & 0xFF00) | c.g8(di + 0x7EF4);
 						c.callRegs(23, 0x2789, true, r, Args().w(c.g8((uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -5) << 1) << 1) + c.rb(c.ss(bp), -5)) + 0x7EF3)).w(ax)); // SamplePlay
 					}
-					di = c.rb(c.ss(bp), -5);
-					si = di;
-					if (c.g8((uint16_t)((uint16_t)((uint16_t)(di << 1) << 1) + si) + 0x7EF5)) {
-						di = c.rb(c.ss(bp), -5);
-						si = di;
-						if (c.g8((uint16_t)((uint16_t)((uint16_t)(di << 1) << 1) + si) + 0x7EF5) == c.g16(g_frameCount)) {
+					if (c.g8((uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -5) << 1) << 1) + c.rb(c.ss(bp), -5)) + 0x7EF5)) {
+						if (c.g8((uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -5) << 1) << 1) + c.rb(c.ss(bp), -5)) + 0x7EF5) == c.g16(g_frameCount)) {
 							c.callFar(23, 0x2516); // SbHaltDma
-							si = (uint16_t)c.cpu.r[R_SI];
 						}
 					}
 					if (c.rb(c.ss(bp), -5) == c.rb(c.ss(bp), -0x37D)) break;
@@ -1926,7 +1905,6 @@ void SceneLampsKey(Ctx &c) {
 				c.wb(c.ss(bp), -4, 1);
 				if (c.g8(g_room) == 5) {
 					c.callFar(22, 0x3068); // ClearStatusLine
-					si = (uint16_t)c.cpu.r[R_SI];
 				}
 				if (c.g16(g_cdPath + 0x26) | c.g16(g_cdPath + 0x28)) {
 					c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) + 1));
@@ -2031,9 +2009,7 @@ void SceneLampsKey(Ctx &c) {
 	c.callFar(25, 0x0EA6, Args().p(c.ds(0xF6CE)).p(P(c.m.segSel[SEG], 0x1097)) /* "MaskeAb" */); // SYS_StrCmp
 	t4 = (uint16_t)c.cpu.flags;
 	if (t4 & 0x40) {
-		c.callFar(25, 0x0C88, Args().p(c.ds(g_hero)).p(c.ss(bp - 0x37C)).w(0x377)); // SYS_Move
-		ax = (uint16_t)c.cpu.r[R_AX];
-		si = (uint16_t)c.cpu.r[R_SI];
+		ax = (uint16_t)c.callFar(25, 0x0C88, Args().p(c.ds(g_hero)).p(c.ss(bp - 0x37C)).w(0x377)); // SYS_Move
 		c.s8(g_flags + 0xB, 0);
 		c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(0x2BCE)).w(0xFF88)); // SpriteSetFree
 		c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(0x2F45)).w(0xFF88)); // SpriteSetFree
@@ -2076,9 +2052,7 @@ void SceneLampsKey(Ctx &c) {
 	di = (uint16_t)c.cpu.r[R_DI];
 	t6 = (uint16_t)c.cpu.flags;
 	if (t6 & 0x40) {
-		c.callFar(25, 0x0C88, Args().p(c.ds(g_hero)).p(c.ss(bp - 0x37C)).w(0x377)); // SYS_Move
-		ax = (uint16_t)c.cpu.r[R_AX];
-		si = (uint16_t)c.cpu.r[R_SI];
+		ax = (uint16_t)c.callFar(25, 0x0C88, Args().p(c.ds(g_hero)).p(c.ss(bp - 0x37C)).w(0x377)); // SYS_Move
 		c.s8(g_flags + 0xB, 1);
 		c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(0x2BCE)).w(0xFF88)); // SpriteSetFree
 		c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(0x2F45)).w(0xFF88)); // SpriteSetFree
@@ -2141,7 +2115,6 @@ void SceneSpecial2(Ctx &c) {
 	ax = (ax & 0xFF00) | c.rb(c.ss(bp), -2);
 	ax = (uint16_t)(int8_t)ax;
 	c.callFar(24, 0x3CBB, Args().p(c.ds(s1)).w(s2).w(ax + c.g16(g_heroY)).w(1).w(0x451F).w(1).w(((uint16_t)(ax + c.g16(g_heroY)) & 0xFF00) | c.g8(g_heroDepth)).w(2).w(1).w(0)); // ObjectInit
-	si = (uint16_t)c.cpu.r[R_SI];
 	di = c.rw(c.ss(bp), -0xA);
 	es = c.rw(c.ss(bp), -8);
 	c.ww(P(es, di), 0x363, c.g16(g_hero + 0x363));
@@ -2351,7 +2324,6 @@ void AnimLoad(Ctx &c) {
 	}
 	c.callFar(25, 0x0ACA, Args().p(c.ds(0x198)).p(c.ss(bp - 0x10E))); // SYS_Assign
 	bx = (uint16_t)c.cpu.r[R_BX];
-	cx = (uint16_t)c.cpu.r[R_CX];
 	si = (uint16_t)c.cpu.r[R_SI];
 	c.callRegs(25, 0x0B05, true, r, Args().p(c.ds(0x198)).w(1)); // SYS_Reset
 	ax = c.argW(6);
@@ -3374,7 +3346,6 @@ void AnimFree(Ctx &c) {
 	}
 	c.callFar(25, 0x0ACA, Args().p(c.ds(0x198)).p(c.ss(bp - 0x106))); // SYS_Assign
 	bx = (uint16_t)c.cpu.r[R_BX];
-	cx = (uint16_t)c.cpu.r[R_CX];
 	si = (uint16_t)c.cpu.r[R_SI];
 	c.callRegs(25, 0x0B05, true, r, Args().p(c.ds(0x198)).w(1)); // SYS_Reset
 	ax = c.argW(6);
@@ -4055,7 +4026,6 @@ L_0974:
 		c.callRegs(4, 0x379B, true, r, Args().w(3).w(0x5D2).w(0xD8E5)); // AnimFree
 	}
 	c.callFar(5, 0x3744, Args().w(3).w(0)); // FadeOut
-	si = (uint16_t)c.cpu.r[R_SI];
 	if (c.g8(g_remapOn + 1)) {
 		c.callRegs(22, 0x598B, true, r, Args().w(0)); // RegisterHeroSprites
 	}
@@ -4142,6 +4112,7 @@ void MapScreen(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	uint16_t bp; // frame in guest memory
+	uint32_t res; // result of a call (dx:ax)
 	uint16_t s0 = 0, s1 = 0, s10 = 0, s11 = 0, s12 = 0, s13 = 0, s14 = 0, s15 = 0, s16 = 0, s17 = 0, s2 = 0, s3 = 0, s4 = 0, s5 = 0, s6 = 0, s7 = 0, s8 = 0, s9 = 0, t1 = 0, t2 = 0;
 	bp = c.frame(0x2E).off;
 	c.s8(g_quit + 1, 0);
@@ -4189,10 +4160,9 @@ void MapScreen(Ctx &c) {
 	if (c.g8(g_chapter)) {
 		ax = (ax & 0xFF00) | c.g8(g_chapter);
 		c.callRegs(22, 0x9720, true, r, Args().w(ax)); // ChapterScreen
-		c.callFar(5, 0x382A, Args().p(c.ds(g_palette)).w(3).w(0)); // FadeIn
-		ax = (uint16_t)c.cpu.r[R_AX];
-		dx = (uint16_t)c.cpu.r[R_DX];
-		si = (uint16_t)c.cpu.r[R_SI];
+		res = c.callFar(5, 0x382A, Args().p(c.ds(g_palette)).w(3).w(0)); // FadeIn
+		ax = (uint16_t)res;
+		dx = (uint16_t)(res >> 16);
 		if (!c.g8(g_cdOk)) {
 			while (c.g8(g_mouseButton) != 1)
 				c.poll();
@@ -4446,7 +4416,6 @@ L_1274:
 	c.callRegs(22, 0x0A4F, true, r, Args().w(s0).w(s1).w(s2).w(s3).w(s4).w(s5).w(s6).w(s7).w(s8).w(s9).w(s10).w(s11).w(s12).w(s13).w(s14).w(s15).w(s16).w(s17).w(ax).w(0x183).w(0xBE).w(0)); // DefineHotspot
 	c.s8(g_numHotspots, 0xA);
 	c.callFar(5, 0x2D83); // CursorShow
-	si = (uint16_t)c.cpu.r[R_SI];
 	c.wb(c.ss(bp), -0x23, 0);
 	if (!c.g8(g_flags + 0x107)) {
 		if (!c.g8(g_flags + 0x180)) {
@@ -4472,7 +4441,6 @@ L_1274:
 				c.s8(g_frameFlag, 0);
 			} while (c.g8(g_mouseButton) != 2);
 			c.callFar(5, 0x3744, Args().w(3).w(0)); // FadeOut
-			si = (uint16_t)c.cpu.r[R_SI];
 		}
 	}
 	if (c.g8(g_flags + 0x107)) {
@@ -4560,7 +4528,6 @@ L_1274:
 			if (c.rb(c.ss(bp), -0x23)) break;
 		}
 		c.callFar(5, 0x3744, Args().w(3).w(0)); // FadeOut
-		si = (uint16_t)c.cpu.r[R_SI];
 		ax = c.g8(g_chapter + 1);
 		di = (uint16_t)((unsigned)ax * 0x377) + 0x3633;
 		c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(di)).w(1)); // SpriteSetFree
@@ -5011,7 +4978,6 @@ void LoadMask(Ctx &c) {
 	c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x2AA)).p(c.ss(bp - 0x19E)).w(0xFF)); // SYS_StrStore
 	c.callFar(25, 0x0ACA, Args().p(c.ss(bp - 0x80)).p(c.ss(bp - 0x19E))); // SYS_Assign
 	bx = (uint16_t)c.cpu.r[R_BX];
-	cx = (uint16_t)c.cpu.r[R_CX];
 	si = (uint16_t)c.cpu.r[R_SI];
 	di = bp - 0x80;
 	c.callRegs(25, 0x0B05, true, r, Args().p(c.ss(di)).w(1)); // SYS_Reset
@@ -6129,7 +6095,6 @@ void LoadPalette(Ctx &c) {
 	c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x69A)).p(c.ss(bp - 0x59A)).w(0xFF)); // SYS_StrStore
 	c.callFar(25, 0x0ACA, Args().p(c.ss(bp - 0x180)).p(c.ss(bp - 0x59A))); // SYS_Assign
 	bx = (uint16_t)c.cpu.r[R_BX];
-	cx = (uint16_t)c.cpu.r[R_CX];
 	si = (uint16_t)c.cpu.r[R_SI];
 	di = bp - 0x180;
 	c.callRegs(25, 0x0B05, true, r, Args().p(c.ss(di)).w(1)); // SYS_Reset
@@ -6404,7 +6369,6 @@ void LoadFullscreenImage(Ctx &c) {
 	c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x69A)).p(c.ss(bp - 0x59A)).w(0xFF)); // SYS_StrStore
 	c.callFar(25, 0x0ACA, Args().p(c.ss(bp - 0x180)).p(c.ss(bp - 0x59A))); // SYS_Assign
 	bx = (uint16_t)c.cpu.r[R_BX];
-	cx = (uint16_t)c.cpu.r[R_CX];
 	si = (uint16_t)c.cpu.r[R_SI];
 	di = bp - 0x180;
 	c.callRegs(25, 0x0B05, true, r, Args().p(c.ss(di)).w(1)); // SYS_Reset
@@ -6651,7 +6615,6 @@ void QuickSave(Ctx &c) {
 	c.callFar(9, 0x3F19, Args().w(c.rw(c.ss(bp), -0x10C)).w(c.rw(c.ss(bp), -0x10E)).w(c.rw(c.ss(bp), -0x110)).w(c.rw(c.ss(bp), -0x112)).w(0x3E80)); // MemMove
 	ax = (uint16_t)c.cpu.r[R_AX];
 	bx = (uint16_t)c.cpu.r[R_BX];
-	cx = (uint16_t)c.cpu.r[R_CX];
 	si = (uint16_t)c.cpu.r[R_SI];
 	c.callRegs(9, 0x3EF6, true, r, Args().w(c.rw(c.ss(bp), -0x47C)).w(c.rw(c.ss(bp), -0x47E))); // MemFree
 	di = bp - 0x50E;
@@ -7185,7 +7148,6 @@ void WriteConfig(Ctx &c) {
 	c.s16(g_textSpeed, c.rw(c.ss(c.argW(4)), -0x36));
 	c.callFar(25, 0x0ACA, Args().p(c.ss(c.argW(4) - 0x75E4)).p(P(c.m.segSel[SEG], 0x86D)) /* "HW.CFG" */); // SYS_Assign
 	bx = (uint16_t)c.cpu.r[R_BX];
-	cx = (uint16_t)c.cpu.r[R_CX];
 	si = (uint16_t)c.cpu.r[R_SI];
 	di = c.argW(4) - 0x75E4;
 	c.callRegs(25, 0x0B0E, true, r, Args().p(c.ss(di)).w(0xE)); // SYS_Rewrite
@@ -8134,7 +8096,6 @@ void SaveSlotList(Ctx &c) {
 			c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x31C)).p(c.ss(bp - 0x104)).w(0xFF)); // SYS_StrStore
 			c.callFar(25, 0x0ACA, Args().p(c.ss(c.argW(4) + 0x7FAC)).p(c.ss(bp - 0x104))); // SYS_Assign
 			bx = (uint16_t)c.cpu.r[R_BX];
-			cx = (uint16_t)c.cpu.r[R_CX];
 			si = (uint16_t)c.cpu.r[R_SI];
 			di = c.argW(4) + 0x7FAC;
 			c.callRegs(25, 0x0B05, true, r, Args().p(c.ss(di)).w(0x4D22)); // SYS_Reset
@@ -8441,7 +8402,6 @@ void sub_6_2104(Ctx &c) {
 			c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x31A)).p(c.ss(bp - 0x104)).w(0xFF)); // SYS_StrStore
 			c.callFar(25, 0x0ACA, Args().p(c.ss(c.argW(4) + 0x7FAC)).p(c.ss(bp - 0x104))); // SYS_Assign
 			bx = (uint16_t)c.cpu.r[R_BX];
-			cx = (uint16_t)c.cpu.r[R_CX];
 			si = (uint16_t)c.cpu.r[R_SI];
 			di = c.argW(4) + 0x7FAC;
 			c.callRegs(25, 0x0B05, true, r, Args().p(c.ss(di)).w(0x4D22)); // SYS_Reset
@@ -8742,7 +8702,6 @@ L_26F9:
 	c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x312)).p(c.ss(bp - 0x100)).w(0xFF)); // SYS_StrStore
 	c.callFar(25, 0x0ACA, Args().p(c.ss(c.argW(4) + 0x7FAC)).p(c.ss(bp - 0x100))); // SYS_Assign
 	bx = (uint16_t)c.cpu.r[R_BX];
-	cx = (uint16_t)c.cpu.r[R_CX];
 	si = (uint16_t)c.cpu.r[R_SI];
 	di = c.argW(4) + 0x7FAC;
 	c.callRegs(25, 0x0B0E, true, r, Args().p(c.ss(di)).w(0x4D22)); // SYS_Rewrite
@@ -8856,7 +8815,6 @@ L_2AB0:
 	c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x312)).p(c.ss(bp - 0x100)).w(0xFF)); // SYS_StrStore
 	c.callFar(25, 0x0ACA, Args().p(c.ss(c.argW(4) + 0x7FAC)).p(c.ss(bp - 0x100))); // SYS_Assign
 	bx = (uint16_t)c.cpu.r[R_BX];
-	cx = (uint16_t)c.cpu.r[R_CX];
 	si = (uint16_t)c.cpu.r[R_SI];
 	di = c.argW(4) + 0x7FAC;
 	c.callRegs(25, 0x0B05, true, r, Args().p(c.ss(di)).w(0x4D22)); // SYS_Reset
@@ -9621,7 +9579,7 @@ void sub_6_36C9(Ctx &c) {
 void sub_6_3B95(Ctx &c) {
 	constexpr int SEG = 6;
 	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &si = r.si, &di = r.di, &es = r.es;
+	uint16_t &ax = r.ax, &bx = r.bx, &si = r.si, &di = r.di, &es = r.es;
 	uint16_t bp; // frame in guest memory
 	bp = c.frame(0x304).off;
 	c.wb(c.ss(bp), -0x201, 0);
@@ -9640,7 +9598,6 @@ void sub_6_3B95(Ctx &c) {
 		c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x304)).p(c.ss(bp - 0x100)).w(0xFF)); // SYS_StrStore
 		c.callFar(25, 0x0ACA, Args().p(c.ss(c.argW(4) + 0x7FAC)).p(c.ss(bp - 0x100))); // SYS_Assign
 		bx = (uint16_t)c.cpu.r[R_BX];
-		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
 		di = c.argW(4) + 0x7FAC;
 		c.callRegs(25, 0x0B05, true, r, Args().p(c.ss(di)).w(0x4D22)); // SYS_Reset
@@ -9731,10 +9688,9 @@ void GameMenu(Ctx &c) {
 		if (c.g8(g_chapter)) {
 			ax = (ax & 0xFF00) | c.g8(g_chapter);
 			c.callRegs(22, 0x9720, true, r, Args().w(ax)); // ChapterScreen
-			c.callFar(5, 0x382A, Args().p(c.ds(g_palette)).w(3).w(0)); // FadeIn
-			ax = (uint16_t)c.cpu.r[R_AX];
-			dx = (uint16_t)c.cpu.r[R_DX];
-			si = (uint16_t)c.cpu.r[R_SI];
+			res = c.callFar(5, 0x382A, Args().p(c.ds(g_palette)).w(3).w(0)); // FadeIn
+			ax = (uint16_t)res;
+			dx = (uint16_t)(res >> 16);
 			if (!c.g8(g_cdOk)) {
 				while (c.g8(g_mouseButton) != 1)
 					c.poll();
@@ -13092,7 +13048,6 @@ void sub_19_7503(Ctx &c) {
 	uint8_t l1 = 0;
 	l1 = 1;
 	c.callFar(22, 0x3BFC, Args().w((ax & 0xFF00) | c.argB(20)).w(1)); // SetItemCursor
-	si = (uint16_t)c.cpu.r[R_SI];
 	if (c.argW(8) | c.argW(10)) {
 		c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) + 1));
 		ax = c.g8(g_numObjects);
@@ -14048,7 +14003,6 @@ void DialogLoadHw003(Ctx &c) {
 	c.callFar(25, 0x0E34, Args().p(c.ss(c.argW(4) - 0x82)).p(c.ss(bp - 0x104)).p(P(c.m.segSel[SEG], 0x820A)) /* "HW.003" */); // SYS_StrConcat
 	c.callFar(25, 0x0ACA, Args().p(c.ss(c.argW(4) - 0x82)).p(c.ss(bp - 0x104))); // SYS_Assign
 	bx = (uint16_t)c.cpu.r[R_BX];
-	cx = (uint16_t)c.cpu.r[R_CX];
 	si = (uint16_t)c.cpu.r[R_SI];
 	di = c.argW(4) - 0x82;
 	c.callRegs(25, 0x0B05, true, r, Args().p(c.ss(di)).w(0xDE2E)); // SYS_Reset
@@ -14383,7 +14337,7 @@ L_8933:
 // procedure sub_19_8995   (19:8995), derived by tools/decomp.py
 void sub_19_8995(Ctx &c) {
 	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &si = r.si, &di = r.di, &es = r.es;
+	uint16_t &ax = r.ax, &di = r.di, &es = r.es;
 	uint16_t bp; // frame in guest memory
 	uint16_t s1 = 0;
 	bp = c.frame(4).off;
@@ -14394,7 +14348,6 @@ void sub_19_8995(Ctx &c) {
 	c.ww(c.ss(bp), -2, es);
 	if (c.rb(P(es, di), 1)) {
 		c.callFar(25, 0x0C88, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(es, di), 1) * 0x377) + g_objects)).p(c.ds(0x8D08)).w(0x377)); // SYS_Move
-		si = (uint16_t)c.cpu.r[R_SI];
 		es = c.rw(c.ss(bp), -2);
 		ax = c.rb(P(es, c.rw(c.ss(bp), -4)), 1);
 		di = (uint16_t)((unsigned)ax * 0x377);
@@ -15131,7 +15084,7 @@ void DialogChooseOption(Ctx &c) {
 // procedure sub_19_9C38   (19:9C38), derived by tools/decomp.py
 void sub_19_9C38(Ctx &c) {
 	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &si = r.si, &di = r.di, &es = r.es;
+	uint16_t &ax = r.ax, &di = r.di, &es = r.es;
 	uint16_t bp; // frame in guest memory
 	uint16_t s1 = 0;
 	bp = c.frame(6).off;
@@ -15415,7 +15368,6 @@ L_A46F:
 		if (c.rb(P(es, di), 1)) {
 			c.callFar(25, 0x0C88, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(es, di), 1) * 0x377) + g_objects)).p(c.ds(0x8D08)).w(0x377)); // SYS_Move
 			c.callFar(25, 0x0C88, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(c.rw(c.ss(bp), -4), c.rw(c.ss(bp), -6)), 1) * 0x377) + g_objects)).p(c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -1) * 0x377) + g_objects + 0x33F9)).w(0x377)); // SYS_Move
-			si = (uint16_t)c.cpu.r[R_SI];
 			es = c.rw(c.ss(bp), -4);
 			ax = c.rb(P(es, c.rw(c.ss(bp), -6)), 1);
 			di = (uint16_t)((unsigned)ax * 0x377);
@@ -15943,7 +15895,6 @@ void DialogLoadHw010(Ctx &c) {
 	c.callFar(25, 0x0E34, Args().p(c.ss(c.argW(4) - 0x82)).p(c.ss(bp - 0x104)).p(P(c.m.segSel[SEG], 0xAE9B)) /* "HW.010" */); // SYS_StrConcat
 	c.callFar(25, 0x0ACA, Args().p(c.ss(c.argW(4) - 0x82)).p(c.ss(bp - 0x104))); // SYS_Assign
 	bx = (uint16_t)c.cpu.r[R_BX];
-	cx = (uint16_t)c.cpu.r[R_CX];
 	si = (uint16_t)c.cpu.r[R_SI];
 	di = c.argW(4) - 0x82;
 	c.callRegs(25, 0x0B05, true, r, Args().p(c.ss(di)).w(0xD174)); // SYS_Reset
@@ -16278,7 +16229,7 @@ L_B5C4:
 // procedure sub_19_B626   (19:B626), derived by tools/decomp.py
 void sub_19_B626(Ctx &c) {
 	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &si = r.si, &di = r.di, &es = r.es;
+	uint16_t &ax = r.ax, &di = r.di, &es = r.es;
 	uint16_t bp; // frame in guest memory
 	uint16_t s1 = 0;
 	bp = c.frame(4).off;
@@ -16289,7 +16240,6 @@ void sub_19_B626(Ctx &c) {
 	c.ww(c.ss(bp), -2, es);
 	if (c.rb(P(es, di), 1)) {
 		c.callFar(25, 0x0C88, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(es, di), 1) * 0x377) + g_objects)).p(c.ds(0x8D08)).w(0x377)); // SYS_Move
-		si = (uint16_t)c.cpu.r[R_SI];
 		es = c.rw(c.ss(bp), -2);
 		ax = c.rb(P(es, c.rw(c.ss(bp), -4)), 1);
 		di = (uint16_t)((unsigned)ax * 0x377);
@@ -17017,7 +16967,7 @@ void sub_19_C49C(Ctx &c) {
 // procedure sub_19_C87D   (19:C87D), derived by tools/decomp.py
 void sub_19_C87D(Ctx &c) {
 	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &si = r.si, &di = r.di, &es = r.es;
+	uint16_t &ax = r.ax, &di = r.di, &es = r.es;
 	uint16_t bp; // frame in guest memory
 	uint16_t s1 = 0;
 	bp = c.frame(6).off;
@@ -17291,7 +17241,6 @@ L_D05B:
 		if (c.rb(P(es, di), 1)) {
 			c.callFar(25, 0x0C88, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(es, di), 1) * 0x377) + g_objects)).p(c.ds(0x8D08)).w(0x377)); // SYS_Move
 			c.callFar(25, 0x0C88, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(c.rw(c.ss(bp), -4), c.rw(c.ss(bp), -6)), 1) * 0x377) + g_objects)).p(c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -1) * 0x377) + g_objects + 0x33F9)).w(0x377)); // SYS_Move
-			si = (uint16_t)c.cpu.r[R_SI];
 			es = c.rw(c.ss(bp), -4);
 			ax = c.rb(P(es, c.rw(c.ss(bp), -6)), 1);
 			di = (uint16_t)((unsigned)ax * 0x377);
@@ -17952,10 +17901,10 @@ void ReadConfigAndCheckHw(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es;
 	uint16_t bp; // frame in guest memory
+	uint32_t res; // result of a call (dx:ax)
 	bp = c.frame(0x10E).off;
 	c.callFar(25, 0x0ACA, Args().p(c.ss(bp - 0x100)).p(P(c.m.segSel[SEG], 0xA07)) /* "HW.CFG" */); // SYS_Assign
 	bx = (uint16_t)c.cpu.r[R_BX];
-	cx = (uint16_t)c.cpu.r[R_CX];
 	si = (uint16_t)c.cpu.r[R_SI];
 	di = bp - 0x100;
 	c.callRegs(25, 0x0B05, true, r, Args().p(c.ss(di)).w(0xE)); // SYS_Reset
@@ -17972,9 +17921,8 @@ void ReadConfigAndCheckHw(Ctx &c) {
 	c.s8(g_musicVolume + 1, c.g8(g_musicVolume));
 	c.s16(g_sfxVolume, c.rw(c.ss(bp), -0x102));
 	c.callFar(25, 0x0B86, Args().p(c.ss(bp - 0x100))); // SYS_Close
-	c.callFar(23, 0x213E); // sub_23_213E
-	dx = (uint16_t)c.cpu.r[R_DX];
-	si = (uint16_t)c.cpu.r[R_SI];
+	res = c.callFar(23, 0x213E); // sub_23_213E
+	dx = (uint16_t)(res >> 16);
 	c.s8(g_cdOk, 1);
 	c.callRegs(23, 0x31B0, true, r); // CdStop
 	if (c.g8(g_cdOk)) {
@@ -18098,8 +18046,6 @@ L_0D77:
 					} else {
 						c.callFar(25, 0x0A0D, Args().p(c.ds(g_output)).p(P(c.m.segSel[SEG], 0xA48)) /* "Programm abgebrochen." */.w(0)); // SYS_WriteStr
 						c.callFar(25, 0x08E9, Args().p(c.ds(g_output))); // SYS_WriteLn
-						si = (uint16_t)c.cpu.r[R_SI];
-						di = (uint16_t)c.cpu.r[R_DI];
 						ax = 0;
 						c.callRegs(25, 0x0271, true, r); // SYS_Halt
 						return;
@@ -18119,8 +18065,6 @@ L_0D77:
 			} else {
 				c.callFar(25, 0x0A0D, Args().p(c.ds(g_output)).p(P(c.m.segSel[SEG], 0xA48)) /* "Programm abgebrochen." */.w(0)); // SYS_WriteStr
 				c.callFar(25, 0x08E9, Args().p(c.ds(g_output))); // SYS_WriteLn
-				si = (uint16_t)c.cpu.r[R_SI];
-				di = (uint16_t)c.cpu.r[R_DI];
 				ax = 0;
 				c.callRegs(25, 0x0271, true, r); // SYS_Halt
 				return;
@@ -18175,11 +18119,9 @@ void NewGame(Ctx &c) {
 // procedure AllocBuffers   (21:0F64), derived by tools/decomp.py
 void AllocBuffers(Ctx &c) {
 	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &di = r.di, &es = r.es;
+	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &es = r.es;
 	uint16_t l2 = 0;
-	di = 0xF6B6;
 	c.callRegs(9, 0x3F46, true, r, Args().w(9).p(c.ds(0xF6B6))); // GetIntVec
-	di = 0xF6BA;
 	c.callRegs(9, 0x3F46, true, r, Args().w(8).p(c.ds(0xF6BA))); // GetIntVec
 	dx = c.g16(g_windowSel);
 	c.s16(g_window, 0);
@@ -19116,6 +19058,7 @@ void Intro(Ctx &c) {
 	constexpr int SEG = 21;
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es;
+	uint32_t res; // result of a call (dx:ax)
 	uint16_t l8 = 0;
 	uint8_t l1 = 0, l10 = 0, l11 = 0, l12 = 0, l13 = 0, l14 = 0, l15 = 0, l16 = 0, l17 = 0, l3 = 0, l4 = 0, l5 = 0, l9 = 0, lA = 0, lB = 0, lC = 0, lD = 0, lE = 0, lF = 0;
 	c.callFar(5, 0x3744, Args().w(3).w(0)); // FadeOut
@@ -20432,9 +20375,8 @@ L_5764:
 		c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(g_objects + 0x377)).w(1)); // SpriteSetFree
 		c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(g_hero)).w(1)); // SpriteSetFree
 	}
-	c.callFar(5, 0x3744, Args().w(3).w(0)); // FadeOut
-	dx = (uint16_t)c.cpu.r[R_DX];
-	si = (uint16_t)c.cpu.r[R_SI];
+	res = c.callFar(5, 0x3744, Args().w(3).w(0)); // FadeOut
+	dx = (uint16_t)(res >> 16);
 	c.s16(g_frameCounter, 1);
 	for (;;) {
 		c.s8(0xFC3A, 1);
@@ -25582,7 +25524,6 @@ L_1B91:
 				c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x282)).p(c.ss(bp - 0x182)).w(0xFF)); // SYS_StrStore
 				c.callFar(25, 0x0ACA, Args().p(c.ss(bp - 0x80)).p(c.ss(bp - 0x182))); // SYS_Assign
 				bx = (uint16_t)c.cpu.r[R_BX];
-				cx = (uint16_t)c.cpu.r[R_CX];
 				si = (uint16_t)c.cpu.r[R_SI];
 				di = bp - 0x80;
 				c.callRegs(25, 0x0B05, true, r, Args().p(c.ss(di)).w(1)); // SYS_Reset
@@ -26307,7 +26248,6 @@ void SampleLoad(Ctx &c) {
 		c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x28C)).p(c.ss(bp - 0x180)).w(0xFF)); // SYS_StrStore
 		c.callFar(25, 0x0ACA, Args().p(c.ss(bp - 0x80)).p(c.ss(bp - 0x180))); // SYS_Assign
 		bx = (uint16_t)c.cpu.r[R_BX];
-		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
 		di = bp - 0x80;
 		c.callRegs(25, 0x0B05, true, r, Args().p(c.ss(di)).w(1)); // SYS_Reset
@@ -26370,7 +26310,6 @@ void SamplePlay(Ctx &c) {
 	bp = c.frame(0x16).off;
 	if (c.g8((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFC3)) {
 		c.callFar(23, 0x2516); // SbHaltDma
-		si = (uint16_t)c.cpu.r[R_SI];
 		if (!c.argB(6)) {
 			c.s8(0x11DA, 0);
 		} else {
@@ -26421,18 +26360,12 @@ void SamplePlay(Ctx &c) {
 			c.ww(c.ss(bp), -0x16, c.rw(c.ss(bp), -0x16) & 0xFF);
 			c.ww(c.ss(bp), -0x14, 0);
 			c.wb(c.ss(bp), -1, c.rb(c.ss(bp), -0x16));
-			dx = c.g16((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFC6);
-			c.wb(c.ss(bp), -4, (uint16_t)((uint16_t)(c.g16((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFC1) - dx) - 1) >> 8);
-			dx = c.g16((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFC6);
-			c.wb(c.ss(bp), -5, (uint8_t)((uint16_t)(c.g16((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFC1) - dx) - 1));
-			dx = c.g8(0xF1D);
-			c.s8((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFB2, dx & 0xFF);
-			dx = c.rb(c.ss(bp), -2);
-			c.s8((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFB3, dx & 0xFF);
-			dx = c.rb(c.ss(bp), -1);
-			c.s8((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFB4, dx & 0xFF);
-			dx = (uint16_t)(c.rb(c.ss(bp), -4) << 8) + c.rb(c.ss(bp), -5);
-			c.s16((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFB5, dx);
+			c.wb(c.ss(bp), -4, (uint16_t)((uint16_t)(c.g16((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFC1) - c.g16((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFC6)) - 1) >> 8);
+			c.wb(c.ss(bp), -5, (uint8_t)((uint16_t)(c.g16((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFC1) - c.g16((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFC6)) - 1));
+			c.s8((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFB2, c.g8(0xF1D));
+			c.s8((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFB3, c.rb(c.ss(bp), -2));
+			c.s8((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFB4, c.rb(c.ss(bp), -1));
+			c.s16((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFB5, (uint16_t)(c.rb(c.ss(bp), -4) << 8) + c.rb(c.ss(bp), -5));
 			c.s16((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFB7, 0);
 		} else {
 			ax = c.rw(c.ss(bp), -0x12);
@@ -26481,45 +26414,33 @@ void SamplePlay(Ctx &c) {
 			c.callNear(23, 0x232D, Args().w(c.rw(c.ss(bp), -8))); // sub_23_232D
 			ax = (uint16_t)c.cpu.r[R_AX];
 			bx = (uint16_t)c.cpu.r[R_BX];
-			cx = (uint16_t)c.cpu.r[R_CX];
-			si = (uint16_t)c.cpu.r[R_SI];
 			c.wb(c.ss(bp), -5, ax & 0xFF);
-			dx = c.g8(0xF1D);
-			c.s8((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFB2, dx & 0xFF);
-			dx = c.rb(c.ss(bp), -2);
-			c.s8((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFB3, dx & 0xFF);
-			dx = c.rb(c.ss(bp), -1);
-			c.s8((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFB4, dx & 0xFF);
-			dx = c.rw(c.ss(bp), -8);
-			c.s16((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFB5, dx);
-			dx = (uint16_t)(c.g16((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFC1) - c.rw(c.ss(bp), -8)) - 3;
-			c.s16((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFB7, dx);
+			c.s8((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFB2, c.g8(0xF1D));
+			c.s8((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFB3, c.rb(c.ss(bp), -2));
+			c.s8((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFB4, c.rb(c.ss(bp), -1));
+			c.s16((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFB5, c.rw(c.ss(bp), -8));
+			c.s16((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFB7, (uint16_t)(c.g16((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFC1) - c.rw(c.ss(bp), -8)) - 3);
 		}
-		cx = (cx & 0xFF00) | c.g8(g_sbIrq);
+		cx = c.g8(g_sbIrq);
 		if ((cx & 0xFF) < 8) {
 			bx = (bx & 0xFF00) | (uint8_t)(1 << (cx & 0x1F));
 			t2 = c.in8(0x21);
 			c.out8(0x21, (t2 & 0xFF) | (bx & 0xFF));
 		} else {
-			cx = (cx & 0xFF00) | (uint8_t)((cx & 0xFF) - 8);
-			bx = (bx & 0xFF00) | (uint8_t)(1 << (cx & 0x1F));
+			bx = (bx & 0xFF00) | (uint8_t)(1 << ((uint8_t)((cx & 0xFF) - 8) & 0x1F));
 			t1 = c.in8(0xA1);
 			c.out8(0xA1, (t1 & 0xFF) | (bx & 0xFF));
 		}
 		if (c.g8(g_sbIrq) >= 8) {
 			ax = c.g8(g_sbIrq) + 0x68;
-			di = 0xF20;
 			c.callRegs(9, 0x3F46, true, r, Args().w(ax).p(c.ds(0xF20))); // GetIntVec
 			s0 = c.g8(g_sbIrq) + 0x68;
-			di = 0x2341;
 			ax = c.m.segSel[23];
 			c.callRegs(9, 0x3F5E, true, r, Args().w(s0).w(ax).w(0x2341)); // SetIntVec
 		} else {
 			ax = c.g8(g_sbIrq) + 8;
-			di = 0xF20;
 			c.callRegs(9, 0x3F46, true, r, Args().w(ax).p(c.ds(0xF20))); // GetIntVec
 			s0 = c.g8(g_sbIrq) + 8;
-			di = 0x2341;
 			ax = c.m.segSel[23];
 			c.callRegs(9, 0x3F5E, true, r, Args().w(s0).w(ax).w(0x2341)); // SetIntVec
 		}
@@ -26648,8 +26569,6 @@ void MscdexRequest(Ctx &c) {
 		if (l1A | l18) {
 			c.callFar(25, 0x1BE8, Args().p(c.ds(0x219E)).w(l1A).w(0).w(0x1A)); // MoveBytes
 			c.callFar(25, 0x1C0C, Args().p(c.ds(0x2162)).w(0x32).w(0)); // SYS_FillChar
-			dx = (uint16_t)c.cpu.r[R_DX];
-			si = (uint16_t)c.cpu.r[R_SI];
 			c.s16(0x217E, 0x1510);
 			c.s16(0x2172, 0);
 			c.s16(0x217A, c.g16(g_cdDrive));
@@ -26747,7 +26666,7 @@ void sub_23_2EC1(Ctx &c) {
 // procedure CdReadToc   (23:2F4E), derived by tools/decomp.py
 void CdReadToc(Ctx &c) {
 	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es;
+	uint16_t &ax = r.ax, &dx = r.dx, &di = r.di, &es = r.es;
 	uint16_t bp; // frame in guest memory
 	uint32_t res; // result of a call (dx:ax)
 	bp = c.frame(4).off;
@@ -26768,10 +26687,9 @@ void CdReadToc(Ctx &c) {
 			c.callRegs(23, 0x2D14, false, r, Args().w(3).p(c.ds(di)).w(0).w(0xF5)); // MscdexRequest
 			ax = c.g8((uint16_t)((unsigned)c.rw(c.ss(bp), -2) * 7) + 0x21BF);
 			c.s8(c.rw(c.ss(bp), -2) + 0x22B5, ax & 0xFF);
-			c.callNear(23, 0x2EC1, Args().w(c.g16((uint16_t)((unsigned)c.rw(c.ss(bp), -2) * 7) + 0x21BD)).w(c.g16((uint16_t)((unsigned)c.rw(c.ss(bp), -2) * 7) + 0x21BB))); // sub_23_2EC1
-			ax = (uint16_t)c.cpu.r[R_AX];
-			dx = (uint16_t)c.cpu.r[R_DX];
-			si = (uint16_t)c.cpu.r[R_SI];
+			res = c.callNear(23, 0x2EC1, Args().w(c.g16((uint16_t)((unsigned)c.rw(c.ss(bp), -2) * 7) + 0x21BD)).w(c.g16((uint16_t)((unsigned)c.rw(c.ss(bp), -2) * 7) + 0x21BB))); // sub_23_2EC1
+			ax = (uint16_t)res;
+			dx = (uint16_t)(res >> 16);
 			di = c.rw(c.ss(bp), -2) << 2;
 			c.s16(di + 0x22D6, ax);
 			c.s16(di + 0x22D8, dx);
@@ -26855,8 +26773,6 @@ void sub_23_3031(Ctx &c) {
 			c.ww(c.ss(bp), -0xE, dx);
 			c.callFar(25, 0x1BE8, Args().p(c.ds(0x219E)).w(c.rw(c.ss(bp), -0x10)).w(0).w(0x1A)); // MoveBytes
 			c.callFar(25, 0x1C0C, Args().p(c.ds(0x2162)).w(0x32).w(0)); // SYS_FillChar
-			dx = (uint16_t)c.cpu.r[R_DX];
-			si = (uint16_t)c.cpu.r[R_SI];
 			c.s16(0x217E, 0x1510);
 			c.s16(0x2172, 0);
 			ax = c.g16(g_cdDrive);
@@ -26919,8 +26835,6 @@ void CdStop(Ctx &c) {
 	if (ax) {
 		c.callFar(25, 0x1BE8, Args().p(c.ds(0x219E)).w(l8).w(0).w(0x1A)); // MoveBytes
 		c.callFar(25, 0x1C0C, Args().p(c.ds(0x2162)).w(0x32).w(0)); // SYS_FillChar
-		dx = (uint16_t)c.cpu.r[R_DX];
-		si = (uint16_t)c.cpu.r[R_SI];
 		c.s16(0x217E, 0x1510);
 		c.s16(0x2172, 0);
 		ax = c.g16(g_cdDrive);
