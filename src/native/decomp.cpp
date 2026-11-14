@@ -1308,210 +1308,210 @@ void LoadRoom(Ctx &c) {
 																																																									if ((ax & 0xFF) != 0x3C) {
 																																																										if ((ax & 0xFF) != 0x3D) {
 																																																											if ((ax & 0xFF) == 0x3E) {
-																																																												c.callRegs(15, 0x376D, true, r, Args().w(1)); // sub_15_376D
+																																																												c.callRegs(15, 0x376D, true, r, Args().w(1)); // Room3EObjects
 																																																											}
 																																																										} else {
 																																																											c.callRegs(12, 0x3A58, true, r, Args().w(1)); // sub_12_3A58
 																																																										}
 																																																									} else {
 																																																										if (!c.g8(g_flags + 0x1C7)) {
-																																																											c.callRegs(15, 0x0C86, true, r, Args().w(1)); // sub_15_0C86
+																																																											c.callRegs(15, 0x0C86, true, r, Args().w(1)); // Room3CbObjects
 																																																										} else {
-																																																											c.callRegs(14, 0x0132, true, r, Args().w(1)); // sub_14_0132
+																																																											c.callRegs(14, 0x0132, true, r, Args().w(1)); // Room3CaObjects
 																																																										}
 																																																									}
 																																																								} else {
-																																																									c.callRegs(14, 0x2080, true, r, Args().w(1)); // sub_14_2080
+																																																									c.callRegs(14, 0x2080, true, r, Args().w(1)); // Room3AObjects
 																																																								}
 																																																							} else {
-																																																								c.callRegs(14, 0x2FF8, true, r, Args().w(1)); // sub_14_2FF8
+																																																								c.callRegs(14, 0x2FF8, true, r, Args().w(1)); // Room39Objects
 																																																							}
 																																																						} else {
-																																																							c.callRegs(14, 0x34AA, true, r, Args().w(1)); // sub_14_34AA
+																																																							c.callRegs(14, 0x34AA, true, r, Args().w(1)); // Room37Objects
 																																																						}
 																																																					} else {
-																																																						c.callRegs(15, 0x0033, true, r, Args().w(1)); // sub_15_0033
+																																																						c.callRegs(15, 0x0033, true, r, Args().w(1)); // Room36Objects
 																																																					}
 																																																				} else {
-																																																					c.callRegs(14, 0x3A0B, true, r, Args().w(1)); // sub_14_3A0B
+																																																					c.callRegs(14, 0x3A0B, true, r, Args().w(1)); // Room35Objects
 																																																				}
 																																																			} else {
-																																																				c.callRegs(15, 0x39B9, true, r, Args().w(1)); // sub_15_39B9
+																																																				c.callRegs(15, 0x39B9, true, r, Args().w(1)); // Room34Objects
 																																																			}
 																																																		} else {
-																																																			c.callRegs(15, 0x3C30, true, r, Args().w(1)); // sub_15_3C30
+																																																			c.callRegs(15, 0x3C30, true, r, Args().w(1)); // Room33Objects
 																																																		}
 																																																	} else {
-																																																		c.callRegs(16, 0x0027, true, r, Args().w(1)); // sub_16_0027
+																																																		c.callRegs(16, 0x0027, true, r, Args().w(1)); // Room32Objects
 																																																	}
 																																																} else {
-																																																	c.callRegs(16, 0x0493, true, r, Args().w(1)); // sub_16_0493
+																																																	c.callRegs(16, 0x0493, true, r, Args().w(1)); // Room31Objects
 																																																}
 																																															} else {
-																																																c.callRegs(16, 0x080F, true, r, Args().w(1)); // sub_16_080F
+																																																c.callRegs(16, 0x080F, true, r, Args().w(1)); // Room30Objects
 																																															}
 																																														} else {
-																																															c.callRegs(15, 0x2596, true, r, Args().w(1)); // sub_15_2596
+																																															c.callRegs(15, 0x2596, true, r, Args().w(1)); // Room2FObjects
 																																														}
 																																													} else {
-																																														c.callRegs(15, 0x1E68, true, r, Args().w(1)); // sub_15_1E68
+																																														c.callRegs(15, 0x1E68, true, r, Args().w(1)); // Room2EObjects
 																																													}
 																																												} else {
-																																													c.callRegs(15, 0x20FD, true, r, Args().w(1)); // sub_15_20FD
+																																													c.callRegs(15, 0x20FD, true, r, Args().w(1)); // Room2DObjects
 																																												}
 																																											} else {
-																																												c.callRegs(16, 0x0F06, true, r, Args().w(1)); // sub_16_0F06
+																																												c.callRegs(16, 0x0F06, true, r, Args().w(1)); // Room2CObjects
 																																											}
 																																										} else {
-																																											c.callRegs(16, 0x1639, true, r, Args().w(1)); // sub_16_1639
+																																											c.callRegs(16, 0x1639, true, r, Args().w(1)); // Room2BObjects
 																																										}
 																																									} else {
-																																										c.callRegs(15, 0x1AC2, true, r, Args().w(1)); // sub_15_1AC2
+																																										c.callRegs(15, 0x1AC2, true, r, Args().w(1)); // Room2AObjects
 																																									}
 																																								} else {
-																																									c.callRegs(15, 0x15D5, true, r, Args().w(1)); // sub_15_15D5
+																																									c.callRegs(15, 0x15D5, true, r, Args().w(1)); // Room29Objects
 																																								}
 																																							} else {
 																																								if (!c.g8(g_flags + 0x15B)) {
-																																									c.callRegs(16, 0x19B4, true, r, Args().w(1)); // sub_16_19B4
+																																									c.callRegs(16, 0x19B4, true, r, Args().w(1)); // Room28bObjects
 																																								} else {
-																																									c.callRegs(14, 0x1B1F, true, r, Args().w(1)); // sub_14_1B1F
+																																									c.callRegs(14, 0x1B1F, true, r, Args().w(1)); // Room28aObjects
 																																								}
 																																							}
 																																						} else {
-																																							c.callRegs(16, 0x1EEE, true, r, Args().w(1)); // sub_16_1EEE
+																																							c.callRegs(16, 0x1EEE, true, r, Args().w(1)); // Room27Objects
 																																						}
 																																					} else {
-																																						c.callRegs(16, 0x2397, true, r, Args().w(1)); // sub_16_2397
+																																						c.callRegs(16, 0x2397, true, r, Args().w(1)); // Room26Objects
 																																					}
 																																				} else {
 																																					if (c.g8(g_flags + 0xB6)) {
 L_3D40:
-																																						c.callRegs(16, 0x2D72, true, r, Args().w(1)); // sub_16_2D72
+																																						c.callRegs(16, 0x2D72, true, r, Args().w(1)); // Room25aObjects
 																																					} else {
 																																						if (c.g8(g_flags + 0xDB)) goto L_3D40;
 																																						if (c.g8(g_flags + 0x13A)) {
 L_3D57:
-																																							c.callRegs(16, 0x271F, true, r, Args().w(1)); // sub_16_271F
+																																							c.callRegs(16, 0x271F, true, r, Args().w(1)); // Room25bObjects
 																																						} else {
 																																							if (c.g8(g_flags + 0x13B)) goto L_3D57;
-																																							c.callRegs(16, 0x33E3, true, r, Args().w(1)); // sub_16_33E3
+																																							c.callRegs(16, 0x33E3, true, r, Args().w(1)); // Room25cObjects
 																																						}
 																																					}
 																																				}
 																																			} else {
-																																				c.callRegs(16, 0x382E, true, r, Args().w(1)); // sub_16_382E
+																																				c.callRegs(16, 0x382E, true, r, Args().w(1)); // Room24Objects
 																																			}
 																																		} else {
-																																			c.callRegs(17, 0x003E, true, r, Args().w(1)); // sub_17_003E
+																																			c.callRegs(17, 0x003E, true, r, Args().w(1)); // Room23Objects
 																																		}
 																																	} else {
-																																		c.callRegs(14, 0x0B39, true, r, Args().w(1)); // sub_14_0B39
+																																		c.callRegs(14, 0x0B39, true, r, Args().w(1)); // Room22Objects
 																																	}
 																																} else {
-																																	c.callRegs(14, 0x0D55, true, r, Args().w(1)); // sub_14_0D55
+																																	c.callRegs(14, 0x0D55, true, r, Args().w(1)); // Room21Objects
 																																}
 																															} else {
 																																if (!c.g8(g_flags + 0x208)) {
-																																	c.callRegs(14, 0x0FB4, true, r, Args().w(1)); // sub_14_0FB4
+																																	c.callRegs(14, 0x0FB4, true, r, Args().w(1)); // Room20Objects
 																																} else {
 																																	c.callRegs(11, 0x3CFF, true, r, Args().w(1)); // sub_11_3CFF
 																																}
 																															}
 																														} else {
-																															c.callRegs(14, 0x18B3, true, r, Args().w(1)); // sub_14_18B3
+																															c.callRegs(14, 0x18B3, true, r, Args().w(1)); // Room1FObjects
 																														}
 																													} else {
-																														c.callRegs(17, 0x04E2, true, r, Args().w(1)); // sub_17_04E2
+																														c.callRegs(17, 0x04E2, true, r, Args().w(1)); // Room1EObjects
 																													}
 																												} else {
-																													c.callRegs(17, 0x0978, true, r, Args().w(1)); // sub_17_0978
+																													c.callRegs(17, 0x0978, true, r, Args().w(1)); // Room1DObjects
 																												}
 																											} else {
-																												c.callRegs(17, 0x0C20, true, r, Args().w(1)); // sub_17_0C20
+																												c.callRegs(17, 0x0C20, true, r, Args().w(1)); // Room1CObjects
 																											}
 																										} else {
-																											c.callRegs(17, 0x0FB2, true, r, Args().w(1)); // sub_17_0FB2
+																											c.callRegs(17, 0x0FB2, true, r, Args().w(1)); // Room1BObjects
 																										}
 																									} else {
-																										c.callRegs(15, 0x28FF, true, r, Args().w(1)); // sub_15_28FF
+																										c.callRegs(15, 0x28FF, true, r, Args().w(1)); // Room1AObjects
 																									}
 																								} else {
-																									c.callRegs(15, 0x2D11, true, r, Args().w(1)); // sub_15_2D11
+																									c.callRegs(15, 0x2D11, true, r, Args().w(1)); // Room19Objects
 																								}
 																							} else {
-																								c.callRegs(15, 0x3205, true, r, Args().w(1)); // sub_15_3205
+																								c.callRegs(15, 0x3205, true, r, Args().w(1)); // Room18Objects
 																							}
 																						} else {
-																							c.callRegs(17, 0x169C, true, r, Args().w(1)); // sub_17_169C
+																							c.callRegs(17, 0x169C, true, r, Args().w(1)); // Room17Objects
 																						}
 																					} else {
-																						c.callRegs(17, 0x1BB7, true, r, Args().w(1)); // sub_17_1BB7
+																						c.callRegs(17, 0x1BB7, true, r, Args().w(1)); // Room16Objects
 																					}
 																				} else {
-																					c.callRegs(17, 0x2110, true, r, Args().w(1)); // sub_17_2110
+																					c.callRegs(17, 0x2110, true, r, Args().w(1)); // Room15Objects
 																				}
 																			} else {
-																				c.callRegs(17, 0x23FF, true, r, Args().w(1)); // sub_17_23FF
+																				c.callRegs(17, 0x23FF, true, r, Args().w(1)); // Room14Objects
 																			}
 																		} else {
-																			c.callRegs(17, 0x29FF, true, r, Args().w(1)); // sub_17_29FF
+																			c.callRegs(17, 0x29FF, true, r, Args().w(1)); // Room13Objects
 																		}
 																	} else {
-																		c.callRegs(17, 0x2DFC, true, r, Args().w(1)); // sub_17_2DFC
+																		c.callRegs(17, 0x2DFC, true, r, Args().w(1)); // Room12Objects
 																	}
 																} else {
-																	c.callRegs(17, 0x32D1, true, r, Args().w(1)); // sub_17_32D1
+																	c.callRegs(17, 0x32D1, true, r, Args().w(1)); // Room11Objects
 																}
 															} else {
-																c.callRegs(17, 0x3774, true, r, Args().w(1)); // sub_17_3774
+																c.callRegs(17, 0x3774, true, r, Args().w(1)); // Room10Objects
 															}
 														} else {
 															if (!c.g8(g_flags + 0x166)) {
-																c.callRegs(18, 0x001F, true, r, Args().w(1)); // sub_18_001F
+																c.callRegs(18, 0x001F, true, r, Args().w(1)); // Room0FbObjects
 															} else {
-																c.callRegs(17, 0x393D, true, r, Args().w(1)); // sub_17_393D
+																c.callRegs(17, 0x393D, true, r, Args().w(1)); // Room0FaObjects
 															}
 														}
 													} else {
-														c.callRegs(18, 0x04B9, true, r, Args().w(1)); // sub_18_04B9
+														c.callRegs(18, 0x04B9, true, r, Args().w(1)); // Room0EObjects
 													}
 												} else {
-													c.callRegs(18, 0x09D4, true, r, Args().w(1)); // sub_18_09D4
+													c.callRegs(18, 0x09D4, true, r, Args().w(1)); // Room0DObjects
 												}
 											} else {
-												c.callRegs(18, 0x0EDC, true, r, Args().w(1)); // sub_18_0EDC
+												c.callRegs(18, 0x0EDC, true, r, Args().w(1)); // Room0CObjects
 											}
 										} else {
-											c.callRegs(18, 0x161C, true, r, Args().w(1)); // sub_18_161C
+											c.callRegs(18, 0x161C, true, r, Args().w(1)); // Room0BObjects
 										}
 									} else {
 										if (!c.g8(g_flags + 0x1BE)) {
 											c.callRegs(12, 0x3CDE, true, r, Args().w(1)); // sub_12_3CDE
 										} else {
-											c.callRegs(17, 0x3DBD, true, r, Args().w(1)); // sub_17_3DBD
+											c.callRegs(17, 0x3DBD, true, r, Args().w(1)); // Room0AObjects
 										}
 									}
 								} else {
-									c.callRegs(18, 0x1BBC, true, r, Args().w(1)); // sub_18_1BBC
+									c.callRegs(18, 0x1BBC, true, r, Args().w(1)); // Room09Objects
 								}
 							} else {
-								c.callRegs(18, 0x23B6, true, r, Args().w(1)); // sub_18_23B6
+								c.callRegs(18, 0x23B6, true, r, Args().w(1)); // Room08Objects
 							}
 						} else {
-							c.callRegs(18, 0x271F, true, r, Args().w(1)); // sub_18_271F
+							c.callRegs(18, 0x271F, true, r, Args().w(1)); // Room07Objects
 						}
 					} else {
-						c.callRegs(18, 0x2C6F, true, r, Args().w(1)); // sub_18_2C6F
+						c.callRegs(18, 0x2C6F, true, r, Args().w(1)); // Room06Objects
 					}
 				} else {
-					c.callRegs(18, 0x2F3B, true, r, Args().w(1)); // sub_18_2F3B
+					c.callRegs(18, 0x2F3B, true, r, Args().w(1)); // Room04Objects
 				}
 			} else {
-				c.callRegs(18, 0x3326, true, r, Args().w(1)); // sub_18_3326
+				c.callRegs(18, 0x3326, true, r, Args().w(1)); // Room03Objects
 			}
 		} else {
-			c.callRegs(18, 0x3B4B, true, r, Args().w(1)); // sub_18_3B4B
+			c.callRegs(18, 0x3B4B, true, r, Args().w(1)); // Room02Objects
 		}
 	} else {
 		c.callRegs(20, 0x0098, true, r, Args().w(1)); // sub_20_0098
@@ -1970,7 +1970,7 @@ L_0924:
 							c.s16(g_verb, ax);
 							ax = c.g8((uint16_t)(c.g8(g_inventoryScroll) + c.argB(8)) + g_inventory - 3);
 							c.s16(g_object1, ax);
-							c.callFar(22, 0x3BFC, Args().w(((uint16_t)((uint16_t)(c.g8(g_inventoryScroll) + c.argB(8)) - 2) & 0xFF00) | c.g8((uint16_t)(c.g8(g_inventoryScroll) + c.argB(8)) + g_inventory - 3)).w(1)); // sub_22_3BFC
+							c.callFar(22, 0x3BFC, Args().w(((uint16_t)((uint16_t)(c.g8(g_inventoryScroll) + c.argB(8)) - 2) & 0xFF00) | c.g8((uint16_t)(c.g8(g_inventoryScroll) + c.argB(8)) + g_inventory - 3)).w(1)); // SetItemCursor
 							ax = (uint16_t)c.cpu.r[R_AX];
 							dx = (uint16_t)c.cpu.r[R_DX];
 							bx = (uint16_t)c.cpu.r[R_BX];
@@ -2109,28 +2109,28 @@ void SceneLampsKey(Ctx &c) {
 						if ((ax & 0xFF) != 0xD) {
 							if ((ax & 0xFF) != 0xF) {
 								if ((ax & 0xFF) == 0xE) {
-									c.callFar(24, 0x4CD5, Args().w(2).w(1).w(1).w(1).w(1).w(1).w(2).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // sub_24_4CD5
+									c.callFar(24, 0x4CD5, Args().w(2).w(1).w(1).w(1).w(1).w(1).w(2).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
 								}
 							} else {
-								c.callFar(24, 0x4CD5, Args().w(4).w(3).w(3).w(2).w(2).w(1).w(1).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // sub_24_4CD5
+								c.callFar(24, 0x4CD5, Args().w(4).w(3).w(3).w(2).w(2).w(1).w(1).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
 							}
 						} else {
-							c.callFar(24, 0x4CD5, Args().w(1).w(2).w(2).w(3).w(3).w(4).w(4).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // sub_24_4CD5
+							c.callFar(24, 0x4CD5, Args().w(1).w(2).w(2).w(3).w(3).w(4).w(4).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
 						}
 					} else {
-						c.callFar(24, 0x4CD5, Args().w(1).w(2).w(2).w(2).w(2).w(2).w(1).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // sub_24_4CD5
+						c.callFar(24, 0x4CD5, Args().w(1).w(2).w(2).w(2).w(2).w(2).w(1).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
 					}
 				} else {
-					c.callFar(24, 0x4CD5, Args().w(1).w(2).w(2).w(3).w(2).w(2).w(3).w(2).w(1).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // sub_24_4CD5
+					c.callFar(24, 0x4CD5, Args().w(1).w(2).w(2).w(3).w(2).w(2).w(3).w(2).w(1).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
 				}
 			} else {
-				c.callFar(24, 0x4CD5, Args().w(1).w(4).w(4).w(4).w(4).w(4).w(1).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // sub_24_4CD5
+				c.callFar(24, 0x4CD5, Args().w(1).w(4).w(4).w(4).w(4).w(4).w(1).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
 			}
 		} else {
-			c.callFar(24, 0x4CD5, Args().w(1).w(2).w(3).w(3).w(3).w(3).w(2).w(1).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // sub_24_4CD5
+			c.callFar(24, 0x4CD5, Args().w(1).w(2).w(3).w(3).w(3).w(3).w(2).w(1).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
 		}
 	} else {
-		c.callFar(24, 0x4CD5, Args().w(1).w(2).w(2).w(2).w(2).w(2).w(1).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // sub_24_4CD5
+		c.callFar(24, 0x4CD5, Args().w(1).w(2).w(2).w(2).w(2).w(2).w(1).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
 	}
 	di = (uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + 0x3633;
 	c.ww(c.ss(bp), -0x380, di);
@@ -2188,7 +2188,7 @@ void SceneLampsKey(Ctx &c) {
 						di = c.rb(c.ss(bp), -5);
 						si = di;
 						if (c.g8((uint16_t)((uint16_t)((uint16_t)(di << 1) << 1) + si) + 0x7EF5) == c.g16(g_frameCount)) {
-							c.callFar(23, 0x2516); // sub_23_2516
+							c.callFar(23, 0x2516); // SbHaltDma
 							dx = (uint16_t)c.cpu.r[R_DX];
 							bx = (uint16_t)c.cpu.r[R_BX];
 							cx = (uint16_t)c.cpu.r[R_CX];
@@ -2217,7 +2217,7 @@ void SceneLampsKey(Ctx &c) {
 					c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(c.g16(g_cdPath + 0x28)).w(c.g16(g_cdPath + 0x26)).w(0)); // SpriteSetLoad
 					c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(c.g16(0xFB98)).w(c.g16(0xFB9A)).w(0).w(0).w(1).w(c.g8(0xFC23)).w(1).w(0).w(0)); // ObjectInit
 					c.s16((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + 6, c.g16((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + 4));
-					c.callFar(24, 0x1A46, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // sub_24_1A46
+					c.callFar(24, 0x1A46, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // DrawObjectToBackground
 					c.s8((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + 1, 1);
 				}
 				c.callFar(25, 0x0EA6, Args().p(c.ds(0xF6CE)).p(P(c.m.segSel[SEG], 0x1064)) /* "R1LampenAus" */); // SYS_StrCmp
@@ -2274,14 +2274,14 @@ void SceneLampsKey(Ctx &c) {
 						if (c.g8(0xFC25)) {
 							c.callFar(22, 0x08C5, Args().w((ax & 0xFF00) | c.g8(0xFC25)).w((ax & 0xFF00) | c.g8(0xFC24))); // sub_22_08C5
 						} else {
-							c.callFar(22, 0x081C, Args().w((ax & 0xFF00) | c.g8(0xFC24))); // sub_22_081C
+							c.callFar(22, 0x081C, Args().w((ax & 0xFF00) | c.g8(0xFC24))); // InventoryAdd
 						}
 					} else {
-						c.callFar(22, 0x0849, Args().w((ax & 0xFF00) | c.g8(0xFC25))); // sub_22_0849
+						c.callFar(22, 0x0849, Args().w((ax & 0xFF00) | c.g8(0xFC25))); // InventoryRemove
 					}
 					c.callFar(22, 0x0508); // HotspotsEnable
 					if (c.g8(g_barOpen)) {
-						c.callFar(22, 0x2E07, Args().w(1)); // sub_22_2E07
+						c.callFar(22, 0x2E07, Args().w(1)); // InventoryDraw
 					}
 				}
 			}
@@ -2442,13 +2442,13 @@ void SceneSpecial2(Ctx &c) {
 	if ((ax & 0xFF) != 5) {
 		if ((ax & 0xFF) != 3) {
 			if ((ax & 0xFF) == 4) {
-				c.callFar(24, 0x4CD5, Args().w(1).w(4).w(4).w(4).w(4).w(4).w(1).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // sub_24_4CD5
+				c.callFar(24, 0x4CD5, Args().w(1).w(4).w(4).w(4).w(4).w(4).w(1).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
 			}
 		} else {
-			c.callFar(24, 0x4CD5, Args().w(1).w(2).w(3).w(3).w(3).w(3).w(2).w(1).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // sub_24_4CD5
+			c.callFar(24, 0x4CD5, Args().w(1).w(2).w(3).w(3).w(3).w(3).w(2).w(1).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
 		}
 	} else {
-		c.callFar(24, 0x4CD5, Args().w(1).w(2).w(2).w(2).w(2).w(2).w(1).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // sub_24_4CD5
+		c.callFar(24, 0x4CD5, Args().w(1).w(2).w(2).w(2).w(2).w(2).w(1).w(0).w(0).w(0).p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // ObjectSetFrameSequence
 	}
 	di = (uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + 0x3633;
 	c.ww(c.ss(bp), -0xA, di);
@@ -2529,7 +2529,7 @@ void SceneSpecial2(Ctx &c) {
 					}
 					if (c.g8((uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -4) << 1) << 1) + c.rb(c.ss(bp), -4)) + 0x7EF5)) {
 						if (c.g8((uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -4) << 1) << 1) + c.rb(c.ss(bp), -4)) + 0x7EF5) == c.g16(g_frameCount)) {
-							c.callFar(23, 0x2516); // sub_23_2516
+							c.callFar(23, 0x2516); // SbHaltDma
 							dx = (uint16_t)c.cpu.r[R_DX];
 							bx = (uint16_t)c.cpu.r[R_BX];
 							cx = (uint16_t)c.cpu.r[R_CX];
@@ -2565,7 +2565,7 @@ void SceneSpecial2(Ctx &c) {
 		if (c.g8((uint16_t)((unsigned)c.rb(c.ss(bp), -3) * 0x377) + g_objects + 0x352)) continue;
 		if (!c.g8((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + 0x352)) break;
 	}
-	c.callFar(24, 0x1A46, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // sub_24_1A46
+	c.callFar(24, 0x1A46, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // DrawObjectToBackground
 	dx = (uint16_t)c.cpu.r[R_DX];
 	bx = (uint16_t)c.cpu.r[R_BX];
 	cx = (uint16_t)c.cpu.r[R_CX];
@@ -2580,10 +2580,10 @@ void SceneSpecial2(Ctx &c) {
 			if (c.g8(0xFC25)) {
 				c.callFar(22, 0x08C5, Args().w((ax & 0xFF00) | c.g8(0xFC25)).w((ax & 0xFF00) | c.g8(0xFC24))); // sub_22_08C5
 			} else {
-				c.callFar(22, 0x081C, Args().w((ax & 0xFF00) | c.g8(0xFC24))); // sub_22_081C
+				c.callFar(22, 0x081C, Args().w((ax & 0xFF00) | c.g8(0xFC24))); // InventoryAdd
 			}
 		} else {
-			c.callFar(22, 0x0849, Args().w((ax & 0xFF00) | c.g8(0xFC25))); // sub_22_0849
+			c.callFar(22, 0x0849, Args().w((ax & 0xFF00) | c.g8(0xFC25))); // InventoryRemove
 		}
 		c.callFar(22, 0x0508); // HotspotsEnable
 		dx = (uint16_t)c.cpu.r[R_DX];
@@ -2591,7 +2591,7 @@ void SceneSpecial2(Ctx &c) {
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
 		if (c.g8(g_barOpen)) {
-			c.callFar(22, 0x2E07, Args().w(1)); // sub_22_2E07
+			c.callFar(22, 0x2E07, Args().w(1)); // InventoryDraw
 			dx = (uint16_t)c.cpu.r[R_DX];
 			bx = (uint16_t)c.cpu.r[R_BX];
 			cx = (uint16_t)c.cpu.r[R_CX];
@@ -2627,7 +2627,7 @@ void RoomExitWalk(Ctx &c) {
 		c.callFar(24, 0x384E); // RenderFrame
 	}
 	c.callFar(5, 0x2DB6); // CursorHide
-	c.callFar(5, 0x2CD6); // sub_5_2CD6
+	c.callFar(5, 0x2CD6); // CursorBankOffset
 	c.s8(g_cursorVisible, 0);
 	dx = c.g8(0xFC26);
 	ax = c.g16(0xFB9C) - dx;
@@ -4299,7 +4299,7 @@ L_064D:
 		c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(g_objects)).w(0xFF88)); // SpriteSetFree
 	}
 	c.callFar(5, 0x2DB6); // CursorHide
-	c.callFar(5, 0x2CD6); // sub_5_2CD6
+	c.callFar(5, 0x2CD6); // CursorBankOffset
 	ax = (uint16_t)c.cpu.r[R_AX];
 	dx = (uint16_t)c.cpu.r[R_DX];
 	bx = (uint16_t)c.cpu.r[R_BX];
@@ -4390,7 +4390,7 @@ L_064D:
 				c.callFar(24, 0x2832); // SaveUnderObjects
 				c.callFar(24, 0x28B0); // DrawObjects
 				c.callFar(24, 0x2871); // RestoreCursorArea
-				c.callFar(24, 0x1A46, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_chapter + 1) * 0x377) + g_objects))); // sub_24_1A46
+				c.callFar(24, 0x1A46, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_chapter + 1) * 0x377) + g_objects))); // DrawObjectToBackground
 			}
 		}
 		c.s16(g_frameCounter, c.g16(g_frameCounter) + 1);
@@ -4515,7 +4515,7 @@ void sub_5_0A53(Ctx &c) {
 			{ uint32_t n = ((uint32_t)dx << 16) | ax; ax = (uint16_t)(n / t5); dx = (uint16_t)(n % t5); }
 			if (!dx) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_chapter + 1) * 0x377) + g_objects)).w(c.rw(P(c.rw(c.ss(bp), -4), c.rw(c.ss(bp), -6)), 0x346)).w(c.rw(P(c.rw(c.ss(bp), -4), c.rw(c.ss(bp), -6)), 0x348)).w(0).w(0).w(1).w(1).w(4).w(1).w(0)); // ObjectInit
-				c.callFar(24, 0x1A46, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_chapter + 1) * 0x377) + g_objects))); // sub_24_1A46
+				c.callFar(24, 0x1A46, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_chapter + 1) * 0x377) + g_objects))); // DrawObjectToBackground
 			}
 		}
 		c.callFar(24, 0x384E); // RenderFrame
@@ -4557,7 +4557,7 @@ void MapScreen(Ctx &c) {
 	c.callFar(5, 0x3744, Args().w(3).w(0)); // FadeOut
 	ax = c.g8(g_numHotspots);
 	c.wb(c.ss(bp), -2, ax & 0xFF);
-	c.callFar(23, 0x2516); // sub_23_2516
+	c.callFar(23, 0x2516); // SbHaltDma
 	ax = (uint16_t)c.cpu.r[R_AX];
 	dx = (uint16_t)c.cpu.r[R_DX];
 	bx = (uint16_t)c.cpu.r[R_BX];
@@ -4595,7 +4595,7 @@ void MapScreen(Ctx &c) {
 		}
 	}
 	c.callFar(5, 0x2DB6); // CursorHide
-	c.callFar(5, 0x2CD6); // sub_5_2CD6
+	c.callFar(5, 0x2CD6); // CursorBankOffset
 	ax = (uint16_t)c.cpu.r[R_AX];
 	dx = (uint16_t)c.cpu.r[R_DX];
 	bx = (uint16_t)c.cpu.r[R_BX];
@@ -5132,210 +5132,210 @@ L_1274:
 																																																									if ((ax & 0xFF) != 0x3C) {
 																																																										if ((ax & 0xFF) != 0x3D) {
 																																																											if ((ax & 0xFF) == 0x3E) {
-																																																												c.callRegs(15, 0x376D, true, r, Args().w(0)); // sub_15_376D
+																																																												c.callRegs(15, 0x376D, true, r, Args().w(0)); // Room3EObjects
 																																																											}
 																																																										} else {
 																																																											c.callRegs(12, 0x3A58, true, r, Args().w(0)); // sub_12_3A58
 																																																										}
 																																																									} else {
 																																																										if (!c.g8(g_flags + 0x1C7)) {
-																																																											c.callRegs(15, 0x0C86, true, r, Args().w(0)); // sub_15_0C86
+																																																											c.callRegs(15, 0x0C86, true, r, Args().w(0)); // Room3CbObjects
 																																																										} else {
-																																																											c.callRegs(14, 0x0132, true, r, Args().w(0)); // sub_14_0132
+																																																											c.callRegs(14, 0x0132, true, r, Args().w(0)); // Room3CaObjects
 																																																										}
 																																																									}
 																																																								} else {
-																																																									c.callRegs(14, 0x2080, true, r, Args().w(0)); // sub_14_2080
+																																																									c.callRegs(14, 0x2080, true, r, Args().w(0)); // Room3AObjects
 																																																								}
 																																																							} else {
-																																																								c.callRegs(14, 0x2FF8, true, r, Args().w(0)); // sub_14_2FF8
+																																																								c.callRegs(14, 0x2FF8, true, r, Args().w(0)); // Room39Objects
 																																																							}
 																																																						} else {
-																																																							c.callRegs(14, 0x34AA, true, r, Args().w(0)); // sub_14_34AA
+																																																							c.callRegs(14, 0x34AA, true, r, Args().w(0)); // Room37Objects
 																																																						}
 																																																					} else {
-																																																						c.callRegs(15, 0x0033, true, r, Args().w(0)); // sub_15_0033
+																																																						c.callRegs(15, 0x0033, true, r, Args().w(0)); // Room36Objects
 																																																					}
 																																																				} else {
-																																																					c.callRegs(14, 0x3A0B, true, r, Args().w(0)); // sub_14_3A0B
+																																																					c.callRegs(14, 0x3A0B, true, r, Args().w(0)); // Room35Objects
 																																																				}
 																																																			} else {
-																																																				c.callRegs(15, 0x39B9, true, r, Args().w(0)); // sub_15_39B9
+																																																				c.callRegs(15, 0x39B9, true, r, Args().w(0)); // Room34Objects
 																																																			}
 																																																		} else {
-																																																			c.callRegs(15, 0x3C30, true, r, Args().w(0)); // sub_15_3C30
+																																																			c.callRegs(15, 0x3C30, true, r, Args().w(0)); // Room33Objects
 																																																		}
 																																																	} else {
-																																																		c.callRegs(16, 0x0027, true, r, Args().w(0)); // sub_16_0027
+																																																		c.callRegs(16, 0x0027, true, r, Args().w(0)); // Room32Objects
 																																																	}
 																																																} else {
-																																																	c.callRegs(16, 0x0493, true, r, Args().w(0)); // sub_16_0493
+																																																	c.callRegs(16, 0x0493, true, r, Args().w(0)); // Room31Objects
 																																																}
 																																															} else {
-																																																c.callRegs(16, 0x080F, true, r, Args().w(0)); // sub_16_080F
+																																																c.callRegs(16, 0x080F, true, r, Args().w(0)); // Room30Objects
 																																															}
 																																														} else {
-																																															c.callRegs(15, 0x2596, true, r, Args().w(0)); // sub_15_2596
+																																															c.callRegs(15, 0x2596, true, r, Args().w(0)); // Room2FObjects
 																																														}
 																																													} else {
-																																														c.callRegs(15, 0x1E68, true, r, Args().w(0)); // sub_15_1E68
+																																														c.callRegs(15, 0x1E68, true, r, Args().w(0)); // Room2EObjects
 																																													}
 																																												} else {
-																																													c.callRegs(15, 0x20FD, true, r, Args().w(0)); // sub_15_20FD
+																																													c.callRegs(15, 0x20FD, true, r, Args().w(0)); // Room2DObjects
 																																												}
 																																											} else {
-																																												c.callRegs(16, 0x0F06, true, r, Args().w(0)); // sub_16_0F06
+																																												c.callRegs(16, 0x0F06, true, r, Args().w(0)); // Room2CObjects
 																																											}
 																																										} else {
-																																											c.callRegs(16, 0x1639, true, r, Args().w(0)); // sub_16_1639
+																																											c.callRegs(16, 0x1639, true, r, Args().w(0)); // Room2BObjects
 																																										}
 																																									} else {
-																																										c.callRegs(15, 0x1AC2, true, r, Args().w(0)); // sub_15_1AC2
+																																										c.callRegs(15, 0x1AC2, true, r, Args().w(0)); // Room2AObjects
 																																									}
 																																								} else {
-																																									c.callRegs(15, 0x15D5, true, r, Args().w(0)); // sub_15_15D5
+																																									c.callRegs(15, 0x15D5, true, r, Args().w(0)); // Room29Objects
 																																								}
 																																							} else {
 																																								if (!c.g8(g_flags + 0x15B)) {
-																																									c.callRegs(16, 0x19B4, true, r, Args().w(0)); // sub_16_19B4
+																																									c.callRegs(16, 0x19B4, true, r, Args().w(0)); // Room28bObjects
 																																								} else {
-																																									c.callRegs(14, 0x1B1F, true, r, Args().w(0)); // sub_14_1B1F
+																																									c.callRegs(14, 0x1B1F, true, r, Args().w(0)); // Room28aObjects
 																																								}
 																																							}
 																																						} else {
-																																							c.callRegs(16, 0x1EEE, true, r, Args().w(0)); // sub_16_1EEE
+																																							c.callRegs(16, 0x1EEE, true, r, Args().w(0)); // Room27Objects
 																																						}
 																																					} else {
-																																						c.callRegs(16, 0x2397, true, r, Args().w(0)); // sub_16_2397
+																																						c.callRegs(16, 0x2397, true, r, Args().w(0)); // Room26Objects
 																																					}
 																																				} else {
 																																					if (c.g8(g_flags + 0xB6)) {
 L_17B8:
-																																						c.callRegs(16, 0x2D72, true, r, Args().w(0)); // sub_16_2D72
+																																						c.callRegs(16, 0x2D72, true, r, Args().w(0)); // Room25aObjects
 																																					} else {
 																																						if (c.g8(g_flags + 0xDB)) goto L_17B8;
 																																						if (c.g8(g_flags + 0x13A)) {
 L_17CF:
-																																							c.callRegs(16, 0x271F, true, r, Args().w(0)); // sub_16_271F
+																																							c.callRegs(16, 0x271F, true, r, Args().w(0)); // Room25bObjects
 																																						} else {
 																																							if (c.g8(g_flags + 0x13B)) goto L_17CF;
-																																							c.callRegs(16, 0x33E3, true, r, Args().w(0)); // sub_16_33E3
+																																							c.callRegs(16, 0x33E3, true, r, Args().w(0)); // Room25cObjects
 																																						}
 																																					}
 																																				}
 																																			} else {
-																																				c.callRegs(16, 0x382E, true, r, Args().w(0)); // sub_16_382E
+																																				c.callRegs(16, 0x382E, true, r, Args().w(0)); // Room24Objects
 																																			}
 																																		} else {
-																																			c.callRegs(17, 0x003E, true, r, Args().w(0)); // sub_17_003E
+																																			c.callRegs(17, 0x003E, true, r, Args().w(0)); // Room23Objects
 																																		}
 																																	} else {
-																																		c.callRegs(14, 0x0B39, true, r, Args().w(0)); // sub_14_0B39
+																																		c.callRegs(14, 0x0B39, true, r, Args().w(0)); // Room22Objects
 																																	}
 																																} else {
-																																	c.callRegs(14, 0x0D55, true, r, Args().w(0)); // sub_14_0D55
+																																	c.callRegs(14, 0x0D55, true, r, Args().w(0)); // Room21Objects
 																																}
 																															} else {
 																																if (!c.g8(g_flags + 0x208)) {
-																																	c.callRegs(14, 0x0FB4, true, r, Args().w(0)); // sub_14_0FB4
+																																	c.callRegs(14, 0x0FB4, true, r, Args().w(0)); // Room20Objects
 																																} else {
 																																	c.callRegs(11, 0x3CFF, true, r, Args().w(0)); // sub_11_3CFF
 																																}
 																															}
 																														} else {
-																															c.callRegs(14, 0x18B3, true, r, Args().w(0)); // sub_14_18B3
+																															c.callRegs(14, 0x18B3, true, r, Args().w(0)); // Room1FObjects
 																														}
 																													} else {
-																														c.callRegs(17, 0x04E2, true, r, Args().w(0)); // sub_17_04E2
+																														c.callRegs(17, 0x04E2, true, r, Args().w(0)); // Room1EObjects
 																													}
 																												} else {
-																													c.callRegs(17, 0x0978, true, r, Args().w(0)); // sub_17_0978
+																													c.callRegs(17, 0x0978, true, r, Args().w(0)); // Room1DObjects
 																												}
 																											} else {
-																												c.callRegs(17, 0x0C20, true, r, Args().w(0)); // sub_17_0C20
+																												c.callRegs(17, 0x0C20, true, r, Args().w(0)); // Room1CObjects
 																											}
 																										} else {
-																											c.callRegs(17, 0x0FB2, true, r, Args().w(0)); // sub_17_0FB2
+																											c.callRegs(17, 0x0FB2, true, r, Args().w(0)); // Room1BObjects
 																										}
 																									} else {
-																										c.callRegs(15, 0x28FF, true, r, Args().w(0)); // sub_15_28FF
+																										c.callRegs(15, 0x28FF, true, r, Args().w(0)); // Room1AObjects
 																									}
 																								} else {
-																									c.callRegs(15, 0x2D11, true, r, Args().w(0)); // sub_15_2D11
+																									c.callRegs(15, 0x2D11, true, r, Args().w(0)); // Room19Objects
 																								}
 																							} else {
-																								c.callRegs(15, 0x3205, true, r, Args().w(0)); // sub_15_3205
+																								c.callRegs(15, 0x3205, true, r, Args().w(0)); // Room18Objects
 																							}
 																						} else {
-																							c.callRegs(17, 0x169C, true, r, Args().w(0)); // sub_17_169C
+																							c.callRegs(17, 0x169C, true, r, Args().w(0)); // Room17Objects
 																						}
 																					} else {
-																						c.callRegs(17, 0x1BB7, true, r, Args().w(0)); // sub_17_1BB7
+																						c.callRegs(17, 0x1BB7, true, r, Args().w(0)); // Room16Objects
 																					}
 																				} else {
-																					c.callRegs(17, 0x2110, true, r, Args().w(0)); // sub_17_2110
+																					c.callRegs(17, 0x2110, true, r, Args().w(0)); // Room15Objects
 																				}
 																			} else {
-																				c.callRegs(17, 0x23FF, true, r, Args().w(0)); // sub_17_23FF
+																				c.callRegs(17, 0x23FF, true, r, Args().w(0)); // Room14Objects
 																			}
 																		} else {
-																			c.callRegs(17, 0x29FF, true, r, Args().w(0)); // sub_17_29FF
+																			c.callRegs(17, 0x29FF, true, r, Args().w(0)); // Room13Objects
 																		}
 																	} else {
-																		c.callRegs(17, 0x2DFC, true, r, Args().w(0)); // sub_17_2DFC
+																		c.callRegs(17, 0x2DFC, true, r, Args().w(0)); // Room12Objects
 																	}
 																} else {
-																	c.callRegs(17, 0x32D1, true, r, Args().w(0)); // sub_17_32D1
+																	c.callRegs(17, 0x32D1, true, r, Args().w(0)); // Room11Objects
 																}
 															} else {
-																c.callRegs(17, 0x3774, true, r, Args().w(0)); // sub_17_3774
+																c.callRegs(17, 0x3774, true, r, Args().w(0)); // Room10Objects
 															}
 														} else {
 															if (!c.g8(g_flags + 0x166)) {
-																c.callRegs(18, 0x001F, true, r, Args().w(0)); // sub_18_001F
+																c.callRegs(18, 0x001F, true, r, Args().w(0)); // Room0FbObjects
 															} else {
-																c.callRegs(17, 0x393D, true, r, Args().w(0)); // sub_17_393D
+																c.callRegs(17, 0x393D, true, r, Args().w(0)); // Room0FaObjects
 															}
 														}
 													} else {
-														c.callRegs(18, 0x04B9, true, r, Args().w(0)); // sub_18_04B9
+														c.callRegs(18, 0x04B9, true, r, Args().w(0)); // Room0EObjects
 													}
 												} else {
-													c.callRegs(18, 0x09D4, true, r, Args().w(0)); // sub_18_09D4
+													c.callRegs(18, 0x09D4, true, r, Args().w(0)); // Room0DObjects
 												}
 											} else {
-												c.callRegs(18, 0x0EDC, true, r, Args().w(0)); // sub_18_0EDC
+												c.callRegs(18, 0x0EDC, true, r, Args().w(0)); // Room0CObjects
 											}
 										} else {
-											c.callRegs(18, 0x161C, true, r, Args().w(0)); // sub_18_161C
+											c.callRegs(18, 0x161C, true, r, Args().w(0)); // Room0BObjects
 										}
 									} else {
 										if (!c.g8(g_flags + 0x1BE)) {
 											c.callRegs(12, 0x3CDE, true, r, Args().w(0)); // sub_12_3CDE
 										} else {
-											c.callRegs(17, 0x3DBD, true, r, Args().w(0)); // sub_17_3DBD
+											c.callRegs(17, 0x3DBD, true, r, Args().w(0)); // Room0AObjects
 										}
 									}
 								} else {
-									c.callRegs(18, 0x1BBC, true, r, Args().w(0)); // sub_18_1BBC
+									c.callRegs(18, 0x1BBC, true, r, Args().w(0)); // Room09Objects
 								}
 							} else {
-								c.callRegs(18, 0x23B6, true, r, Args().w(0)); // sub_18_23B6
+								c.callRegs(18, 0x23B6, true, r, Args().w(0)); // Room08Objects
 							}
 						} else {
-							c.callRegs(18, 0x271F, true, r, Args().w(0)); // sub_18_271F
+							c.callRegs(18, 0x271F, true, r, Args().w(0)); // Room07Objects
 						}
 					} else {
-						c.callRegs(18, 0x2C6F, true, r, Args().w(0)); // sub_18_2C6F
+						c.callRegs(18, 0x2C6F, true, r, Args().w(0)); // Room06Objects
 					}
 				} else {
-					c.callRegs(18, 0x2F3B, true, r, Args().w(0)); // sub_18_2F3B
+					c.callRegs(18, 0x2F3B, true, r, Args().w(0)); // Room04Objects
 				}
 			} else {
-				c.callRegs(18, 0x3326, true, r, Args().w(0)); // sub_18_3326
+				c.callRegs(18, 0x3326, true, r, Args().w(0)); // Room03Objects
 			}
 		} else {
-			c.callRegs(18, 0x3B4B, true, r, Args().w(0)); // sub_18_3B4B
+			c.callRegs(18, 0x3B4B, true, r, Args().w(0)); // Room02Objects
 		}
 	} else {
 		c.callRegs(20, 0x0098, true, r, Args().w(0)); // sub_20_0098
@@ -5347,7 +5347,7 @@ L_17CF:
 		if (!c.g8(g_flags + 0x57)) {
 			c.callRegs(22, 0x7040, true, r, Args().w(0x64).w(0x17B).w(0).w(0xAC).w(0x7F8B).w(0x15)); // PlaceAnim
 		}
-		c.callRegs(22, 0x9482, true, r, Args().w(1).w(c.g16(0xFBAA)).w(c.g16(0xFBAC)).w(0).w(c.g16(g_cdPath + 0x38)).w(c.g16(g_cdPath + 0x36)).w(0)); // sub_22_9482
+		c.callRegs(22, 0x9482, true, r, Args().w(1).w(c.g16(0xFBAA)).w(c.g16(0xFBAC)).w(0).w(c.g16(g_cdPath + 0x38)).w(c.g16(g_cdPath + 0x36)).w(0)); // PlaceBackgroundObject
 		c.wb(c.ss(bp), -1, 0x12);
 		for (;;) {
 			c.callFar(25, 0x0C88, Args().p(c.ds((uint16_t)((unsigned)(uint16_t)(c.rb(c.ss(bp), -1) + 0xA) * 0xF) + g_hotspotGeom)).p(c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -1) * 0xF) + g_hotspotGeom)).w(0xF)); // SYS_Move
@@ -5380,7 +5380,7 @@ L_17CF:
 			}
 		}
 	}
-	c.s8(0xFC16, 0);
+	c.s8(g_defaultCursor, 0);
 	c.s8(g_hero + 1, 1);
 	ax = (ax & 0xFF00) | c.rb(c.ss(bp), -2);
 	c.s8(g_numHotspots, ax & 0xFF);
@@ -5683,8 +5683,8 @@ L_25AE:
 void sub_5_25ED(Ctx &c) {
 }
 
-// procedure sub_5_25F2   (5:25F2), derived by tools/decomp.py
-void sub_5_25F2(Ctx &c) {
+// procedure NextBandSegment   (5:25F2), derived by tools/decomp.py
+void NextBandSegment(Ctx &c) {
 	uint16_t si = (uint16_t)c.entryR[R_SI];
 	uint16_t ds = c.cpu.s[S_DS].sel;
 	c.ww(P(c.argW(4), 0xFB6C), 0, c.rw(P(c.argW(4), 0xFB6C)) + 4);
@@ -5693,8 +5693,8 @@ void sub_5_25F2(Ctx &c) {
 	c.cpu.set16(R_SI, si); c.cpu.loadSeg(S_DS, ds);
 }
 
-// procedure sub_5_260D   (5:260D), derived by tools/decomp.py
-void sub_5_260D(Ctx &c) {
+// procedure VesaNextBank   (5:260D), derived by tools/decomp.py
+void VesaNextBank(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	uint16_t ds = c.cpu.s[S_DS].sel;
@@ -5971,7 +5971,7 @@ L_28F3:
 															for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
 															si += dx;
 															if (si > 0xF9FF) {
-																c.callRegs(5, 0x25F2, false, r, Args().w(s0)); // sub_5_25F2
+																c.callRegs(5, 0x25F2, false, r, Args().w(s0)); // NextBandSegment
 																r.ds = 0;
 																ds = r.dsOut;
 															}
@@ -6060,14 +6060,14 @@ L_28F3:
 																cx -= ax;
 																for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
 																cx = ax;
-																c.callRegs(5, 0x260D, false, r, Args().w(s0)); // sub_5_260D
+																c.callRegs(5, 0x260D, false, r, Args().w(s0)); // VesaNextBank
 																r.ds = 0;
 															}
 															for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
 															cf = (uint32_t)(di + dx) > 0xFFFF;
 															di += dx;
 															if (cf) {
-																c.callRegs(5, 0x260D, false, r, Args().w(s0)); // sub_5_260D
+																c.callRegs(5, 0x260D, false, r, Args().w(s0)); // VesaNextBank
 																r.ds = 0;
 															}
 															bx = (bx & 0xFF00) | (uint8_t)((bx & 0xFF) - 1);
@@ -6121,7 +6121,7 @@ L_28F3:
 																	cf = (uint32_t)(di + ax) > 0xFFFF;
 																	di += ax;
 																	if (cf) {
-																		c.callRegs(5, 0x260D, false, r, Args().w(s0)); // sub_5_260D
+																		c.callRegs(5, 0x260D, false, r, Args().w(s0)); // VesaNextBank
 																		r.ds = 0;
 																	}
 																	cx -= ax;
@@ -6134,7 +6134,7 @@ L_28F3:
 																	cf = (uint32_t)(di + 1) > 0xFFFF;
 																	di++;
 																	if (cf) {
-																		c.callRegs(5, 0x260D, false, r, Args().w(s0)); // sub_5_260D
+																		c.callRegs(5, 0x260D, false, r, Args().w(s0)); // VesaNextBank
 																		r.ds = 0;
 																	}
 																	cx--;
@@ -6146,7 +6146,7 @@ L_28F3:
 															cf = (uint32_t)(di + dx) > 0xFFFF;
 															di += dx;
 															if (cf) {
-																c.callRegs(5, 0x260D, false, r, Args().w(s0)); // sub_5_260D
+																c.callRegs(5, 0x260D, false, r, Args().w(s0)); // VesaNextBank
 																r.ds = 0;
 															}
 															bx = (bx & 0xFF00) | (uint8_t)((bx & 0xFF) - 1);
@@ -6204,7 +6204,7 @@ L_2B31:
 															cx -= ax;
 															for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
 															cx = ax;
-															c.callRegs(5, 0x260D, false, r, Args().w(s0)); // sub_5_260D
+															c.callRegs(5, 0x260D, false, r, Args().w(s0)); // VesaNextBank
 															r.ds = 0;
 														}
 														for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
@@ -6212,11 +6212,11 @@ L_2B31:
 														cf = (uint32_t)(di + dx) > 0xFFFF;
 														di += dx;
 														if (cf) {
-															c.callRegs(5, 0x260D, false, r, Args().w(s0)); // sub_5_260D
+															c.callRegs(5, 0x260D, false, r, Args().w(s0)); // VesaNextBank
 															r.ds = 0;
 														}
 														if (si > 0xF9FF) {
-															c.callRegs(5, 0x25F2, false, r, Args().w(s0)); // sub_5_25F2
+															c.callRegs(5, 0x25F2, false, r, Args().w(s0)); // NextBandSegment
 															r.ds = 0;
 															ds = r.dsOut;
 														}
@@ -6256,7 +6256,7 @@ L_2B31:
 														for (; cx; cx--) { c.wd(P(es, di), 0, c.rd(P(ds, si))); si += 4; di += 4; }
 														si += dx;
 														if (si > 0xF9FF) {
-															c.callRegs(5, 0x25F2, false, r, Args().w(s0)); // sub_5_25F2
+															c.callRegs(5, 0x25F2, false, r, Args().w(s0)); // NextBandSegment
 															r.ds = 0;
 															ds = r.dsOut;
 														}
@@ -6320,14 +6320,14 @@ L_2B31:
 															cx -= ax;
 															for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
 															cx = ax;
-															c.callRegs(5, 0x260D, false, r, Args().w(s0)); // sub_5_260D
+															c.callRegs(5, 0x260D, false, r, Args().w(s0)); // VesaNextBank
 															r.ds = 0;
 														}
 														for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
 														cf = (uint32_t)(di + dx) > 0xFFFF;
 														di += dx;
 														if (cf) {
-															c.callRegs(5, 0x260D, false, r, Args().w(s0)); // sub_5_260D
+															c.callRegs(5, 0x260D, false, r, Args().w(s0)); // VesaNextBank
 															r.ds = 0;
 														}
 														bx = (bx & 0xFF00) | (uint8_t)((bx & 0xFF) - 1);
@@ -6374,8 +6374,8 @@ L_2B31:
 	c.cpu.set16(R_BX, bx); c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure sub_5_2CD6   (5:2CD6), derived by tools/decomp.py
-void sub_5_2CD6(Ctx &c) {
+// procedure CursorBankOffset   (5:2CD6), derived by tools/decomp.py
+void CursorBankOffset(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	uint16_t ds = c.cpu.s[S_DS].sel;
@@ -6430,7 +6430,7 @@ void sub_5_2CD6(Ctx &c) {
 			cx -= ax;
 			for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
 			cx = ax;
-			c.callRegs(5, 0x260D, false, r, Args().w(s0)); // sub_5_260D
+			c.callRegs(5, 0x260D, false, r, Args().w(s0)); // VesaNextBank
 			r.ds = 0;
 		}
 		for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
@@ -6438,11 +6438,11 @@ void sub_5_2CD6(Ctx &c) {
 		cf = (uint32_t)(di + dx) > 0xFFFF;
 		di += dx;
 		if (cf) {
-			c.callRegs(5, 0x260D, false, r, Args().w(s0)); // sub_5_260D
+			c.callRegs(5, 0x260D, false, r, Args().w(s0)); // VesaNextBank
 			r.ds = 0;
 		}
 		if (si > 0xF9FF) {
-			c.callRegs(5, 0x25F2, false, r, Args().w(s0)); // sub_5_25F2
+			c.callRegs(5, 0x25F2, false, r, Args().w(s0)); // NextBandSegment
 			r.ds = 0;
 			ds = r.dsOut;
 		}
@@ -6539,20 +6539,20 @@ void sub_5_2E67(Ctx &c) {
 		c.wb(c.ss(bp), -0x13, 0);
 		c.wb(c.ss(bp), -0x14, 0x13);
 		di = bp - 0x14;
-		c.callRegs(9, 0x3F7C, true, r, Args().w(0x10).p(c.ss(di))); // sub_9_3F7C
+		c.callRegs(9, 0x3F7C, true, r, Args().w(0x10).p(c.ss(di))); // Intr
 	} else {
 		c.wb(c.ss(bp), -0x13, 0x4F);
 		c.wb(c.ss(bp), -0x14, 2);
 		c.ww(c.ss(bp), -0x12, 0x100);
 		di = bp - 0x14;
-		c.callRegs(9, 0x3F7C, true, r, Args().w(0x10).p(c.ss(di))); // sub_9_3F7C
+		c.callRegs(9, 0x3F7C, true, r, Args().w(0x10).p(c.ss(di))); // Intr
 		if (c.rb(c.ss(bp), -0x14) != 0x4F) {
 L_2E96:
 			c.wb(c.ss(bp), -0x13, 0x4F);
 			c.wb(c.ss(bp), -0x14, 2);
 			c.ww(c.ss(bp), -0x12, 0x101);
 			di = bp - 0x14;
-			c.callRegs(9, 0x3F7C, true, r, Args().w(0x10).p(c.ss(di))); // sub_9_3F7C
+			c.callRegs(9, 0x3F7C, true, r, Args().w(0x10).p(c.ss(di))); // Intr
 			c.callNear(5, 0x2DD7); // sub_5_2DD7
 		} else {
 			if (c.rb(c.ss(bp), -0x13)) goto L_2E96;
@@ -7172,8 +7172,8 @@ void sub_6_0303(Ctx &c) {
 	c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure sub_6_0320   (6:0320), derived by tools/decomp.py
-void sub_6_0320(Ctx &c) {
+// procedure MenuRedrawButton   (6:0320), derived by tools/decomp.py
+void MenuRedrawButton(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	uint16_t ds = c.cpu.s[S_DS].sel;
@@ -7186,7 +7186,7 @@ void sub_6_0320(Ctx &c) {
 	if ((ax & 0xFF) <= c.rb(c.ss(bp), -0x1397)) {
 		c.wb(c.ss(bp), -0xB, ax & 0xFF);
 		for (;;) {
-			c.callFar(24, 0x2639, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)c.rb(c.ss(bp), -0xB) * 0x377)) - 0x78D7))); // sub_24_2639
+			c.callFar(24, 0x2639, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)c.rb(c.ss(bp), -0xB) * 0x377)) - 0x78D7))); // RestoreObjectBackground
 			c.callFar(24, 0x17EA, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)c.rb(c.ss(bp), -0xB) * 0x377)) - 0x78D7))); // DrawObject
 			if (c.rb(c.ss(bp), -0xB) == c.rb(c.ss(bp), -0x1397)) break;
 			c.wb(c.ss(bp), -0xB, (uint8_t)(c.rb(c.ss(bp), -0xB) + 1));
@@ -7285,7 +7285,7 @@ void sub_6_0320(Ctx &c) {
 	if ((ax & 0xFF) <= c.rb(c.ss(bp), -0x1397)) {
 		c.wb(c.ss(bp), -0xB, ax & 0xFF);
 		for (;;) {
-			c.callFar(24, 0x041E, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)c.rb(c.ss(bp), -0xB) * 0x377)) - 0x78D7))); // sub_24_041E
+			c.callFar(24, 0x041E, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)c.rb(c.ss(bp), -0xB) * 0x377)) - 0x78D7))); // PresentObjectRect
 			if (c.rb(c.ss(bp), -0xB) == c.rb(c.ss(bp), -0x1397)) break;
 			c.wb(c.ss(bp), -0xB, (uint8_t)(c.rb(c.ss(bp), -0xB) + 1));
 		}
@@ -7477,8 +7477,8 @@ void sub_6_05CE(Ctx &c) {
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
-// procedure sub_6_065D   (6:065D), derived by tools/decomp.py
-void sub_6_065D(Ctx &c) {
+// procedure MenuDefineButton   (6:065D), derived by tools/decomp.py
+void MenuDefineButton(Ctx &c) {
 	uint16_t ax = (uint16_t)c.entryR[R_AX];
 	uint16_t cx = 0, si = 0, di = 0;
 	uint16_t es = c.cpu.s[S_ES].sel;
@@ -7509,8 +7509,8 @@ void sub_6_065D(Ctx &c) {
 	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure sub_6_06CD   (6:06CD), derived by tools/decomp.py
-void sub_6_06CD(Ctx &c) {
+// procedure MenuButtonAtMouse   (6:06CD), derived by tools/decomp.py
+void MenuButtonAtMouse(Ctx &c) {
 	uint16_t ax = 0, bx = 0, cx = 0, dx = 0;
 	uint8_t l2 = 0, l3 = 0, l4 = 0;
 	l3 = 0;
@@ -7587,8 +7587,8 @@ L_07A3:
 	c.retB((uint8_t)ax);
 }
 
-// procedure sub_6_07D6   (6:07D6), derived by tools/decomp.py
-void sub_6_07D6(Ctx &c) {
+// procedure MenuApplySlider   (6:07D6), derived by tools/decomp.py
+void MenuApplySlider(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	ax = (ax & 0xFF00) | c.argB(6);
@@ -7622,7 +7622,7 @@ L_081F:
 			ax = (ax & 0xFF00) | c.g8(g_musicVolume);
 			di = c.argW(4);
 			if ((ax & 0xFF) != c.rb(c.ss(di), -0x7ECA)) {
-				c.callFar(23, 0x22F0, Args().w((ax & 0xFF00) | c.g8(g_musicVolume))); // sub_23_22F0
+				c.callFar(23, 0x22F0, Args().w((ax & 0xFF00) | c.g8(g_musicVolume))); // MusicSetVolume
 				ax = (uint16_t)c.cpu.r[R_AX];
 				dx = (uint16_t)c.cpu.r[R_DX];
 				bx = (uint16_t)c.cpu.r[R_BX];
@@ -7708,7 +7708,7 @@ void sub_6_0975(Ctx &c) {
 					c.ww(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 3) * 0xF)), -0x7B35, c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 3) * 0xF)), -0x7B35) - 1);
 					c.callFar(24, 0x3DAB, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 4) * 0x377)) - 0xDE1)).w(c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 4) * 0x377)), -0xA9B)).w(c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 4) * 0x377)), -0xA99))); // ObjectSetPos
 					ax = (uint16_t)c.callFar(24, 0x3B16, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 4) * 0x377)) - 0xDE1)).w(3)); // DrawUiSprite
-					c.callNear(6, 0x07D6, Args().w((ax & 0xFF00) | c.g8(g_hotspot)).w(c.argW(4))); // sub_6_07D6
+					c.callNear(6, 0x07D6, Args().w((ax & 0xFF00) | c.g8(g_hotspot)).w(c.argW(4))); // MenuApplySlider
 				}
 			}
 		}
@@ -7724,7 +7724,7 @@ void sub_6_0975(Ctx &c) {
 					c.ww(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 6) * 0xF)), -0x7B35, c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 6) * 0xF)), -0x7B35) + 1);
 					c.callFar(24, 0x3DAB, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 7) * 0x377)) - 0xDE1)).w(c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 7) * 0x377)), -0xA9B)).w(c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 7) * 0x377)), -0xA99))); // ObjectSetPos
 					ax = (uint16_t)c.callFar(24, 0x3B16, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 7) * 0x377)) - 0xDE1)).w(3)); // DrawUiSprite
-					c.callNear(6, 0x07D6, Args().w((ax & 0xFF00) | c.g8(g_hotspot)).w(c.argW(4))); // sub_6_07D6
+					c.callNear(6, 0x07D6, Args().w((ax & 0xFF00) | c.g8(g_hotspot)).w(c.argW(4))); // MenuApplySlider
 				}
 			}
 		}
@@ -7778,7 +7778,7 @@ L_0C14:
 								c.ww(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) + 6) * 0xF)), -0x7B39, c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) + 6) * 0xF)), -0x7B39) + ax);
 								c.callFar(24, 0x3DAB, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 1) * 0x377)) - 0xDE1)).w(c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 1) * 0x377)), -0xA9B)).w(c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 1) * 0x377)), -0xA99))); // ObjectSetPos
 								ax = (uint16_t)c.callFar(24, 0x3B16, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 1) * 0x377)) - 0xDE1)).w(3)); // DrawUiSprite
-								c.callNear(6, 0x07D6, Args().w((ax & 0xFF00) | c.g8(g_hotspot)).w(c.argW(4))); // sub_6_07D6
+								c.callNear(6, 0x07D6, Args().w((ax & 0xFF00) | c.g8(g_hotspot)).w(c.argW(4))); // MenuApplySlider
 							} else {
 L_0D4D:
 								if ((int8_t)c.rb(c.ss(bp), -5) >= 0) {
@@ -7796,7 +7796,7 @@ L_0D4D:
 								}
 								c.callFar(24, 0x3DAB, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 1) * 0x377)) - 0xDE1)).w(c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 1) * 0x377)), -0xA9B)).w(c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 1) * 0x377)), -0xA99))); // ObjectSetPos
 								ax = (uint16_t)c.callFar(24, 0x3B16, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 1) * 0x377)) - 0xDE1)).w(3)); // DrawUiSprite
-								c.callNear(6, 0x07D6, Args().w((ax & 0xFF00) | c.g8(g_hotspot)).w(c.argW(4))); // sub_6_07D6
+								c.callNear(6, 0x07D6, Args().w((ax & 0xFF00) | c.g8(g_hotspot)).w(c.argW(4))); // MenuApplySlider
 							}
 						} else {
 							goto L_0D4D;
@@ -8461,7 +8461,7 @@ void sub_6_17E6(Ctx &c) {
 	c.callFar(24, 0x3CBB, Args().p(c.ss(c.argW(4) - 0x4F42)).w(c.rw(c.ss(c.argW(4)), -0x7EB8) + 0x8C).w(0x118).w(0).w(0).w(1).w(0).w(0).w(1).w(1)); // ObjectInit
 	c.callFar(24, 0x3DAB, Args().p(c.ss(c.argW(4) - 0x4F42)).w(c.rw(c.ss(c.argW(4)), -0x7EB8) + 0x8C).w(0x118)); // ObjectSetPos
 	c.callFar(24, 0x17EA, Args().p(c.ss(c.argW(4) - 0x4F42))); // DrawObject
-	c.callFar(24, 0x041E, Args().p(c.ss(c.argW(4) - 0x4F42))); // sub_24_041E
+	c.callFar(24, 0x041E, Args().p(c.ss(c.argW(4) - 0x4F42))); // PresentObjectRect
 	ax = (uint16_t)c.cpu.r[R_AX];
 	dx = (uint16_t)c.cpu.r[R_DX];
 	bx = (uint16_t)c.cpu.r[R_BX];
@@ -8490,8 +8490,8 @@ void sub_6_17E6(Ctx &c) {
 		c.s16(g_frameCounter, c.g16(g_frameCounter) + 1);
 		di = c.argW(4);
 		if (c.rb(c.ss(di), -0x7EC9)) {
-			c.callFar(24, 0x2639, Args().p(c.ss(di - 0x4F42))); // sub_24_2639
-			c.callFar(24, 0x041E, Args().p(c.ss(c.argW(4) - 0x4F42))); // sub_24_041E
+			c.callFar(24, 0x2639, Args().p(c.ss(di - 0x4F42))); // RestoreObjectBackground
+			c.callFar(24, 0x041E, Args().p(c.ss(c.argW(4) - 0x4F42))); // PresentObjectRect
 			dx = (uint16_t)c.cpu.r[R_DX];
 			bx = (uint16_t)c.cpu.r[R_BX];
 			cx = (uint16_t)c.cpu.r[R_CX];
@@ -8515,12 +8515,12 @@ void sub_6_17E6(Ctx &c) {
 			dx = c.rw(c.ss(c.argW(4)), -0x4F38);
 			c.ww(c.ss(c.argW(4)), -0x4F36, c.rw(c.ss(c.argW(4)), -0x4F3A));
 			c.ww(c.ss(c.argW(4)), -0x4F34, dx);
-			c.callFar(24, 0x2639, Args().p(c.ss(c.argW(4) - 0x4F42))); // sub_24_2639
+			c.callFar(24, 0x2639, Args().p(c.ss(c.argW(4) - 0x4F42))); // RestoreObjectBackground
 			di = c.argW(4);
 			if (c.rb(c.ss(di), -0x4F40) == 3) {
 				c.callFar(24, 0x17EA, Args().p(c.ss(di - 0x4F42))); // DrawObject
 			}
-			c.callFar(24, 0x041E, Args().p(c.ss(c.argW(4) - 0x4F42))); // sub_24_041E
+			c.callFar(24, 0x041E, Args().p(c.ss(c.argW(4) - 0x4F42))); // PresentObjectRect
 			ax = (uint16_t)c.cpu.r[R_AX];
 			dx = (uint16_t)c.cpu.r[R_DX];
 			bx = (uint16_t)c.cpu.r[R_BX];
@@ -8544,12 +8544,12 @@ void sub_6_17E6(Ctx &c) {
 			dx = c.rw(c.ss(c.argW(4)), -0x4F38);
 			c.ww(c.ss(c.argW(4)), -0x4F36, c.rw(c.ss(c.argW(4)), -0x4F3A));
 			c.ww(c.ss(c.argW(4)), -0x4F34, dx);
-			c.callFar(24, 0x2639, Args().p(c.ss(c.argW(4) - 0x4F42))); // sub_24_2639
+			c.callFar(24, 0x2639, Args().p(c.ss(c.argW(4) - 0x4F42))); // RestoreObjectBackground
 			di = c.argW(4);
 			if (c.rb(c.ss(di), -0x4F40) == 3) {
 				c.callFar(24, 0x17EA, Args().p(c.ss(di - 0x4F42))); // DrawObject
 			}
-			c.callFar(24, 0x041E, Args().p(c.ss(c.argW(4) - 0x4F42))); // sub_24_041E
+			c.callFar(24, 0x041E, Args().p(c.ss(c.argW(4) - 0x4F42))); // PresentObjectRect
 			ax = (uint16_t)c.cpu.r[R_AX];
 			dx = (uint16_t)c.cpu.r[R_DX];
 			bx = (uint16_t)c.cpu.r[R_BX];
@@ -8564,8 +8564,8 @@ void sub_6_17E6(Ctx &c) {
 		if (c.rb(c.ss(c.argW(4)), -0x7B2E)) break;
 		if (c.g8(g_quit)) break;
 	}
-	c.callFar(24, 0x2639, Args().p(c.ss(c.argW(4) - 0x4F42))); // sub_24_2639
-	c.callFar(24, 0x041E, Args().p(c.ss(c.argW(4) - 0x4F42))); // sub_24_041E
+	c.callFar(24, 0x2639, Args().p(c.ss(c.argW(4) - 0x4F42))); // RestoreObjectBackground
+	c.callFar(24, 0x041E, Args().p(c.ss(c.argW(4) - 0x4F42))); // PresentObjectRect
 	es = c.g16(0xF680);
 	di = c.g16(0xF67E) - 0x3774;
 	dx = 0xE3;
@@ -9465,10 +9465,10 @@ void sub_6_2CE9(Ctx &c) {
 	c.wb(c.ss(c.argW(4)), -0x7A0F, 0);
 	c.wb(c.ss(c.argW(4)), -0x7A00, 1);
 	c.wb(c.ss(c.argW(4)), -0x79F1, 1);
-	c.callNear(6, 0x0320, Args().w(1).w(0xA).w(c.argW(4))); // sub_6_0320
+	c.callNear(6, 0x0320, Args().w(1).w(0xA).w(c.argW(4))); // MenuRedrawButton
 	c.wb(c.ss(c.argW(4)), -0x7562, 0);
 	for (;;) {
-		ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // sub_6_06CD
+		ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // MenuButtonAtMouse
 		c.s8(g_hotspot, ax & 0xFF);
 		if (c.g8(g_mouseButton) == 1) {
 			ax = c.g8(g_hotspot);
@@ -9481,9 +9481,9 @@ void sub_6_2CE9(Ctx &c) {
 					c.wb(c.ss(c.argW(4)), -0x7A2D, 1);
 					c.wb(c.ss(c.argW(4)), -0x7A0F, 0);
 					c.callFar(24, 0x3B16, Args().p(c.ss(c.argW(4) - 0x5631)).w(3)); // DrawUiSprite
-					c.callNear(6, 0x0320, Args().w(7).w(1).w(c.argW(4))); // sub_6_0320
+					c.callNear(6, 0x0320, Args().w(7).w(1).w(c.argW(4))); // MenuRedrawButton
 					for (;;) {
-						ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // sub_6_06CD
+						ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // MenuButtonAtMouse
 						c.s8(g_hotspot, ax & 0xFF);
 						if (c.g8(g_mouseButton) == 1) {
 							ax = c.g8(g_hotspot);
@@ -9491,7 +9491,7 @@ void sub_6_2CE9(Ctx &c) {
 								c.wb(c.ss(c.argW(4)), -0x5D56, 2);
 								c.callFar(24, 0x3B16, Args().p(c.ss(c.argW(4) - 0x6096)).w(3)); // DrawUiSprite
 								do {
-									ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // sub_6_06CD
+									ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // MenuButtonAtMouse
 									c.wb(c.ss(bp), -1, ax & 0xFF);
 									if (c.g8(g_mouseButton) != 1) break;
 								} while (c.g8(g_hotspot) == c.rb(c.ss(bp), -1));
@@ -9514,7 +9514,7 @@ void sub_6_2CE9(Ctx &c) {
 									c.wb(c.ss(c.argW(4)), -0x59DF, 2);
 									c.callFar(24, 0x3B16, Args().p(c.ss(c.argW(4) - 0x5D1F)).w(3)); // DrawUiSprite
 									do {
-										ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // sub_6_06CD
+										ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // MenuButtonAtMouse
 										c.wb(c.ss(bp), -1, ax & 0xFF);
 										if (c.g8(g_mouseButton) != 1) break;
 									} while (c.g8(g_hotspot) == c.rb(c.ss(bp), -1));
@@ -9575,7 +9575,7 @@ void sub_6_2CE9(Ctx &c) {
 					c.wb(c.ss(di), -0x7A4B, ax & 0xFF);
 					c.wb(c.ss(di), -0x7A3C, 0);
 					c.wb(c.ss(di), -0x7A2D, 0);
-					c.callNear(6, 0x0320, Args().w(1).w(7).w(di)); // sub_6_0320
+					c.callNear(6, 0x0320, Args().w(1).w(7).w(di)); // MenuRedrawButton
 				} else {
 					if ((ax & 0xFF) != 0x16) {
 						if ((ax & 0xFF) == 0x15) {
@@ -9587,7 +9587,7 @@ L_317A:
 								c.wb(c.ss(c.argW(4)), -0x4F7A, 2);
 								c.callFar(24, 0x3B16, Args().p(c.ss(c.argW(4) - 0x52BA)).w(3)); // DrawUiSprite
 								do {
-									ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // sub_6_06CD
+									ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // MenuButtonAtMouse
 									c.wb(c.ss(bp), -1, ax & 0xFF);
 									if (c.g8(g_mouseButton) != 1) break;
 								} while (c.g8(g_hotspot) == c.rb(c.ss(bp), -1));
@@ -9606,9 +9606,9 @@ L_317A:
 					} else {
 						c.wb(c.ss(c.argW(4)), -0x5668, 3);
 						c.wb(c.ss(c.argW(4)), -0x4F7A, 3);
-						c.callNear(6, 0x0320, Args().w(9).w(2).w(c.argW(4))); // sub_6_0320
+						c.callNear(6, 0x0320, Args().w(9).w(2).w(c.argW(4))); // MenuRedrawButton
 						c.callFar(5, 0x2DB6); // CursorHide
-						c.callFar(5, 0x2CD6); // sub_5_2CD6
+						c.callFar(5, 0x2CD6); // CursorBankOffset
 						c.callNear(6, 0x17E6, Args().w(c.argW(4))); // sub_6_17E6
 						c.wb(c.ss(c.argW(4)), -0x7A1E, 0);
 						c.wb(c.ss(c.argW(4)), -0x7A0F, 1);
@@ -9618,7 +9618,7 @@ L_317A:
 						c.wb(c.ss(c.argW(4)), -0x52F1, 1);
 						c.wb(c.ss(c.argW(4)), -0x4F7A, 3);
 						c.callFar(5, 0x2D83); // CursorShow
-						c.callNear(6, 0x0320, Args().w(9).w(2).w(c.argW(4))); // sub_6_0320
+						c.callNear(6, 0x0320, Args().w(9).w(2).w(c.argW(4))); // MenuRedrawButton
 					}
 				}
 			} else {
@@ -9627,7 +9627,7 @@ L_317A:
 					c.wb(c.ss(di), -0x5668, 2);
 					c.callFar(24, 0x3B16, Args().p(c.ss(di - 0x59A8)).w(3)); // DrawUiSprite
 					do {
-						ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // sub_6_06CD
+						ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // MenuButtonAtMouse
 						c.wb(c.ss(bp), -1, ax & 0xFF);
 						if (c.g8(g_mouseButton) != 1) break;
 					} while (c.g8(g_hotspot) == c.rb(c.ss(bp), -1));
@@ -9687,7 +9687,7 @@ void sub_6_31F8(Ctx &c) {
 	c.wb(c.ss(c.argW(4)), -0x7A0F, 1);
 	c.wb(c.ss(c.argW(4)), -0x7A00, 1);
 	c.wb(c.ss(c.argW(4)), -0x79F1, 0);
-	c.callNear(6, 0x0320, Args().w(1).w(0xA).w(c.argW(4))); // sub_6_0320
+	c.callNear(6, 0x0320, Args().w(1).w(0xA).w(c.argW(4))); // MenuRedrawButton
 	di = c.argW(4);
 	c.wb(c.ss(di), -0x7562, 0);
 	if (c.rw(c.ss(di), 0x6BBA) <= 1) {
@@ -9697,7 +9697,7 @@ void sub_6_31F8(Ctx &c) {
 		c.callNear(6, 0x1B42, Args().w(di)); // SaveSlotList
 	}
 	for (;;) {
-		ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // sub_6_06CD
+		ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // MenuButtonAtMouse
 		c.s8(g_hotspot, ax & 0xFF);
 		if (c.g8(g_mouseButton) == 1) {
 			ax = c.g8(g_hotspot);
@@ -9707,7 +9707,7 @@ void sub_6_31F8(Ctx &c) {
 					c.wb(c.ss(c.argW(4)), -0x5668, 2);
 					c.callFar(24, 0x3B16, Args().p(c.ss(c.argW(4) - 0x59A8)).w(3)); // DrawUiSprite
 					do {
-						ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // sub_6_06CD
+						ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // MenuButtonAtMouse
 						c.wb(c.ss(bp), -1, ax & 0xFF);
 						if (c.g8(g_mouseButton) != 1) break;
 					} while (c.g8(g_hotspot) == c.rb(c.ss(bp), -1));
@@ -9724,7 +9724,7 @@ void sub_6_31F8(Ctx &c) {
 					c.wb(c.ss(di), -0x5668, 2);
 					c.callFar(24, 0x3B16, Args().p(c.ss(di - 0x59A8)).w(3)); // DrawUiSprite
 					do {
-						ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // sub_6_06CD
+						ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // MenuButtonAtMouse
 						c.wb(c.ss(bp), -1, ax & 0xFF);
 						if (c.g8(g_mouseButton) != 1) break;
 					} while (c.g8(g_hotspot) == c.rb(c.ss(bp), -1));
@@ -9747,9 +9747,9 @@ void sub_6_31F8(Ctx &c) {
 					c.wb(c.ss(c.argW(4)), -0x7A1E, 0);
 					c.wb(c.ss(c.argW(4)), -0x7A00, 0);
 					c.wb(c.ss(c.argW(4)), -0x7A0F, 0);
-					c.callNear(6, 0x0320, Args().w(7).w(4).w(c.argW(4))); // sub_6_0320
+					c.callNear(6, 0x0320, Args().w(7).w(4).w(c.argW(4))); // MenuRedrawButton
 					for (;;) {
-						ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // sub_6_06CD
+						ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // MenuButtonAtMouse
 						c.s8(g_hotspot, ax & 0xFF);
 						if (c.g8(g_mouseButton) == 1) {
 							ax = c.g8(g_hotspot);
@@ -9758,7 +9758,7 @@ void sub_6_31F8(Ctx &c) {
 									c.wb(c.ss(c.argW(4)), -0x59DF, 2);
 									c.callFar(24, 0x3B16, Args().p(c.ss(c.argW(4) - 0x5D1F)).w(3)); // DrawUiSprite
 									do {
-										ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // sub_6_06CD
+										ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // MenuButtonAtMouse
 										c.wb(c.ss(bp), -1, ax & 0xFF);
 										if (c.g8(g_mouseButton) != 1) break;
 									} while (c.g8(g_hotspot) == c.rb(c.ss(bp), -1));
@@ -9780,7 +9780,7 @@ void sub_6_31F8(Ctx &c) {
 								c.wb(c.ss(c.argW(4)), -0x5D56, 2);
 								c.callFar(24, 0x3B16, Args().p(c.ss(c.argW(4) - 0x6096)).w(3)); // DrawUiSprite
 								do {
-									ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // sub_6_06CD
+									ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // MenuButtonAtMouse
 									c.wb(c.ss(bp), -1, ax & 0xFF);
 									if (c.g8(g_mouseButton) != 1) break;
 								} while (c.g8(g_hotspot) == c.rb(c.ss(bp), -1));
@@ -9838,7 +9838,7 @@ void sub_6_31F8(Ctx &c) {
 					c.wb(c.ss(di), -0x7A4B, ax & 0xFF);
 					c.wb(c.ss(di), -0x7A3C, 0);
 					c.wb(c.ss(di), -0x7A2D, 0);
-					c.callNear(6, 0x0320, Args().w(1).w(7).w(di)); // sub_6_0320
+					c.callNear(6, 0x0320, Args().w(1).w(7).w(di)); // MenuRedrawButton
 				} else {
 					if ((ax & 0xFF) == 0x15) {
 						cx = c.rw(c.ss(c.argW(4)), 0x6BBA);
@@ -9849,7 +9849,7 @@ L_3641:
 							c.wb(c.ss(c.argW(4)), -0x4F7A, 2);
 							c.callFar(24, 0x3B16, Args().p(c.ss(c.argW(4) - 0x52BA)).w(3)); // DrawUiSprite
 							do {
-								ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // sub_6_06CD
+								ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // MenuButtonAtMouse
 								c.wb(c.ss(bp), -1, ax & 0xFF);
 								if (c.g8(g_mouseButton) != 1) break;
 							} while (c.g8(g_hotspot) == c.rb(c.ss(bp), -1));
@@ -9899,7 +9899,7 @@ void sub_6_36C9(Ctx &c) {
 				c.wb(c.ss(di + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 0xA) * 0x377)), -0x7597, 2);
 				c.callFar(24, 0x3B16, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 0xA) * 0x377)) - 0x78D7)).w(3)); // DrawUiSprite
 				do {
-					ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // sub_6_06CD
+					ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(c.argW(4))); // MenuButtonAtMouse
 					c.wb(c.ss(bp), -1, ax & 0xFF);
 					if (c.g8(g_mouseButton) != 1) break;
 				} while (c.rb(c.ss(bp), -1) == c.g8(g_hotspot));
@@ -9936,7 +9936,7 @@ void sub_6_36C9(Ctx &c) {
 							c.wb(c.ss(c.argW(4)), -0x7A0F, 0);
 							c.wb(c.ss(c.argW(4)), -0x7A00, 0);
 							c.wb(c.ss(c.argW(4)), -0x79F1, 0);
-							c.callNear(6, 0x0320, Args().w(1).w(0xA).w(c.argW(4))); // sub_6_0320
+							c.callNear(6, 0x0320, Args().w(1).w(0xA).w(c.argW(4))); // MenuRedrawButton
 							dx = (uint16_t)c.cpu.r[R_DX];
 							si = (uint16_t)c.cpu.r[R_SI];
 							di = c.argW(4);
@@ -9984,7 +9984,7 @@ void sub_6_36C9(Ctx &c) {
 									c.wb(c.ss(bp), -3, 1);
 									for (;;) {
 										c.callFar(24, 0x17EA, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)c.rb(c.ss(bp), -3) * 0x377)) - 0xDE1))); // DrawObject
-										c.callFar(24, 0x041E, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)c.rb(c.ss(bp), -3) * 0x377)) - 0xDE1))); // sub_24_041E
+										c.callFar(24, 0x041E, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)c.rb(c.ss(bp), -3) * 0x377)) - 0xDE1))); // PresentObjectRect
 										if (c.rb(c.ss(bp), -3) == 3) break;
 										c.wb(c.ss(bp), -3, (uint8_t)(c.rb(c.ss(bp), -3) + 1));
 									}
@@ -10022,7 +10022,7 @@ void sub_6_36C9(Ctx &c) {
 										c.wb(c.ss(c.argW(4)), -0x7A0F, 0);
 										c.wb(c.ss(c.argW(4)), -0x7A00, 0);
 										c.wb(c.ss(c.argW(4)), -0x79F1, 0);
-										c.callNear(6, 0x0320, Args().w(1).w(0xA).w(c.argW(4))); // sub_6_0320
+										c.callNear(6, 0x0320, Args().w(1).w(0xA).w(c.argW(4))); // MenuRedrawButton
 										dx = (uint16_t)c.cpu.r[R_DX];
 										si = (uint16_t)c.cpu.r[R_SI];
 										di = c.argW(4);
@@ -10081,7 +10081,7 @@ void sub_6_36C9(Ctx &c) {
 													c.wb(c.ss(di), -0x7A0F, 0);
 													c.wb(c.ss(di), -0x7A00, 0);
 													c.wb(c.ss(di), -0x79F1, 0);
-													c.callNear(6, 0x0320, Args().w(1).w(0xA).w(di)); // sub_6_0320
+													c.callNear(6, 0x0320, Args().w(1).w(0xA).w(di)); // MenuRedrawButton
 													dx = (uint16_t)c.cpu.r[R_DX];
 													si = (uint16_t)c.cpu.r[R_SI];
 													di = (uint16_t)c.cpu.r[R_DI];
@@ -10196,7 +10196,7 @@ void GameMenu(Ctx &c) {
 	uint16_t s0 = 0, s1 = 0, s2 = 0, s3 = 0, s4 = 0, s5 = 0, s6 = 0, s7 = 0, t1 = 0, t2 = 0, t3 = 0;
 	bp = c.frame(0x9452).off;
 	c.s8(g_quit + 1, 0);
-	c.callFar(23, 0x2516); // sub_23_2516
+	c.callFar(23, 0x2516); // SbHaltDma
 	ax = (uint16_t)c.cpu.r[R_AX];
 	dx = (uint16_t)c.cpu.r[R_DX];
 	bx = (uint16_t)c.cpu.r[R_BX];
@@ -10228,7 +10228,7 @@ void GameMenu(Ctx &c) {
 	c.callFar(5, 0x3744, Args().w(3).w(0)); // FadeOut
 	c.callFar(22, 0x3068); // ClearStatusLine
 	c.callFar(5, 0x2DB6); // CursorHide
-	c.callFar(5, 0x2CD6); // sub_5_2CD6
+	c.callFar(5, 0x2CD6); // CursorBankOffset
 	dx = (uint16_t)c.cpu.r[R_DX];
 	bx = (uint16_t)c.cpu.r[R_BX];
 	cx = (uint16_t)c.cpu.r[R_CX];
@@ -10555,41 +10555,41 @@ L_3F63:
 	s4 = c.rw(c.ss(bp), -0x724);
 	ax = c.rw(c.ss(bp), -0x724) + 9;
 	s6 = ax;
-	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3C77)) /* "Regler1" */.w(2).w(1).w(s4).w(0x51).w(s6).w(0x5D).w(1).w(0).w(0).w(0).w(bp)); // sub_6_065D
+	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3C77)) /* "Regler1" */.w(2).w(1).w(s4).w(0x51).w(s6).w(0x5D).w(1).w(0).w(0).w(0).w(bp)); // MenuDefineButton
 	di = 0x3C7F;
 	s4 = c.rw(c.ss(bp), -0x3AD);
 	ax = c.rw(c.ss(bp), -0x3AD) + 9;
 	s6 = ax;
-	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3C7F)) /* "Regler2" */.w(3).w(1).w(s4).w(0x8E).w(s6).w(0x9A).w(1).w(0).w(0).w(0).w(bp)); // sub_6_065D
+	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3C7F)) /* "Regler2" */.w(3).w(1).w(s4).w(0x8E).w(s6).w(0x9A).w(1).w(0).w(0).w(0).w(bp)); // MenuDefineButton
 	di = 0x3C87;
 	s4 = c.rw(c.ss(bp), -0x36);
 	ax = c.rw(c.ss(bp), -0x36) + 9;
 	s6 = ax;
-	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3C87)) /* "Regler3" */.w(4).w(1).w(s4).w(0xC9).w(s6).w(0xD5).w(1).w(0).w(0).w(0).w(bp)); // sub_6_065D
+	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3C87)) /* "Regler3" */.w(4).w(1).w(s4).w(0xC9).w(s6).w(0xD5).w(1).w(0).w(0).w(0).w(bp)); // MenuDefineButton
 	di = 0x3C8F;
 	ax = c.rw(c.ss(bp), -0x724) - 1;
 	s6 = ax;
-	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3C8F)) /* "Regler1links" */.w(5).w(1).w(0x1AC).w(0x51).w(s6).w(0x5D).w(1).w(0).w(0).w(0).w(bp)); // sub_6_065D
+	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3C8F)) /* "Regler1links" */.w(5).w(1).w(0x1AC).w(0x51).w(s6).w(0x5D).w(1).w(0).w(0).w(0).w(bp)); // MenuDefineButton
 	di = 0x3C9C;
 	ax = c.rw(c.ss(bp), -0x3AD) - 1;
 	s6 = ax;
-	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3C9C)) /* "Regler2links" */.w(6).w(1).w(0x1AC).w(0x8E).w(s6).w(0x9A).w(1).w(0).w(0).w(0).w(bp)); // sub_6_065D
+	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3C9C)) /* "Regler2links" */.w(6).w(1).w(0x1AC).w(0x8E).w(s6).w(0x9A).w(1).w(0).w(0).w(0).w(bp)); // MenuDefineButton
 	di = 0x3CA9;
 	ax = c.rw(c.ss(bp), -0x36) - 1;
 	s6 = ax;
-	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3CA9)) /* "Regler3links" */.w(7).w(1).w(0x1AC).w(0xC9).w(s6).w(0xD5).w(1).w(0).w(0).w(0).w(bp)); // sub_6_065D
+	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3CA9)) /* "Regler3links" */.w(7).w(1).w(0x1AC).w(0xC9).w(s6).w(0xD5).w(1).w(0).w(0).w(0).w(bp)); // MenuDefineButton
 	di = 0x3CB6;
 	ax = c.rw(c.ss(bp), -0x724) + 0xA;
 	s4 = ax;
-	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3CB6)) /* "Regler1rechts" */.w(8).w(1).w(s4).w(0x51).w(0x225).w(0x5D).w(1).w(0).w(0).w(0).w(bp)); // sub_6_065D
+	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3CB6)) /* "Regler1rechts" */.w(8).w(1).w(s4).w(0x51).w(0x225).w(0x5D).w(1).w(0).w(0).w(0).w(bp)); // MenuDefineButton
 	di = 0x3CC4;
 	ax = c.rw(c.ss(bp), -0x3AD) + 0xA;
 	s4 = ax;
-	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3CC4)) /* "Regler2rechts" */.w(9).w(1).w(s4).w(0x8E).w(0x225).w(0x9A).w(1).w(0).w(0).w(0).w(bp)); // sub_6_065D
+	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3CC4)) /* "Regler2rechts" */.w(9).w(1).w(s4).w(0x8E).w(0x225).w(0x9A).w(1).w(0).w(0).w(0).w(bp)); // MenuDefineButton
 	di = 0x3CD2;
 	ax = c.rw(c.ss(bp), -0x36) + 0xA;
 	s4 = ax;
-	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3CD2)) /* "Regler3rechts" */.w(0xA).w(1).w(s4).w(0xC9).w(0x225).w(0xD5).w(1).w(0).w(0).w(0).w(bp)); // sub_6_065D
+	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3CD2)) /* "Regler3rechts" */.w(0xA).w(1).w(s4).w(0xC9).w(0x225).w(0xD5).w(1).w(0).w(0).w(0).w(bp)); // MenuDefineButton
 	di = 0x3CE0;
 	s0 = c.m.segSel[SEG];
 	s1 = 0x3CE0;
@@ -10603,11 +10603,11 @@ L_3F63:
 	if (!c.g8(g_flags + 0x1C)) {
 		ax++;
 	}
-	c.callRegs(6, 0x065D, false, r, Args().w(s0).w(s1).w(s2).w(s3).w(s4).w(s5).w(s6).w(s7).w(ax).w(0).w(0).w(0).w(bp)); // sub_6_065D
+	c.callRegs(6, 0x065D, false, r, Args().w(s0).w(s1).w(s2).w(s3).w(s4).w(s5).w(s6).w(s7).w(ax).w(0).w(0).w(0).w(bp)); // MenuDefineButton
 	di = 0x3CE5;
-	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3CE5)) /* "Neu" */.w(0xC).w(1).w(0x113).w(0x67).w(0x13B).w(0x7F).w(1).w(0).w(0).w(0).w(bp)); // sub_6_065D
+	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3CE5)) /* "Neu" */.w(0xC).w(1).w(0x113).w(0x67).w(0x13B).w(0x7F).w(1).w(0).w(0).w(0).w(bp)); // MenuDefineButton
 	di = 0x3CE9;
-	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3CE9)) /* "Load" */.w(0xD).w(1).w(0x58).w(0x42).w(0xA7).w(0x67).w(1).w(0).w(0).w(0).w(bp)); // sub_6_065D
+	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3CE9)) /* "Load" */.w(0xD).w(1).w(0x58).w(0x42).w(0xA7).w(0x67).w(1).w(0).w(0).w(0).w(bp)); // MenuDefineButton
 	di = 0x3CEE;
 	s0 = c.m.segSel[SEG];
 	s1 = 0x3CEE;
@@ -10621,9 +10621,9 @@ L_3F63:
 	if (!c.g8(g_remapOn + 1)) {
 		ax++;
 	}
-	c.callRegs(6, 0x065D, false, r, Args().w(s0).w(s1).w(s2).w(s3).w(s4).w(s5).w(s6).w(s7).w(ax).w(0).w(0).w(0).w(bp)); // sub_6_065D
+	c.callRegs(6, 0x065D, false, r, Args().w(s0).w(s1).w(s2).w(s3).w(s4).w(s5).w(s6).w(s7).w(ax).w(0).w(0).w(0).w(bp)); // MenuDefineButton
 	di = 0x3CF4;
-	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3CF4)) /* "Quit" */.w(0xF).w(1).w(0x145).w(0x67).w(0x16C).w(0x7F).w(1).w(0).w(0).w(0).w(bp)); // sub_6_065D
+	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3CF4)) /* "Quit" */.w(0xF).w(1).w(0x145).w(0x67).w(0x16C).w(0x7F).w(1).w(0).w(0).w(0).w(bp)); // MenuDefineButton
 	di = 0x3CF9;
 	s0 = c.m.segSel[SEG];
 	s1 = 0x3CF9;
@@ -10637,30 +10637,30 @@ L_3F63:
 	if (!c.g8(g_flags + 0x1C)) {
 		ax++;
 	}
-	c.callRegs(6, 0x065D, false, r, Args().w(s0).w(s1).w(s2).w(s3).w(s4).w(s5).w(s6).w(s7).w(ax).w(0).w(0).w(0).w(bp)); // sub_6_065D
+	c.callRegs(6, 0x065D, false, r, Args().w(s0).w(s1).w(s2).w(s3).w(s4).w(s5).w(s6).w(s7).w(ax).w(0).w(0).w(0).w(bp)); // MenuDefineButton
 	di = 0x3D00;
-	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3D00)) /* "Joh!" */.w(0x11).w(1).w(0x113).w(0x8A).w(0x16E).w(0xB1).w(0).w(0).w(0).w(0).w(bp)); // sub_6_065D
+	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3D00)) /* "Joh!" */.w(0x11).w(1).w(0x113).w(0x8A).w(0x16E).w(0xB1).w(0).w(0).w(0).w(0).w(bp)); // MenuDefineButton
 	di = 0x3D05;
-	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3D05)) /* "UHW!" */.w(0x12).w(1).w(0x113).w(0xBA).w(0x16E).w(0xDE).w(0).w(0).w(0).w(0).w(bp)); // sub_6_065D
+	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3D05)) /* "UHW!" */.w(0x12).w(1).w(0x113).w(0xBA).w(0x16E).w(0xDE).w(0).w(0).w(0).w(0).w(bp)); // MenuDefineButton
 	di = 0x3D0A;
-	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3D0A)) /* "Up" */.w(0x13).w(1).w(0x58).w(0xEF).w(0x7D).w(0x10A).w(0).w(0).w(0).w(0).w(bp)); // sub_6_065D
+	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3D0A)) /* "Up" */.w(0x13).w(1).w(0x58).w(0xEF).w(0x7D).w(0x10A).w(0).w(0).w(0).w(0).w(bp)); // MenuDefineButton
 	di = 0x3D0D;
-	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3D0D)) /* "ok" */.w(0x14).w(1).w(0x58).w(0x115).w(0x7D).w(0x12E).w(0).w(0).w(0).w(0).w(bp)); // sub_6_065D
+	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3D0D)) /* "ok" */.w(0x14).w(1).w(0x58).w(0x115).w(0x7D).w(0x12E).w(0).w(0).w(0).w(0).w(bp)); // MenuDefineButton
 	di = 0x3D10;
-	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3D10)) /* "down" */.w(0x15).w(1).w(0x58).w(0x139).w(0x7D).w(0x152).w(0).w(0).w(0).w(0).w(bp)); // sub_6_065D
+	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3D10)) /* "down" */.w(0x15).w(1).w(0x58).w(0x139).w(0x7D).w(0x152).w(0).w(0).w(0).w(0).w(bp)); // MenuDefineButton
 	di = 0x3D15;
-	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3D15)) /* "zeile" */.w(0x16).w(1).w(0x8C).w(0x118).w(0x229).w(0x12C).w(0).w(0).w(0).w(0).w(bp)); // sub_6_065D
+	c.callRegs(6, 0x065D, false, r, Args().p(P(c.m.segSel[SEG], 0x3D15)) /* "zeile" */.w(0x16).w(1).w(0x8C).w(0x118).w(0x229).w(0x12C).w(0).w(0).w(0).w(0).w(bp)); // MenuDefineButton
 	c.ww(c.ss(bp), -2, 1);
 	for (;;) {
 		c.callFar(24, 0x17EA, Args().p(c.ss((uint16_t)(bp + (uint16_t)((unsigned)c.rw(c.ss(bp), -2) * 0x377)) - 0xDE1))); // DrawObject
-		c.callFar(24, 0x041E, Args().p(c.ss((uint16_t)(bp + (uint16_t)((unsigned)c.rw(c.ss(bp), -2) * 0x377)) - 0xDE1))); // sub_24_041E
+		c.callFar(24, 0x041E, Args().p(c.ss((uint16_t)(bp + (uint16_t)((unsigned)c.rw(c.ss(bp), -2) * 0x377)) - 0xDE1))); // PresentObjectRect
 		if (c.rw(c.ss(bp), -2) == 3) break;
 		c.ww(c.ss(bp), -2, c.rw(c.ss(bp), -2) + 1);
 	}
 	c.ww(c.ss(bp), -2, 1);
 	for (;;) {
 		c.callFar(24, 0x17EA, Args().p(c.ss((uint16_t)(bp + (uint16_t)((unsigned)c.rw(c.ss(bp), -2) * 0x377)) - 0x78D7))); // DrawObject
-		c.callFar(24, 0x041E, Args().p(c.ss((uint16_t)(bp + (uint16_t)((unsigned)c.rw(c.ss(bp), -2) * 0x377)) - 0x78D7))); // sub_24_041E
+		c.callFar(24, 0x041E, Args().p(c.ss((uint16_t)(bp + (uint16_t)((unsigned)c.rw(c.ss(bp), -2) * 0x377)) - 0x78D7))); // PresentObjectRect
 		if (c.rw(c.ss(bp), -2) == 0xB) break;
 		c.ww(c.ss(bp), -2, c.rw(c.ss(bp), -2) + 1);
 	}
@@ -10682,7 +10682,7 @@ L_3F63:
 	c.ww(c.ss(bp), -0x7FD2, dx);
 	c.callNear(6, 0x3B95, Args().w(bp)); // sub_6_3B95
 	do {
-		ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(bp)); // sub_6_06CD
+		ax = (uint16_t)c.callNear(6, 0x06CD, Args().w(0x16).w(bp)); // MenuButtonAtMouse
 		c.s8(g_hotspot, ax & 0xFF);
 		c.callNear(6, 0x0975, Args().w(bp)); // sub_6_0975
 		ax = (uint16_t)c.cpu.r[R_AX];
@@ -10726,7 +10726,7 @@ L_3F63:
 	}
 	di = bp - 0x4F42;
 	c.callRegs(24, 0x3D65, true, r, Args().p(c.ss(di)).w(1)); // SpriteSetFree
-	c.s8(0xFC16, 0);
+	c.s8(g_defaultCursor, 0);
 	if (!c.g8(0xFBE7)) {
 		c.callRegs(22, 0x0C11, true, r); // DefineGlobalHotspots
 		c.callFar(5, 0x2DB6); // CursorHide
@@ -10810,7 +10810,7 @@ L_3F63:
 																																																											if ((ax & 0xFF) != 0x3D) {
 																																																												if ((ax & 0xFF) == 0x3E) {
 																																																													ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																													c.callRegs(15, 0x376D, true, r, Args().w(ax)); // sub_15_376D
+																																																													c.callRegs(15, 0x376D, true, r, Args().w(ax)); // Room3EObjects
 																																																												}
 																																																											} else {
 																																																												ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
@@ -10819,223 +10819,223 @@ L_3F63:
 																																																										} else {
 																																																											if (!c.g8(g_flags + 0x1C7)) {
 																																																												ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																												c.callRegs(15, 0x0C86, true, r, Args().w(ax)); // sub_15_0C86
+																																																												c.callRegs(15, 0x0C86, true, r, Args().w(ax)); // Room3CbObjects
 																																																											} else {
 																																																												ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																												c.callRegs(14, 0x0132, true, r, Args().w(ax)); // sub_14_0132
+																																																												c.callRegs(14, 0x0132, true, r, Args().w(ax)); // Room3CaObjects
 																																																											}
 																																																										}
 																																																									} else {
 																																																										ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																										c.callRegs(14, 0x2080, true, r, Args().w(ax)); // sub_14_2080
+																																																										c.callRegs(14, 0x2080, true, r, Args().w(ax)); // Room3AObjects
 																																																									}
 																																																								} else {
 																																																									ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																									c.callRegs(14, 0x2FF8, true, r, Args().w(ax)); // sub_14_2FF8
+																																																									c.callRegs(14, 0x2FF8, true, r, Args().w(ax)); // Room39Objects
 																																																								}
 																																																							} else {
 																																																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																								c.callRegs(14, 0x34AA, true, r, Args().w(ax)); // sub_14_34AA
+																																																								c.callRegs(14, 0x34AA, true, r, Args().w(ax)); // Room37Objects
 																																																							}
 																																																						} else {
 																																																							ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																							c.callRegs(15, 0x0033, true, r, Args().w(ax)); // sub_15_0033
+																																																							c.callRegs(15, 0x0033, true, r, Args().w(ax)); // Room36Objects
 																																																						}
 																																																					} else {
 																																																						ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																						c.callRegs(14, 0x3A0B, true, r, Args().w(ax)); // sub_14_3A0B
+																																																						c.callRegs(14, 0x3A0B, true, r, Args().w(ax)); // Room35Objects
 																																																					}
 																																																				} else {
 																																																					ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																					c.callRegs(15, 0x39B9, true, r, Args().w(ax)); // sub_15_39B9
+																																																					c.callRegs(15, 0x39B9, true, r, Args().w(ax)); // Room34Objects
 																																																				}
 																																																			} else {
 																																																				ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																				c.callRegs(15, 0x3C30, true, r, Args().w(ax)); // sub_15_3C30
+																																																				c.callRegs(15, 0x3C30, true, r, Args().w(ax)); // Room33Objects
 																																																			}
 																																																		} else {
 																																																			ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																			c.callRegs(16, 0x0027, true, r, Args().w(ax)); // sub_16_0027
+																																																			c.callRegs(16, 0x0027, true, r, Args().w(ax)); // Room32Objects
 																																																		}
 																																																	} else {
 																																																		ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																		c.callRegs(16, 0x0493, true, r, Args().w(ax)); // sub_16_0493
+																																																		c.callRegs(16, 0x0493, true, r, Args().w(ax)); // Room31Objects
 																																																	}
 																																																} else {
 																																																	ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																	c.callRegs(16, 0x080F, true, r, Args().w(ax)); // sub_16_080F
+																																																	c.callRegs(16, 0x080F, true, r, Args().w(ax)); // Room30Objects
 																																																}
 																																															} else {
 																																																ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																																c.callRegs(15, 0x2596, true, r, Args().w(ax)); // sub_15_2596
+																																																c.callRegs(15, 0x2596, true, r, Args().w(ax)); // Room2FObjects
 																																															}
 																																														} else {
 																																															ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																															c.callRegs(15, 0x1E68, true, r, Args().w(ax)); // sub_15_1E68
+																																															c.callRegs(15, 0x1E68, true, r, Args().w(ax)); // Room2EObjects
 																																														}
 																																													} else {
 																																														ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																														c.callRegs(15, 0x20FD, true, r, Args().w(ax)); // sub_15_20FD
+																																														c.callRegs(15, 0x20FD, true, r, Args().w(ax)); // Room2DObjects
 																																													}
 																																												} else {
 																																													ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																													c.callRegs(16, 0x0F06, true, r, Args().w(ax)); // sub_16_0F06
+																																													c.callRegs(16, 0x0F06, true, r, Args().w(ax)); // Room2CObjects
 																																												}
 																																											} else {
 																																												ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																												c.callRegs(16, 0x1639, true, r, Args().w(ax)); // sub_16_1639
+																																												c.callRegs(16, 0x1639, true, r, Args().w(ax)); // Room2BObjects
 																																											}
 																																										} else {
 																																											ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																											c.callRegs(15, 0x1AC2, true, r, Args().w(ax)); // sub_15_1AC2
+																																											c.callRegs(15, 0x1AC2, true, r, Args().w(ax)); // Room2AObjects
 																																										}
 																																									} else {
 																																										ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																										c.callRegs(15, 0x15D5, true, r, Args().w(ax)); // sub_15_15D5
+																																										c.callRegs(15, 0x15D5, true, r, Args().w(ax)); // Room29Objects
 																																									}
 																																								} else {
 																																									if (!c.g8(g_flags + 0x15B)) {
 																																										ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																										c.callRegs(16, 0x19B4, true, r, Args().w(ax)); // sub_16_19B4
+																																										c.callRegs(16, 0x19B4, true, r, Args().w(ax)); // Room28bObjects
 																																									} else {
 																																										ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																										c.callRegs(14, 0x1B1F, true, r, Args().w(ax)); // sub_14_1B1F
+																																										c.callRegs(14, 0x1B1F, true, r, Args().w(ax)); // Room28aObjects
 																																									}
 																																								}
 																																							} else {
 																																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																								c.callRegs(16, 0x1EEE, true, r, Args().w(ax)); // sub_16_1EEE
+																																								c.callRegs(16, 0x1EEE, true, r, Args().w(ax)); // Room27Objects
 																																							}
 																																						} else {
 																																							ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																							c.callRegs(16, 0x2397, true, r, Args().w(ax)); // sub_16_2397
+																																							c.callRegs(16, 0x2397, true, r, Args().w(ax)); // Room26Objects
 																																						}
 																																					} else {
 																																						if (c.g8(g_flags + 0xB6)) {
 L_4BFD:
 																																							ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																							c.callRegs(16, 0x2D72, true, r, Args().w(ax)); // sub_16_2D72
+																																							c.callRegs(16, 0x2D72, true, r, Args().w(ax)); // Room25aObjects
 																																						} else {
 																																							if (c.g8(g_flags + 0xDB)) goto L_4BFD;
 																																							if (c.g8(g_flags + 0x13A)) {
 L_4C17:
 																																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																								c.callRegs(16, 0x271F, true, r, Args().w(ax)); // sub_16_271F
+																																								c.callRegs(16, 0x271F, true, r, Args().w(ax)); // Room25bObjects
 																																							} else {
 																																								if (c.g8(g_flags + 0x13B)) goto L_4C17;
 																																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																								c.callRegs(16, 0x33E3, true, r, Args().w(ax)); // sub_16_33E3
+																																								c.callRegs(16, 0x33E3, true, r, Args().w(ax)); // Room25cObjects
 																																							}
 																																						}
 																																					}
 																																				} else {
 																																					ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																					c.callRegs(16, 0x382E, true, r, Args().w(ax)); // sub_16_382E
+																																					c.callRegs(16, 0x382E, true, r, Args().w(ax)); // Room24Objects
 																																				}
 																																			} else {
 																																				ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																				c.callRegs(17, 0x003E, true, r, Args().w(ax)); // sub_17_003E
+																																				c.callRegs(17, 0x003E, true, r, Args().w(ax)); // Room23Objects
 																																			}
 																																		} else {
 																																			ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																			c.callRegs(14, 0x0B39, true, r, Args().w(ax)); // sub_14_0B39
+																																			c.callRegs(14, 0x0B39, true, r, Args().w(ax)); // Room22Objects
 																																		}
 																																	} else {
 																																		ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																		c.callRegs(14, 0x0D55, true, r, Args().w(ax)); // sub_14_0D55
+																																		c.callRegs(14, 0x0D55, true, r, Args().w(ax)); // Room21Objects
 																																	}
 																																} else {
 																																	ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																	c.callRegs(14, 0x0FB4, true, r, Args().w(ax)); // sub_14_0FB4
+																																	c.callRegs(14, 0x0FB4, true, r, Args().w(ax)); // Room20Objects
 																																}
 																															} else {
 																																ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																																c.callRegs(14, 0x18B3, true, r, Args().w(ax)); // sub_14_18B3
+																																c.callRegs(14, 0x18B3, true, r, Args().w(ax)); // Room1FObjects
 																															}
 																														} else {
 																															ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																															c.callRegs(17, 0x04E2, true, r, Args().w(ax)); // sub_17_04E2
+																															c.callRegs(17, 0x04E2, true, r, Args().w(ax)); // Room1EObjects
 																														}
 																													} else {
 																														ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																														c.callRegs(17, 0x0978, true, r, Args().w(ax)); // sub_17_0978
+																														c.callRegs(17, 0x0978, true, r, Args().w(ax)); // Room1DObjects
 																													}
 																												} else {
 																													ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																													c.callRegs(17, 0x0C20, true, r, Args().w(ax)); // sub_17_0C20
+																													c.callRegs(17, 0x0C20, true, r, Args().w(ax)); // Room1CObjects
 																												}
 																											} else {
 																												ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																												c.callRegs(17, 0x0FB2, true, r, Args().w(ax)); // sub_17_0FB2
+																												c.callRegs(17, 0x0FB2, true, r, Args().w(ax)); // Room1BObjects
 																											}
 																										} else {
 																											ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																											c.callRegs(15, 0x28FF, true, r, Args().w(ax)); // sub_15_28FF
+																											c.callRegs(15, 0x28FF, true, r, Args().w(ax)); // Room1AObjects
 																										}
 																									} else {
 																										ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																										c.callRegs(15, 0x2D11, true, r, Args().w(ax)); // sub_15_2D11
+																										c.callRegs(15, 0x2D11, true, r, Args().w(ax)); // Room19Objects
 																									}
 																								} else {
 																									ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																									c.callRegs(15, 0x3205, true, r, Args().w(ax)); // sub_15_3205
+																									c.callRegs(15, 0x3205, true, r, Args().w(ax)); // Room18Objects
 																								}
 																							} else {
 																								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																								c.callRegs(17, 0x169C, true, r, Args().w(ax)); // sub_17_169C
+																								c.callRegs(17, 0x169C, true, r, Args().w(ax)); // Room17Objects
 																							}
 																						} else {
 																							ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																							c.callRegs(17, 0x1BB7, true, r, Args().w(ax)); // sub_17_1BB7
+																							c.callRegs(17, 0x1BB7, true, r, Args().w(ax)); // Room16Objects
 																						}
 																					} else {
 																						ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																						c.callRegs(17, 0x2110, true, r, Args().w(ax)); // sub_17_2110
+																						c.callRegs(17, 0x2110, true, r, Args().w(ax)); // Room15Objects
 																					}
 																				} else {
 																					ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																					c.callRegs(17, 0x23FF, true, r, Args().w(ax)); // sub_17_23FF
+																					c.callRegs(17, 0x23FF, true, r, Args().w(ax)); // Room14Objects
 																				}
 																			} else {
 																				ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																				c.callRegs(17, 0x29FF, true, r, Args().w(ax)); // sub_17_29FF
+																				c.callRegs(17, 0x29FF, true, r, Args().w(ax)); // Room13Objects
 																			}
 																		} else {
 																			ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																			c.callRegs(17, 0x2DFC, true, r, Args().w(ax)); // sub_17_2DFC
+																			c.callRegs(17, 0x2DFC, true, r, Args().w(ax)); // Room12Objects
 																		}
 																	} else {
 																		ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																		c.callRegs(17, 0x32D1, true, r, Args().w(ax)); // sub_17_32D1
+																		c.callRegs(17, 0x32D1, true, r, Args().w(ax)); // Room11Objects
 																	}
 																} else {
 																	ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																	c.callRegs(17, 0x3774, true, r, Args().w(ax)); // sub_17_3774
+																	c.callRegs(17, 0x3774, true, r, Args().w(ax)); // Room10Objects
 																}
 															} else {
 																if (!c.g8(g_flags + 0x166)) {
 																	ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																	c.callRegs(18, 0x001F, true, r, Args().w(ax)); // sub_18_001F
+																	c.callRegs(18, 0x001F, true, r, Args().w(ax)); // Room0FbObjects
 																} else {
 																	ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-																	c.callRegs(17, 0x393D, true, r, Args().w(ax)); // sub_17_393D
+																	c.callRegs(17, 0x393D, true, r, Args().w(ax)); // Room0FaObjects
 																}
 															}
 														} else {
 															ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-															c.callRegs(18, 0x04B9, true, r, Args().w(ax)); // sub_18_04B9
+															c.callRegs(18, 0x04B9, true, r, Args().w(ax)); // Room0EObjects
 														}
 													} else {
 														ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-														c.callRegs(18, 0x09D4, true, r, Args().w(ax)); // sub_18_09D4
+														c.callRegs(18, 0x09D4, true, r, Args().w(ax)); // Room0DObjects
 													}
 												} else {
 													ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-													c.callRegs(18, 0x0EDC, true, r, Args().w(ax)); // sub_18_0EDC
+													c.callRegs(18, 0x0EDC, true, r, Args().w(ax)); // Room0CObjects
 												}
 											} else {
 												ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-												c.callRegs(18, 0x161C, true, r, Args().w(ax)); // sub_18_161C
+												c.callRegs(18, 0x161C, true, r, Args().w(ax)); // Room0BObjects
 											}
 										} else {
 											if (!c.g8(g_flags + 0x1BE)) {
@@ -11043,36 +11043,36 @@ L_4C17:
 												c.callRegs(12, 0x3CDE, true, r, Args().w(ax)); // sub_12_3CDE
 											} else {
 												ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-												c.callRegs(17, 0x3DBD, true, r, Args().w(ax)); // sub_17_3DBD
+												c.callRegs(17, 0x3DBD, true, r, Args().w(ax)); // Room0AObjects
 											}
 										}
 									} else {
 										ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-										c.callRegs(18, 0x1BBC, true, r, Args().w(ax)); // sub_18_1BBC
+										c.callRegs(18, 0x1BBC, true, r, Args().w(ax)); // Room09Objects
 									}
 								} else {
 									ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-									c.callRegs(18, 0x23B6, true, r, Args().w(ax)); // sub_18_23B6
+									c.callRegs(18, 0x23B6, true, r, Args().w(ax)); // Room08Objects
 								}
 							} else {
 								ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-								c.callRegs(18, 0x271F, true, r, Args().w(ax)); // sub_18_271F
+								c.callRegs(18, 0x271F, true, r, Args().w(ax)); // Room07Objects
 							}
 						} else {
 							ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-							c.callRegs(18, 0x2C6F, true, r, Args().w(ax)); // sub_18_2C6F
+							c.callRegs(18, 0x2C6F, true, r, Args().w(ax)); // Room06Objects
 						}
 					} else {
 						ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-						c.callRegs(18, 0x2F3B, true, r, Args().w(ax)); // sub_18_2F3B
+						c.callRegs(18, 0x2F3B, true, r, Args().w(ax)); // Room04Objects
 					}
 				} else {
 					ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-					c.callRegs(18, 0x3326, true, r, Args().w(ax)); // sub_18_3326
+					c.callRegs(18, 0x3326, true, r, Args().w(ax)); // Room03Objects
 				}
 			} else {
 				ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
-				c.callRegs(18, 0x3B4B, true, r, Args().w(ax)); // sub_18_3B4B
+				c.callRegs(18, 0x3B4B, true, r, Args().w(ax)); // Room02Objects
 			}
 		} else {
 			ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
@@ -11081,7 +11081,7 @@ L_4C17:
 		if (c.g8(g_room) == 5) {
 			di = 0x3D1B;
 			c.callRegs(22, 0x0A4F, true, r, Args().w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x3D1B)) /* "Globales Menu" */.w(1).w(1).w(0).w(0).w(0x280).w(0x10).w(1).w(0).w(0).w(0)); // DefineHotspot
-			c.callRegs(22, 0x9482, true, r, Args().w(1).w(c.g16(0xFBAA)).w(c.g16(0xFBAC)).w(0).w(c.g16(g_cdPath + 0x38)).w(c.g16(g_cdPath + 0x36)).w(0)); // sub_22_9482
+			c.callRegs(22, 0x9482, true, r, Args().w(1).w(c.g16(0xFBAA)).w(c.g16(0xFBAC)).w(0).w(c.g16(g_cdPath + 0x38)).w(c.g16(g_cdPath + 0x36)).w(0)); // PlaceBackgroundObject
 			if (!c.g8(g_flags + 0x56)) {
 				c.callRegs(22, 0x7040, true, r, Args().w(0x36).w(0x87).w(0).w(0xAC).w(0x7EDA).w(0x10)); // PlaceAnim
 			}
@@ -11450,12 +11450,12 @@ void sub_9_2018(Ctx &c) {
 					dx = c.g16((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + 4);
 					ax = c.g8(g_numObjects);
 					c.s16((uint16_t)((unsigned)ax * 0x377) + g_objects + 6, dx);
-					c.callFar(24, 0x1A46, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // sub_24_1A46
+					c.callFar(24, 0x1A46, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // DrawObjectToBackground
 					ax = c.g8(g_numObjects);
 					c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 1, 1);
-					c.callFar(24, 0x2639, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // sub_24_2639
+					c.callFar(24, 0x2639, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // RestoreObjectBackground
 					c.callFar(24, 0x17EA, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // DrawObject
-					c.callFar(24, 0x041E, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // sub_24_041E
+					c.callFar(24, 0x041E, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // PresentObjectRect
 					dx = (uint16_t)c.cpu.r[R_DX];
 					bx = (uint16_t)c.cpu.r[R_BX];
 					cx = (uint16_t)c.cpu.r[R_CX];
@@ -12164,7 +12164,7 @@ L_0034:
 					}
 				}
 				c.callFar(22, 0x2C39); // sub_22_2C39
-				c.callFar(22, 0x2E07, Args().w(0)); // sub_22_2E07
+				c.callFar(22, 0x2E07, Args().w(0)); // InventoryDraw
 				ax = (uint16_t)c.cpu.r[R_AX];
 				dx = (uint16_t)c.cpu.r[R_DX];
 				bx = (uint16_t)c.cpu.r[R_BX];
@@ -12209,17 +12209,17 @@ L_00F2:
 									if (c.g8((uint16_t)(c.g8(g_inventoryScroll) + c.g8(0xFC3D)) + g_inventory - 3) != 0x1D) {
 										ax = (uint16_t)(c.g8(g_inventoryScroll) + c.g8(0xFC3D)) - 2;
 										if (c.g8(ax + g_invItems) != 1) {
-											c.callFar(22, 0x3BFC, Args().w(((uint16_t)((uint16_t)(c.g8(g_inventoryScroll) + c.g8(0xFC3D)) - 2) & 0xFF00) | c.g8((uint16_t)(c.g8(g_inventoryScroll) + c.g8(0xFC3D)) + g_inventory - 3)).w(1)); // sub_22_3BFC
+											c.callFar(22, 0x3BFC, Args().w(((uint16_t)((uint16_t)(c.g8(g_inventoryScroll) + c.g8(0xFC3D)) - 2) & 0xFF00) | c.g8((uint16_t)(c.g8(g_inventoryScroll) + c.g8(0xFC3D)) + g_inventory - 3)).w(1)); // SetItemCursor
 											ax = ((uint16_t)((uint16_t)(c.g8(g_inventoryScroll) + c.g8(0xFC3D)) - 2) & 0xFF00) | c.g8((uint16_t)(c.g8(g_inventoryScroll) + c.g8(0xFC3D)) + g_inventory - 3);
 											c.s8(0xFC3C, ax & 0xFF);
 										}
 									} else {
 										if (c.g8(g_flags + 0x8E) <= 0) {
-											c.callFar(22, 0x3BFC, Args().w(((uint16_t)((uint16_t)(c.g8(g_inventoryScroll) + c.g8(0xFC3D)) - 2) & 0xFF00) | c.g8((uint16_t)(c.g8(g_inventoryScroll) + c.g8(0xFC3D)) + g_inventory - 3)).w(1)); // sub_22_3BFC
+											c.callFar(22, 0x3BFC, Args().w(((uint16_t)((uint16_t)(c.g8(g_inventoryScroll) + c.g8(0xFC3D)) - 2) & 0xFF00) | c.g8((uint16_t)(c.g8(g_inventoryScroll) + c.g8(0xFC3D)) + g_inventory - 3)).w(1)); // SetItemCursor
 											ax = ((uint16_t)((uint16_t)(c.g8(g_inventoryScroll) + c.g8(0xFC3D)) - 2) & 0xFF00) | c.g8((uint16_t)(c.g8(g_inventoryScroll) + c.g8(0xFC3D)) + g_inventory - 3);
 											c.s8(0xFC3C, ax & 0xFF);
 										} else {
-											ax = (uint16_t)c.callFar(22, 0x3BFC, Args().w(0x1E).w(1)); // sub_22_3BFC
+											ax = (uint16_t)c.callFar(22, 0x3BFC, Args().w(0x1E).w(1)); // SetItemCursor
 											c.s8(0xFC3C, 0x1E);
 										}
 									}
@@ -12231,9 +12231,9 @@ L_00F2:
 					if (ax & 0xFF) {
 						if ((ax & 0xFF) != 0x10) {
 							if ((ax & 0xFF) != 0x11) {
-								ax = (uint16_t)c.callFar(22, 0x39BD, Args().w((ax & 0xFF00) | c.g8(0xFC16)).w(0)); // sub_22_39BD
+								ax = (uint16_t)c.callFar(22, 0x39BD, Args().w((ax & 0xFF00) | c.g8(g_defaultCursor)).w(0)); // SetCursorShape
 							} else {
-								ax = (uint16_t)c.callFar(22, 0x39BD, Args().w(0).w(0)); // sub_22_39BD
+								ax = (uint16_t)c.callFar(22, 0x39BD, Args().w(0).w(0)); // SetCursorShape
 								if (c.g8(g_mouseButton) == 1) {
 									c.s8(g_uiObjects + 0x6B7, 1);
 									c.callFar(24, 0x3B16, Args().p(c.ds(g_uiObjects + 0x377)).w(3)); // DrawUiSprite
@@ -12248,12 +12248,12 @@ L_00F2:
 									if (c.g8(ax + g_invItems) != 1) {
 										c.s8(g_inventoryScroll, (uint8_t)(c.g8(g_inventoryScroll) + 1));
 										c.callFar(22, 0x0508); // HotspotsEnable
-										ax = (uint16_t)c.callFar(22, 0x2E07, Args().w(1)); // sub_22_2E07
+										ax = (uint16_t)c.callFar(22, 0x2E07, Args().w(1)); // InventoryDraw
 									}
 								}
 							}
 						} else {
-							ax = (uint16_t)c.callFar(22, 0x39BD, Args().w(0).w(0)); // sub_22_39BD
+							ax = (uint16_t)c.callFar(22, 0x39BD, Args().w(0).w(0)); // SetCursorShape
 							if (c.g8(g_mouseButton) == 1) {
 								c.s8(g_uiObjects + 0x340, 1);
 								ax = (uint16_t)c.callFar(24, 0x3B16, Args().p(c.ds(g_uiObjects)).w(3)); // DrawUiSprite
@@ -12267,12 +12267,12 @@ L_00F2:
 								if (c.g8(g_inventoryScroll) > 1) {
 									c.s8(g_inventoryScroll, (uint8_t)(c.g8(g_inventoryScroll) - 1));
 									c.callFar(22, 0x0508); // HotspotsEnable
-									ax = (uint16_t)c.callFar(22, 0x2E07, Args().w(1)); // sub_22_2E07
+									ax = (uint16_t)c.callFar(22, 0x2E07, Args().w(1)); // InventoryDraw
 								}
 							}
 						}
 					} else {
-						c.callFar(22, 0x39BD, Args().w((ax & 0xFF00) | c.g8(0xFC16)).w(0)); // sub_22_39BD
+						c.callFar(22, 0x39BD, Args().w((ax & 0xFF00) | c.g8(g_defaultCursor)).w(0)); // SetCursorShape
 						if (!c.g8(g_sayActive)) {
 							ax = (uint16_t)c.callFar(22, 0x2CA6); // HideHotspotName
 						} else {
@@ -13664,7 +13664,7 @@ void sub_19_741C(Ctx &c) {
 	uint8_t l1 = 0, l2 = 0;
 	l2 = 1;
 	c.s8(0xFC3C, 0);
-	c.callFar(22, 0x3BFC, Args().w(0x44).w(1)); // sub_22_3BFC
+	c.callFar(22, 0x3BFC, Args().w(0x44).w(1)); // SetItemCursor
 	for (;;) {
 		ax = (uint16_t)c.callFar(22, 0x0423, Args().w(c.g8(g_numHotspots) + 0x11)); // HotspotAtCursor
 		c.s8(0xFC3D, ax & 0xFF);
@@ -13713,7 +13713,7 @@ void sub_19_741C(Ctx &c) {
 		c.s8(g_objects + 0x378, 1);
 	}
 	l1 = c.g8(0xFC3C);
-	c.callFar(22, 0x3BFC, Args().w(0).w(1)); // sub_22_3BFC
+	c.callFar(22, 0x3BFC, Args().w(0).w(1)); // SetItemCursor
 	ax = (uint16_t)c.cpu.r[R_AX];
 	dx = (uint16_t)c.cpu.r[R_DX];
 	bx = (uint16_t)c.cpu.r[R_BX];
@@ -13732,7 +13732,7 @@ void sub_19_7503(Ctx &c) {
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	uint8_t l1 = 0;
 	l1 = 1;
-	c.callFar(22, 0x3BFC, Args().w((ax & 0xFF00) | c.argB(20)).w(1)); // sub_22_3BFC
+	c.callFar(22, 0x3BFC, Args().w((ax & 0xFF00) | c.argB(20)).w(1)); // SetItemCursor
 	dx = (uint16_t)c.cpu.r[R_DX];
 	bx = (uint16_t)c.cpu.r[R_BX];
 	cx = (uint16_t)c.cpu.r[R_CX];
@@ -13746,7 +13746,7 @@ void sub_19_7503(Ctx &c) {
 		dx = c.g16((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + 4);
 		ax = c.g8(g_numObjects);
 		c.s16((uint16_t)((unsigned)ax * 0x377) + g_objects + 6, dx);
-		c.callFar(24, 0x1A46, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // sub_24_1A46
+		c.callFar(24, 0x1A46, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // DrawObjectToBackground
 		ax = c.g8(g_numObjects);
 		c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 1, 1);
 		c.callFar(24, 0x384E); // RenderFrame
@@ -13788,16 +13788,16 @@ void sub_19_7503(Ctx &c) {
 				if (c.g8(0xFC3D) <= 0xD) {
 					if (l1) {
 						if (c.argB(20) != 0x1E) {
-							c.callFar(22, 0x081C, Args().w((ax & 0xFF00) | c.argB(20))); // sub_22_081C
+							c.callFar(22, 0x081C, Args().w((ax & 0xFF00) | c.argB(20))); // InventoryAdd
 						}
 						if (c.argB(20) == 0x20) {
-							c.callFar(22, 0x081C, Args().w(0x21)); // sub_22_081C
+							c.callFar(22, 0x081C, Args().w(0x21)); // InventoryAdd
 						}
 						c.callFar(22, 0x0508); // HotspotsEnable
 						if (c.g8(g_barOpen)) {
-							c.callFar(22, 0x2E07, Args().w(1)); // sub_22_2E07
+							c.callFar(22, 0x2E07, Args().w(1)); // InventoryDraw
 						}
-						c.callFar(22, 0x3BFC, Args().w(0).w(1)); // sub_22_3BFC
+						c.callFar(22, 0x3BFC, Args().w(0).w(1)); // SetItemCursor
 						ax = (uint16_t)c.cpu.r[R_AX];
 						dx = (uint16_t)c.cpu.r[R_DX];
 						bx = (uint16_t)c.cpu.r[R_BX];
@@ -14830,7 +14830,7 @@ L_8465:
 	if ((int16_t)ax > 0) {
 		ax = (uint16_t)c.callFar(25, 0x0E60, Args().p(c.ss(bp - 0x202)).p(c.ss(bp - 0x100)).p(P(c.m.segSel[SEG], 0x843C)) /* "#" */.p(c.ss(bp - 0x100))); // SYS_Pos
 		c.callFar(25, 0x0DF3, Args().p(c.ss(bp - 0x202)).p(c.ss(bp - 0x100)).w(ax + 1).w(2)); // SYS_Copy
-		ax = (uint16_t)c.callFar(25, 0x1BB7, Args().p(c.ss(bp - 0x202)).p(c.ss(bp - 0x102))); // sub_25_1BB7
+		ax = (uint16_t)c.callFar(25, 0x1BB7, Args().p(c.ss(bp - 0x202)).p(c.ss(bp - 0x102))); // SYS_Val
 		c.wb(c.ss(c.argW(4)), 0x214D, ax & 0xFF);
 		c.callFar(25, 0x0DF3, Args().p(c.ss(bp - 0x202)).p(c.ss(bp - 0x100)).w(1).w(c.rb(c.ss(bp), -0x100) - 3)); // SYS_Copy
 		c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x202)).p(c.ss(bp - 0x100)).w(0xFF)); // SYS_StrStore
@@ -15086,7 +15086,7 @@ void sub_19_8995(Ctx &c) {
 		}
 		c.s8((uint16_t)((unsigned)c.rb(P(c.rw(c.ss(bp), -2), c.rw(c.ss(bp), -4)), 1) * 0x377) + g_objects + 0x341, c.g8(0xFC39));
 		c.s8((uint16_t)((unsigned)c.rb(P(c.rw(c.ss(bp), -2), c.rw(c.ss(bp), -4)), 1) * 0x377) + g_objects + 0x340, 1);
-		c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(c.rw(c.ss(bp), -2), c.rw(c.ss(bp), -4)), 1) * 0x377) + g_objects)).w(c.g8(0xFC39)).w(2)); // sub_24_4D6B
+		c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(c.rw(c.ss(bp), -2), c.rw(c.ss(bp), -4)), 1) * 0x377) + g_objects)).w(c.g8(0xFC39)).w(2)); // ObjectSetAnimMode8
 		c.s8((uint16_t)((unsigned)c.rb(P(c.rw(c.ss(bp), -2), c.rw(c.ss(bp), -4)), 1) * 0x377) + g_objects + 0x352, c.g8(0x905A));
 		if (c.rw(P(c.rw(c.ss(bp), -2), c.rw(c.ss(bp), -4) + (uint16_t)(c.argB(8) << 4)), 0x3E)) {
 L_8B85:
@@ -15116,7 +15116,7 @@ void DialogSpeakNpc(Ctx &c) {
 			c.s8((uint16_t)((unsigned)c.g8((uint16_t)((unsigned)c.rb(c.ss(c.argW(4)), 0x214C) * 0x72) + g_hotspotInfo + 0x811) * 0x377) + g_objects + 1, 1);
 		}
 		c.callFar(25, 0x0DF3, Args().p(c.ss(bp - 0x11A)).p(c.ss((uint16_t)((uint16_t)(c.argW(4) + (uint16_t)((unsigned)c.argB(10) * 0x274)) + (uint16_t)((unsigned)c.rb(P(c.argW(8), c.argW(6))) * 0x3E)) + 0x70F8)).w(2).w(1)); // SYS_Copy
-		c.callFar(25, 0x1BB7, Args().p(c.ss(bp - 0x11A)).p(c.ss(bp - 4))); // sub_25_1BB7
+		c.callFar(25, 0x1BB7, Args().p(c.ss(bp - 0x11A)).p(c.ss(bp - 4))); // SYS_Val
 		ax = (uint16_t)c.cpu.r[R_AX];
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
@@ -15134,7 +15134,7 @@ void DialogSpeakNpc(Ctx &c) {
 		ax = (uint16_t)((unsigned)c.argB(10) * 0x274);
 		if (c.rb(c.ss((uint16_t)(c.argW(4) + ax) + (uint16_t)((unsigned)c.rb(P(c.argW(8), c.argW(6))) * 0x3E)), 0x70F9) == 0x23) {
 			c.callFar(25, 0x0DF3, Args().p(c.ss(bp - 0x11A)).p(c.ss((uint16_t)((uint16_t)(c.argW(4) + (uint16_t)((unsigned)c.argB(10) * 0x274)) + (uint16_t)((unsigned)c.rb(P(c.argW(8), c.argW(6))) * 0x3E)) + 0x70F8)).w(3).w(1)); // SYS_Copy
-			c.callFar(25, 0x1BB7, Args().p(c.ss(bp - 0x11A)).p(c.ss(bp - 4))); // sub_25_1BB7
+			c.callFar(25, 0x1BB7, Args().p(c.ss(bp - 0x11A)).p(c.ss(bp - 4))); // SYS_Val
 			ax = (uint16_t)c.cpu.r[R_AX];
 			bx = (uint16_t)c.cpu.r[R_BX];
 			cx = (uint16_t)c.cpu.r[R_CX];
@@ -15145,7 +15145,7 @@ void DialogSpeakNpc(Ctx &c) {
 		ax = (uint16_t)((unsigned)c.argB(10) * 0x274);
 		if (c.rb(c.ss((uint16_t)(c.argW(4) + ax) + (uint16_t)((unsigned)c.rb(P(c.argW(8), c.argW(6))) * 0x3E)), 0x70FB) == 0x23) {
 			c.callFar(25, 0x0DF3, Args().p(c.ss(bp - 0x11A)).p(c.ss((uint16_t)((uint16_t)(c.argW(4) + (uint16_t)((unsigned)c.argB(10) * 0x274)) + (uint16_t)((unsigned)c.rb(P(c.argW(8), c.argW(6))) * 0x3E)) + 0x70F8)).w(5).w(1)); // SYS_Copy
-			c.callFar(25, 0x1BB7, Args().p(c.ss(bp - 0x11A)).p(c.ss(bp - 4))); // sub_25_1BB7
+			c.callFar(25, 0x1BB7, Args().p(c.ss(bp - 0x11A)).p(c.ss(bp - 4))); // SYS_Val
 			ax = (uint16_t)c.cpu.r[R_AX];
 			bx = (uint16_t)c.cpu.r[R_BX];
 			cx = (uint16_t)c.cpu.r[R_CX];
@@ -15306,8 +15306,8 @@ L_8FBB:
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_CX, cx); c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure sub_19_91CB   (19:91CB), derived by tools/decomp.py
-void sub_19_91CB(Ctx &c) {
+// procedure DialogShowOptions2   (19:91CB), derived by tools/decomp.py
+void DialogShowOptions2(Ctx &c) {
 	constexpr int SEG = 19;
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es;
@@ -15326,7 +15326,7 @@ void sub_19_91CB(Ctx &c) {
 	s12 = (ax & 0xFF00) | c.rb(c.ss(di), -0x14);
 	ax = (uint16_t)((uint16_t)((unsigned)(uint16_t)(c.rb(c.ss(bp), -1) - 1) * 0xF) + c.argW(12)) + 0xF;
 	c.callRegs(22, 0x0A4F, true, r, Args().w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x91C9)) /* " " */.w(s12).w(1).w(0).w((uint16_t)((unsigned)(uint16_t)(c.rb(c.ss(bp), -1) - 1) * 0xF) + c.argW(12)).w(0x27F).w(ax).w(1).w(0).w(0).w(0)); // DefineHotspot
-	c.callFar(24, 0x4C84, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // sub_24_4C84
+	c.callFar(24, 0x4C84, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // ObjectSetAnimModeE
 	bx = (uint16_t)c.cpu.r[R_BX];
 	cx = (uint16_t)c.cpu.r[R_CX];
 	si = (uint16_t)c.cpu.r[R_SI];
@@ -15342,7 +15342,7 @@ void sub_19_91CB(Ctx &c) {
 		di = c.rw(c.ss(c.argW(4)), 4);
 		c.callRegs(19, 0x843E, false, r, Args().w(s0).w(8).w(s2).p(c.ss(bp - 0x102)).p(c.ss((uint16_t)((uint16_t)(c.rw(c.ss(c.argW(4)), 4) + ax) + dx) + 0x2014)).w(di)); // DialogParseLine
 		c.callRegs(24, 0x494C, true, r, Args().w(s0).w(8).w(s2).p(c.ss(bp - 0x102)).w(0x3F)); // RenderText
-		c.callFar(24, 0x4C84, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // sub_24_4C84
+		c.callFar(24, 0x4C84, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // ObjectSetAnimModeE
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
@@ -15375,22 +15375,22 @@ void sub_19_9371(Ctx &c) {
 	ax = (ax & 0xFF00) | c.rb(c.ss(di), -0x13);
 	c.wb(c.ss(di), -0x14, ax & 0xFF);
 	if (c.rb(c.ss(di), 0xC)) {
-		c.callNear(19, 0x91CB, Args().w(0x13B).w((ax & 0xFF00) | c.rb(c.ss(di), 0xC)).p(c.ss(di - 6)).w(c.argW(4))); // sub_19_91CB
+		c.callNear(19, 0x91CB, Args().w(0x13B).w((ax & 0xFF00) | c.rb(c.ss(di), 0xC)).p(c.ss(di - 6)).w(c.argW(4))); // DialogShowOptions2
 		c.wb(c.ss(c.argW(4)), -0x14, (uint8_t)(c.rb(c.ss(c.argW(4)), -0x14) + 1));
 	}
 	di = c.argW(4);
 	if (c.rb(c.ss(di), 0xA)) {
-		c.callNear(19, 0x91CB, Args().w((uint16_t)((unsigned)c.rb(c.ss(di), -6) * 0xF) + 0x13E).w(((uint16_t)((uint16_t)((unsigned)c.rb(c.ss(di), -6) * 0xF) + 0x13E) & 0xFF00) | c.rb(c.ss(di), 0xA)).p(c.ss(di - 5)).w(c.argW(4))); // sub_19_91CB
+		c.callNear(19, 0x91CB, Args().w((uint16_t)((unsigned)c.rb(c.ss(di), -6) * 0xF) + 0x13E).w(((uint16_t)((uint16_t)((unsigned)c.rb(c.ss(di), -6) * 0xF) + 0x13E) & 0xFF00) | c.rb(c.ss(di), 0xA)).p(c.ss(di - 5)).w(c.argW(4))); // DialogShowOptions2
 		c.wb(c.ss(c.argW(4)), -0x14, (uint8_t)(c.rb(c.ss(c.argW(4)), -0x14) + 1));
 	}
 	di = c.argW(4);
 	if (c.rb(c.ss(di), 8)) {
-		c.callNear(19, 0x91CB, Args().w((uint16_t)((unsigned)(uint16_t)(c.rb(c.ss(di), -6) + c.rb(c.ss(di), -5)) * 0xF) + 0x141).w(((uint16_t)((uint16_t)((unsigned)(uint16_t)(c.rb(c.ss(di), -6) + c.rb(c.ss(di), -5)) * 0xF) + 0x141) & 0xFF00) | c.rb(c.ss(di), 8)).p(c.ss(di - 4)).w(c.argW(4))); // sub_19_91CB
+		c.callNear(19, 0x91CB, Args().w((uint16_t)((unsigned)(uint16_t)(c.rb(c.ss(di), -6) + c.rb(c.ss(di), -5)) * 0xF) + 0x141).w(((uint16_t)((uint16_t)((unsigned)(uint16_t)(c.rb(c.ss(di), -6) + c.rb(c.ss(di), -5)) * 0xF) + 0x141) & 0xFF00) | c.rb(c.ss(di), 8)).p(c.ss(di - 4)).w(c.argW(4))); // DialogShowOptions2
 		c.wb(c.ss(c.argW(4)), -0x14, (uint8_t)(c.rb(c.ss(c.argW(4)), -0x14) + 1));
 	}
 	di = c.argW(4);
 	if (c.rb(c.ss(di), 6)) {
-		c.callNear(19, 0x91CB, Args().w((uint16_t)((unsigned)(uint16_t)((uint16_t)(c.rb(c.ss(di), -6) + c.rb(c.ss(di), -5)) + c.rb(c.ss(di), -4)) * 0xF) + 0x144).w(((uint16_t)((uint16_t)((unsigned)(uint16_t)((uint16_t)(c.rb(c.ss(di), -6) + c.rb(c.ss(di), -5)) + c.rb(c.ss(di), -4)) * 0xF) + 0x144) & 0xFF00) | c.rb(c.ss(di), 6)).p(c.ss(di - 3)).w(c.argW(4))); // sub_19_91CB
+		c.callNear(19, 0x91CB, Args().w((uint16_t)((unsigned)(uint16_t)((uint16_t)(c.rb(c.ss(di), -6) + c.rb(c.ss(di), -5)) + c.rb(c.ss(di), -4)) * 0xF) + 0x144).w(((uint16_t)((uint16_t)((unsigned)(uint16_t)((uint16_t)(c.rb(c.ss(di), -6) + c.rb(c.ss(di), -5)) + c.rb(c.ss(di), -4)) * 0xF) + 0x144) & 0xFF00) | c.rb(c.ss(di), 6)).p(c.ss(di - 3)).w(c.argW(4))); // DialogShowOptions2
 		c.wb(c.ss(c.argW(4)), -0x14, (uint8_t)(c.rb(c.ss(c.argW(4)), -0x14) + 1));
 	}
 	c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) + 1));
@@ -15606,7 +15606,7 @@ void sub_19_9601(Ctx &c) {
 		if ((ax & 0xFF) <= c.rb(c.ss(bp), -0x20)) {
 			c.wb(c.ss(bp), -0x1F, ax & 0xFF);
 			for (;;) {
-				c.callFar(24, 0x1BB5, Args().p(c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -0x1F) * 0x377) + g_objects))); // sub_24_1BB5
+				c.callFar(24, 0x1BB5, Args().p(c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -0x1F) * 0x377) + g_objects))); // DrawObjectInset
 				ax = (uint16_t)c.cpu.r[R_AX];
 				dx = (uint16_t)c.cpu.r[R_DX];
 				bx = (uint16_t)c.cpu.r[R_BX];
@@ -16101,7 +16101,7 @@ L_A46F:
 		c.s8(0xFC39, 1);
 	}
 	if (c.g8(0xFC39)) {
-		c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(c.g8(0xFC39)).w(2)); // sub_24_4D6B
+		c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(c.g8(0xFC39)).w(2)); // ObjectSetAnimMode8
 		c.s8((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects + 0x352, 0);
 		c.s8((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects + 2, 3);
 	}
@@ -16159,7 +16159,7 @@ L_A46F:
 			es = c.rw(c.ss(bp), -4);
 			ax = c.rb(P(es, c.rw(c.ss(bp), -6)), 1);
 			c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 0x340, 1);
-			c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(c.rw(c.ss(bp), -4), c.rw(c.ss(bp), -6)), 1) * 0x377) + g_objects)).w(c.g8(0xFC39)).w(2)); // sub_24_4D6B
+			c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(c.rw(c.ss(bp), -4), c.rw(c.ss(bp), -6)), 1) * 0x377) + g_objects)).w(c.g8(0xFC39)).w(2)); // ObjectSetAnimMode8
 			es = c.rw(c.ss(bp), -4);
 			ax = c.rb(P(es, c.rw(c.ss(bp), -6)), 1);
 			c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 0x352, 0);
@@ -16740,8 +16740,8 @@ L_B0BC:
 	c.retB((uint8_t)ax);
 }
 
-// procedure sub_19_B0CF   (19:B0CF), derived by tools/decomp.py
-void sub_19_B0CF(Ctx &c) {
+// procedure DialogStripMarkers   (19:B0CF), derived by tools/decomp.py
+void DialogStripMarkers(Ctx &c) {
 	constexpr int SEG = 19;
 	uint16_t ax = (uint16_t)c.entryR[R_AX];
 	uint16_t bx = 0, cx = 0, dx = 0, si = 0, di = 0;
@@ -16779,7 +16779,7 @@ L_B0F6:
 	if ((int16_t)ax > 0) {
 		ax = (uint16_t)c.callFar(25, 0x0E60, Args().p(c.ss(bp - 0x202)).p(c.ss(bp - 0x100)).p(P(c.m.segSel[SEG], 0xB0CD)) /* "#" */.p(c.ss(bp - 0x100))); // SYS_Pos
 		c.callFar(25, 0x0DF3, Args().p(c.ss(bp - 0x202)).p(c.ss(bp - 0x100)).w(ax + 1).w(2)); // SYS_Copy
-		ax = (uint16_t)c.callFar(25, 0x1BB7, Args().p(c.ss(bp - 0x202)).p(c.ss(bp - 0x102))); // sub_25_1BB7
+		ax = (uint16_t)c.callFar(25, 0x1BB7, Args().p(c.ss(bp - 0x202)).p(c.ss(bp - 0x102))); // SYS_Val
 		c.wb(c.ss(c.argW(4)), 0x2E07, ax & 0xFF);
 		c.callFar(25, 0x0DF3, Args().p(c.ss(bp - 0x202)).p(c.ss(bp - 0x100)).w(1).w(c.rb(c.ss(bp), -0x100) - 3)); // SYS_Copy
 		c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x202)).p(c.ss(bp - 0x100)).w(0xFF)); // SYS_StrStore
@@ -16847,13 +16847,13 @@ void sub_19_B2DC(Ctx &c) {
 	dx = (uint16_t)((unsigned)c.rb(P(es, c.argW(6))) * 0x44);
 	ax = (uint16_t)((unsigned)c.argB(10) * 0x116);
 	di = c.argW(4);
-	c.callRegs(19, 0xB0CF, false, r, Args().w(s0).p(c.ds(g_hero)).p(c.ss(bp - 0x10C)).p(c.ss((uint16_t)((uint16_t)(c.argW(4) + ax) + dx) + 0x2CB0)).w(di)); // sub_19_B0CF
+	c.callRegs(19, 0xB0CF, false, r, Args().w(s0).p(c.ds(g_hero)).p(c.ss(bp - 0x10C)).p(c.ss((uint16_t)((uint16_t)(c.argW(4) + ax) + dx) + 0x2CB0)).w(di)); // DialogStripMarkers
 	c.callRegs(22, 0x52C2, true, r, Args().w(s0).p(c.ds(g_hero)).p(c.ss(bp - 0x10C)).w(0x3F)); // RenderTextLine
 	es = c.argW(8);
 	dx = (uint16_t)((unsigned)c.rb(P(es, c.argW(6))) * 0x44);
 	ax = (uint16_t)((unsigned)c.argB(10) * 0x116);
 	di = c.argW(4);
-	c.callRegs(19, 0xB0CF, false, r, Args().p(c.ss(bp - 0x10C)).p(c.ss((uint16_t)((uint16_t)(c.argW(4) + ax) + dx) + 0x2CB0)).w(di)); // sub_19_B0CF
+	c.callRegs(19, 0xB0CF, false, r, Args().p(c.ss(bp - 0x10C)).p(c.ss((uint16_t)((uint16_t)(c.argW(4) + ax) + dx) + 0x2CB0)).w(di)); // DialogStripMarkers
 	c.ww(c.ss(bp), -0xC, c.rb(c.ss(bp), -0x10C));
 	c.wb(P(c.argW(8), c.argW(6)), 0, (uint8_t)(c.rb(P(c.argW(8), c.argW(6))) + 1));
 	for (;;) {
@@ -16868,13 +16868,13 @@ void sub_19_B2DC(Ctx &c) {
 		dx = (uint16_t)((unsigned)c.rb(P(es, c.argW(6))) * 0x44);
 		ax = (uint16_t)((unsigned)c.argB(10) * 0x116);
 		di = c.argW(4);
-		c.callRegs(19, 0xB0CF, false, r, Args().w(s0).p(c.ds(g_hero)).p(c.ss(bp - 0x10C)).p(c.ss((uint16_t)((uint16_t)(c.argW(4) + ax) + dx) + 0x2CB0)).w(di)); // sub_19_B0CF
+		c.callRegs(19, 0xB0CF, false, r, Args().w(s0).p(c.ds(g_hero)).p(c.ss(bp - 0x10C)).p(c.ss((uint16_t)((uint16_t)(c.argW(4) + ax) + dx) + 0x2CB0)).w(di)); // DialogStripMarkers
 		c.callRegs(22, 0x52C2, true, r, Args().w(s0).p(c.ds(g_hero)).p(c.ss(bp - 0x10C)).w(0x3F)); // RenderTextLine
 		es = c.argW(8);
 		dx = (uint16_t)((unsigned)c.rb(P(es, c.argW(6))) * 0x44);
 		ax = (uint16_t)((unsigned)c.argB(10) * 0x116);
 		di = c.argW(4);
-		c.callRegs(19, 0xB0CF, false, r, Args().p(c.ss(bp - 0x10C)).p(c.ss((uint16_t)((uint16_t)(c.argW(4) + ax) + dx) + 0x2CB0)).w(di)); // sub_19_B0CF
+		c.callRegs(19, 0xB0CF, false, r, Args().p(c.ss(bp - 0x10C)).p(c.ss((uint16_t)((uint16_t)(c.argW(4) + ax) + dx) + 0x2CB0)).w(di)); // DialogStripMarkers
 		c.ww(c.ss(bp + (uint16_t)(c.rb(c.ss(bp), -1) << 1)), -0xE, c.rb(c.ss(bp), -0x10C));
 		c.wb(P(c.argW(8), c.argW(6)), 0, (uint8_t)(c.rb(P(c.argW(8), c.argW(6))) + 1));
 	}
@@ -17035,7 +17035,7 @@ void sub_19_B626(Ctx &c) {
 		}
 		c.s8((uint16_t)((unsigned)c.rb(P(c.rw(c.ss(bp), -2), c.rw(c.ss(bp), -4)), 1) * 0x377) + g_objects + 0x341, c.g8(0xFC39));
 		c.s8((uint16_t)((unsigned)c.rb(P(c.rw(c.ss(bp), -2), c.rw(c.ss(bp), -4)), 1) * 0x377) + g_objects + 0x340, 1);
-		c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(c.rw(c.ss(bp), -2), c.rw(c.ss(bp), -4)), 1) * 0x377) + g_objects)).w(c.g8(0xFC39)).w(2)); // sub_24_4D6B
+		c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(c.rw(c.ss(bp), -2), c.rw(c.ss(bp), -4)), 1) * 0x377) + g_objects)).w(c.g8(0xFC39)).w(2)); // ObjectSetAnimMode8
 		c.s8((uint16_t)((unsigned)c.rb(P(c.rw(c.ss(bp), -2), c.rw(c.ss(bp), -4)), 1) * 0x377) + g_objects + 0x352, c.g8(0x905A));
 		if (c.rw(P(c.rw(c.ss(bp), -2), c.rw(c.ss(bp), -4) + (uint16_t)(c.argB(8) << 4)), 0x3E)) {
 L_B816:
@@ -17065,7 +17065,7 @@ void sub_19_B854(Ctx &c) {
 			c.s8((uint16_t)((unsigned)c.g8((uint16_t)((unsigned)c.rb(c.ss(c.argW(4)), 0x2E06) * 0x72) + g_hotspotInfo + 0x811) * 0x377) + g_objects + 1, 1);
 		}
 		c.callFar(25, 0x0DF3, Args().p(c.ss(bp - 0x11A)).p(c.ss((uint16_t)((uint16_t)(c.argW(4) + (uint16_t)((unsigned)c.argB(10) * 0x15C)) + (uint16_t)((unsigned)c.rb(P(c.argW(8), c.argW(6))) * 0x44)) - 0x62A6)).w(2).w(1)); // SYS_Copy
-		c.callFar(25, 0x1BB7, Args().p(c.ss(bp - 0x11A)).p(c.ss(bp - 4))); // sub_25_1BB7
+		c.callFar(25, 0x1BB7, Args().p(c.ss(bp - 0x11A)).p(c.ss(bp - 4))); // SYS_Val
 		ax = (uint16_t)c.cpu.r[R_AX];
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
@@ -17083,7 +17083,7 @@ void sub_19_B854(Ctx &c) {
 		ax = (uint16_t)((unsigned)c.argB(10) * 0x15C);
 		if (c.rb(c.ss((uint16_t)(c.argW(4) + ax) + (uint16_t)((unsigned)c.rb(P(c.argW(8), c.argW(6))) * 0x44)), -0x62A5) == 0x23) {
 			c.callFar(25, 0x0DF3, Args().p(c.ss(bp - 0x11A)).p(c.ss((uint16_t)((uint16_t)(c.argW(4) + (uint16_t)((unsigned)c.argB(10) * 0x15C)) + (uint16_t)((unsigned)c.rb(P(c.argW(8), c.argW(6))) * 0x44)) - 0x62A6)).w(3).w(1)); // SYS_Copy
-			c.callFar(25, 0x1BB7, Args().p(c.ss(bp - 0x11A)).p(c.ss(bp - 4))); // sub_25_1BB7
+			c.callFar(25, 0x1BB7, Args().p(c.ss(bp - 0x11A)).p(c.ss(bp - 4))); // SYS_Val
 			ax = (uint16_t)c.cpu.r[R_AX];
 			bx = (uint16_t)c.cpu.r[R_BX];
 			cx = (uint16_t)c.cpu.r[R_CX];
@@ -17094,7 +17094,7 @@ void sub_19_B854(Ctx &c) {
 		ax = (uint16_t)((unsigned)c.argB(10) * 0x15C);
 		if (c.rb(c.ss((uint16_t)(c.argW(4) + ax) + (uint16_t)((unsigned)c.rb(P(c.argW(8), c.argW(6))) * 0x44)), -0x62A3) == 0x23) {
 			c.callFar(25, 0x0DF3, Args().p(c.ss(bp - 0x11A)).p(c.ss((uint16_t)((uint16_t)(c.argW(4) + (uint16_t)((unsigned)c.argB(10) * 0x15C)) + (uint16_t)((unsigned)c.rb(P(c.argW(8), c.argW(6))) * 0x44)) - 0x62A6)).w(5).w(1)); // SYS_Copy
-			c.callFar(25, 0x1BB7, Args().p(c.ss(bp - 0x11A)).p(c.ss(bp - 4))); // sub_25_1BB7
+			c.callFar(25, 0x1BB7, Args().p(c.ss(bp - 0x11A)).p(c.ss(bp - 4))); // SYS_Val
 			ax = (uint16_t)c.cpu.r[R_AX];
 			bx = (uint16_t)c.cpu.r[R_BX];
 			cx = (uint16_t)c.cpu.r[R_CX];
@@ -17118,7 +17118,7 @@ void sub_19_B854(Ctx &c) {
 	dx = (uint16_t)((unsigned)c.rb(P(es, c.argW(6))) * 0x44);
 	ax = (uint16_t)((unsigned)c.argB(10) * 0x15C);
 	di = c.argW(4);
-	c.callRegs(19, 0xB0CF, false, r, Args().w(s0).p(c.ds(s2)).p(c.ss(bp - 0x11A)).p(c.ss((uint16_t)((uint16_t)(c.argW(4) + ax) + dx) - 0x62A6)).w(di)); // sub_19_B0CF
+	c.callRegs(19, 0xB0CF, false, r, Args().w(s0).p(c.ds(s2)).p(c.ss(bp - 0x11A)).p(c.ss((uint16_t)((uint16_t)(c.argW(4) + ax) + dx) - 0x62A6)).w(di)); // DialogStripMarkers
 	ax = c.rb(c.ss(c.argW(4)), 0x2E06);
 	di = (uint16_t)((unsigned)ax * 0x72);
 	ax = (ax & 0xFF00) | c.g8(di + g_hotspotInfo + 0x810);
@@ -17127,7 +17127,7 @@ void sub_19_B854(Ctx &c) {
 	dx = (uint16_t)((unsigned)c.rb(P(es, c.argW(6))) * 0x44);
 	ax = (uint16_t)((unsigned)c.argB(10) * 0x15C);
 	di = c.argW(4);
-	c.callRegs(19, 0xB0CF, false, r, Args().p(c.ss(bp - 0x11A)).p(c.ss((uint16_t)((uint16_t)(c.argW(4) + ax) + dx) - 0x62A6)).w(di)); // sub_19_B0CF
+	c.callRegs(19, 0xB0CF, false, r, Args().p(c.ss(bp - 0x11A)).p(c.ss((uint16_t)((uint16_t)(c.argW(4) + ax) + dx) - 0x62A6)).w(di)); // DialogStripMarkers
 	c.ww(c.ss(bp + (uint16_t)(c.rb(c.ss(bp), -1) << 1)), -0x1C, c.rb(c.ss(bp), -0x11A));
 	c.wb(P(c.argW(8), c.argW(6)), 0, (uint8_t)(c.rb(P(c.argW(8), c.argW(6))) + 1));
 	for (;;) {
@@ -17143,7 +17143,7 @@ void sub_19_B854(Ctx &c) {
 		dx = (uint16_t)((unsigned)c.rb(P(es, c.argW(6))) * 0x44);
 		ax = (uint16_t)((unsigned)c.argB(10) * 0x15C);
 		di = c.argW(4);
-		c.callRegs(19, 0xB0CF, false, r, Args().w(s0).p(c.ds(s2)).p(c.ss(bp - 0x11A)).p(c.ss((uint16_t)((uint16_t)(c.argW(4) + ax) + dx) - 0x62A6)).w(di)); // sub_19_B0CF
+		c.callRegs(19, 0xB0CF, false, r, Args().w(s0).p(c.ds(s2)).p(c.ss(bp - 0x11A)).p(c.ss((uint16_t)((uint16_t)(c.argW(4) + ax) + dx) - 0x62A6)).w(di)); // DialogStripMarkers
 		ax = c.rb(c.ss(c.argW(4)), 0x2E06);
 		di = (uint16_t)((unsigned)ax * 0x72);
 		ax = (ax & 0xFF00) | c.g8(di + g_hotspotInfo + 0x810);
@@ -17152,7 +17152,7 @@ void sub_19_B854(Ctx &c) {
 		dx = (uint16_t)((unsigned)c.rb(P(es, c.argW(6))) * 0x44);
 		ax = (uint16_t)((unsigned)c.argB(10) * 0x15C);
 		di = c.argW(4);
-		c.callRegs(19, 0xB0CF, false, r, Args().p(c.ss(bp - 0x11A)).p(c.ss((uint16_t)((uint16_t)(c.argW(4) + ax) + dx) - 0x62A6)).w(di)); // sub_19_B0CF
+		c.callRegs(19, 0xB0CF, false, r, Args().p(c.ss(bp - 0x11A)).p(c.ss((uint16_t)((uint16_t)(c.argW(4) + ax) + dx) - 0x62A6)).w(di)); // DialogStripMarkers
 		c.ww(c.ss(bp + (uint16_t)(c.rb(c.ss(bp), -1) << 1)), -0x1C, c.rb(c.ss(bp), -0x11A));
 		c.wb(P(c.argW(8), c.argW(6)), 0, (uint8_t)(c.rb(P(c.argW(8), c.argW(6))) + 1));
 	}
@@ -17255,8 +17255,8 @@ L_BC4C:
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_CX, cx); c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure sub_19_BE5C   (19:BE5C), derived by tools/decomp.py
-void sub_19_BE5C(Ctx &c) {
+// procedure DialogShowOptions   (19:BE5C), derived by tools/decomp.py
+void DialogShowOptions(Ctx &c) {
 	constexpr int SEG = 19;
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es;
@@ -17269,13 +17269,13 @@ void sub_19_BE5C(Ctx &c) {
 	dx = (uint16_t)((unsigned)c.rb(c.ss(bp), -1) * 0x44);
 	ax = (uint16_t)((unsigned)c.argB(10) * 0x116);
 	di = c.rw(c.ss(c.argW(4)), 4);
-	c.callRegs(19, 0xB0CF, false, r, Args().w(s0).w(8).w(s2).p(c.ss(bp - 0x102)).p(c.ss((uint16_t)((uint16_t)(c.rw(c.ss(c.argW(4)), 4) + ax) + dx) + 0x2CB0)).w(di)); // sub_19_B0CF
+	c.callRegs(19, 0xB0CF, false, r, Args().w(s0).w(8).w(s2).p(c.ss(bp - 0x102)).p(c.ss((uint16_t)((uint16_t)(c.rw(c.ss(c.argW(4)), 4) + ax) + dx) + 0x2CB0)).w(di)); // DialogStripMarkers
 	c.callRegs(24, 0x494C, true, r, Args().w(s0).w(8).w(s2).p(c.ss(bp - 0x102)).w(0x3F)); // RenderText
 	di = c.argW(4);
 	s12 = (ax & 0xFF00) | c.rb(c.ss(di), -0x14);
 	ax = (uint16_t)((uint16_t)((unsigned)(uint16_t)(c.rb(c.ss(bp), -1) - 1) * 0xF) + c.argW(12)) + 0xF;
 	c.callRegs(22, 0x0A4F, true, r, Args().w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0xBE5A)) /* " " */.w(s12).w(1).w(0).w((uint16_t)((unsigned)(uint16_t)(c.rb(c.ss(bp), -1) - 1) * 0xF) + c.argW(12)).w(0x27F).w(ax).w(1).w(0).w(0).w(0)); // DefineHotspot
-	c.callFar(24, 0x4C84, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // sub_24_4C84
+	c.callFar(24, 0x4C84, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // ObjectSetAnimModeE
 	bx = (uint16_t)c.cpu.r[R_BX];
 	cx = (uint16_t)c.cpu.r[R_CX];
 	si = (uint16_t)c.cpu.r[R_SI];
@@ -17289,9 +17289,9 @@ void sub_19_BE5C(Ctx &c) {
 		dx = (uint16_t)((unsigned)c.rb(c.ss(bp), -1) * 0x44);
 		ax = (uint16_t)((unsigned)c.argB(10) * 0x116);
 		di = c.rw(c.ss(c.argW(4)), 4);
-		c.callRegs(19, 0xB0CF, false, r, Args().w(s0).w(8).w(s2).p(c.ss(bp - 0x102)).p(c.ss((uint16_t)((uint16_t)(c.rw(c.ss(c.argW(4)), 4) + ax) + dx) + 0x2CB0)).w(di)); // sub_19_B0CF
+		c.callRegs(19, 0xB0CF, false, r, Args().w(s0).w(8).w(s2).p(c.ss(bp - 0x102)).p(c.ss((uint16_t)((uint16_t)(c.rw(c.ss(c.argW(4)), 4) + ax) + dx) + 0x2CB0)).w(di)); // DialogStripMarkers
 		c.callRegs(24, 0x494C, true, r, Args().w(s0).w(8).w(s2).p(c.ss(bp - 0x102)).w(0x3F)); // RenderText
-		c.callFar(24, 0x4C84, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // sub_24_4C84
+		c.callFar(24, 0x4C84, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // ObjectSetAnimModeE
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
@@ -17324,22 +17324,22 @@ void sub_19_C002(Ctx &c) {
 	ax = (ax & 0xFF00) | c.rb(c.ss(di), -0x13);
 	c.wb(c.ss(di), -0x14, ax & 0xFF);
 	if (c.rb(c.ss(di), 0xC)) {
-		c.callNear(19, 0xBE5C, Args().w(0x13B).w((ax & 0xFF00) | c.rb(c.ss(di), 0xC)).p(c.ss(di - 6)).w(c.argW(4))); // sub_19_BE5C
+		c.callNear(19, 0xBE5C, Args().w(0x13B).w((ax & 0xFF00) | c.rb(c.ss(di), 0xC)).p(c.ss(di - 6)).w(c.argW(4))); // DialogShowOptions
 		c.wb(c.ss(c.argW(4)), -0x14, (uint8_t)(c.rb(c.ss(c.argW(4)), -0x14) + 1));
 	}
 	di = c.argW(4);
 	if (c.rb(c.ss(di), 0xA)) {
-		c.callNear(19, 0xBE5C, Args().w((uint16_t)((unsigned)c.rb(c.ss(di), -6) * 0xF) + 0x13E).w(((uint16_t)((uint16_t)((unsigned)c.rb(c.ss(di), -6) * 0xF) + 0x13E) & 0xFF00) | c.rb(c.ss(di), 0xA)).p(c.ss(di - 5)).w(c.argW(4))); // sub_19_BE5C
+		c.callNear(19, 0xBE5C, Args().w((uint16_t)((unsigned)c.rb(c.ss(di), -6) * 0xF) + 0x13E).w(((uint16_t)((uint16_t)((unsigned)c.rb(c.ss(di), -6) * 0xF) + 0x13E) & 0xFF00) | c.rb(c.ss(di), 0xA)).p(c.ss(di - 5)).w(c.argW(4))); // DialogShowOptions
 		c.wb(c.ss(c.argW(4)), -0x14, (uint8_t)(c.rb(c.ss(c.argW(4)), -0x14) + 1));
 	}
 	di = c.argW(4);
 	if (c.rb(c.ss(di), 8)) {
-		c.callNear(19, 0xBE5C, Args().w((uint16_t)((unsigned)(uint16_t)(c.rb(c.ss(di), -6) + c.rb(c.ss(di), -5)) * 0xF) + 0x141).w(((uint16_t)((uint16_t)((unsigned)(uint16_t)(c.rb(c.ss(di), -6) + c.rb(c.ss(di), -5)) * 0xF) + 0x141) & 0xFF00) | c.rb(c.ss(di), 8)).p(c.ss(di - 4)).w(c.argW(4))); // sub_19_BE5C
+		c.callNear(19, 0xBE5C, Args().w((uint16_t)((unsigned)(uint16_t)(c.rb(c.ss(di), -6) + c.rb(c.ss(di), -5)) * 0xF) + 0x141).w(((uint16_t)((uint16_t)((unsigned)(uint16_t)(c.rb(c.ss(di), -6) + c.rb(c.ss(di), -5)) * 0xF) + 0x141) & 0xFF00) | c.rb(c.ss(di), 8)).p(c.ss(di - 4)).w(c.argW(4))); // DialogShowOptions
 		c.wb(c.ss(c.argW(4)), -0x14, (uint8_t)(c.rb(c.ss(c.argW(4)), -0x14) + 1));
 	}
 	di = c.argW(4);
 	if (c.rb(c.ss(di), 6)) {
-		c.callNear(19, 0xBE5C, Args().w((uint16_t)((unsigned)(uint16_t)((uint16_t)(c.rb(c.ss(di), -6) + c.rb(c.ss(di), -5)) + c.rb(c.ss(di), -4)) * 0xF) + 0x144).w(((uint16_t)((uint16_t)((unsigned)(uint16_t)((uint16_t)(c.rb(c.ss(di), -6) + c.rb(c.ss(di), -5)) + c.rb(c.ss(di), -4)) * 0xF) + 0x144) & 0xFF00) | c.rb(c.ss(di), 6)).p(c.ss(di - 3)).w(c.argW(4))); // sub_19_BE5C
+		c.callNear(19, 0xBE5C, Args().w((uint16_t)((unsigned)(uint16_t)((uint16_t)(c.rb(c.ss(di), -6) + c.rb(c.ss(di), -5)) + c.rb(c.ss(di), -4)) * 0xF) + 0x144).w(((uint16_t)((uint16_t)((unsigned)(uint16_t)((uint16_t)(c.rb(c.ss(di), -6) + c.rb(c.ss(di), -5)) + c.rb(c.ss(di), -4)) * 0xF) + 0x144) & 0xFF00) | c.rb(c.ss(di), 6)).p(c.ss(di - 3)).w(c.argW(4))); // DialogShowOptions
 		c.wb(c.ss(c.argW(4)), -0x14, (uint8_t)(c.rb(c.ss(c.argW(4)), -0x14) + 1));
 	}
 	c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) + 1));
@@ -17547,7 +17547,7 @@ void sub_19_C292(Ctx &c) {
 	if ((ax & 0xFF) <= c.rb(c.ss(bp), -0x20)) {
 		c.wb(c.ss(bp), -0x1F, ax & 0xFF);
 		for (;;) {
-			c.callFar(24, 0x1BB5, Args().p(c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -0x1F) * 0x377) + g_objects))); // sub_24_1BB5
+			c.callFar(24, 0x1BB5, Args().p(c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -0x1F) * 0x377) + g_objects))); // DrawObjectInset
 			ax = (uint16_t)c.cpu.r[R_AX];
 			dx = (uint16_t)c.cpu.r[R_DX];
 			bx = (uint16_t)c.cpu.r[R_BX];
@@ -18031,7 +18031,7 @@ L_D05B:
 		c.s8(0xFC39, 1);
 	}
 	if (c.g8(0xFC39)) {
-		c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(c.g8(0xFC39)).w(2)); // sub_24_4D6B
+		c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(c.g8(0xFC39)).w(2)); // ObjectSetAnimMode8
 		c.s8((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects + 0x352, 0);
 		c.s8((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects + 2, 3);
 	}
@@ -18089,7 +18089,7 @@ L_D05B:
 			es = c.rw(c.ss(bp), -4);
 			ax = c.rb(P(es, c.rw(c.ss(bp), -6)), 1);
 			c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 0x340, 1);
-			c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(c.rw(c.ss(bp), -4), c.rw(c.ss(bp), -6)), 1) * 0x377) + g_objects)).w(c.g8(0xFC39)).w(2)); // sub_24_4D6B
+			c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(c.rw(c.ss(bp), -4), c.rw(c.ss(bp), -6)), 1) * 0x377) + g_objects)).w(c.g8(0xFC39)).w(2)); // ObjectSetAnimMode8
 			es = c.rw(c.ss(bp), -4);
 			ax = c.rb(P(es, c.rw(c.ss(bp), -6)), 1);
 			c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 0x352, 0);
@@ -18549,7 +18549,7 @@ void sub_20_0790(Ctx &c) {
 	uint16_t ds = c.cpu.s[S_DS].sel;
 	uint16_t t1 = 0;
 	ax = (ax & 0xFF) | 0xF00;
-	c.callRegs(20, 0x0D83, false, r); // sub_20_0D83
+	c.callRegs(20, 0x0D83, false, r); // CrtVideoInt
 	if ((ax & 0xFF) != 7) {
 		if ((ax & 0xFF) > 3) {
 			ax = 3;
@@ -18559,7 +18559,7 @@ void sub_20_0790(Ctx &c) {
 	c.callRegs(20, 0x0851, false, r); // sub_20_0851
 	ax = (ax & 0xFF) | 0x800;
 	bx &= 0xFF;
-	c.callRegs(20, 0x0D83, false, r); // sub_20_0D83
+	c.callRegs(20, 0x0D83, false, r); // CrtVideoInt
 	ax = (ax >> 8) & 0x7F;
 	c.s8(g_input - 4, ax & 0xFF);
 	c.s8(0xFC50, ax & 0xFF);
@@ -18575,7 +18575,7 @@ void sub_20_0790(Ctx &c) {
 	bx = (bx & 0xFF00) | c.rb(P(es, di));
 	ax = 0xFFE4;
 	dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-	c.callRegs(20, 0x0A35, false, r); // sub_20_0A35
+	c.callRegs(20, 0x0A35, false, r); // DelayLoop
 	ax ^= 0xFFFF;
 	dx ^= 0xFFFF;
 	cx = 0x37;
@@ -18608,24 +18608,24 @@ void sub_20_0804(Ctx &c) {
 	}
 	s0 = ax;
 	ax &= 0xFF;
-	c.callRegs(20, 0x0D83, false, r, Args().w(s0)); // sub_20_0D83
+	c.callRegs(20, 0x0D83, false, r, Args().w(s0)); // CrtVideoInt
 	ax = (s0 & 0xFF) | (uint16_t)((s0 >> 8) << 8);
 	if (ax >> 8) {
 		ax = 0x1112;
 		bx &= 0xFF00;
-		c.callRegs(20, 0x0D83, false, r); // sub_20_0D83
+		c.callRegs(20, 0x0D83, false, r); // CrtVideoInt
 		ax = 0x1130;
 		bx &= 0xFF;
 		dx &= 0xFF00;
-		c.callRegs(20, 0x0D83, false, r); // sub_20_0D83
+		c.callRegs(20, 0x0D83, false, r); // CrtVideoInt
 		if ((dx & 0xFF) == 0x2A) {
 			c.wb(P(es, 0x87), 0, c.rb(P(es, 0x87)) | 1);
 			ax = 0x100;
 			cx = 0x600;
-			c.callRegs(20, 0x0D83, false, r); // sub_20_0D83
+			c.callRegs(20, 0x0D83, false, r); // CrtVideoInt
 			ax = (ax & 0xFF) | 0x1200;
 			bx = (bx & 0xFF00) | 0x20;
-			c.callRegs(20, 0x0D83, false, r); // sub_20_0D83
+			c.callRegs(20, 0x0D83, false, r); // CrtVideoInt
 		}
 	}
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.loadSeg(S_ES, es);
@@ -18637,12 +18637,12 @@ void sub_20_0851(Ctx &c) {
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	uint16_t s0 = 0;
 	ax = (ax & 0xFF) | 0xF00;
-	c.callRegs(20, 0x0D83, false, r); // sub_20_0D83
+	c.callRegs(20, 0x0D83, false, r); // CrtVideoInt
 	s0 = ax;
 	ax = 0x1130;
 	bx &= 0xFF;
 	dx &= 0xFF00;
-	c.callRegs(20, 0x0D83, false, r, Args().w(s0)); // sub_20_0D83
+	c.callRegs(20, 0x0D83, false, r, Args().w(s0)); // CrtVideoInt
 	ax = s0;
 	cx &= 0xFF00;
 	dx &= 0xFF;
@@ -18691,8 +18691,8 @@ void sub_20_0AAB(Ctx &c) {
 	c.wb(P(c.argW(8), c.argW(6)), 0x30, 0);
 }
 
-// procedure sub_20_0D83   (20:0D83), derived by tools/decomp.py
-void sub_20_0D83(Ctx &c) {
+// procedure CrtVideoInt   (20:0D83), derived by tools/decomp.py
+void CrtVideoInt(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	uint16_t s0 = 0, s1 = 0, s3 = 0;
@@ -19015,7 +19015,7 @@ void AllocBuffers(Ctx &c) {
 void sub_21_31A1(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
-	ax = (ax & 0xFF00) | c.g8(0xFC46);
+	ax = (ax & 0xFF00) | c.g8(g_introStep);
 	if ((ax & 0xFF) != 1) {
 		if ((ax & 0xFF) != 2) {
 			if ((ax & 0xFF) != 3) {
@@ -19037,41 +19037,41 @@ void sub_21_31A1(Ctx &c) {
 																			if ((ax & 0xFF) != 0x13) {
 																				if ((ax & 0xFF) != 0xFF) {
 L_338F:
-																					if (c.g8(0xFC46) < 0x14) {
-																						c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
+																					if (c.g8(g_introStep) < 0x14) {
+																						c.s8(g_introStep, (uint8_t)(c.g8(g_introStep) + 1));
 																					}
-																					if (c.g8(0xFC46) >= 0x14) {
-																						c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // sub_24_16D0
+																					if (c.g8(g_introStep) >= 0x14) {
+																						c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // DrawObjectToScreen
 																						dx = (uint16_t)c.cpu.r[R_DX];
 																						bx = (uint16_t)c.cpu.r[R_BX];
 																						cx = (uint16_t)c.cpu.r[R_CX];
 																						si = (uint16_t)c.cpu.r[R_SI];
-																						if (c.g8(0xFC46) == 0x14) {
+																						if (c.g8(g_introStep) == 0x14) {
 																							c.s8(g_objects + 0x6B7, (uint8_t)(c.g8(g_objects + 0x6B7) + 1));
 																						}
-																						if (c.g8(0xFC46) == 0x16) {
+																						if (c.g8(g_introStep) == 0x16) {
 																							c.s8(g_objects + 0x6B7, (uint8_t)(c.g8(g_objects + 0x6B7) - 1));
 																						}
 																						if (!c.g8(g_objects + 0x6B7)) {
 																							c.s8(g_objects + 0x6B7, 0x12);
-																							c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // sub_24_16D0
+																							c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // DrawObjectToScreen
 																							ax = (uint16_t)c.cpu.r[R_AX];
 																							dx = (uint16_t)c.cpu.r[R_DX];
 																							bx = (uint16_t)c.cpu.r[R_BX];
 																							cx = (uint16_t)c.cpu.r[R_CX];
 																							si = (uint16_t)c.cpu.r[R_SI];
-																							c.s8(0xFC46, 0xFF);
+																							c.s8(g_introStep, 0xFF);
 																							di = 0x39AA;
 																							c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x12)); // SpriteSetFree
 																							c.s8(g_leaveRoom, 1);
 																						}
 																						if (c.g8(g_objects + 0x6B7) == 0x11) {
-																							c.s8(0xFC46, 0x15);
+																							c.s8(g_introStep, 0x15);
 																							c.s8(g_objects + 0x6B7, 0x11);
 																						}
 																						if (c.g16(g_timerTicks) > 0x531) {
-																							if (c.g8(0xFC46) != 0xFF) {
-																								c.s8(0xFC46, 0x16);
+																							if (c.g8(g_introStep) != 0xFF) {
+																								c.s8(g_introStep, 0x16);
 																							}
 																						}
 																					}
@@ -19181,7 +19181,7 @@ L_338F:
 void sub_21_3414(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
-	ax = (ax & 0xFF00) | c.g8(0xFC46);
+	ax = (ax & 0xFF00) | c.g8(g_introStep);
 	if ((ax & 0xFF) != 1) {
 		if ((ax & 0xFF) != 2) {
 			if ((ax & 0xFF) != 3) {
@@ -19203,41 +19203,41 @@ void sub_21_3414(Ctx &c) {
 																			if ((ax & 0xFF) != 0x13) {
 																				if ((ax & 0xFF) != 0xFF) {
 L_3602:
-																					if (c.g8(0xFC46) < 0x14) {
-																						c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
+																					if (c.g8(g_introStep) < 0x14) {
+																						c.s8(g_introStep, (uint8_t)(c.g8(g_introStep) + 1));
 																					}
-																					if (c.g8(0xFC46) >= 0x14) {
-																						c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // sub_24_16D0
+																					if (c.g8(g_introStep) >= 0x14) {
+																						c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // DrawObjectToScreen
 																						dx = (uint16_t)c.cpu.r[R_DX];
 																						bx = (uint16_t)c.cpu.r[R_BX];
 																						cx = (uint16_t)c.cpu.r[R_CX];
 																						si = (uint16_t)c.cpu.r[R_SI];
-																						if (c.g8(0xFC46) == 0x14) {
+																						if (c.g8(g_introStep) == 0x14) {
 																							c.s8(g_objects + 0x6B7, (uint8_t)(c.g8(g_objects + 0x6B7) + 1));
 																						}
-																						if (c.g8(0xFC46) == 0x16) {
+																						if (c.g8(g_introStep) == 0x16) {
 																							c.s8(g_objects + 0x6B7, (uint8_t)(c.g8(g_objects + 0x6B7) - 1));
 																						}
 																						if (!c.g8(g_objects + 0x6B7)) {
 																							c.s8(g_objects + 0x6B7, 0x12);
-																							c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // sub_24_16D0
+																							c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // DrawObjectToScreen
 																							ax = (uint16_t)c.cpu.r[R_AX];
 																							dx = (uint16_t)c.cpu.r[R_DX];
 																							bx = (uint16_t)c.cpu.r[R_BX];
 																							cx = (uint16_t)c.cpu.r[R_CX];
 																							si = (uint16_t)c.cpu.r[R_SI];
-																							c.s8(0xFC46, 0xFF);
+																							c.s8(g_introStep, 0xFF);
 																							di = 0x39AA;
 																							c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x12)); // SpriteSetFree
 																							c.s8(g_leaveRoom, 1);
 																						}
 																						if (c.g8(g_objects + 0x6B7) == 0x11) {
-																							c.s8(0xFC46, 0x15);
+																							c.s8(g_introStep, 0x15);
 																							c.s8(g_objects + 0x6B7, 0x11);
 																						}
 																						if (c.g16(g_timerTicks) > 0x713) {
-																							if (c.g8(0xFC46) != 0xFF) {
-																								c.s8(0xFC46, 0x16);
+																							if (c.g8(g_introStep) != 0xFF) {
+																								c.s8(g_introStep, 0x16);
 																							}
 																						}
 																					}
@@ -19347,7 +19347,7 @@ L_3602:
 void sub_21_3687(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
-	ax = (ax & 0xFF00) | c.g8(0xFC46);
+	ax = (ax & 0xFF00) | c.g8(g_introStep);
 	if ((ax & 0xFF) != 1) {
 		if ((ax & 0xFF) != 2) {
 			if ((ax & 0xFF) != 3) {
@@ -19369,41 +19369,41 @@ void sub_21_3687(Ctx &c) {
 																			if ((ax & 0xFF) != 0x13) {
 																				if ((ax & 0xFF) != 0xFF) {
 L_3875:
-																					if (c.g8(0xFC46) < 0x14) {
-																						c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
+																					if (c.g8(g_introStep) < 0x14) {
+																						c.s8(g_introStep, (uint8_t)(c.g8(g_introStep) + 1));
 																					}
-																					if (c.g8(0xFC46) >= 0x14) {
-																						c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // sub_24_16D0
+																					if (c.g8(g_introStep) >= 0x14) {
+																						c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // DrawObjectToScreen
 																						dx = (uint16_t)c.cpu.r[R_DX];
 																						bx = (uint16_t)c.cpu.r[R_BX];
 																						cx = (uint16_t)c.cpu.r[R_CX];
 																						si = (uint16_t)c.cpu.r[R_SI];
-																						if (c.g8(0xFC46) == 0x14) {
+																						if (c.g8(g_introStep) == 0x14) {
 																							c.s8(g_objects + 0x6B7, (uint8_t)(c.g8(g_objects + 0x6B7) + 1));
 																						}
-																						if (c.g8(0xFC46) == 0x16) {
+																						if (c.g8(g_introStep) == 0x16) {
 																							c.s8(g_objects + 0x6B7, (uint8_t)(c.g8(g_objects + 0x6B7) - 1));
 																						}
 																						if (!c.g8(g_objects + 0x6B7)) {
 																							c.s8(g_objects + 0x6B7, 0x12);
-																							c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // sub_24_16D0
+																							c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // DrawObjectToScreen
 																							ax = (uint16_t)c.cpu.r[R_AX];
 																							dx = (uint16_t)c.cpu.r[R_DX];
 																							bx = (uint16_t)c.cpu.r[R_BX];
 																							cx = (uint16_t)c.cpu.r[R_CX];
 																							si = (uint16_t)c.cpu.r[R_SI];
-																							c.s8(0xFC46, 0xFF);
+																							c.s8(g_introStep, 0xFF);
 																							di = 0x39AA;
 																							c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x12)); // SpriteSetFree
 																							c.s8(g_leaveRoom, 1);
 																						}
 																						if (c.g8(g_objects + 0x6B7) == 0x11) {
-																							c.s8(0xFC46, 0x15);
+																							c.s8(g_introStep, 0x15);
 																							c.s8(g_objects + 0x6B7, 0x11);
 																						}
 																						if (c.g16(g_timerTicks) > 0x9E4) {
-																							if (c.g8(0xFC46) != 0xFF) {
-																								c.s8(0xFC46, 0x16);
+																							if (c.g8(g_introStep) != 0xFF) {
+																								c.s8(g_introStep, 0x16);
 																							}
 																						}
 																					}
@@ -19513,7 +19513,7 @@ L_3875:
 void sub_21_38FA(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
-	ax = (ax & 0xFF00) | c.g8(0xFC46);
+	ax = (ax & 0xFF00) | c.g8(g_introStep);
 	if ((ax & 0xFF) != 1) {
 		if ((ax & 0xFF) != 2) {
 			if ((ax & 0xFF) != 3) {
@@ -19535,41 +19535,41 @@ void sub_21_38FA(Ctx &c) {
 																			if ((ax & 0xFF) != 0x13) {
 																				if ((ax & 0xFF) != 0xFF) {
 L_3AE8:
-																					if (c.g8(0xFC46) < 0x14) {
-																						c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
+																					if (c.g8(g_introStep) < 0x14) {
+																						c.s8(g_introStep, (uint8_t)(c.g8(g_introStep) + 1));
 																					}
-																					if (c.g8(0xFC46) >= 0x14) {
-																						c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // sub_24_16D0
+																					if (c.g8(g_introStep) >= 0x14) {
+																						c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // DrawObjectToScreen
 																						dx = (uint16_t)c.cpu.r[R_DX];
 																						bx = (uint16_t)c.cpu.r[R_BX];
 																						cx = (uint16_t)c.cpu.r[R_CX];
 																						si = (uint16_t)c.cpu.r[R_SI];
-																						if (c.g8(0xFC46) == 0x14) {
+																						if (c.g8(g_introStep) == 0x14) {
 																							c.s8(g_objects + 0x6B7, (uint8_t)(c.g8(g_objects + 0x6B7) + 1));
 																						}
-																						if (c.g8(0xFC46) == 0x16) {
+																						if (c.g8(g_introStep) == 0x16) {
 																							c.s8(g_objects + 0x6B7, (uint8_t)(c.g8(g_objects + 0x6B7) - 1));
 																						}
 																						if (!c.g8(g_objects + 0x6B7)) {
 																							c.s8(g_objects + 0x6B7, 0x12);
-																							c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // sub_24_16D0
+																							c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // DrawObjectToScreen
 																							ax = (uint16_t)c.cpu.r[R_AX];
 																							dx = (uint16_t)c.cpu.r[R_DX];
 																							bx = (uint16_t)c.cpu.r[R_BX];
 																							cx = (uint16_t)c.cpu.r[R_CX];
 																							si = (uint16_t)c.cpu.r[R_SI];
-																							c.s8(0xFC46, 0xFF);
+																							c.s8(g_introStep, 0xFF);
 																							di = 0x39AA;
 																							c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x12)); // SpriteSetFree
 																							c.s8(g_leaveRoom, 1);
 																						}
 																						if (c.g8(g_objects + 0x6B7) == 0x11) {
-																							c.s8(0xFC46, 0x15);
+																							c.s8(g_introStep, 0x15);
 																							c.s8(g_objects + 0x6B7, 0x11);
 																						}
 																						if (c.g16(g_timerTicks) > 0xF3A) {
-																							if (c.g8(0xFC46) != 0xFF) {
-																								c.s8(0xFC46, 0x16);
+																							if (c.g8(g_introStep) != 0xFF) {
+																								c.s8(g_introStep, 0x16);
 																							}
 																						}
 																					}
@@ -19689,17 +19689,17 @@ void sub_21_3B6D(Ctx &c) {
 	uint16_t t1 = 0, t2 = 0;
 	uint8_t l1 = 0;
 	if (c.g8(0xFBF4)) {
-		if ((int16_t)(uint16_t)(c.g8(0xFC47) + 6) >= 0x3F) {
+		if ((int16_t)(uint16_t)(c.g8(g_introStep + 1) + 6) >= 0x3F) {
 			c.s8(0xFBF4, 0);
-			c.s8(0xFC47, 0x3F);
+			c.s8(g_introStep + 1, 0x3F);
 		} else {
-			c.s8(0xFC47, (uint8_t)(c.g8(0xFC47) + 6));
+			c.s8(g_introStep + 1, (uint8_t)(c.g8(g_introStep + 1) + 6));
 		}
 		l1 = 1;
 		for (;;) {
 			dx = l1;
 			ax = c.g8((uint16_t)((uint16_t)((uint16_t)(c.argB(6) << 1) + c.argB(6)) + dx) + g_palette - 1);
-			t1 = c.g8(0xFC47);
+			t1 = c.g8(g_introStep + 1);
 			{ uint32_t p = (uint32_t)ax * t1; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
 			dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
 			t2 = 0x3F;
@@ -19709,7 +19709,7 @@ void sub_21_3B6D(Ctx &c) {
 			l1++;
 		}
 		c.callFar(5, 0x36A9, Args().p(c.ds(g_fadePal))); // SetDacPalette
-		c.callFar(24, 0x16D0, Args().p(c.ds((uint16_t)((unsigned)(uint16_t)(c.argB(6) - 0xF7) * 0x377) + g_objects))); // sub_24_16D0
+		c.callFar(24, 0x16D0, Args().p(c.ds((uint16_t)((unsigned)(uint16_t)(c.argB(6) - 0xF7) * 0x377) + g_objects))); // DrawObjectToScreen
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
 		bx = (uint16_t)c.cpu.r[R_BX];
@@ -19718,11 +19718,11 @@ void sub_21_3B6D(Ctx &c) {
 		di = (uint16_t)c.cpu.r[R_DI];
 	} else {
 		c.s16(g_frameCounter, c.g16(g_frameCounter) + 1);
-		if (c.g8(0xFC46) == 6) {
-			c.s8(0xFC46, 7);
+		if (c.g8(g_introStep) == 6) {
+			c.s8(g_introStep, 7);
 		}
 		if (c.g16(g_frameCounter) == 0xB) {
-			c.s8(0xFC46, 9);
+			c.s8(g_introStep, 9);
 			ax = 0;
 			c.s16(g_frameCounter, 0);
 		}
@@ -19744,18 +19744,18 @@ void sub_21_3C37(Ctx &c) {
 	uint16_t t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 	uint8_t l1 = 0;
 	if (c.g8(0xFBF4)) {
-		if (c.g8(0xFC47) < 6) {
-			c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0xDDC))); // sub_24_16D0
-			c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x1153))); // sub_24_16D0
+		if (c.g8(g_introStep + 1) < 6) {
+			c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0xDDC))); // DrawObjectToScreen
+			c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x1153))); // DrawObjectToScreen
 			c.s8(0xFBF4, 0);
-			c.s8(0xFC47, 0);
-			c.s8(0xFC46, 0xA);
+			c.s8(g_introStep + 1, 0);
+			c.s8(g_introStep, 0xA);
 		} else {
-			c.s8(0xFC47, (uint8_t)(c.g8(0xFC47) - 6));
+			c.s8(g_introStep + 1, (uint8_t)(c.g8(g_introStep + 1) - 6));
 		}
 		l1 = 1;
 		for (;;) {
-			dx = c.g8(0xFC47);
+			dx = c.g8(g_introStep + 1);
 			ax = c.g8(l1 + g_palette + 0x2E7);
 			t1 = dx;
 			{ uint32_t p = (uint32_t)ax * t1; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
@@ -19763,7 +19763,7 @@ void sub_21_3C37(Ctx &c) {
 			t2 = 0x3F;
 			{ int32_t n = (int32_t)(((uint32_t)dx << 16) | ax); ax = (uint16_t)(n / (int16_t)t2); dx = (uint16_t)(n % (int16_t)t2); }
 			c.s8(l1 + 0xA01, ax & 0xFF);
-			dx = c.g8(0xFC47);
+			dx = c.g8(g_introStep + 1);
 			ax = c.g8(l1 + g_palette + 0x2EA);
 			t3 = dx;
 			{ uint32_t p = (uint32_t)ax * t3; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
@@ -19785,21 +19785,21 @@ void sub_21_3C37(Ctx &c) {
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
-// procedure sub_21_3CE3   (21:3CE3), derived by tools/decomp.py
-void sub_21_3CE3(Ctx &c) {
+// procedure IntroScene   (21:3CE3), derived by tools/decomp.py
+void IntroScene(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
-	ax = (ax & 0xFF00) | c.g8(0xFC46);
+	ax = (ax & 0xFF00) | c.g8(g_introStep);
 	if ((ax & 0xFF) != 1) {
 		if ((ax & 0xFF) != 2) {
 			if ((ax & 0xFF) != 3) {
 				if ((ax & 0xFF) != 4) {
 					if ((ax & 0xFF) != 0xFF) {
 L_3D69:
-						if (c.g8(0xFC46) < 5) {
-							c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
+						if (c.g8(g_introStep) < 5) {
+							c.s8(g_introStep, (uint8_t)(c.g8(g_introStep) + 1));
 						}
-						ax = (ax & 0xFF00) | c.g8(0xFC46);
+						ax = (ax & 0xFF00) | c.g8(g_introStep);
 						if ((ax & 0xFF) != 5) {
 							if ((ax & 0xFF) != 6) {
 								if ((ax & 0xFF) != 7) {
@@ -19811,7 +19811,7 @@ L_3D69:
 												di = 0x3D21;
 												c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(g_hero)).w(1)); // SpriteSetFree
 												c.s8(g_leaveRoom, 1);
-												c.s8(0xFC46, 0xFF);
+												c.s8(g_introStep, 0xFF);
 											}
 										} else {
 											c.s8(0xFBF4, 1);
@@ -19830,7 +19830,7 @@ L_3D69:
 									}
 								} else {
 									c.s8(0xFBF4, 1);
-									c.s8(0xFC47, 0);
+									c.s8(g_introStep + 1, 0);
 									c.s8(g_palette + 0x2EB, 0x3B);
 									c.s8(g_palette + 0x2EC, 0x1C);
 									c.s8(g_palette + 0x2ED, 0);
@@ -19840,7 +19840,7 @@ L_3D69:
 									bx = (uint16_t)c.cpu.r[R_BX];
 									cx = (uint16_t)c.cpu.r[R_CX];
 									si = (uint16_t)c.cpu.r[R_SI];
-									c.s8(0xFC46, 8);
+									c.s8(g_introStep, 8);
 								}
 							} else {
 								c.callFar(21, 0x3B6D, Args().w(0xFFF8)); // sub_21_3B6D
@@ -19860,8 +19860,8 @@ L_3D69:
 							cx = (uint16_t)c.cpu.r[R_CX];
 							si = (uint16_t)c.cpu.r[R_SI];
 							c.s8(0xFBF4, 1);
-							c.s8(0xFC47, 0);
-							c.s8(0xFC46, 6);
+							c.s8(g_introStep + 1, 0);
+							c.s8(g_introStep, 6);
 						}
 					}
 				} else {
@@ -19895,21 +19895,21 @@ L_3D69:
 	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
-// procedure sub_21_3E4D   (21:3E4D), derived by tools/decomp.py
-void sub_21_3E4D(Ctx &c) {
+// procedure IntroFrame   (21:3E4D), derived by tools/decomp.py
+void IntroFrame(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es;
-	ax = (ax & 0xFF00) | c.g8(0xFC46);
+	ax = (ax & 0xFF00) | c.g8(g_introStep);
 	if ((ax & 0xFF) != 1) {
 		if ((ax & 0xFF) != 2) {
 			if ((ax & 0xFF) != 3) {
 				if ((ax & 0xFF) != 4) {
 					if ((ax & 0xFF) != 0xFF) {
 L_3ED3:
-						if (c.g8(0xFC46) < 5) {
-							c.s8(0xFC46, (uint8_t)(c.g8(0xFC46) + 1));
+						if (c.g8(g_introStep) < 5) {
+							c.s8(g_introStep, (uint8_t)(c.g8(g_introStep) + 1));
 						}
-						ax = (ax & 0xFF00) | c.g8(0xFC46);
+						ax = (ax & 0xFF00) | c.g8(g_introStep);
 						if ((ax & 0xFF) != 5) {
 							if ((ax & 0xFF) != 6) {
 								if ((ax & 0xFF) != 7) {
@@ -19922,40 +19922,40 @@ L_3ED3:
 												c.callRegs(24, 0x3D65, true, r, Args().p(c.ds(g_hero)).w(1)); // SpriteSetFree
 												c.s16(g_timerTicks, c.g16(g_timerTicks) + 0x3E8);
 												c.s8(g_leaveRoom, 1);
-												c.s8(0xFC46, 0xFF);
+												c.s8(g_introStep, 0xFF);
 											}
 										} else {
 											c.s8(0xFBF4, 1);
-											c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0xDDC))); // sub_24_16D0
-											c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x1153))); // sub_24_16D0
+											c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0xDDC))); // DrawObjectToScreen
+											c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x1153))); // DrawObjectToScreen
 											cx = (uint16_t)c.cpu.r[R_CX];
-											c.s8(0xFC46, 0xA);
+											c.s8(g_introStep, 0xA);
 										}
 									} else {
 										c.s16(g_frameCounter, c.g16(g_frameCounter) + 1);
 										if (c.g16(g_frameCounter) == 0x1F) {
-											c.s8(0xFC46, 9);
+											c.s8(g_introStep, 9);
 										}
 									}
 								} else {
 									c.s8(0xFBF4, 1);
-									c.s8(0xFC47, 0);
+									c.s8(g_introStep + 1, 0);
 									c.callFar(25, 0x0C88, Args().p(c.ds(g_palette)).p(c.ds(g_fadePal)).w(0x300)); // SYS_Move
 									cx = (uint16_t)c.cpu.r[R_CX];
-									c.s8(0xFC46, 8);
+									c.s8(g_introStep, 8);
 								}
 							} else {
-								c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // sub_24_16D0
-								c.callFar(24, 0x16D0, Args().p(c.ds(g_hero))); // sub_24_16D0
+								c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // DrawObjectToScreen
+								c.callFar(24, 0x16D0, Args().p(c.ds(g_hero))); // DrawObjectToScreen
 								cx = (uint16_t)c.cpu.r[R_CX];
-								c.s8(0xFC46, 7);
+								c.s8(g_introStep, 7);
 							}
 						} else {
 							c.callFar(25, 0x0C88, Args().p(c.ds(g_palette)).p(c.ds(g_fadePal)).w(0x300)); // SYS_Move
 							cx = (uint16_t)c.cpu.r[R_CX];
 							c.s8(0xFBF4, 1);
-							c.s8(0xFC47, 0);
-							c.s8(0xFC46, 6);
+							c.s8(g_introStep + 1, 0);
+							c.s8(g_introStep, 6);
 						}
 					}
 				} else {
@@ -20028,10 +20028,10 @@ void Intro(Ctx &c) {
 	si = (uint16_t)c.cpu.r[R_SI];
 	di = (uint16_t)c.cpu.r[R_DI];
 	do {
-		c.callRegs(4, 0x2C36, true, r, Args().w(1).w(1).w(2)); // sub_4_2C36
+		c.callRegs(4, 0x2C36, true, r, Args().w(1).w(1).w(2)); // AnimDecodeFrame
 	} while (!(ax & 0xFF));
 	do {
-		c.callRegs(4, 0x2C36, true, r, Args().w(2).w(1).w(2)); // sub_4_2C36
+		c.callRegs(4, 0x2C36, true, r, Args().w(2).w(1).w(2)); // AnimDecodeFrame
 	} while (!(ax & 0xFF));
 	c.callRegs(4, 0x379B, true, r, Args().w(1).w(0x7C5).w(0x5039)); // AnimFree
 	c.callRegs(4, 0x379B, true, r, Args().w(2).w(0x7D0).w(0xDEF7)); // AnimFree
@@ -20053,7 +20053,7 @@ void Intro(Ctx &c) {
 		di = 0x39AA;
 		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_objects + 0x377)).w(0x141).w(0x11AE).w(0)); // SpriteSetLoad
 		c.callFar(24, 0x3CBB, Args().p(c.ds(g_objects + 0x377)).w(0x10E).w(0xBE).w(0).w(0).w(1).w(4).w(4).w(1).w(0)); // ObjectInit
-		c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // sub_24_16D0
+		c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // DrawObjectToScreen
 		c.callFar(5, 0x393E, Args().p(c.ds(g_palette)).w(1).w(1).w(0x12)); // FadeTo
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
@@ -20087,7 +20087,7 @@ void Intro(Ctx &c) {
 		c.callRegs(5, 0x1AEC, true, r, Args().w(0x73C).w(0xB69B)); // LoadBackground
 		di = 0x3FBA;
 		c.callRegs(5, 0x34CD, true, r, Args().p(P(c.m.segSel[SEG], 0x3FBA)) /* "HW" */.w(0x8F0).w(0xD180)); // LoadFullscreenImage
-		c.callFar(24, 0x16D0, Args().p(c.ds(g_hero))); // sub_24_16D0
+		c.callFar(24, 0x16D0, Args().p(c.ds(g_hero))); // DrawObjectToScreen
 		c.callFar(5, 0x393E, Args().p(c.ds(g_palette)).w(1).w(1).w(0x12)); // FadeTo
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
@@ -20170,11 +20170,11 @@ void Intro(Ctx &c) {
 		l9 = 0;
 		c.s8(g_leaveRoom, 1);
 		for (;;) {
-			c.callRegs(4, 0x2C36, true, r, Args().w(3).w(1).w(7)); // sub_4_2C36
+			c.callRegs(4, 0x2C36, true, r, Args().w(3).w(1).w(7)); // AnimDecodeFrame
 			if (ax & 0xFF) {
 				ax = 0;
 				c.s16(g_frameCount, 0);
-				c.callRegs(4, 0x2C36, true, r, Args().w(3).w(1).w(7)); // sub_4_2C36
+				c.callRegs(4, 0x2C36, true, r, Args().w(3).w(1).w(7)); // AnimDecodeFrame
 			}
 			ax = (ax & 0xFF00) | l9;
 			if ((ax & 0xFF) != 1) {
@@ -20193,60 +20193,60 @@ void Intro(Ctx &c) {
 																ax = 0;
 																c.s16(g_frameCounter, 0);
 																l17 = 1;
-																c.s8(0xFC46, 1);
+																c.s8(g_introStep, 1);
 																c.s8(g_leaveRoom, 0);
 															}
-															c.callRegs(21, 0x3CE3, true, r, Args().w(0x143).w(0xDE54).w(0x142).w(0x933B).w(0xC).w(0x156).w(0x1BD).w(0x163)); // sub_21_3CE3
+															c.callRegs(21, 0x3CE3, true, r, Args().w(0x143).w(0xDE54).w(0x142).w(0x933B).w(0xC).w(0x156).w(0x1BD).w(0x163)); // IntroScene
 														}
 													} else {
 														if (!l16) {
 															ax = 0;
 															c.s16(g_frameCounter, 0);
 															l16 = 1;
-															c.s8(0xFC46, 1);
+															c.s8(g_introStep, 1);
 															c.s8(g_leaveRoom, 0);
 														}
-														c.callRegs(21, 0x3CE3, true, r, Args().w(0x142).w(0x583E).w(0x142).w(0x702D).w(0x13).w(0x156).w(0x1CD).w(0x14E)); // sub_21_3CE3
+														c.callRegs(21, 0x3CE3, true, r, Args().w(0x142).w(0x583E).w(0x142).w(0x702D).w(0x13).w(0x156).w(0x1CD).w(0x14E)); // IntroScene
 													}
 												} else {
 													if (!l15) {
 														ax = 0;
 														c.s16(g_frameCounter, 0);
 														l15 = 1;
-														c.s8(0xFC46, 1);
+														c.s8(g_introStep, 1);
 														c.s8(g_leaveRoom, 0);
 													}
-													c.callRegs(21, 0x3CE3, true, r, Args().w(0x142).w(0x244A).w(0x142).w(0x3251).w(0x17).w(0x15E).w(0x1C6).w(0x14E)); // sub_21_3CE3
+													c.callRegs(21, 0x3CE3, true, r, Args().w(0x142).w(0x244A).w(0x142).w(0x3251).w(0x17).w(0x15E).w(0x1C6).w(0x14E)); // IntroScene
 												}
 											} else {
 												if (!l14) {
 													ax = 0;
 													c.s16(g_frameCounter, 0);
 													l14 = 1;
-													c.s8(0xFC46, 1);
+													c.s8(g_introStep, 1);
 													c.s8(g_leaveRoom, 0);
 												}
-												c.callRegs(21, 0x3CE3, true, r, Args().w(0x142).w(0x1B3B).w(0x141).w(0x2D43).w(8).w(0x164).w(0x1D6).w(0x163)); // sub_21_3CE3
+												c.callRegs(21, 0x3CE3, true, r, Args().w(0x142).w(0x1B3B).w(0x141).w(0x2D43).w(8).w(0x164).w(0x1D6).w(0x163)); // IntroScene
 											}
 										} else {
 											if (!l13) {
 												ax = 0;
 												c.s16(g_frameCounter, 0);
 												l13 = 1;
-												c.s8(0xFC46, 1);
+												c.s8(g_introStep, 1);
 												c.s8(g_leaveRoom, 0);
 											}
-											c.callRegs(21, 0x3CE3, true, r, Args().w(0x142).w(0xB3D).w(0x142).w(0x1264).w(0x14).w(0x165).w(0x1CE).w(0x164)); // sub_21_3CE3
+											c.callRegs(21, 0x3CE3, true, r, Args().w(0x142).w(0xB3D).w(0x142).w(0x1264).w(0x14).w(0x165).w(0x1CE).w(0x164)); // IntroScene
 										}
 									} else {
 										if (!l12) {
 											ax = 0;
 											c.s16(g_frameCounter, 0);
 											l12 = 1;
-											c.s8(0xFC46, 1);
+											c.s8(g_introStep, 1);
 											c.s8(g_leaveRoom, 0);
 										}
-										c.callRegs(21, 0x3CE3, true, r, Args().w(0x141).w(0x47FC).w(0x141).w(0xE276).w(4).w(0x164).w(0x1C2).w(0x14D)); // sub_21_3CE3
+										c.callRegs(21, 0x3CE3, true, r, Args().w(0x141).w(0x47FC).w(0x141).w(0xE276).w(4).w(0x164).w(0x1C2).w(0x14D)); // IntroScene
 									}
 								} else {
 									if (!l11) {
@@ -20254,24 +20254,24 @@ void Intro(Ctx &c) {
 										ax = 0;
 										c.s16(g_frameCounter, 0);
 										l11 = 1;
-										c.s8(0xFC46, 1);
+										c.s8(g_introStep, 1);
 									}
-									c.callRegs(21, 0x3CE3, true, r, Args().w(0x141).w(0x35DE).w(0x141).w(0x3D45).w(0x13).w(0x165).w(0x1C8).w(0x163)); // sub_21_3CE3
+									c.callRegs(21, 0x3CE3, true, r, Args().w(0x141).w(0x35DE).w(0x141).w(0x3D45).w(0x13).w(0x165).w(0x1C8).w(0x163)); // IntroScene
 								}
 							} else {
 								if (!l10) {
 									ax = 0;
 									c.s16(g_frameCounter, 0);
 									l10 = 1;
-									c.s8(0xFC46, 1);
+									c.s8(g_introStep, 1);
 									c.s8(g_leaveRoom, 0);
 								}
-								c.callRegs(21, 0x3CE3, true, r, Args().w(0x141).w(0x19E9).w(0x141).w(0x2D43).w(0x1F).w(0x156).w(0x1D6).w(0x163)); // sub_21_3CE3
+								c.callRegs(21, 0x3CE3, true, r, Args().w(0x141).w(0x19E9).w(0x141).w(0x2D43).w(0x1F).w(0x156).w(0x1D6).w(0x163)); // IntroScene
 							}
 						} else {
 							if (!lE) {
 								lE = 1;
-								c.s8(0xFC46, 1);
+								c.s8(g_introStep, 1);
 								c.s8(g_leaveRoom, 0);
 							}
 							c.callRegs(21, 0x38FA, true, r); // sub_21_38FA
@@ -20279,7 +20279,7 @@ void Intro(Ctx &c) {
 					} else {
 						if (!lC) {
 							lC = 1;
-							c.s8(0xFC46, 1);
+							c.s8(g_introStep, 1);
 							c.s8(g_leaveRoom, 0);
 						}
 						c.callRegs(21, 0x3687, true, r); // sub_21_3687
@@ -20288,14 +20288,14 @@ void Intro(Ctx &c) {
 					if (!lB) {
 						c.s8(g_leaveRoom, 0);
 						lB = 1;
-						c.s8(0xFC46, 1);
+						c.s8(g_introStep, 1);
 					}
 					c.callRegs(21, 0x3414, true, r); // sub_21_3414
 				}
 			} else {
 				if (!lA) {
 					lA = 1;
-					c.s8(0xFC46, 1);
+					c.s8(g_introStep, 1);
 					c.s8(g_leaveRoom, 0);
 				}
 				c.callRegs(21, 0x31A1, true, r); // sub_21_31A1
@@ -20435,11 +20435,11 @@ void Intro(Ctx &c) {
 					ax = 0;
 					c.s16(g_frameCounter, 0);
 					lA = 1;
-					c.s8(0xFC46, 1);
+					c.s8(g_introStep, 1);
 				}
-				c.callRegs(21, 0x3E4D, true, r, Args().w(0x142).w(0x9F48).w(0x142).w(0xAA3F).w(0xF).w(0xDD).w(0x1A).w(0x14F)); // sub_21_3E4D
+				c.callRegs(21, 0x3E4D, true, r, Args().w(0x142).w(0x9F48).w(0x142).w(0xAA3F).w(0xF).w(0xDD).w(0x1A).w(0x14F)); // IntroFrame
 			}
-			c.callRegs(4, 0x2C36, true, r, Args().w(1).w(1).w(7)); // sub_4_2C36
+			c.callRegs(4, 0x2C36, true, r, Args().w(1).w(1).w(7)); // AnimDecodeFrame
 			l1 = ax & 0xFF;
 			if (c.g16(g_timerTicks) > 0) {
 				l9 = 1;
@@ -20456,9 +20456,9 @@ void Intro(Ctx &c) {
 								ax = 0;
 								c.s16(g_frameCounter, 0);
 								lB = 1;
-								c.s8(0xFC46, 1);
+								c.s8(g_introStep, 1);
 							}
-							c.callRegs(21, 0x3E4D, true, r, Args().w(0x142).w(0xC41A).w(0x142).w(0xE301).w(0x25).w(0xDD).w(0x27).w(0x14F)); // sub_21_3E4D
+							c.callRegs(21, 0x3E4D, true, r, Args().w(0x142).w(0xC41A).w(0x142).w(0xE301).w(0x25).w(0xDD).w(0x27).w(0x14F)); // IntroFrame
 						}
 					} else {
 						if (!lA) {
@@ -20466,9 +20466,9 @@ void Intro(Ctx &c) {
 							ax = 0;
 							c.s16(g_frameCounter, 0);
 							lA = 1;
-							c.s8(0xFC46, 1);
+							c.s8(g_introStep, 1);
 						}
-						c.callRegs(21, 0x3E4D, true, r, Args().w(0x142).w(0x9F48).w(0x142).w(0xAA3F).w(0xF).w(0xDD).w(0x1A).w(0x14F)); // sub_21_3E4D
+						c.callRegs(21, 0x3E4D, true, r, Args().w(0x142).w(0x9F48).w(0x142).w(0xAA3F).w(0xF).w(0xDD).w(0x1A).w(0x14F)); // IntroFrame
 					}
 				} else {
 					if (!lC) {
@@ -20476,11 +20476,11 @@ void Intro(Ctx &c) {
 						ax = 0;
 						c.s16(g_frameCounter, 0);
 						lC = 1;
-						c.s8(0xFC46, 1);
+						c.s8(g_introStep, 1);
 					}
-					c.callRegs(21, 0x3E4D, true, r, Args().w(0x142).w(0xEE84).w(0x143).w(0x223).w(0x25).w(0xDC).w(0x44).w(0x14F)); // sub_21_3E4D
+					c.callRegs(21, 0x3E4D, true, r, Args().w(0x142).w(0xEE84).w(0x143).w(0x223).w(0x25).w(0xDC).w(0x44).w(0x14F)); // IntroFrame
 				}
-				c.callRegs(4, 0x2C36, true, r, Args().w(2).w(1).w(7)); // sub_4_2C36
+				c.callRegs(4, 0x2C36, true, r, Args().w(2).w(1).w(7)); // AnimDecodeFrame
 				l1 = ax & 0xFF;
 				if (c.g16(g_timerTicks) <= 0xBB8) {
 					if (c.g16(g_timerTicks) <= 0x7D0) {
@@ -20513,9 +20513,9 @@ void Intro(Ctx &c) {
 										ax = 0;
 										c.s16(g_frameCounter, 0);
 										lB = 1;
-										c.s8(0xFC46, 1);
+										c.s8(g_introStep, 1);
 									}
-									c.callRegs(21, 0x3E4D, true, r, Args().w(0x142).w(0xC41A).w(0x142).w(0xE301).w(0x25).w(0xDD).w(0x27).w(0x14F)); // sub_21_3E4D
+									c.callRegs(21, 0x3E4D, true, r, Args().w(0x142).w(0xC41A).w(0x142).w(0xE301).w(0x25).w(0xDD).w(0x27).w(0x14F)); // IntroFrame
 								}
 							} else {
 								if (!lD) {
@@ -20523,9 +20523,9 @@ void Intro(Ctx &c) {
 									ax = 0;
 									c.s16(g_frameCounter, 0);
 									lD = 1;
-									c.s8(0xFC46, 1);
+									c.s8(g_introStep, 1);
 								}
-								c.callRegs(21, 0x3E4D, true, r, Args().w(0x143).w(0x824).w(0x143).w(0xF24).w(0x3B).w(0xDD).w(0x23).w(0x102)); // sub_21_3E4D
+								c.callRegs(21, 0x3E4D, true, r, Args().w(0x143).w(0x824).w(0x143).w(0xF24).w(0x3B).w(0xDD).w(0x23).w(0x102)); // IntroFrame
 							}
 						} else {
 							if (!lF) {
@@ -20533,9 +20533,9 @@ void Intro(Ctx &c) {
 								ax = 0;
 								c.s16(g_frameCounter, 0);
 								lF = 1;
-								c.s8(0xFC46, 1);
+								c.s8(g_introStep, 1);
 							}
-							c.callRegs(21, 0x3E4D, true, r, Args().w(0x143).w(0xD3E5).w(0x143).w(0x7196).w(0x26).w(0xDD).w(0x1F).w(0xF1)); // sub_21_3E4D
+							c.callRegs(21, 0x3E4D, true, r, Args().w(0x143).w(0xD3E5).w(0x143).w(0x7196).w(0x26).w(0xDD).w(0x1F).w(0xF1)); // IntroFrame
 						}
 					} else {
 						if (!lE) {
@@ -20543,9 +20543,9 @@ void Intro(Ctx &c) {
 							ax = 0;
 							c.s16(g_frameCounter, 0);
 							lE = 1;
-							c.s8(0xFC46, 1);
+							c.s8(g_introStep, 1);
 						}
-						c.callRegs(21, 0x3E4D, true, r, Args().w(0x143).w(0x5DF9).w(0x143).w(0xF8A7).w(0x38).w(0xDC).w(0x17).w(0x129)); // sub_21_3E4D
+						c.callRegs(21, 0x3E4D, true, r, Args().w(0x143).w(0x5DF9).w(0x143).w(0xF8A7).w(0x38).w(0xDC).w(0x17).w(0x129)); // IntroFrame
 					}
 				} else {
 					if (!lC) {
@@ -20553,11 +20553,11 @@ void Intro(Ctx &c) {
 						ax = 0;
 						c.s16(g_frameCounter, 0);
 						lC = 1;
-						c.s8(0xFC46, 1);
+						c.s8(g_introStep, 1);
 					}
-					c.callRegs(21, 0x3E4D, true, r, Args().w(0x142).w(0xEE84).w(0x143).w(0x223).w(0x25).w(0xDC).w(0x44).w(0x14F)); // sub_21_3E4D
+					c.callRegs(21, 0x3E4D, true, r, Args().w(0x142).w(0xEE84).w(0x143).w(0x223).w(0x25).w(0xDC).w(0x44).w(0x14F)); // IntroFrame
 				}
-				c.callRegs(4, 0x2C36, true, r, Args().w(3).w(1).w(7)); // sub_4_2C36
+				c.callRegs(4, 0x2C36, true, r, Args().w(3).w(1).w(7)); // AnimDecodeFrame
 				l1 = ax & 0xFF;
 				if (c.g16(g_timerTicks) <= 0x1388) {
 					if (c.g16(g_timerTicks) <= 0xFA0) {
@@ -20595,9 +20595,9 @@ void Intro(Ctx &c) {
 								ax = 0;
 								c.s16(g_frameCounter, 0);
 								l10 = 1;
-								c.s8(0xFC46, 1);
+								c.s8(g_introStep, 1);
 							}
-							c.callRegs(21, 0x3E4D, true, r, Args().w(0x144).w(0x1F7E).w(0x143).w(0x655F).w(0x22).w(0xDD).w(0x23).w(0xF2)); // sub_21_3E4D
+							c.callRegs(21, 0x3E4D, true, r, Args().w(0x144).w(0x1F7E).w(0x143).w(0x655F).w(0x22).w(0xDD).w(0x23).w(0xF2)); // IntroFrame
 						}
 					} else {
 						if (!lF) {
@@ -20605,9 +20605,9 @@ void Intro(Ctx &c) {
 							ax = 0;
 							c.s16(g_frameCounter, 0);
 							lF = 1;
-							c.s8(0xFC46, 1);
+							c.s8(g_introStep, 1);
 						}
-						c.callRegs(21, 0x3E4D, true, r, Args().w(0x143).w(0xD3E5).w(0x143).w(0x7196).w(0x26).w(0xDD).w(0x1F).w(0xF1)); // sub_21_3E4D
+						c.callRegs(21, 0x3E4D, true, r, Args().w(0x143).w(0xD3E5).w(0x143).w(0x7196).w(0x26).w(0xDD).w(0x1F).w(0xF1)); // IntroFrame
 					}
 				} else {
 					if (!lE) {
@@ -20615,11 +20615,11 @@ void Intro(Ctx &c) {
 						ax = 0;
 						c.s16(g_frameCounter, 0);
 						lE = 1;
-						c.s8(0xFC46, 1);
+						c.s8(g_introStep, 1);
 					}
-					c.callRegs(21, 0x3E4D, true, r, Args().w(0x143).w(0x5DF9).w(0x143).w(0xF8A7).w(0x38).w(0xDC).w(0x17).w(0x129)); // sub_21_3E4D
+					c.callRegs(21, 0x3E4D, true, r, Args().w(0x143).w(0x5DF9).w(0x143).w(0xF8A7).w(0x38).w(0xDC).w(0x17).w(0x129)); // IntroFrame
 				}
-				c.callRegs(4, 0x2C36, true, r, Args().w(3).w(1).w(7)); // sub_4_2C36
+				c.callRegs(4, 0x2C36, true, r, Args().w(3).w(1).w(7)); // AnimDecodeFrame
 				l1 = ax & 0xFF;
 				if (c.g16(g_timerTicks) <= 0x1770) {
 					if (c.g16(g_timerTicks) <= 0x1388) {
@@ -20664,7 +20664,7 @@ void Intro(Ctx &c) {
 		si = (uint16_t)c.cpu.r[R_SI];
 		di = (uint16_t)c.cpu.r[R_DI];
 		do {
-			c.callRegs(4, 0x2C36, true, r, Args().w(3).w(1).w(5)); // sub_4_2C36
+			c.callRegs(4, 0x2C36, true, r, Args().w(3).w(1).w(5)); // AnimDecodeFrame
 		} while (!(ax & 0xFF));
 		c.callRegs(4, 0x379B, true, r, Args().w(3).w(0x803).w(0x372C)); // AnimFree
 		c.callFar(5, 0x3744, Args().w(3).w(0)); // FadeOut
@@ -20689,7 +20689,7 @@ void Intro(Ctx &c) {
 		si = (uint16_t)c.cpu.r[R_SI];
 		di = (uint16_t)c.cpu.r[R_DI];
 		do {
-			c.callRegs(4, 0x2C36, true, r, Args().w(3).w(1).w(4)); // sub_4_2C36
+			c.callRegs(4, 0x2C36, true, r, Args().w(3).w(1).w(4)); // AnimDecodeFrame
 			if (ax & 0xFF) break;
 		} while (!c.g8(g_quit + 1));
 		c.callRegs(4, 0x379B, true, r, Args().w(3).w(0x806).w(0x183D)); // AnimFree
@@ -20715,7 +20715,7 @@ void Intro(Ctx &c) {
 		si = (uint16_t)c.cpu.r[R_SI];
 		di = (uint16_t)c.cpu.r[R_DI];
 		do {
-			c.callRegs(4, 0x2C36, true, r, Args().w(3).w(1).w(7)); // sub_4_2C36
+			c.callRegs(4, 0x2C36, true, r, Args().w(3).w(1).w(7)); // AnimDecodeFrame
 			if (ax & 0xFF) break;
 		} while (!c.g8(g_quit + 1));
 		c.callRegs(4, 0x379B, true, r, Args().w(3).w(0x806).w(0xFBF9)); // AnimFree
@@ -20791,7 +20791,7 @@ void Intro(Ctx &c) {
 		si = (uint16_t)c.cpu.r[R_SI];
 		di = (uint16_t)c.cpu.r[R_DI];
 		do {
-			c.callRegs(4, 0x2C36, true, r, Args().w(1).w(1).w(5)); // sub_4_2C36
+			c.callRegs(4, 0x2C36, true, r, Args().w(1).w(1).w(5)); // AnimDecodeFrame
 			if (ax & 0xFF) break;
 		} while (!c.g8(g_quit + 1));
 		c.callRegs(4, 0x379B, true, r, Args().w(1).w(0x80A).w(0x70AF)); // AnimFree
@@ -20811,13 +20811,13 @@ void Intro(Ctx &c) {
 					do {
 						ax = (uint16_t)c.callFar(4, 0x3001, Args().w(3).w(1).w(5).w(0xB1).w(0x66)); // AnimPlayFrames
 					} while (!(ax & 0xFF));
-					c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x2994))); // sub_24_16D0
-					c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x2D0B))); // sub_24_16D0
+					c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x2994))); // DrawObjectToScreen
+					c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x2D0B))); // DrawObjectToScreen
 					l5 = 0;
 				}
 				if (l3) {
 					l4 = 0;
-					c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x2D0B))); // sub_24_16D0
+					c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x2D0B))); // DrawObjectToScreen
 					ax = (uint16_t)c.callFar(4, 0x3001, Args().w(1).w(1).w(5).w(0).w(0)); // AnimPlayFrames
 					if (ax & 0xFF) {
 						c.s16(g_frameCount, 0);
@@ -20826,7 +20826,7 @@ void Intro(Ctx &c) {
 				}
 				if (l4) {
 					l3 = 0;
-					c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x2994))); // sub_24_16D0
+					c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x2994))); // DrawObjectToScreen
 					ax = (uint16_t)c.callFar(4, 0x3001, Args().w(2).w(1).w(7).w(0x13E).w(0xAD)); // AnimPlayFrames
 					if (ax & 0xFF) {
 						c.s16(g_frameCount, 0);
@@ -20861,7 +20861,7 @@ L_527C:
 L_5292:
 																if (ax < 0x159C) {
 L_52A8:
-																	c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x1153))); // sub_24_16D0
+																	c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x1153))); // DrawObjectToScreen
 																	dx = (uint16_t)c.cpu.r[R_DX];
 																	bx = (uint16_t)c.cpu.r[R_BX];
 																	cx = (uint16_t)c.cpu.r[R_CX];
@@ -20869,7 +20869,7 @@ L_52A8:
 																	di = (uint16_t)c.cpu.r[R_DI];
 																} else {
 																	if (ax > 0x1652) goto L_52A8;
-																	c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x1841))); // sub_24_16D0
+																	c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x1841))); // DrawObjectToScreen
 																	dx = (uint16_t)c.cpu.r[R_DX];
 																	bx = (uint16_t)c.cpu.r[R_BX];
 																	cx = (uint16_t)c.cpu.r[R_CX];
@@ -20878,7 +20878,7 @@ L_52A8:
 																}
 															} else {
 																if (ax > 0x1578) goto L_5292;
-																c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x1BB8))); // sub_24_16D0
+																c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x1BB8))); // DrawObjectToScreen
 																dx = (uint16_t)c.cpu.r[R_DX];
 																bx = (uint16_t)c.cpu.r[R_BX];
 																cx = (uint16_t)c.cpu.r[R_CX];
@@ -20887,7 +20887,7 @@ L_52A8:
 															}
 														} else {
 															if (ax > 0x13FA) goto L_527C;
-															c.callFar(24, 0x16D0, Args().p(c.ds(g_hero))); // sub_24_16D0
+															c.callFar(24, 0x16D0, Args().p(c.ds(g_hero))); // DrawObjectToScreen
 															dx = (uint16_t)c.cpu.r[R_DX];
 															bx = (uint16_t)c.cpu.r[R_BX];
 															cx = (uint16_t)c.cpu.r[R_CX];
@@ -20896,7 +20896,7 @@ L_52A8:
 														}
 													} else {
 														if (ax > 0x1090) goto L_5266;
-														c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // sub_24_16D0
+														c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // DrawObjectToScreen
 														dx = (uint16_t)c.cpu.r[R_DX];
 														bx = (uint16_t)c.cpu.r[R_BX];
 														cx = (uint16_t)c.cpu.r[R_CX];
@@ -20905,7 +20905,7 @@ L_52A8:
 													}
 												} else {
 													if (ax > 0xE93) goto L_5250;
-													c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x261D))); // sub_24_16D0
+													c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x261D))); // DrawObjectToScreen
 													dx = (uint16_t)c.cpu.r[R_DX];
 													bx = (uint16_t)c.cpu.r[R_BX];
 													cx = (uint16_t)c.cpu.r[R_CX];
@@ -20914,7 +20914,7 @@ L_52A8:
 												}
 											} else {
 												if (ax > 0xD94) goto L_523A;
-												c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x22A6))); // sub_24_16D0
+												c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x22A6))); // DrawObjectToScreen
 												dx = (uint16_t)c.cpu.r[R_DX];
 												bx = (uint16_t)c.cpu.r[R_BX];
 												cx = (uint16_t)c.cpu.r[R_CX];
@@ -20923,7 +20923,7 @@ L_52A8:
 											}
 										} else {
 											if (ax > 0xCF0) goto L_5224;
-											c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x1841))); // sub_24_16D0
+											c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x1841))); // DrawObjectToScreen
 											dx = (uint16_t)c.cpu.r[R_DX];
 											bx = (uint16_t)c.cpu.r[R_BX];
 											cx = (uint16_t)c.cpu.r[R_CX];
@@ -20932,7 +20932,7 @@ L_52A8:
 										}
 									} else {
 										if (ax > 0xC3A) goto L_520D;
-										c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x1F2F))); // sub_24_16D0
+										c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x1F2F))); // DrawObjectToScreen
 										dx = (uint16_t)c.cpu.r[R_DX];
 										bx = (uint16_t)c.cpu.r[R_BX];
 										cx = (uint16_t)c.cpu.r[R_CX];
@@ -20941,7 +20941,7 @@ L_52A8:
 									}
 								} else {
 									if (ax > 0xAE0) goto L_51F6;
-									c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x14CA))); // sub_24_16D0
+									c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x14CA))); // DrawObjectToScreen
 									dx = (uint16_t)c.cpu.r[R_DX];
 									bx = (uint16_t)c.cpu.r[R_BX];
 									cx = (uint16_t)c.cpu.r[R_CX];
@@ -20950,7 +20950,7 @@ L_52A8:
 								}
 							} else {
 								if (ax > 0xAE0) goto L_51DF;
-								c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0xDDC))); // sub_24_16D0
+								c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0xDDC))); // DrawObjectToScreen
 								dx = (uint16_t)c.cpu.r[R_DX];
 								bx = (uint16_t)c.cpu.r[R_BX];
 								cx = (uint16_t)c.cpu.r[R_CX];
@@ -20959,7 +20959,7 @@ L_52A8:
 							}
 						} else {
 							if (ax > 0x779) goto L_51C8;
-							c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0xA65))); // sub_24_16D0
+							c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0xA65))); // DrawObjectToScreen
 							dx = (uint16_t)c.cpu.r[R_DX];
 							bx = (uint16_t)c.cpu.r[R_BX];
 							cx = (uint16_t)c.cpu.r[R_CX];
@@ -20968,7 +20968,7 @@ L_52A8:
 						}
 					} else {
 						if (ax > 0x6D3) goto L_51B1;
-						c.callFar(24, 0x16D0, Args().p(c.ds(g_hero))); // sub_24_16D0
+						c.callFar(24, 0x16D0, Args().p(c.ds(g_hero))); // DrawObjectToScreen
 						dx = (uint16_t)c.cpu.r[R_DX];
 						bx = (uint16_t)c.cpu.r[R_BX];
 						cx = (uint16_t)c.cpu.r[R_CX];
@@ -20977,7 +20977,7 @@ L_52A8:
 					}
 				} else {
 					if (ax > 0x5D4) goto L_519A;
-					c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // sub_24_16D0
+					c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // DrawObjectToScreen
 					dx = (uint16_t)c.cpu.r[R_DX];
 					bx = (uint16_t)c.cpu.r[R_BX];
 					cx = (uint16_t)c.cpu.r[R_CX];
@@ -21040,7 +21040,7 @@ L_5469:
 																														if (ax < 0x1BA7) {
 L_5479:
 																															if (l3) {
-																																c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x2994))); // sub_24_16D0
+																																c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x2994))); // DrawObjectToScreen
 																																dx = (uint16_t)c.cpu.r[R_DX];
 																																bx = (uint16_t)c.cpu.r[R_BX];
 																																cx = (uint16_t)c.cpu.r[R_CX];
@@ -21244,7 +21244,7 @@ L_5754:
 																																														if (ax < 0x1B3A) {
 L_5764:
 																																															if (l4) {
-																																																c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x2D0B))); // sub_24_16D0
+																																																c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x2D0B))); // DrawObjectToScreen
 																																																ax = (uint16_t)c.cpu.r[R_AX];
 																																																dx = (uint16_t)c.cpu.r[R_DX];
 																																																bx = (uint16_t)c.cpu.r[R_BX];
@@ -21466,8 +21466,8 @@ L_5764:
 		c.callRegs(24, 0x401D, true, r, Args().p(c.ds(g_hero)).w(0x168).w(0x7658).w(0)); // SpriteSetLoad
 		c.callFar(24, 0x3CBB, Args().p(c.ds(g_objects + 0x377)).w(5).w(0x12).w(0).w(0).w(1).w(4).w(4).w(1).w(0)); // ObjectInit
 		c.callFar(24, 0x3CBB, Args().p(c.ds(g_hero)).w(0x1F4).w(0xD5).w(0).w(0).w(1).w(4).w(4).w(1).w(0)); // ObjectInit
-		c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // sub_24_16D0
-		c.callFar(24, 0x16D0, Args().p(c.ds(g_hero))); // sub_24_16D0
+		c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 0x377))); // DrawObjectToScreen
+		c.callFar(24, 0x16D0, Args().p(c.ds(g_hero))); // DrawObjectToScreen
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
 		bx = (uint16_t)c.cpu.r[R_BX];
@@ -21477,7 +21477,7 @@ L_5764:
 		c.s8(g_animBuf + 1, 0);
 		c.callRegs(4, 0x2765, true, r, Args().w(1).w(0x813).w(0x5948)); // AnimLoad
 		do {
-			c.callRegs(4, 0x2C36, true, r, Args().w(1).w(1).w(7)); // sub_4_2C36
+			c.callRegs(4, 0x2C36, true, r, Args().w(1).w(1).w(7)); // AnimDecodeFrame
 			if (ax & 0xFF) break;
 		} while (!c.g8(g_quit + 1));
 		c.callRegs(4, 0x379B, true, r, Args().w(1).w(0x813).w(0x5948)); // AnimFree
@@ -21590,7 +21590,7 @@ void PlaceObject(Ctx &c) {
 	dx = c.g16((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + 4);
 	ax = c.g8(g_numObjects);
 	c.s16((uint16_t)((unsigned)ax * 0x377) + g_objects + 6, dx);
-	c.callFar(24, 0x1A46, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // sub_24_1A46
+	c.callFar(24, 0x1A46, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // DrawObjectToBackground
 	c.callFar(24, 0x17EA, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // DrawObject
 	dx = (uint16_t)c.cpu.r[R_DX];
 	bx = (uint16_t)c.cpu.r[R_BX];
@@ -21611,8 +21611,8 @@ void PlaceObject(Ctx &c) {
 	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
-// procedure sub_22_081C   (22:081C), derived by tools/decomp.py
-void sub_22_081C(Ctx &c) {
+// procedure InventoryAdd   (22:081C), derived by tools/decomp.py
+void InventoryAdd(Ctx &c) {
 	uint8_t l1 = 0;
 	l1 = 1;
 	while (c.g8(l1 + g_invItems) != 1) {
@@ -21621,8 +21621,8 @@ void sub_22_081C(Ctx &c) {
 	c.s8(l1 + g_invItems, c.argB(6));
 }
 
-// procedure sub_22_0849   (22:0849), derived by tools/decomp.py
-void sub_22_0849(Ctx &c) {
+// procedure InventoryRemove   (22:0849), derived by tools/decomp.py
+void InventoryRemove(Ctx &c) {
 	uint8_t l1 = 0, l2 = 0, l3 = 0, l4 = 0;
 	l2 = 1;
 	while (c.g8(l2 + g_invItems) != 1) {
@@ -21752,8 +21752,8 @@ void sub_22_2C39(Ctx &c) {
 	} while (bx & 0xFF);
 }
 
-// procedure sub_22_2D91   (22:2D91), derived by tools/decomp.py --any-ds
-void sub_22_2D91(Ctx &c) {
+// procedure ShrinkCopy4   (22:2D91), derived by tools/decomp.py --any-ds
+void ShrinkCopy4(Ctx &c) {
 	uint16_t bx = (uint16_t)c.entryR[R_BX];
 	uint16_t si = (uint16_t)c.entryR[R_SI];
 	uint16_t di = (uint16_t)c.entryR[R_DI];
@@ -21796,28 +21796,28 @@ void sub_22_2DA5(Ctx &c) {
 	si = c.g16(g_backBands);
 	ds = c.g16(0xF698);
 	r.ds = ds;
-	c.callRegs(22, 0x2D91, false, r, Args().w(c.m.segSel[26])); // sub_22_2D91
+	c.callRegs(22, 0x2D91, false, r, Args().w(c.m.segSel[26])); // ShrinkCopy4
 	r.ds = 0;
 	si = c.g16(0xF69A);
 	ds = c.g16(0xF69C);
 	r.ds = ds;
-	c.callRegs(22, 0x2D91, false, r, Args().w(c.m.segSel[26])); // sub_22_2D91
+	c.callRegs(22, 0x2D91, false, r, Args().w(c.m.segSel[26])); // ShrinkCopy4
 	r.ds = 0;
 	si = c.g16(0xF69E);
 	ds = c.g16(0xF6A0);
 	r.ds = ds;
-	c.callRegs(22, 0x2D91, false, r, Args().w(c.m.segSel[26])); // sub_22_2D91
+	c.callRegs(22, 0x2D91, false, r, Args().w(c.m.segSel[26])); // ShrinkCopy4
 	r.ds = 0;
 	si = c.g16(0xF6A2);
 	ds = c.g16(0xF6A4);
 	r.ds = ds;
-	c.callRegs(22, 0x2D91, false, r, Args().w(c.m.segSel[26])); // sub_22_2D91
+	c.callRegs(22, 0x2D91, false, r, Args().w(c.m.segSel[26])); // ShrinkCopy4
 	r.ds = 0;
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
-// procedure sub_22_2E07   (22:2E07), derived by tools/decomp.py
-void sub_22_2E07(Ctx &c) {
+// procedure InventoryDraw   (22:2E07), derived by tools/decomp.py
+void InventoryDraw(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	uint16_t ds = c.cpu.s[S_DS].sel;
@@ -22095,19 +22095,19 @@ void SetTalkTarget(Ctx &c) {
 	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure sub_22_39BD   (22:39BD), derived by tools/decomp.py
-void sub_22_39BD(Ctx &c) {
+// procedure SetCursorShape   (22:39BD), derived by tools/decomp.py
+void SetCursorShape(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	uint16_t ds = c.cpu.s[S_DS].sel;
 	uint16_t bp; // frame in guest memory
 	uint16_t cf = 0, s0 = 0, t1 = 0, t2 = 0, t7 = 0;
 	bp = c.frame(0x139A).off;
-	ax = (ax & 0xFF00) | c.g8(0xFC17);
+	ax = (ax & 0xFF00) | c.g8(g_currentCursor);
 	if ((ax & 0xFF) != c.argB(8)) {
-		c.s8(0xFC17, c.argB(8));
+		c.s8(g_currentCursor, c.argB(8));
 		if (c.argB(6)) {
-			c.s8(0xFC16, c.argB(8));
+			c.s8(g_defaultCursor, c.argB(8));
 		}
 		ax = c.g16(g_cursorSprite);
 		dx = c.g16(0x7F3A);
@@ -22300,19 +22300,19 @@ void sub_22_3BC6(Ctx &c) {
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
-// procedure sub_22_3BFC   (22:3BFC), derived by tools/decomp.py
-void sub_22_3BFC(Ctx &c) {
+// procedure SetItemCursor   (22:3BFC), derived by tools/decomp.py
+void SetItemCursor(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	uint16_t ds = c.cpu.s[S_DS].sel;
 	uint16_t bp; // frame in guest memory
 	uint16_t cf = 0, s0 = 0, t1 = 0, t2 = 0, t7 = 0;
 	bp = c.frame(0x139A).off;
-	ax = (ax & 0xFF00) | c.g8(0xFC17);
+	ax = (ax & 0xFF00) | c.g8(g_currentCursor);
 	if ((ax & 0xFF) != c.argB(8)) {
-		c.s8(0xFC17, c.argB(8));
+		c.s8(g_currentCursor, c.argB(8));
 		if (c.argB(6)) {
-			c.s8(0xFC16, c.argB(8));
+			c.s8(g_defaultCursor, c.argB(8));
 		}
 		ax = c.g16(g_cursorSprite);
 		dx = c.g16(0x7F3A);
@@ -22504,8 +22504,8 @@ void sub_22_3DFD(Ctx &c) {
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
-// procedure sub_22_54BE   (22:54BE), derived by tools/decomp.py
-void sub_22_54BE(Ctx &c) {
+// procedure PlaceSayText   (22:54BE), derived by tools/decomp.py
+void PlaceSayText(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	uint16_t ds = c.cpu.s[S_DS].sel;
@@ -22565,7 +22565,7 @@ void sub_22_54BE(Ctx &c) {
 	t4 = dx;
 	{ uint32_t p = (uint32_t)ax * t4; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
 	c.wb(c.ss(bp), -0x4B, (uint8_t)(ax + 2));
-	c.callFar(24, 0x4C56, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // sub_24_4C56
+	c.callFar(24, 0x4C56, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // MarkSayText
 	dx = (uint16_t)c.cpu.r[R_DX];
 	bx = (uint16_t)c.cpu.r[R_BX];
 	cx = (uint16_t)c.cpu.r[R_CX];
@@ -23035,26 +23035,26 @@ void sub_22_7FDE(Ctx &c) {
 	}
 	di = 0xF8F2;
 	ax = (ax & 0xFF00) | c.g8(0xFC3A);
-	c.callRegs(22, 0x54BE, true, r, Args().w(1).w(c.g16(0xFBB6)).w(c.g16(0xFBB8)).p(c.ds(0xF8F2)).w(ax)); // sub_22_54BE
+	c.callRegs(22, 0x54BE, true, r, Args().w(1).w(c.g16(0xFBB6)).w(c.g16(0xFBB8)).p(c.ds(0xF8F2)).w(ax)); // PlaceSayText
 	if (c.g8(0xF93A)) {
 		di = 0xF93A;
 		ax = (ax & 0xFF00) | c.g8(0xFC3A);
-		c.callRegs(22, 0x54BE, true, r, Args().w(2).w(c.g16(0xFBB6)).w(c.g16(0xFBB8)).p(c.ds(0xF93A)).w(ax)); // sub_22_54BE
+		c.callRegs(22, 0x54BE, true, r, Args().w(2).w(c.g16(0xFBB6)).w(c.g16(0xFBB8)).p(c.ds(0xF93A)).w(ax)); // PlaceSayText
 	}
 	if (c.g8(0xF982)) {
 		di = 0xF982;
 		ax = (ax & 0xFF00) | c.g8(0xFC3A);
-		c.callRegs(22, 0x54BE, true, r, Args().w(3).w(c.g16(0xFBB6)).w(c.g16(0xFBB8)).p(c.ds(0xF982)).w(ax)); // sub_22_54BE
+		c.callRegs(22, 0x54BE, true, r, Args().w(3).w(c.g16(0xFBB6)).w(c.g16(0xFBB8)).p(c.ds(0xF982)).w(ax)); // PlaceSayText
 	}
 	if (c.g8(0xF9CA)) {
 		di = 0xF9CA;
 		ax = (ax & 0xFF00) | c.g8(0xFC3A);
-		c.callRegs(22, 0x54BE, true, r, Args().w(4).w(c.g16(0xFBB6)).w(c.g16(0xFBB8)).p(c.ds(0xF9CA)).w(ax)); // sub_22_54BE
+		c.callRegs(22, 0x54BE, true, r, Args().w(4).w(c.g16(0xFBB6)).w(c.g16(0xFBB8)).p(c.ds(0xF9CA)).w(ax)); // PlaceSayText
 	}
 	if (c.g8(0xFA12)) {
 		di = 0xFA12;
 		ax = (ax & 0xFF00) | c.g8(0xFC3A);
-		c.callRegs(22, 0x54BE, true, r, Args().w(5).w(c.g16(0xFBB6)).w(c.g16(0xFBB8)).p(c.ds(0xFA12)).w(ax)); // sub_22_54BE
+		c.callRegs(22, 0x54BE, true, r, Args().w(5).w(c.g16(0xFBB6)).w(c.g16(0xFBB8)).p(c.ds(0xFA12)).w(ax)); // PlaceSayText
 	}
 	c.wb(c.ss(bp), -2, c.g8(g_sayLines));
 	if (1 <= c.rb(c.ss(bp), -2)) {
@@ -23196,7 +23196,7 @@ void RunSequence(Ctx &c) {
 		}
 	}
 	c.callFar(5, 0x2DB6); // CursorHide
-	c.callFar(5, 0x2CD6); // sub_5_2CD6
+	c.callFar(5, 0x2CD6); // CursorBankOffset
 	dx = (uint16_t)c.cpu.r[R_DX];
 	bx = (uint16_t)c.cpu.r[R_BX];
 	cx = (uint16_t)c.cpu.r[R_CX];
@@ -23217,7 +23217,7 @@ void RunSequence(Ctx &c) {
 		c.s16(g_mouseX, l37E);
 		c.s16(g_mouseY, l380);
 		c.callFar(5, 0x2DB6); // CursorHide
-		c.callFar(5, 0x2CD6); // sub_5_2CD6
+		c.callFar(5, 0x2CD6); // CursorBankOffset
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
 		bx = (uint16_t)c.cpu.r[R_BX];
@@ -23294,10 +23294,10 @@ L_8473:
 							l2++;
 						}
 						c.s8(g_drawMode, 0);
-						c.callFar(24, 0x2639, Args().p(c.ds(g_hero))); // sub_24_2639
+						c.callFar(24, 0x2639, Args().p(c.ds(g_hero))); // RestoreObjectBackground
 						c.callFar(24, 0x17EA, Args().p(c.ds(g_hero))); // DrawObject
 						c.callFar(5, 0x36A9, Args().p(c.ds(g_fadePal))); // SetDacPalette
-						c.callFar(24, 0x041E, Args().p(c.ds(g_hero))); // sub_24_041E
+						c.callFar(24, 0x041E, Args().p(c.ds(g_hero))); // PresentObjectRect
 						ax = (uint16_t)c.cpu.r[R_AX];
 						dx = (uint16_t)c.cpu.r[R_DX];
 						bx = (uint16_t)c.cpu.r[R_BX];
@@ -23442,7 +23442,7 @@ L_861D:
 							di = (uint16_t)((uint16_t)(l2 << 1) << 1) + si;
 							ax = c.g8(di + 0x7EF5);
 							if (ax == c.g16(g_frameCount)) {
-								c.callFar(23, 0x2516); // sub_23_2516
+								c.callFar(23, 0x2516); // SbHaltDma
 								ax = (uint16_t)c.cpu.r[R_AX];
 								dx = (uint16_t)c.cpu.r[R_DX];
 								bx = (uint16_t)c.cpu.r[R_BX];
@@ -23470,7 +23470,7 @@ L_876D:
 			} else {
 				if (c.g16(0xFBB2)) goto L_876D;
 				ax = (ax & 0xFF00) | c.g8(0xFC3B);
-				c.callRegs(4, 0x2C36, true, r, Args().w(1).w(1).w(ax)); // sub_4_2C36
+				c.callRegs(4, 0x2C36, true, r, Args().w(1).w(1).w(ax)); // AnimDecodeFrame
 				c.s8(g_sequenceActive, ax & 0xFF);
 			}
 			if (c.g8(0xFBEA)) {
@@ -23515,10 +23515,10 @@ L_8821:
 					if (c.g16(g_cdPath + 0x30) != 0x582) {
 L_8833:
 						c.s8(g_drawMode, 3);
-						c.callFar(24, 0x2639, Args().p(c.ds(g_hero))); // sub_24_2639
+						c.callFar(24, 0x2639, Args().p(c.ds(g_hero))); // RestoreObjectBackground
 						c.callFar(5, 0x36A9, Args().p(c.ds(g_palette))); // SetDacPalette
 						c.callFar(24, 0x1451, Args().p(c.ds(g_hero))); // sub_24_1451
-						c.callFar(24, 0x041E, Args().p(c.ds(g_hero))); // sub_24_041E
+						c.callFar(24, 0x041E, Args().p(c.ds(g_hero))); // PresentObjectRect
 						dx = (uint16_t)c.cpu.r[R_DX];
 						bx = (uint16_t)c.cpu.r[R_BX];
 						cx = (uint16_t)c.cpu.r[R_CX];
@@ -23586,7 +23586,7 @@ L_8833:
 								di = (uint16_t)((uint16_t)(l2 << 1) << 1) + si;
 								ax = c.g8(di + 0x7EF5);
 								if (ax == c.g16(g_frameCount)) {
-									c.callFar(23, 0x2516); // sub_23_2516
+									c.callFar(23, 0x2516); // SbHaltDma
 									ax = (uint16_t)c.cpu.r[R_AX];
 									dx = (uint16_t)c.cpu.r[R_DX];
 									bx = (uint16_t)c.cpu.r[R_BX];
@@ -23614,7 +23614,7 @@ L_8989:
 				} else {
 					if (c.g16(0xFBB4)) goto L_8989;
 					ax = (ax & 0xFF00) | c.g8(0xFC3B);
-					c.callRegs(4, 0x2C36, true, r, Args().w(2).w(1).w(ax)); // sub_4_2C36
+					c.callRegs(4, 0x2C36, true, r, Args().w(2).w(1).w(ax)); // AnimDecodeFrame
 					c.s8(g_sequenceActive, ax & 0xFF);
 				}
 				if (!c.g8(0xFC3B)) {
@@ -23694,10 +23694,10 @@ L_8A96:
 		}
 		if (c.g8(g_room) == 0x28) {
 			c.s8(g_drawMode, 3);
-			c.callFar(24, 0x2639, Args().p(c.ds(g_hero))); // sub_24_2639
+			c.callFar(24, 0x2639, Args().p(c.ds(g_hero))); // RestoreObjectBackground
 			c.callFar(5, 0x36A9, Args().p(c.ds(g_palette))); // SetDacPalette
 			c.callFar(24, 0x1451, Args().p(c.ds(g_hero))); // sub_24_1451
-			c.callFar(24, 0x041E, Args().p(c.ds(g_hero))); // sub_24_041E
+			c.callFar(24, 0x041E, Args().p(c.ds(g_hero))); // PresentObjectRect
 			ax = (uint16_t)c.cpu.r[R_AX];
 			dx = (uint16_t)c.cpu.r[R_DX];
 			bx = (uint16_t)c.cpu.r[R_BX];
@@ -23715,7 +23715,7 @@ L_8A96:
 			if (c.g16(g_cdPath + 0x32) == 0x3BF3) {
 				c.callRegs(22, 0x7040, true, r, Args().w(0x144).w(0x104).w(9).w(0xAF).w(0x6911).w(0)); // PlaceAnim
 				c.callFar(24, 0x3CBB, Args().p(c.ds(g_objects + 0xDDC)).w(0x158).w(0x105).w(0).w(0).w(1).w(9).w(4).w(1).w(1)); // ObjectInit
-				c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 0xDDC)).w(1).w(0xFFFF)); // sub_24_4D3D
+				c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 0xDDC)).w(1).w(0xFFFF)); // ObjectSetLoopAnim
 				ax = (uint16_t)c.cpu.r[R_AX];
 				dx = (uint16_t)c.cpu.r[R_DX];
 				bx = (uint16_t)c.cpu.r[R_BX];
@@ -23806,7 +23806,7 @@ L_8C45:
 			c.callRegs(24, 0x401D, true, r, Args().p(c.ds(di)).w(0x138).w(0x8AE3).w(0)); // SpriteSetLoad
 			c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(0x128).w(0x155).w(1).w(0x451F).w(1).w(c.g8(g_heroDepth)).w(4).w(1).w(0)); // ObjectInit
 			c.s8(0xFC39, 1);
-			c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(c.g8(0xFC39)).w(2)); // sub_24_4D6B
+			c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((unsigned)c.g8(0xFC38) * 0x377) + g_objects)).w(c.g8(0xFC39)).w(2)); // ObjectSetAnimMode8
 			dx = (uint16_t)c.cpu.r[R_DX];
 			bx = (uint16_t)c.cpu.r[R_BX];
 			cx = (uint16_t)c.cpu.r[R_CX];
@@ -23914,8 +23914,8 @@ L_8E3A:
 	if (c.g16(g_cdPath + 0x30) == 0x5A9) {
 		if (c.g16(g_cdPath + 0x2E) == 0x87B2) {
 			c.callFar(24, 0x3DAB, Args().p(c.ds(g_hero)).w(0xDB).w(0x119)); // ObjectSetPos
-			c.callFar(24, 0x2639, Args().p(c.ds(g_objects + 0xDDC))); // sub_24_2639
-			c.callFar(24, 0x041E, Args().p(c.ds(g_objects + 0xDDC))); // sub_24_041E
+			c.callFar(24, 0x2639, Args().p(c.ds(g_objects + 0xDDC))); // RestoreObjectBackground
+			c.callFar(24, 0x041E, Args().p(c.ds(g_objects + 0xDDC))); // PresentObjectRect
 			ax = (uint16_t)c.cpu.r[R_AX];
 			dx = (uint16_t)c.cpu.r[R_DX];
 			bx = (uint16_t)c.cpu.r[R_BX];
@@ -23931,7 +23931,7 @@ L_8E3A:
 			c.s8(g_hero + 2, 1);
 			c.s8(g_hero + 1, 1);
 			c.callFar(24, 0x3CBB, Args().p(c.ds(g_objects + 0xDDC)).w(0xE4).w(0x13B).w(0).w(0).w(1).w(9).w(4).w(0).w(0)); // ObjectInit
-			c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 0xDDC)).w(0xC).w(3)); // sub_24_4D3D
+			c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 0xDDC)).w(0xC).w(3)); // ObjectSetLoopAnim
 			ax = (uint16_t)c.cpu.r[R_AX];
 			dx = (uint16_t)c.cpu.r[R_DX];
 			bx = (uint16_t)c.cpu.r[R_BX];
@@ -23949,7 +23949,7 @@ L_8EE8:
 				c.s8(g_hero + 2, 1);
 				c.s8(g_hero + 1, 1);
 				c.callFar(24, 0x3CBB, Args().p(c.ds(g_objects + 0xDDC)).w(0xE4).w(0x13B).w(0).w(0).w(1).w(9).w(4).w(0).w(0)); // ObjectInit
-				c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 0xDDC)).w(0xC).w(3)); // sub_24_4D3D
+				c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 0xDDC)).w(0xC).w(3)); // ObjectSetLoopAnim
 				ax = (uint16_t)c.cpu.r[R_AX];
 				dx = (uint16_t)c.cpu.r[R_DX];
 				bx = (uint16_t)c.cpu.r[R_BX];
@@ -23967,8 +23967,8 @@ L_8EE8:
 		if (c.g16(g_cdPath + 0x2E) == 0xA393) {
 			c.callFar(24, 0x3DAB, Args().p(c.ds(g_hero)).w(0x1B9).w(0x16E)); // ObjectSetPos
 			c.callFar(22, 0x5638, Args().w(0x16E)); // HeroScaleByY
-			c.callFar(24, 0x2639, Args().p(c.ds(g_objects + 0xDDC))); // sub_24_2639
-			c.callFar(24, 0x041E, Args().p(c.ds(g_objects + 0xDDC))); // sub_24_041E
+			c.callFar(24, 0x2639, Args().p(c.ds(g_objects + 0xDDC))); // RestoreObjectBackground
+			c.callFar(24, 0x041E, Args().p(c.ds(g_objects + 0xDDC))); // PresentObjectRect
 			ax = (uint16_t)c.cpu.r[R_AX];
 			dx = (uint16_t)c.cpu.r[R_DX];
 			bx = (uint16_t)c.cpu.r[R_BX];
@@ -23984,8 +23984,8 @@ L_8F79:
 		if (c.g16(g_cdPath + 0x30) == 0x3DC) {
 			if (c.g16(g_cdPath + 0x2E) == 0x43B0) {
 L_8F89:
-				c.callFar(24, 0x2639, Args().p(c.ds(g_objects + 0x1153))); // sub_24_2639
-				c.callFar(24, 0x041E, Args().p(c.ds(g_objects + 0x1153))); // sub_24_041E
+				c.callFar(24, 0x2639, Args().p(c.ds(g_objects + 0x1153))); // RestoreObjectBackground
+				c.callFar(24, 0x041E, Args().p(c.ds(g_objects + 0x1153))); // PresentObjectRect
 				ax = (uint16_t)c.cpu.r[R_AX];
 				dx = (uint16_t)c.cpu.r[R_DX];
 				bx = (uint16_t)c.cpu.r[R_BX];
@@ -24029,7 +24029,7 @@ L_9017:
 			c.s8(g_hero + 2, 1);
 			c.s8(g_hero + 1, 1);
 			c.callFar(24, 0x3CBB, Args().p(c.ds(g_objects + 0x1153)).w(0x102).w(0x10A).w(0).w(0).w(1).w(9).w(4).w(0).w(0)); // ObjectInit
-			c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 0x1153)).w(4).w(4)); // sub_24_4D3D
+			c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 0x1153)).w(4).w(4)); // ObjectSetLoopAnim
 			ax = (uint16_t)c.cpu.r[R_AX];
 			dx = (uint16_t)c.cpu.r[R_DX];
 			bx = (uint16_t)c.cpu.r[R_BX];
@@ -24073,7 +24073,7 @@ L_9017:
 		dx = c.g16((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + 4);
 		ax = c.g8(g_numObjects);
 		c.s16((uint16_t)((unsigned)ax * 0x377) + g_objects + 6, dx);
-		c.callFar(24, 0x1A46, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // sub_24_1A46
+		c.callFar(24, 0x1A46, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // DrawObjectToBackground
 		dx = (uint16_t)c.cpu.r[R_DX];
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
@@ -24105,7 +24105,7 @@ L_9017:
 	if (c.g16(g_cdPath + 0x30) == 0x575) {
 		if (c.g16(g_cdPath + 0x2E) == 0xE1AE) {
 			c.callFar(24, 0x17EA, Args().p(c.ds(g_objects + 0x1153))); // DrawObject
-			c.callFar(24, 0x1A46, Args().p(c.ds(g_objects + 0x1153))); // sub_24_1A46
+			c.callFar(24, 0x1A46, Args().p(c.ds(g_objects + 0x1153))); // DrawObjectToBackground
 			dx = (uint16_t)c.cpu.r[R_DX];
 			bx = (uint16_t)c.cpu.r[R_BX];
 			cx = (uint16_t)c.cpu.r[R_CX];
@@ -24153,10 +24153,10 @@ L_9017:
 			if (c.g8(0xFC25)) {
 				c.callFar(22, 0x08C5, Args().w((ax & 0xFF00) | c.g8(0xFC25)).w((ax & 0xFF00) | c.g8(0xFC24))); // sub_22_08C5
 			} else {
-				c.callFar(22, 0x081C, Args().w((ax & 0xFF00) | c.g8(0xFC24))); // sub_22_081C
+				c.callFar(22, 0x081C, Args().w((ax & 0xFF00) | c.g8(0xFC24))); // InventoryAdd
 			}
 		} else {
-			c.callFar(22, 0x0849, Args().w((ax & 0xFF00) | c.g8(0xFC25))); // sub_22_0849
+			c.callFar(22, 0x0849, Args().w((ax & 0xFF00) | c.g8(0xFC25))); // InventoryRemove
 		}
 		c.callFar(22, 0x0508); // HotspotsEnable
 		ax = (uint16_t)c.cpu.r[R_AX];
@@ -24166,7 +24166,7 @@ L_9017:
 		si = (uint16_t)c.cpu.r[R_SI];
 		di = (uint16_t)c.cpu.r[R_DI];
 		if (c.g8(g_barOpen)) {
-			c.callFar(22, 0x2E07, Args().w(1)); // sub_22_2E07
+			c.callFar(22, 0x2E07, Args().w(1)); // InventoryDraw
 			ax = (uint16_t)c.cpu.r[R_AX];
 			dx = (uint16_t)c.cpu.r[R_DX];
 			bx = (uint16_t)c.cpu.r[R_BX];
@@ -24227,7 +24227,7 @@ void sub_22_9AD0(Ctx &c) {
 	uint16_t fs = c.cpu.s[S_FS].sel;
 	uint16_t gs = c.cpu.s[S_GS].sel;
 	if (c.g8(g_flags + 0x15D)) {
-		c.callFar(22, 0x0849, Args().w(0x2F)); // sub_22_0849
+		c.callFar(22, 0x0849, Args().w(0x2F)); // InventoryRemove
 		c.callFar(22, 0x0508); // HotspotsEnable
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
@@ -24237,7 +24237,7 @@ void sub_22_9AD0(Ctx &c) {
 		di = (uint16_t)c.cpu.r[R_DI];
 	}
 	if (c.g8(g_flags + 0x15E)) {
-		c.callFar(22, 0x0849, Args().w(0x30)); // sub_22_0849
+		c.callFar(22, 0x0849, Args().w(0x30)); // InventoryRemove
 		c.callFar(22, 0x0508); // HotspotsEnable
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
@@ -24247,7 +24247,7 @@ void sub_22_9AD0(Ctx &c) {
 		di = (uint16_t)c.cpu.r[R_DI];
 	}
 	if (c.g8(g_flags + 0x15F)) {
-		c.callFar(22, 0x0849, Args().w(0x31)); // sub_22_0849
+		c.callFar(22, 0x0849, Args().w(0x31)); // InventoryRemove
 		c.callFar(22, 0x0508); // HotspotsEnable
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
@@ -24257,7 +24257,7 @@ void sub_22_9AD0(Ctx &c) {
 		di = (uint16_t)c.cpu.r[R_DI];
 	}
 	if (c.g8(g_flags + 0x160)) {
-		c.callFar(22, 0x0849, Args().w(0x32)); // sub_22_0849
+		c.callFar(22, 0x0849, Args().w(0x32)); // InventoryRemove
 		c.callFar(22, 0x0508); // HotspotsEnable
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
@@ -24267,7 +24267,7 @@ void sub_22_9AD0(Ctx &c) {
 		di = (uint16_t)c.cpu.r[R_DI];
 	}
 	if (c.g8(g_flags + 0x161)) {
-		c.callFar(22, 0x0849, Args().w(0x33)); // sub_22_0849
+		c.callFar(22, 0x0849, Args().w(0x33)); // InventoryRemove
 		c.callFar(22, 0x0508); // HotspotsEnable
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
@@ -24277,7 +24277,7 @@ void sub_22_9AD0(Ctx &c) {
 		di = (uint16_t)c.cpu.r[R_DI];
 	}
 	if (c.g8(g_flags + 0x162)) {
-		c.callFar(22, 0x0849, Args().w(0x34)); // sub_22_0849
+		c.callFar(22, 0x0849, Args().w(0x34)); // InventoryRemove
 		c.callFar(22, 0x0508); // HotspotsEnable
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
@@ -24287,7 +24287,7 @@ void sub_22_9AD0(Ctx &c) {
 		di = (uint16_t)c.cpu.r[R_DI];
 	}
 	if (c.g8(g_flags + 0x163)) {
-		c.callFar(22, 0x0849, Args().w(0x35)); // sub_22_0849
+		c.callFar(22, 0x0849, Args().w(0x35)); // InventoryRemove
 		c.callFar(22, 0x0508); // HotspotsEnable
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
@@ -24297,7 +24297,7 @@ void sub_22_9AD0(Ctx &c) {
 		di = (uint16_t)c.cpu.r[R_DI];
 	}
 	if (c.g8(g_flags + 0x164)) {
-		c.callFar(22, 0x0849, Args().w(0x36)); // sub_22_0849
+		c.callFar(22, 0x0849, Args().w(0x36)); // InventoryRemove
 		c.callFar(22, 0x0508); // HotspotsEnable
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
@@ -24307,7 +24307,7 @@ void sub_22_9AD0(Ctx &c) {
 		di = (uint16_t)c.cpu.r[R_DI];
 	}
 	if (c.g8(g_flags + 0x165)) {
-		c.callFar(22, 0x0849, Args().w(0x37)); // sub_22_0849
+		c.callFar(22, 0x0849, Args().w(0x37)); // InventoryRemove
 		c.callFar(22, 0x0508); // HotspotsEnable
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
@@ -24584,11 +24584,11 @@ void MidiOut(Ctx &c) {
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_DX, dx);
 }
 
-// procedure sub_23_0066   (23:0066), derived by tools/decomp.py
-void sub_23_0066(Ctx &c) {
+// procedure MusicByteAt   (23:0066), derived by tools/decomp.py
+void MusicByteAt(Ctx &c) {
 	uint16_t ax = 0, di = 0;
 	uint16_t es = c.cpu.s[S_ES].sel;
-	ax = c.g8(0x11FA);
+	ax = c.g8(g_musicTrack);
 	es = c.g16((uint16_t)((unsigned)ax * 0x109) + 0x1381);
 	di = c.g16((uint16_t)((unsigned)ax * 0x109) + 0x137F) + c.argW(4);
 	ax = (ax & 0xFF00) | c.rb(P(es, di));
@@ -24603,9 +24603,9 @@ void sub_23_0087(Ctx &c) {
 	uint16_t bp; // frame in guest memory
 	uint16_t t2 = 0, t3 = 0;
 	bp = c.frame(8).off;
-	ax = (uint16_t)c.callNear(23, 0x0066, Args().w(4)); // sub_23_0066
+	ax = (uint16_t)c.callNear(23, 0x0066, Args().w(4)); // MusicByteAt
 	c.wb(c.ss(bp), -2, ax & 0xFF);
-	c.callFar(25, 0x1BE8, Args().w(c.g16((uint16_t)((unsigned)c.g8(0x11FA) * 0x109) + 0x1381)).w(c.g16((uint16_t)((unsigned)c.g8(0x11FA) * 0x109) + 0x137F)).p(c.ss(bp - 7)).w(4)); // sub_25_1BE8
+	c.callFar(25, 0x1BE8, Args().w(c.g16((uint16_t)((unsigned)c.g8(g_musicTrack) * 0x109) + 0x1381)).w(c.g16((uint16_t)((unsigned)c.g8(g_musicTrack) * 0x109) + 0x137F)).p(c.ss(bp - 7)).w(4)); // MoveBytes
 	c.wb(c.ss(bp), -8, 4);
 	ax = (uint16_t)c.callFar(25, 0x0EA6, Args().p(c.ss(bp - 8)).p(c.ds(0x26))); // SYS_StrCmp
 	t2 = (uint16_t)c.cpu.flags;
@@ -24630,7 +24630,7 @@ void sub_23_00E9(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es;
 	uint16_t s0 = 0;
-	c.callNear(23, 0x0066, Args().w(4)); // sub_23_0066
+	c.callNear(23, 0x0066, Args().w(4)); // MusicByteAt
 	ax = (uint16_t)c.cpu.r[R_AX];
 	si = (uint16_t)c.cpu.r[R_SI];
 	di = (uint16_t)c.cpu.r[R_DI];
@@ -24639,34 +24639,34 @@ void sub_23_00E9(Ctx &c) {
 	cx = 0;
 	bx = 1;
 	c.callRegs(25, 0x0CA0, true, r); // SYS_LongMul
-	c.s16(0xF44, ax);
-	ax = (uint16_t)c.callNear(23, 0x0066, Args().w(5)); // sub_23_0066
-	c.s16(0xF44, c.g16(0xF44) + (uint16_t)((ax & 0xFF) << 0xC));
-	ax = (uint16_t)c.callNear(23, 0x0066, Args().w(7)); // sub_23_0066
+	c.s16(g_musicPos, ax);
+	ax = (uint16_t)c.callNear(23, 0x0066, Args().w(5)); // MusicByteAt
+	c.s16(g_musicPos, c.g16(g_musicPos) + (uint16_t)((ax & 0xFF) << 0xC));
+	ax = (uint16_t)c.callNear(23, 0x0066, Args().w(7)); // MusicByteAt
 	s0 = ax & 0xFF;
-	ax = (uint16_t)c.callNear(23, 0x0066, Args().w(s0).w(6)); // sub_23_0066
-	c.s16(0xF44, c.g16(0xF44) + (uint16_t)((uint16_t)(((uint16_t)((ax & 0xFF) << 8) | ((ax & 0xFF) >> 8)) + s0) + 8));
-	c.s16(0xF44, c.g16(0xF44) + 8);
-	c.s16(0xF26, c.g16(0xF44));
+	ax = (uint16_t)c.callNear(23, 0x0066, Args().w(s0).w(6)); // MusicByteAt
+	c.s16(g_musicPos, c.g16(g_musicPos) + (uint16_t)((uint16_t)(((uint16_t)((ax & 0xFF) << 8) | ((ax & 0xFF) >> 8)) + s0) + 8));
+	c.s16(g_musicPos, c.g16(g_musicPos) + 8);
+	c.s16(0xF26, c.g16(g_musicPos));
 	c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure sub_23_0139   (23:0139), derived by tools/decomp.py
-void sub_23_0139(Ctx &c) {
+// procedure MusicNextByte   (23:0139), derived by tools/decomp.py
+void MusicNextByte(Ctx &c) {
 	uint16_t ax = 0, di = 0;
 	uint16_t es = c.cpu.s[S_ES].sel;
-	ax = c.g8(0x11FA);
+	ax = c.g8(g_musicTrack);
 	es = c.g16((uint16_t)((unsigned)ax * 0x109) + 0x1381);
-	di = c.g16((uint16_t)((unsigned)ax * 0x109) + 0x137F) + c.g16(0xF44);
+	di = c.g16((uint16_t)((unsigned)ax * 0x109) + 0x137F) + c.g16(g_musicPos);
 	ax = (ax & 0xFF00) | c.rb(P(es, di));
-	c.s16(0xF44, c.g16(0xF44) + 1);
+	c.s16(g_musicPos, c.g16(g_musicPos) + 1);
 	ax = (ax & 0xFF00) | (ax & 0xFF);
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
 	c.retB((uint8_t)ax);
 }
 
-// procedure sub_23_015D   (23:015D), derived by tools/decomp.py
-void sub_23_015D(Ctx &c) {
+// procedure BeepTwice   (23:015D), derived by tools/decomp.py
+void BeepTwice(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	c.callFar(25, 0x0987, Args().p(c.ds(g_output)).w(7).w(0)); // SYS_WriteChar
@@ -24696,34 +24696,34 @@ void sub_23_0188(Ctx &c) {
 	uint16_t fs = c.cpu.s[S_FS].sel;
 	uint16_t gs = c.cpu.s[S_GS].sel;
 	c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
-	ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+	ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 	c.s8(0xF3C, ax & 0xFF);
 	while (c.g8(0xF3C) >= 0xF8) {
 		c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
-		ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+		ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 		c.s8(0xF3C, ax & 0xFF);
 	}
 	if (c.g8(0xF3C) >= 0x80) {
-		ax = (uint16_t)c.callNear(23, 0x015D); // sub_23_015D
+		ax = (uint16_t)c.callNear(23, 0x015D); // BeepTwice
 	} else {
 		c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
-		ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+		ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 		c.s8(0xF3C, ax & 0xFF);
 	}
 	while (c.g8(0xF3C) != 0xF7) {
 		while (c.g8(0xF3C) >= 0xF8) {
 			c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
-			ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+			ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 			c.s8(0xF3C, ax & 0xFF);
 		}
 		while (c.g8(0xF3C) < 0x80) {
 			c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
-			ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+			ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 			c.s8(0xF3C, ax & 0xFF);
 		}
 	}
 	c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
-	c.callNear(23, 0x0139); // sub_23_0139
+	c.callNear(23, 0x0139); // MusicNextByte
 	ax = (uint16_t)c.cpu.r[R_AX];
 	dx = (uint16_t)c.cpu.r[R_DX];
 	bx = (uint16_t)c.cpu.r[R_BX];
@@ -24742,15 +24742,15 @@ void sub_23_0217(Ctx &c) {
 	uint16_t fs = c.cpu.s[S_FS].sel;
 	uint16_t gs = c.cpu.s[S_GS].sel;
 	c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
-	ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+	ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 	c.s8(0xF3C, ax & 0xFF);
 	while (c.g8(0xF3C) >= 0xF8) {
 		c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
-		ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+		ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 		c.s8(0xF3C, ax & 0xFF);
 	}
 	if (c.g8(0xF3C) >= 0x80) {
-		c.callNear(23, 0x015D); // sub_23_015D
+		c.callNear(23, 0x015D); // BeepTwice
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
 		bx = (uint16_t)c.cpu.r[R_BX];
@@ -24759,7 +24759,7 @@ void sub_23_0217(Ctx &c) {
 		di = (uint16_t)c.cpu.r[R_DI];
 	} else {
 		c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
-		c.callNear(23, 0x0139); // sub_23_0139
+		c.callNear(23, 0x0139); // MusicNextByte
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
 		bx = (uint16_t)c.cpu.r[R_BX];
@@ -24779,15 +24779,15 @@ void sub_23_025E(Ctx &c) {
 	uint16_t fs = c.cpu.s[S_FS].sel;
 	uint16_t gs = c.cpu.s[S_GS].sel;
 	c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
-	ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+	ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 	c.s8(0xF3C, ax & 0xFF);
 	while (c.g8(0xF3C) >= 0xF8) {
 		c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
-		ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+		ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 		c.s8(0xF3C, ax & 0xFF);
 	}
 	if (c.g8(0xF3C) >= 0x80) {
-		c.callNear(23, 0x015D); // sub_23_015D
+		c.callNear(23, 0x015D); // BeepTwice
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
 		bx = (uint16_t)c.cpu.r[R_BX];
@@ -24796,15 +24796,15 @@ void sub_23_025E(Ctx &c) {
 		di = (uint16_t)c.cpu.r[R_DI];
 	} else {
 		c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
-		ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+		ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 		c.s8(0xF3C, ax & 0xFF);
 		while (c.g8(0xF3C) >= 0xF8) {
 			c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
-			ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+			ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 			c.s8(0xF3C, ax & 0xFF);
 		}
 		if (c.g8(0xF3C) >= 0x80) {
-			c.callNear(23, 0x015D); // sub_23_015D
+			c.callNear(23, 0x015D); // BeepTwice
 			ax = (uint16_t)c.cpu.r[R_AX];
 			dx = (uint16_t)c.cpu.r[R_DX];
 			bx = (uint16_t)c.cpu.r[R_BX];
@@ -24813,7 +24813,7 @@ void sub_23_025E(Ctx &c) {
 			di = (uint16_t)c.cpu.r[R_DI];
 		} else {
 			c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
-			c.callNear(23, 0x0139); // sub_23_0139
+			c.callNear(23, 0x0139); // MusicNextByte
 			ax = (uint16_t)c.cpu.r[R_AX];
 			dx = (uint16_t)c.cpu.r[R_DX];
 			bx = (uint16_t)c.cpu.r[R_BX];
@@ -24833,7 +24833,7 @@ void sub_23_02D8(Ctx &c) {
 	if (c.g8(0xF3C) != 0xF6) {
 		if (c.g8(0xF3C) != 0xF2) {
 			if (c.g8(0xF3C) != 0xF3) {
-				c.callNear(23, 0x015D); // sub_23_015D
+				c.callNear(23, 0x015D); // BeepTwice
 				ax = (uint16_t)c.cpu.r[R_AX];
 				dx = (uint16_t)c.cpu.r[R_DX];
 				bx = (uint16_t)c.cpu.r[R_BX];
@@ -24848,7 +24848,7 @@ void sub_23_02D8(Ctx &c) {
 		}
 	} else {
 		c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
-		c.callNear(23, 0x0139); // sub_23_0139
+		c.callNear(23, 0x0139); // MusicNextByte
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
 		bx = (uint16_t)c.cpu.r[R_BX];
@@ -24865,7 +24865,7 @@ void sub_23_0310(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	uint16_t cf = 0, l4 = 0, l6 = 0, s0 = 0, s1 = 0, s2 = 0, s3 = 0, s4 = 0, s5 = 0, t1 = 0;
-	ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+	ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 	c.s8(0xF3C, ax & 0xFF);
 	ax = c.g8(0xF3C);
 	if ((ax & 0xFF) != 2) {
@@ -24873,7 +24873,7 @@ void sub_23_0310(Ctx &c) {
 			if ((ax & 0xFF) != 4) {
 				if ((ax & 0xFF) != 0x2F) {
 					if ((ax & 0xFF) == 0x51) {
-						c.callNear(23, 0x0139); // sub_23_0139
+						c.callNear(23, 0x0139); // MusicNextByte
 						ax = (uint16_t)c.cpu.r[R_AX];
 						dx = (uint16_t)c.cpu.r[R_DX];
 						bx = (uint16_t)c.cpu.r[R_BX];
@@ -24882,7 +24882,7 @@ void sub_23_0310(Ctx &c) {
 						di = (uint16_t)c.cpu.r[R_DI];
 						c.s8(0xF3C, ax & 0xFF);
 						if (c.g8(0xF3C) == 3) {
-							c.callNear(23, 0x0139); // sub_23_0139
+							c.callNear(23, 0x0139); // MusicNextByte
 							ax = (uint16_t)c.cpu.r[R_AX];
 							si = (uint16_t)c.cpu.r[R_SI];
 							di = (uint16_t)c.cpu.r[R_DI];
@@ -24894,14 +24894,14 @@ void sub_23_0310(Ctx &c) {
 							c.callRegs(25, 0x0CA0, true, r); // SYS_LongMul
 							c.s16(0xF28, ax);
 							c.s16(0xF2A, dx);
-							ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+							ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 							c.s8(0xF3C, ax & 0xFF);
 							ax = c.g8(0xF3C) << 8;
 							dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
 							cf = (uint32_t)(c.g16(0xF28) + ax) > 0xFFFF;
 							c.s16(0xF28, c.g16(0xF28) + ax);
 							c.s16(0xF2A, (uint16_t)(c.g16(0xF2A) + dx) + cf);
-							c.callNear(23, 0x0139); // sub_23_0139
+							c.callNear(23, 0x0139); // MusicNextByte
 							ax = (uint16_t)c.cpu.r[R_AX];
 							bx = (uint16_t)c.cpu.r[R_BX];
 							cx = (uint16_t)c.cpu.r[R_CX];
@@ -24961,7 +24961,7 @@ void sub_23_0310(Ctx &c) {
 							c.callFar(23, 0x2276, Args().w(dx).w(ax)); // sub_23_2276
 							c.s16(0xF3E, 0);
 							c.s16(0xF40, 0);
-							c.callNear(23, 0x0139); // sub_23_0139
+							c.callNear(23, 0x0139); // MusicNextByte
 							ax = (uint16_t)c.cpu.r[R_AX];
 							dx = (uint16_t)c.cpu.r[R_DX];
 							bx = (uint16_t)c.cpu.r[R_BX];
@@ -24975,7 +24975,7 @@ void sub_23_0310(Ctx &c) {
 							if ((ax & 0xFF) != 0x58) {
 								if ((ax & 0xFF) != 0x59) {
 									do {
-										c.callNear(23, 0x0139); // sub_23_0139
+										c.callNear(23, 0x0139); // MusicNextByte
 										ax = (uint16_t)c.cpu.r[R_AX];
 										dx = (uint16_t)c.cpu.r[R_DX];
 										bx = (uint16_t)c.cpu.r[R_BX];
@@ -24985,7 +24985,7 @@ void sub_23_0310(Ctx &c) {
 										c.s8(0xF3C, ax & 0xFF);
 									} while (c.g8(0xF3C) >= 0x80);
 								} else {
-									c.callNear(23, 0x0139); // sub_23_0139
+									c.callNear(23, 0x0139); // MusicNextByte
 									ax = (uint16_t)c.cpu.r[R_AX];
 									dx = (uint16_t)c.cpu.r[R_DX];
 									bx = (uint16_t)c.cpu.r[R_BX];
@@ -24996,7 +24996,7 @@ void sub_23_0310(Ctx &c) {
 									if (c.g8(0xF3C) == 2) {
 										l4 = 0;
 										for (;;) {
-											c.callNear(23, 0x0139); // sub_23_0139
+											c.callNear(23, 0x0139); // MusicNextByte
 											ax = (uint16_t)c.cpu.r[R_AX];
 											dx = (uint16_t)c.cpu.r[R_DX];
 											bx = (uint16_t)c.cpu.r[R_BX];
@@ -25010,7 +25010,7 @@ void sub_23_0310(Ctx &c) {
 									}
 								}
 							} else {
-								c.callNear(23, 0x0139); // sub_23_0139
+								c.callNear(23, 0x0139); // MusicNextByte
 								ax = (uint16_t)c.cpu.r[R_AX];
 								dx = (uint16_t)c.cpu.r[R_DX];
 								bx = (uint16_t)c.cpu.r[R_BX];
@@ -25019,9 +25019,9 @@ void sub_23_0310(Ctx &c) {
 								di = (uint16_t)c.cpu.r[R_DI];
 								c.s8(0xF3C, ax & 0xFF);
 								if (c.g8(0xF3C) == 4) {
-									ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+									ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 									c.s8(0xF2C, ax & 0xFF);
-									ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+									ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 									c.s8(0xF2D, ax & 0xFF);
 									ax = c.g8(0xF2D);
 									if ((ax & 0xFF) != 1) {
@@ -25043,11 +25043,11 @@ void sub_23_0310(Ctx &c) {
 									} else {
 										c.s8(0xF2D, 2);
 									}
-									ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+									ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 									c.s8(0xF2E, ax & 0xFF);
-									ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+									ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 									c.s8(0xF2F, ax & 0xFF);
-									c.callNear(23, 0x0139); // sub_23_0139
+									c.callNear(23, 0x0139); // MusicNextByte
 									ax = (uint16_t)c.cpu.r[R_AX];
 									dx = (uint16_t)c.cpu.r[R_DX];
 									bx = (uint16_t)c.cpu.r[R_BX];
@@ -25058,7 +25058,7 @@ void sub_23_0310(Ctx &c) {
 								}
 							}
 						} else {
-							c.callNear(23, 0x0139); // sub_23_0139
+							c.callNear(23, 0x0139); // MusicNextByte
 							ax = (uint16_t)c.cpu.r[R_AX];
 							dx = (uint16_t)c.cpu.r[R_DX];
 							bx = (uint16_t)c.cpu.r[R_BX];
@@ -25069,7 +25069,7 @@ void sub_23_0310(Ctx &c) {
 							if (c.g8(0xF3C) == 5) {
 								l4 = 0;
 								for (;;) {
-									c.callNear(23, 0x0139); // sub_23_0139
+									c.callNear(23, 0x0139); // MusicNextByte
 									ax = (uint16_t)c.cpu.r[R_AX];
 									dx = (uint16_t)c.cpu.r[R_DX];
 									bx = (uint16_t)c.cpu.r[R_BX];
@@ -25084,7 +25084,7 @@ void sub_23_0310(Ctx &c) {
 						}
 					}
 				} else {
-					c.callNear(23, 0x0139); // sub_23_0139
+					c.callNear(23, 0x0139); // MusicNextByte
 					ax = (uint16_t)c.cpu.r[R_AX];
 					dx = (uint16_t)c.cpu.r[R_DX];
 					bx = (uint16_t)c.cpu.r[R_BX];
@@ -25098,15 +25098,15 @@ void sub_23_0310(Ctx &c) {
 							c.s16(0xFB48, 0);
 							c.s8(0x11F4, 1);
 						} else {
-							if (c.g8(0x11FA) != 1) {
+							if (c.g8(g_musicTrack) != 1) {
 								c.callRegs(23, 0x1D97, true, r, Args().w(1).w(1)); // MusicPlay
 							} else {
 								if (c.g8(0x1595)) {
 									c.callRegs(23, 0x1D97, true, r, Args().w(2).w(1)); // MusicPlay
 								} else {
 									ax = c.g16(0xF26);
-									c.s16(0xF44, ax);
-									c.callNear(23, 0x0139); // sub_23_0139
+									c.s16(g_musicPos, ax);
+									c.callNear(23, 0x0139); // MusicNextByte
 									ax = (uint16_t)c.cpu.r[R_AX];
 									dx = (uint16_t)c.cpu.r[R_DX];
 									bx = (uint16_t)c.cpu.r[R_BX];
@@ -25132,18 +25132,18 @@ void sub_23_0310(Ctx &c) {
 				c.callRegs(25, 0x090A, true, r, Args().p(c.ds(g_output))); // SYS_WriteEnd
 			}
 		} else {
-			ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+			ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 			l6 = (ax & 0xFF) - 1;
 			if ((int16_t)0 <= (int16_t)l6) {
 				l4 = 0;
 				for (;;) {
-					ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+					ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 					c.s8(0xF3C, ax & 0xFF);
 					if (l4 == l6) break;
 					l4++;
 				}
 			}
-			c.callNear(23, 0x0139); // sub_23_0139
+			c.callNear(23, 0x0139); // MusicNextByte
 			ax = (uint16_t)c.cpu.r[R_AX];
 			dx = (uint16_t)c.cpu.r[R_DX];
 			bx = (uint16_t)c.cpu.r[R_BX];
@@ -25153,18 +25153,18 @@ void sub_23_0310(Ctx &c) {
 			c.s8(0xF3C, ax & 0xFF);
 		}
 	} else {
-		ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+		ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 		l6 = (ax & 0xFF) - 1;
 		if ((int16_t)0 <= (int16_t)l6) {
 			l4 = 0;
 			for (;;) {
-				ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+				ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 				c.s8(0xF3C, ax & 0xFF);
 				if (l4 == l6) break;
 				l4++;
 			}
 		}
-		c.callNear(23, 0x0139); // sub_23_0139
+		c.callNear(23, 0x0139); // MusicNextByte
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
 		bx = (uint16_t)c.cpu.r[R_BX];
@@ -25202,15 +25202,15 @@ void sub_23_05F7(Ctx &c) {
 	uint16_t fs = c.cpu.s[S_FS].sel;
 	uint16_t gs = c.cpu.s[S_GS].sel;
 	c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
-	ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+	ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 	c.s8(0xF3C, ax & 0xFF);
 	while (c.g8(0xF3C) >= 0xF8) {
 		c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
-		ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+		ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 		c.s8(0xF3C, ax & 0xFF);
 	}
 	if (c.g8(0xF3C) >= 0x80) {
-		c.callNear(23, 0x015D); // sub_23_015D
+		c.callNear(23, 0x015D); // BeepTwice
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
 		bx = (uint16_t)c.cpu.r[R_BX];
@@ -25219,7 +25219,7 @@ void sub_23_05F7(Ctx &c) {
 		di = (uint16_t)c.cpu.r[R_DI];
 	} else {
 		c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
-		c.callNear(23, 0x0139); // sub_23_0139
+		c.callNear(23, 0x0139); // MusicNextByte
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
 		bx = (uint16_t)c.cpu.r[R_BX];
@@ -25241,7 +25241,7 @@ void sub_23_063E(Ctx &c) {
 	if (!c.g8(0xF1F)) {
 		if (c.g8(0xF3C) >= 0x90) {
 			if (c.g8(0xF3C) <= 0x9F) {
-				ax = (uint16_t)c.callFar(23, 0x22F0, Args().w((ax & 0xFF00) | c.g8(g_musicVolume))); // sub_23_22F0
+				ax = (uint16_t)c.callFar(23, 0x22F0, Args().w((ax & 0xFF00) | c.g8(g_musicVolume))); // MusicSetVolume
 				c.s8(0xF1F, 1);
 			}
 		}
@@ -25249,15 +25249,15 @@ void sub_23_063E(Ctx &c) {
 	ax = (ax & 0xFF00) | c.g8(0xF3C);
 	c.s8(0x11E5, ax & 0xFF);
 	c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
-	ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+	ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 	c.s8(0xF3C, ax & 0xFF);
 	while (c.g8(0xF3C) >= 0xF8) {
 		c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
-		ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+		ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 		c.s8(0xF3C, ax & 0xFF);
 	}
 	if (c.g8(0xF3C) >= 0x80) {
-		c.callNear(23, 0x015D); // sub_23_015D
+		c.callNear(23, 0x015D); // BeepTwice
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
 		bx = (uint16_t)c.cpu.r[R_BX];
@@ -25266,15 +25266,15 @@ void sub_23_063E(Ctx &c) {
 		di = (uint16_t)c.cpu.r[R_DI];
 	} else {
 		c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
-		ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+		ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 		c.s8(0xF3C, ax & 0xFF);
 		while (c.g8(0xF3C) >= 0xF8) {
 			c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
-			ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+			ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 			c.s8(0xF3C, ax & 0xFF);
 		}
 		if (c.g8(0xF3C) >= 0x80) {
-			c.callNear(23, 0x015D); // sub_23_015D
+			c.callNear(23, 0x015D); // BeepTwice
 			ax = (uint16_t)c.cpu.r[R_AX];
 			dx = (uint16_t)c.cpu.r[R_DX];
 			bx = (uint16_t)c.cpu.r[R_BX];
@@ -25283,7 +25283,7 @@ void sub_23_063E(Ctx &c) {
 			di = (uint16_t)c.cpu.r[R_DI];
 		} else {
 			c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
-			c.callNear(23, 0x0139); // sub_23_0139
+			c.callNear(23, 0x0139); // MusicNextByte
 			ax = (uint16_t)c.cpu.r[R_AX];
 			dx = (uint16_t)c.cpu.r[R_DX];
 			bx = (uint16_t)c.cpu.r[R_BX];
@@ -25317,13 +25317,13 @@ void sub_23_06FD(Ctx &c) {
 	uint8_t l1 = 0;
 	if (c.g8(0xF3C) < 0x80) {
 		c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
-		ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+		ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 		c.s8(0xF3C, ax & 0xFF);
 		if (c.g8(0xF3C) >= 0x80) {
-			c.callNear(23, 0x015D); // sub_23_015D
+			c.callNear(23, 0x015D); // BeepTwice
 		} else {
 			c.callFar(23, 0x0050, Args().w((ax & 0xFF00) | c.g8(0xF3C))); // MidiOut
-			ax = (uint16_t)c.callNear(23, 0x0139); // sub_23_0139
+			ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 			c.s8(0xF3C, ax & 0xFF);
 		}
 	} else {
@@ -25361,7 +25361,7 @@ void sub_23_0787(Ctx &c) {
 			l4 &= 0x7F;
 			l2 = 0;
 			do {
-				c.callNear(23, 0x0139); // sub_23_0139
+				c.callNear(23, 0x0139); // MusicNextByte
 				ax = (uint16_t)c.cpu.r[R_AX];
 				si = (uint16_t)c.cpu.r[R_SI];
 				di = (uint16_t)c.cpu.r[R_DI];
@@ -25378,7 +25378,7 @@ void sub_23_0787(Ctx &c) {
 			} while ((c.g8(0xF3C) & 0x80) == 0x80);
 		}
 	}
-	c.callNear(23, 0x0139); // sub_23_0139
+	c.callNear(23, 0x0139); // MusicNextByte
 	ax = (uint16_t)c.cpu.r[R_AX];
 	bx = (uint16_t)c.cpu.r[R_BX];
 	cx = (uint16_t)c.cpu.r[R_CX];
@@ -25391,8 +25391,8 @@ void sub_23_0787(Ctx &c) {
 	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
-// procedure sub_23_080D   (23:080D), derived by tools/decomp.py
-void sub_23_080D(Ctx &c) {
+// procedure AdlibWrite   (23:080D), derived by tools/decomp.py
+void AdlibWrite(Ctx &c) {
 	uint16_t ax = 0, cx = 0, dx = 0;
 	uint16_t t6 = 0, t8 = 0;
 	dx = 0x388;
@@ -25698,8 +25698,8 @@ void sub_23_0B1A(Ctx &c) {
 	c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure sub_23_0BB6   (23:0BB6), derived by tools/decomp.py
-void sub_23_0BB6(Ctx &c) {
+// procedure AdlibUpdateRhythm   (23:0BB6), derived by tools/decomp.py
+void AdlibUpdateRhythm(Ctx &c) {
 	uint16_t ax = 0, bx = 0, cx = 0, dx = 0, si = 0, di = 0;
 	uint16_t es = c.cpu.s[S_ES].sel;
 	uint16_t fs = c.cpu.s[S_FS].sel;
@@ -25723,7 +25723,7 @@ void sub_23_0BB6(Ctx &c) {
 	} else {
 		l3 = 0x20;
 	}
-	c.callNear(23, 0x080D, Args().w((c.g8(0x11FD) | (l3 | l2)) - 0x4300)); // sub_23_080D
+	c.callNear(23, 0x080D, Args().w((c.g8(0x11FD) | (l3 | l2)) - 0x4300)); // AdlibWrite
 	ax = (uint16_t)c.cpu.r[R_AX];
 	dx = (uint16_t)c.cpu.r[R_DX];
 	bx = (uint16_t)c.cpu.r[R_BX];
@@ -25744,7 +25744,7 @@ void sub_23_0C22(Ctx &c) {
 	} else {
 		c.s8(0x11FE, 0x40);
 	}
-	c.callNear(23, 0x080D, Args().w(c.g8(0x11FE) + 0x800)); // sub_23_080D
+	c.callNear(23, 0x080D, Args().w(c.g8(0x11FE) + 0x800)); // AdlibWrite
 	ax = (uint16_t)c.cpu.r[R_AX];
 	dx = (uint16_t)c.cpu.r[R_DX];
 	bx = (uint16_t)c.cpu.r[R_BX];
@@ -25757,13 +25757,13 @@ void sub_23_0C22(Ctx &c) {
 // procedure sub_23_0C46   (23:0C46), derived by tools/decomp.py
 void sub_23_0C46(Ctx &c) {
 	uint16_t es = c.cpu.s[S_ES].sel;
-	c.callNear(23, 0x080D, Args().w((uint16_t)(c.argB(4) << 8) - 0x6000)); // sub_23_080D
-	c.callNear(23, 0x080D, Args().w((uint16_t)(c.argB(4) << 8) - 0x5000)); // sub_23_080D
+	c.callNear(23, 0x080D, Args().w((uint16_t)(c.argB(4) << 8) - 0x6000)); // AdlibWrite
+	c.callNear(23, 0x080D, Args().w((uint16_t)(c.argB(4) << 8) - 0x5000)); // AdlibWrite
 	c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure sub_23_0C6B   (23:0C6B), derived by tools/decomp.py
-void sub_23_0C6B(Ctx &c) {
+// procedure AdlibNote   (23:0C6B), derived by tools/decomp.py
+void AdlibNote(Ctx &c) {
 	uint16_t ax = 0, bx = 0, cx = 0, dx = 0, si = 0, di = 0;
 	uint16_t es = c.cpu.s[S_ES].sel;
 	uint16_t fs = c.cpu.s[S_FS].sel;
@@ -25780,14 +25780,14 @@ void sub_23_0C6B(Ctx &c) {
 		c.setArgW(6, 0);
 	}
 	c.ww(c.ss(bp), -2, c.g16((uint16_t)((uint16_t)((unsigned)c.rw(P(c.g16((uint16_t)(c.argB(8) << 2) + 0x1F22), c.g16((uint16_t)(c.argB(8) << 2) + 0x1F20))) * 0x18) + (uint16_t)(c.g8(c.argW(6) + 0x20A2) << 1)) + 0x121C));
-	c.callNear(23, 0x080D, Args().w((uint16_t)((uint16_t)(c.argB(8) << 8) - 0x6000) + c.rb(c.ss(bp), -2))); // sub_23_080D
+	c.callNear(23, 0x080D, Args().w((uint16_t)((uint16_t)(c.argB(8) << 8) - 0x6000) + c.rb(c.ss(bp), -2))); // AdlibWrite
 	if (c.argB(4) != 1) {
 		c.ww(c.ss(bp), -4, 0);
 	} else {
 		c.ww(c.ss(bp), -4, 0x20);
 	}
 	c.ww(c.ss(bp), -4, (uint16_t)((uint16_t)(c.g8(c.argW(6) + 0x2102) << 2) + c.rw(c.ss(bp), -4)) + (c.rb(c.ss(bp), -1) & 3));
-	c.callNear(23, 0x080D, Args().w((uint16_t)((uint16_t)(c.argB(8) << 8) - 0x5000) + c.rw(c.ss(bp), -4))); // sub_23_080D
+	c.callNear(23, 0x080D, Args().w((uint16_t)((uint16_t)(c.argB(8) << 8) - 0x5000) + c.rw(c.ss(bp), -4))); // AdlibWrite
 	ax = (uint16_t)c.cpu.r[R_AX];
 	dx = (uint16_t)c.cpu.r[R_DX];
 	bx = (uint16_t)c.cpu.r[R_BX];
@@ -25812,7 +25812,7 @@ void sub_23_0D44(Ctx &c) {
 	dx = 0;
 	t2 = 0xFE;
 	{ uint32_t n = ((uint32_t)dx << 16) | ax; ax = (uint16_t)(n / t2); dx = (uint16_t)(n % t2); }
-	c.callNear(23, 0x080D, Args().w((uint16_t)((uint16_t)(c.g8(c.argW(4) + 0xCE) << 8) + 0x4000) + ((uint16_t)(c.g8((uint16_t)((unsigned)c.argW(4) * 0xE) + 0x1FA6) << 6) | (uint16_t)(0x3F - ax)))); // sub_23_080D
+	c.callNear(23, 0x080D, Args().w((uint16_t)((uint16_t)(c.g8(c.argW(4) + 0xCE) << 8) + 0x4000) + ((uint16_t)(c.g8((uint16_t)((unsigned)c.argW(4) * 0xE) + 0x1FA6) << 6) | (uint16_t)(0x3F - ax)))); // AdlibWrite
 	ax = (uint16_t)c.cpu.r[R_AX];
 	dx = (uint16_t)c.cpu.r[R_DX];
 	bx = (uint16_t)c.cpu.r[R_BX];
@@ -25834,7 +25834,7 @@ void sub_23_0DBA(Ctx &c) {
 		} else {
 			l3 = 0;
 		}
-		c.callNear(23, 0x080D, Args().w((uint16_t)((uint16_t)(c.g8(c.argW(4) + 0xF2) << 8) - 0x4000) + (l3 | l2))); // sub_23_080D
+		c.callNear(23, 0x080D, Args().w((uint16_t)((uint16_t)(c.g8(c.argW(4) + 0xF2) << 8) - 0x4000) + (l3 | l2))); // AdlibWrite
 	}
 	c.cpu.loadSeg(S_ES, es);
 }
@@ -25842,14 +25842,14 @@ void sub_23_0DBA(Ctx &c) {
 // procedure sub_23_0E13   (23:0E13), derived by tools/decomp.py
 void sub_23_0E13(Ctx &c) {
 	uint16_t es = c.cpu.s[S_ES].sel;
-	c.callNear(23, 0x080D, Args().w((uint16_t)((uint16_t)(c.g8(c.argW(4) + 0xCE) << 8) + 0x6000) + ((c.g8((uint16_t)((unsigned)c.argW(4) * 0xE) + 0x1FAC) & 0xF) | (uint16_t)(c.g8((uint16_t)((unsigned)c.argW(4) * 0xE) + 0x1FA9) << 4)))); // sub_23_080D
+	c.callNear(23, 0x080D, Args().w((uint16_t)((uint16_t)(c.g8(c.argW(4) + 0xCE) << 8) + 0x6000) + ((c.g8((uint16_t)((unsigned)c.argW(4) * 0xE) + 0x1FAC) & 0xF) | (uint16_t)(c.g8((uint16_t)((unsigned)c.argW(4) * 0xE) + 0x1FA9) << 4)))); // AdlibWrite
 	c.cpu.loadSeg(S_ES, es);
 }
 
 // procedure sub_23_0E59   (23:0E59), derived by tools/decomp.py
 void sub_23_0E59(Ctx &c) {
 	uint16_t es = c.cpu.s[S_ES].sel;
-	c.callNear(23, 0x080D, Args().w((uint16_t)((uint16_t)(c.g8(c.argW(4) + 0xCE) << 8) - 0x8000) + ((c.g8((uint16_t)((unsigned)c.argW(4) * 0xE) + 0x1FAD) & 0xF) | (uint16_t)(c.g8((uint16_t)((unsigned)c.argW(4) * 0xE) + 0x1FAA) << 4)))); // sub_23_080D
+	c.callNear(23, 0x080D, Args().w((uint16_t)((uint16_t)(c.g8(c.argW(4) + 0xCE) << 8) - 0x8000) + ((c.g8((uint16_t)((unsigned)c.argW(4) * 0xE) + 0x1FAD) & 0xF) | (uint16_t)(c.g8((uint16_t)((unsigned)c.argW(4) * 0xE) + 0x1FAA) << 4)))); // AdlibWrite
 	c.cpu.loadSeg(S_ES, es);
 }
 
@@ -25881,7 +25881,7 @@ void sub_23_0E9F(Ctx &c) {
 	} else {
 		l3 = 0x10;
 	}
-	c.callNear(23, 0x080D, Args().w((uint16_t)((uint16_t)(c.g8(c.argW(4) + 0xCE) << 8) + 0x2000) + (uint16_t)((c.g8((uint16_t)((unsigned)c.argW(4) * 0xE) + 0x1FA7) & 0xF) + (uint16_t)(l3 + l2)))); // sub_23_080D
+	c.callNear(23, 0x080D, Args().w((uint16_t)((uint16_t)(c.g8(c.argW(4) + 0xCE) << 8) + 0x2000) + (uint16_t)((c.g8((uint16_t)((unsigned)c.argW(4) * 0xE) + 0x1FA7) & 0xF) + (uint16_t)(l3 + l2)))); // AdlibWrite
 	c.cpu.loadSeg(S_ES, es);
 }
 
@@ -25897,7 +25897,7 @@ void sub_23_0F52(Ctx &c) {
 	} else {
 		l2 = c.g8((uint16_t)((unsigned)c.argW(4) * 0xE) + 0x1FB3) & 3;
 	}
-	c.callNear(23, 0x080D, Args().w((uint16_t)((uint16_t)(c.g8(c.argW(4) + 0xCE) << 8) - 0x2000) + l2)); // sub_23_080D
+	c.callNear(23, 0x080D, Args().w((uint16_t)((uint16_t)(c.g8(c.argW(4) + 0xCE) << 8) - 0x2000) + l2)); // AdlibWrite
 	ax = (uint16_t)c.cpu.r[R_AX];
 	dx = (uint16_t)c.cpu.r[R_DX];
 	bx = (uint16_t)c.cpu.r[R_BX];
@@ -25913,7 +25913,7 @@ void sub_23_0F8D(Ctx &c) {
 	uint16_t es = c.cpu.s[S_ES].sel;
 	uint16_t fs = c.cpu.s[S_FS].sel;
 	uint16_t gs = c.cpu.s[S_GS].sel;
-	c.callNear(23, 0x0BB6); // sub_23_0BB6
+	c.callNear(23, 0x0BB6); // AdlibUpdateRhythm
 	c.callNear(23, 0x0C22); // sub_23_0C22
 	c.callNear(23, 0x0D44, Args().w(c.argW(4))); // sub_23_0D44
 	c.callNear(23, 0x0DBA, Args().w(c.argW(4))); // sub_23_0DBA
@@ -25930,8 +25930,8 @@ void sub_23_0F8D(Ctx &c) {
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
-// procedure sub_23_0FBE   (23:0FBE), derived by tools/decomp.py
-void sub_23_0FBE(Ctx &c) {
+// procedure AdlibSetInstrument   (23:0FBE), derived by tools/decomp.py
+void AdlibSetInstrument(Ctx &c) {
 	uint16_t ax = 0, bx = 0, cx = 0, dx = 0, si = 0, di = 0;
 	uint16_t es = c.cpu.s[S_ES].sel;
 	uint16_t fs = c.cpu.s[S_FS].sel;
@@ -26073,7 +26073,7 @@ void sub_23_11C5(Ctx &c) {
 		c.s8(0x1202, c.argB(10));
 		c.s8(0x1200, c.argB(8));
 		c.s8(0x11FE, c.argB(6));
-		c.callNear(23, 0x0BB6); // sub_23_0BB6
+		c.callNear(23, 0x0BB6); // AdlibUpdateRhythm
 		c.callNear(23, 0x0C22); // sub_23_0C22
 	}
 	c.cpu.loadSeg(S_ES, es);
@@ -26113,11 +26113,11 @@ void sub_23_121E(Ctx &c) {
 		}
 		l1 = 0;
 		for (;;) {
-			c.callNear(23, 0x080D, Args().w((uint16_t)(c.g8(l1 + 0xCE) << 8) - 0x2000)); // sub_23_080D
+			c.callNear(23, 0x080D, Args().w((uint16_t)(c.g8(l1 + 0xCE) << 8) - 0x2000)); // AdlibWrite
 			if (l1 == 0x11) break;
 			l1++;
 		}
-		c.callNear(23, 0x080D, Args().w(c.g8(0x11F9) + 0x100)); // sub_23_080D
+		c.callNear(23, 0x080D, Args().w(c.g8(0x11F9) + 0x100)); // AdlibWrite
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
 		bx = (uint16_t)c.cpu.r[R_BX];
@@ -26178,8 +26178,8 @@ void sub_23_131E(Ctx &c) {
 			c.callNear(23, 0x0C46, Args().w(6)); // sub_23_0C46
 			c.callNear(23, 0x0C46, Args().w(7)); // sub_23_0C46
 			c.callNear(23, 0x0C46, Args().w(8)); // sub_23_0C46
-			c.callNear(23, 0x0C6B, Args().w(8).w(0x18).w(0)); // sub_23_0C6B
-			c.callNear(23, 0x0C6B, Args().w(7).w(0x1F).w(0)); // sub_23_0C6B
+			c.callNear(23, 0x0C6B, Args().w(8).w(0x18).w(0)); // AdlibNote
+			c.callNear(23, 0x0C6B, Args().w(7).w(0x1F).w(0)); // AdlibNote
 		}
 		c.s8(0x11FC, c.argB(6));
 		c.s8(0x11FD, 0);
@@ -26243,7 +26243,7 @@ L_13ED:
 				c.setArgW(6, 0x3FFF);
 			}
 			ax = (uint16_t)c.callNear(23, 0x1013, Args().w(c.argB(8)).w(c.argW(6))); // sub_23_1013
-			c.callNear(23, 0x0C6B, Args().w((ax & 0xFF00) | c.argB(8)).w(c.g8(c.argB(8) + 0x1F78)).w(c.g8(c.argB(8) + 0x1F84))); // sub_23_0C6B
+			c.callNear(23, 0x0C6B, Args().w((ax & 0xFF00) | c.argB(8)).w(c.g8(c.argB(8) + 0x1F78)).w(c.g8(c.argB(8) + 0x1F84))); // AdlibNote
 			bx = (uint16_t)c.cpu.r[R_BX];
 			cx = (uint16_t)c.cpu.r[R_CX];
 			si = (uint16_t)c.cpu.r[R_SI];
@@ -26271,7 +26271,7 @@ void sub_23_142A(Ctx &c) {
 		}
 		if (c.argB(8) < 6) {
 L_1455:
-			c.callNear(23, 0x0C6B, Args().w((ax & 0xFF00) | c.argB(8)).w(c.argW(6)).w(1)); // sub_23_0C6B
+			c.callNear(23, 0x0C6B, Args().w((ax & 0xFF00) | c.argB(8)).w(c.argW(6)).w(1)); // AdlibNote
 			bx = (uint16_t)c.cpu.r[R_BX];
 			cx = (uint16_t)c.cpu.r[R_CX];
 			si = (uint16_t)c.cpu.r[R_SI];
@@ -26279,14 +26279,14 @@ L_1455:
 			if (!c.g8(0x11FC)) goto L_1455;
 			if (c.argB(8) != 6) {
 				if (c.argB(8) == 8) {
-					c.callNear(23, 0x0C6B, Args().w(8).w(c.argW(6)).w(0)); // sub_23_0C6B
-					c.callNear(23, 0x0C6B, Args().w(7).w(c.argW(6) + 7).w(0)); // sub_23_0C6B
+					c.callNear(23, 0x0C6B, Args().w(8).w(c.argW(6)).w(0)); // AdlibNote
+					c.callNear(23, 0x0C6B, Args().w(7).w(c.argW(6) + 7).w(0)); // AdlibNote
 				}
 			} else {
-				c.callNear(23, 0x0C6B, Args().w(6).w(c.argW(6)).w(0)); // sub_23_0C6B
+				c.callNear(23, 0x0C6B, Args().w(6).w(c.argW(6)).w(0)); // AdlibNote
 			}
 			c.s8(0x11FD, c.g8(c.argB(8) + 0xFE) | c.g8(0x11FD));
-			c.callNear(23, 0x0BB6); // sub_23_0BB6
+			c.callNear(23, 0x0BB6); // AdlibUpdateRhythm
 			bx = (uint16_t)c.cpu.r[R_BX];
 			cx = (uint16_t)c.cpu.r[R_CX];
 			si = (uint16_t)c.cpu.r[R_SI];
@@ -26309,7 +26309,7 @@ void sub_23_14AF(Ctx &c) {
 	if (c.g8(g_musicType) == 1) {
 		if (!c.g8(0x11FC)) {
 L_14C7:
-			c.callNear(23, 0x0C6B, Args().w((ax & 0xFF00) | c.argB(6)).w(c.g8(c.argB(6) + 0x1F78)).w(0)); // sub_23_0C6B
+			c.callNear(23, 0x0C6B, Args().w((ax & 0xFF00) | c.argB(6)).w(c.g8(c.argB(6) + 0x1F78)).w(0)); // AdlibNote
 			ax = (uint16_t)c.cpu.r[R_AX];
 			dx = (uint16_t)c.cpu.r[R_DX];
 			bx = (uint16_t)c.cpu.r[R_BX];
@@ -26320,7 +26320,7 @@ L_14C7:
 			if (c.argB(6) < 6) goto L_14C7;
 			ax = c.g8(0x11FD) & (c.g8(c.argB(6) + 0xFE) ^ 0xFF);
 			c.s8(0x11FD, ax & 0xFF);
-			c.callNear(23, 0x0BB6); // sub_23_0BB6
+			c.callNear(23, 0x0BB6); // AdlibUpdateRhythm
 			ax = (uint16_t)c.cpu.r[R_AX];
 			dx = (uint16_t)c.cpu.r[R_DX];
 			bx = (uint16_t)c.cpu.r[R_BX];
@@ -26353,21 +26353,21 @@ void sub_23_1503(Ctx &c) {
 		c.ww(c.ss(bp), -0xE, c.rw(c.ss(bp), -0xE) + 0xD);
 		if (!c.g8(0x11FC)) {
 L_1557:
-			c.callNear(23, 0x0FBE, Args().w(c.g8((uint16_t)(c.argW(10) << 1) + 0xBC)).w(c.argW(8)).w(c.argW(6)).w(c.rw(c.ss(bp), -2))); // sub_23_0FBE
-			c.callNear(23, 0x0FBE, Args().w(c.g8((uint16_t)(c.argW(10) << 1) + 0xBD)).w(c.rw(c.ss(bp), -0xC)).w(c.rw(c.ss(bp), -0xE)).w(c.rw(c.ss(bp), -4))); // sub_23_0FBE
+			c.callNear(23, 0x0FBE, Args().w(c.g8((uint16_t)(c.argW(10) << 1) + 0xBC)).w(c.argW(8)).w(c.argW(6)).w(c.rw(c.ss(bp), -2))); // AdlibSetInstrument
+			c.callNear(23, 0x0FBE, Args().w(c.g8((uint16_t)(c.argW(10) << 1) + 0xBD)).w(c.rw(c.ss(bp), -0xC)).w(c.rw(c.ss(bp), -0xE)).w(c.rw(c.ss(bp), -4))); // AdlibSetInstrument
 			bx = (uint16_t)c.cpu.r[R_BX];
 			cx = (uint16_t)c.cpu.r[R_CX];
 			si = (uint16_t)c.cpu.r[R_SI];
 		} else {
 			if (c.argW(10) < 6) goto L_1557;
 			if (c.argW(10) != 6) {
-				c.callNear(23, 0x0FBE, Args().w(c.g8((uint16_t)((uint16_t)(c.argW(10) - 6) << 1) + 0xB2)).w(c.argW(8)).w(c.argW(6)).w(c.rw(c.ss(bp), -2))); // sub_23_0FBE
+				c.callNear(23, 0x0FBE, Args().w(c.g8((uint16_t)((uint16_t)(c.argW(10) - 6) << 1) + 0xB2)).w(c.argW(8)).w(c.argW(6)).w(c.rw(c.ss(bp), -2))); // AdlibSetInstrument
 				bx = (uint16_t)c.cpu.r[R_BX];
 				cx = (uint16_t)c.cpu.r[R_CX];
 				si = (uint16_t)c.cpu.r[R_SI];
 			} else {
-				c.callNear(23, 0x0FBE, Args().w(c.g8(0xB2)).w(c.argW(8)).w(c.argW(6)).w(c.rw(c.ss(bp), -2))); // sub_23_0FBE
-				c.callNear(23, 0x0FBE, Args().w(c.g8(0xB3)).w(c.rw(c.ss(bp), -0xC)).w(c.rw(c.ss(bp), -0xE)).w(c.rw(c.ss(bp), -4))); // sub_23_0FBE
+				c.callNear(23, 0x0FBE, Args().w(c.g8(0xB2)).w(c.argW(8)).w(c.argW(6)).w(c.rw(c.ss(bp), -2))); // AdlibSetInstrument
+				c.callNear(23, 0x0FBE, Args().w(c.g8(0xB3)).w(c.rw(c.ss(bp), -0xC)).w(c.rw(c.ss(bp), -0xE)).w(c.rw(c.ss(bp), -4))); // AdlibSetInstrument
 				bx = (uint16_t)c.cpu.r[R_BX];
 				cx = (uint16_t)c.cpu.r[R_CX];
 				si = (uint16_t)c.cpu.r[R_SI];
@@ -26403,12 +26403,12 @@ L_161E:
 						c.wb(c.ss(bp), -2, (uint8_t)(c.rb(c.ss(bp), -2) + 1));
 					}
 				} else {
-					if (c.g8(0x11FA) != 1) {
+					if (c.g8(g_musicTrack) != 1) {
 						c.callRegs(23, 0x1D97, true, r, Args().w(1).w(1)); // MusicPlay
 					} else {
 						c.s16(0x11F0, 1);
 						c.s16(0x11F2, 0);
-						di = (uint16_t)((unsigned)c.g8(0x11FA) * 0x109);
+						di = (uint16_t)((unsigned)c.g8(g_musicTrack) * 0x109);
 						dx = c.g16(di + 0x1381);
 						c.s16(0x1480, c.g16(di + 0x137F));
 						c.s16(0x1482, dx);
@@ -26461,12 +26461,12 @@ L_161E:
 				c.s8(0x11F5, 1);
 				c.wb(c.ss(bp), -1, 0);
 				for (;;) {
-					if (c.g8(c.rb(c.ss(bp), -1) + 0x1474) <= c.g8(0x11FB)) {
+					if (c.g8(c.rb(c.ss(bp), -1) + 0x1474) <= c.g8(g_musicTrack + 1)) {
 						di = c.rb(c.ss(bp), -1);
 						c.s8(di + 0x1474, 0);
 					} else {
 						di = c.rb(c.ss(bp), -1);
-						c.s8(di + 0x1474, (uint8_t)(c.g8(di + 0x1474) - c.g8(0x11FB)));
+						c.s8(di + 0x1474, (uint8_t)(c.g8(di + 0x1474) - c.g8(g_musicTrack + 1)));
 						c.s8(0x11F5, 0);
 					}
 					if (c.g16(0x1208)) {
@@ -26932,7 +26932,7 @@ void MusicPlay(Ctx &c) {
 				if (c.g8(0x11F8)) {
 					c.callRegs(23, 0x1A24, true, r); // MusicStop
 				}
-				c.s8(0x11FA, c.argB(8));
+				c.s8(g_musicTrack, c.argB(8));
 				c.s16(0x11F0, 1);
 				c.s16(0x11F2, 0);
 				c.s8(0x11F6, 0);
@@ -26941,7 +26941,7 @@ void MusicPlay(Ctx &c) {
 				dx = c.g16((uint16_t)((unsigned)c.argB(8) * 0x109) + 0x1381);
 				c.ww(c.ss(bp), -4, ax);
 				c.ww(c.ss(bp), -2, dx);
-				di = (uint16_t)((unsigned)c.g8(0x11FA) * 0x109);
+				di = (uint16_t)((unsigned)c.g8(g_musicTrack) * 0x109);
 				ax = c.g16(di + 0x137F);
 				dx = c.g16(di + 0x1381);
 				c.s16(0x1480, ax);
@@ -27011,7 +27011,7 @@ void MusicPlay(Ctx &c) {
 				ax = (ax & 0xFF00) | c.g8(g_musicVolume + 1);
 				c.s8(g_musicVolume, ax & 0xFF);
 				c.s8(0xF1F, 0);
-				c.callFar(23, 0x22F0, Args().w((ax & 0xFF00) | c.g8(g_musicVolume))); // sub_23_22F0
+				c.callFar(23, 0x22F0, Args().w((ax & 0xFF00) | c.g8(g_musicVolume))); // MusicSetVolume
 				cx = (uint16_t)c.cpu.r[R_CX];
 				si = (uint16_t)c.cpu.r[R_SI];
 				di = (uint16_t)c.cpu.r[R_DI];
@@ -27034,7 +27034,7 @@ L_1F58:
 					if (c.g8(0x11F8)) {
 						c.callRegs(23, 0x1A24, true, r); // MusicStop
 					}
-					c.s8(0x11FA, c.argB(8));
+					c.s8(g_musicTrack, c.argB(8));
 					c.s16(0x11F0, 1);
 					c.s16(0x11F2, 0);
 					c.s8(0x11F6, 0);
@@ -27048,9 +27048,9 @@ L_1F58:
 					ax = (uint16_t)c.callNear(23, 0x0087); // sub_23_0087
 					c.s16(0xF42, ax & 0xFF);
 					if (c.g16(0xF42) != 1) {
-						ax = (uint16_t)c.callNear(23, 0x0066, Args().w(0xD)); // sub_23_0066
+						ax = (uint16_t)c.callNear(23, 0x0066, Args().w(0xD)); // MusicByteAt
 						s0 = (uint16_t)((ax & 0xFF) << 8) | ((ax & 0xFF) >> 8);
-						c.callNear(23, 0x0066, Args().w(s0).w(0xC)); // sub_23_0066
+						c.callNear(23, 0x0066, Args().w(s0).w(0xC)); // MusicByteAt
 						ax = (uint16_t)c.cpu.r[R_AX];
 						bx = (uint16_t)c.cpu.r[R_BX];
 						cx = (uint16_t)c.cpu.r[R_CX];
@@ -27059,9 +27059,9 @@ L_1F58:
 						dx = s0;
 						c.s16(0x1214, (ax & 0xFF) + dx);
 					} else {
-						ax = (uint16_t)c.callNear(23, 0x0066, Args().w(0xC)); // sub_23_0066
+						ax = (uint16_t)c.callNear(23, 0x0066, Args().w(0xC)); // MusicByteAt
 						s0 = (uint16_t)((ax & 0xFF) << 8) | ((ax & 0xFF) >> 8);
-						c.callNear(23, 0x0066, Args().w(s0).w(0xD)); // sub_23_0066
+						c.callNear(23, 0x0066, Args().w(s0).w(0xD)); // MusicByteAt
 						ax = (uint16_t)c.cpu.r[R_AX];
 						bx = (uint16_t)c.cpu.r[R_BX];
 						cx = (uint16_t)c.cpu.r[R_CX];
@@ -27108,7 +27108,7 @@ L_1F58:
 					ax = (ax & 0xFF00) | c.g8(g_musicVolume + 1);
 					c.s8(g_musicVolume, ax & 0xFF);
 					c.s8(0xF1F, 0);
-					c.callFar(23, 0x22F0, Args().w((ax & 0xFF00) | c.g8(g_musicVolume))); // sub_23_22F0
+					c.callFar(23, 0x22F0, Args().w((ax & 0xFF00) | c.g8(g_musicVolume))); // MusicSetVolume
 					cx = (uint16_t)c.cpu.r[R_CX];
 					si = (uint16_t)c.cpu.r[R_SI];
 					di = (uint16_t)c.cpu.r[R_DI];
@@ -27121,14 +27121,14 @@ L_1F58:
 					c.s16(0xF3E, 0);
 					c.s16(0xF40, 0);
 					if (c.g16(0xF42) != 1) {
-						ax = (uint16_t)c.callNear(23, 0x0066, Args().w(9)); // sub_23_0066
+						ax = (uint16_t)c.callNear(23, 0x0066, Args().w(9)); // MusicByteAt
 						s0 = (uint16_t)((ax & 0xFF) << 8) | ((ax & 0xFF) >> 8);
-						ax = (uint16_t)c.callNear(23, 0x0066, Args().w(s0).w(8)); // sub_23_0066
-						c.s16(0xF44, (ax & 0xFF) + s0);
+						ax = (uint16_t)c.callNear(23, 0x0066, Args().w(s0).w(8)); // MusicByteAt
+						c.s16(g_musicPos, (ax & 0xFF) + s0);
 					} else {
 						c.callNear(23, 0x00E9); // sub_23_00E9
 					}
-					c.callNear(23, 0x0139); // sub_23_0139
+					c.callNear(23, 0x0139); // MusicNextByte
 					ax = (uint16_t)c.cpu.r[R_AX];
 					dx = (uint16_t)c.cpu.r[R_DX];
 					bx = (uint16_t)c.cpu.r[R_BX];
@@ -27143,7 +27143,7 @@ L_1F58:
 				}
 			}
 		} else {
-			c.s8(0x11FA, c.argB(8));
+			c.s8(g_musicTrack, c.argB(8));
 			c.s8(0x11F4, 0);
 			c.s8(0x11F8, 1);
 			di = c.argB(8);
@@ -27170,14 +27170,14 @@ void MusicFade(Ctx &c) {
 	if ((ax & 0xFF) == 2) {
 L_20E5:
 		ax = (ax & 0xFF00) | c.argB(6);
-		c.s8(0x11FB, ax & 0xFF);
+		c.s8(g_musicTrack + 1, ax & 0xFF);
 		ax = (ax & 0xFF00) | c.g8(g_musicVolume);
 		c.s8(0xF24, ax & 0xFF);
 		ax = (ax & 0xFF00) | c.g8(0xF24);
 		if (!0) {
 			l1 = ax & 0xFF;
 			for (;;) {
-				c.callFar(23, 0x22F0, Args().w((ax & 0xFF00) | l1)); // sub_23_22F0
+				c.callFar(23, 0x22F0, Args().w((ax & 0xFF00) | l1)); // MusicSetVolume
 				c.callFar(5, 0x369B); // WaitVSync
 				c.callFar(5, 0x369B); // WaitVSync
 				ax = (uint16_t)c.cpu.r[R_AX];
@@ -27198,7 +27198,7 @@ L_20E5:
 		if ((ax & 0xFF) == 1) {
 			c.s8(0x11F6, 1);
 			ax = (ax & 0xFF00) | c.argB(6);
-			c.s8(0x11FB, ax & 0xFF);
+			c.s8(g_musicTrack + 1, ax & 0xFF);
 			ax = (ax & 0xFF00) | c.g8(g_musicVolume);
 			c.s8(0xF24, ax & 0xFF);
 		}
@@ -27224,7 +27224,7 @@ void sub_23_213E(Ctx &c) {
 L_21C6:
 			c.s8(0x11DA, 0);
 			c.s8(0x11F6, 0);
-			c.s8(0x11FB, 1);
+			c.s8(g_musicTrack + 1, 1);
 			c.s8(0x11F5, 1);
 			c.s8(0x11F8, 0);
 			c.s8(0x11F7, 0);
@@ -27251,7 +27251,7 @@ L_21C6:
 	} else {
 		c.s8(0x11DA, 0);
 		c.s8(0x11F6, 0);
-		c.s8(0x11FB, 1);
+		c.s8(g_musicTrack + 1, 1);
 		c.s8(0x11F5, 1);
 		c.s8(0x11F8, 0);
 		c.s8(0x11F7, 0);
@@ -27336,8 +27336,8 @@ void sub_23_2276(Ctx &c) {
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
-// procedure sub_23_22F0   (23:22F0), derived by tools/decomp.py
-void sub_23_22F0(Ctx &c) {
+// procedure MusicSetVolume   (23:22F0), derived by tools/decomp.py
+void MusicSetVolume(Ctx &c) {
 	uint16_t ax = (uint16_t)c.entryR[R_AX];
 	ax = (ax & 0xFF00) | c.g8(g_musicType);
 	if ((ax & 0xFF) == 3) {
@@ -27489,8 +27489,8 @@ L_24EF:
 	}
 }
 
-// procedure sub_23_24FD   (23:24FD), derived by tools/decomp.py
-void sub_23_24FD(Ctx &c) {
+// procedure SbDspWrite   (23:24FD), derived by tools/decomp.py
+void SbDspWrite(Ctx &c) {
 	uint16_t ax = (uint16_t)c.entryR[R_AX];
 	uint16_t dx = 0;
 	uint16_t t1 = 0;
@@ -27504,13 +27504,13 @@ void sub_23_24FD(Ctx &c) {
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_DX, dx);
 }
 
-// procedure sub_23_2516   (23:2516), derived by tools/decomp.py
-void sub_23_2516(Ctx &c) {
+// procedure SbHaltDma   (23:2516), derived by tools/decomp.py
+void SbHaltDma(Ctx &c) {
 	uint16_t ax = 0, bx = 0, cx = 0, dx = 0, si = 0;
 	uint16_t es = c.cpu.s[S_ES].sel;
 	uint16_t fs = c.cpu.s[S_FS].sel;
 	uint16_t gs = c.cpu.s[S_GS].sel;
-	c.callNear(23, 0x24FD, Args().w(0xFFD0)); // sub_23_24FD
+	c.callNear(23, 0x24FD, Args().w(0xFFD0)); // SbDspWrite
 	ax = (uint16_t)c.cpu.r[R_AX];
 	dx = (uint16_t)c.cpu.r[R_DX];
 	bx = (uint16_t)c.cpu.r[R_BX];
@@ -27613,7 +27613,7 @@ void SamplePlay(Ctx &c) {
 	uint16_t cf = 0, s0 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 	bp = c.frame(0x16).off;
 	if (c.g8((uint16_t)((unsigned)c.argB(8) * 0x1A) + 0xFC3)) {
-		c.callFar(23, 0x2516); // sub_23_2516
+		c.callFar(23, 0x2516); // SbHaltDma
 		si = (uint16_t)c.cpu.r[R_SI];
 		if (!c.argB(6)) {
 			c.s8(0x11DA, 0);
@@ -27770,7 +27770,7 @@ void SamplePlay(Ctx &c) {
 			ax = c.m.segSel[23];
 			c.callRegs(9, 0x3F5E, true, r, Args().w(s0).w(ax).w(0x2341)); // SetIntVec
 		}
-		c.callNear(23, 0x24FD, Args().w(0x40)); // sub_23_24FD
+		c.callNear(23, 0x24FD, Args().w(0x40)); // SbDspWrite
 		si = (uint16_t)c.cpu.r[R_SI];
 		di = (uint16_t)((unsigned)c.argB(8) * 0x1A);
 		cx = c.g16(di + 0xFCA);
@@ -27778,7 +27778,7 @@ void SamplePlay(Ctx &c) {
 		ax = 0x4240;
 		dx = 0xF;
 		c.callRegs(25, 0x0CDD, true, r); // SYS_LongDivMod
-		c.callNear(23, 0x24FD, Args().w(0x100 - ax)); // sub_23_24FD
+		c.callNear(23, 0x24FD, Args().w(0x100 - ax)); // SbDspWrite
 		ax = c.g8(g_sbDma);
 		if (ax & 0xFF) {
 			if ((ax & 0xFF) != 1) {
@@ -27812,9 +27812,9 @@ void SamplePlay(Ctx &c) {
 			t3 = c.in8(0xA1);
 			c.out8(0xA1, (t3 & 0xFF) & ((uint8_t)(1 << ((uint8_t)((c.g8(g_sbIrq) & 0x1F) - 8) & 0x1F)) ^ 0xFF));
 		}
-		c.callNear(23, 0x24FD, Args().w(0x14)); // sub_23_24FD
-		ax = (uint16_t)c.callNear(23, 0x24FD, Args().w(c.rb(c.ss(bp), -5) - 1)); // sub_23_24FD
-		c.callNear(23, 0x24FD, Args().w((ax & 0xFF00) | c.rb(c.ss(bp), -4))); // sub_23_24FD
+		c.callNear(23, 0x24FD, Args().w(0x14)); // SbDspWrite
+		ax = (uint16_t)c.callNear(23, 0x24FD, Args().w(c.rb(c.ss(bp), -5) - 1)); // SbDspWrite
+		c.callNear(23, 0x24FD, Args().w((ax & 0xFF00) | c.rb(c.ss(bp), -4))); // SbDspWrite
 		dx = (uint16_t)c.cpu.r[R_DX];
 		bx = (uint16_t)c.cpu.r[R_BX];
 		cx = (uint16_t)c.cpu.r[R_CX];
@@ -27829,7 +27829,7 @@ void SampleFree(Ctx &c) {
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	uint32_t res; // result of a call (dx:ax)
 	if (c.g8(g_sfxType) == 1) {
-		c.callFar(23, 0x2516); // sub_23_2516
+		c.callFar(23, 0x2516); // SbHaltDma
 		res = c.callImport("KERNEL", 185, Args().w(c.g16((uint16_t)((unsigned)c.argB(6) * 0x1A) + 0xFC4)));
 		dx = (uint16_t)(res >> 16);
 		ax = c.argB(6);
@@ -27844,8 +27844,8 @@ void SampleFree(Ctx &c) {
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
-// procedure sub_23_2CF5   (23:2CF5), derived by tools/decomp.py
-void sub_23_2CF5(Ctx &c) {
+// procedure DpmiRealModeInt   (23:2CF5), derived by tools/decomp.py
+void DpmiRealModeInt(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	uint16_t fl = 0;
@@ -27876,7 +27876,7 @@ void MscdexRequest(Ctx &c) {
 	l18 = dx;
 	if (l1A | l18) {
 		l16 = l1A;
-		c.callFar(25, 0x1BE8, Args().w(c.argW(10)).w(c.argW(8)).w(l16).w(0).w(7)); // sub_25_1BE8
+		c.callFar(25, 0x1BE8, Args().w(c.argW(10)).w(c.argW(8)).w(l16).w(0).w(7)); // MoveBytes
 		c.s8(0x219E, 0xD);
 		c.s8(0x219F, 0);
 		c.s8(0x21A0, c.argB(12));
@@ -27894,7 +27894,7 @@ void MscdexRequest(Ctx &c) {
 		l1A = ax;
 		l18 = dx;
 		if (l1A | l18) {
-			c.callFar(25, 0x1BE8, Args().p(c.ds(0x219E)).w(l1A).w(0).w(0x1A)); // sub_25_1BE8
+			c.callFar(25, 0x1BE8, Args().p(c.ds(0x219E)).w(l1A).w(0).w(0x1A)); // MoveBytes
 			c.callFar(25, 0x1C0C, Args().p(c.ds(0x2162)).w(0x32).w(0)); // sub_25_1C0C
 			dx = (uint16_t)c.cpu.r[R_DX];
 			bx = (uint16_t)c.cpu.r[R_BX];
@@ -27906,9 +27906,9 @@ void MscdexRequest(Ctx &c) {
 			ax = l18;
 			c.s16(0x2184, ax);
 			di = 0x2162;
-			c.callRegs(23, 0x2CF5, false, r, Args().w(0x2F).p(c.ds(0x2162))); // sub_23_2CF5
-			c.callFar(25, 0x1BE8, Args().w(l1A).w(0).p(c.ds(0x219E)).w(0x1A)); // sub_25_1BE8
-			c.callFar(25, 0x1BE8, Args().w(l16).w(0).w(c.argW(10)).w(c.argW(8)).w(7)); // sub_25_1BE8
+			c.callRegs(23, 0x2CF5, false, r, Args().w(0x2F).p(c.ds(0x2162))); // DpmiRealModeInt
+			c.callFar(25, 0x1BE8, Args().w(l1A).w(0).p(c.ds(0x219E)).w(0x1A)); // MoveBytes
+			c.callFar(25, 0x1BE8, Args().w(l16).w(0).w(c.argW(10)).w(c.argW(8)).w(7)); // MoveBytes
 			c.callImport("KERNEL", 185, Args().w(l16));
 			res = c.callImport("KERNEL", 185, Args().w(l1A));
 			dx = (uint16_t)(res >> 16);
@@ -27929,7 +27929,7 @@ void MscdexPresent(Ctx &c) {
 	ax = 0;
 	c.s16(0x2172, 0);
 	di = 0x2162;
-	c.callRegs(23, 0x2CF5, false, r, Args().w(0x2F).p(c.ds(0x2162))); // sub_23_2CF5
+	c.callRegs(23, 0x2CF5, false, r, Args().w(0x2F).p(c.ds(0x2162))); // DpmiRealModeInt
 	ax = c.g16(0x217A);
 	c.s16(g_cdDrive, ax);
 	if (c.g16(0x2172) != 1) {
@@ -27948,7 +27948,7 @@ void sub_23_2E7F(Ctx &c) {
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	c.callRegs(23, 0x3012, true, r); // CdStatus
 	if (ax == 0x100) {
-		if (c.g8(0x11FA) != 1) {
+		if (c.g8(g_musicTrack) != 1) {
 			c.callRegs(23, 0x1D97, true, r, Args().w(1).w(1)); // MusicPlay
 		} else {
 			if (c.g8(0x236F)) {
@@ -28086,7 +28086,7 @@ void sub_23_3031(Ctx &c) {
 		dx = c.rw(c.ss(bp), -0x16);
 		c.ww(c.ss(bp), -0x14, ax);
 		c.ww(c.ss(bp), -0x12, dx);
-		c.callFar(25, 0x1BE8, Args().w(c.argW(10)).w(c.argW(8)).w(c.rw(c.ss(bp), -0x14)).w(0).w(4)); // sub_25_1BE8
+		c.callFar(25, 0x1BE8, Args().w(c.argW(10)).w(c.argW(8)).w(c.rw(c.ss(bp), -0x14)).w(0).w(4)); // MoveBytes
 		c.s8(0x219E, 0xD);
 		c.s8(0x219F, 0);
 		c.s8(0x21A0, 0x84);
@@ -28111,7 +28111,7 @@ void sub_23_3031(Ctx &c) {
 			dx = c.rw(c.ss(bp), -0x16);
 			c.ww(c.ss(bp), -0x10, ax);
 			c.ww(c.ss(bp), -0xE, dx);
-			c.callFar(25, 0x1BE8, Args().p(c.ds(0x219E)).w(c.rw(c.ss(bp), -0x10)).w(0).w(0x1A)); // sub_25_1BE8
+			c.callFar(25, 0x1BE8, Args().p(c.ds(0x219E)).w(c.rw(c.ss(bp), -0x10)).w(0).w(0x1A)); // MoveBytes
 			c.callFar(25, 0x1C0C, Args().p(c.ds(0x2162)).w(0x32).w(0)); // sub_25_1C0C
 			dx = (uint16_t)c.cpu.r[R_DX];
 			bx = (uint16_t)c.cpu.r[R_BX];
@@ -28124,10 +28124,10 @@ void sub_23_3031(Ctx &c) {
 			ax = c.rw(c.ss(bp), -0xE);
 			c.s16(0x2184, ax);
 			di = 0x2162;
-			c.callRegs(23, 0x2CF5, false, r, Args().w(0x2F).p(c.ds(0x2162))); // sub_23_2CF5
+			c.callRegs(23, 0x2CF5, false, r, Args().w(0x2F).p(c.ds(0x2162))); // DpmiRealModeInt
 			c.wb(c.ss(bp), -0x19, ax & 0xFF);
-			c.callFar(25, 0x1BE8, Args().w(c.rw(c.ss(bp), -0x10)).w(0).p(c.ds(0x219E)).w(0x1A)); // sub_25_1BE8
-			c.callFar(25, 0x1BE8, Args().w(c.rw(c.ss(bp), -0x14)).w(0).w(c.argW(10)).w(c.argW(8)).w(4)); // sub_25_1BE8
+			c.callFar(25, 0x1BE8, Args().w(c.rw(c.ss(bp), -0x10)).w(0).p(c.ds(0x219E)).w(0x1A)); // MoveBytes
+			c.callFar(25, 0x1BE8, Args().w(c.rw(c.ss(bp), -0x14)).w(0).w(c.argW(10)).w(c.argW(8)).w(4)); // MoveBytes
 			c.callImport("KERNEL", 185, Args().w(c.rw(c.ss(bp), -0x14)));
 			res = c.callImport("KERNEL", 185, Args().w(c.rw(c.ss(bp), -0x10)));
 			ax = (uint16_t)res;
@@ -28178,7 +28178,7 @@ void CdStop(Ctx &c) {
 	l6 = dx;
 	ax = l8 | l6;
 	if (ax) {
-		c.callFar(25, 0x1BE8, Args().p(c.ds(0x219E)).w(l8).w(0).w(0x1A)); // sub_25_1BE8
+		c.callFar(25, 0x1BE8, Args().p(c.ds(0x219E)).w(l8).w(0).w(0x1A)); // MoveBytes
 		c.callFar(25, 0x1C0C, Args().p(c.ds(0x2162)).w(0x32).w(0)); // sub_25_1C0C
 		dx = (uint16_t)c.cpu.r[R_DX];
 		bx = (uint16_t)c.cpu.r[R_BX];
@@ -28191,8 +28191,8 @@ void CdStop(Ctx &c) {
 		ax = l6;
 		c.s16(0x2184, ax);
 		di = 0x2162;
-		c.callRegs(23, 0x2CF5, false, r, Args().w(0x2F).p(c.ds(0x2162))); // sub_23_2CF5
-		c.callFar(25, 0x1BE8, Args().w(l8).w(0).p(c.ds(0x219E)).w(0x1A)); // sub_25_1BE8
+		c.callRegs(23, 0x2CF5, false, r, Args().w(0x2F).p(c.ds(0x2162))); // DpmiRealModeInt
+		c.callFar(25, 0x1BE8, Args().w(l8).w(0).p(c.ds(0x219E)).w(0x1A)); // MoveBytes
 		res = c.callImport("KERNEL", 185, Args().w(l8));
 		ax = (uint16_t)res;
 		dx = (uint16_t)(res >> 16);
@@ -28244,8 +28244,8 @@ void VramNextBank(Ctx &c) {
 	c.retW(ax);
 }
 
-// procedure sub_24_0070   (24:0070), derived by tools/decomp.py
-void sub_24_0070(Ctx &c) {
+// procedure MinNonZero   (24:0070), derived by tools/decomp.py
+void MinNonZero(Ctx &c) {
 	uint16_t ax = 0, dx = 0;
 	uint16_t l2 = 0, l4 = 0;
 	if (!(c.argW(8) | c.argW(10))) {
@@ -28309,7 +28309,7 @@ void sub_24_00E4(Ctx &c) {
 	cx = 0x280;
 	bx = 0;
 	c.callRegs(25, 0x0CDD, true, r, Args().w(s0).w(s1)); // SYS_LongDivMod
-	c.callNear(24, 0x0070, Args().w(s0).w(s1).w(bx).w(cx)); // sub_24_0070
+	c.callNear(24, 0x0070, Args().w(s0).w(s1).w(bx).w(cx)); // MinNonZero
 	ax = (uint16_t)c.cpu.r[R_AX];
 	dx = (uint16_t)c.cpu.r[R_DX];
 	si = (uint16_t)c.cpu.r[R_SI];
@@ -28328,7 +28328,7 @@ void sub_24_00E4(Ctx &c) {
 	cx = 0x280;
 	bx = 0;
 	c.callRegs(25, 0x0CDD, true, r, Args().w(s0).w(s1).w(s2).w(s3)); // SYS_LongDivMod
-	c.callNear(24, 0x0070, Args().w(s0).w(s1).w(s2).w(s3).w(dx).w(ax)); // sub_24_0070
+	c.callNear(24, 0x0070, Args().w(s0).w(s1).w(s2).w(s3).w(dx).w(ax)); // MinNonZero
 	ax = (uint16_t)c.cpu.r[R_AX];
 	dx = (uint16_t)c.cpu.r[R_DX];
 	si = (uint16_t)c.cpu.r[R_SI];
@@ -28386,7 +28386,7 @@ L_022E:
 		s1 = ax;
 		ax = c.rw(c.ss(bp), -0x19);
 		dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-		c.callNear(24, 0x0070, Args().w(s0).w(s1).w(dx).w(ax)); // sub_24_0070
+		c.callNear(24, 0x0070, Args().w(s0).w(s1).w(dx).w(ax)); // MinNonZero
 		ax = (uint16_t)c.cpu.r[R_AX];
 		si = (uint16_t)c.cpu.r[R_SI];
 		di = (uint16_t)c.cpu.r[R_DI];
@@ -28406,7 +28406,7 @@ L_0266:
 		s1 = ax;
 		ax = c.rw(c.ss(bp), -0x19);
 		dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-		c.callNear(24, 0x0070, Args().w(s0).w(s1).w(dx).w(ax)); // sub_24_0070
+		c.callNear(24, 0x0070, Args().w(s0).w(s1).w(dx).w(ax)); // MinNonZero
 		ax = (uint16_t)c.cpu.r[R_AX];
 		si = (uint16_t)c.cpu.r[R_SI];
 		di = (uint16_t)c.cpu.r[R_DI];
@@ -28622,7 +28622,7 @@ L_07C5:
 		s1 = ax;
 		ax = c.rw(c.ss(bp), -0x19);
 		dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-		c.callNear(24, 0x0070, Args().w(s0).w(s1).w(dx).w(ax)); // sub_24_0070
+		c.callNear(24, 0x0070, Args().w(s0).w(s1).w(dx).w(ax)); // MinNonZero
 		ax = (uint16_t)c.cpu.r[R_AX];
 		si = (uint16_t)c.cpu.r[R_SI];
 		di = (uint16_t)c.cpu.r[R_DI];
@@ -28974,7 +28974,7 @@ L_0C20:
 		s1 = ax;
 		ax = c.rw(c.ss(bp), -0x19);
 		dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-		c.callNear(24, 0x0070, Args().w(s0).w(s1).w(dx).w(ax)); // sub_24_0070
+		c.callNear(24, 0x0070, Args().w(s0).w(s1).w(dx).w(ax)); // MinNonZero
 		ax = (uint16_t)c.cpu.r[R_AX];
 		si = (uint16_t)c.cpu.r[R_SI];
 		di = (uint16_t)c.cpu.r[R_DI];
@@ -29329,7 +29329,7 @@ L_1063:
 		s1 = ax;
 		ax = c.rw(c.ss(bp), -0x19);
 		dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-		c.callNear(24, 0x0070, Args().w(s0).w(s1).w(dx).w(ax)); // sub_24_0070
+		c.callNear(24, 0x0070, Args().w(s0).w(s1).w(dx).w(ax)); // MinNonZero
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
 		bx = (uint16_t)c.cpu.r[R_BX];
@@ -29552,7 +29552,7 @@ L_12B3:
 		s1 = ax;
 		ax = c.rw(c.ss(bp), -0x19);
 		dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-		c.callNear(24, 0x0070, Args().w(s0).w(s1).w(dx).w(ax)); // sub_24_0070
+		c.callNear(24, 0x0070, Args().w(s0).w(s1).w(dx).w(ax)); // MinNonZero
 		ax = (uint16_t)c.cpu.r[R_AX];
 		dx = (uint16_t)c.cpu.r[R_DX];
 		bx = (uint16_t)c.cpu.r[R_BX];
@@ -29982,8 +29982,8 @@ L_169E:
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
-// procedure sub_24_16D0   (24:16D0), derived by tools/decomp.py
-void sub_24_16D0(Ctx &c) {
+// procedure DrawObjectToScreen   (24:16D0), derived by tools/decomp.py
+void DrawObjectToScreen(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	uint16_t ds = c.cpu.s[S_DS].sel;
@@ -30514,7 +30514,7 @@ void sub_24_23C0(Ctx &c) {
 	cx = 0x280;
 	bx = 0;
 	c.callRegs(25, 0x0CDD, true, r, Args().w(s0).w(s1)); // SYS_LongDivMod
-	c.callNear(24, 0x0070, Args().w(s0).w(s1).w(bx).w(cx)); // sub_24_0070
+	c.callNear(24, 0x0070, Args().w(s0).w(s1).w(bx).w(cx)); // MinNonZero
 	ax = (uint16_t)c.cpu.r[R_AX];
 	dx = (uint16_t)c.cpu.r[R_DX];
 	si = (uint16_t)c.cpu.r[R_SI];
@@ -30533,7 +30533,7 @@ void sub_24_23C0(Ctx &c) {
 	cx = 0x280;
 	bx = 0;
 	c.callRegs(25, 0x0CDD, true, r, Args().w(s0).w(s1).w(s2).w(s3)); // SYS_LongDivMod
-	c.callNear(24, 0x0070, Args().w(s0).w(s1).w(s2).w(s3).w(dx).w(ax)); // sub_24_0070
+	c.callNear(24, 0x0070, Args().w(s0).w(s1).w(s2).w(s3).w(dx).w(ax)); // MinNonZero
 	ax = (uint16_t)c.cpu.r[R_AX];
 	dx = (uint16_t)c.cpu.r[R_DX];
 	si = (uint16_t)c.cpu.r[R_SI];
@@ -30591,7 +30591,7 @@ L_250A:
 		s1 = ax;
 		ax = c.rw(c.ss(bp), -0x19);
 		dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-		c.callNear(24, 0x0070, Args().w(s0).w(s1).w(dx).w(ax)); // sub_24_0070
+		c.callNear(24, 0x0070, Args().w(s0).w(s1).w(dx).w(ax)); // MinNonZero
 		ax = (uint16_t)c.cpu.r[R_AX];
 		si = (uint16_t)c.cpu.r[R_SI];
 		di = (uint16_t)c.cpu.r[R_DI];
@@ -30719,12 +30719,12 @@ void sub_24_2BD0(Ctx &c) {
 	bx = 0;
 	c.callRegs(25, 0x0CDD, true, r); // SYS_LongDivMod
 	l2C = cx;
-	res = c.callNear(24, 0x0070, Args().w(l26).w(l28).w(bx).w(l2C)); // sub_24_0070
+	res = c.callNear(24, 0x0070, Args().w(l26).w(l28).w(bx).w(l2C)); // MinNonZero
 	ax = (uint16_t)res;
 	dx = (uint16_t)(res >> 16);
 	s0 = dx;
 	s1 = ax;
-	c.callNear(24, 0x0070, Args().w(s0).w(s1).w(l1E).w(l20).w(l22).w(l24)); // sub_24_0070
+	c.callNear(24, 0x0070, Args().w(s0).w(s1).w(l1E).w(l20).w(l22).w(l24)); // MinNonZero
 	ax = (uint16_t)c.cpu.r[R_AX];
 	dx = (uint16_t)c.cpu.r[R_DX];
 	si = (uint16_t)c.cpu.r[R_SI];
@@ -30867,12 +30867,12 @@ void sub_24_2BD0(Ctx &c) {
 						bx = 0;
 						c.callRegs(25, 0x0CDD, true, r); // SYS_LongDivMod
 						l2C = cx;
-						res = c.callNear(24, 0x0070, Args().w(l26).w(l28).w(bx).w(l2C)); // sub_24_0070
+						res = c.callNear(24, 0x0070, Args().w(l26).w(l28).w(bx).w(l2C)); // MinNonZero
 						ax = (uint16_t)res;
 						dx = (uint16_t)(res >> 16);
 						s0 = dx;
 						s1 = ax;
-						c.callNear(24, 0x0070, Args().w(s0).w(s1).w(l1E).w(l20).w(l22).w(l24)); // sub_24_0070
+						c.callNear(24, 0x0070, Args().w(s0).w(s1).w(l1E).w(l20).w(l22).w(l24)); // MinNonZero
 						ax = (uint16_t)c.cpu.r[R_AX];
 						dx = (uint16_t)c.cpu.r[R_DX];
 						si = (uint16_t)c.cpu.r[R_SI];
@@ -31079,12 +31079,12 @@ L_319C:
 								bx = 0;
 								c.callRegs(25, 0x0CDD, true, r); // SYS_LongDivMod
 								l2C = cx;
-								res = c.callNear(24, 0x0070, Args().w(l26).w(l28).w(bx).w(l2C)); // sub_24_0070
+								res = c.callNear(24, 0x0070, Args().w(l26).w(l28).w(bx).w(l2C)); // MinNonZero
 								ax = (uint16_t)res;
 								dx = (uint16_t)(res >> 16);
 								s0 = dx;
 								s1 = ax;
-								c.callNear(24, 0x0070, Args().w(s0).w(s1).w(l1E).w(l20).w(l22).w(l24)); // sub_24_0070
+								c.callNear(24, 0x0070, Args().w(s0).w(s1).w(l1E).w(l20).w(l22).w(l24)); // MinNonZero
 								ax = (uint16_t)c.cpu.r[R_AX];
 								dx = (uint16_t)c.cpu.r[R_DX];
 								si = (uint16_t)c.cpu.r[R_SI];
@@ -31426,7 +31426,7 @@ void DrawUiSprite(Ctx &c) {
 	cx = 0x377;
 	for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
 	c.s8(g_cursorVisible, 0);
-	c.callFar(24, 0x2639, Args().p(c.ss(bp - 0x378))); // sub_24_2639
+	c.callFar(24, 0x2639, Args().p(c.ss(bp - 0x378))); // RestoreObjectBackground
 	if (c.argB(6) == 3) {
 		c.callFar(24, 0x17EA, Args().p(c.ss(bp - 0x378))); // DrawObject
 	}
@@ -31518,7 +31518,7 @@ void DrawUiSprite(Ctx &c) {
 		if (bx & 0xFF) continue;
 		break;
 	}
-	c.callFar(24, 0x041E, Args().p(c.ss(bp - 0x378))); // sub_24_041E
+	c.callFar(24, 0x041E, Args().p(c.ss(bp - 0x378))); // PresentObjectRect
 	c.ww(c.ss(bp), -0x382, bp - 0x170E);
 	c.ww(c.ss(bp), -0x380, c.cpu.s[S_SS].sel);
 	ax = c.rw(c.ss(bp), -0x37E);
@@ -31555,8 +31555,8 @@ void DrawUiSprite(Ctx &c) {
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
-// procedure sub_24_3FF3   (24:3FF3), derived by tools/decomp.py
-void sub_24_3FF3(Ctx &c) {
+// procedure DosRead   (24:3FF3), derived by tools/decomp.py
+void DosRead(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	uint16_t ds = c.cpu.s[S_DS].sel;
@@ -31631,10 +31631,10 @@ void SpriteSetLoad(Ctx &c) {
 	bx = c.rw(c.ss(bp), -0x192);
 	ax = 0x4200;
 	c.intRegs(0x21, r);
-	c.callNear(24, 0x3FF3, Args().p(c.ss(bp - 0x86)).w(2).w(c.rw(c.ss(bp), -0x192)).w(bp)); // sub_24_3FF3
+	c.callNear(24, 0x3FF3, Args().p(c.ss(bp - 0x86)).w(2).w(c.rw(c.ss(bp), -0x192)).w(bp)); // DosRead
 	c.ww(c.ss(bp), -0x86, (uint16_t)((c.rw(c.ss(bp), -0x86) & 0xFF) << 8) | (c.rw(c.ss(bp), -0x86) >> 8));
-	c.callNear(24, 0x3FF3, Args().p(c.ss(bp - 0x87)).w(1).w(c.rw(c.ss(bp), -0x192)).w(bp)); // sub_24_3FF3
-	c.callNear(24, 0x3FF3, Args().p(c.ss(bp - 0x88)).w(1).w(c.rw(c.ss(bp), -0x192)).w(bp)); // sub_24_3FF3
+	c.callNear(24, 0x3FF3, Args().p(c.ss(bp - 0x87)).w(1).w(c.rw(c.ss(bp), -0x192)).w(bp)); // DosRead
+	c.callNear(24, 0x3FF3, Args().p(c.ss(bp - 0x88)).w(1).w(c.rw(c.ss(bp), -0x192)).w(bp)); // DosRead
 	dx = (uint16_t)c.cpu.r[R_DX];
 	cx = (uint16_t)c.cpu.r[R_CX];
 	si = (uint16_t)c.cpu.r[R_SI];
@@ -31643,7 +31643,7 @@ void SpriteSetLoad(Ctx &c) {
 	if (1 <= c.rw(c.ss(bp), -0x1D2)) {
 		c.ww(c.ss(bp), -2, 1);
 		for (;;) {
-			c.callNear(24, 0x3FF3, Args().p(c.ss(bp - 0x8C)).w(2).w(c.rw(c.ss(bp), -0x192)).w(bp)); // sub_24_3FF3
+			c.callNear(24, 0x3FF3, Args().p(c.ss(bp - 0x8C)).w(2).w(c.rw(c.ss(bp), -0x192)).w(bp)); // DosRead
 			bx = (uint16_t)c.cpu.r[R_BX];
 			cx = (uint16_t)c.cpu.r[R_CX];
 			si = (uint16_t)c.cpu.r[R_SI];
@@ -31658,9 +31658,9 @@ void SpriteSetLoad(Ctx &c) {
 			dx = c.rw(c.ss(bp), -0x8C);
 			di = c.argW(12) + (uint16_t)((uint16_t)(c.argB(6) + c.rw(c.ss(bp), -2)) << 1);
 			c.ww(P(c.argW(14), di), 0x22E, dx);
-			c.callNear(24, 0x3FF3, Args().p(c.ss(bp - 0x89)).w(1).w(c.rw(c.ss(bp), -0x192)).w(bp)); // sub_24_3FF3
+			c.callNear(24, 0x3FF3, Args().p(c.ss(bp - 0x89)).w(1).w(c.rw(c.ss(bp), -0x192)).w(bp)); // DosRead
 			c.wb(P(c.argW(14), c.argW(12)), 0x35C, c.rb(c.ss(bp), -0x89));
-			c.callNear(24, 0x3FF3, Args().w(c.rw(P(c.argW(14), c.argW(12) + (uint16_t)((uint16_t)(c.argB(6) + c.rw(c.ss(bp), -2)) << 2)), 0xE)).w(c.rw(P(c.argW(14), c.argW(12) + (uint16_t)((uint16_t)(c.argB(6) + c.rw(c.ss(bp), -2)) << 2)), 0xC)).w(c.rw(c.ss(bp), -0x8C)).w(c.rw(c.ss(bp), -0x192)).w(bp)); // sub_24_3FF3
+			c.callNear(24, 0x3FF3, Args().w(c.rw(P(c.argW(14), c.argW(12) + (uint16_t)((uint16_t)(c.argB(6) + c.rw(c.ss(bp), -2)) << 2)), 0xE)).w(c.rw(P(c.argW(14), c.argW(12) + (uint16_t)((uint16_t)(c.argB(6) + c.rw(c.ss(bp), -2)) << 2)), 0xC)).w(c.rw(c.ss(bp), -0x8C)).w(c.rw(c.ss(bp), -0x192)).w(bp)); // DosRead
 			dx = (uint16_t)c.cpu.r[R_DX];
 			cx = (uint16_t)c.cpu.r[R_CX];
 			si = (uint16_t)c.cpu.r[R_SI];
@@ -31811,8 +31811,8 @@ void sub_24_470A(Ctx &c) {
 	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
-// procedure sub_24_4C84   (24:4C84), derived by tools/decomp.py
-void sub_24_4C84(Ctx &c) {
+// procedure ObjectSetAnimModeE   (24:4C84), derived by tools/decomp.py
+void ObjectSetAnimModeE(Ctx &c) {
 	c.wb(P(c.argW(8), c.argW(6)), 2, 0);
 	c.wb(P(c.argW(8), c.argW(6)), 3, 0xE);
 	c.wb(P(c.argW(8), c.argW(6)), 0x352, 1);
@@ -31834,8 +31834,8 @@ void sub_24_4C9F(Ctx &c) {
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure sub_24_4CD5   (24:4CD5), derived by tools/decomp.py
-void sub_24_4CD5(Ctx &c) {
+// procedure ObjectSetFrameSequence   (24:4CD5), derived by tools/decomp.py
+void ObjectSetFrameSequence(Ctx &c) {
 	c.s8(0xE53A, c.argB(30));
 	c.s8(0xE53B, c.argB(28));
 	c.s8(0xE53C, c.argB(26));
@@ -31853,8 +31853,8 @@ void sub_24_4CD5(Ctx &c) {
 	c.wb(P(c.argW(10), c.argW(8)), 0x352, 0);
 }
 
-// procedure sub_24_4D3D   (24:4D3D), derived by tools/decomp.py
-void sub_24_4D3D(Ctx &c) {
+// procedure ObjectSetLoopAnim   (24:4D3D), derived by tools/decomp.py
+void ObjectSetLoopAnim(Ctx &c) {
 	uint16_t ax = 0, di = 0;
 	uint16_t es = c.cpu.s[S_ES].sel;
 	di = c.argW(10);
@@ -31868,8 +31868,8 @@ void sub_24_4D3D(Ctx &c) {
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure sub_24_4D6B   (24:4D6B), derived by tools/decomp.py
-void sub_24_4D6B(Ctx &c) {
+// procedure ObjectSetAnimMode8   (24:4D6B), derived by tools/decomp.py
+void ObjectSetAnimMode8(Ctx &c) {
 	uint16_t ax = 0, di = 0;
 	uint16_t es = c.cpu.s[S_ES].sel;
 	di = c.argW(10);
@@ -32550,7 +32550,7 @@ L_042F:
 				fC = t3 & 1;
 				if (!(t3 & 1)) break;
 				ax = c.g16(0xFEE4);
-				c.callRegs(25, 0x0433, false, r); // sub_25_0433
+				c.callRegs(25, 0x0433, false, r); // AllocDosBlock
 				t5 = (uint16_t)c.cpu.flags;
 				fC = t5 & 1;
 L_0412:
@@ -32568,7 +32568,7 @@ L_0414:
 				if (t8 > 1) continue;
 				goto L_042D;
 			} else {
-				c.callRegs(25, 0x0433, false, r); // sub_25_0433
+				c.callRegs(25, 0x0433, false, r); // AllocDosBlock
 				t1 = (uint16_t)c.cpu.flags;
 				fC = t1 & 1;
 				if (!(t1 & 1)) break;
@@ -32640,7 +32640,7 @@ void sub_25_047C(Ctx &c) {
 	uint8_t fC = 0;
 	s0 = ax;
 	ax = c.g16(0x110);
-	c.callRegs(25, 0x0433, false, r, Args().w(s0)); // sub_25_0433
+	c.callRegs(25, 0x0433, false, r, Args().w(s0)); // AllocDosBlock
 	t1 = (uint16_t)c.cpu.flags;
 	fC = t1 & 1;
 	if (!(t1 & 1)) {
@@ -32944,7 +32944,7 @@ L_06A6:
 		c.ww(P(es, di), 8, 0);
 		c.ww(P(es, di), 0xA, 0);
 		bx = 0x10;
-		c.callRegs(25, 0x0706, false, r); // sub_25_0706
+		c.callRegs(25, 0x0706, false, r); // SYS_TextCall
 		t1 = (uint16_t)c.cpu.flags;
 		if (!(t1 & 0x40)) {
 			c.ww(P(es, di), 2, 0xD7B0);
@@ -32977,7 +32977,7 @@ L_06A6:
 		c.ww(P(es, di), 8, 0);
 		c.ww(P(es, di), 0xA, 0);
 		bx = 0x10;
-		c.callRegs(25, 0x0706, false, r); // sub_25_0706
+		c.callRegs(25, 0x0706, false, r); // SYS_TextCall
 		t1 = (uint16_t)c.cpu.flags;
 		if (!(t1 & 0x40)) {
 			c.ww(P(es, di), 2, 0xD7B0);
@@ -33004,14 +33004,14 @@ L_06F2:
 		ax = (ax & 0xFF00) | (ax & 0xFF);
 		if (ax & 0xFF) {
 			bx = 0x1C;
-			c.callRegs(25, 0x0706, false, r); // sub_25_0706
+			c.callRegs(25, 0x0706, false, r); // SYS_TextCall
 			c.ww(P(es, di), 2, 0xD7B0);
 		}
 	} else {
 		if (c.rw(P(es, di), 2) == 0xD7B2) {
 			s0 = ax;
 			bx = 0x14;
-			c.callRegs(25, 0x0706, false, r, Args().w(s0)); // sub_25_0706
+			c.callRegs(25, 0x0706, false, r, Args().w(s0)); // SYS_TextCall
 			ax = s0;
 			goto L_06F2;
 		} else {
@@ -33021,8 +33021,8 @@ L_06F2:
 	c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure sub_25_0706   (25:0706), derived by tools/decomp.py
-void sub_25_0706(Ctx &c) {
+// procedure SYS_TextCall   (25:0706), derived by tools/decomp.py
+void SYS_TextCall(Ctx &c) {
 	uint16_t bx = (uint16_t)c.entryR[R_BX];
 	uint16_t di = (uint16_t)c.entryR[R_DI];
 	uint16_t ax = 0;
@@ -33443,7 +33443,7 @@ void SYS_Close(Ctx &c) {
 	bx = (uint16_t)(c.cpu.r[R_SP] - 0);
 	di = c.argW(6);
 	es = c.argW(8);
-	c.callRegs(25, 0x0BAB, false, r); // sub_25_0BAB
+	c.callRegs(25, 0x0BAB, false, r); // SYS_CheckOpen
 	t1 = (uint16_t)c.cpu.flags;
 	if (t1 & 0x40) {
 		bx = c.rw(P(es, di));
@@ -33459,8 +33459,8 @@ void SYS_Close(Ctx &c) {
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
-// procedure sub_25_0BAB   (25:0BAB), derived by tools/decomp.py
-void sub_25_0BAB(Ctx &c) {
+// procedure SYS_CheckOpen   (25:0BAB), derived by tools/decomp.py
+void SYS_CheckOpen(Ctx &c) {
 	uint16_t di = (uint16_t)c.entryR[R_DI];
 	uint16_t es = c.cpu.s[S_ES].sel;
 	uint16_t t3 = 0;
@@ -33485,7 +33485,7 @@ void SYS_ReadRec(Ctx &c) {
 	c.frame(0);
 	di = c.argW(10);
 	es = c.argW(12);
-	c.callRegs(25, 0x0BAB, false, r); // sub_25_0BAB
+	c.callRegs(25, 0x0BAB, false, r); // SYS_CheckOpen
 	t1 = (uint16_t)c.cpu.flags;
 	if (t1 & 0x40) {
 		s1 = dx;
@@ -33519,7 +33519,7 @@ void SYS_WriteRec(Ctx &c) {
 	c.frame(0);
 	di = c.argW(10);
 	es = c.argW(12);
-	c.callRegs(25, 0x0BAB, false, r); // sub_25_0BAB
+	c.callRegs(25, 0x0BAB, false, r); // SYS_CheckOpen
 	t1 = (uint16_t)c.cpu.flags;
 	if (t1 & 0x40) {
 		s1 = dx;
@@ -33553,7 +33553,7 @@ void SYS_BlockRead(Ctx &c) {
 	c.frame(0);
 	di = c.argW(16);
 	es = c.argW(18);
-	c.callRegs(25, 0x0BAB, false, r); // sub_25_0BAB
+	c.callRegs(25, 0x0BAB, false, r); // SYS_CheckOpen
 	t1 = (uint16_t)c.cpu.flags;
 	if (!(t1 & 0x40)) {
 L_0C46:
@@ -33609,7 +33609,7 @@ void SYS_Seek(Ctx &c) {
 	uint16_t fl = 0, t1 = 0, t2 = 0, t3 = 0;
 	di = c.argW(10);
 	es = c.argW(12);
-	c.callRegs(25, 0x0BAB, false, r); // sub_25_0BAB
+	c.callRegs(25, 0x0BAB, false, r); // SYS_CheckOpen
 	t1 = (uint16_t)c.cpu.flags;
 	if (t1 & 0x40) {
 		ax = c.argW(8);
@@ -33692,8 +33692,8 @@ L_109C:
 	}
 }
 
-// procedure sub_25_1213   (25:1213), derived by tools/decomp.py
-void sub_25_1213(Ctx &c) {
+// procedure RealSubCore   (25:1213), derived by tools/decomp.py
+void RealSubCore(Ctx &c) {
 	uint16_t ax = (uint16_t)c.entryR[R_AX];
 	uint16_t bx = (uint16_t)c.entryR[R_BX];
 	uint16_t cx = (uint16_t)c.entryR[R_CX];
@@ -33862,8 +33862,8 @@ L_13D6:
 	c.retD(((uint32_t)dx << 16) | ax);
 }
 
-// procedure sub_25_1217   (25:1217), derived by tools/decomp.py
-void sub_25_1217(Ctx &c) {
+// procedure RealAddCore   (25:1217), derived by tools/decomp.py
+void RealAddCore(Ctx &c) {
 	uint16_t ax = (uint16_t)c.entryR[R_AX];
 	uint16_t bx = (uint16_t)c.entryR[R_BX];
 	uint16_t cx = (uint16_t)c.entryR[R_CX];
@@ -34031,8 +34031,8 @@ L_13D6:
 	c.retD(((uint32_t)dx << 16) | ax);
 }
 
-// procedure sub_25_12DA   (25:12DA), derived by tools/decomp.py
-void sub_25_12DA(Ctx &c) {
+// procedure RealMulCore   (25:12DA), derived by tools/decomp.py
+void RealMulCore(Ctx &c) {
 	uint16_t ax = (uint16_t)c.entryR[R_AX];
 	uint16_t bx = (uint16_t)c.entryR[R_BX];
 	uint16_t cx = (uint16_t)c.entryR[R_CX];
@@ -34427,7 +34427,7 @@ void SYS_RealAdd(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	uint16_t t1 = 0;
-	c.callRegs(25, 0x1217, false, r); // sub_25_1217
+	c.callRegs(25, 0x1217, false, r); // RealAddCore
 	t1 = (uint16_t)c.cpu.flags;
 	if (t1 & 1) {
 		ax = 0xCD;
@@ -34445,7 +34445,7 @@ void SYS_RealSub(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es, &fs = r.fs, &gs = r.gs;
 	uint16_t t1 = 0;
-	c.callRegs(25, 0x1213, false, r); // sub_25_1213
+	c.callRegs(25, 0x1213, false, r); // RealSubCore
 	t1 = (uint16_t)c.cpu.flags;
 	if (t1 & 1) {
 		ax = 0xCD;
@@ -34463,7 +34463,7 @@ void SYS_RealMul(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &es = r.es;
 	uint16_t t1 = 0;
-	c.callRegs(25, 0x12DA, false, r); // sub_25_12DA
+	c.callRegs(25, 0x12DA, false, r); // RealMulCore
 	t1 = (uint16_t)c.cpu.flags;
 	if (t1 & 1) {
 		ax = 0xCD;
@@ -34488,7 +34488,7 @@ void SYS_RealDiv(Ctx &c) {
 		c.jumpOut(0x026D);
 		return;
 	} else {
-		c.callRegs(25, 0x13DD, false, r); // sub_25_13DD
+		c.callRegs(25, 0x13DD, false, r); // RealDiv
 		t1 = (uint16_t)c.cpu.flags;
 		if (t1 & 1) {
 			ax = 0xCD;
@@ -34564,7 +34564,7 @@ void sub_25_1574(Ctx &c) {
 	s0 = di;
 	s1 = si;
 	s2 = cx;
-	c.callRegs(25, 0x1217, false, r, Args().w(s0).w(s1).w(s2)); // sub_25_1217
+	c.callRegs(25, 0x1217, false, r, Args().w(s0).w(s1).w(s2)); // RealAddCore
 	cx = s2;
 	si = s1;
 	di = s0;
@@ -34579,7 +34579,7 @@ void sub_25_157E(Ctx &c) {
 	s0 = di;
 	s1 = si;
 	s2 = cx;
-	c.callRegs(25, 0x1213, false, r, Args().w(s0).w(s1).w(s2)); // sub_25_1213
+	c.callRegs(25, 0x1213, false, r, Args().w(s0).w(s1).w(s2)); // RealSubCore
 	cx = s2;
 	si = s1;
 	di = s0;
@@ -34594,7 +34594,7 @@ void sub_25_1592(Ctx &c) {
 	s0 = di;
 	s1 = si;
 	s2 = cx;
-	c.callRegs(25, 0x13DD, false, r, Args().w(s0).w(s1).w(s2)); // sub_25_13DD
+	c.callRegs(25, 0x13DD, false, r, Args().w(s0).w(s1).w(s2)); // RealDiv
 	cx = s2;
 	si = s1;
 	di = s0;
@@ -34644,7 +34644,7 @@ L_164D:
 				s0 = dx;
 				s1 = bx;
 				s2 = ax;
-				c.callRegs(25, 0x1213, false, r, Args().w(s0).w(s1).w(s2)); // sub_25_1213
+				c.callRegs(25, 0x1213, false, r, Args().w(s0).w(s1).w(s2)); // RealSubCore
 				cx = s2;
 				si = s1;
 				di = s0;
@@ -34685,7 +34685,7 @@ void SYS_RealSinCos(Ctx &c) {
 			t4 = di;
 			di = dx;
 			dx = t4;
-			c.callRegs(25, 0x13DD, false, r, Args().w(s0)); // sub_25_13DD
+			c.callRegs(25, 0x13DD, false, r, Args().w(s0)); // RealDiv
 			s0 += 2;
 		}
 		cx = 0x4A7E;
@@ -34727,23 +34727,23 @@ L_18B0:
 			ax = c.rw(c.ss(bp), -6);
 			bx = c.rw(c.ss(bp), -4);
 			dx = c.rw(c.ss(bp), -2);
-			c.callRegs(25, 0x12DA, false, r, Args().w(s0).w(s1).w(s2).w(s3).w(s4)); // sub_25_12DA
+			c.callRegs(25, 0x12DA, false, r, Args().w(s0).w(s1).w(s2).w(s3).w(s4)); // RealMulCore
 			cx = 0x81;
 			si = 0;
 			di = 0;
-			c.callRegs(25, 0x1217, false, r, Args().w(s0).w(s1).w(s2).w(s3).w(s4)); // sub_25_1217
+			c.callRegs(25, 0x1217, false, r, Args().w(s0).w(s1).w(s2).w(s3).w(s4)); // RealAddCore
 			cx = ax;
 			si = bx;
 			di = dx;
 			ax = s4;
 			bx = s3;
 			dx = s2;
-			c.callRegs(25, 0x13DD, false, r, Args().w(s0).w(s1)); // sub_25_13DD
+			c.callRegs(25, 0x13DD, false, r, Args().w(s0).w(s1)); // RealDiv
 			c.callRegs(25, 0x1979, false, r, Args().w(s0).w(s1)); // sub_25_1979
 			cx = c.rw(P(c.m.segSel[SEG], s1), 6);
 			si = c.rw(P(c.m.segSel[SEG], s1), 8);
 			di = c.rw(P(c.m.segSel[SEG], s1), 0xA);
-			c.callRegs(25, 0x1217, false, r, Args().w(s0)); // sub_25_1217
+			c.callRegs(25, 0x1217, false, r, Args().w(s0)); // RealAddCore
 		} else {
 			c.callRegs(25, 0x1979, false, r, Args().w(s0)); // sub_25_1979
 		}
@@ -34756,7 +34756,7 @@ L_18B0:
 			ax = 0x2181;
 			bx = 0xDAA2;
 			dx = 0x490F;
-			c.callRegs(25, 0x1213, false, r, Args().w(s0)); // sub_25_1213
+			c.callRegs(25, 0x1213, false, r, Args().w(s0)); // RealSubCore
 			cx = s0;
 		}
 		if (cx & 1) {
@@ -34781,14 +34781,14 @@ void sub_25_1979(Ctx &c) {
 	cx = ax;
 	si = bx;
 	di = dx;
-	c.callRegs(25, 0x12DA, false, r, Args().w(s0).w(s1).w(s2).w(5).w(0x195B)); // sub_25_12DA
+	c.callRegs(25, 0x12DA, false, r, Args().w(s0).w(s1).w(s2).w(5).w(0x195B)); // RealMulCore
 	di = 0x195B;
 	cx = 5;
 	c.callRegs(25, 0x1998, false, r, Args().w(s0).w(s1).w(s2)); // sub_25_1998
 	cx = s2;
 	si = s1;
 	di = s0;
-	c.callRegs(25, 0x12DA, false, r); // sub_25_12DA
+	c.callRegs(25, 0x12DA, false, r); // RealMulCore
 }
 
 // procedure sub_25_1998   (25:1998), derived by tools/decomp.py
@@ -34811,7 +34811,7 @@ void sub_25_1998(Ctx &c) {
 		cx = c.rw(c.ss(bp), -6);
 		si = c.rw(c.ss(bp), -4);
 		di = c.rw(c.ss(bp), -2);
-		c.callRegs(25, 0x12DA, false, r, Args().w(s0).w(s1)); // sub_25_12DA
+		c.callRegs(25, 0x12DA, false, r, Args().w(s0).w(s1)); // RealMulCore
 		di = s1 + 6;
 		cx = s0 - 1;
 		if (!cx) break;
@@ -34820,12 +34820,12 @@ void sub_25_1998(Ctx &c) {
 		cx = c.rw(P(c.m.segSel[SEG], di));
 		si = c.rw(P(c.m.segSel[SEG], di), 2);
 		di = c.rw(P(c.m.segSel[SEG], di), 4);
-		c.callRegs(25, 0x1217, false, r, Args().w(s0).w(s1)); // sub_25_1217
+		c.callRegs(25, 0x1217, false, r, Args().w(s0).w(s1)); // RealAddCore
 	}
 	cx = 0x81;
 	si = 0;
 	di = 0;
-	c.callRegs(25, 0x1217, false, r); // sub_25_1217
+	c.callRegs(25, 0x1217, false, r); // RealAddCore
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_DX, dx); c.cpu.loadSeg(S_ES, es); c.cpu.loadSeg(S_FS, fs); c.cpu.loadSeg(S_GS, gs);
 }
 
@@ -35106,8 +35106,8 @@ void SYS_StrLong(Ctx &c) {
 	c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure sub_25_1BB7   (25:1BB7), derived by tools/decomp.py
-void sub_25_1BB7(Ctx &c) {
+// procedure SYS_Val   (25:1BB7), derived by tools/decomp.py
+void SYS_Val(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &cx = r.cx, &di = r.di, &es = r.es;
 	uint16_t t1 = 0;
@@ -35135,8 +35135,8 @@ L_1BD5:
 	c.cpu.set16(R_AX, ax);
 }
 
-// procedure sub_25_1BE8   (25:1BE8), derived by tools/decomp.py
-void sub_25_1BE8(Ctx &c) {
+// procedure MoveBytes   (25:1BE8), derived by tools/decomp.py
+void MoveBytes(Ctx &c) {
 	uint16_t bx = 0, cx = 0, dx = 0, si = 0, di = 0;
 	uint16_t es = c.cpu.s[S_ES].sel;
 	uint16_t ds = c.cpu.s[S_DS].sel;
@@ -35222,14 +35222,14 @@ Register decompiled({
 	{"sub_5_20B7", 5, 0x20B7, 2, NEAR, sub_5_20B7},
 	{"LoadMask", 5, 0x20CE, 4, FAR, LoadMask},
 	{"sub_5_25ED", 5, 0x25ED, 0, FAR, sub_5_25ED},
-	{"sub_5_25F2", 5, 0x25F2, 0, NEAR, sub_5_25F2},
-	{"sub_5_260D", 5, 0x260D, 0, NEAR, sub_5_260D},
+	{"NextBandSegment", 5, 0x25F2, 0, NEAR, NextBandSegment},
+	{"VesaNextBank", 5, 0x260D, 0, NEAR, VesaNextBank},
 	{"MouseHide", 5, 0x2639, 0, FAR, MouseHide},
 	{"MouseInit", 5, 0x2641, 0, FAR, MouseInit},
 	{"sub_5_26A4", 5, 0x26A4, 0, FAR, sub_5_26A4},
 	{"sub_5_26AD", 5, 0x26AD, 10, FAR | RET_DXAX, sub_5_26AD},
 	{"DrawCursor", 5, 0x26E7, 0, FAR, DrawCursor},
-	{"sub_5_2CD6", 5, 0x2CD6, 0, FAR, sub_5_2CD6},
+	{"CursorBankOffset", 5, 0x2CD6, 0, FAR, CursorBankOffset},
 	{"CursorShow", 5, 0x2D83, 0, FAR, CursorShow},
 	{"sub_5_2DD2", 5, 0x2DD2, 0, FAR, sub_5_2DD2},
 	{"sub_5_2DD7", 5, 0x2DD7, 0, NEAR, sub_5_2DD7},
@@ -35243,12 +35243,12 @@ Register decompiled({
 	{"QuickSave", 6, 0x0016, 0, FAR, QuickSave},
 	{"sub_6_02E8", 6, 0x02E8, 0, NEAR, sub_6_02E8},
 	{"sub_6_0303", 6, 0x0303, 0, NEAR, sub_6_0303},
-	{"sub_6_0320", 6, 0x0320, 6, NEAR, sub_6_0320},
+	{"MenuRedrawButton", 6, 0x0320, 6, NEAR, MenuRedrawButton},
 	{"sub_6_0519", 6, 0x0519, 2, NEAR, sub_6_0519},
 	{"sub_6_05CE", 6, 0x05CE, 2, NEAR, sub_6_05CE},
-	{"sub_6_065D", 6, 0x065D, 26, NEAR, sub_6_065D},
-	{"sub_6_06CD", 6, 0x06CD, 4, NEAR | RET_AL, sub_6_06CD},
-	{"sub_6_07D6", 6, 0x07D6, 4, NEAR, sub_6_07D6},
+	{"MenuDefineButton", 6, 0x065D, 26, NEAR, MenuDefineButton},
+	{"MenuButtonAtMouse", 6, 0x06CD, 4, NEAR | RET_AL, MenuButtonAtMouse},
+	{"MenuApplySlider", 6, 0x07D6, 4, NEAR, MenuApplySlider},
 	{"WriteConfig", 6, 0x0874, 2, NEAR, WriteConfig},
 	{"sub_6_0975", 6, 0x0975, 2, NEAR, sub_6_0975},
 	{"sub_6_0EA9", 6, 0x0EA9, 8, NEAR, sub_6_0EA9},
@@ -35370,7 +35370,7 @@ Register decompiled({
 	{"DialogSpeakHero", 19, 0x864B, 8, NEAR, DialogSpeakHero},
 	{"sub_19_8995", 19, 0x8995, 6, NEAR, sub_19_8995},
 	{"DialogSpeakNpc", 19, 0x8BC3, 8, NEAR, DialogSpeakNpc},
-	{"sub_19_91CB", 19, 0x91CB, 10, NEAR, sub_19_91CB},
+	{"DialogShowOptions2", 19, 0x91CB, 10, NEAR, DialogShowOptions2},
 	{"sub_19_9371", 19, 0x9371, 2, NEAR, sub_19_9371},
 	{"sub_19_9520", 19, 0x9520, 12, NEAR, sub_19_9520},
 	{"sub_19_9601", 19, 0x9601, 2, NEAR, sub_19_9601},
@@ -35380,13 +35380,13 @@ Register decompiled({
 	{"DialogRun", 19, 0xABBA, 0, FAR, DialogRun},
 	{"DialogLoadHw010", 19, 0xAEA2, 4, NEAR, DialogLoadHw010},
 	{"sub_19_B093", 19, 0xB093, 6, NEAR | RET_AL, sub_19_B093},
-	{"sub_19_B0CF", 19, 0xB0CF, 6, NEAR, sub_19_B0CF},
+	{"DialogStripMarkers", 19, 0xB0CF, 6, NEAR, DialogStripMarkers},
 	{"sub_19_B20A", 19, 0xB20A, 4, NEAR, sub_19_B20A},
 	{"sub_19_B25E", 19, 0xB25E, 4, NEAR, sub_19_B25E},
 	{"sub_19_B2DC", 19, 0xB2DC, 8, NEAR, sub_19_B2DC},
 	{"sub_19_B626", 19, 0xB626, 6, NEAR, sub_19_B626},
 	{"sub_19_B854", 19, 0xB854, 8, NEAR, sub_19_B854},
-	{"sub_19_BE5C", 19, 0xBE5C, 10, NEAR, sub_19_BE5C},
+	{"DialogShowOptions", 19, 0xBE5C, 10, NEAR, DialogShowOptions},
 	{"sub_19_C002", 19, 0xC002, 2, NEAR, sub_19_C002},
 	{"sub_19_C1B1", 19, 0xC1B1, 12, NEAR, sub_19_C1B1},
 	{"sub_19_C292", 19, 0xC292, 2, NEAR, sub_19_C292},
@@ -35403,7 +35403,7 @@ Register decompiled({
 	{"sub_20_0851", 20, 0x0851, 0, NEAR, sub_20_0851},
 	{"sub_20_08E6", 20, 0x08E6, 2, FAR, sub_20_08E6},
 	{"sub_20_0AAB", 20, 0x0AAB, 4, FAR, sub_20_0AAB},
-	{"sub_20_0D83", 20, 0x0D83, 0, NEAR, sub_20_0D83},
+	{"CrtVideoInt", 20, 0x0D83, 0, NEAR, CrtVideoInt},
 	{"ReadConfigAndCheckHw", 21, 0x0B4C, 0, FAR, ReadConfigAndCheckHw},
 	{"NewGame", 21, 0x0EE4, 0, FAR, NewGame},
 	{"AllocBuffers", 21, 0x0F64, 0, FAR, AllocBuffers},
@@ -35413,33 +35413,33 @@ Register decompiled({
 	{"sub_21_38FA", 21, 0x38FA, 0, FAR, sub_21_38FA},
 	{"sub_21_3B6D", 21, 0x3B6D, 2, FAR, sub_21_3B6D},
 	{"sub_21_3C37", 21, 0x3C37, 0, FAR, sub_21_3C37},
-	{"sub_21_3CE3", 21, 0x3CE3, 16, FAR, sub_21_3CE3},
-	{"sub_21_3E4D", 21, 0x3E4D, 16, FAR, sub_21_3E4D},
+	{"IntroScene", 21, 0x3CE3, 16, FAR, IntroScene},
+	{"IntroFrame", 21, 0x3E4D, 16, FAR, IntroFrame},
 	{"Intro", 21, 0x3FBD, 0, FAR, Intro},
 	{"sub_21_597E", 21, 0x597E, 0, FAR, sub_21_597E},
 	{"SetObjectStates", 22, 0x01DA, 18, FAR, SetObjectStates},
 	{"SeqAfterHide", 22, 0x02CA, 2, FAR, SeqAfterHide},
 	{"PlaceObject", 22, 0x032E, 12, FAR, PlaceObject},
-	{"sub_22_081C", 22, 0x081C, 2, FAR, sub_22_081C},
-	{"sub_22_0849", 22, 0x0849, 2, FAR, sub_22_0849},
+	{"InventoryAdd", 22, 0x081C, 2, FAR, InventoryAdd},
+	{"InventoryRemove", 22, 0x0849, 2, FAR, InventoryRemove},
 	{"sub_22_08C5", 22, 0x08C5, 4, FAR, sub_22_08C5},
 	{"IsWalkable2", 22, 0x1801, 6, NEAR | RET_AL, IsWalkable2},
 	{"IsWalkable", 22, 0x1F97, 6, NEAR | RET_AL, IsWalkable},
 	{"sub_22_2C39", 22, 0x2C39, 0, FAR, sub_22_2C39},
-	{"sub_22_2D91", 22, 0x2D91, 0, NEAR, sub_22_2D91},
+	{"ShrinkCopy4", 22, 0x2D91, 0, NEAR, ShrinkCopy4},
 	{"sub_22_2DA5", 22, 0x2DA5, 4, FAR, sub_22_2DA5},
-	{"sub_22_2E07", 22, 0x2E07, 2, FAR, sub_22_2E07},
+	{"InventoryDraw", 22, 0x2E07, 2, FAR, InventoryDraw},
 	{"sub_22_2F14", 22, 0x2F14, 0, NEAR, sub_22_2F14},
 	{"sub_22_2FA2", 22, 0x2FA2, 0, NEAR, sub_22_2FA2},
 	{"sub_22_303F", 22, 0x303F, 0, NEAR, sub_22_303F},
 	{"SetTalkTarget", 22, 0x31DB, 30, FAR, SetTalkTarget},
-	{"sub_22_39BD", 22, 0x39BD, 4, FAR, sub_22_39BD},
+	{"SetCursorShape", 22, 0x39BD, 4, FAR, SetCursorShape},
 	{"sub_22_3A73", 22, 0x3A73, 0, NEAR, sub_22_3A73},
 	{"sub_22_3BC6", 22, 0x3BC6, 0, NEAR, sub_22_3BC6},
-	{"sub_22_3BFC", 22, 0x3BFC, 4, FAR, sub_22_3BFC},
+	{"SetItemCursor", 22, 0x3BFC, 4, FAR, SetItemCursor},
 	{"sub_22_3CAA", 22, 0x3CAA, 0, NEAR, sub_22_3CAA},
 	{"sub_22_3DFD", 22, 0x3DFD, 0, NEAR, sub_22_3DFD},
-	{"sub_22_54BE", 22, 0x54BE, 12, FAR, sub_22_54BE},
+	{"PlaceSayText", 22, 0x54BE, 12, FAR, PlaceSayText},
 	{"sub_22_72B4", 22, 0x72B4, 32, FAR, sub_22_72B4},
 	{"sub_22_737B", 22, 0x737B, 6, FAR, sub_22_737B},
 	{"sub_22_7399", 22, 0x7399, 6, FAR, sub_22_7399},
@@ -35456,11 +35456,11 @@ Register decompiled({
 	{"sub_23_0002", 23, 0x0002, 0, NEAR | RET_AL, sub_23_0002},
 	{"sub_23_0032", 23, 0x0032, 0, NEAR, sub_23_0032},
 	{"MidiOut", 23, 0x0050, 2, FAR, MidiOut},
-	{"sub_23_0066", 23, 0x0066, 2, NEAR | RET_AL, sub_23_0066},
+	{"MusicByteAt", 23, 0x0066, 2, NEAR | RET_AL, MusicByteAt},
 	{"sub_23_0087", 23, 0x0087, 0, NEAR | RET_AL, sub_23_0087},
 	{"sub_23_00E9", 23, 0x00E9, 0, NEAR, sub_23_00E9},
-	{"sub_23_0139", 23, 0x0139, 0, NEAR | RET_AL, sub_23_0139},
-	{"sub_23_015D", 23, 0x015D, 0, NEAR, sub_23_015D},
+	{"MusicNextByte", 23, 0x0139, 0, NEAR | RET_AL, MusicNextByte},
+	{"BeepTwice", 23, 0x015D, 0, NEAR, BeepTwice},
 	{"sub_23_0188", 23, 0x0188, 0, NEAR, sub_23_0188},
 	{"sub_23_0217", 23, 0x0217, 0, NEAR, sub_23_0217},
 	{"sub_23_025E", 23, 0x025E, 0, NEAR, sub_23_025E},
@@ -35472,17 +35472,17 @@ Register decompiled({
 	{"sub_23_06E1", 23, 0x06E1, 0, NEAR, sub_23_06E1},
 	{"sub_23_06FD", 23, 0x06FD, 0, NEAR, sub_23_06FD},
 	{"sub_23_0787", 23, 0x0787, 0, NEAR, sub_23_0787},
-	{"sub_23_080D", 23, 0x080D, 2, NEAR, sub_23_080D},
+	{"AdlibWrite", 23, 0x080D, 2, NEAR, AdlibWrite},
 	{"sub_23_082D", 23, 0x082D, 4, FAR, sub_23_082D},
 	{"sub_23_089A", 23, 0x089A, 2, FAR, sub_23_089A},
 	{"sub_23_0925", 23, 0x0925, 0, NEAR, sub_23_0925},
 	{"sub_23_0946", 23, 0x0946, 8, NEAR | RET_DXAX, sub_23_0946},
 	{"sub_23_0A5C", 23, 0x0A5C, 10, NEAR, sub_23_0A5C},
 	{"sub_23_0B1A", 23, 0x0B1A, 0, NEAR, sub_23_0B1A},
-	{"sub_23_0BB6", 23, 0x0BB6, 0, NEAR, sub_23_0BB6},
+	{"AdlibUpdateRhythm", 23, 0x0BB6, 0, NEAR, AdlibUpdateRhythm},
 	{"sub_23_0C22", 23, 0x0C22, 0, NEAR, sub_23_0C22},
 	{"sub_23_0C46", 23, 0x0C46, 2, NEAR, sub_23_0C46},
-	{"sub_23_0C6B", 23, 0x0C6B, 6, NEAR, sub_23_0C6B},
+	{"AdlibNote", 23, 0x0C6B, 6, NEAR, AdlibNote},
 	{"sub_23_0D44", 23, 0x0D44, 2, NEAR, sub_23_0D44},
 	{"sub_23_0DBA", 23, 0x0DBA, 2, NEAR, sub_23_0DBA},
 	{"sub_23_0E13", 23, 0x0E13, 2, NEAR, sub_23_0E13},
@@ -35490,7 +35490,7 @@ Register decompiled({
 	{"sub_23_0E9F", 23, 0x0E9F, 2, NEAR, sub_23_0E9F},
 	{"sub_23_0F52", 23, 0x0F52, 2, NEAR, sub_23_0F52},
 	{"sub_23_0F8D", 23, 0x0F8D, 2, NEAR, sub_23_0F8D},
-	{"sub_23_0FBE", 23, 0x0FBE, 8, NEAR, sub_23_0FBE},
+	{"AdlibSetInstrument", 23, 0x0FBE, 8, NEAR, AdlibSetInstrument},
 	{"sub_23_1013", 23, 0x1013, 4, NEAR, sub_23_1013},
 	{"sub_23_11C5", 23, 0x11C5, 6, FAR, sub_23_11C5},
 	{"sub_23_11EB", 23, 0x11EB, 2, FAR, sub_23_11EB},
@@ -35512,16 +35512,16 @@ Register decompiled({
 	{"sub_23_213E", 23, 0x213E, 0, FAR, sub_23_213E},
 	{"sub_23_221A", 23, 0x221A, 0, FAR, sub_23_221A},
 	{"sub_23_2276", 23, 0x2276, 4, FAR, sub_23_2276},
-	{"sub_23_22F0", 23, 0x22F0, 2, FAR, sub_23_22F0},
+	{"MusicSetVolume", 23, 0x22F0, 2, FAR, MusicSetVolume},
 	{"sub_23_2316", 23, 0x2316, 2, NEAR | RET_AL, sub_23_2316},
 	{"sub_23_232D", 23, 0x232D, 2, NEAR | RET_AL, sub_23_232D},
 	{"sub_23_2349", 23, 0x2349, 9460, NEAR | EXIT_JUMP | NO_VERIFY, sub_23_2349},
-	{"sub_23_24FD", 23, 0x24FD, 2, NEAR, sub_23_24FD},
-	{"sub_23_2516", 23, 0x2516, 0, FAR, sub_23_2516},
+	{"SbDspWrite", 23, 0x24FD, 2, NEAR, SbDspWrite},
+	{"SbHaltDma", 23, 0x2516, 0, FAR, SbHaltDma},
 	{"SampleLoad", 23, 0x2527, 8, FAR, SampleLoad},
 	{"SamplePlay", 23, 0x2789, 4, FAR, SamplePlay},
 	{"SampleFree", 23, 0x2BE7, 2, FAR, SampleFree},
-	{"sub_23_2CF5", 23, 0x2CF5, 6, NEAR | RET_AX, sub_23_2CF5},
+	{"DpmiRealModeInt", 23, 0x2CF5, 6, NEAR | RET_AX, DpmiRealModeInt},
 	{"MscdexRequest", 23, 0x2D14, 10, NEAR | RET_AX, MscdexRequest},
 	{"MscdexPresent", 23, 0x2E4A, 0, FAR | RET_AL, MscdexPresent},
 	{"sub_23_2E7F", 23, 0x2E7F, 0, FAR, sub_23_2E7F},
@@ -35536,14 +35536,14 @@ Register decompiled({
 	{"sub_24_0002", 24, 0x0002, 0, NEAR, sub_24_0002},
 	{"sub_24_001D", 24, 0x001D, 0, NEAR, sub_24_001D},
 	{"VramNextBank", 24, 0x003A, 0, NEAR | RET_AX, VramNextBank},
-	{"sub_24_0070", 24, 0x0070, 8, NEAR | RET_DXAX, sub_24_0070},
+	{"MinNonZero", 24, 0x0070, 8, NEAR | RET_DXAX, MinNonZero},
 	{"sub_24_00E4", 24, 0x00E4, 4, NEAR, sub_24_00E4},
 	{"sub_24_06A0", 24, 0x06A0, 4, NEAR, sub_24_06A0},
 	{"sub_24_0AFB", 24, 0x0AFB, 4, NEAR, sub_24_0AFB},
 	{"BlitSpriteMasked", 24, 0x0F8F, 4, NEAR, BlitSpriteMasked},
 	{"sub_24_11DF", 24, 0x11DF, 4, NEAR, sub_24_11DF},
 	{"sub_24_1451", 24, 0x1451, 4, FAR, sub_24_1451},
-	{"sub_24_16D0", 24, 0x16D0, 4, FAR, sub_24_16D0},
+	{"DrawObjectToScreen", 24, 0x16D0, 4, FAR, DrawObjectToScreen},
 	{"sub_24_1CBA", 24, 0x1CBA, 0, NEAR, sub_24_1CBA},
 	{"sub_24_1F35", 24, 0x1F35, 4, FAR, sub_24_1F35},
 	{"sub_24_21B1", 24, 0x21B1, 4, FAR, sub_24_21B1},
@@ -35553,14 +35553,14 @@ Register decompiled({
 	{"SortObjects", 24, 0x34F4, 4, NEAR, SortObjects},
 	{"sub_24_369A", 24, 0x369A, 2, NEAR, sub_24_369A},
 	{"DrawUiSprite", 24, 0x3B16, 6, FAR, DrawUiSprite},
-	{"sub_24_3FF3", 24, 0x3FF3, 10, NEAR, sub_24_3FF3},
+	{"DosRead", 24, 0x3FF3, 10, NEAR, DosRead},
 	{"SpriteSetLoad", 24, 0x401D, 10, FAR, SpriteSetLoad},
 	{"sub_24_470A", 24, 0x470A, 6, FAR, sub_24_470A},
-	{"sub_24_4C84", 24, 0x4C84, 4, FAR, sub_24_4C84},
+	{"ObjectSetAnimModeE", 24, 0x4C84, 4, FAR, ObjectSetAnimModeE},
 	{"sub_24_4C9F", 24, 0x4C9F, 10, FAR, sub_24_4C9F},
-	{"sub_24_4CD5", 24, 0x4CD5, 26, FAR, sub_24_4CD5},
-	{"sub_24_4D3D", 24, 0x4D3D, 8, FAR, sub_24_4D3D},
-	{"sub_24_4D6B", 24, 0x4D6B, 8, FAR, sub_24_4D6B},
+	{"ObjectSetFrameSequence", 24, 0x4CD5, 26, FAR, ObjectSetFrameSequence},
+	{"ObjectSetLoopAnim", 24, 0x4D3D, 8, FAR, ObjectSetLoopAnim},
+	{"ObjectSetAnimMode8", 24, 0x4D6B, 8, FAR, ObjectSetAnimMode8},
 	{"sub_24_4D9F", 24, 0x4D9F, 8, FAR, sub_24_4D9F},
 	{"sub_24_4DCD", 24, 0x4DCD, 8, FAR, sub_24_4DCD},
 	{"sub_24_4DFD", 24, 0x4DFD, 170, FAR, sub_24_4DFD},
@@ -35587,7 +35587,7 @@ Register decompiled({
 	{"SYS_ResetText", 25, 0x0670, 4, FAR, SYS_ResetText},
 	{"SYS_RewriteText", 25, 0x0675, 4, FAR, SYS_RewriteText},
 	{"SYS_CloseText", 25, 0x06CA, 4, FAR, SYS_CloseText},
-	{"sub_25_0706", 25, 0x0706, 0, NEAR, sub_25_0706},
+	{"SYS_TextCall", 25, 0x0706, 0, NEAR, SYS_TextCall},
 	{"sub_25_0803", 25, 0x0803, 0, NEAR, sub_25_0803},
 	{"sub_25_0852", 25, 0x0852, 0, NEAR, sub_25_0852},
 	{"SYS_WriteLn", 25, 0x08E9, 4, FAR, SYS_WriteLn},
@@ -35601,16 +35601,16 @@ Register decompiled({
 	{"SYS_Reset", 25, 0x0B05, 6, FAR, SYS_Reset},
 	{"SYS_Rewrite", 25, 0x0B0E, 6, FAR, SYS_Rewrite},
 	{"SYS_Close", 25, 0x0B86, 4, FAR, SYS_Close},
-	{"sub_25_0BAB", 25, 0x0BAB, 0, NEAR, sub_25_0BAB},
+	{"SYS_CheckOpen", 25, 0x0BAB, 0, NEAR, SYS_CheckOpen},
 	{"SYS_ReadRec", 25, 0x0BBA, 4, FAR, SYS_ReadRec},
 	{"SYS_WriteRec", 25, 0x0BC1, 4, FAR, SYS_WriteRec},
 	{"SYS_BlockRead", 25, 0x0BF0, 14, FAR, SYS_BlockRead},
 	{"SYS_Seek", 25, 0x0C58, 8, FAR, SYS_Seek},
 	{"SYS_Insert", 25, 0x0F5D, 8, FAR, SYS_Insert},
 	{"SYS_InSet", 25, 0x1081, 0, FAR, SYS_InSet},
-	{"sub_25_1213", 25, 0x1213, 0, NEAR | RET_DXAX, sub_25_1213},
-	{"sub_25_1217", 25, 0x1217, 0, NEAR | RET_DXAX, sub_25_1217},
-	{"sub_25_12DA", 25, 0x12DA, 0, NEAR | RET_DXAX, sub_25_12DA},
+	{"RealSubCore", 25, 0x1213, 0, NEAR | RET_DXAX, RealSubCore},
+	{"RealAddCore", 25, 0x1217, 0, NEAR | RET_DXAX, RealAddCore},
+	{"RealMulCore", 25, 0x12DA, 0, NEAR | RET_DXAX, RealMulCore},
 	{"sub_25_1454", 25, 0x1454, 0, NEAR, sub_25_1454},
 	{"sub_25_146B", 25, 0x146B, 0, NEAR, sub_25_146B},
 	{"sub_25_147E", 25, 0x147E, 0, NEAR, sub_25_147E},
@@ -35636,8 +35636,8 @@ Register decompiled({
 	{"sub_25_1AA5", 25, 0x1AA5, 0, NEAR, sub_25_1AA5},
 	{"sub_25_1AC5", 25, 0x1AC5, 0, NEAR, sub_25_1AC5},
 	{"SYS_StrLong", 25, 0x1B6C, 12, FAR, SYS_StrLong},
-	{"sub_25_1BB7", 25, 0x1BB7, 8, FAR, sub_25_1BB7},
-	{"sub_25_1BE8", 25, 0x1BE8, 10, FAR, sub_25_1BE8},
+	{"SYS_Val", 25, 0x1BB7, 8, FAR, SYS_Val},
+	{"MoveBytes", 25, 0x1BE8, 10, FAR, MoveBytes},
 	{"sub_25_1C0C", 25, 0x1C0C, 8, FAR, sub_25_1C0C},
 });
 

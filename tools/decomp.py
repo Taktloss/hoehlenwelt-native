@@ -883,6 +883,27 @@ def hexs(v):
 GLOBALS = gen_globals.load()
 
 
+def load_catalogue():
+    """(seg, off) -> name from docs/functions.tsv, the names printed for
+    functions that the disassembly only knows as sub_SEG_OFF"""
+    names = {}
+    for line in open(os.path.join(HERE, '..', 'docs', 'functions.tsv'), encoding='utf-8'):
+        f = line.rstrip('\n').split('\t')
+        if len(f) >= 2 and ':' in f[0] and not f[0].startswith('#'):
+            sg, of = f[0].split(':')
+            names[(int(sg), int(of, 16))] = f[1]
+    return names
+
+
+CATALOGUE = load_catalogue()
+
+
+def shown_name(seg, off, name):
+    if re.match(r'sub_\d+_[0-9A-F]+$', name):
+        return CATALOGUE.get((seg, off), name)
+    return name
+
+
 def gname(v):
     """a DS offset as a named global (+/- a constant), or None"""
     v &= 0xFFFF
@@ -3443,6 +3464,8 @@ def render_stmt(f, R, s):
     if k == 'call':
         _, far, seg, off, name, args, regs = s
         a = render_args(f, R, args)
+        if seg != -1:
+            name = shown_name(seg, off, name)
         if seg == -1:
             mod, ordn = name.split('.')
             if regs:
