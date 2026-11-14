@@ -154,3 +154,10 @@ DS:8BBE g_itemHotspotIds
 DS:8CD3 g_slotIconWidth
 DS:8CD5 g_slotIconHeight
 DS:9080 g_uiObjects 12418
+
+# music, cursor, intro (named with the functions that use them)
+DS:0F44 g_musicPos
+DS:11FA g_musicTrack
+DS:FC16 g_defaultCursor
+DS:FC17 g_currentCursor
+DS:FC46 g_introStep

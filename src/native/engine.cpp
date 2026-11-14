@@ -822,7 +822,7 @@ void HandleInput(Ctx &c) {
 	const uint16_t BTN_LEFT = uiObjectOff(UI_ARROW_LEFT), BTN_RIGHT = uiObjectOff(UI_ARROW_RIGHT);
 	auto setArrowFrame = [&](int k, uint8_t f) { c.wb(uiObject(c, k), obj::FRAME, f); };
 	uint16_t link = c.argW(6);
-	auto sub39BD = [&](uint16_t a, uint16_t b) { c.callFar(22, 0x39BD, Args().w(a).w(b)); };
+	auto setCursorShape = [&](uint16_t cursor, uint16_t remember) { c.callFar(22, 0x39BD, Args().w(cursor).w(remember)); }; // SetCursorShape
 	auto uiSprite = [&](uint16_t obj) { c.callFar(24, 0x3B16, Args().p(c.ds(obj)).w(3)); };
 	auto textY = [&]() { return (int16_t)c.rw(gameObject(c, c.g8(g_textFirstObj)), obj::Y); };
 
@@ -894,25 +894,25 @@ void HandleInput(Ctx &c) {
 		c.s32(0x7F38, c.g32(0xF6C2));
 	};
 	if (h == 0) {
-		sub39BD(c.g8(0xFC16), 0);
+		setCursorShape(c.g8(g_defaultCursor), 0);
 		if (c.g8(0xFBD4) == 0 || textY() > 0x32)
 			c.callFar(22, 0x2CA6); // HideHotspotName
 	} else if (h == inv::HOTSPOT_MENU) {
-		sub39BD(0, 0);
+		setCursorShape(0, 0);
 		if (c.g8(g_room) == 5)
-			sub39BD(0, 0);
+			setCursorShape(0, 0);
 		if (c.g8(G_MOUSE_BUTTON) == 1) {
 			menuCursor();
 			c.callFar(6, 0x3D29); // GameMenu
 		}
 	} else if (h == inv::HOTSPOT_MAP) {
-		sub39BD(0, 0);
+		setCursorShape(0, 0);
 		if (c.g8(G_MOUSE_BUTTON) == 1 && c.g8(0x241A)) {
 			menuCursor();
 			c.callFar(5, 0x0C3C); // MapScreen
 		}
 	} else if (h == inv::HOTSPOT_LEFT) {
-		sub39BD(0, 0);
+		setCursorShape(0, 0);
 		if (c.g8(G_MOUSE_BUTTON) == 1) {
 			setArrowFrame(UI_ARROW_LEFT, 1); // pressed
 			uiSprite(BTN_LEFT);
@@ -930,7 +930,7 @@ void HandleInput(Ctx &c) {
 			}
 		}
 	} else if (h == inv::HOTSPOT_RIGHT) {
-		sub39BD(0, 0);
+		setCursorShape(0, 0);
 		if (c.g8(G_MOUSE_BUTTON) == 1) {
 			setArrowFrame(UI_ARROW_RIGHT, 1);
 			uiSprite(BTN_RIGHT);
@@ -948,7 +948,7 @@ void HandleInput(Ctx &c) {
 			}
 		}
 	} else {
-		sub39BD(c.g8(0xFC16), 0);
+		setCursorShape(c.g8(g_defaultCursor), 0);
 	}
 	// release the pressed scroll button after a few frames
 	if (c.g8(G_LEFT_PRESSED) || c.g8(G_RIGHT_PRESSED))
