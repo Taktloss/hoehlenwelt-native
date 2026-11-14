@@ -1,6 +1,6 @@
 // Derived with tools/derive_setup.py --tables but NOT registered: no test
 // scenario reaches them. Register in src/native/derived.cpp:
-//   {"sub_5_0214", 5, 0x0214, 0, FAR, ...}, {"sub_5_0567", 5, 0x0567, 0, FAR, ...},
+//   {"sub_5_0214", 5, 0x0214, 0, FAR, ...}, {"MapPlaceStoryAnims", 5, 0x0567, 0, FAR, ...},
 //   {"sub_21_31A1", 21, 0x31A1, 0, FAR, ...} (also 3414, 3687, 38FA),
 //   {"Room2EAction", 1, 0x3D20, 0, FAR, ...},
 //   {"Room12Action", 11, 0x022C, 0, FAR, ...} (room 12 starts a dialogue and a
@@ -149,8 +149,8 @@ void sub_5_0214(Ctx &c) {
 	}
 }
 
-// procedure sub_5_0567   (5:0567), derived by tools/derive_setup.py
-void sub_5_0567(Ctx &c) {
+// procedure MapPlaceStoryAnims   (5:0567), derived by tools/derive_setup.py
+void MapPlaceStoryAnims(Ctx &c) {
 	if (c.g8(0x243B)) {
 		c.callFar(22, 0x7040, Args().w(0x171).w(0xB9).w(0x0).w(0xB7).w(0x3A78).w(0x0)); // PlaceAnim
 	}
