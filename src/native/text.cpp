@@ -312,17 +312,17 @@ void DrawStatusLine(Ctx &c) {
 	if (c.g8(g_statusPending))
 		return;
 	c.s8(g_statusPending, 1);
-	c.s16(0xFB42, c.g16(0x43DB));
-	c.s32(0xFB08, c.g32(0x40A0));
-	c.s32(0xFB0C, c.g32(0x40A4));
-	c.s16(0xFB64, c.g16(0x43E8));
+	c.s16(0xFB42, c.g16(g_objects + 0xDA8));
+	c.s32(0xFB08, c.g32(g_objects + 0xA6D));
+	c.s32(0xFB0C, c.g32(g_objects + 0xA71));
+	c.s16(0xFB64, c.g16(g_objects + 0xDB5));
 	c.callFar(9, 0x3EF6, Args().p(c.gp(0x40A8))); // MemFree
 	uint32_t mem = allocTextSprite(c, (uint8_t)s.size());
-	c.s32(0x40A8, mem);
+	c.s32(g_objects + 0xA75, mem);
 	uint16_t w = buildTextSprite(c, s, c.argB(6), Ptr{(uint16_t)mem, (uint16_t)(mem >> 16)});
 	c.s16(0xFB58, w);
-	c.s16(0x43E8, (uint16_t)(s.size() - 1));
-	c.s8(0x43F4, 0x7B);
+	c.s16(g_objects + 0xDB5, (uint16_t)(s.size() - 1));
+	c.s8(g_objects + 0xDC1, 0x7B);
 }
 
 constexpr uint16_t NAME_OBJ = 0x39AA; // object 1: the hotspot name at the cursor
@@ -369,25 +369,25 @@ void UpdateStatusLine(Ctx &c) {
 	if (c.g8(g_hotspotNameShown) == 0) {
 		if (h > 0x11) {
 			c.setPstr(c.ds(G_NAME), c.pstr(name), 0x14);
-			c.s8(0x39AC, 3);
+			c.s8(g_labelObj + 2, 3);
 			c.callFar(24, 0x42A9, Args().p(c.ds(G_NAME)).b(0x3F)); // DrawHotspotName
 			c.s8(g_hotspotNameShown, 1);
 			c.s8(G_PREV, h);
 		} else {
-			c.s8(0x39AC, 0xFF);
+			c.s8(g_labelObj + 2, 0xFF);
 		}
 		return;
 	}
 	if (h == c.g8(G_PREV) || c.pstr(name) == c.pstr(c.ds(G_NAME))) {
 		if (h > 0x11) {
-			c.s8(0x39AC, 3);
+			c.s8(g_labelObj + 2, 3);
 			placeHotspotName(c);
 		}
 	} else {
 		c.s8(g_hotspotNameShown, 0);
 		c.s8(g_freePending, 1);
-		c.s8(0x39AC, 1);
-		c.s8(0x39AB, 1);
+		c.s8(g_labelObj + 2, 1);
+		c.s8(g_labelObj + 1, 1);
 	}
 }
 

@@ -187,7 +187,7 @@ void Intr(Ctx &c) {
 	};
 	// the DS the original runs with: its code segment alias, unless the
 	// record holds a valid selector
-	uint16_t dsAlias = (uint16_t)(c.m.segSel[9] + c.g16(0x12A));
+	uint16_t dsAlias = (uint16_t)(c.m.segSel[9] + c.g16(g_randSeed + 2));
 	uint16_t es = valid(f[8]) ? f[8] : c.cpu.s[S_ES].sel;
 	uint16_t ds = valid(f[7]) ? f[7] : dsAlias;
 	Regs r{f[0], f[1], f[2], f[3], f[5], f[6], es};
@@ -196,7 +196,7 @@ void Intr(Ctx &c) {
 	// unchanged): those of "add ax, [0x12A]" computing the alias, ZF from the
 	// last verr (on the record's DS)
 	{
-		uint16_t a1 = c.m.segSel[9], a2 = c.g16(0x12A);
+		uint16_t a1 = c.m.segSel[9], a2 = c.g16(g_randSeed + 2);
 		uint32_t sum = (uint32_t)a1 + a2;
 		uint16_t res = (uint16_t)sum;
 		uint8_t lo = (uint8_t)res;
@@ -249,7 +249,7 @@ void SysInit(Ctx &c) {
 	c.intRegs(0x31, r);
 	c.s8(0x134, (uint8_t)((uint8_t)r.cx - 1));
 	r.cx = (uint16_t)((r.cx & 0xFF00) | (uint8_t)((uint8_t)r.cx - 1));
-	c.s16(0x12A, fixup(c, 0x39)); // __AHINCR
+	c.s16(g_randSeed + 2, fixup(c, 0x39)); // __AHINCR
 	c.s16(0x12C, fixup(c, 0x3F)); // __0000H
 	c.s16(g_windowSel, fixup(c, 0x45)); // __A000H
 	c.s16(0x130, fixup(c, 0x4B)); // __B000H
