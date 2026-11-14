@@ -527,6 +527,43 @@ def callee_inputs(seg, off, ret_live=frozenset()):
 
 _PIN = {}
 
+# registers a software interrupt reads, by (number, function); AH/AL (AX)
+# always count. Functions not in the table read everything.
+_B, _C, _D = {'bl', 'bh'}, {'cl', 'ch'}, {'dl', 'dh'}
+INT_READS = {
+    (0x10, 0x12): _B | _C, (0x10, 0x4F): _B | _C | _D | {'di', 'es'},  # VESA
+    (0x21, 0x09): _D, (0x21, 0x25): _D, (0x21, 0x2C): set(), (0x21, 0x35): set(),
+    (0x21, 0x3D): _D, (0x21, 0x3E): _B, (0x21, 0x3F): _B | _C | _D,
+    (0x21, 0x42): _B | _C | _D, (0x21, 0x4C): set(),
+    (0x2F, 0xFB): _B,
+    (0x31, 0x0002): _B, (0x31, 0x0201): _B | _C | _D, (0x31, 0x0203): _B | _C | _D,
+    (0x31, 0x0205): _B | _C | _D, (0x31, 0x0300): _B | _C | {'di', 'es'},
+    (0x31, 0x0303): {'si', 'di', 'es'}, (0x31, 0x0400): set(),
+    (0x33, 0x0000): set(),
+}
+
+
+def int_function(seg, insn, preds, a):
+    """AH (AX for int 31h/33h) set by a constant straight before the int at a"""
+    n = insn[a]['ops'][0][1]
+    x = a
+    for _ in range(12):
+        p = preds.get(x)
+        if p is None:
+            return None
+        i = insn[p]
+        o, ops = i['op'], i['ops']
+        if o == 'mov' and ops[0] in (('r', 'ax'), ('r8', 'ah')) and ops[1][0] == 'i':
+            v = ops[1][1] & 0xFFFF
+            if ops[0] == ('r', 'ax'):
+                return v if n in (0x31, 0x33) else v >> 8
+            return None if n in (0x31, 0x33) else v
+        if o in ('call', 'callf', 'int', 'jmp') or o.startswith('rep') or \
+                ins_ud(i, seg)[1] & {'al', 'ah', 'XCHG'}:
+            return None
+        x = p
+    return None
+
 
 def ends_program(seg, i):
     """a jump or call into the runtime error exit or Halt"""
@@ -584,6 +621,12 @@ def pass_inputs(seg, off, ret_live):
         succ[a] = [x for x in ss if x in code]
         todo += succ[a]
     ALL = frozenset(ALLUNITS)
+    preds, npred = {}, {}
+    for a in seen:
+        for x in succ[a]:
+            npred[x] = npred.get(x, 0) + 1
+            preds[x] = a
+    preds = {x: p for x, p in preds.items() if npred[x] == 1 and nxt.get(p) == x}
     live = {a: frozenset() for a in seen}
     changed = True
     while changed:
@@ -623,6 +666,10 @@ def pass_inputs(seg, off, ret_live):
                         new = ALL
                 else:
                     new = ALL
+            elif o == 'int' and ops and ops[0][0] == 'i':
+                fn = int_function(seg, insn, preds, a)
+                reads = INT_READS.get((ops[0][1], fn))
+                new = ALL if reads is None else frozenset(out | reads | {'al', 'ah'})
             elif o in ('int', 'lcall') or o.startswith('lcall'):
                 new = ALL
             else:
