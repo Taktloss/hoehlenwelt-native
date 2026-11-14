@@ -31,6 +31,7 @@ import subprocess
 import sys
 
 import derive_room as dr
+import gen_globals
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GLOB, FUNCS = dr.GLOB, dr.FUNCS
@@ -879,6 +880,25 @@ def hexs(v):
     return '%d' % v if 0 <= v < 10 else '0x%X' % v
 
 
+GLOBALS = gen_globals.load()
+
+
+def gname(v):
+    """a DS offset as a named global (+/- a constant), or None"""
+    v &= 0xFFFF
+    best = None
+    for off, name, size in GLOBALS:
+        if off <= v < off + max(size, 2) and (best is None or off > best[0]):
+            best = (off, name)
+    if best is None:
+        # element 0 of an array indexed from 1 (Pascal), or a base just below
+        for off, name, size in GLOBALS:
+            if size and 0 < off - v <= 4:
+                return '%s - %s' % (name, hexs(off - v))
+        return None
+    return best[1] if v == best[0] else '%s + %s' % (best[1], hexs(v - best[0]))
+
+
 class Render:
     def __init__(self, seg):
         self.seg = seg
@@ -886,10 +906,20 @@ class Render:
     def sel(self, s):
         return {'DG': 'c.m.segSel[26]', 'SS': 'c.cpu.s[S_SS].sel', 'CS': 'c.m.segSel[SEG]'}[s]
 
+    def goff(self, off):
+        """an offset in the data segment, with the global's name"""
+        if off[0] == 'c':
+            return gname(off[1]) or hexs(off[1])
+        if off[0] == 'op' and off[1] in ('+', '-') and off[3][0] == 'c' and off[4] == 16:
+            n = gname(off[3][1] if off[1] == '+' else -off[3][1])
+            if n:
+                return '%s + %s' % (self.e(off[2]), n)
+        return self.sink(off)
+
     def mem(self, e):
         _, size, seg, off = e
         if seg == 'DG':
-            return 'c.%s(%s)' % ({8: 'g8', 16: 'g16', 32: 'g32'}[size], self.sink(off))
+            return 'c.%s(%s)' % ({8: 'g8', 16: 'g16', 32: 'g32'}[size], self.goff(off))
         base, k = off, 0
         if off[0] == 'op' and off[1] in ('+', '-') and off[3][0] == 'c':
             base, k = off[2], off[3][1] if off[1] == '+' else -off[3][1]
@@ -3398,7 +3428,7 @@ def render_stmt(f, R, s):
         _, size, seg, off, e = s
         val = R.sink(e)
         if seg == 'DG':
-            return 'c.%s(%s, %s);' % ({8: 's8', 16: 's16', 32: 's32'}[size], R.sink(off), val)
+            return 'c.%s(%s, %s);' % ({8: 's8', 16: 's16', 32: 's32'}[size], R.goff(off), val)
         base, kk = off, 0
         if off[0] == 'op' and off[1] in ('+', '-') and off[3][0] == 'c':
             base, kk = off[2], off[3][1] if off[1] == '+' else -off[3][1]
@@ -3440,7 +3470,7 @@ def render_args(f, R, args):
         if a[0] == 'sel' and k + 1 < len(args):
             o = args[k + 1]
             if a[1] == 'DG':
-                out.append('.p(c.ds(%s))' % R.sink(o))
+                out.append('.p(c.ds(%s))' % R.goff(o))
             elif a[1] == 'SS':
                 out.append('.p(c.ss(%s))' % R.sink(o))
             else:
