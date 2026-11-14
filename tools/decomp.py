@@ -525,6 +525,122 @@ def callee_inputs(seg, off, ret_live=frozenset()):
     return res
 
 
+_PIN = {}
+
+
+def ends_program(seg, i):
+    """a jump or call into the runtime error exit or Halt"""
+    if i['op'] not in ('jmp', 'call', 'callf') or not i['ops']:
+        return False
+    x = i['ops'][0]
+    if x[0] == 'l':
+        return (seg, x[1]) in JUMP_OUT
+    if x[0] == 'n':
+        if x[1] in NORETURN:
+            return True
+        try:
+            return target_of(x[1], seg) in JUMP_OUT
+        except Unsupported:
+            return False
+    return False
+
+
+def pass_inputs(seg, off, ret_live):
+    """registers (ax..di, es, fs, gs) whose value at entry can matter when
+    the units ret_live are read after the callee returns: used for side
+    effects or flowing into ret_live. Unlike callee_inputs it never assumes
+    that a call or interrupt inside overwrites a register (it may pass it
+    through), follows tail jumps and takes everything for what it cannot
+    follow, so it is safe for dropping register loads before callRegs."""
+    ret_live = frozenset(ret_live)
+    key = (seg, off, ret_live)
+    if key in _PIN:
+        return _PIN[key]
+    _PIN[key] = frozenset(ALLUNITS)  # recursion: everything
+    load_asm()
+    code, nxt = ASM.get(seg, {}), NEXT.get(seg, {})
+    if off not in code:
+        return _PIN[key]
+    succ, todo, seen, insn = {}, [off], set(), {}
+    while todo:
+        a = todo.pop()
+        if a in seen or a not in code:
+            continue
+        seen.add(a)
+        i = make_ins(a, *code[a])
+        insn[a] = i
+        o, ss = i['op'], []
+        if o in ('ret', 'retf', 'iret'):
+            pass
+        elif o == 'jmp':
+            if i['ops'] and i['ops'][0][0] == 'l':
+                ss = [i['ops'][0][1]]
+        else:
+            if (o in JCC or o in ('loop', 'loope', 'loopne', 'jcxz')) and i['ops'][0][0] == 'l':
+                ss.append(i['ops'][0][1])
+            if nxt.get(a) is not None and o not in ('call', 'callf') or \
+                    (o in ('call', 'callf') and nxt.get(a) is not None):
+                ss.append(nxt[a])
+        succ[a] = [x for x in ss if x in code]
+        todo += succ[a]
+    ALL = frozenset(ALLUNITS)
+    live = {a: frozenset() for a in seen}
+    changed = True
+    while changed:
+        changed = False
+        for a in sorted(seen, reverse=True):
+            i = insn[a]
+            o, ops = i['op'], i['ops']
+            out = set()
+            for x in succ[a]:
+                out |= live[x]
+            if o in ('ret', 'retf'):
+                new = frozenset(ret_live)
+            elif o == 'iret':
+                new = ALL
+            elif ends_program(seg, i):
+                new = frozenset()  # runtime error: nothing is read afterwards
+            elif o == 'jmp':
+                if ops and ops[0][0] == 'l':
+                    new = frozenset(out)
+                elif ops and ops[0][0] == 'n':
+                    try:
+                        ts, to = target_of(ops[0][1], seg)
+                        new = pass_inputs(ts, to, ret_live) | ret_live
+                    except Unsupported:
+                        new = ALL
+                else:
+                    new = ALL
+            elif o in ('call', 'callf') and ops and ops[0][0] == 'n' and ops[0][1] in IMPORT_POP \
+                    and ops[0][1] not in IMPORT_REGS:
+                new = frozenset(out)  # KERNEL/RTM import: stack arguments only
+            elif o in ('call', 'callf'):
+                if ops and ops[0][0] in ('n', 'l'):
+                    try:
+                        ts, to = (seg, ops[0][1]) if ops[0][0] == 'l' else target_of(ops[0][1], seg)
+                        new = frozenset(out) | pass_inputs(ts, to, frozenset(out))
+                    except Unsupported:
+                        new = ALL
+                else:
+                    new = ALL
+            elif o in ('int', 'lcall') or o.startswith('lcall'):
+                new = ALL
+            else:
+                use, d = ins_ud(i, seg)
+                if o.startswith('rep'):  # nothing is written when cx = 0
+                    new = frozenset(out | use)
+                elif 'XCHG' in d:
+                    new = frozenset(out) | units(ops[0]) | units(ops[1])
+                else:
+                    new = frozenset((out - d) | use)
+            if new != live[a]:
+                live[a] = new
+                changed = True
+    res = frozenset(live.get(off, ALL))
+    _PIN[key] = res
+    return res
+
+
 def entry_ds_free(seg, off):
     """the procedure sets DS itself before it uses it (straight-line code
     from its entry)"""
@@ -1039,6 +1155,7 @@ IMPORT_POP = {'KERNEL.15': 6, 'KERNEL.17': 2, 'KERNEL.18': 2, 'KERNEL.19': 2, 'K
 IMPORT_REGS = {'KERNEL.91'}  # InitTask: results in all registers
 
 REGVARS = ('ax', 'bx', 'cx', 'dx', 'si', 'di', 'es', 'fs', 'gs')
+PRECISE_CALLS = os.environ.get('DECOMP_COARSE_CALLS') is None
 
 
 def st_uses(s):
@@ -2664,6 +2781,30 @@ def st_demand(s, live):
     the new map"""
     k = s[0]
     live = dict(live)
+    if k == 'call' and s[6] and s[2] != -1 and PRECISE_CALLS:
+        # register convention: only the callee's inputs (for what is read
+        # afterwards) are needed; every register live afterwards stays live
+        # (the callee may pass it through unchanged)
+        after = set()
+        for v, m in live.items():
+            if v in HALVES:
+                lo, hi = HALVES[v]
+                if m & 0xFF:
+                    after.add(lo)
+                if m & 0xFF00:
+                    after.add(hi)
+            elif v in UNIT2REG and m:
+                after.add(v)
+        for u in pass_inputs(s[2], s[3], frozenset(after)):
+            v = UNIT2REG[u]
+            if v in HALVES:
+                live[v] = live.get(v, 0) | (0xFF if HALVES[v][0] == u else 0xFF00)
+            else:
+                live[v] = live.get(v, 0) | 0xFFFF
+        for a in s[5]:
+            for v in evars(a):
+                live[v] = live.get(v, 0) | MASK[VARSIZE.get(v, 16)]
+        return live
     if k == 'set':
         m = live.pop(s[1], 0)
         if m:
