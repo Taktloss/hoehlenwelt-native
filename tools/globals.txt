@@ -33,8 +33,8 @@ DS:C102 g_path 22
 DS:C118 g_hotspotGeom 743
 DS:C428 g_itemNames 3276
 DS:D0F4 g_hotspotInfo 2159
-DS:E0C0 g_waypoints 80
-DS:E110 g_pathStartX
+DS:E0C0 g_roomWaypoints 80  # array[1..20] of (x, y: Integer): the room's fixed waypoints, set by the room setup; RoomLoop copies them to the path points 3.. (g_pathStartX + (k + 1) * 4)
+DS:E110 g_pathStartX  # the path points: array[1..20] of (x, y) from here, 1 = the hero (start), 2 = the target, 3.. the room waypoints
 DS:E114 g_pathEndX
 DS:E198 g_inventory 50
 DS:E1CA g_verbNames 735  # 35 records of 21 bytes (verb k = record k - 1)
@@ -114,7 +114,7 @@ DS:82AC g_glyphs
 DS:C3FF g_items
 DS:D963 g_textSlots
 DS:DD8F g_savedState
-DS:DDA0 g_matrix
+DS:DDA0 g_matrix  # array[1..20, 1..20] of Word: distances between the path points (0: no line of sight); element [a, b] at DD76 + a * 0x28 + b * 2
 DS:E160 g_depthBands 24  # array[1..12] of Integer: y bounds of the depth bands (hero depth steps by 2)
 DS:E178 g_scaleBands 16  # array[1..8] of Integer: y thresholds of the hero scales (HeroScaleByY)
 DS:E187 g_drawList

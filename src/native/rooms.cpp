@@ -9523,12 +9523,12 @@ void OverviewSetupA(Ctx &c) {
 			objectInit(c, c.ds(g_hero), {0x69, 0x22}, 0x2F86, 0x33, 0x2, 0x4, 0x1, 0x0);
 		}
 		c.s8(g_numWaypoints, 5);
-		c.s16(g_waypoints, 0x7D);
-		c.s16(g_waypoints + 2, 0x25);
-		c.s16(g_waypoints + 4, 0x69);
-		c.s16(g_waypoints + 6, 0x20);
-		c.s16(g_waypoints + 8, 0x69);
-		c.s16(g_waypoints + 0xA, 0x26);
+		c.s16(g_roomWaypoints, 0x7D);
+		c.s16(g_roomWaypoints + 2, 0x25);
+		c.s16(g_roomWaypoints + 4, 0x69);
+		c.s16(g_roomWaypoints + 6, 0x20);
+		c.s16(g_roomWaypoints + 8, 0x69);
+		c.s16(g_roomWaypoints + 0xA, 0x26);
 		c.s16(g_depthBands + 4, 0x3E7);
 		defineHotspot(c, {}, codeStr(c, SEG, 0x0441), 0x12, 0x1, {0x19, 0x18, 0x4A, 0x3D}, 0x1, {0x16, 0x23}, 0x55); // " "
 		defineHotspot(c, {}, codeStr(c, SEG, 0x0441), 0x13, 0x1, {0xA3, 0x22, 0xBE, 0x33}, 0x1, {0xC8, 0x29}, 0x11); // " "
@@ -9609,20 +9609,20 @@ void OverviewSetupA(Ctx &c) {
 					placeBackgroundObject(c, 0x2, {0xD6, 0x11}, 0x0, resource(1, 1020409), 0x0);
 				}
 				c.s8(g_numWaypoints, 9);
-				c.s16(g_waypoints, 0x172);
-				c.s16(g_waypoints + 2, 0x32);
-				c.s16(g_waypoints + 4, 0x18C);
-				c.s16(g_waypoints + 6, 0x32);
-				c.s16(g_waypoints + 8, 0x172);
-				c.s16(g_waypoints + 0xA, 0x3D);
-				c.s16(g_waypoints + 0xC, 0x15D);
-				c.s16(g_waypoints + 0xE, 0x52);
-				c.s16(g_waypoints + 0x10, 0x16C);
-				c.s16(g_waypoints + 0x12, 0x52);
-				c.s16(g_waypoints + 0x14, 0x173);
-				c.s16(g_waypoints + 0x16, 0x54);
-				c.s16(g_waypoints + 0x18, 0x176);
-				c.s16(g_waypoints + 0x1A, 0x54);
+				c.s16(g_roomWaypoints, 0x172);
+				c.s16(g_roomWaypoints + 2, 0x32);
+				c.s16(g_roomWaypoints + 4, 0x18C);
+				c.s16(g_roomWaypoints + 6, 0x32);
+				c.s16(g_roomWaypoints + 8, 0x172);
+				c.s16(g_roomWaypoints + 0xA, 0x3D);
+				c.s16(g_roomWaypoints + 0xC, 0x15D);
+				c.s16(g_roomWaypoints + 0xE, 0x52);
+				c.s16(g_roomWaypoints + 0x10, 0x16C);
+				c.s16(g_roomWaypoints + 0x12, 0x52);
+				c.s16(g_roomWaypoints + 0x14, 0x173);
+				c.s16(g_roomWaypoints + 0x16, 0x54);
+				c.s16(g_roomWaypoints + 0x18, 0x176);
+				c.s16(g_roomWaypoints + 0x1A, 0x54);
 				c.s16(g_depthBands, 0x3E7);
 				c.s16(g_depthBands + 4, 0x51);
 				defineHotspot(c, {}, codeStr(c, SEG, 0x0441), 0x12, 0x1, {0x150, 0x17, 0x16E, 0x35}, 0x1, {0x141, 0x32}, 0x55); // " "
@@ -9658,8 +9658,8 @@ void OverviewSetupA(Ctx &c) {
 						placeBackgroundObject(c, 0x2, {0x14A, 0x8}, 0x0, resource(1, 1024175), 0x0);
 					}
 					c.s8(g_numWaypoints, 3);
-					c.s16(g_waypoints, 0x1D0);
-					c.s16(g_waypoints + 2, 0x31);
+					c.s16(g_roomWaypoints, 0x1D0);
+					c.s16(g_roomWaypoints + 2, 0x31);
 					defineHotspot(c, {}, codeStr(c, SEG, 0x0441), 0x12, 0x1, {0x1AA, 0x22, 0x1BA, 0x39}, 0x1, {0x1AF, 0x31}, 0x55); // " "
 					defineHotspot(c, {}, codeStr(c, SEG, 0x0441), 0x13, 0x1, {0x1D3, 0x22, 0x1E2, 0x39}, 0x1, {0x1DF, 0x31}, 0x11); // " "
 					defineHotspot(c, {}, codeStr(c, SEG, 0x0443), 0x14, 0x1, {0x37, 0x88, 0x41, 0x92}, 0x1, {0x0, 0x0}, 0x11); // "Buch"
@@ -9724,16 +9724,16 @@ void OverviewSetupA(Ctx &c) {
 								placeBackgroundObject(c, 0x2, {0x1E2, 0x1B}, 0x0, resource(1, 1037283), 0x0);
 							}
 							c.s8(g_numWaypoints, 7);
-							c.s16(g_waypoints, 0x254);
-							c.s16(g_waypoints + 2, 0x40);
-							c.s16(g_waypoints + 4, 0x254);
-							c.s16(g_waypoints + 6, 0x53);
-							c.s16(g_waypoints + 8, 0x25D);
-							c.s16(g_waypoints + 0xA, 0x53);
-							c.s16(g_waypoints + 0xC, 0x252);
-							c.s16(g_waypoints + 0xE, 0x60);
-							c.s16(g_waypoints + 0x10, 0x253);
-							c.s16(g_waypoints + 0x12, 0x60);
+							c.s16(g_roomWaypoints, 0x254);
+							c.s16(g_roomWaypoints + 2, 0x40);
+							c.s16(g_roomWaypoints + 4, 0x254);
+							c.s16(g_roomWaypoints + 6, 0x53);
+							c.s16(g_roomWaypoints + 8, 0x25D);
+							c.s16(g_roomWaypoints + 0xA, 0x53);
+							c.s16(g_roomWaypoints + 0xC, 0x252);
+							c.s16(g_roomWaypoints + 0xE, 0x60);
+							c.s16(g_roomWaypoints + 0x10, 0x253);
+							c.s16(g_roomWaypoints + 0x12, 0x60);
 							defineHotspot(c, {}, codeStr(c, SEG, 0x0441), 0x12, 0x1, {0x247, 0x26, 0x25B, 0x3F}, 0x1, {0x248, 0x40}, 0x11); // " "
 							defineHotspot(c, {}, codeStr(c, SEG, 0x0441), 0x13, 0x1, {0x24D, 0x59, 0x262, 0x76}, 0x1, {0x252, 0x7C}, 0x77); // " "
 							defineHotspot(c, {}, codeStr(c, SEG, 0x0443), 0x14, 0x1, {0x37, 0x88, 0x41, 0x92}, 0x1, {0x0, 0x0}, 0x11); // "Buch"
@@ -9767,10 +9767,10 @@ void OverviewSetupA(Ctx &c) {
 									placeBackgroundObject(c, 0x2, {0x1BE, 0x49}, 0x0, resource(1, 1049961), 0x0);
 								}
 								c.s8(g_numWaypoints, 4);
-								c.s16(g_waypoints, 0x21A);
-								c.s16(g_waypoints + 2, 0x66);
-								c.s16(g_waypoints + 4, 0x229);
-								c.s16(g_waypoints + 6, 0x57);
+								c.s16(g_roomWaypoints, 0x21A);
+								c.s16(g_roomWaypoints + 2, 0x66);
+								c.s16(g_roomWaypoints + 4, 0x229);
+								c.s16(g_roomWaypoints + 6, 0x57);
 								defineHotspot(c, {}, codeStr(c, SEG, 0x0441), 0x12, 0x1, {0x1F6, 0x58, 0x20D, 0x6B}, 0x1, {0x1F8, 0x66}, 0x11); // " "
 								defineHotspot(c, {}, codeStr(c, SEG, 0x0441), 0x13, 0x1, {0x214, 0x52, 0x224, 0x68}, 0x1, {0x232, 0x57}, 0x33); // " "
 								defineHotspot(c, {}, codeStr(c, SEG, 0x0443), 0x14, 0x1, {0x37, 0x88, 0x41, 0x92}, 0x1, {0x0, 0x0}, 0x11); // "Buch"
@@ -9804,8 +9804,8 @@ void OverviewSetupA(Ctx &c) {
 										placeBackgroundObject(c, 0x2, {0x14A, 0x8}, 0x0, resource(1, 1024175), 0x0);
 									}
 									c.s8(g_numWaypoints, 3);
-									c.s16(g_waypoints, 0x1DB);
-									c.s16(g_waypoints + 2, 0x5E);
+									c.s16(g_roomWaypoints, 0x1DB);
+									c.s16(g_roomWaypoints + 2, 0x5E);
 									defineHotspot(c, {}, codeStr(c, SEG, 0x0441), 0x12, 0x1, {0x1B4, 0x4A, 0x1CB, 0x5F}, 0x1, {0x1B6, 0x5E}, 0x55); // " "
 									defineHotspot(c, {}, codeStr(c, SEG, 0x0441), 0x13, 0x1, {0x1F5, 0x4D, 0x20B, 0x63}, 0x1, {0x203, 0x61}, 0x11); // " "
 									defineHotspot(c, {}, codeStr(c, SEG, 0x0443), 0x14, 0x1, {0x37, 0x88, 0x41, 0x92}, 0x1, {0x0, 0x0}, 0x11); // "Buch"
@@ -9846,24 +9846,24 @@ void OverviewSetupA(Ctx &c) {
 											placeBackgroundObject(c, 0x2, {0x10, 0x31}, 0x0, resource(1, 1059537), 0x0);
 										}
 										c.s8(g_numWaypoints, 11);
-										c.s16(g_waypoints, 0x56);
-										c.s16(g_waypoints + 2, 0x5A);
-										c.s16(g_waypoints + 4, 0x64);
-										c.s16(g_waypoints + 6, 0x5D);
-										c.s16(g_waypoints + 8, 0x65);
-										c.s16(g_waypoints + 0xA, 0x5E);
-										c.s16(g_waypoints + 0xC, 0x6B);
-										c.s16(g_waypoints + 0xE, 0x62);
-										c.s16(g_waypoints + 0x10, 0x6B);
-										c.s16(g_waypoints + 0x12, 0x60);
-										c.s16(g_waypoints + 0x14, 0x70);
-										c.s16(g_waypoints + 0x16, 0x60);
-										c.s16(g_waypoints + 0x18, 0x83);
-										c.s16(g_waypoints + 0x1A, 0x63);
-										c.s16(g_waypoints + 0x1C, 0x5B);
-										c.s16(g_waypoints + 0x1E, 0x5D);
-										c.s16(g_waypoints + 0x20, 0x7B);
-										c.s16(g_waypoints + 0x22, 0x63);
+										c.s16(g_roomWaypoints, 0x56);
+										c.s16(g_roomWaypoints + 2, 0x5A);
+										c.s16(g_roomWaypoints + 4, 0x64);
+										c.s16(g_roomWaypoints + 6, 0x5D);
+										c.s16(g_roomWaypoints + 8, 0x65);
+										c.s16(g_roomWaypoints + 0xA, 0x5E);
+										c.s16(g_roomWaypoints + 0xC, 0x6B);
+										c.s16(g_roomWaypoints + 0xE, 0x62);
+										c.s16(g_roomWaypoints + 0x10, 0x6B);
+										c.s16(g_roomWaypoints + 0x12, 0x60);
+										c.s16(g_roomWaypoints + 0x14, 0x70);
+										c.s16(g_roomWaypoints + 0x16, 0x60);
+										c.s16(g_roomWaypoints + 0x18, 0x83);
+										c.s16(g_roomWaypoints + 0x1A, 0x63);
+										c.s16(g_roomWaypoints + 0x1C, 0x5B);
+										c.s16(g_roomWaypoints + 0x1E, 0x5D);
+										c.s16(g_roomWaypoints + 0x20, 0x7B);
+										c.s16(g_roomWaypoints + 0x22, 0x63);
 										defineHotspot(c, {}, codeStr(c, SEG, 0x0441), 0x12, 0x1, {0x34, 0x46, 0x4B, 0x64}, 0x1, {0x36, 0x5A}, 0x55); // " "
 										defineHotspot(c, {}, codeStr(c, SEG, 0x0441), 0x13, 0x1, {0x66, 0x43, 0x7D, 0x60}, 0x1, {0x8A, 0x46}, 0x11); // " "
 										defineHotspot(c, {}, codeStr(c, SEG, 0x0441), 0x14, 0x1, {0x8B, 0x54, 0xAF, 0x6F}, 0x1, {0xBC, 0x65}, 0x11); // " "
@@ -9961,16 +9961,16 @@ void OverviewSetupA(Ctx &c) {
 														placeBackgroundObject(c, 0x2, {0x3B, 0x3E}, 0x0, resource(1, 1053023), 0x0);
 													}
 													c.s8(g_numWaypoints, 7);
-													c.s16(g_waypoints, 0xDB);
-													c.s16(g_waypoints + 2, 0x9D);
-													c.s16(g_waypoints + 0x10, 0xDF);
-													c.s16(g_waypoints + 0x12, 0x79);
-													c.s16(g_waypoints + 4, 0xE4);
-													c.s16(g_waypoints + 6, 0x79);
-													c.s16(g_waypoints + 8, 0xE4);
-													c.s16(g_waypoints + 0xA, 0x9D);
-													c.s16(g_waypoints + 0xC, 0xDF);
-													c.s16(g_waypoints + 0xE, 0x9D);
+													c.s16(g_roomWaypoints, 0xDB);
+													c.s16(g_roomWaypoints + 2, 0x9D);
+													c.s16(g_roomWaypoints + 0x10, 0xDF);
+													c.s16(g_roomWaypoints + 0x12, 0x79);
+													c.s16(g_roomWaypoints + 4, 0xE4);
+													c.s16(g_roomWaypoints + 6, 0x79);
+													c.s16(g_roomWaypoints + 8, 0xE4);
+													c.s16(g_roomWaypoints + 0xA, 0x9D);
+													c.s16(g_roomWaypoints + 0xC, 0xDF);
+													c.s16(g_roomWaypoints + 0xE, 0x9D);
 													defineHotspot(c, {}, codeStr(c, SEG, 0x0441), 0x12, 0x1, {0xC9, 0x61, 0xDE, 0x7B}, 0x1, {0xC5, 0x79}, 0x55); // " "
 													defineHotspot(c, {}, codeStr(c, SEG, 0x0441), 0x13, 0x1, {0xED, 0x61, 0x102, 0x7B}, 0x1, {0x105, 0x79}, 0x11); // " "
 													defineHotspot(c, {}, codeStr(c, SEG, 0x0441), 0x14, 0x1, {0xD7, 0x8E, 0xE9, 0xAF}, 0x1, {0xC8, 0xB0}, 0x44); // " "
@@ -10004,14 +10004,14 @@ void OverviewSetupA(Ctx &c) {
 															placeBackgroundObject(c, 0x2, {0xBF, 0x5A}, 0x0, resource(1, 1071229), 0x0);
 														}
 														c.s8(g_numWaypoints, 6);
-														c.s16(g_waypoints, 0x14E);
-														c.s16(g_waypoints + 2, 0x7A);
-														c.s16(g_waypoints + 4, 0x14F);
-														c.s16(g_waypoints + 6, 0x7C);
-														c.s16(g_waypoints + 8, 0x153);
-														c.s16(g_waypoints + 0xA, 0x80);
-														c.s16(g_waypoints + 0xC, 0x159);
-														c.s16(g_waypoints + 0xE, 0x7F);
+														c.s16(g_roomWaypoints, 0x14E);
+														c.s16(g_roomWaypoints + 2, 0x7A);
+														c.s16(g_roomWaypoints + 4, 0x14F);
+														c.s16(g_roomWaypoints + 6, 0x7C);
+														c.s16(g_roomWaypoints + 8, 0x153);
+														c.s16(g_roomWaypoints + 0xA, 0x80);
+														c.s16(g_roomWaypoints + 0xC, 0x159);
+														c.s16(g_roomWaypoints + 0xE, 0x7F);
 														defineHotspot(c, {}, codeStr(c, SEG, 0x0441), 0x12, 0x1, {0x115, 0x67, 0x130, 0x7E}, 0x1, {0x110, 0x7C}, 0x55); // " "
 														defineHotspot(c, {}, codeStr(c, SEG, 0x0441), 0x13, 0x1, {0x163, 0x6B, 0x17E, 0x82}, 0x1, {0x17C, 0x81}, 0x11); // " "
 														defineHotspot(c, {}, codeStr(c, SEG, 0x0443), 0x14, 0x1, {0x37, 0x88, 0x41, 0x92}, 0x1, {0x0, 0x0}, 0x11); // "Buch"
@@ -10044,8 +10044,8 @@ void OverviewSetupA(Ctx &c) {
 																placeBackgroundObject(c, 0x2, {0x23E, 0x1B}, 0x0, resource(1, 1040965), 0x0);
 															}
 															c.s8(g_numWaypoints, 3);
-															c.s16(g_waypoints, 0x1FA);
-															c.s16(g_waypoints + 2, 0x9F);
+															c.s16(g_roomWaypoints, 0x1FA);
+															c.s16(g_roomWaypoints + 2, 0x9F);
 															defineHotspot(c, {}, codeStr(c, SEG, 0x0441), 0x12, 0x1, {0x1AC, 0x89, 0x1CB, 0xAC}, 0x1, {0x19E, 0x9F}, 0x55); // " "
 															defineHotspot(c, {}, codeStr(c, SEG, 0x0441), 0x13, 0x1, {0x203, 0x71, 0x223, 0x90}, 0x1, {0x222, 0x77}, 0x11); // " "
 															defineHotspot(c, {}, codeStr(c, SEG, 0x0443), 0x14, 0x1, {0x37, 0x88, 0x41, 0x92}, 0x1, {0x0, 0x0}, 0x11); // "Buch"
@@ -10078,8 +10078,8 @@ void OverviewSetupA(Ctx &c) {
 																	placeBackgroundObject(c, 0x2, {0x3B, 0x3E}, 0x0, resource(1, 1053023), 0x0);
 																}
 																c.s8(g_numWaypoints, 3);
-																c.s16(g_waypoints, 0x254);
-																c.s16(g_waypoints + 2, 0xB4);
+																c.s16(g_roomWaypoints, 0x254);
+																c.s16(g_roomWaypoints + 2, 0xB4);
 																defineHotspot(c, {}, codeStr(c, SEG, 0x0441), 0x12, 0x1, {0x238, 0xAA, 0x248, 0xB7}, 0x1, {0x235, 0xB4}, 0x44); // " "
 																defineHotspot(c, {}, codeStr(c, SEG, 0x0441), 0x13, 0x1, {0x252, 0xA0, 0x263, 0xAB}, 0x1, {0x262, 0xA6}, 0x11); // " "
 																defineHotspot(c, {}, codeStr(c, SEG, 0x0443), 0x14, 0x1, {0x37, 0x88, 0x41, 0x92}, 0x1, {0x0, 0x0}, 0x11); // "Buch"
@@ -10187,8 +10187,8 @@ void OverviewSetupB(Ctx &c) {
 					placeBackgroundObject(c, 0x2, {0x4D, 0xB2}, 0x0, resource(1, 1119001), 0x0);
 				}
 				c.s8(g_numWaypoints, 3);
-				c.s16(g_waypoints, 0x184);
-				c.s16(g_waypoints + 2, 0xD6);
+				c.s16(g_roomWaypoints, 0x184);
+				c.s16(g_roomWaypoints + 2, 0xD6);
 				defineHotspot(c, {}, codeStr(c, SEG, 0x23D7), 0x12, 0x1, {0x124, 0xC2, 0x13A, 0xD8}, 0x1, {0x120, 0xD8}, 0x11); // " "
 				defineHotspot(c, {}, codeStr(c, SEG, 0x23D7), 0x13, 0x1, {0x185, 0xC0, 0x19C, 0xD8}, 0x1, {0x194, 0xC6}, 0x55); // " "
 				defineHotspot(c, {}, codeStr(c, SEG, 0x23D9), 0x14, 0x1, {0x37, 0x88, 0x41, 0x92}, 0x1, {0x0, 0x0}, 0x11); // "Buch"
@@ -10319,18 +10319,18 @@ void OverviewSetupB(Ctx &c) {
 								defineHotspot(c, {}, codeStr(c, SEG, 0x23D9), 0x14, 0x1, {0x37, 0x88, 0x41, 0x92}, 0x1, {0x0, 0x0}, 0x11); // "Buch"
 								defineHotspot(c, {}, codeStr(c, SEG, 0x23DE), 0x15, 0x1, {0x64, 0x17C, 0x72, 0x187}, 0x1, {0x0, 0x0}, 0x11); // "Landkarte"
 								c.s8(g_numWaypoints, 8);
-								c.s16(g_waypoints, 0x7F);
-								c.s16(g_waypoints + 2, 0xCD);
-								c.s16(g_waypoints + 4, 0x82);
-								c.s16(g_waypoints + 6, 0xD0);
-								c.s16(g_waypoints + 8, 0x8E);
-								c.s16(g_waypoints + 0xA, 0xD0);
-								c.s16(g_waypoints + 0xC, 0x90);
-								c.s16(g_waypoints + 0xE, 0xD2);
-								c.s16(g_waypoints + 0x10, 0x9E);
-								c.s16(g_waypoints + 0x12, 0xD2);
-								c.s16(g_waypoints + 0x14, 0xA0);
-								c.s16(g_waypoints + 0x16, 0xD4);
+								c.s16(g_roomWaypoints, 0x7F);
+								c.s16(g_roomWaypoints + 2, 0xCD);
+								c.s16(g_roomWaypoints + 4, 0x82);
+								c.s16(g_roomWaypoints + 6, 0xD0);
+								c.s16(g_roomWaypoints + 8, 0x8E);
+								c.s16(g_roomWaypoints + 0xA, 0xD0);
+								c.s16(g_roomWaypoints + 0xC, 0x90);
+								c.s16(g_roomWaypoints + 0xE, 0xD2);
+								c.s16(g_roomWaypoints + 0x10, 0x9E);
+								c.s16(g_roomWaypoints + 0x12, 0xD2);
+								c.s16(g_roomWaypoints + 0x14, 0xA0);
+								c.s16(g_roomWaypoints + 0x16, 0xD4);
 								c.s16(g_depthBands + 4, 0x3E7);
 								placeBackgroundObject(c, 0x1, {0x4D, 0xB2}, 0x0, resource(1, 1119001), 0x0);
 								if (!c.g8(g_flags + flag::BOOK_IN_CAVE)) {
@@ -10372,12 +10372,12 @@ void OverviewSetupB(Ctx &c) {
 									defineHotspot(c, {}, codeStr(c, SEG, 0x23D9), 0x15, 0x1, {0x37, 0x88, 0x41, 0x92}, 0x1, {0x0, 0x0}, 0x11); // "Buch"
 									defineHotspot(c, {}, codeStr(c, SEG, 0x23DE), 0x16, 0x1, {0x64, 0x17C, 0x72, 0x187}, 0x1, {0x0, 0x0}, 0x11); // "Landkarte"
 									c.s8(g_numWaypoints, 5);
-									c.s16(g_waypoints, 0x74);
-									c.s16(g_waypoints + 2, 0xF4);
-									c.s16(g_waypoints + 4, 0x78);
-									c.s16(g_waypoints + 6, 0xF8);
-									c.s16(g_waypoints + 8, 0x9B);
-									c.s16(g_waypoints + 0xA, 0xF8);
+									c.s16(g_roomWaypoints, 0x74);
+									c.s16(g_roomWaypoints + 2, 0xF4);
+									c.s16(g_roomWaypoints + 4, 0x78);
+									c.s16(g_roomWaypoints + 6, 0xF8);
+									c.s16(g_roomWaypoints + 8, 0x9B);
+									c.s16(g_roomWaypoints + 0xA, 0xF8);
 									c.s16(g_depthBands, 0x3E7);
 									c.s16(g_depthBands + 4, 0xF7);
 									placeBackgroundObject(c, 0x1, {0x4D, 0xB2}, 0x0, resource(1, 1119001), 0x0);
@@ -10411,20 +10411,20 @@ void OverviewSetupB(Ctx &c) {
 										defineHotspot(c, {}, codeStr(c, SEG, 0x23D9), 0x14, 0x1, {0x37, 0x88, 0x41, 0x92}, 0x1, {0x0, 0x0}, 0x11); // "Buch"
 										defineHotspot(c, {}, codeStr(c, SEG, 0x23DE), 0x15, 0x1, {0x64, 0x17C, 0x72, 0x187}, 0x1, {0x0, 0x0}, 0x11); // "Landkarte"
 										c.s8(g_numWaypoints, 9);
-										c.s16(g_waypoints, 0x208);
-										c.s16(g_waypoints + 2, 0xED);
-										c.s16(g_waypoints + 4, 0x210);
-										c.s16(g_waypoints + 6, 0xE5);
-										c.s16(g_waypoints + 8, 0x214);
-										c.s16(g_waypoints + 0xA, 0xE5);
-										c.s16(g_waypoints + 0xC, 0x21B);
-										c.s16(g_waypoints + 0xE, 0xDE);
-										c.s16(g_waypoints + 0x10, 0x21F);
-										c.s16(g_waypoints + 0x12, 0xDE);
-										c.s16(g_waypoints + 0x14, 0x227);
-										c.s16(g_waypoints + 0x16, 0xD6);
-										c.s16(g_waypoints + 0x18, 0x227);
-										c.s16(g_waypoints + 0x1A, 0xD3);
+										c.s16(g_roomWaypoints, 0x208);
+										c.s16(g_roomWaypoints + 2, 0xED);
+										c.s16(g_roomWaypoints + 4, 0x210);
+										c.s16(g_roomWaypoints + 6, 0xE5);
+										c.s16(g_roomWaypoints + 8, 0x214);
+										c.s16(g_roomWaypoints + 0xA, 0xE5);
+										c.s16(g_roomWaypoints + 0xC, 0x21B);
+										c.s16(g_roomWaypoints + 0xE, 0xDE);
+										c.s16(g_roomWaypoints + 0x10, 0x21F);
+										c.s16(g_roomWaypoints + 0x12, 0xDE);
+										c.s16(g_roomWaypoints + 0x14, 0x227);
+										c.s16(g_roomWaypoints + 0x16, 0xD6);
+										c.s16(g_roomWaypoints + 0x18, 0x227);
+										c.s16(g_roomWaypoints + 0x1A, 0xD3);
 										c.s16(g_depthBands + 4, 0x3E7);
 										placeBackgroundObject(c, 0x1, {0x1F9, 0xB2}, 0x0, resource(1, 1130769), 0x0);
 										if (!c.g8(g_flags + flag::BOOK_IN_CAVE)) {
@@ -10457,10 +10457,10 @@ void OverviewSetupB(Ctx &c) {
 											defineHotspot(c, {}, codeStr(c, SEG, 0x23D9), 0x14, 0x1, {0x37, 0x88, 0x41, 0x92}, 0x1, {0x0, 0x0}, 0x11); // "Buch"
 											defineHotspot(c, {}, codeStr(c, SEG, 0x23DE), 0x15, 0x1, {0x64, 0x17C, 0x72, 0x187}, 0x1, {0x0, 0x0}, 0x11); // "Landkarte"
 											c.s8(g_numWaypoints, 4);
-											c.s16(g_waypoints, 0x236);
-											c.s16(g_waypoints + 2, 0xED);
-											c.s16(g_waypoints + 4, 0x241);
-											c.s16(g_waypoints + 6, 0xFC);
+											c.s16(g_roomWaypoints, 0x236);
+											c.s16(g_roomWaypoints + 2, 0xED);
+											c.s16(g_roomWaypoints + 4, 0x241);
+											c.s16(g_roomWaypoints + 6, 0xFC);
 											c.s16(g_depthBands + 4, 0x3E7);
 											placeBackgroundObject(c, 0x1, {0x226, 0xD6}, 0x0, resource(1, 1135839), 0x0);
 											if (!c.g8(g_flags + flag::BOOK_IN_CAVE)) {
@@ -10548,26 +10548,26 @@ void OverviewSetupB(Ctx &c) {
 														defineHotspot(c, {}, codeStr(c, SEG, 0x23D9), 0x14, 0x1, {0x37, 0x88, 0x41, 0x92}, 0x1, {0x0, 0x0}, 0x11); // "Buch"
 														defineHotspot(c, {}, codeStr(c, SEG, 0x23DE), 0x15, 0x1, {0x64, 0x17C, 0x72, 0x187}, 0x1, {0x0, 0x0}, 0x11); // "Landkarte"
 														c.s8(g_numWaypoints, 12);
-														c.s16(g_waypoints, 0x134);
-														c.s16(g_waypoints + 2, 0x108);
-														c.s16(g_waypoints + 4, 0x138);
-														c.s16(g_waypoints + 6, 0x10C);
-														c.s16(g_waypoints + 8, 0x148);
-														c.s16(g_waypoints + 0xA, 0x10C);
-														c.s16(g_waypoints + 0xC, 0x149);
-														c.s16(g_waypoints + 0xE, 0x10D);
-														c.s16(g_waypoints + 0x10, 0x151);
-														c.s16(g_waypoints + 0x12, 0x10D);
-														c.s16(g_waypoints + 0x14, 0x154);
-														c.s16(g_waypoints + 0x16, 0x110);
-														c.s16(g_waypoints + 0x18, 0x163);
-														c.s16(g_waypoints + 0x1A, 0x110);
-														c.s16(g_waypoints + 0x1C, 0x165);
-														c.s16(g_waypoints + 0x1E, 0x112);
-														c.s16(g_waypoints + 0x20, 0x16F);
-														c.s16(g_waypoints + 0x22, 0x112);
-														c.s16(g_waypoints + 0x24, 0x172);
-														c.s16(g_waypoints + 0x26, 0x115);
+														c.s16(g_roomWaypoints, 0x134);
+														c.s16(g_roomWaypoints + 2, 0x108);
+														c.s16(g_roomWaypoints + 4, 0x138);
+														c.s16(g_roomWaypoints + 6, 0x10C);
+														c.s16(g_roomWaypoints + 8, 0x148);
+														c.s16(g_roomWaypoints + 0xA, 0x10C);
+														c.s16(g_roomWaypoints + 0xC, 0x149);
+														c.s16(g_roomWaypoints + 0xE, 0x10D);
+														c.s16(g_roomWaypoints + 0x10, 0x151);
+														c.s16(g_roomWaypoints + 0x12, 0x10D);
+														c.s16(g_roomWaypoints + 0x14, 0x154);
+														c.s16(g_roomWaypoints + 0x16, 0x110);
+														c.s16(g_roomWaypoints + 0x18, 0x163);
+														c.s16(g_roomWaypoints + 0x1A, 0x110);
+														c.s16(g_roomWaypoints + 0x1C, 0x165);
+														c.s16(g_roomWaypoints + 0x1E, 0x112);
+														c.s16(g_roomWaypoints + 0x20, 0x16F);
+														c.s16(g_roomWaypoints + 0x22, 0x112);
+														c.s16(g_roomWaypoints + 0x24, 0x172);
+														c.s16(g_roomWaypoints + 0x26, 0x115);
 														c.s16(g_depthBands + 4, 0x3E7);
 														placeBackgroundObject(c, 0x1, {0x111, 0xF2}, 0x0, resource(1, 1143015), 0x0);
 														if (!c.g8(g_flags + flag::BOOK_IN_CAVE)) {
@@ -10600,10 +10600,10 @@ void OverviewSetupB(Ctx &c) {
 															defineHotspot(c, {}, codeStr(c, SEG, 0x23D9), 0x14, 0x1, {0x37, 0x88, 0x41, 0x92}, 0x1, {0x0, 0x0}, 0x11); // "Buch"
 															defineHotspot(c, {}, codeStr(c, SEG, 0x23DE), 0x15, 0x1, {0x64, 0x17C, 0x72, 0x187}, 0x1, {0x0, 0x0}, 0x11); // "Landkarte"
 															c.s8(g_numWaypoints, 4);
-															c.s16(g_waypoints, 0xD5);
-															c.s16(g_waypoints + 2, 0xFF);
-															c.s16(g_waypoints + 4, 0xDB);
-															c.s16(g_waypoints + 6, 0x100);
+															c.s16(g_roomWaypoints, 0xD5);
+															c.s16(g_roomWaypoints + 2, 0xFF);
+															c.s16(g_roomWaypoints + 4, 0xDB);
+															c.s16(g_roomWaypoints + 6, 0x100);
 															c.s16(g_depthBands + 4, 0x3E7);
 															placeBackgroundObject(c, 0x1, {0xBC, 0xE9}, 0x0, resource(1, 1148861), 0x0);
 															if (!c.g8(g_flags + flag::BOOK_IN_CAVE)) {
@@ -10636,10 +10636,10 @@ void OverviewSetupB(Ctx &c) {
 																defineHotspot(c, {}, codeStr(c, SEG, 0x23D9), 0x14, 0x1, {0x37, 0x88, 0x41, 0x92}, 0x1, {0x0, 0x0}, 0x11); // "Buch"
 																defineHotspot(c, {}, codeStr(c, SEG, 0x23DE), 0x15, 0x1, {0x64, 0x17C, 0x72, 0x187}, 0x1, {0x0, 0x0}, 0x11); // "Landkarte"
 																c.s8(g_numWaypoints, 4);
-																c.s16(g_waypoints, 0x22);
-																c.s16(g_waypoints + 2, 0x100);
-																c.s16(g_waypoints + 4, 0x25);
-																c.s16(g_waypoints + 6, 0x113);
+																c.s16(g_roomWaypoints, 0x22);
+																c.s16(g_roomWaypoints + 2, 0x100);
+																c.s16(g_roomWaypoints + 4, 0x25);
+																c.s16(g_roomWaypoints + 6, 0x113);
 																c.s16(g_depthBands + 4, 0x3E7);
 																placeBackgroundObject(c, 0x1, {0x11, 0xEB}, 0x0, resource(1, 1151047), 0x0);
 																if (!c.g8(g_flags + flag::BOOK_IN_CAVE)) {
@@ -10681,10 +10681,10 @@ void OverviewSetupB(Ctx &c) {
 																	defineHotspot(c, {}, codeStr(c, SEG, 0x23D9), 0x15, 0x1, {0x37, 0x88, 0x41, 0x92}, 0x1, {0x0, 0x0}, 0x11); // "Buch"
 																	defineHotspot(c, {}, codeStr(c, SEG, 0x23DE), 0x16, 0x1, {0x64, 0x17C, 0x72, 0x187}, 0x1, {0x0, 0x0}, 0x11); // "Landkarte"
 																	c.s8(g_numWaypoints, 4);
-																	c.s16(g_waypoints, 0xCB);
-																	c.s16(g_waypoints + 2, 0x122);
-																	c.s16(g_waypoints + 4, 0xCB);
-																	c.s16(g_waypoints + 6, 0x123);
+																	c.s16(g_roomWaypoints, 0xCB);
+																	c.s16(g_roomWaypoints + 2, 0x122);
+																	c.s16(g_roomWaypoints + 4, 0xCB);
+																	c.s16(g_roomWaypoints + 6, 0x123);
 																	c.s16(g_depthBands, 0x3E7);
 																	c.s16(g_depthBands + 4, 0x120);
 																	placeBackgroundObject(c, 0x1, {0xAB, 0x105}, 0x0, resource(1, 1155433), 0x0);
@@ -10786,22 +10786,22 @@ void OverviewSetupB(Ctx &c) {
 																			defineHotspot(c, {}, codeStr(c, SEG, 0x23D9), 0x18, 0x1, {0x37, 0x88, 0x41, 0x92}, 0x1, {0x0, 0x0}, 0x11); // "Buch"
 																			defineHotspot(c, {}, codeStr(c, SEG, 0x23DE), 0x19, 0x1, {0x64, 0x17C, 0x72, 0x187}, 0x1, {0x0, 0x0}, 0x11); // "Landkarte"
 																			c.s8(g_numWaypoints, 10);
-																			c.s16(g_waypoints, 0x1DC);
-																			c.s16(g_waypoints + 2, 0x13D);
-																			c.s16(g_waypoints + 4, 0x1EB);
-																			c.s16(g_waypoints + 6, 0x13D);
-																			c.s16(g_waypoints + 8, 0x1DC);
-																			c.s16(g_waypoints + 0xA, 0x155);
-																			c.s16(g_waypoints + 0xC, 0x1EB);
-																			c.s16(g_waypoints + 0xE, 0x155);
-																			c.s16(g_waypoints + 0x10, 0x1E1);
-																			c.s16(g_waypoints + 0x12, 0x13C);
-																			c.s16(g_waypoints + 0x14, 0x1BD);
-																			c.s16(g_waypoints + 0x16, 0x155);
-																			c.s16(g_waypoints + 0x18, 0x1C7);
-																			c.s16(g_waypoints + 0x1A, 0x155);
-																			c.s16(g_waypoints + 0x1C, 0x181);
-																			c.s16(g_waypoints + 0x1E, 0x154);
+																			c.s16(g_roomWaypoints, 0x1DC);
+																			c.s16(g_roomWaypoints + 2, 0x13D);
+																			c.s16(g_roomWaypoints + 4, 0x1EB);
+																			c.s16(g_roomWaypoints + 6, 0x13D);
+																			c.s16(g_roomWaypoints + 8, 0x1DC);
+																			c.s16(g_roomWaypoints + 0xA, 0x155);
+																			c.s16(g_roomWaypoints + 0xC, 0x1EB);
+																			c.s16(g_roomWaypoints + 0xE, 0x155);
+																			c.s16(g_roomWaypoints + 0x10, 0x1E1);
+																			c.s16(g_roomWaypoints + 0x12, 0x13C);
+																			c.s16(g_roomWaypoints + 0x14, 0x1BD);
+																			c.s16(g_roomWaypoints + 0x16, 0x155);
+																			c.s16(g_roomWaypoints + 0x18, 0x1C7);
+																			c.s16(g_roomWaypoints + 0x1A, 0x155);
+																			c.s16(g_roomWaypoints + 0x1C, 0x181);
+																			c.s16(g_roomWaypoints + 0x1E, 0x154);
 																			c.s16(g_depthBands, 0x3E7);
 																			c.s16(g_depthBands + 4, 0x152);
 																			c.s16(g_depthBands + 8, 0x13A);
@@ -10837,8 +10837,8 @@ void OverviewSetupB(Ctx &c) {
 																				defineHotspot(c, {}, codeStr(c, SEG, 0x23D9), 0x14, 0x1, {0x37, 0x88, 0x41, 0x92}, 0x1, {0x0, 0x0}, 0x11); // "Buch"
 																				defineHotspot(c, {}, codeStr(c, SEG, 0x23DE), 0x15, 0x1, {0x64, 0x17C, 0x72, 0x187}, 0x1, {0x0, 0x0}, 0x11); // "Landkarte"
 																				c.s8(g_numWaypoints, 3);
-																				c.s16(g_waypoints, 0x24F);
-																				c.s16(g_waypoints + 2, 0x12D);
+																				c.s16(g_roomWaypoints, 0x24F);
+																				c.s16(g_roomWaypoints + 2, 0x12D);
 																				c.s16(g_depthBands, 0x3E7);
 																				c.s16(g_depthBands + 4, 0x12B);
 																				placeBackgroundObject(c, 0x1, {0x22D, 0x106}, 0x0, resource(1, 1175395), 0x0);
@@ -10872,16 +10872,16 @@ void OverviewSetupB(Ctx &c) {
 																					defineHotspot(c, {}, codeStr(c, SEG, 0x23D9), 0x14, 0x1, {0x37, 0x88, 0x41, 0x92}, 0x1, {0x0, 0x0}, 0x11); // "Buch"
 																					defineHotspot(c, {}, codeStr(c, SEG, 0x23DE), 0x15, 0x1, {0x64, 0x17C, 0x72, 0x187}, 0x1, {0x0, 0x0}, 0x11); // "Landkarte"
 																					c.s8(g_numWaypoints, 7);
-																					c.s16(g_waypoints, 0x245);
-																					c.s16(g_waypoints + 2, 0x159);
-																					c.s16(g_waypoints + 4, 0x24B);
-																					c.s16(g_waypoints + 6, 0x15F);
-																					c.s16(g_waypoints + 8, 0x250);
-																					c.s16(g_waypoints + 0xA, 0x15F);
-																					c.s16(g_waypoints + 0xC, 0x25A);
-																					c.s16(g_waypoints + 0xE, 0x169);
-																					c.s16(g_waypoints + 0x10, 0x254);
-																					c.s16(g_waypoints + 0x12, 0x16F);
+																					c.s16(g_roomWaypoints, 0x245);
+																					c.s16(g_roomWaypoints + 2, 0x159);
+																					c.s16(g_roomWaypoints + 4, 0x24B);
+																					c.s16(g_roomWaypoints + 6, 0x15F);
+																					c.s16(g_roomWaypoints + 8, 0x250);
+																					c.s16(g_roomWaypoints + 0xA, 0x15F);
+																					c.s16(g_roomWaypoints + 0xC, 0x25A);
+																					c.s16(g_roomWaypoints + 0xE, 0x169);
+																					c.s16(g_roomWaypoints + 0x10, 0x254);
+																					c.s16(g_roomWaypoints + 0x12, 0x16F);
 																					c.s16(g_depthBands + 4, 0x3E7);
 																					placeBackgroundObject(c, 0x1, {0x22B, 0x14A}, 0x0, resource(1, 1179633), 0x0);
 																					if (!c.g8(g_flags + flag::BOOK_IN_CAVE)) {
@@ -10945,8 +10945,8 @@ void OverviewSetupB(Ctx &c) {
 																							defineHotspot(c, {}, codeStr(c, SEG, 0x23D9), 0x14, 0x1, {0x37, 0x88, 0x41, 0x92}, 0x1, {0x0, 0x0}, 0x11); // "Buch"
 																							defineHotspot(c, {}, codeStr(c, SEG, 0x23DE), 0x15, 0x1, {0x64, 0x17C, 0x72, 0x187}, 0x1, {0x0, 0x0}, 0x11); // "Landkarte"
 																							c.s8(g_numWaypoints, 3);
-																							c.s16(g_waypoints, 0x15B);
-																							c.s16(g_waypoints + 2, 0x153);
+																							c.s16(g_roomWaypoints, 0x15B);
+																							c.s16(g_roomWaypoints + 2, 0x153);
 																							c.s16(g_depthBands + 4, 0x3E7);
 																							placeBackgroundObject(c, 0x1, {0x130, 0x136}, 0x0, resource(1, 1189197), 0x0);
 																							if (!c.g8(g_flags + flag::BOOK_IN_CAVE)) {
@@ -11002,8 +11002,8 @@ void OverviewSetupB(Ctx &c) {
 																									defineHotspot(c, {}, codeStr(c, SEG, 0x23D9), 0x13, 0x1, {0x37, 0x88, 0x41, 0x92}, 0x1, {0x0, 0x0}, 0x11); // "Buch"
 																									defineHotspot(c, {}, codeStr(c, SEG, 0x23DE), 0x14, 0x1, {0x64, 0x17C, 0x72, 0x187}, 0x1, {0x0, 0x0}, 0x11); // "Landkarte"
 																									c.s8(g_numWaypoints, 3);
-																									c.s16(g_waypoints, 0xEC);
-																									c.s16(g_waypoints + 2, 0x179);
+																									c.s16(g_roomWaypoints, 0xEC);
+																									c.s16(g_roomWaypoints + 2, 0x179);
 																									c.s16(g_depthBands, 0x3E7);
 																									c.s16(g_depthBands + 4, 0x178);
 																									placeBackgroundObject(c, 0x1, {0xCF, 0x148}, 0x0, resource(1, 1192275), 0x0);
@@ -11028,8 +11028,8 @@ void OverviewSetupB(Ctx &c) {
 																										defineHotspot(c, {}, codeStr(c, SEG, 0x23D9), 0x13, 0x1, {0x37, 0x88, 0x41, 0x92}, 0x1, {0x0, 0x0}, 0x11); // "Buch"
 																										defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::TAKE, 0x0}}, codeStr(c, SEG, 0x23DE), 0x14, 0x1, {0x64, 0x17C, 0x72, 0x187}, 0x1, {0x72, 0x180}, 0x11); // "Landkarte"
 																										c.s8(g_numWaypoints, 3);
-																										c.s16(g_waypoints, 0x98);
-																										c.s16(g_waypoints + 2, 0x17F);
+																										c.s16(g_roomWaypoints, 0x98);
+																										c.s16(g_roomWaypoints + 2, 0x17F);
 																										c.s16(g_depthBands + 4, 0x3E7);
 																										placeBackgroundObject(c, 0x1, {0x53, 0x158}, 0x0, resource(1, 1198163), 0x0);
 																										if (!c.g8(g_flags + flag::BOOK_IN_CAVE)) {
@@ -11072,20 +11072,20 @@ void OverviewSetupB(Ctx &c) {
 // procedure Room01Enter   (2:0002), derived by tools/derive_setup.py
 void Room01Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 9);
-	c.s16(g_waypoints, 0xAD);
-	c.s16(g_waypoints + 2, 0x105);
-	c.s16(g_waypoints + 4, 0x133);
-	c.s16(g_waypoints + 6, 0x11E);
-	c.s16(g_waypoints + 8, 0x133);
-	c.s16(g_waypoints + 0xA, 0x147);
-	c.s16(g_waypoints + 0xC, 0x1AE);
-	c.s16(g_waypoints + 0xE, 0x147);
-	c.s16(g_waypoints + 0x10, 0x1AE);
-	c.s16(g_waypoints + 0x12, 0x11E);
-	c.s16(g_waypoints + 0x14, 0x191);
-	c.s16(g_waypoints + 0x16, 0x118);
-	c.s16(g_waypoints + 0x18, 0x58);
-	c.s16(g_waypoints + 0x1A, 0x104);
+	c.s16(g_roomWaypoints, 0xAD);
+	c.s16(g_roomWaypoints + 2, 0x105);
+	c.s16(g_roomWaypoints + 4, 0x133);
+	c.s16(g_roomWaypoints + 6, 0x11E);
+	c.s16(g_roomWaypoints + 8, 0x133);
+	c.s16(g_roomWaypoints + 0xA, 0x147);
+	c.s16(g_roomWaypoints + 0xC, 0x1AE);
+	c.s16(g_roomWaypoints + 0xE, 0x147);
+	c.s16(g_roomWaypoints + 0x10, 0x1AE);
+	c.s16(g_roomWaypoints + 0x12, 0x11E);
+	c.s16(g_roomWaypoints + 0x14, 0x191);
+	c.s16(g_roomWaypoints + 0x16, 0x118);
+	c.s16(g_roomWaypoints + 0x18, 0x58);
+	c.s16(g_roomWaypoints + 0x1A, 0x104);
 	c.s8(g_numObjects, 7);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R01_SPACESHIP_COCKPIT, resource(4, 0), resource(14, 540669), resource(15, 0));
@@ -11107,26 +11107,26 @@ void Room01Enter(Ctx &c) {
 // procedure Room02Enter   (2:00F0), derived by tools/derive_setup.py
 void Room02Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 12);
-	c.s16(g_waypoints, 0x1DB);
-	c.s16(g_waypoints + 2, 0x16C);
-	c.s16(g_waypoints + 4, 0x203);
-	c.s16(g_waypoints + 6, 0x143);
-	c.s16(g_waypoints + 8, 0x1E7);
-	c.s16(g_waypoints + 0xA, 0x126);
-	c.s16(g_waypoints + 0xC, 0x21E);
-	c.s16(g_waypoints + 0xE, 0x143);
-	c.s16(g_waypoints + 0x10, 0x1C5);
-	c.s16(g_waypoints + 0x12, 0x16C);
-	c.s16(g_waypoints + 0x14, 0x1B9);
-	c.s16(g_waypoints + 0x16, 0x16C);
-	c.s16(g_waypoints + 0x18, 0x1A8);
-	c.s16(g_waypoints + 0x1A, 0x14F);
-	c.s16(g_waypoints + 0x1C, 0x1A2);
-	c.s16(g_waypoints + 0x1E, 0x14D);
-	c.s16(g_waypoints + 0x20, 0x19C);
-	c.s16(g_waypoints + 0x22, 0x13C);
-	c.s16(g_waypoints + 0x24, 0x196);
-	c.s16(g_waypoints + 0x26, 0x13B);
+	c.s16(g_roomWaypoints, 0x1DB);
+	c.s16(g_roomWaypoints + 2, 0x16C);
+	c.s16(g_roomWaypoints + 4, 0x203);
+	c.s16(g_roomWaypoints + 6, 0x143);
+	c.s16(g_roomWaypoints + 8, 0x1E7);
+	c.s16(g_roomWaypoints + 0xA, 0x126);
+	c.s16(g_roomWaypoints + 0xC, 0x21E);
+	c.s16(g_roomWaypoints + 0xE, 0x143);
+	c.s16(g_roomWaypoints + 0x10, 0x1C5);
+	c.s16(g_roomWaypoints + 0x12, 0x16C);
+	c.s16(g_roomWaypoints + 0x14, 0x1B9);
+	c.s16(g_roomWaypoints + 0x16, 0x16C);
+	c.s16(g_roomWaypoints + 0x18, 0x1A8);
+	c.s16(g_roomWaypoints + 0x1A, 0x14F);
+	c.s16(g_roomWaypoints + 0x1C, 0x1A2);
+	c.s16(g_roomWaypoints + 0x1E, 0x14D);
+	c.s16(g_roomWaypoints + 0x20, 0x19C);
+	c.s16(g_roomWaypoints + 0x22, 0x13C);
+	c.s16(g_roomWaypoints + 0x24, 0x196);
+	c.s16(g_roomWaypoints + 0x26, 0x13B);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R02_LANDING_SITE, resource(4, 172958), resource(14, 531846), resource(15, 1028));
@@ -11139,18 +11139,18 @@ void Room02Enter(Ctx &c) {
 // procedure Room03Enter   (2:01AF), derived by tools/derive_setup.py
 void Room03Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 8);
-	c.s16(g_waypoints, 0x75);
-	c.s16(g_waypoints + 2, 0x110);
-	c.s16(g_waypoints + 4, 0xB0);
-	c.s16(g_waypoints + 6, 0x126);
-	c.s16(g_waypoints + 8, 0xB0);
-	c.s16(g_waypoints + 0xA, 0xFD);
-	c.s16(g_waypoints + 0xC, 0xB7);
-	c.s16(g_waypoints + 0xE, 0xF7);
-	c.s16(g_waypoints + 0x10, 0x1DA);
-	c.s16(g_waypoints + 0x12, 0xFD);
-	c.s16(g_waypoints + 0x14, 0x1DA);
-	c.s16(g_waypoints + 0x16, 0x126);
+	c.s16(g_roomWaypoints, 0x75);
+	c.s16(g_roomWaypoints + 2, 0x110);
+	c.s16(g_roomWaypoints + 4, 0xB0);
+	c.s16(g_roomWaypoints + 6, 0x126);
+	c.s16(g_roomWaypoints + 8, 0xB0);
+	c.s16(g_roomWaypoints + 0xA, 0xFD);
+	c.s16(g_roomWaypoints + 0xC, 0xB7);
+	c.s16(g_roomWaypoints + 0xE, 0xF7);
+	c.s16(g_roomWaypoints + 0x10, 0x1DA);
+	c.s16(g_roomWaypoints + 0x12, 0xFD);
+	c.s16(g_roomWaypoints + 0x14, 0x1DA);
+	c.s16(g_roomWaypoints + 0x16, 0x126);
 	c.s8(g_numObjects, 6);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	if (c.g8(g_flags + flag::MOONCAR_IN_CARGO_HOLD)) {
@@ -11186,14 +11186,14 @@ void Room03Enter(Ctx &c) {
 // procedure Room04Enter   (2:0309), derived by tools/derive_setup.py
 void Room04Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 6);
-	c.s16(g_waypoints, 0xC);
-	c.s16(g_waypoints + 2, 0x139);
-	c.s16(g_waypoints + 4, 0xC);
-	c.s16(g_waypoints + 6, 0xD6);
-	c.s16(g_waypoints + 8, 0x20D);
-	c.s16(g_waypoints + 0xA, 0x139);
-	c.s16(g_waypoints + 0xC, 0x264);
-	c.s16(g_waypoints + 0xE, 0x139);
+	c.s16(g_roomWaypoints, 0xC);
+	c.s16(g_roomWaypoints + 2, 0x139);
+	c.s16(g_roomWaypoints + 4, 0xC);
+	c.s16(g_roomWaypoints + 6, 0xD6);
+	c.s16(g_roomWaypoints + 8, 0x20D);
+	c.s16(g_roomWaypoints + 0xA, 0x139);
+	c.s16(g_roomWaypoints + 0xC, 0x264);
+	c.s16(g_roomWaypoints + 0xE, 0x139);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R04_GORGE_BRIDGE, resource(4, 776368), resource(14, 465738), resource(15, 3084));
@@ -11204,14 +11204,14 @@ void Room04Enter(Ctx &c) {
 // procedure Room06Enter   (2:06E0), derived by tools/derive_setup.py
 void Room06Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 6);
-	c.s16(g_waypoints, 0x1B5);
-	c.s16(g_waypoints + 2, 0xEA);
-	c.s16(g_waypoints + 4, 0x101);
-	c.s16(g_waypoints + 6, 0xEA);
-	c.s16(g_waypoints + 8, 0xBF);
-	c.s16(g_waypoints + 0xA, 0xF9);
-	c.s16(g_waypoints + 0xC, 0x1B5);
-	c.s16(g_waypoints + 0xE, 0xD0);
+	c.s16(g_roomWaypoints, 0x1B5);
+	c.s16(g_roomWaypoints + 2, 0xEA);
+	c.s16(g_roomWaypoints + 4, 0x101);
+	c.s16(g_roomWaypoints + 6, 0xEA);
+	c.s16(g_roomWaypoints + 8, 0xBF);
+	c.s16(g_roomWaypoints + 0xA, 0xF9);
+	c.s16(g_roomWaypoints + 0xC, 0x1B5);
+	c.s16(g_roomWaypoints + 0xE, 0xD0);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R06_AIRLOCK, resource(4, 1083178), resource(14, 457188), resource(15, 5140));
@@ -11226,22 +11226,22 @@ void Room06Enter(Ctx &c) {
 // procedure Room07Enter   (2:0765), derived by tools/derive_setup.py
 void Room07Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 10);
-	c.s16(g_waypoints, 0x73);
-	c.s16(g_waypoints + 2, 0x128);
-	c.s16(g_waypoints + 4, 0x188);
-	c.s16(g_waypoints + 6, 0x145);
-	c.s16(g_waypoints + 8, 0x1E4);
-	c.s16(g_waypoints + 0xA, 0x163);
-	c.s16(g_waypoints + 0xC, 0x210);
-	c.s16(g_waypoints + 0xE, 0x163);
-	c.s16(g_waypoints + 0x10, 0x22D);
-	c.s16(g_waypoints + 0x12, 0x167);
-	c.s16(g_waypoints + 0x14, 0x1B9);
-	c.s16(g_waypoints + 0x16, 0x15D);
-	c.s16(g_waypoints + 0x18, 0x73);
-	c.s16(g_waypoints + 0x1A, 0xF8);
-	c.s16(g_waypoints + 0x1C, 0x95);
-	c.s16(g_waypoints + 0x1E, 0xF8);
+	c.s16(g_roomWaypoints, 0x73);
+	c.s16(g_roomWaypoints + 2, 0x128);
+	c.s16(g_roomWaypoints + 4, 0x188);
+	c.s16(g_roomWaypoints + 6, 0x145);
+	c.s16(g_roomWaypoints + 8, 0x1E4);
+	c.s16(g_roomWaypoints + 0xA, 0x163);
+	c.s16(g_roomWaypoints + 0xC, 0x210);
+	c.s16(g_roomWaypoints + 0xE, 0x163);
+	c.s16(g_roomWaypoints + 0x10, 0x22D);
+	c.s16(g_roomWaypoints + 0x12, 0x167);
+	c.s16(g_roomWaypoints + 0x14, 0x1B9);
+	c.s16(g_roomWaypoints + 0x16, 0x15D);
+	c.s16(g_roomWaypoints + 0x18, 0x73);
+	c.s16(g_roomWaypoints + 0x1A, 0xF8);
+	c.s16(g_roomWaypoints + 0x1C, 0x95);
+	c.s16(g_roomWaypoints + 0x1E, 0xF8);
 	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R07_GUARD_HUT_PLATFORM, resource(4, 1196319), resource(14, 447478), resource(15, 6168));
@@ -11298,10 +11298,10 @@ void Room0AaEnter(Ctx &c) {
 // procedure Room0AbEnter   (2:0955), derived by tools/derive_setup.py
 void Room0AbEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 4);
-	c.s16(g_waypoints, 0x52);
-	c.s16(g_waypoints + 2, 0x137);
-	c.s16(g_waypoints + 4, 0x11A);
-	c.s16(g_waypoints + 6, 0x13F);
+	c.s16(g_roomWaypoints, 0x52);
+	c.s16(g_roomWaypoints + 2, 0x137);
+	c.s16(g_roomWaypoints + 4, 0x11A);
+	c.s16(g_roomWaypoints + 6, 0x13F);
 	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R0A_GUARD_CAPTAIN, resource(8, 0), resource(14, 262058), resource(15, 9252));
@@ -11314,8 +11314,8 @@ void Room0AbEnter(Ctx &c) {
 // procedure Room0BEnter   (2:09B9), derived by tools/derive_setup.py
 void Room0BEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 3);
-	c.s16(g_waypoints, 0x14D);
-	c.s16(g_waypoints + 2, 0xDF);
+	c.s16(g_roomWaypoints, 0x14D);
+	c.s16(g_roomWaypoints + 2, 0xDF);
 	c.s8(g_numObjects, 8);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R0B_PRISON_CORRIDOR_FRONT, resource(4, 2051565), resource(14, 438530), resource(15, 10280));
@@ -11333,10 +11333,10 @@ void Room0BEnter(Ctx &c) {
 // procedure Room0CEnter   (2:0A48), derived by tools/derive_setup.py
 void Room0CEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 4);
-	c.s16(g_waypoints, 0x1BF);
-	c.s16(g_waypoints + 2, 0x13D);
-	c.s16(g_waypoints + 4, 0xC1);
-	c.s16(g_waypoints + 6, 0x143);
+	c.s16(g_roomWaypoints, 0x1BF);
+	c.s16(g_roomWaypoints + 2, 0x13D);
+	c.s16(g_roomWaypoints + 4, 0xC1);
+	c.s16(g_roomWaypoints + 6, 0x143);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R0C_CELL_101, resource(4, 2281764), resource(14, 422546), resource(15, 11308));
@@ -11357,10 +11357,10 @@ void Room0CEnter(Ctx &c) {
 // procedure Room0DEnter   (2:0ADF), derived by tools/derive_setup.py
 void Room0DEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 4);
-	c.s16(g_waypoints, 0xAC);
-	c.s16(g_waypoints + 2, 0x141);
-	c.s16(g_waypoints + 4, 0x1AA);
-	c.s16(g_waypoints + 6, 0x13B);
+	c.s16(g_roomWaypoints, 0xAC);
+	c.s16(g_roomWaypoints + 2, 0x141);
+	c.s16(g_roomWaypoints + 4, 0x1AA);
+	c.s16(g_roomWaypoints + 6, 0x13B);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R0D_CELL_102, resource(4, 2508714), resource(14, 414510), resource(15, 11308));
@@ -11377,20 +11377,20 @@ void Room0DEnter(Ctx &c) {
 void Room0EEnter(Ctx &c) {
 	if (c.g8(g_flags + flag::ROOM0E_HOLE_DUG_GFX)) {
 		c.s8(g_numWaypoints, 6);
-		c.s16(g_waypoints, 0x1BF);
-		c.s16(g_waypoints + 2, 0x13D);
-		c.s16(g_waypoints + 4, 0xE3);
-		c.s16(g_waypoints + 6, 0x143);
-		c.s16(g_waypoints + 8, 0xE3);
-		c.s16(g_waypoints + 0xA, 0x157);
-		c.s16(g_waypoints + 0xC, 0xC0);
-		c.s16(g_waypoints + 0xE, 0x143);
+		c.s16(g_roomWaypoints, 0x1BF);
+		c.s16(g_roomWaypoints + 2, 0x13D);
+		c.s16(g_roomWaypoints + 4, 0xE3);
+		c.s16(g_roomWaypoints + 6, 0x143);
+		c.s16(g_roomWaypoints + 8, 0xE3);
+		c.s16(g_roomWaypoints + 0xA, 0x157);
+		c.s16(g_roomWaypoints + 0xC, 0xC0);
+		c.s16(g_roomWaypoints + 0xE, 0x143);
 	} else {
 		c.s8(g_numWaypoints, 4);
-		c.s16(g_waypoints, 0x1BF);
-		c.s16(g_waypoints + 2, 0x13D);
-		c.s16(g_waypoints + 4, 0xC1);
-		c.s16(g_waypoints + 6, 0x143);
+		c.s16(g_roomWaypoints, 0x1BF);
+		c.s16(g_roomWaypoints + 2, 0x13D);
+		c.s16(g_roomWaypoints + 4, 0xC1);
+		c.s16(g_roomWaypoints + 6, 0x143);
 	}
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
@@ -11413,8 +11413,8 @@ void Room0EEnter(Ctx &c) {
 // procedure Room0FaEnter   (2:0CC2), derived by tools/derive_setup.py
 void Room0FaEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 3);
-	c.s16(g_waypoints, 0xFA);
-	c.s16(g_waypoints + 2, 0x132);
+	c.s16(g_roomWaypoints, 0xFA);
+	c.s16(g_roomWaypoints + 2, 0x132);
 	c.s8(g_numObjects, 8);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R0F_PRISON_CORRIDOR_GUARD, resource(8, 7372865), resource(14, 63898), resource(15, 10280));
@@ -11432,8 +11432,8 @@ void Room0FaEnter(Ctx &c) {
 // procedure Room0FbEnter   (2:0C35), derived by tools/derive_setup.py
 void Room0FbEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 3);
-	c.s16(g_waypoints, 0xFA);
-	c.s16(g_waypoints + 2, 0x132);
+	c.s16(g_roomWaypoints, 0xFA);
+	c.s16(g_roomWaypoints + 2, 0x132);
 	c.s8(g_numObjects, 9);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R0F_PRISON_CORRIDOR_GUARD, resource(4, 2963252), resource(14, 398382), resource(15, 10280));
@@ -11460,10 +11460,10 @@ void Room10Enter(Ctx &c) {
 // procedure Room11Enter   (2:0D8A), derived by tools/derive_setup.py
 void Room11Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 4);
-	c.s16(g_waypoints, 0xAC);
-	c.s16(g_waypoints + 2, 0x141);
-	c.s16(g_waypoints + 4, 0x189);
-	c.s16(g_waypoints + 6, 0x15A);
+	c.s16(g_roomWaypoints, 0xAC);
+	c.s16(g_roomWaypoints + 2, 0x141);
+	c.s16(g_roomWaypoints + 4, 0x189);
+	c.s16(g_roomWaypoints + 6, 0x15A);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R11_CELL_201, resource(4, 3258411), resource(14, 390340), resource(15, 11308));
@@ -11478,10 +11478,10 @@ void Room11Enter(Ctx &c) {
 // procedure Room12Enter   (2:0DF7), derived by tools/derive_setup.py
 void Room12Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 4);
-	c.s16(g_waypoints, 0x1BF);
-	c.s16(g_waypoints + 2, 0x13D);
-	c.s16(g_waypoints + 4, 0xC1);
-	c.s16(g_waypoints + 6, 0x143);
+	c.s16(g_roomWaypoints, 0x1BF);
+	c.s16(g_roomWaypoints + 2, 0x13D);
+	c.s16(g_roomWaypoints + 4, 0xC1);
+	c.s16(g_roomWaypoints + 6, 0x143);
 	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R12_CELL_202, resource(4, 3484576), resource(14, 422546), resource(15, 11308));
@@ -11497,10 +11497,10 @@ void Room12Enter(Ctx &c) {
 // procedure Room13Enter   (2:0E70), derived by tools/derive_setup.py
 void Room13Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 4);
-	c.s16(g_waypoints, 0x1BF);
-	c.s16(g_waypoints + 2, 0x13D);
-	c.s16(g_waypoints + 4, 0xC1);
-	c.s16(g_waypoints + 6, 0x143);
+	c.s16(g_roomWaypoints, 0x1BF);
+	c.s16(g_roomWaypoints + 2, 0x13D);
+	c.s16(g_roomWaypoints + 4, 0xC1);
+	c.s16(g_roomWaypoints + 6, 0x143);
 	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R13_CELL_203, resource(4, 3712311), resource(14, 422546), resource(15, 11308));
@@ -11546,22 +11546,22 @@ void Room15Enter(Ctx &c) {
 // procedure Room16Enter   (2:0FC4), derived by tools/derive_setup.py
 void Room16Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 10);
-	c.s16(g_waypoints, 0x115);
-	c.s16(g_waypoints + 2, 0x140);
-	c.s16(g_waypoints + 4, 0x115);
-	c.s16(g_waypoints + 6, 0x11A);
-	c.s16(g_waypoints + 8, 0x152);
-	c.s16(g_waypoints + 0xA, 0x122);
-	c.s16(g_waypoints + 0xC, 0x102);
-	c.s16(g_waypoints + 0xE, 0x10B);
-	c.s16(g_waypoints + 0x10, 0x115);
-	c.s16(g_waypoints + 0x12, 0xFF);
-	c.s16(g_waypoints + 0x14, 0xEB);
-	c.s16(g_waypoints + 0x16, 0xF4);
-	c.s16(g_waypoints + 0x18, 0xD7);
-	c.s16(g_waypoints + 0x1A, 0xF1);
-	c.s16(g_waypoints + 0x1C, 0x136);
-	c.s16(g_waypoints + 0x1E, 0xF1);
+	c.s16(g_roomWaypoints, 0x115);
+	c.s16(g_roomWaypoints + 2, 0x140);
+	c.s16(g_roomWaypoints + 4, 0x115);
+	c.s16(g_roomWaypoints + 6, 0x11A);
+	c.s16(g_roomWaypoints + 8, 0x152);
+	c.s16(g_roomWaypoints + 0xA, 0x122);
+	c.s16(g_roomWaypoints + 0xC, 0x102);
+	c.s16(g_roomWaypoints + 0xE, 0x10B);
+	c.s16(g_roomWaypoints + 0x10, 0x115);
+	c.s16(g_roomWaypoints + 0x12, 0xFF);
+	c.s16(g_roomWaypoints + 0x14, 0xEB);
+	c.s16(g_roomWaypoints + 0x16, 0xF4);
+	c.s16(g_roomWaypoints + 0x18, 0xD7);
+	c.s16(g_roomWaypoints + 0x1A, 0xF1);
+	c.s16(g_roomWaypoints + 0x1C, 0x136);
+	c.s16(g_roomWaypoints + 0x1E, 0xF1);
 	c.s8(g_numObjects, 5);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R16_BARRACKS_YARD, resource(4, 4361010), resource(14, 253500), resource(15, 14392));
@@ -11590,24 +11590,24 @@ void Room17Enter(Ctx &c) {
 // procedure Room18Enter   (2:10F6), derived by tools/derive_setup.py
 void Room18Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 11);
-	c.s16(g_waypoints, 0x97);
-	c.s16(g_waypoints + 2, 0x186);
-	c.s16(g_waypoints + 4, 0x97);
-	c.s16(g_waypoints + 6, 0x164);
-	c.s16(g_waypoints + 8, 0x128);
-	c.s16(g_waypoints + 0xA, 0x17A);
-	c.s16(g_waypoints + 0xC, 0x128);
-	c.s16(g_waypoints + 0xE, 0x15C);
-	c.s16(g_waypoints + 0x10, 0x1A2);
-	c.s16(g_waypoints + 0x12, 0x17A);
-	c.s16(g_waypoints + 0x14, 0x202);
-	c.s16(g_waypoints + 0x16, 0x175);
-	c.s16(g_waypoints + 0x18, 0x261);
-	c.s16(g_waypoints + 0x1A, 0x186);
-	c.s16(g_waypoints + 0x1C, 0x23F);
-	c.s16(g_waypoints + 0x1E, 0x16B);
-	c.s16(g_waypoints + 0x20, 0x261);
-	c.s16(g_waypoints + 0x22, 0x14C);
+	c.s16(g_roomWaypoints, 0x97);
+	c.s16(g_roomWaypoints + 2, 0x186);
+	c.s16(g_roomWaypoints + 4, 0x97);
+	c.s16(g_roomWaypoints + 6, 0x164);
+	c.s16(g_roomWaypoints + 8, 0x128);
+	c.s16(g_roomWaypoints + 0xA, 0x17A);
+	c.s16(g_roomWaypoints + 0xC, 0x128);
+	c.s16(g_roomWaypoints + 0xE, 0x15C);
+	c.s16(g_roomWaypoints + 0x10, 0x1A2);
+	c.s16(g_roomWaypoints + 0x12, 0x17A);
+	c.s16(g_roomWaypoints + 0x14, 0x202);
+	c.s16(g_roomWaypoints + 0x16, 0x175);
+	c.s16(g_roomWaypoints + 0x18, 0x261);
+	c.s16(g_roomWaypoints + 0x1A, 0x186);
+	c.s16(g_roomWaypoints + 0x1C, 0x23F);
+	c.s16(g_roomWaypoints + 0x1E, 0x16B);
+	c.s16(g_roomWaypoints + 0x20, 0x261);
+	c.s16(g_roomWaypoints + 0x22, 0x14C);
 	c.s8(g_numObjects, 7);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R18_STABLES, resource(8, 208329), resource(14, 244250), resource(15, 16448));
@@ -11622,22 +11622,22 @@ void Room18Enter(Ctx &c) {
 // procedure Room19Enter   (2:11CB), derived by tools/derive_setup.py
 void Room19Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 10);
-	c.s16(g_waypoints, 0x76);
-	c.s16(g_waypoints + 2, 0x15F);
-	c.s16(g_waypoints + 4, 0x121);
-	c.s16(g_waypoints + 6, 0x168);
-	c.s16(g_waypoints + 8, 0x121);
-	c.s16(g_waypoints + 0xA, 0x141);
-	c.s16(g_waypoints + 0xC, 0x1B3);
-	c.s16(g_waypoints + 0xE, 0x13D);
-	c.s16(g_waypoints + 0x10, 0x20F);
-	c.s16(g_waypoints + 0x12, 0x12B);
-	c.s16(g_waypoints + 0x14, 0x21E);
-	c.s16(g_waypoints + 0x16, 0x11C);
-	c.s16(g_waypoints + 0x18, 0x78);
-	c.s16(g_waypoints + 0x1A, 0x15F);
-	c.s16(g_waypoints + 0x1C, 0x56);
-	c.s16(g_waypoints + 0x1E, 0x13D);
+	c.s16(g_roomWaypoints, 0x76);
+	c.s16(g_roomWaypoints + 2, 0x15F);
+	c.s16(g_roomWaypoints + 4, 0x121);
+	c.s16(g_roomWaypoints + 6, 0x168);
+	c.s16(g_roomWaypoints + 8, 0x121);
+	c.s16(g_roomWaypoints + 0xA, 0x141);
+	c.s16(g_roomWaypoints + 0xC, 0x1B3);
+	c.s16(g_roomWaypoints + 0xE, 0x13D);
+	c.s16(g_roomWaypoints + 0x10, 0x20F);
+	c.s16(g_roomWaypoints + 0x12, 0x12B);
+	c.s16(g_roomWaypoints + 0x14, 0x21E);
+	c.s16(g_roomWaypoints + 0x16, 0x11C);
+	c.s16(g_roomWaypoints + 0x18, 0x78);
+	c.s16(g_roomWaypoints + 0x1A, 0x15F);
+	c.s16(g_roomWaypoints + 0x1C, 0x56);
+	c.s16(g_roomWaypoints + 0x1E, 0x13D);
 	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R19_MARKET_SQUARE, resource(8, 410731), resource(14, 234213), resource(15, 17476));
@@ -11650,10 +11650,10 @@ void Room19Enter(Ctx &c) {
 // procedure Room1AEnter   (2:1277), derived by tools/derive_setup.py
 void Room1AEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 4);
-	c.s16(g_waypoints, 0xBC);
-	c.s16(g_waypoints + 2, 0x184);
-	c.s16(g_waypoints + 4, 0xBC);
-	c.s16(g_waypoints + 6, 0x172);
+	c.s16(g_roomWaypoints, 0xBC);
+	c.s16(g_roomWaypoints + 2, 0x184);
+	c.s16(g_roomWaypoints + 4, 0xBC);
+	c.s16(g_roomWaypoints + 6, 0x172);
 	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R1A_WAHRINGEN_GATE, resource(8, 626603), resource(14, 225834), resource(15, 18504));
@@ -11665,34 +11665,34 @@ void Room1AEnter(Ctx &c) {
 // procedure Room1BEnter   (2:12D4), derived by tools/derive_setup.py
 void Room1BEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 16);
-	c.s16(g_waypoints, 0xA8);
-	c.s16(g_waypoints + 2, 0xBA);
-	c.s16(g_waypoints + 4, 0x97);
-	c.s16(g_waypoints + 6, 0xCB);
-	c.s16(g_waypoints + 8, 0x84);
-	c.s16(g_waypoints + 0xA, 0xCB);
-	c.s16(g_waypoints + 0xC, 0x7C);
-	c.s16(g_waypoints + 0xE, 0xD3);
-	c.s16(g_waypoints + 0x10, 0x67);
-	c.s16(g_waypoints + 0x12, 0xD3);
-	c.s16(g_waypoints + 0x14, 0x63);
-	c.s16(g_waypoints + 0x16, 0xD7);
-	c.s16(g_waypoints + 0x18, 0xA);
-	c.s16(g_waypoints + 0x1A, 0xD7);
-	c.s16(g_waypoints + 0x1C, 0xA);
-	c.s16(g_waypoints + 0x1E, 0x13D);
-	c.s16(g_waypoints + 0x20, 0x79);
-	c.s16(g_waypoints + 0x22, 0x159);
-	c.s16(g_waypoints + 0x24, 0xCE);
-	c.s16(g_waypoints + 0x26, 0x15F);
-	c.s16(g_waypoints + 0x28, 0x1B4);
-	c.s16(g_waypoints + 0x2A, 0x15F);
-	c.s16(g_waypoints + 0x2C, 0x276);
-	c.s16(g_waypoints + 0x2E, 0x13B);
-	c.s16(g_waypoints + 0x30, 0x276);
-	c.s16(g_waypoints + 0x32, 0xFF);
-	c.s16(g_waypoints + 0x34, 0x21C);
-	c.s16(g_waypoints + 0x36, 0xFF);
+	c.s16(g_roomWaypoints, 0xA8);
+	c.s16(g_roomWaypoints + 2, 0xBA);
+	c.s16(g_roomWaypoints + 4, 0x97);
+	c.s16(g_roomWaypoints + 6, 0xCB);
+	c.s16(g_roomWaypoints + 8, 0x84);
+	c.s16(g_roomWaypoints + 0xA, 0xCB);
+	c.s16(g_roomWaypoints + 0xC, 0x7C);
+	c.s16(g_roomWaypoints + 0xE, 0xD3);
+	c.s16(g_roomWaypoints + 0x10, 0x67);
+	c.s16(g_roomWaypoints + 0x12, 0xD3);
+	c.s16(g_roomWaypoints + 0x14, 0x63);
+	c.s16(g_roomWaypoints + 0x16, 0xD7);
+	c.s16(g_roomWaypoints + 0x18, 0xA);
+	c.s16(g_roomWaypoints + 0x1A, 0xD7);
+	c.s16(g_roomWaypoints + 0x1C, 0xA);
+	c.s16(g_roomWaypoints + 0x1E, 0x13D);
+	c.s16(g_roomWaypoints + 0x20, 0x79);
+	c.s16(g_roomWaypoints + 0x22, 0x159);
+	c.s16(g_roomWaypoints + 0x24, 0xCE);
+	c.s16(g_roomWaypoints + 0x26, 0x15F);
+	c.s16(g_roomWaypoints + 0x28, 0x1B4);
+	c.s16(g_roomWaypoints + 0x2A, 0x15F);
+	c.s16(g_roomWaypoints + 0x2C, 0x276);
+	c.s16(g_roomWaypoints + 0x2E, 0x13B);
+	c.s16(g_roomWaypoints + 0x30, 0x276);
+	c.s16(g_roomWaypoints + 0x32, 0xFF);
+	c.s16(g_roomWaypoints + 0x34, 0x21C);
+	c.s16(g_roomWaypoints + 0x36, 0xFF);
 	c.s8(g_numObjects, 5);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R1B_MOUNTAIN_LAKE, resource(4, 4750777), resource(14, 371520), resource(15, 19532));
@@ -11707,18 +11707,18 @@ void Room1BEnter(Ctx &c) {
 // procedure Room1CEnter   (2:13DB), derived by tools/derive_setup.py
 void Room1CEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 8);
-	c.s16(g_waypoints, 0xB9);
-	c.s16(g_waypoints + 2, 0x164);
-	c.s16(g_waypoints + 4, 0x10D);
-	c.s16(g_waypoints + 6, 0x164);
-	c.s16(g_waypoints + 8, 0x11C);
-	c.s16(g_waypoints + 0xA, 0x155);
-	c.s16(g_waypoints + 0xC, 0x132);
-	c.s16(g_waypoints + 0xE, 0x11E);
-	c.s16(g_waypoints + 0x10, 0x1B3);
-	c.s16(g_waypoints + 0x12, 0x9D);
-	c.s16(g_waypoints + 0x14, 0x8F);
-	c.s16(g_waypoints + 0x16, 0x164);
+	c.s16(g_roomWaypoints, 0xB9);
+	c.s16(g_roomWaypoints + 2, 0x164);
+	c.s16(g_roomWaypoints + 4, 0x10D);
+	c.s16(g_roomWaypoints + 6, 0x164);
+	c.s16(g_roomWaypoints + 8, 0x11C);
+	c.s16(g_roomWaypoints + 0xA, 0x155);
+	c.s16(g_roomWaypoints + 0xC, 0x132);
+	c.s16(g_roomWaypoints + 0xE, 0x11E);
+	c.s16(g_roomWaypoints + 0x10, 0x1B3);
+	c.s16(g_roomWaypoints + 0x12, 0x9D);
+	c.s16(g_roomWaypoints + 0x14, 0x8F);
+	c.s16(g_roomWaypoints + 0x16, 0x164);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R1C_CLIFF_PATH, resource(4, 4950008), resource(14, 362261), resource(15, 20560));
@@ -11730,26 +11730,26 @@ void Room1CEnter(Ctx &c) {
 // procedure Room1DEnter   (2:1463), derived by tools/derive_setup.py
 void Room1DEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 12);
-	c.s16(g_waypoints, 0x86);
-	c.s16(g_waypoints + 2, 0x15D);
-	c.s16(g_waypoints + 4, 0xFF);
-	c.s16(g_waypoints + 6, 0x148);
-	c.s16(g_waypoints + 8, 0xFF);
-	c.s16(g_waypoints + 0xA, 0x121);
-	c.s16(g_waypoints + 0xC, 0x7E);
-	c.s16(g_waypoints + 0xE, 0x118);
-	c.s16(g_waypoints + 0x10, 0x58);
-	c.s16(g_waypoints + 0x12, 0x118);
-	c.s16(g_waypoints + 0x14, 0x44);
-	c.s16(g_waypoints + 0x16, 0x104);
-	c.s16(g_waypoints + 0x18, 0x7E);
-	c.s16(g_waypoints + 0x1A, 0xCA);
-	c.s16(g_waypoints + 0x1C, 0xBF);
-	c.s16(g_waypoints + 0x1E, 0xB0);
-	c.s16(g_waypoints + 0x20, 0xC9);
-	c.s16(g_waypoints + 0x22, 0xA6);
-	c.s16(g_waypoints + 0x24, 0xC3);
-	c.s16(g_waypoints + 0x26, 0xA0);
+	c.s16(g_roomWaypoints, 0x86);
+	c.s16(g_roomWaypoints + 2, 0x15D);
+	c.s16(g_roomWaypoints + 4, 0xFF);
+	c.s16(g_roomWaypoints + 6, 0x148);
+	c.s16(g_roomWaypoints + 8, 0xFF);
+	c.s16(g_roomWaypoints + 0xA, 0x121);
+	c.s16(g_roomWaypoints + 0xC, 0x7E);
+	c.s16(g_roomWaypoints + 0xE, 0x118);
+	c.s16(g_roomWaypoints + 0x10, 0x58);
+	c.s16(g_roomWaypoints + 0x12, 0x118);
+	c.s16(g_roomWaypoints + 0x14, 0x44);
+	c.s16(g_roomWaypoints + 0x16, 0x104);
+	c.s16(g_roomWaypoints + 0x18, 0x7E);
+	c.s16(g_roomWaypoints + 0x1A, 0xCA);
+	c.s16(g_roomWaypoints + 0x1C, 0xBF);
+	c.s16(g_roomWaypoints + 0x1E, 0xB0);
+	c.s16(g_roomWaypoints + 0x20, 0xC9);
+	c.s16(g_roomWaypoints + 0x22, 0xA6);
+	c.s16(g_roomWaypoints + 0x24, 0xC3);
+	c.s16(g_roomWaypoints + 0x26, 0xA0);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R1D_FORK_IN_THE_ROAD, resource(4, 5196794), resource(14, 352643), resource(15, 21588));
@@ -11760,26 +11760,26 @@ void Room1DEnter(Ctx &c) {
 // procedure Room1EEnter   (2:1514), derived by tools/derive_setup.py
 void Room1EEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 12);
-	c.s16(g_waypoints, 0x49);
-	c.s16(g_waypoints + 2, 0x134);
-	c.s16(g_waypoints + 4, 0x5C);
-	c.s16(g_waypoints + 6, 0xE2);
-	c.s16(g_waypoints + 8, 0x5C);
-	c.s16(g_waypoints + 0xA, 0xC3);
-	c.s16(g_waypoints + 0xC, 0x9E);
-	c.s16(g_waypoints + 0xE, 0xDE);
-	c.s16(g_waypoints + 0x10, 0x9F);
-	c.s16(g_waypoints + 0x12, 0xD0);
-	c.s16(g_waypoints + 0x14, 0x129);
-	c.s16(g_waypoints + 0x16, 0xD0);
-	c.s16(g_waypoints + 0x18, 0x87);
-	c.s16(g_waypoints + 0x1A, 0x172);
-	c.s16(g_waypoints + 0x1C, 0x168);
-	c.s16(g_waypoints + 0x1E, 0xC4);
-	c.s16(g_waypoints + 0x20, 0x19A);
-	c.s16(g_waypoints + 0x22, 0xA9);
-	c.s16(g_waypoints + 0x24, 0x1C6);
-	c.s16(g_waypoints + 0x26, 0x97);
+	c.s16(g_roomWaypoints, 0x49);
+	c.s16(g_roomWaypoints + 2, 0x134);
+	c.s16(g_roomWaypoints + 4, 0x5C);
+	c.s16(g_roomWaypoints + 6, 0xE2);
+	c.s16(g_roomWaypoints + 8, 0x5C);
+	c.s16(g_roomWaypoints + 0xA, 0xC3);
+	c.s16(g_roomWaypoints + 0xC, 0x9E);
+	c.s16(g_roomWaypoints + 0xE, 0xDE);
+	c.s16(g_roomWaypoints + 0x10, 0x9F);
+	c.s16(g_roomWaypoints + 0x12, 0xD0);
+	c.s16(g_roomWaypoints + 0x14, 0x129);
+	c.s16(g_roomWaypoints + 0x16, 0xD0);
+	c.s16(g_roomWaypoints + 0x18, 0x87);
+	c.s16(g_roomWaypoints + 0x1A, 0x172);
+	c.s16(g_roomWaypoints + 0x1C, 0x168);
+	c.s16(g_roomWaypoints + 0x1E, 0xC4);
+	c.s16(g_roomWaypoints + 0x20, 0x19A);
+	c.s16(g_roomWaypoints + 0x22, 0xA9);
+	c.s16(g_roomWaypoints + 0x24, 0x1C6);
+	c.s16(g_roomWaypoints + 0x26, 0x97);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R1E_DRAGON_FACE_STATUE, resource(4, 5431393), resource(14, 343185), resource(15, 22616));
@@ -11791,20 +11791,20 @@ void Room1EEnter(Ctx &c) {
 // procedure Room1FEnter   (2:15CC), derived by tools/derive_setup.py
 void Room1FEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 9);
-	c.s16(g_waypoints, 0x29);
-	c.s16(g_waypoints + 2, 0x16E);
-	c.s16(g_waypoints + 4, 0x88);
-	c.s16(g_waypoints + 6, 0x157);
-	c.s16(g_waypoints + 8, 0xA8);
-	c.s16(g_waypoints + 0xA, 0x143);
-	c.s16(g_waypoints + 0xC, 0xA8);
-	c.s16(g_waypoints + 0xE, 0x137);
-	c.s16(g_waypoints + 0x10, 0x9B);
-	c.s16(g_waypoints + 0x12, 0x12C);
-	c.s16(g_waypoints + 0x14, 0x88);
-	c.s16(g_waypoints + 0x16, 0x138);
-	c.s16(g_waypoints + 0x18, 0x80);
-	c.s16(g_waypoints + 0x1A, 0x130);
+	c.s16(g_roomWaypoints, 0x29);
+	c.s16(g_roomWaypoints + 2, 0x16E);
+	c.s16(g_roomWaypoints + 4, 0x88);
+	c.s16(g_roomWaypoints + 6, 0x157);
+	c.s16(g_roomWaypoints + 8, 0xA8);
+	c.s16(g_roomWaypoints + 0xA, 0x143);
+	c.s16(g_roomWaypoints + 0xC, 0xA8);
+	c.s16(g_roomWaypoints + 0xE, 0x137);
+	c.s16(g_roomWaypoints + 0x10, 0x9B);
+	c.s16(g_roomWaypoints + 0x12, 0x12C);
+	c.s16(g_roomWaypoints + 0x14, 0x88);
+	c.s16(g_roomWaypoints + 0x16, 0x138);
+	c.s16(g_roomWaypoints + 0x18, 0x80);
+	c.s16(g_roomWaypoints + 0x1A, 0x130);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R1F_RUINED_CITY_VIEW, resource(8, 7601141), resource(14, 55150), resource(15, 23644));
@@ -11828,40 +11828,40 @@ void Room20aEnter(Ctx &c) {
 // procedure Room20bEnter   (2:1659), derived by tools/derive_setup.py
 void Room20bEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 19);
-	c.s16(g_waypoints, 0x14F);
-	c.s16(g_waypoints + 2, 0x15D);
-	c.s16(g_waypoints + 4, 0xF9);
-	c.s16(g_waypoints + 6, 0x142);
-	c.s16(g_waypoints + 8, 0xFB);
-	c.s16(g_waypoints + 0xA, 0x142);
-	c.s16(g_waypoints + 0xC, 0xFB);
-	c.s16(g_waypoints + 0xE, 0x139);
-	c.s16(g_waypoints + 0x10, 0x166);
-	c.s16(g_waypoints + 0x12, 0x139);
-	c.s16(g_waypoints + 0x14, 0x166);
-	c.s16(g_waypoints + 0x16, 0x142);
-	c.s16(g_waypoints + 0x18, 0x16A);
-	c.s16(g_waypoints + 0x1A, 0x142);
-	c.s16(g_waypoints + 0x1C, 0x189);
-	c.s16(g_waypoints + 0x1E, 0x154);
-	c.s16(g_waypoints + 0x20, 0x189);
-	c.s16(g_waypoints + 0x22, 0x15F);
-	c.s16(g_waypoints + 0x24, 0x133);
-	c.s16(g_waypoints + 0x26, 0x154);
-	c.s16(g_waypoints + 0x28, 0x133);
-	c.s16(g_waypoints + 0x2A, 0x15F);
-	c.s16(g_waypoints + 0x2C, 0xB9);
-	c.s16(g_waypoints + 0x2E, 0x154);
-	c.s16(g_waypoints + 0x30, 0xB9);
-	c.s16(g_waypoints + 0x32, 0x164);
-	c.s16(g_waypoints + 0x34, 0x10E);
-	c.s16(g_waypoints + 0x36, 0x154);
-	c.s16(g_waypoints + 0x38, 0x10E);
-	c.s16(g_waypoints + 0x3A, 0x164);
-	c.s16(g_waypoints + 0x3C, 0x28);
-	c.s16(g_waypoints + 0x3E, 0x157);
-	c.s16(g_waypoints + 0x40, 0x90);
-	c.s16(g_waypoints + 0x42, 0x157);
+	c.s16(g_roomWaypoints, 0x14F);
+	c.s16(g_roomWaypoints + 2, 0x15D);
+	c.s16(g_roomWaypoints + 4, 0xF9);
+	c.s16(g_roomWaypoints + 6, 0x142);
+	c.s16(g_roomWaypoints + 8, 0xFB);
+	c.s16(g_roomWaypoints + 0xA, 0x142);
+	c.s16(g_roomWaypoints + 0xC, 0xFB);
+	c.s16(g_roomWaypoints + 0xE, 0x139);
+	c.s16(g_roomWaypoints + 0x10, 0x166);
+	c.s16(g_roomWaypoints + 0x12, 0x139);
+	c.s16(g_roomWaypoints + 0x14, 0x166);
+	c.s16(g_roomWaypoints + 0x16, 0x142);
+	c.s16(g_roomWaypoints + 0x18, 0x16A);
+	c.s16(g_roomWaypoints + 0x1A, 0x142);
+	c.s16(g_roomWaypoints + 0x1C, 0x189);
+	c.s16(g_roomWaypoints + 0x1E, 0x154);
+	c.s16(g_roomWaypoints + 0x20, 0x189);
+	c.s16(g_roomWaypoints + 0x22, 0x15F);
+	c.s16(g_roomWaypoints + 0x24, 0x133);
+	c.s16(g_roomWaypoints + 0x26, 0x154);
+	c.s16(g_roomWaypoints + 0x28, 0x133);
+	c.s16(g_roomWaypoints + 0x2A, 0x15F);
+	c.s16(g_roomWaypoints + 0x2C, 0xB9);
+	c.s16(g_roomWaypoints + 0x2E, 0x154);
+	c.s16(g_roomWaypoints + 0x30, 0xB9);
+	c.s16(g_roomWaypoints + 0x32, 0x164);
+	c.s16(g_roomWaypoints + 0x34, 0x10E);
+	c.s16(g_roomWaypoints + 0x36, 0x154);
+	c.s16(g_roomWaypoints + 0x38, 0x10E);
+	c.s16(g_roomWaypoints + 0x3A, 0x164);
+	c.s16(g_roomWaypoints + 0x3C, 0x28);
+	c.s16(g_roomWaypoints + 0x3E, 0x157);
+	c.s16(g_roomWaypoints + 0x40, 0x90);
+	c.s16(g_roomWaypoints + 0x42, 0x157);
 	c.s8(g_numObjects, 6);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	if (c.g8(g_flags + flag::ROOM20_LIGHT_TOWERS_ACTIVE)) {
@@ -11904,34 +11904,34 @@ void Room22Enter(Ctx &c) {
 // procedure Room23Enter   (2:189C), derived by tools/derive_setup.py
 void Room23Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 16);
-	c.s16(g_waypoints, 0x3B);
-	c.s16(g_waypoints + 2, 0x188);
-	c.s16(g_waypoints + 4, 0xB0);
-	c.s16(g_waypoints + 6, 0x14F);
-	c.s16(g_waypoints + 8, 0xF7);
-	c.s16(g_waypoints + 0xA, 0x136);
-	c.s16(g_waypoints + 0xC, 0xF7);
-	c.s16(g_waypoints + 0xE, 0x11E);
-	c.s16(g_waypoints + 0x10, 0x137);
-	c.s16(g_waypoints + 0x12, 0x14F);
-	c.s16(g_waypoints + 0x14, 0x1DD);
-	c.s16(g_waypoints + 0x16, 0x14F);
-	c.s16(g_waypoints + 0x18, 0x1FB);
-	c.s16(g_waypoints + 0x1A, 0x131);
-	c.s16(g_waypoints + 0x1C, 0x1FB);
-	c.s16(g_waypoints + 0x1E, 0x11B);
-	c.s16(g_waypoints + 0x20, 0x1F5);
-	c.s16(g_waypoints + 0x22, 0x145);
-	c.s16(g_waypoints + 0x24, 0x1E5);
-	c.s16(g_waypoints + 0x26, 0x105);
-	c.s16(g_waypoints + 0x28, 0x1F5);
-	c.s16(g_waypoints + 0x2A, 0x16D);
-	c.s16(g_waypoints + 0x2C, 0x20C);
-	c.s16(g_waypoints + 0x2E, 0x184);
-	c.s16(g_waypoints + 0x30, 0x24A);
-	c.s16(g_waypoints + 0x32, 0x184);
-	c.s16(g_waypoints + 0x34, 0x275);
-	c.s16(g_waypoints + 0x36, 0x15F);
+	c.s16(g_roomWaypoints, 0x3B);
+	c.s16(g_roomWaypoints + 2, 0x188);
+	c.s16(g_roomWaypoints + 4, 0xB0);
+	c.s16(g_roomWaypoints + 6, 0x14F);
+	c.s16(g_roomWaypoints + 8, 0xF7);
+	c.s16(g_roomWaypoints + 0xA, 0x136);
+	c.s16(g_roomWaypoints + 0xC, 0xF7);
+	c.s16(g_roomWaypoints + 0xE, 0x11E);
+	c.s16(g_roomWaypoints + 0x10, 0x137);
+	c.s16(g_roomWaypoints + 0x12, 0x14F);
+	c.s16(g_roomWaypoints + 0x14, 0x1DD);
+	c.s16(g_roomWaypoints + 0x16, 0x14F);
+	c.s16(g_roomWaypoints + 0x18, 0x1FB);
+	c.s16(g_roomWaypoints + 0x1A, 0x131);
+	c.s16(g_roomWaypoints + 0x1C, 0x1FB);
+	c.s16(g_roomWaypoints + 0x1E, 0x11B);
+	c.s16(g_roomWaypoints + 0x20, 0x1F5);
+	c.s16(g_roomWaypoints + 0x22, 0x145);
+	c.s16(g_roomWaypoints + 0x24, 0x1E5);
+	c.s16(g_roomWaypoints + 0x26, 0x105);
+	c.s16(g_roomWaypoints + 0x28, 0x1F5);
+	c.s16(g_roomWaypoints + 0x2A, 0x16D);
+	c.s16(g_roomWaypoints + 0x2C, 0x20C);
+	c.s16(g_roomWaypoints + 0x2E, 0x184);
+	c.s16(g_roomWaypoints + 0x30, 0x24A);
+	c.s16(g_roomWaypoints + 0x32, 0x184);
+	c.s16(g_roomWaypoints + 0x34, 0x275);
+	c.s16(g_roomWaypoints + 0x36, 0x15F);
 	c.s8(g_numObjects, 6);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R23_GROCERY_STREET, resource(4, 5652827), resource(14, 334071), resource(15, 27756));
@@ -11945,12 +11945,12 @@ void Room23Enter(Ctx &c) {
 // procedure Room24Enter   (2:19A1), derived by tools/derive_setup.py
 void Room24Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 5);
-	c.s16(g_waypoints, 0x10C);
-	c.s16(g_waypoints + 2, 0x155);
-	c.s16(g_waypoints + 4, 0x10C);
-	c.s16(g_waypoints + 6, 0x18D);
-	c.s16(g_waypoints + 8, 0x19C);
-	c.s16(g_waypoints + 0xA, 0x121);
+	c.s16(g_roomWaypoints, 0x10C);
+	c.s16(g_roomWaypoints + 2, 0x155);
+	c.s16(g_roomWaypoints + 4, 0x10C);
+	c.s16(g_roomWaypoints + 6, 0x18D);
+	c.s16(g_roomWaypoints + 8, 0x19C);
+	c.s16(g_roomWaypoints + 0xA, 0x121);
 	c.s8(g_numObjects, 9);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R24_VILLAGE_AIRFIELD, resource(4, 5858588), resource(14, 325673), resource(15, 28784));
@@ -11970,28 +11970,28 @@ void Room24Enter(Ctx &c) {
 // procedure Room25aEnter   (2:1B5D), derived by tools/derive_setup.py
 void Room25aEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 13);
-	c.s16(g_waypoints, 0x1DA);
-	c.s16(g_waypoints + 2, 0xF9);
-	c.s16(g_waypoints + 4, 0x158);
-	c.s16(g_waypoints + 6, 0xF9);
-	c.s16(g_waypoints + 8, 0x112);
-	c.s16(g_waypoints + 0xA, 0x10B);
-	c.s16(g_waypoints + 0xC, 0xEE);
-	c.s16(g_waypoints + 0xE, 0x114);
-	c.s16(g_waypoints + 0x10, 0x173);
-	c.s16(g_waypoints + 0x12, 0x114);
-	c.s16(g_waypoints + 0x14, 0x184);
-	c.s16(g_waypoints + 0x16, 0x125);
-	c.s16(g_waypoints + 0x18, 0x18A);
-	c.s16(g_waypoints + 0x1A, 0x12B);
-	c.s16(g_waypoints + 0x1C, 0x1C6);
-	c.s16(g_waypoints + 0x1E, 0x125);
-	c.s16(g_waypoints + 0x20, 0xDD);
-	c.s16(g_waypoints + 0x22, 0x125);
-	c.s16(g_waypoints + 0x24, 0x1DA);
-	c.s16(g_waypoints + 0x26, 0x111);
-	c.s16(g_waypoints + 0x28, 0x1EE);
-	c.s16(g_waypoints + 0x2A, 0x124);
+	c.s16(g_roomWaypoints, 0x1DA);
+	c.s16(g_roomWaypoints + 2, 0xF9);
+	c.s16(g_roomWaypoints + 4, 0x158);
+	c.s16(g_roomWaypoints + 6, 0xF9);
+	c.s16(g_roomWaypoints + 8, 0x112);
+	c.s16(g_roomWaypoints + 0xA, 0x10B);
+	c.s16(g_roomWaypoints + 0xC, 0xEE);
+	c.s16(g_roomWaypoints + 0xE, 0x114);
+	c.s16(g_roomWaypoints + 0x10, 0x173);
+	c.s16(g_roomWaypoints + 0x12, 0x114);
+	c.s16(g_roomWaypoints + 0x14, 0x184);
+	c.s16(g_roomWaypoints + 0x16, 0x125);
+	c.s16(g_roomWaypoints + 0x18, 0x18A);
+	c.s16(g_roomWaypoints + 0x1A, 0x12B);
+	c.s16(g_roomWaypoints + 0x1C, 0x1C6);
+	c.s16(g_roomWaypoints + 0x1E, 0x125);
+	c.s16(g_roomWaypoints + 0x20, 0xDD);
+	c.s16(g_roomWaypoints + 0x22, 0x125);
+	c.s16(g_roomWaypoints + 0x24, 0x1DA);
+	c.s16(g_roomWaypoints + 0x26, 0x111);
+	c.s16(g_roomWaypoints + 0x28, 0x1EE);
+	c.s16(g_roomWaypoints + 0x2A, 0x124);
 	c.s8(g_numObjects, 10);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R25_INN, resource(4, 6268926), resource(14, 314198), resource(15, 29812));
@@ -12011,28 +12011,28 @@ void Room25aEnter(Ctx &c) {
 // procedure Room25bEnter   (2:1C7C), derived by tools/derive_setup.py
 void Room25bEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 13);
-	c.s16(g_waypoints, 0x1DA);
-	c.s16(g_waypoints + 2, 0xF9);
-	c.s16(g_waypoints + 4, 0x158);
-	c.s16(g_waypoints + 6, 0xF9);
-	c.s16(g_waypoints + 8, 0x112);
-	c.s16(g_waypoints + 0xA, 0x10B);
-	c.s16(g_waypoints + 0xC, 0xEE);
-	c.s16(g_waypoints + 0xE, 0x114);
-	c.s16(g_waypoints + 0x10, 0x173);
-	c.s16(g_waypoints + 0x12, 0x114);
-	c.s16(g_waypoints + 0x14, 0x184);
-	c.s16(g_waypoints + 0x16, 0x125);
-	c.s16(g_waypoints + 0x18, 0x18A);
-	c.s16(g_waypoints + 0x1A, 0x12B);
-	c.s16(g_waypoints + 0x1C, 0x1C6);
-	c.s16(g_waypoints + 0x1E, 0x125);
-	c.s16(g_waypoints + 0x20, 0xDD);
-	c.s16(g_waypoints + 0x22, 0x125);
-	c.s16(g_waypoints + 0x24, 0x1DA);
-	c.s16(g_waypoints + 0x26, 0x111);
-	c.s16(g_waypoints + 0x28, 0x1EE);
-	c.s16(g_waypoints + 0x2A, 0x124);
+	c.s16(g_roomWaypoints, 0x1DA);
+	c.s16(g_roomWaypoints + 2, 0xF9);
+	c.s16(g_roomWaypoints + 4, 0x158);
+	c.s16(g_roomWaypoints + 6, 0xF9);
+	c.s16(g_roomWaypoints + 8, 0x112);
+	c.s16(g_roomWaypoints + 0xA, 0x10B);
+	c.s16(g_roomWaypoints + 0xC, 0xEE);
+	c.s16(g_roomWaypoints + 0xE, 0x114);
+	c.s16(g_roomWaypoints + 0x10, 0x173);
+	c.s16(g_roomWaypoints + 0x12, 0x114);
+	c.s16(g_roomWaypoints + 0x14, 0x184);
+	c.s16(g_roomWaypoints + 0x16, 0x125);
+	c.s16(g_roomWaypoints + 0x18, 0x18A);
+	c.s16(g_roomWaypoints + 0x1A, 0x12B);
+	c.s16(g_roomWaypoints + 0x1C, 0x1C6);
+	c.s16(g_roomWaypoints + 0x1E, 0x125);
+	c.s16(g_roomWaypoints + 0x20, 0xDD);
+	c.s16(g_roomWaypoints + 0x22, 0x125);
+	c.s16(g_roomWaypoints + 0x24, 0x1DA);
+	c.s16(g_roomWaypoints + 0x26, 0x111);
+	c.s16(g_roomWaypoints + 0x28, 0x1EE);
+	c.s16(g_roomWaypoints + 0x2A, 0x124);
 	c.s8(g_numObjects, 9);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R25_INN, resource(8, 1301961), resource(14, 314198), resource(15, 29812));
@@ -12051,28 +12051,28 @@ void Room25bEnter(Ctx &c) {
 // procedure Room25cEnter   (2:1A5B), derived by tools/derive_setup.py
 void Room25cEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 13);
-	c.s16(g_waypoints, 0x1DA);
-	c.s16(g_waypoints + 2, 0xF9);
-	c.s16(g_waypoints + 4, 0x158);
-	c.s16(g_waypoints + 6, 0xF9);
-	c.s16(g_waypoints + 8, 0x112);
-	c.s16(g_waypoints + 0xA, 0x10B);
-	c.s16(g_waypoints + 0xC, 0xEE);
-	c.s16(g_waypoints + 0xE, 0x114);
-	c.s16(g_waypoints + 0x10, 0x173);
-	c.s16(g_waypoints + 0x12, 0x114);
-	c.s16(g_waypoints + 0x14, 0x184);
-	c.s16(g_waypoints + 0x16, 0x125);
-	c.s16(g_waypoints + 0x18, 0x18A);
-	c.s16(g_waypoints + 0x1A, 0x12B);
-	c.s16(g_waypoints + 0x1C, 0x1C6);
-	c.s16(g_waypoints + 0x1E, 0x125);
-	c.s16(g_waypoints + 0x20, 0xDD);
-	c.s16(g_waypoints + 0x22, 0x125);
-	c.s16(g_waypoints + 0x24, 0x1DA);
-	c.s16(g_waypoints + 0x26, 0x111);
-	c.s16(g_waypoints + 0x28, 0x1EE);
-	c.s16(g_waypoints + 0x2A, 0x124);
+	c.s16(g_roomWaypoints, 0x1DA);
+	c.s16(g_roomWaypoints + 2, 0xF9);
+	c.s16(g_roomWaypoints + 4, 0x158);
+	c.s16(g_roomWaypoints + 6, 0xF9);
+	c.s16(g_roomWaypoints + 8, 0x112);
+	c.s16(g_roomWaypoints + 0xA, 0x10B);
+	c.s16(g_roomWaypoints + 0xC, 0xEE);
+	c.s16(g_roomWaypoints + 0xE, 0x114);
+	c.s16(g_roomWaypoints + 0x10, 0x173);
+	c.s16(g_roomWaypoints + 0x12, 0x114);
+	c.s16(g_roomWaypoints + 0x14, 0x184);
+	c.s16(g_roomWaypoints + 0x16, 0x125);
+	c.s16(g_roomWaypoints + 0x18, 0x18A);
+	c.s16(g_roomWaypoints + 0x1A, 0x12B);
+	c.s16(g_roomWaypoints + 0x1C, 0x1C6);
+	c.s16(g_roomWaypoints + 0x1E, 0x125);
+	c.s16(g_roomWaypoints + 0x20, 0xDD);
+	c.s16(g_roomWaypoints + 0x22, 0x125);
+	c.s16(g_roomWaypoints + 0x24, 0x1DA);
+	c.s16(g_roomWaypoints + 0x26, 0x111);
+	c.s16(g_roomWaypoints + 0x28, 0x1EE);
+	c.s16(g_roomWaypoints + 0x2A, 0x124);
 	c.s8(g_numObjects, 7);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R25_INN, resource(4, 6069597), resource(14, 314198), resource(15, 29812));
@@ -12090,22 +12090,22 @@ void Room25cEnter(Ctx &c) {
 // procedure Room26Enter   (2:1D8F), derived by tools/derive_setup.py
 void Room26Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 10);
-	c.s16(g_waypoints, 0x76);
-	c.s16(g_waypoints + 2, 0x137);
-	c.s16(g_waypoints + 4, 0xA2);
-	c.s16(g_waypoints + 6, 0x14E);
-	c.s16(g_waypoints + 8, 0xAC);
-	c.s16(g_waypoints + 0xA, 0x158);
-	c.s16(g_waypoints + 0xC, 0xE8);
-	c.s16(g_waypoints + 0xE, 0x15E);
-	c.s16(g_waypoints + 0x10, 0x121);
-	c.s16(g_waypoints + 0x12, 0x164);
-	c.s16(g_waypoints + 0x14, 0x149);
-	c.s16(g_waypoints + 0x16, 0x16A);
-	c.s16(g_waypoints + 0x18, 0x1B8);
-	c.s16(g_waypoints + 0x1A, 0x16A);
-	c.s16(g_waypoints + 0x1C, 0x25C);
-	c.s16(g_waypoints + 0x1E, 0x14E);
+	c.s16(g_roomWaypoints, 0x76);
+	c.s16(g_roomWaypoints + 2, 0x137);
+	c.s16(g_roomWaypoints + 4, 0xA2);
+	c.s16(g_roomWaypoints + 6, 0x14E);
+	c.s16(g_roomWaypoints + 8, 0xAC);
+	c.s16(g_roomWaypoints + 0xA, 0x158);
+	c.s16(g_roomWaypoints + 0xC, 0xE8);
+	c.s16(g_roomWaypoints + 0xE, 0x15E);
+	c.s16(g_roomWaypoints + 0x10, 0x121);
+	c.s16(g_roomWaypoints + 0x12, 0x164);
+	c.s16(g_roomWaypoints + 0x14, 0x149);
+	c.s16(g_roomWaypoints + 0x16, 0x16A);
+	c.s16(g_roomWaypoints + 0x18, 0x1B8);
+	c.s16(g_roomWaypoints + 0x1A, 0x16A);
+	c.s16(g_roomWaypoints + 0x1C, 0x25C);
+	c.s16(g_roomWaypoints + 0x1E, 0x14E);
 	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R26_OSTHOR_SHOP, resource(4, 6469253), resource(14, 305382), resource(15, 30840));
@@ -12119,33 +12119,33 @@ void Room28Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 6);
 	if (c.g8(g_flags + flag::SUSI_FED_ROOM28)) {
 		if (c.g8(g_flags + flag::SUSI_JOINED_HERO)) {
-			c.s16(g_waypoints, 0xE9);
-			c.s16(g_waypoints + 2, 0x148);
-			c.s16(g_waypoints + 4, 0xAF);
-			c.s16(g_waypoints + 6, 0x11B);
-			c.s16(g_waypoints + 8, 0xA9);
-			c.s16(g_waypoints + 0xA, 0xF9);
-			c.s16(g_waypoints + 0xC, 0xE9);
-			c.s16(g_waypoints + 0xE, 0xFA);
+			c.s16(g_roomWaypoints, 0xE9);
+			c.s16(g_roomWaypoints + 2, 0x148);
+			c.s16(g_roomWaypoints + 4, 0xAF);
+			c.s16(g_roomWaypoints + 6, 0x11B);
+			c.s16(g_roomWaypoints + 8, 0xA9);
+			c.s16(g_roomWaypoints + 0xA, 0xF9);
+			c.s16(g_roomWaypoints + 0xC, 0xE9);
+			c.s16(g_roomWaypoints + 0xE, 0xFA);
 		} else {
-			c.s16(g_waypoints, 0xE9);
-			c.s16(g_waypoints + 2, 0x148);
-			c.s16(g_waypoints + 4, 0xE9);
-			c.s16(g_waypoints + 6, 0x106);
-			c.s16(g_waypoints + 8, 0xE9);
-			c.s16(g_waypoints + 0xA, 0x11C);
-			c.s16(g_waypoints + 0xC, 0xF5);
-			c.s16(g_waypoints + 0xE, 0xFA);
+			c.s16(g_roomWaypoints, 0xE9);
+			c.s16(g_roomWaypoints + 2, 0x148);
+			c.s16(g_roomWaypoints + 4, 0xE9);
+			c.s16(g_roomWaypoints + 6, 0x106);
+			c.s16(g_roomWaypoints + 8, 0xE9);
+			c.s16(g_roomWaypoints + 0xA, 0x11C);
+			c.s16(g_roomWaypoints + 0xC, 0xF5);
+			c.s16(g_roomWaypoints + 0xE, 0xFA);
 		}
 	} else {
-		c.s16(g_waypoints, 0xE9);
-		c.s16(g_waypoints + 2, 0x148);
-		c.s16(g_waypoints + 4, 0xAF);
-		c.s16(g_waypoints + 6, 0x11B);
-		c.s16(g_waypoints + 8, 0xA9);
-		c.s16(g_waypoints + 0xA, 0xF9);
-		c.s16(g_waypoints + 0xC, 0xE9);
-		c.s16(g_waypoints + 0xE, 0xFA);
+		c.s16(g_roomWaypoints, 0xE9);
+		c.s16(g_roomWaypoints + 2, 0x148);
+		c.s16(g_roomWaypoints + 4, 0xAF);
+		c.s16(g_roomWaypoints + 6, 0x11B);
+		c.s16(g_roomWaypoints + 8, 0xA9);
+		c.s16(g_roomWaypoints + 0xA, 0xF9);
+		c.s16(g_roomWaypoints + 0xC, 0xE9);
+		c.s16(g_roomWaypoints + 0xE, 0xFA);
 	}
 	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
@@ -12176,28 +12176,28 @@ void Room28Enter(Ctx &c) {
 // procedure Room29Enter   (2:2433), derived by tools/derive_setup.py
 void Room29Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 13);
-	c.s16(g_waypoints, 0x21F);
-	c.s16(g_waypoints + 2, 0x145);
-	c.s16(g_waypoints + 4, 0x1FA);
-	c.s16(g_waypoints + 6, 0x132);
-	c.s16(g_waypoints + 8, 0x224);
-	c.s16(g_waypoints + 0xA, 0x108);
-	c.s16(g_waypoints + 0xC, 0x242);
-	c.s16(g_waypoints + 0xE, 0x137);
-	c.s16(g_waypoints + 0x10, 0x1D7);
-	c.s16(g_waypoints + 0x12, 0x138);
-	c.s16(g_waypoints + 0x14, 0x1E5);
-	c.s16(g_waypoints + 0x16, 0x145);
-	c.s16(g_waypoints + 0x18, 0x1E1);
-	c.s16(g_waypoints + 0x1A, 0x140);
-	c.s16(g_waypoints + 0x1C, 0x1E1);
-	c.s16(g_waypoints + 0x1E, 0x142);
-	c.s16(g_waypoints + 0x20, 0x247);
-	c.s16(g_waypoints + 0x22, 0x140);
-	c.s16(g_waypoints + 0x24, 0x247);
-	c.s16(g_waypoints + 0x26, 0x142);
-	c.s16(g_waypoints + 0x28, 0x1DD);
-	c.s16(g_waypoints + 0x2A, 0x13E);
+	c.s16(g_roomWaypoints, 0x21F);
+	c.s16(g_roomWaypoints + 2, 0x145);
+	c.s16(g_roomWaypoints + 4, 0x1FA);
+	c.s16(g_roomWaypoints + 6, 0x132);
+	c.s16(g_roomWaypoints + 8, 0x224);
+	c.s16(g_roomWaypoints + 0xA, 0x108);
+	c.s16(g_roomWaypoints + 0xC, 0x242);
+	c.s16(g_roomWaypoints + 0xE, 0x137);
+	c.s16(g_roomWaypoints + 0x10, 0x1D7);
+	c.s16(g_roomWaypoints + 0x12, 0x138);
+	c.s16(g_roomWaypoints + 0x14, 0x1E5);
+	c.s16(g_roomWaypoints + 0x16, 0x145);
+	c.s16(g_roomWaypoints + 0x18, 0x1E1);
+	c.s16(g_roomWaypoints + 0x1A, 0x140);
+	c.s16(g_roomWaypoints + 0x1C, 0x1E1);
+	c.s16(g_roomWaypoints + 0x1E, 0x142);
+	c.s16(g_roomWaypoints + 0x20, 0x247);
+	c.s16(g_roomWaypoints + 0x22, 0x140);
+	c.s16(g_roomWaypoints + 0x24, 0x247);
+	c.s16(g_roomWaypoints + 0x26, 0x142);
+	c.s16(g_roomWaypoints + 0x28, 0x1DD);
+	c.s16(g_roomWaypoints + 0x2A, 0x13E);
 	c.s8(g_numObjects, 5);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R29_JUNGLE_PLATEAU, resource(4, 7202963), resource(14, 179636), resource(15, 33924));
@@ -12210,18 +12210,18 @@ void Room29Enter(Ctx &c) {
 // procedure Room2AEnter   (2:2508), derived by tools/derive_setup.py
 void Room2AEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 8);
-	c.s16(g_waypoints, 0xE4);
-	c.s16(g_waypoints + 2, 0x175);
-	c.s16(g_waypoints + 4, 0x14C);
-	c.s16(g_waypoints + 6, 0x16C);
-	c.s16(g_waypoints + 8, 0x9B);
-	c.s16(g_waypoints + 0xA, 0x184);
-	c.s16(g_waypoints + 0xC, 0x9B);
-	c.s16(g_waypoints + 0xE, 0x186);
-	c.s16(g_waypoints + 0x10, 0xEA);
-	c.s16(g_waypoints + 0x12, 0x184);
-	c.s16(g_waypoints + 0x14, 0xEA);
-	c.s16(g_waypoints + 0x16, 0x186);
+	c.s16(g_roomWaypoints, 0xE4);
+	c.s16(g_roomWaypoints + 2, 0x175);
+	c.s16(g_roomWaypoints + 4, 0x14C);
+	c.s16(g_roomWaypoints + 6, 0x16C);
+	c.s16(g_roomWaypoints + 8, 0x9B);
+	c.s16(g_roomWaypoints + 0xA, 0x184);
+	c.s16(g_roomWaypoints + 0xC, 0x9B);
+	c.s16(g_roomWaypoints + 0xE, 0x186);
+	c.s16(g_roomWaypoints + 0x10, 0xEA);
+	c.s16(g_roomWaypoints + 0x12, 0x184);
+	c.s16(g_roomWaypoints + 0x14, 0xEA);
+	c.s16(g_roomWaypoints + 0x16, 0x186);
 	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R2A_TEMPLE_PORTAL, resource(4, 7424238), resource(14, 72454), resource(15, 34952));
@@ -12233,10 +12233,10 @@ void Room2AEnter(Ctx &c) {
 // procedure Room2BEnter   (2:2595), derived by tools/derive_setup.py
 void Room2BEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 4);
-	c.s16(g_waypoints, 0x16E);
-	c.s16(g_waypoints + 2, 0xDE);
-	c.s16(g_waypoints + 4, 0x20F);
-	c.s16(g_waypoints + 6, 0x17F);
+	c.s16(g_roomWaypoints, 0x16E);
+	c.s16(g_roomWaypoints + 2, 0xDE);
+	c.s16(g_roomWaypoints + 4, 0x20F);
+	c.s16(g_roomWaypoints + 6, 0x17F);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R2B_DRAGON_STATUE_HALL, resource(4, 7626744), resource(14, 279744), resource(15, 35980));
@@ -12247,30 +12247,30 @@ void Room2BEnter(Ctx &c) {
 // procedure Room2CEnter   (2:25E6), derived by tools/derive_setup.py
 void Room2CEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 14);
-	c.s16(g_waypoints, 0x147);
-	c.s16(g_waypoints + 2, 0x8B);
-	c.s16(g_waypoints + 4, 0x147);
-	c.s16(g_waypoints + 6, 0xEF);
-	c.s16(g_waypoints + 8, 0x156);
-	c.s16(g_waypoints + 0xA, 0xFE);
-	c.s16(g_waypoints + 0xC, 0x170);
-	c.s16(g_waypoints + 0xE, 0x118);
-	c.s16(g_waypoints + 0x10, 0x176);
-	c.s16(g_waypoints + 0x12, 0x129);
-	c.s16(g_waypoints + 0x14, 0x17F);
-	c.s16(g_waypoints + 0x16, 0x132);
-	c.s16(g_waypoints + 0x18, 0x188);
-	c.s16(g_waypoints + 0x1A, 0x145);
-	c.s16(g_waypoints + 0x1C, 0x19F);
-	c.s16(g_waypoints + 0x1E, 0x161);
-	c.s16(g_waypoints + 0x20, 0x188);
-	c.s16(g_waypoints + 0x22, 0x158);
-	c.s16(g_waypoints + 0x24, 0x188);
-	c.s16(g_waypoints + 0x26, 0x150);
-	c.s16(g_waypoints + 0x28, 0x190);
-	c.s16(g_waypoints + 0x2A, 0x158);
-	c.s16(g_waypoints + 0x2C, 0x1FD);
-	c.s16(g_waypoints + 0x2E, 0x16A);
+	c.s16(g_roomWaypoints, 0x147);
+	c.s16(g_roomWaypoints + 2, 0x8B);
+	c.s16(g_roomWaypoints + 4, 0x147);
+	c.s16(g_roomWaypoints + 6, 0xEF);
+	c.s16(g_roomWaypoints + 8, 0x156);
+	c.s16(g_roomWaypoints + 0xA, 0xFE);
+	c.s16(g_roomWaypoints + 0xC, 0x170);
+	c.s16(g_roomWaypoints + 0xE, 0x118);
+	c.s16(g_roomWaypoints + 0x10, 0x176);
+	c.s16(g_roomWaypoints + 0x12, 0x129);
+	c.s16(g_roomWaypoints + 0x14, 0x17F);
+	c.s16(g_roomWaypoints + 0x16, 0x132);
+	c.s16(g_roomWaypoints + 0x18, 0x188);
+	c.s16(g_roomWaypoints + 0x1A, 0x145);
+	c.s16(g_roomWaypoints + 0x1C, 0x19F);
+	c.s16(g_roomWaypoints + 0x1E, 0x161);
+	c.s16(g_roomWaypoints + 0x20, 0x188);
+	c.s16(g_roomWaypoints + 0x22, 0x158);
+	c.s16(g_roomWaypoints + 0x24, 0x188);
+	c.s16(g_roomWaypoints + 0x26, 0x150);
+	c.s16(g_roomWaypoints + 0x28, 0x190);
+	c.s16(g_roomWaypoints + 0x2A, 0x158);
+	c.s16(g_roomWaypoints + 0x2C, 0x1FD);
+	c.s16(g_roomWaypoints + 0x2E, 0x16A);
 	c.s8(g_numObjects, 8);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	c.s16(g_walkSpeeds + 0x54, 0xF081);
@@ -12322,20 +12322,20 @@ void Room2CEnter(Ctx &c) {
 // procedure Room2DEnter   (2:27C3), derived by tools/derive_setup.py
 void Room2DEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 9);
-	c.s16(g_waypoints, 0x62);
-	c.s16(g_waypoints + 2, 0xD9);
-	c.s16(g_waypoints + 4, 0x96);
-	c.s16(g_waypoints + 6, 0x10D);
-	c.s16(g_waypoints + 8, 0xF9);
-	c.s16(g_waypoints + 0xA, 0x10D);
-	c.s16(g_waypoints + 0xC, 0x105);
-	c.s16(g_waypoints + 0xE, 0x119);
-	c.s16(g_waypoints + 0x10, 0x149);
-	c.s16(g_waypoints + 0x12, 0x119);
-	c.s16(g_waypoints + 0x14, 0x149);
-	c.s16(g_waypoints + 0x16, 0x146);
-	c.s16(g_waypoints + 0x18, 0x10F);
-	c.s16(g_waypoints + 0x1A, 0x14F);
+	c.s16(g_roomWaypoints, 0x62);
+	c.s16(g_roomWaypoints + 2, 0xD9);
+	c.s16(g_roomWaypoints + 4, 0x96);
+	c.s16(g_roomWaypoints + 6, 0x10D);
+	c.s16(g_roomWaypoints + 8, 0xF9);
+	c.s16(g_roomWaypoints + 0xA, 0x10D);
+	c.s16(g_roomWaypoints + 0xC, 0x105);
+	c.s16(g_roomWaypoints + 0xE, 0x119);
+	c.s16(g_roomWaypoints + 0x10, 0x149);
+	c.s16(g_roomWaypoints + 0x12, 0x119);
+	c.s16(g_roomWaypoints + 0x14, 0x149);
+	c.s16(g_roomWaypoints + 0x16, 0x146);
+	c.s16(g_roomWaypoints + 0x18, 0x10F);
+	c.s16(g_roomWaypoints + 0x1A, 0x14F);
 	c.s8(g_numObjects, 6);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R2D_WOLKENHEIM_INN, resource(4, 7971724), resource(14, 206013), resource(15, 38036));
@@ -12349,16 +12349,16 @@ void Room2DEnter(Ctx &c) {
 // procedure Room2EEnter   (2:2874), derived by tools/derive_setup.py
 void Room2EEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 7);
-	c.s16(g_waypoints, 0x12A);
-	c.s16(g_waypoints + 2, 0x133);
-	c.s16(g_waypoints + 4, 0x14F);
-	c.s16(g_waypoints + 6, 0x114);
-	c.s16(g_waypoints + 8, 0x1A7);
-	c.s16(g_waypoints + 0xA, 0x114);
-	c.s16(g_waypoints + 0xC, 0x22F);
-	c.s16(g_waypoints + 0xE, 0x11F);
-	c.s16(g_waypoints + 0x10, 0x117);
-	c.s16(g_waypoints + 0x12, 0x122);
+	c.s16(g_roomWaypoints, 0x12A);
+	c.s16(g_roomWaypoints + 2, 0x133);
+	c.s16(g_roomWaypoints + 4, 0x14F);
+	c.s16(g_roomWaypoints + 6, 0x114);
+	c.s16(g_roomWaypoints + 8, 0x1A7);
+	c.s16(g_roomWaypoints + 0xA, 0x114);
+	c.s16(g_roomWaypoints + 0xC, 0x22F);
+	c.s16(g_roomWaypoints + 0xE, 0x11F);
+	c.s16(g_roomWaypoints + 0x10, 0x117);
+	c.s16(g_roomWaypoints + 0x12, 0x122);
 	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R2E_INN_BACK_ROOM, resource(4, 8178621), resource(14, 216319), resource(15, 39064));
@@ -12370,8 +12370,8 @@ void Room2EEnter(Ctx &c) {
 // procedure Room2FEnter   (2:28F5), derived by tools/derive_setup.py
 void Room2FEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 3);
-	c.s16(g_waypoints, 0x237);
-	c.s16(g_waypoints + 2, 0xDF);
+	c.s16(g_roomWaypoints, 0x237);
+	c.s16(g_roomWaypoints + 2, 0xDF);
 	c.s8(g_numObjects, 5);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R2F_SHADY_MEN, resource(8, 1502301), resource(14, 171084), resource(15, 40092));
@@ -12384,28 +12384,28 @@ void Room2FEnter(Ctx &c) {
 // procedure Room30Enter   (2:2952), derived by tools/derive_setup.py
 void Room30Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 13);
-	c.s16(g_waypoints, 0xE6);
-	c.s16(g_waypoints + 2, 0x130);
-	c.s16(g_waypoints + 4, 0xE6);
-	c.s16(g_waypoints + 6, 0x122);
-	c.s16(g_waypoints + 8, 0x140);
-	c.s16(g_waypoints + 0xA, 0x122);
-	c.s16(g_waypoints + 0xC, 0x140);
-	c.s16(g_waypoints + 0xE, 0x130);
-	c.s16(g_waypoints + 0x10, 0x141);
-	c.s16(g_waypoints + 0x12, 0x174);
-	c.s16(g_waypoints + 0x14, 0x141);
-	c.s16(g_waypoints + 0x16, 0x164);
-	c.s16(g_waypoints + 0x18, 0x15F);
-	c.s16(g_waypoints + 0x1A, 0x149);
-	c.s16(g_waypoints + 0x1C, 0x18A);
-	c.s16(g_waypoints + 0x1E, 0x164);
-	c.s16(g_waypoints + 0x20, 0x19A);
-	c.s16(g_waypoints + 0x22, 0x156);
-	c.s16(g_waypoints + 0x24, 0x1EA);
-	c.s16(g_waypoints + 0x26, 0x15F);
-	c.s16(g_waypoints + 0x28, 0x216);
-	c.s16(g_waypoints + 0x2A, 0x166);
+	c.s16(g_roomWaypoints, 0xE6);
+	c.s16(g_roomWaypoints + 2, 0x130);
+	c.s16(g_roomWaypoints + 4, 0xE6);
+	c.s16(g_roomWaypoints + 6, 0x122);
+	c.s16(g_roomWaypoints + 8, 0x140);
+	c.s16(g_roomWaypoints + 0xA, 0x122);
+	c.s16(g_roomWaypoints + 0xC, 0x140);
+	c.s16(g_roomWaypoints + 0xE, 0x130);
+	c.s16(g_roomWaypoints + 0x10, 0x141);
+	c.s16(g_roomWaypoints + 0x12, 0x174);
+	c.s16(g_roomWaypoints + 0x14, 0x141);
+	c.s16(g_roomWaypoints + 0x16, 0x164);
+	c.s16(g_roomWaypoints + 0x18, 0x15F);
+	c.s16(g_roomWaypoints + 0x1A, 0x149);
+	c.s16(g_roomWaypoints + 0x1C, 0x18A);
+	c.s16(g_roomWaypoints + 0x1E, 0x164);
+	c.s16(g_roomWaypoints + 0x20, 0x19A);
+	c.s16(g_roomWaypoints + 0x22, 0x156);
+	c.s16(g_roomWaypoints + 0x24, 0x1EA);
+	c.s16(g_roomWaypoints + 0x26, 0x15F);
+	c.s16(g_roomWaypoints + 0x28, 0x216);
+	c.s16(g_roomWaypoints + 0x2A, 0x166);
 	c.s8(g_numObjects, 9);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R30_MULLOOH_RENTAL, resource(4, 8340500), resource(14, 270192), resource(15, 41120));
@@ -12422,16 +12422,16 @@ void Room30Enter(Ctx &c) {
 // procedure Room31Enter   (2:2A57), derived by tools/derive_setup.py
 void Room31Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 7);
-	c.s16(g_waypoints, 0x196);
-	c.s16(g_waypoints + 2, 0x17F);
-	c.s16(g_waypoints + 4, 0x196);
-	c.s16(g_waypoints + 6, 0x17D);
-	c.s16(g_waypoints + 8, 0x1E5);
-	c.s16(g_waypoints + 0xA, 0x18D);
-	c.s16(g_waypoints + 0xC, 0x207);
-	c.s16(g_waypoints + 0xE, 0x18D);
-	c.s16(g_waypoints + 0x10, 0x26C);
-	c.s16(g_waypoints + 0x12, 0x128);
+	c.s16(g_roomWaypoints, 0x196);
+	c.s16(g_roomWaypoints + 2, 0x17F);
+	c.s16(g_roomWaypoints + 4, 0x196);
+	c.s16(g_roomWaypoints + 6, 0x17D);
+	c.s16(g_roomWaypoints + 8, 0x1E5);
+	c.s16(g_roomWaypoints + 0xA, 0x18D);
+	c.s16(g_roomWaypoints + 0xC, 0x207);
+	c.s16(g_roomWaypoints + 0xE, 0x18D);
+	c.s16(g_roomWaypoints + 0x10, 0x26C);
+	c.s16(g_roomWaypoints + 0x12, 0x128);
 	c.s8(g_numObjects, 5);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R31_SOUTH_SEA_HARBOUR, resource(8, 1734616), resource(14, 162290), resource(15, 42148));
@@ -12444,24 +12444,24 @@ void Room31Enter(Ctx &c) {
 // procedure Room32Enter   (2:2AE4), derived by tools/derive_setup.py
 void Room32Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 11);
-	c.s16(g_waypoints, 0x103);
-	c.s16(g_waypoints + 2, 0x132);
-	c.s16(g_waypoints + 4, 0x103);
-	c.s16(g_waypoints + 6, 0x113);
-	c.s16(g_waypoints + 8, 0x110);
-	c.s16(g_waypoints + 0xA, 0x113);
-	c.s16(g_waypoints + 0xC, 0x131);
-	c.s16(g_waypoints + 0xE, 0x10C);
-	c.s16(g_waypoints + 0x10, 0x232);
-	c.s16(g_waypoints + 0x12, 0x132);
-	c.s16(g_waypoints + 0x14, 0x241);
-	c.s16(g_waypoints + 0x16, 0x123);
-	c.s16(g_waypoints + 0x18, 0x264);
-	c.s16(g_waypoints + 0x1A, 0x132);
-	c.s16(g_waypoints + 0x1C, 0x241);
-	c.s16(g_waypoints + 0x1E, 0xDF);
-	c.s16(g_waypoints + 0x20, 0x236);
-	c.s16(g_waypoints + 0x22, 0xD4);
+	c.s16(g_roomWaypoints, 0x103);
+	c.s16(g_roomWaypoints + 2, 0x132);
+	c.s16(g_roomWaypoints + 4, 0x103);
+	c.s16(g_roomWaypoints + 6, 0x113);
+	c.s16(g_roomWaypoints + 8, 0x110);
+	c.s16(g_roomWaypoints + 0xA, 0x113);
+	c.s16(g_roomWaypoints + 0xC, 0x131);
+	c.s16(g_roomWaypoints + 0xE, 0x10C);
+	c.s16(g_roomWaypoints + 0x10, 0x232);
+	c.s16(g_roomWaypoints + 0x12, 0x132);
+	c.s16(g_roomWaypoints + 0x14, 0x241);
+	c.s16(g_roomWaypoints + 0x16, 0x123);
+	c.s16(g_roomWaypoints + 0x18, 0x264);
+	c.s16(g_roomWaypoints + 0x1A, 0x132);
+	c.s16(g_roomWaypoints + 0x1C, 0x241);
+	c.s16(g_roomWaypoints + 0x1E, 0xDF);
+	c.s16(g_roomWaypoints + 0x20, 0x236);
+	c.s16(g_roomWaypoints + 0x22, 0xD4);
 	c.s8(g_numObjects, 5);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R32_DESERT_RUIN, resource(8, 1903987), resource(14, 151852), resource(15, 43176));
@@ -12475,10 +12475,10 @@ void Room32Enter(Ctx &c) {
 // procedure Room33Enter   (2:2BA8), derived by tools/derive_setup.py
 void Room33Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 4);
-	c.s16(g_waypoints, 0x70);
-	c.s16(g_waypoints + 2, 0x176);
-	c.s16(g_waypoints + 4, 0xEE);
-	c.s16(g_waypoints + 6, 0x176);
+	c.s16(g_roomWaypoints, 0x70);
+	c.s16(g_roomWaypoints + 2, 0x176);
+	c.s16(g_roomWaypoints + 4, 0xEE);
+	c.s16(g_roomWaypoints + 6, 0x176);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R33_DESERT_TEMPLE, resource(8, 2118118), resource(14, 143490), resource(15, 44204));
@@ -12490,14 +12490,14 @@ void Room33Enter(Ctx &c) {
 // procedure Room34Enter   (2:2C00), derived by tools/derive_setup.py
 void Room34Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 6);
-	c.s16(g_waypoints, 0x87);
-	c.s16(g_waypoints + 2, 0x18A);
-	c.s16(g_waypoints + 4, 0x51);
-	c.s16(g_waypoints + 6, 0x173);
-	c.s16(g_waypoints + 8, 0x12A);
-	c.s16(g_waypoints + 0xA, 0xE7);
-	c.s16(g_waypoints + 0xC, 0x11C);
-	c.s16(g_waypoints + 0xE, 0xF5);
+	c.s16(g_roomWaypoints, 0x87);
+	c.s16(g_roomWaypoints + 2, 0x18A);
+	c.s16(g_roomWaypoints + 4, 0x51);
+	c.s16(g_roomWaypoints + 6, 0x173);
+	c.s16(g_roomWaypoints + 8, 0x12A);
+	c.s16(g_roomWaypoints + 0xA, 0xE7);
+	c.s16(g_roomWaypoints + 0xC, 0x11C);
+	c.s16(g_roomWaypoints + 0xE, 0xF5);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R34_TEMPLE_INTERIOR, resource(8, 2323039), resource(14, 110138), resource(15, 45232));
@@ -12509,18 +12509,18 @@ void Room34Enter(Ctx &c) {
 // procedure Room35Enter   (2:2C70), derived by tools/derive_setup.py
 void Room35Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 8);
-	c.s16(g_waypoints, 0x8F);
-	c.s16(g_waypoints + 2, 0x15A);
-	c.s16(g_waypoints + 4, 0x8F);
-	c.s16(g_waypoints + 6, 0x185);
-	c.s16(g_waypoints + 8, 0x45);
-	c.s16(g_waypoints + 0xA, 0x156);
-	c.s16(g_waypoints + 0xC, 0x45);
-	c.s16(g_waypoints + 0xE, 0x163);
-	c.s16(g_waypoints + 0x10, 0x3E);
-	c.s16(g_waypoints + 0x12, 0x163);
-	c.s16(g_waypoints + 0x14, 0x45);
-	c.s16(g_waypoints + 0x16, 0x15B);
+	c.s16(g_roomWaypoints, 0x8F);
+	c.s16(g_roomWaypoints + 2, 0x15A);
+	c.s16(g_roomWaypoints + 4, 0x8F);
+	c.s16(g_roomWaypoints + 6, 0x185);
+	c.s16(g_roomWaypoints + 8, 0x45);
+	c.s16(g_roomWaypoints + 0xA, 0x156);
+	c.s16(g_roomWaypoints + 0xC, 0x45);
+	c.s16(g_roomWaypoints + 0xE, 0x163);
+	c.s16(g_roomWaypoints + 0x10, 0x3E);
+	c.s16(g_roomWaypoints + 0x12, 0x163);
+	c.s16(g_roomWaypoints + 0x14, 0x45);
+	c.s16(g_roomWaypoints + 0x16, 0x15B);
 	c.s8(g_numObjects, 6);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R35_WATERFALL, resource(8, 2546782), resource(14, 135102), resource(15, 46260));
@@ -12535,16 +12535,16 @@ void Room35Enter(Ctx &c) {
 // procedure Room36Enter   (2:2D1C), derived by tools/derive_setup.py
 void Room36Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 7);
-	c.s16(g_waypoints, 0xF3);
-	c.s16(g_waypoints + 2, 0x116);
-	c.s16(g_waypoints + 4, 0x10C);
-	c.s16(g_waypoints + 6, 0x110);
-	c.s16(g_waypoints + 8, 0x115);
-	c.s16(g_waypoints + 0xA, 0x110);
-	c.s16(g_waypoints + 0xC, 0x115);
-	c.s16(g_waypoints + 0xE, 0x17D);
-	c.s16(g_waypoints + 0x10, 0x1B9);
-	c.s16(g_waypoints + 0x12, 0x17D);
+	c.s16(g_roomWaypoints, 0xF3);
+	c.s16(g_roomWaypoints + 2, 0x116);
+	c.s16(g_roomWaypoints + 4, 0x10C);
+	c.s16(g_roomWaypoints + 6, 0x110);
+	c.s16(g_roomWaypoints + 8, 0x115);
+	c.s16(g_roomWaypoints + 0xA, 0x110);
+	c.s16(g_roomWaypoints + 0xC, 0x115);
+	c.s16(g_roomWaypoints + 0xE, 0x17D);
+	c.s16(g_roomWaypoints + 0x10, 0x1B9);
+	c.s16(g_roomWaypoints + 0x12, 0x17D);
 	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R36_LAKE_SHORE, resource(8, 2727437), resource(14, 126614), resource(15, 47288));
@@ -12569,8 +12569,8 @@ void Room37Enter(Ctx &c) {
 // procedure Room39Enter   (2:2DFA), derived by tools/derive_setup.py
 void Room39Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 3);
-	c.s16(g_waypoints, 0xB6);
-	c.s16(g_waypoints + 2, 0x146);
+	c.s16(g_roomWaypoints, 0xB6);
+	c.s16(g_roomWaypoints + 2, 0x146);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R39_PYRAMID_PORTAL, resource(8, 3155716), resource(14, 118388), resource(15, 49344));
@@ -12581,34 +12581,34 @@ void Room39Enter(Ctx &c) {
 // procedure Room3AEnter   (2:2E3F), derived by tools/derive_setup.py
 void Room3AEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 16);
-	c.s16(g_waypoints, 0x251);
-	c.s16(g_waypoints + 2, 0xCA);
-	c.s16(g_waypoints + 4, 0x240);
-	c.s16(g_waypoints + 6, 0xDB);
-	c.s16(g_waypoints + 8, 0x1DD);
-	c.s16(g_waypoints + 0xA, 0xAE);
-	c.s16(g_waypoints + 0xC, 0x20A);
-	c.s16(g_waypoints + 0xE, 0xDB);
-	c.s16(g_waypoints + 0x10, 0x260);
-	c.s16(g_waypoints + 0x12, 0x12D);
-	c.s16(g_waypoints + 0x14, 0x204);
-	c.s16(g_waypoints + 0x16, 0x189);
-	c.s16(g_waypoints + 0x18, 0x1E9);
-	c.s16(g_waypoints + 0x1A, 0x189);
-	c.s16(g_waypoints + 0x1C, 0x122);
-	c.s16(g_waypoints + 0x1E, 0x182);
-	c.s16(g_waypoints + 0x20, 0x122);
-	c.s16(g_waypoints + 0x22, 0x136);
-	c.s16(g_waypoints + 0x24, 0xA5);
-	c.s16(g_waypoints + 0x26, 0x189);
-	c.s16(g_waypoints + 0x28, 0xB);
-	c.s16(g_waypoints + 0x2A, 0x189);
-	c.s16(g_waypoints + 0x2C, 0xB);
-	c.s16(g_waypoints + 0x2E, 0x179);
-	c.s16(g_waypoints + 0x30, 0x6A);
-	c.s16(g_waypoints + 0x32, 0x14E);
-	c.s16(g_waypoints + 0x34, 0xE);
-	c.s16(g_waypoints + 0x36, 0xF2);
+	c.s16(g_roomWaypoints, 0x251);
+	c.s16(g_roomWaypoints + 2, 0xCA);
+	c.s16(g_roomWaypoints + 4, 0x240);
+	c.s16(g_roomWaypoints + 6, 0xDB);
+	c.s16(g_roomWaypoints + 8, 0x1DD);
+	c.s16(g_roomWaypoints + 0xA, 0xAE);
+	c.s16(g_roomWaypoints + 0xC, 0x20A);
+	c.s16(g_roomWaypoints + 0xE, 0xDB);
+	c.s16(g_roomWaypoints + 0x10, 0x260);
+	c.s16(g_roomWaypoints + 0x12, 0x12D);
+	c.s16(g_roomWaypoints + 0x14, 0x204);
+	c.s16(g_roomWaypoints + 0x16, 0x189);
+	c.s16(g_roomWaypoints + 0x18, 0x1E9);
+	c.s16(g_roomWaypoints + 0x1A, 0x189);
+	c.s16(g_roomWaypoints + 0x1C, 0x122);
+	c.s16(g_roomWaypoints + 0x1E, 0x182);
+	c.s16(g_roomWaypoints + 0x20, 0x122);
+	c.s16(g_roomWaypoints + 0x22, 0x136);
+	c.s16(g_roomWaypoints + 0x24, 0xA5);
+	c.s16(g_roomWaypoints + 0x26, 0x189);
+	c.s16(g_roomWaypoints + 0x28, 0xB);
+	c.s16(g_roomWaypoints + 0x2A, 0x189);
+	c.s16(g_roomWaypoints + 0x2C, 0xB);
+	c.s16(g_roomWaypoints + 0x2E, 0x179);
+	c.s16(g_roomWaypoints + 0x30, 0x6A);
+	c.s16(g_roomWaypoints + 0x32, 0x14E);
+	c.s16(g_roomWaypoints + 0x34, 0xE);
+	c.s16(g_roomWaypoints + 0x36, 0xF2);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R3A_PYRAMID_HALL, resource(8, 3378401), resource(14, 100182), resource(15, 50372));
@@ -12655,12 +12655,12 @@ void Room3AEnter(Ctx &c) {
 // procedure Room3CaEnter   (2:305C), derived by tools/derive_setup.py
 void Room3CaEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 5);
-	c.s16(g_waypoints, 0x88);
-	c.s16(g_waypoints + 2, 0x13D);
-	c.s16(g_waypoints + 4, 0x121);
-	c.s16(g_waypoints + 6, 0x132);
-	c.s16(g_waypoints + 8, 0x183);
-	c.s16(g_waypoints + 0xA, 0x144);
+	c.s16(g_roomWaypoints, 0x88);
+	c.s16(g_roomWaypoints + 2, 0x13D);
+	c.s16(g_roomWaypoints + 4, 0x121);
+	c.s16(g_roomWaypoints + 6, 0x132);
+	c.s16(g_roomWaypoints + 8, 0x183);
+	c.s16(g_roomWaypoints + 0xA, 0x144);
 	c.s8(g_numObjects, 5);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R3C_NOTICE_BOARD, resource(8, 3802817), resource(14, 92072), resource(15, 51400));
@@ -12674,12 +12674,12 @@ void Room3CaEnter(Ctx &c) {
 // procedure Room3CbEnter   (2:2FF8), derived by tools/derive_setup.py
 void Room3CbEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 5);
-	c.s16(g_waypoints, 0x88);
-	c.s16(g_waypoints + 2, 0x13D);
-	c.s16(g_waypoints + 4, 0x121);
-	c.s16(g_waypoints + 6, 0x132);
-	c.s16(g_waypoints + 8, 0x183);
-	c.s16(g_waypoints + 0xA, 0x144);
+	c.s16(g_roomWaypoints, 0x88);
+	c.s16(g_roomWaypoints + 2, 0x13D);
+	c.s16(g_roomWaypoints + 4, 0x121);
+	c.s16(g_roomWaypoints + 6, 0x132);
+	c.s16(g_roomWaypoints + 8, 0x183);
+	c.s16(g_roomWaypoints + 0xA, 0x144);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R3C_NOTICE_BOARD, resource(8, 3612956), resource(14, 92072), resource(15, 51400));
@@ -12691,10 +12691,10 @@ void Room3CbEnter(Ctx &c) {
 // procedure Room3DEnter   (2:30D8), derived by tools/derive_setup.py
 void Room3DEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 4);
-	c.s16(g_waypoints, 0x1C7);
-	c.s16(g_waypoints + 2, 0x13A);
-	c.s16(g_waypoints + 4, 0x22D);
-	c.s16(g_waypoints + 6, 0x13A);
+	c.s16(g_roomWaypoints, 0x1C7);
+	c.s16(g_roomWaypoints + 2, 0x13A);
+	c.s16(g_roomWaypoints + 4, 0x22D);
+	c.s16(g_roomWaypoints + 6, 0x13A);
 	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R3D_NUT_STORE, resource(8, 8320157), resource(14, 8026), resource(15, 52428));
@@ -12734,12 +12734,12 @@ void Room27Enter(Ctx &c) {
 	c.s8(g_heroNumFrames, c.g8(g_objects + obj::NUM_FRAMES));
 	c.s8(g_hero + 2, 3);
 	c.s8(g_numWaypoints, 5);
-	c.s16(g_waypoints, 0x1B0);
-	c.s16(g_waypoints + 2, 0xDE);
-	c.s16(g_waypoints + 4, 0x175);
-	c.s16(g_waypoints + 6, 0x10A);
-	c.s16(g_waypoints + 8, 0x10D);
-	c.s16(g_waypoints + 0xA, 0x122);
+	c.s16(g_roomWaypoints, 0x1B0);
+	c.s16(g_roomWaypoints + 2, 0xDE);
+	c.s16(g_roomWaypoints + 4, 0x175);
+	c.s16(g_roomWaypoints + 6, 0x10A);
+	c.s16(g_roomWaypoints + 8, 0x10D);
+	c.s16(g_roomWaypoints + 0xA, 0x122);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R27_CAVE_BUSH, resource(4, 6805244), resource(14, 296982), resource(15, 31868));
