@@ -128,7 +128,7 @@ void ClearStatusLine(Ctx &c) {
 // procedure AnimateObjects   (22:33DA)
 // Advances the object animations, last object first. Mode (+3):
 //   5  play frames forward once     10  play frames backward once
-//   15 sequence from table 0xE539   8   random frame
+//   15 sequence g_frameSequence    8   random frame
 //   1  loop with sounds             2   loop started at random, with sounds
 //   17 sequence (table 0xDB5F + n*0x50) started at random
 //   4  speech text: count down the display time, then remove it
@@ -187,7 +187,7 @@ void AnimateObjects(Ctx &c) {
 				dirty();
 				uint8_t pos = (uint8_t)(c.rb(o, 0x367) + 1);
 				c.wb(o, 0x367, pos);
-				uint8_t v = c.g8((uint16_t)(0xE539 + pos));
+				uint8_t v = c.g8((uint16_t)(g_frameSequence - 1 + pos)); // index from 1
 				if (v == 0)
 					c.wb(o, 0x352, 0);
 				else
@@ -467,7 +467,9 @@ void HeroWalkUpdate(Ctx &c) {
 	}
 	if (c.g8(g_heroWalking) == 0)
 		return;
-	static const uint16_t stepTables[4] = {0, 0xE4D4, 0xE4A4, 0xE504};
+	// element 0 of the g_walkSpeeds row of each direction class (rows of 8
+	// Real48 indexed by the scale from 1; class 1 uses row 2, class 2 row 1)
+	static const uint16_t stepTables[4] = {0, g_walkSpeeds + 0x30 - 6, g_walkSpeeds - 6, g_walkSpeeds + 0x60 - 6};
 	for (int cls = 1; cls <= 3; cls++)
 		if (c.g8(g_dirClass) == cls) {
 			uint16_t t = (uint16_t)(stepTables[cls] + c.g8(g_heroScale) * 6); // g_heroScale
