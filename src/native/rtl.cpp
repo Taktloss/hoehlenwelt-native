@@ -3,6 +3,7 @@
 // original leaves them, checked by the verifier like everything else.
 #include "globals.h"
 #include "native.h"
+#include "game.h"
 
 namespace native {
 namespace {
@@ -187,7 +188,7 @@ void Intr(Ctx &c) {
 	};
 	// the DS the original runs with: its code segment alias, unless the
 	// record holds a valid selector
-	uint16_t dsAlias = (uint16_t)(c.m.segSel[9] + c.g16(g_randSeed + 2));
+	uint16_t dsAlias = (uint16_t)(c.m.segSel[9] + c.g16(g_selectorInc));
 	uint16_t es = valid(f[8]) ? f[8] : c.cpu.s[S_ES].sel;
 	uint16_t ds = valid(f[7]) ? f[7] : dsAlias;
 	Regs r{f[0], f[1], f[2], f[3], f[5], f[6], es};
@@ -196,7 +197,7 @@ void Intr(Ctx &c) {
 	// unchanged): those of "add ax, [0x12A]" computing the alias, ZF from the
 	// last verr (on the record's DS)
 	{
-		uint16_t a1 = c.m.segSel[9], a2 = c.g16(g_randSeed + 2);
+		uint16_t a1 = c.m.segSel[9], a2 = c.g16(g_selectorInc);
 		uint32_t sum = (uint32_t)a1 + a2;
 		uint16_t res = (uint16_t)sum;
 		uint8_t lo = (uint8_t)res;
@@ -238,8 +239,8 @@ uint16_t fixup(Ctx &c, uint16_t off) {
 void SysInit(Ctx &c) {
 	const uint16_t cs = c.m.segSel[25], dg = c.m.segSel[26];
 	Regs r = c.entryRegs();
-	c.s16(0x122, r.es); // PSP selector
-	c.s16(0x10A, r.di);
+	c.s16(g_prefixSeg, r.es); // PSP selector
+	c.s16(g_startDI, r.di);
 	uint16_t sp = (uint16_t)(c.cpu.sp() + 4);
 	c.ww(c.ss(0xA), 0, 0x10);
 	c.ww(c.ss(0xC), 0, sp);
@@ -247,13 +248,13 @@ void SysInit(Ctx &c) {
 	c.cpu.set16(R_BP, 0); // xor bp, bp: the main program's frame chain ends here
 	r.ax = 0x400; // DPMI version: CL = processor type
 	c.intRegs(0x31, r);
-	c.s8(0x134, (uint8_t)((uint8_t)r.cx - 1));
+	c.s8(g_test8086, (uint8_t)((uint8_t)r.cx - 1));
 	r.cx = (uint16_t)((r.cx & 0xFF00) | (uint8_t)((uint8_t)r.cx - 1));
-	c.s16(g_randSeed + 2, fixup(c, 0x39)); // __AHINCR
-	c.s16(0x12C, fixup(c, 0x3F)); // __0000H
+	c.s16(g_selectorInc, fixup(c, 0x39)); // __AHINCR
+	c.s16(g_seg0000, fixup(c, 0x3F)); // __0000H
 	c.s16(g_windowSel, fixup(c, 0x45)); // __A000H
-	c.s16(0x130, fixup(c, 0x4B)); // __B000H
-	c.s16(0x132, fixup(c, 0x51)); // __B800H
+	c.s16(g_segB000, fixup(c, 0x4B)); // __B000H
+	c.s16(g_segB800, fixup(c, 0x51)); // __B800H
 	// save 21 real mode interrupt vectors (table at cs:0242: AL, vector)
 	uint16_t di = 0xFE5E, si = 0x242;
 	for (int k = 0x15; k > 0; k--) {
@@ -273,10 +274,10 @@ void SysInit(Ctx &c) {
 	r.di = di;
 	uint16_t es = (uint16_t)(cs + fixup(c, 0x75));
 	r.ax = es;
-	c.ww(P(es, 2), 0, c.g16(0xFE72));
-	c.ww(P(es, 4), 0, c.g16(0xFE74));
+	c.ww(P(es, 2), 0, c.g16(g_savedIntVecs + 0x14));
+	c.ww(P(es, 4), 0, c.g16(g_savedIntVecs + 0x16));
 	r.es = es;
-	r.ax = c.g16(0xFE74);
+	r.ax = c.g16(g_savedIntVecs + 0x16);
 	auto dpmi = [&](uint16_t ax, uint8_t bl, uint16_t dx) {
 		r.ax = ax;
 		r.bx = (uint16_t)((r.bx & 0xFF00) | bl);
@@ -311,8 +312,8 @@ void SysInit(Ctx &c) {
 	c.callFar(25, 0x0670, Args().w(dg).w(0xFC5E));                 // SYS_ResetText
 	c.callFar(25, 0x05F2, Args().w(dg).w(0xFD5E).w(cs).w(0x26C));
 	c.callFar(25, 0x0675, Args().w(dg).w(0xFD5E)); // SYS_RewriteText
-	c.s16(0x118, 0x11C); // ExitProc := the System unit's exit procedure
-	c.s16(0x11A, cs);
+	c.s16(g_exitProc, 0x11C); // ExitProc := the System unit's exit procedure
+	c.s16(g_exitProc + 2, cs);
 	c.cpu.loadSeg(S_DS, dg);
 	c.bpOut = 0;
 }
@@ -321,7 +322,7 @@ void SysInit(Ctx &c) {
 // ExitProc before it runs and may install the next one
 void ExitChain(Ctx &c) {
 	for (;;) {
-		uint16_t off = c.g16(0x118), seg = c.g16(0x11A);
+		uint16_t off = c.g16(g_exitProc), seg = c.g16(g_exitProc + 2);
 		c.cpu.set16(R_BX, off);
 		c.cpu.loadSeg(S_ES, seg);
 		c.cpu.set16(R_AX, seg);
@@ -329,8 +330,8 @@ void ExitChain(Ctx &c) {
 			c.cpu.flags |= F_ZF;
 			return;
 		}
-		c.s16(0x118, 0);
-		c.s16(0x11A, 0);
+		c.s16(g_exitProc, 0);
+		c.s16(g_exitProc + 2, 0);
 		c.s16(g_inOutRes, 0); // InOutRes
 		c.cpu.set16(R_AX, 0x2E3);
 		c.callFarPtr(P(seg, off));
@@ -341,29 +342,29 @@ void ExitChain(Ctx &c) {
 // SSSS:OOOO." when ErrorAddr is set, then DOS function 4Ch
 void SysHalt(Ctx &c) {
 	c.cpu.loadSeg(S_DS, c.m.segSel[26]);
-	c.s16(0x11C, c.cpu.ax());
-	c.s16(0x11E, 0); // ErrorAddr
-	c.s16(0x120, 0);
-	if (c.g16(0x122))
+	c.s16(g_exitCode, c.cpu.ax());
+	c.s16(g_errorAddr, 0); // ErrorAddr
+	c.s16(g_errorAddr + 2, 0);
+	if (c.g16(g_prefixSeg))
 		ExitChain(c);
 	Regs r = c.entryRegs();
-	if (c.g16(0x11E) | c.g16(0x120)) {
+	if (c.g16(g_errorAddr) | c.g16(g_errorAddr + 2)) {
 		r.cx = 10;
-		r.ax = c.g8(0x11C);
+		r.ax = c.g8(g_exitCode);
 		r.bx = 0x149;
 		c.callRegs(25, 0x0301, false, r); // the number into the message
 		r.cx = 0x10;
-		r.ax = c.g16(0x120);
+		r.ax = c.g16(g_errorAddr + 2);
 		r.bx = 0x151;
 		c.callRegs(25, 0x0301, false, r);
-		r.ax = c.g16(0x11E);
+		r.ax = c.g16(g_errorAddr);
 		r.bx = 0x156;
 		c.callRegs(25, 0x0301, false, r);
 		r.ax = (uint16_t)((r.ax & 0xFF) | 0x900);
 		r.dx = 0x138;
 		c.intRegs(0x21, r);
 	}
-	r.ax = (uint16_t)(0x4C00 | c.g8(0x11C));
+	r.ax = (uint16_t)(0x4C00 | c.g8(g_exitCode));
 	c.intRegs(0x21, r); // terminates
 }
 

@@ -13,33 +13,33 @@ constexpr uint16_t BAND_SIZE = 64000;
 // text renderer parameters for the status line (used by the text drawing
 // functions that are still original code)
 void statusTextSetup(Ctx &c) {
-	c.s16(g_objects + 0xDA8, c.g16(0xFB58));
-	uint16_t x = (uint16_t)(0x140 - (c.g16(0xFB58) >> 1) + c.g8(g_statusLine));
-	c.s16(g_objects + 0xDAB, x);
-	c.s8(g_objects + 0xDAA, 0x12);
-	c.s8(g_objects + 0xA66, 1);
-	c.s8(g_objects + 0xDA5, 1);
-	c.s8(g_objects + 0xDA7, 0);
-	c.s8(g_objects + 0xA67, 0);
-	c.s16(g_objects + 0xC99, (uint16_t)(c.g8(g_statusLine) * 0x144));
-	c.s16(g_objects + 0xDAF, 0);
-	c.s16(g_objects + 0xDB1, 0);
-	c.s16(g_objects + 0xDB3, 1);
-	c.s8(g_objects + 0xA68, 6);
-	c.s8(g_objects + 0xDB8, 0);
-	c.s16(g_objects + 0xDB5, c.g16(0xFB64));
-	c.s8(g_objects + 0xDC1, 0x7B);
-	c.s32(g_objects + 0xA6D, c.g32(0xFB08));
-	c.s32(g_objects + 0xA71, c.g32(0xFB0C));
-	c.s16(g_objects + 0xDA8, c.g16(0xFB42));
+	c.s16(g_objects + 3 * obj::SIZE + obj::WIDTH, c.g16(g_statusWidth));
+	uint16_t x = (uint16_t)(0x140 - (c.g16(g_statusWidth) >> 1) + c.g8(g_statusLine));
+	c.s16(g_objects + 3 * obj::SIZE + obj::X, x);
+	c.s8(g_objects + 3 * obj::SIZE + obj::HEIGHT, 0x12);
+	c.s8(g_objects + 3 * obj::SIZE + obj::CHANGED, 1);
+	c.s8(g_objects + 3 * obj::SIZE + obj::FRAME, 1);
+	c.s8(g_objects + 3 * obj::SIZE + obj::DEPTH, 0);
+	c.s8(g_objects + 3 * obj::SIZE + obj::LAYER, 0);
+	c.s16(g_objects + 3 * obj::SIZE + 0x234, (uint16_t)(c.g8(g_statusLine) * 0x144));
+	c.s16(g_objects + 3 * obj::SIZE + obj::ORIGIN, 0);
+	c.s16(g_objects + 3 * obj::SIZE + obj::ORIGIN + 2, 0);
+	c.s16(g_objects + 3 * obj::SIZE + obj::PERIOD, 1);
+	c.s8(g_objects + 3 * obj::SIZE + obj::MODE, 6);
+	c.s8(g_objects + 3 * obj::SIZE + obj::EXTRA, 0);
+	c.s16(g_objects + 3 * obj::SIZE + obj::CHANCE, c.g16(g_statusSaveInset));
+	c.s8(g_objects + 3 * obj::SIZE + obj::MASKED, 0x7B);
+	c.s32(g_objects + 3 * obj::SIZE + obj::POS, c.g32(g_statusSavePos));
+	c.s32(g_objects + 3 * obj::SIZE + obj::FRAMES, c.g32(g_statusSaveFrame));
+	c.s16(g_objects + 3 * obj::SIZE + obj::WIDTH, c.g16(g_statusSaveWidth));
 }
 
 void statusTextPos(Ctx &c) {
-	uint32_t v = (uint32_t)(int32_t)(int16_t)c.g16(g_objects + 0xDAB) + 0x3B100;
-	c.s32(g_objects + 0xA6D, v);
-	c.s32(g_objects + 0xA71, v);
-	c.s16(g_objects + 0xDA8, c.g16(0xFB58));
-	c.s16(g_objects + 0xDB3, 1);
+	uint32_t v = (uint32_t)(int32_t)(int16_t)c.g16(g_objects + 3 * obj::SIZE + obj::X) + 0x3B100;
+	c.s32(g_objects + 3 * obj::SIZE + obj::POS, v);
+	c.s32(g_objects + 3 * obj::SIZE + obj::FRAMES, v);
+	c.s16(g_objects + 3 * obj::SIZE + obj::WIDTH, c.g16(g_statusWidth));
+	c.s16(g_objects + 3 * obj::SIZE + obj::PERIOD, 1);
 }
 
 // ---- draw list ----------------------------------------------------------
@@ -173,7 +173,7 @@ void RenderFrame(Ctx &c) {
 	c.callFar(24, 0x2832); // restore backgrounds
 	if (c.g8(g_statusPending)) {
 		statusTextPos(c);
-		c.s16(g_objects + 0xDB5, (uint16_t)(c.g8(g_statusLine) - 1));
+		c.s16(g_objects + 3 * obj::SIZE + obj::CHANCE, (uint16_t)(c.g8(g_statusLine) - 1));
 	}
 	c.callFar(24, 0x28B0); // draw objects
 
@@ -234,11 +234,11 @@ void RenderFrame(Ctx &c) {
 				nextBand(base, di);
 		}
 	}
-	if (c.g8(g_statusPending) && c.g16(g_objects + 0xDA8) < c.g16(0xFB42)) {
-		c.s32(g_objects + 0xA6D, c.g32(0xFB08));
-		c.s32(g_objects + 0xA71, c.g32(0xFB0C));
-		c.s16(g_objects + 0xDA8, c.g16(0xFB42));
-		c.s16(g_objects + 0xDB5, c.g16(0xFB64));
+	if (c.g8(g_statusPending) && c.g16(g_objects + 3 * obj::SIZE + obj::WIDTH) < c.g16(g_statusSaveWidth)) {
+		c.s32(g_objects + 3 * obj::SIZE + obj::POS, c.g32(g_statusSavePos));
+		c.s32(g_objects + 3 * obj::SIZE + obj::FRAMES, c.g32(g_statusSaveFrame));
+		c.s16(g_objects + 3 * obj::SIZE + obj::WIDTH, c.g16(g_statusSaveWidth));
+		c.s16(g_objects + 3 * obj::SIZE + obj::CHANCE, c.g16(g_statusSaveInset));
 	}
 	c.callFar(24, 0x2871); // copy the rectangles to the screen
 	{
@@ -263,8 +263,8 @@ void RenderFrame(Ctx &c) {
 	c.s8(g_cursorVisible, 1);
 	if (c.g8(g_statusPending)) {
 		statusTextPos(c);
-		c.s8(g_objects + 0xA66, 0);
-		c.s16(g_objects + 0xDB5, (uint16_t)(c.g8(g_statusLine) - 1));
+		c.s8(g_objects + 3 * obj::SIZE + obj::CHANGED, 0);
+		c.s16(g_objects + 3 * obj::SIZE + obj::CHANCE, (uint16_t)(c.g8(g_statusLine) - 1));
 		c.s8(g_statusPending, 0);
 	}
 }

@@ -12727,11 +12727,11 @@ void Room27Enter(Ctx &c) {
 	spriteSetLoad(c, c.ds(g_objects), resource(1, 1406791), 0x77);
 	for (int i = 0x1; i <= 0x88; i++) // far pointers
 		c.s32(0x3D2D + 4 * i, c.g32(0x363F + 4 * i));
-	c.s16(g_heroWidth, c.g16(g_objects + 0x343));
-	c.s8(g_hero + 0x345, c.g8(g_objects + 0x345));
-	c.s8(g_hero + 0x35C, 1);
+	c.s16(g_heroWidth, c.g16(g_objects + obj::WIDTH));
+	c.s8(g_hero + obj::HEIGHT, c.g8(g_objects + obj::HEIGHT));
+	c.s8(g_hero + obj::MASKED, 1);
 	c.s8(g_hero + 3, 255);
-	c.s8(g_heroNumFrames, c.g8(g_objects + 0x341));
+	c.s8(g_heroNumFrames, c.g8(g_objects + obj::NUM_FRAMES));
 	c.s8(g_hero + 2, 3);
 	c.s8(g_numWaypoints, 5);
 	c.s16(g_waypoints, 0x1B0);
@@ -12805,11 +12805,11 @@ void Room27Enter(Ctx &c) {
 	spriteSetLoad(c, c.ds(g_objects), resource(7, 638690), 0xFF87);
 	for (int i = 0x1; i <= 0x88; i++) // far pointers
 		c.s32(0x3D2D + 4 * i, c.g32(0x363F + 4 * i));
-	c.s16(g_heroWidth, c.g16(g_objects + 0x343));
-	c.s8(g_hero + 0x345, c.g8(g_objects + 0x345));
-	c.s8(g_hero + 0x35C, 1);
+	c.s16(g_heroWidth, c.g16(g_objects + obj::WIDTH));
+	c.s8(g_hero + obj::HEIGHT, c.g8(g_objects + obj::HEIGHT));
+	c.s8(g_hero + obj::MASKED, 1);
 	c.s8(g_hero + 3, 255);
-	c.s8(g_heroNumFrames, c.g8(g_objects + 0x341));
+	c.s8(g_heroNumFrames, c.g8(g_objects + obj::NUM_FRAMES));
 	c.s8(g_hero + 2, 3);
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 }
@@ -12818,7 +12818,7 @@ void Room27Enter(Ctx &c) {
 // Enters the room g_room (FC0C); 0A 0F 20 25 3C have flag-dependent variants.
 void RunCurrentRoom(Ctx &c) {
 	uint8_t room = c.g8(g_room);
-	c.s8(0xFC08, room); // last room entered
+	c.s8(g_lastEnteredRoom, room); // last room entered
 	switch (room) {
 	case room::R01_SPACESHIP_COCKPIT:
 		c.callFar(2, 0x0002);

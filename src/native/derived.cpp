@@ -110,9 +110,9 @@ void Room20aObjects(Ctx &c) {
 		c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		c.s8(g_objects + 0xDDE, 255);
-		c.s8(g_objects + 0x1155, 255);
-		c.s8(g_objects + 0x14CC, 255);
+		c.s8(g_objects + 4 * obj::SIZE + obj::LAYER, 255);
+		c.s8(g_objects + 5 * obj::SIZE + obj::LAYER, 255);
+		c.s8(g_objects + 6 * obj::SIZE + obj::LAYER, 255);
 		if (c.g8(g_firstRoom)) {
 			if (c.g8(g_musicType) != 1) {
 				if (c.g8(g_musicType) != 3) {
@@ -413,10 +413,10 @@ void Room01Objects(Ctx &c) {
 	}
 	defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::TAKE, 0x0}}, codeStr(c, SEG, 0x0086), 0x1E, 0x1, {0x1D, 0xAF, 0x22, 0xB5}, (!c.g8(g_flags + flag::ROOM1_LOCKER_CLOSED) && c.g8(g_flags + flag::ROOM1_OXYGEN_CARTRIDGE_IN_LOCKER)), {0x2F, 0x110}, 0x66); // "Sauerstoffpatrone"
 	if (!c.g8(g_flags + flag::ROOM1_KEY_IN_SWITCH_LOCK)) {
-		c.s8(g_objects + 0xDDE, 255);
-		c.s8(g_objects + 0x1155, 255);
-		c.s8(g_objects + 0x14CC, 255);
-		c.s8(g_objects + 0x1843, 255);
+		c.s8(g_objects + 4 * obj::SIZE + obj::LAYER, 255);
+		c.s8(g_objects + 5 * obj::SIZE + obj::LAYER, 255);
+		c.s8(g_objects + 6 * obj::SIZE + obj::LAYER, 255);
+		c.s8(g_objects + 7 * obj::SIZE + obj::LAYER, 255);
 	}
 	c.s16(g_depthBands, 0x3E7);
 	c.s16(g_depthBands + 4, 0x140);
@@ -7399,7 +7399,7 @@ void FreeRoom(Ctx &c) {
 	}
 	c.s8(g_labelObj + 1, 0);
 	c.s8(g_labelObj + 2, 255);
-	c.callFar(9, 0x3EF6, Args().w(c.g16(g_objects + 0xA77)).w(c.g16(g_objects + 0xA75))); // MemFree
+	c.callFar(9, 0x3EF6, Args().w(c.g16(g_objects + 3 * obj::SIZE + obj::FRAMES + 6)).w(c.g16(g_objects + 3 * obj::SIZE + obj::FRAMES + 4))); // MemFree
 }
 
 // procedure ChapterScreen   (22:9720), derived by tools/derive_setup.py
