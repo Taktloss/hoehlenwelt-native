@@ -6697,8 +6697,8 @@ void Room35Action(Ctx &c) {
 		case 0x12: // Susi
 			seqSetup1(c, {0xF, 0xD3}, resource(9, 2596202), 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
 			seqAfterStates(c, {0x5, 0x1}, {0x6, 0x0}, {0x2, 0x0});
-			c.s8(g_itemNames + 0x938, 0);
-			c.s8(g_itemNames + 0x93D, 0);
+			c.s8(itemOff(item::PELLETS) + item::VERBS + 1, 0);
+			c.s8(itemOff(item::PELLETS) + item::VERB_ARGS + 1, 0);
 			c.callFar(22, 0x0508, Args()); // HotspotsEnable
 			c.s8(g_flags + flag::FLYING_ON_SUSI, 1);
 			c.s8(g_seqNoCursor, 1);
@@ -6711,8 +6711,8 @@ void Room35Action(Ctx &c) {
 		switch (act) {
 		case 0x14: // See
 			seqSetup2(c, {0xDB, 0xC6}, {0x141, 0xC8}, resource(9, 3455857), resource(9, 3531498), 0x4, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
-			c.s8(g_itemNames + 0x938, 0);
-			c.s8(g_itemNames + 0x93D, 0);
+			c.s8(itemOff(item::PELLETS) + item::VERBS + 1, 0);
+			c.s8(itemOff(item::PELLETS) + item::VERB_ARGS + 1, 0);
 			c.callFar(22, 0x0508, Args()); // HotspotsEnable
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R36_LAKE_SHORE);
@@ -6861,8 +6861,8 @@ void Room36Action(Ctx &c) {
 		case 0x13: // Ufer
 			if (!c.g8(g_flags + flag::ROOM36_HERO_IN_LAKE)) {
 				if (!c.g8(g_flags + flag::ROOM36_HERO_ON_FAR_SHORE)) {
-					c.s8(g_itemNames + 0x3F0, 0);
-					c.s8(g_itemNames + 0x3F5, 0);
+					c.s8(itemOff(item::DRAGON_FIRE) + item::VERBS + 2, 0);
+					c.s8(itemOff(item::DRAGON_FIRE) + item::VERB_ARGS + 2, 0);
 					c.callFar(22, 0x0508, Args()); // HotspotsEnable
 					if (c.g8(g_flags + flag::ROOM36_BUSHES_CLEARED)) {
 						seqSetup2(c, {0x107, 0xCB}, {0x1, 0xC6}, resource(11, 1931890), resource(11, 2374447), 0x5, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
@@ -6881,8 +6881,8 @@ void Room36Action(Ctx &c) {
 				if (!c.g8(g_flags + flag::ROOM36_HERO_ON_FAR_SHORE)) {
 					seqSetup1(c, {0x93, 0xC3}, resource(9, 4086035), 0x5, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
 					setObjectStates(c, {0x4, 0x1, 0x1}, {0x0, 0x0, 0x0}, {0x0, 0x0, 0x0});
-					c.s8(g_itemNames + 0x3F0, 17);
-					c.s8(g_itemNames + 0x3F5, 0);
+					c.s8(itemOff(item::DRAGON_FIRE) + item::VERBS + 2, 17);
+					c.s8(itemOff(item::DRAGON_FIRE) + item::VERB_ARGS + 2, 0);
 					c.callFar(22, 0x0508, Args()); // HotspotsEnable
 					c.s8(g_flags + flag::ROOM36_HERO_IN_LAKE, 0);
 					c.s8(g_flags + flag::ROOM36_HERO_ON_FAR_SHORE, 0);
@@ -6908,8 +6908,8 @@ void Room36Action(Ctx &c) {
 					if (c.g8(g_flags + flag::ROOM36_HERO_ON_FAR_SHORE)) {
 						seqSetup1(c, {0xA8, 0xB7}, resource(9, 5047524), 0x5, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
 						c.s8(g_flags + flag::ROOM36_HERO_IN_LAKE, 1);
-						c.s8(g_itemNames + 0x3F0, 0);
-						c.s8(g_itemNames + 0x3F5, 0);
+						c.s8(itemOff(item::DRAGON_FIRE) + item::VERBS + 2, 0);
+						c.s8(itemOff(item::DRAGON_FIRE) + item::VERB_ARGS + 2, 0);
 						c.callFar(22, 0x0508, Args()); // HotspotsEnable
 						c.s8(g_flags + flag::ROOM36_HERO_ON_FAR_SHORE, 0);
 						defineHotspot(c, {}, codeStr(c, SEG, 0x226E), 0x12, 0x1, {0xCD, 0x2D, 0x117, 0x17C}, 0x1, {0x0, 0x0}, 0x66); // " "
@@ -6925,8 +6925,8 @@ void Room36Action(Ctx &c) {
 						defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x2296), 0x1C, 0x2, {0xC6, 0x100, 0xD4, 0x112}, c.g8(g_flags + flag::ROOM36_BUSHES_CLEARED), {0x0, 0x0}, 0x66); // "Pyramide"
 					} else {
 						seqSetup1(c, {0x93, 0xC3}, resource(9, 3910325), 0x5, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
-						c.s8(g_itemNames + 0x3F0, 0);
-						c.s8(g_itemNames + 0x3F5, 0);
+						c.s8(itemOff(item::DRAGON_FIRE) + item::VERBS + 2, 0);
+						c.s8(itemOff(item::DRAGON_FIRE) + item::VERB_ARGS + 2, 0);
 						c.callFar(22, 0x0508, Args()); // HotspotsEnable
 						c.s8(g_flags + flag::ROOM36_HERO_IN_LAKE, 1);
 						c.s8(g_flags + flag::ROOM36_HERO_ON_FAR_SHORE, 0);
@@ -6945,8 +6945,8 @@ void Room36Action(Ctx &c) {
 							if (c.g8(g_flags + flag::ROOM36_HERO_ON_FAR_SHORE)) {
 								seqSetup1(c, {0xA8, 0xB7}, resource(9, 5047524), 0x5, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
 								c.s8(g_flags + flag::ROOM36_HERO_IN_LAKE, 1);
-								c.s8(g_itemNames + 0x3F0, 0);
-								c.s8(g_itemNames + 0x3F5, 0);
+								c.s8(itemOff(item::DRAGON_FIRE) + item::VERBS + 2, 0);
+								c.s8(itemOff(item::DRAGON_FIRE) + item::VERB_ARGS + 2, 0);
 								c.callFar(22, 0x0508, Args()); // HotspotsEnable
 								c.s8(g_flags + flag::ROOM36_HERO_ON_FAR_SHORE, 0);
 								defineHotspot(c, {}, codeStr(c, SEG, 0x226E), 0x12, 0x1, {0xCD, 0x2D, 0x117, 0x17C}, 0x1, {0x0, 0x0}, 0x66); // " "
@@ -6973,8 +6973,8 @@ void Room36Action(Ctx &c) {
 			if (c.g8(g_flags + flag::ROOM36_HERO_IN_LAKE)) {
 				seqSetup1(c, {0xA8, 0xB7}, resource(9, 4996402), 0x5, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
 				seqHeroExit(c, {0x0, 0x0}, 0x0, {0xDB, 0x119}, 0x33, 0x1);
-				c.s8(g_itemNames + 0x3F0, 0);
-				c.s8(g_itemNames + 0x3F5, 0);
+				c.s8(itemOff(item::DRAGON_FIRE) + item::VERBS + 2, 0);
+				c.s8(itemOff(item::DRAGON_FIRE) + item::VERB_ARGS + 2, 0);
 				c.callFar(22, 0x0508, Args()); // HotspotsEnable
 				c.callFar(22, 0x5638, Args().w(0x119)); // HeroScaleByY
 				setObjectStates(c, {0x4, 0x1, 0x1}, {0x0, 0x0, 0x0}, {0x0, 0x0, 0x0});
@@ -12159,12 +12159,12 @@ void Room28Enter(Ctx &c) {
 		loadRoom(c, room::R28_DRAGON_CAVE, resource(4, 7046575), resource(14, 288292), resource(15, 32896));
 	}
 	if (!c.g8(g_flags + flag::DRAGON_FIRST_TALK_PENDING)) {
-		c.s8(g_itemNames + 0x323, 17);
-		c.s8(g_itemNames + 0x328, 1);
+		c.s8(itemOff(item::GOLAA_NUT) + item::VERBS + 2, 17);
+		c.s8(itemOff(item::GOLAA_NUT) + item::VERB_ARGS + 2, 1);
 	}
 	c.callFar(4, 0x1F4A, Args().w(0x9)); // RoomLoop
-	c.s8(g_itemNames + 0x323, 0);
-	c.s8(g_itemNames + 0x328, 0);
+	c.s8(itemOff(item::GOLAA_NUT) + item::VERBS + 2, 0);
+	c.s8(itemOff(item::GOLAA_NUT) + item::VERB_ARGS + 2, 0);
 	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1)); // SpriteSetFree
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
 	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree

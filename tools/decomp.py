@@ -1195,6 +1195,29 @@ def obj_field(name, d):
 RECORD_SIZE = {'g_dlgActors': 0x72, 'g_randomSeqs': 0x50, 'g_animBuffers': 0x54}
 
 
+import gen_items  # noqa: E402
+ITEM_NAMES = {off: name for off, name, _ in gen_items.load()}
+ITEM_SIZE = 0x29
+ITEM_FIELDS = [(0x00, 0x16, 'NAME'), (0x16, 5, 'VERBS'), (0x1B, 5, 'VERB_ARGS')]
+
+
+def item_field(d):
+    """'itemOff(item::X) + item::VERBS + 1' for offset d into g_itemNames
+    (the item records from id 1; itemOff(id) = g_items + id * item::SIZE)"""
+    k, f = divmod(d, ITEM_SIZE)
+    iid = k + 1
+    parts = ['itemOff(%s)' % ('item::NONE' if iid == 1 else 'item::' + ITEM_NAMES[iid] if iid in ITEM_NAMES else hexs(iid))]
+    for fo, n, fname in ITEM_FIELDS:
+        if fo <= f < fo + n:
+            if fo:
+                parts.append('item::' + fname)
+            if f - fo:
+                parts.append(hexs(f - fo))
+            return ' + '.join(parts)
+    parts.append(hexs(f))
+    return ' + '.join(parts)
+
+
 def gname(v, indexed=False):
     """a DS offset as a named global (+/- a constant), or None; indexed: the
     base of an indexed access, which just below an array is element 0 of a
@@ -1210,6 +1233,8 @@ def gname(v, indexed=False):
                 return '%s - %s' % (name, hexs(off - v))
     if best is not None and OBJ_NAMES and best[1] in OBJ_BASES and v != best[0]:
         return obj_field(best[1], v - best[0])
+    if best is not None and best[1] == 'g_itemNames' and OBJ_NAMES and not indexed:
+        return item_field(v - best[0])
     if best is not None and best[1] == 'g_flags' and v - best[0] in FLAG_NAMES:
         return 'g_flags + flag::' + FLAG_NAMES[v - best[0]]
     if best is None:

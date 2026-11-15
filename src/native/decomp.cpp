@@ -9352,8 +9352,8 @@ void Room37Action(Ctx &c) {
 				c.s8(g_flags + flag::SURFACED_FROM_LAKE_DIVE, 1);
 				c.s8(g_leaveRoom, 1);
 				c.s8(g_room, room::R36_LAKE_SHORE);
-				c.s8(g_itemNames + 0x938, 0);
-				c.s8(g_itemNames + 0x93D, 0);
+				c.s8(itemOff(item::PELLETS) + item::VERBS + 1, 0);
+				c.s8(itemOff(item::PELLETS) + item::VERB_ARGS + 1, 0);
 				c.callFar(22, 0x0508); // HotspotsEnable
 				cx = (uint16_t)c.cpu.r[R_CX];
 			} else if (ax == 0x13) {
@@ -9423,8 +9423,8 @@ void Room37Action(Ctx &c) {
 		setObjectStates(c, {4, 1, 1}, {0, 0, 0}, {0, 0, 0});
 		c.s8(g_flags + flag::SURFACED_FROM_LAKE_DIVE, 1);
 		c.s8(g_leaveRoom, 1);
-		c.s8(g_itemNames + 0x938, 0);
-		c.s8(g_itemNames + 0x93D, 0);
+		c.s8(itemOff(item::PELLETS) + item::VERBS + 1, 0);
+		c.s8(itemOff(item::PELLETS) + item::VERB_ARGS + 1, 0);
 		c.callFar(22, 0x0508); // HotspotsEnable
 		cx = (uint16_t)c.cpu.r[R_CX];
 		c.s8(g_room, room::R36_LAKE_SHORE);

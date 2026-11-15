@@ -5598,8 +5598,8 @@ void Room35Objects(Ctx &c) {
 	if (!c.g8(g_sequenceActive)) {
 		placeAnim(c, {0x3D, 0x113}, 0x9, resource(1, 2313827), 0x0);
 	}
-	c.s8(g_itemNames + 0x938, 5);
-	c.s8(g_itemNames + 0x93D, 0);
+	c.s8(itemOff(item::PELLETS) + item::VERBS + 1, 5);
+	c.s8(itemOff(item::PELLETS) + item::VERB_ARGS + 1, 0);
 	c.callFar(22, 0x0508, Args()); // HotspotsEnable
 	defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::CLIMB_ONTO, 0x0}}, codeStr(c, SEG, 0x39D3), 0x12, 0x1, {0x51, 0x111, 0x93, 0x148}, 0x1, {0xA1, 0x148}, 0x55); // "Susi"
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x39D8), 0x13, 0x1, {0x12C, 0x32, 0x17E, 0x132}, 0x1, {0x102, 0x185}, 0xFF88); // "Wasserfall"
@@ -5718,8 +5718,8 @@ void Room36Objects(Ctx &c) {
 	}
 	if (c.g8(g_flags + flag::ROOM36_HERO_IN_LAKE)) {
 		objectInit(c, c.ds(g_objects + 4 * obj::SIZE), {0xE4, 0x13B}, 0x0, 0x1, 0x9, 0x4, 0x0, 0x0);
-		c.s8(g_itemNames + 0x3F0, 0);
-		c.s8(g_itemNames + 0x3F5, 0);
+		c.s8(itemOff(item::DRAGON_FIRE) + item::VERBS + 2, 0);
+		c.s8(itemOff(item::DRAGON_FIRE) + item::VERB_ARGS + 2, 0);
 		c.callFar(22, 0x0508, Args()); // HotspotsEnable
 		defineHotspot(c, {}, codeStr(c, SEG, 0x0002), 0x12, 0x2, {0x0, 0x2F, 0x280, 0x190}, 0x1, {0x0, 0x0}, 0x66);
 		defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x0004), 0x13, 0x2, {0x0, 0x33, 0x64, 0x18F}, 0x1, {0x0, 0x0}, 0x66);
@@ -5734,8 +5734,8 @@ void Room36Objects(Ctx &c) {
 		defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x002A), 0x1C, 0x2, {0xC6, 0x100, 0xD4, 0x112}, c.g8(g_flags + flag::ROOM36_BUSHES_CLEARED), {0x0, 0x0}, 0x66); // "Pyramide"
 		defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x002A), 0x1D, 0x2, {0x23D, 0x139, 0x26F, 0x171}, c.g8(g_flags + flag::ROOM36_PYRAMID2_UP), {0x0, 0x0}, 0x66); // "Pyramide"
 	} else {
-		c.s8(g_itemNames + 0x3F0, 17);
-		c.s8(g_itemNames + 0x3F5, 0);
+		c.s8(itemOff(item::DRAGON_FIRE) + item::VERBS + 2, 17);
+		c.s8(itemOff(item::DRAGON_FIRE) + item::VERB_ARGS + 2, 0);
 		c.callFar(22, 0x0508, Args()); // HotspotsEnable
 		defineHotspot(c, {}, codeStr(c, SEG, 0x0002), 0x12, 0x1, {0xCD, 0x2F, 0x117, 0x17C}, 0x1, {0x0, 0x0}, 0x66);
 		defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x0004), 0x13, 0x1, {0x0, 0x65, 0x64, 0x18F}, 0x1, {0x1B9, 0x16E}, 0x66);
@@ -5751,8 +5751,8 @@ void Room36Objects(Ctx &c) {
 		defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::PRESS, 0x0}}, codeStr(c, SEG, 0x002A), 0x1D, 0x1, {0x23D, 0x139, 0x26F, 0x171}, c.g8(g_flags + flag::ROOM36_PYRAMID2_UP), {0x231, 0x16D}, 0x11); // "Pyramide"
 	}
 	if (c.g8(g_flags + flag::ROOM36_HERO_ON_FAR_SHORE)) {
-		c.s8(g_itemNames + 0x3F0, 0);
-		c.s8(g_itemNames + 0x3F5, 0);
+		c.s8(itemOff(item::DRAGON_FIRE) + item::VERBS + 2, 0);
+		c.s8(itemOff(item::DRAGON_FIRE) + item::VERB_ARGS + 2, 0);
 		c.callFar(22, 0x0508, Args()); // HotspotsEnable
 		defineHotspot(c, {}, codeStr(c, SEG, 0x0002), 0x12, 0x2, {0x114, 0x2F, 0x27F, 0x180}, 0x1, {0x0, 0x0}, 0x33);
 		defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x0004), 0x13, 0x2, {0x0, 0x33, 0x64, 0x18F}, 0x1, {0xDB, 0x119}, 0x33);
@@ -5928,8 +5928,8 @@ void Room37Objects(Ctx &c) {
 	defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::TAKE, 0x0}}, codeStr(c, SEG, 0x34A0), 0x15, 0x1, {0x143, 0x13B, 0x152, 0x14B}, c.g8(g_flags + flag::SNARE_PLANT_STUNNED), {0x6F, 0x6F}, 0x11); // "Kügelchen"
 	defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::TAKE, 0x0}}, codeStr(c, SEG, 0x34A0), 0x16, 0x1, {0x161, 0x141, 0x170, 0x150}, c.g8(g_flags + flag::SNARE_PLANT_STUNNED), {0x6F, 0x6F}, 0x11); // "Kügelchen"
 	defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::TAKE, 0x0}}, codeStr(c, SEG, 0x34A0), 0x17, 0x1, {0x171, 0x129, 0x180, 0x139}, (!c.g8(g_flags + flag::PICKED_SNARE_PLANT_BEAD)), {0x6F, 0x6F}, 0x11); // "Kügelchen"
-	c.s8(g_itemNames + 0x938, 5);
-	c.s8(g_itemNames + 0x93D, 0);
+	c.s8(itemOff(item::PELLETS) + item::VERBS + 1, 5);
+	c.s8(itemOff(item::PELLETS) + item::VERB_ARGS + 1, 0);
 	c.callFar(22, 0x0508, Args()); // HotspotsEnable
 	c.s16(g_depthBands + 4, 0x3E7);
 	c.s16(g_depthBands + 8, 0x0);
