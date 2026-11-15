@@ -381,7 +381,109 @@ void UpdateStatusLine(Ctx &c) {
 	}
 }
 
+// procedure TextToObjects(s: String; colour: Byte)   (24:470A)
+// Builds the text sprite of object 3 (the status line) from the font's
+// glyphs: s (at most 70 characters) row by row, 18 rows; a glyph row is
+// run-length coded (0, n: n transparent pixels; 1: nothing; 0x3F: the
+// colour; else a pixel), glyphs are separated by a 0x63 byte. The sprite
+// goes into a block from MemAlloc, the object is placed centred at y 378.
+// The locals live in the guest frame like the original's.
+void TextToObjects(Ctx &c) {
+	constexpr int ROWS = 0x12, MAX_LEN = 0x46;
+	constexpr uint16_t STATUS = g_objects + 3 * obj::SIZE;
+	uint16_t bp = c.frame(0x1E6).off;
+	// var text: string[70]; glyphRow: array[1..70] of Pointer (the next
+	// row of each character's glyph); dst, src: Pointer; ...
+	Ptr text = c.ss(bp - 0x48), glyphRow = c.ss(bp - 0x1E6), dst = c.ss(bp - 0x50), src = c.ss(bp - 0x54);
+	Ptr width = c.ss(bp - 0x56), ch = c.ss(bp - 0x4A), row = c.ss(bp - 0x49), pixels = c.ss(bp - 0x4B);
+	Ptr limit = c.ss(bp - 0x1E6), x = c.ss(bp - 0x1E4); // reused: the loop bound and the x position
+	auto advance = [&](Ptr p, int n) { c.ww(p, 0, (uint16_t)(c.rw(p) + n)); };
+
+	Ptr s = c.argP(8);
+	uint8_t len = c.rb(s);
+	if (len >= MAX_LEN)
+		len = MAX_LEN;
+	c.wb(text, 0, len);
+	for (int i = 1; i <= len; i++)
+		c.wb(text, i, c.rb(s, i));
+	uint16_t size = (uint16_t)(len * ROWS * ROWS + len * ROWS);
+	uint32_t mem = c.callFar(9, 0x3E99, Args().w(c.g8(g_allocFlag)).w((int16_t)size < 0 ? 0xFFFF : 0).w(size)); // MemAlloc
+	c.s32(STATUS + obj::FRAMES + 4, mem);
+	c.wd(dst, 0, c.g32(STATUS + obj::FRAMES + 4));
+
+	c.wb(limit, 0, len);
+	if (len >= 1)
+		for (c.wb(ch, 0, 1);; c.wb(ch, 0, (uint8_t)(c.rb(ch) + 1))) {
+			uint8_t glyph = c.g8((uint16_t)(g_glyphOfChar + c.rb(text, c.rb(ch))));
+			c.wd(glyphRow, c.rb(ch) * 4, c.g32((uint16_t)(g_glyphs + glyph * 4)));
+			if (c.rb(ch) == c.rb(limit))
+				break;
+		}
+	for (c.wb(row, 0, 1);; c.wb(row, 0, (uint8_t)(c.rb(row) + 1))) {
+		c.ww(width, 0, 0);
+		c.wb(limit, 0, len);
+		if (len >= 1)
+			for (c.wb(ch, 0, 1);; c.wb(ch, 0, (uint8_t)(c.rb(ch) + 1))) {
+				c.wd(src, 0, c.rd(glyphRow, c.rb(ch) * 4));
+				c.wb(pixels, 0, 1);
+				if (c.rb(ch) > 1) { // separator
+					c.wb(c.rp(dst), 0, 0x63);
+					advance(width, 1);
+					advance(dst, 1);
+				}
+				while (c.rb(pixels) <= ROWS) {
+					uint8_t b = c.rb(c.rp(src));
+					if (b == 0) { // transparent run: 0, n
+						c.wb(c.rp(dst), 0, 0);
+						advance(dst, 1);
+						advance(src, 1);
+						uint8_t n = c.rb(c.rp(src));
+						c.wb(c.rp(dst), 0, n);
+						c.wb(pixels, 0, (uint8_t)(c.rb(pixels) + n));
+						advance(width, n);
+						advance(dst, 1);
+						advance(src, 1);
+						continue;
+					}
+					if (b != 1) {
+						c.wb(c.rp(dst), 0, b == 0x3F ? c.argB(6) : b);
+						advance(dst, 1);
+						advance(width, 1);
+					}
+					advance(src, 1);
+					c.wb(pixels, 0, (uint8_t)(c.rb(pixels) + 1));
+				}
+				c.wd(glyphRow, c.rb(ch) * 4, c.rd(src));
+				if (c.rb(ch) == c.rb(limit))
+					break;
+			}
+		if (c.rb(row) == ROWS)
+			break;
+	}
+
+	c.s16(STATUS + obj::WIDTH, c.rw(width));
+	c.ww(x, 0, (uint16_t)(0x140 - ((uint16_t)(c.rw(width) - c.rb(text)) >> 1)));
+	c.s8(STATUS + obj::HEIGHT, ROWS);
+	c.s8(STATUS + obj::CHANGED, 1);
+	c.s8(STATUS + obj::FRAME, 1);
+	c.s8(STATUS + obj::DEPTH, 0);
+	c.s8(STATUS + obj::LAYER, 0);
+	c.s16(STATUS + obj::CHANCE, (uint16_t)(c.rb(text) - 1)); // the inset (MASKED = INSET)
+	c.s32(STATUS + obj::ORIGIN, 0);
+	c.s16(STATUS + obj::PERIOD, 1);
+	c.s8(STATUS + obj::MODE, 6);
+	c.s8(STATUS + obj::EXTRA, 0);
+	c.s8(STATUS + obj::MASKED, obj::INSET);
+	uint32_t pos = (uint32_t)(int32_t)(int16_t)c.g16(STATUS + obj::X) + 0x3B100; // y 378 * 640 + x
+	c.s32(STATUS + obj::POS, pos);
+	c.s32(STATUS + obj::FRAMES, c.g32(STATUS + obj::POS));
+	uint16_t ax = (uint16_t)c.callFar(24, 0x3DAB, Args().p(c.ds(STATUS)).w(c.rw(x)).w(0x17A)); // ObjectSetPos
+	c.cpu.set16(R_AX, ax);
+	c.cpu.loadSeg(S_ES, c.cpu.s[S_SS].sel);
+}
+
 Register reg({
+	{"TextToObjects", 24, 0x470A, 6, FAR, TextToObjects},
 	{"DrawStatusLine", 24, 0x44FD, 6, FAR, DrawStatusLine},
 	{"DrawHotspotName", 24, 0x42A9, 6, FAR, DrawHotspotName},
 	{"UpdateStatusLine", 22, 0x932A, 4, FAR, UpdateStatusLine},

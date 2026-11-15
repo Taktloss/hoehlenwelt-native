@@ -25763,131 +25763,6 @@ void DosRead(Ctx &c) {
 	c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure TextToObjects   (24:470A), derived by tools/decomp.py
-void TextToObjects(Ctx &c) {
-	uint16_t ax = (uint16_t)c.entryR[R_AX];
-	uint16_t bx = 0, cx = 0, dx = 0, si = 0, di = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	uint16_t ds = c.cpu.s[S_DS].sel;
-	uint16_t bp; // frame in guest memory
-	uint32_t res; // result of a call (dx:ax)
-	uint16_t s0 = 0;
-	bp = c.frame(0x1E6).off;
-	es = c.cpu.s[S_SS].sel;
-	di = bp - 0x48;
-	si = c.argW(8);
-	ds = c.argW(10);
-	ax = (uint16_t)((ax & 0xFF00) | c.rb(P(ds, si))); si += 1;
-	if ((ax & 0xFF) >= 0x46) {
-		ax = (ax & 0xFF00) | 0x46;
-	}
-	c.wb(P(es, di), 0, (uint8_t)ax); di += 1;
-	cx = ax & 0xFF;
-	for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
-	s0 = c.g8(g_allocFlag);
-	ax = (uint16_t)((unsigned)(uint16_t)((unsigned)c.rb(c.ss(bp), -0x48) * 0x12) * 0x12) + (uint16_t)((unsigned)c.rb(c.ss(bp), -0x48) * 0x12);
-	dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-	res = c.callFar(9, 0x3E99, Args().w(s0).w(dx).w(ax)); // MemAlloc
-	ax = (uint16_t)res;
-	dx = (uint16_t)(res >> 16);
-	c.s16(g_objects + 3 * obj::SIZE + obj::FRAMES + 4, ax);
-	c.s16(g_objects + 3 * obj::SIZE + obj::FRAMES + 6, dx);
-	dx = c.g16(g_objects + 3 * obj::SIZE + obj::FRAMES + 6);
-	c.ww(c.ss(bp), -0x50, c.g16(g_objects + 3 * obj::SIZE + obj::FRAMES + 4));
-	c.ww(c.ss(bp), -0x4E, dx);
-	c.wb(c.ss(bp), -0x1E6, c.rb(c.ss(bp), -0x48));
-	if (1 <= c.rb(c.ss(bp), -0x1E6)) {
-		c.wb(c.ss(bp), -0x4A, 1);
-		for (;;) {
-			di = c.g8(c.rb(c.ss(bp + c.rb(c.ss(bp), -0x4A)), -0x48) + g_glyphOfChar) << 2;
-			cx = c.g16(di + g_glyphs);
-			bx = c.g16(di - 0x7D52);
-			di = c.rb(c.ss(bp), -0x4A) << 2;
-			c.ww(c.ss(bp + di), -0x1E6, cx);
-			c.ww(c.ss(bp + di), -0x1E4, bx);
-			if (c.rb(c.ss(bp), -0x4A) == c.rb(c.ss(bp), -0x1E6)) break;
-			c.wb(c.ss(bp), -0x4A, (uint8_t)(c.rb(c.ss(bp), -0x4A) + 1));
-		}
-	}
-	c.wb(c.ss(bp), -0x49, 1);
-	for (;;) {
-		c.ww(c.ss(bp), -0x56, 0);
-		c.wb(c.ss(bp), -0x1E6, c.rb(c.ss(bp), -0x48));
-		if (1 <= c.rb(c.ss(bp), -0x1E6)) {
-			c.wb(c.ss(bp), -0x4A, 1);
-			for (;;) {
-				di = c.rb(c.ss(bp), -0x4A) << 2;
-				dx = c.rw(c.ss(bp + di), -0x1E4);
-				c.ww(c.ss(bp), -0x54, c.rw(c.ss(bp + di), -0x1E6));
-				c.ww(c.ss(bp), -0x52, dx);
-				c.wb(c.ss(bp), -0x4B, 1);
-				if (c.rb(c.ss(bp), -0x4A) > 1) {
-					c.wb(P(c.rw(c.ss(bp), -0x4E), c.rw(c.ss(bp), -0x50)), 0, 0x63);
-					c.ww(c.ss(bp), -0x56, c.rw(c.ss(bp), -0x56) + 1);
-					c.ww(c.ss(bp), -0x50, c.rw(c.ss(bp), -0x50) + 1);
-				}
-				while (c.rb(c.ss(bp), -0x4B) <= 0x12) {
-					if (c.rb(P(c.rw(c.ss(bp), -0x52), c.rw(c.ss(bp), -0x54)))) {
-						if (c.rb(P(c.rw(c.ss(bp), -0x52), c.rw(c.ss(bp), -0x54))) != 1) {
-							if (c.rb(P(c.rw(c.ss(bp), -0x52), c.rw(c.ss(bp), -0x54))) != 0x3F) {
-								c.wb(P(c.rw(c.ss(bp), -0x4E), c.rw(c.ss(bp), -0x50)), 0, c.rb(P(c.rw(c.ss(bp), -0x52), c.rw(c.ss(bp), -0x54))));
-							} else {
-								c.wb(P(c.rw(c.ss(bp), -0x4E), c.rw(c.ss(bp), -0x50)), 0, c.argB(6));
-							}
-							c.ww(c.ss(bp), -0x50, c.rw(c.ss(bp), -0x50) + 1);
-							c.ww(c.ss(bp), -0x56, c.rw(c.ss(bp), -0x56) + 1);
-						}
-						c.ww(c.ss(bp), -0x54, c.rw(c.ss(bp), -0x54) + 1);
-						c.wb(c.ss(bp), -0x4B, (uint8_t)(c.rb(c.ss(bp), -0x4B) + 1));
-						continue;
-					} else {
-						c.wb(P(c.rw(c.ss(bp), -0x4E), c.rw(c.ss(bp), -0x50)), 0, c.rb(P(c.rw(c.ss(bp), -0x52), c.rw(c.ss(bp), -0x54))));
-						c.ww(c.ss(bp), -0x50, c.rw(c.ss(bp), -0x50) + 1);
-						c.ww(c.ss(bp), -0x54, c.rw(c.ss(bp), -0x54) + 1);
-						c.wb(P(c.rw(c.ss(bp), -0x4E), c.rw(c.ss(bp), -0x50)), 0, c.rb(P(c.rw(c.ss(bp), -0x52), c.rw(c.ss(bp), -0x54))));
-						c.wb(c.ss(bp), -0x4B, (uint8_t)(c.rb(c.ss(bp), -0x4B) + c.rb(P(c.rw(c.ss(bp), -0x52), c.rw(c.ss(bp), -0x54)))));
-						c.ww(c.ss(bp), -0x56, c.rw(c.ss(bp), -0x56) + c.rb(P(c.rw(c.ss(bp), -0x52), c.rw(c.ss(bp), -0x54))));
-						c.ww(c.ss(bp), -0x50, c.rw(c.ss(bp), -0x50) + 1);
-						c.ww(c.ss(bp), -0x54, c.rw(c.ss(bp), -0x54) + 1);
-						continue;
-					}
-				}
-				bx = c.rw(c.ss(bp), -0x52);
-				di = c.rb(c.ss(bp), -0x4A) << 2;
-				c.ww(c.ss(bp + di), -0x1E6, c.rw(c.ss(bp), -0x54));
-				c.ww(c.ss(bp + di), -0x1E4, bx);
-				if (c.rb(c.ss(bp), -0x4A) == c.rb(c.ss(bp), -0x1E6)) break;
-				c.wb(c.ss(bp), -0x4A, (uint8_t)(c.rb(c.ss(bp), -0x4A) + 1));
-			}
-		}
-		if (c.rb(c.ss(bp), -0x49) == 0x12) break;
-		c.wb(c.ss(bp), -0x49, (uint8_t)(c.rb(c.ss(bp), -0x49) + 1));
-	}
-	c.s16(g_objects + 3 * obj::SIZE + obj::WIDTH, c.rw(c.ss(bp), -0x56));
-	c.ww(c.ss(bp), -0x1E4, 0x140 - ((uint16_t)(c.rw(c.ss(bp), -0x56) - c.rb(c.ss(bp), -0x48)) >> 1));
-	c.s8(g_objects + 3 * obj::SIZE + obj::HEIGHT, 0x12);
-	c.s8(g_objects + 3 * obj::SIZE + obj::CHANGED, 1);
-	c.s8(g_objects + 3 * obj::SIZE + obj::FRAME, 1);
-	c.s8(g_objects + 3 * obj::SIZE + obj::DEPTH, 0);
-	c.s8(g_objects + 3 * obj::SIZE + obj::LAYER, 0);
-	c.s16(g_objects + 3 * obj::SIZE + obj::CHANCE, c.rb(c.ss(bp), -0x48) - 1);
-	c.s16(g_objects + 3 * obj::SIZE + obj::ORIGIN, 0);
-	c.s16(g_objects + 3 * obj::SIZE + obj::ORIGIN + 2, 0);
-	c.s16(g_objects + 3 * obj::SIZE + obj::PERIOD, 1);
-	c.s8(g_objects + 3 * obj::SIZE + obj::MODE, 6);
-	c.s8(g_objects + 3 * obj::SIZE + obj::EXTRA, 0);
-	c.s8(g_objects + 3 * obj::SIZE + obj::MASKED, 0x7B);
-	ax = c.g16(g_objects + 3 * obj::SIZE + obj::X);
-	dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-	c.s16(g_objects + 3 * obj::SIZE + obj::POS, ax - 0x4F00);
-	c.s16(g_objects + 3 * obj::SIZE + obj::POS + 2, (uint16_t)(dx + 3) + ((uint32_t)(ax + 0xB100) > 0xFFFF));
-	dx = c.g16(g_objects + 3 * obj::SIZE + obj::POS + 2);
-	c.s16(g_objects + 3 * obj::SIZE + obj::FRAMES, c.g16(g_objects + 3 * obj::SIZE + obj::POS));
-	c.s16(g_objects + 3 * obj::SIZE + obj::FRAMES + 2, dx);
-	ax = (uint16_t)c.callFar(24, 0x3DAB, Args().p(c.ds(g_objects + 3 * obj::SIZE)).w(c.rw(c.ss(bp), -0x1E4)).w(0x17A)); // ObjectSetPos
-	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
-}
-
 // procedure DefineShadeZone   (24:53FA), derived by tools/decomp.py
 void DefineShadeZone(Ctx &c) {
 	uint16_t di = 0;
@@ -29144,7 +29019,6 @@ Register decompiled({
 	{"StatusLineShadeBackground", 24, 0x369A, 2, NEAR, StatusLineShadeBackground},
 	{"DrawUiSprite", 24, 0x3B16, 6, FAR, DrawUiSprite},
 	{"DosRead", 24, 0x3FF3, 10, NEAR, DosRead},
-	{"TextToObjects", 24, 0x470A, 6, FAR, TextToObjects},
 	{"DefineShadeZone", 24, 0x53FA, 12, FAR, DefineShadeZone},
 	{"SaveScreen", 24, 0x5593, 0, FAR, SaveScreen},
 	{"InitGlyphOfCharTable", 24, 0x571E, 0, FAR, InitGlyphOfCharTable},
