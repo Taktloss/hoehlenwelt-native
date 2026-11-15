@@ -1,5 +1,6 @@
 // Graphics primitives of segment 5: VESA bank switching, palette, vertical
 // retrace and the background loader.
+#include <algorithm>
 #include <cstdio>
 
 #include "../vfs.h"
@@ -140,7 +141,48 @@ void FadeIn(Ctx &c) {
 	c.s8(g_fadedOut, 0);
 }
 
+// procedure SaveScreen   (24:5593)
+// Copies the screen (640 x 400, through the 64K VESA read window) into the
+// four back bands (0xFA00 bytes each), then the back bands into the
+// background bands. The MemMoves split where a window or a band ends, as
+// in the original.
+void SaveScreen(Ctx &c) {
+	constexpr uint32_t BAND = 0xFA00, WINDOW = 0x10000, SCREEN = 4 * BAND;
+	Regs r = c.entryRegs();
+	uint16_t bp = c.frame(4).off;
+	Ptr step = c.ss(bp - 2), bank = c.ss(bp - 4); // the bank number of the next 64K
+	auto band = [&](uint16_t at, int b) { return c.g16((uint16_t)(at + 4 * b)); };
+	r.ax = (uint16_t)(0xFFFF / c.g16(g_vesaWinSizeM1));
+	r.dx = (uint16_t)(0xFFFF % c.g16(g_vesaWinSizeM1));
+	c.ww(step, 0, r.ax);
+	c.ww(bank, 0, 0);
+	for (uint32_t pos = 0;;) {
+		c.callRegs(5, 0x1A82, true, r, Args().w(c.rw(bank)).w(c.g16(g_vesaReadWin))); // VesaSetBank
+		for (uint32_t off = 0; off < WINDOW && pos < SCREEN;) {
+			int b = (int)(pos / BAND);
+			uint32_t inBand = pos % BAND;
+			uint32_t n = std::min(WINDOW - off, BAND - inBand);
+			c.callFar(9, 0x3F19, Args().w(c.g16(g_windowSel)).w((uint16_t)off).w(band(g_backBands + 2, b))
+			                         .w((uint16_t)(band(g_backBands, b) + inBand)).w((uint16_t)n)); // MemMove
+			off += n;
+			pos += n;
+		}
+		if (pos >= SCREEN)
+			break;
+		r.cx = (uint16_t)c.cpu.r[R_CX];
+		r.si = (uint16_t)c.cpu.r[R_SI];
+		r.di = (uint16_t)c.cpu.r[R_DI];
+		r.ax = c.rw(step);
+		c.ww(bank, 0, (uint16_t)(c.rw(bank) + r.ax));
+	}
+	for (int b = 0; b < 4; b++)
+		c.callFar(9, 0x3F19, Args().w(band(g_backBands + 2, b)).w(band(g_backBands, b)).w(band(g_bgBands + 2, b))
+		                         .w(band(g_bgBands, b)).w((uint16_t)BAND)); // MemMove
+	c.cpu.loadSeg(S_ES, r.es);
+}
+
 Register reg({
+	{"SaveScreen", 24, 0x5593, 0, FAR, SaveScreen},
 	{"FadeOut", 5, 0x3744, 4, FAR, FadeOut},
 	{"FadeIn", 5, 0x382A, 8, FAR, FadeIn},
 	{"VesaSetBank", 5, 0x1A82, 4, FAR, VesaSetBank},
