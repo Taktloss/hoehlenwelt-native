@@ -1190,6 +1190,11 @@ def obj_field(name, d):
     return ' + '.join(parts)
 
 
+# element sizes of record arrays indexed from 1: an indexed access's base up
+# to one element below the array is element 0 plus a field
+RECORD_SIZE = {'g_dlgActors': 0x72, 'g_randomSeqs': 0x50, 'g_animBuffers': 0x54}
+
+
 def gname(v, indexed=False):
     """a DS offset as a named global (+/- a constant), or None; indexed: the
     base of an indexed access, which just below an array is element 0 of a
@@ -1201,7 +1206,7 @@ def gname(v, indexed=False):
             best = (off, name)
     if indexed and (best is None or v != best[0]):
         for off, name, size in GLOBALS:
-            if size and 0 < off - v <= 8:
+            if size and 0 < off - v <= max(8, RECORD_SIZE.get(name, 0)):
                 return '%s - %s' % (name, hexs(off - v))
     if best is not None and OBJ_NAMES and best[1] in OBJ_BASES and v != best[0]:
         return obj_field(best[1], v - best[0])

@@ -44,7 +44,7 @@ constexpr uint16_t VSTEP = 0x363;      // word: vertical step per 100 (0: not sc
 constexpr uint16_t HDROP = 0x365;      // byte: pixels dropped per line
 constexpr uint16_t VDROP = 0x366;      // byte: lines dropped
 constexpr uint16_t SEQ_POS = 0x367;    // byte: position in the frame sequence
-constexpr uint16_t SEQ_TABLE = 0x376;  // byte: random sequence table (0xDB5F + n * 0x50)
+constexpr uint16_t SEQ_TABLE = 0x376;  // byte: g_randomSeqs index
 constexpr uint8_t INSET = 0x7B;        // MASKED value
 } // namespace obj
 

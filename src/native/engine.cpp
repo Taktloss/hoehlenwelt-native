@@ -132,7 +132,7 @@ void ClearStatusLine(Ctx &c) {
 //   5  play frames forward once     10  play frames backward once
 //   15 sequence g_frameSequence    8   random frame
 //   1  loop with sounds             2   loop started at random, with sounds
-//   17 sequence (table 0xDB5F + n*0x50) started at random
+//   17 sequence (g_randomSeqs[n]) started at random
 //   4  speech text: count down the display time, then remove it
 // Fields: +0x340 frame, +0x341 frames, +0x34E period (in frames),
 // +0x350 start chance (per 10000), +0x352 running, +0x354.. sounds,
@@ -231,7 +231,7 @@ void AnimateObjects(Ctx &c) {
 		case 17: {
 			if (!due())
 				break;
-			uint16_t table = (uint16_t)(0xDB5F + c.rb(o, obj::SEQ_TABLE) * 0x50);
+			uint16_t table = (uint16_t)(g_randomSeqs - 0x50 + c.rb(o, obj::SEQ_TABLE) * 0x50);
 			if (running && c.rb(o, obj::LAYER) != 0xFF) {
 				dirty();
 				uint8_t pos = (uint8_t)(c.rb(o, obj::SEQ_POS) + 1);
