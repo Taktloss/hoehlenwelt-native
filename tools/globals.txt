@@ -277,6 +277,8 @@ DS:FBC6 g_escPressed
 DS:FBCD g_hotspotNameShown
 DS:FBD5 g_sayTextShown
 DS:FBD6 g_subtitleEnded
+DS:FBD7 g_itemActionDone  # GlobalItemActions handled the action (DispatchRoomAction skips the room script)
+DS:FBD8 g_defaultResponseGiven  # set by DefaultResponse, cleared by DispatchRoomAction; never read
 DS:FBDA g_useAnimPending
 DS:FBDB g_useAnimWithObj
 DS:FBDC g_overviewExit

@@ -650,7 +650,7 @@ def main():
     out.append('void %s(Ctx &c) {' % name)
     out.append('\tconstexpr int SEG = %d;' % seg)
     out.append('\tauto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x%04X, l); };' % (sc.empty or 0))
-    out.append('\tuint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);')
+    out.append('\tuint16_t verb = c.g16(g_verb), act = c.g16(g_action);')
     out.append('\tswitch (verb) {')
 
     def body_for(v, ind):
@@ -697,7 +697,7 @@ def main():
     if not any(l.lstrip().startswith('say(') for l in out):
         out = [l for l in out if not l.startswith('\tauto say = ')]  # a script without speech
     if not any('switch (act)' in l for l in out):
-        out = [l.replace(', act = c.g16(G_ACTION);', ';') for l in out]
+        out = [l.replace(', act = c.g16(g_action);', ';') for l in out]
     if not any('SEG' in l for l in out if not l.startswith('\tconstexpr int SEG')):
         out = [l for l in out if not l.startswith('\tconstexpr int SEG')]
     print(catalogue_names('\n'.join(out)))
