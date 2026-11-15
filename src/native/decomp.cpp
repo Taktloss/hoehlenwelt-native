@@ -24030,52 +24030,6 @@ void DosRead(Ctx &c) {
 	c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure SaveScreen   (24:5593), derived by tools/decomp.py
-void SaveScreen(Ctx &c) {
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es;
-	uint16_t bp; // frame in guest memory
-	uint16_t t1 = 0;
-	bp = c.frame(4).off;
-	ax = 0xFFFF;
-	dx = 0;
-	t1 = c.g16(g_vesaWinSizeM1);
-	{ uint32_t n = ((uint32_t)dx << 16) | ax; ax = (uint16_t)(n / t1); dx = (uint16_t)(n % t1); }
-	c.ww(c.ss(bp), -2, ax);
-	c.ww(c.ss(bp), -4, 0);
-	c.callRegs(5, 0x1A82, true, r, Args().w(c.rw(c.ss(bp), -4)).w(c.g16(g_vesaReadWin))); // VesaSetBank
-	c.callFar(9, 0x3F19, Args().w(c.g16(g_windowSel)).w(0).w(c.g16(g_backBands + 2)).w(c.g16(g_backBands)).w(0xFA00)); // MemMove
-	c.callFar(9, 0x3F19, Args().w(c.g16(g_windowSel)).w(0xFA00).w(c.g16(g_backBands + 6)).w(c.g16(g_backBands + 4)).w(0x600)); // MemMove
-	cx = (uint16_t)c.cpu.r[R_CX];
-	si = (uint16_t)c.cpu.r[R_SI];
-	di = (uint16_t)c.cpu.r[R_DI];
-	ax = c.rw(c.ss(bp), -2);
-	c.ww(c.ss(bp), -4, c.rw(c.ss(bp), -4) + ax);
-	c.callRegs(5, 0x1A82, true, r, Args().w(c.rw(c.ss(bp), -4)).w(c.g16(g_vesaReadWin))); // VesaSetBank
-	c.callFar(9, 0x3F19, Args().w(c.g16(g_windowSel)).w(0).w(c.g16(g_backBands + 6)).w(c.g16(g_backBands + 4) + 0x600).w(0xF400)); // MemMove
-	c.callFar(9, 0x3F19, Args().w(c.g16(g_windowSel)).w(0xF400).w(c.g16(g_backBands + 0xA)).w(c.g16(g_backBands + 8)).w(0xC00)); // MemMove
-	cx = (uint16_t)c.cpu.r[R_CX];
-	si = (uint16_t)c.cpu.r[R_SI];
-	di = (uint16_t)c.cpu.r[R_DI];
-	ax = c.rw(c.ss(bp), -2);
-	c.ww(c.ss(bp), -4, c.rw(c.ss(bp), -4) + ax);
-	c.callRegs(5, 0x1A82, true, r, Args().w(c.rw(c.ss(bp), -4)).w(c.g16(g_vesaReadWin))); // VesaSetBank
-	c.callFar(9, 0x3F19, Args().w(c.g16(g_windowSel)).w(0).w(c.g16(g_backBands + 0xA)).w(c.g16(g_backBands + 8) + 0xC00).w(0xEE00)); // MemMove
-	c.callFar(9, 0x3F19, Args().w(c.g16(g_windowSel)).w(0xEE00).w(c.g16(g_backBands + 0xE)).w(c.g16(g_backBands + 0xC)).w(0x1200)); // MemMove
-	cx = (uint16_t)c.cpu.r[R_CX];
-	si = (uint16_t)c.cpu.r[R_SI];
-	di = (uint16_t)c.cpu.r[R_DI];
-	ax = c.rw(c.ss(bp), -2);
-	c.ww(c.ss(bp), -4, c.rw(c.ss(bp), -4) + ax);
-	c.callRegs(5, 0x1A82, true, r, Args().w(c.rw(c.ss(bp), -4)).w(c.g16(g_vesaReadWin))); // VesaSetBank
-	c.callFar(9, 0x3F19, Args().w(c.g16(g_windowSel)).w(0).w(c.g16(g_backBands + 0xE)).w(c.g16(g_backBands + 0xC) + 0x1200).w(0xE800)); // MemMove
-	c.callFar(9, 0x3F19, Args().w(c.g16(g_backBands + 2)).w(c.g16(g_backBands)).w(c.g16(g_bgBands + 2)).w(c.g16(g_bgBands)).w(0xFA00)); // MemMove
-	c.callFar(9, 0x3F19, Args().w(c.g16(g_backBands + 6)).w(c.g16(g_backBands + 4)).w(c.g16(g_bgBands + 6)).w(c.g16(g_bgBands + 4)).w(0xFA00)); // MemMove
-	c.callFar(9, 0x3F19, Args().w(c.g16(g_backBands + 0xA)).w(c.g16(g_backBands + 8)).w(c.g16(g_bgBands + 0xA)).w(c.g16(g_bgBands + 8)).w(0xFA00)); // MemMove
-	c.callFar(9, 0x3F19, Args().w(c.g16(g_backBands + 0xE)).w(c.g16(g_backBands + 0xC)).w(c.g16(g_bgBands + 0xE)).w(c.g16(g_bgBands + 0xC)).w(0xFA00)); // MemMove
-	c.cpu.loadSeg(S_ES, es);
-}
-
 // procedure DpmiHookRealModeInt   (25:0108), derived by tools/decomp.py
 void DpmiHookRealModeInt(Ctx &c) {
 	constexpr int SEG = 25;
@@ -27122,7 +27076,6 @@ Register decompiled({
 	{"StatusLineShadeBackground", 24, 0x369A, 2, NEAR, StatusLineShadeBackground},
 	{"DrawUiSprite", 24, 0x3B16, 6, FAR, DrawUiSprite},
 	{"DosRead", 24, 0x3FF3, 10, NEAR, DosRead},
-	{"SaveScreen", 24, 0x5593, 0, FAR, SaveScreen},
 	{"DpmiHookRealModeInt", 25, 0x0108, 0, NEAR, DpmiHookRealModeInt},
 	{"HaltFormatNumber", 25, 0x0301, 0, NEAR, HaltFormatNumber},
 	{"SYS_GetMem", 25, 0x033E, 2, FAR, SYS_GetMem},
