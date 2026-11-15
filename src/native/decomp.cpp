@@ -4218,7 +4218,7 @@ void MapScreen(Ctx &c) {
 		if (!c.g8(g_flags + flag::MAP_IN_CAVE)) {
 			placeAnim(c, {0x64, 0x17B}, 0, resource(1, 1304843), 0x15);
 		}
-		c.callFar(22, 0x9482, Args().w(1).w(c.g16(0xFBAA)).w(c.g16(0xFBAC)).w(0).w(c.g16(g_bgObjectRes + 2)).w(c.g16(g_bgObjectRes)).w(0)); // PlaceBackgroundObject
+		c.callFar(22, 0x9482, Args().w(1).w(c.g16(g_bgObjectX)).w(c.g16(g_bgObjectY)).w(0).w(c.g16(g_bgObjectRes + 2)).w(c.g16(g_bgObjectRes)).w(0)); // PlaceBackgroundObject
 		c.wb(c.ss(bp), -1, 0x12);
 		for (;;) {
 			c.callFar(25, 0x0C88, Args().p(c.ds((uint16_t)((unsigned)(uint16_t)(c.rb(c.ss(bp), -1) + 0xA) * 0xF) + g_hotspotGeom)).p(c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -1) * 0xF) + g_hotspotGeom)).w(0xF)); // SYS_Move
@@ -9240,7 +9240,7 @@ void GameMenu(Ctx &c) {
 		}
 		if (c.g8(g_room) == room::R05_CAVE_OVERVIEW) {
 			c.callRegs(22, 0x0A4F, true, r, Args().w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x3D1B)) /* "Globales Menu" */.w(1).w(1).w(0).w(0).w(0x280).w(0x10).w(1).w(0).w(0).w(0)); // DefineHotspot
-			c.callFar(22, 0x9482, Args().w(1).w(c.g16(0xFBAA)).w(c.g16(0xFBAC)).w(0).w(c.g16(g_bgObjectRes + 2)).w(c.g16(g_bgObjectRes)).w(0)); // PlaceBackgroundObject
+			c.callFar(22, 0x9482, Args().w(1).w(c.g16(g_bgObjectX)).w(c.g16(g_bgObjectY)).w(0).w(c.g16(g_bgObjectRes + 2)).w(c.g16(g_bgObjectRes)).w(0)); // PlaceBackgroundObject
 			si = (uint16_t)c.cpu.r[R_SI];
 			di = (uint16_t)c.cpu.r[R_DI];
 			if (!c.g8(g_flags + flag::BOOK_IN_CAVE)) {
@@ -15063,7 +15063,7 @@ void CrtInit(Ctx &c) {
 	c.s8(g_input - 3, 0);
 	c.s8(g_input - 2, 0);
 	c.s8(g_crtCheckBreak, 1);
-	es = c.g16(0x12C);
+	es = c.g16(g_seg0000);
 	di = 0x6C;
 	bx = (bx & 0xFF00) | c.rb(P(es, 0x6C));
 	while ((bx & 0xFF) == c.rb(P(es, di)))
@@ -15095,7 +15095,7 @@ void CrtSetMode(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &es = r.es;
 	uint16_t s0 = 0;
-	es = c.g16(0x12C);
+	es = c.g16(g_seg0000);
 	c.wb(P(es, 0x87), 0, c.rb(P(es, 0x87)) & 0xFE);
 	if ((ax & 0xFF) != 7 && (ax & 0xFF) >= 4) {
 		ax = (ax & 0xFF00) | 3;
@@ -28891,15 +28891,15 @@ void RandomNextSeed(Ctx &c) {
 	uint16_t dx = (uint16_t)c.entryR[R_DX];
 	uint16_t ax = 0, cx = 0;
 	uint16_t cf = 0, t1 = 0;
-	ax = c.g16(g_randSeed - 2);
+	ax = c.g16(g_randSeed);
 	cx = ax;
 	t1 = c.rw(P(c.m.segSel[SEG], 0x1A7A));
 	{ uint32_t p = (uint32_t)ax * t1; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
 	cf = (uint32_t)(ax + 1) > 0xFFFF;
 	ax++;
-	dx = ((uint8_t)((uint16_t)((uint16_t)(dx + (((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) & 0xFF) | (uint16_t)((uint8_t)(((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) >> 8) + ((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) & 0xFF)) << 8))) + c.g16(g_randSeed)) + (uint16_t)((uint16_t)(c.g16(g_randSeed) << 1) << 1)) | (uint16_t)((uint8_t)((((uint8_t)((uint16_t)((uint16_t)(dx + (((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) & 0xFF) | (uint16_t)((uint8_t)(((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) >> 8) + ((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) & 0xFF)) << 8))) + c.g16(g_randSeed)) + (uint16_t)((uint16_t)(c.g16(g_randSeed) << 1) << 1)) | (uint16_t)((uint8_t)(((uint16_t)((uint16_t)((uint16_t)(dx + (((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) & 0xFF) | (uint16_t)((uint8_t)(((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) >> 8) + ((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) & 0xFF)) << 8))) + c.g16(g_randSeed)) + (uint16_t)((uint16_t)(c.g16(g_randSeed) << 1) << 1)) >> 8) + ((uint16_t)((uint16_t)(c.g16(g_randSeed) << 1) << 1) & 0xFF)) << 8)) >> 8) + ((uint16_t)((uint16_t)((uint16_t)(c.g16(g_randSeed) << 1) << 1) << 5) & 0xFF)) << 8)) + cf;
-	c.s16(g_randSeed - 2, ax);
-	c.s16(g_randSeed, dx);
+	dx = ((uint8_t)((uint16_t)((uint16_t)(dx + (((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) & 0xFF) | (uint16_t)((uint8_t)(((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) >> 8) + ((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) & 0xFF)) << 8))) + c.g16(g_randSeed + 2)) + (uint16_t)((uint16_t)(c.g16(g_randSeed + 2) << 1) << 1)) | (uint16_t)((uint8_t)((((uint8_t)((uint16_t)((uint16_t)(dx + (((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) & 0xFF) | (uint16_t)((uint8_t)(((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) >> 8) + ((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) & 0xFF)) << 8))) + c.g16(g_randSeed + 2)) + (uint16_t)((uint16_t)(c.g16(g_randSeed + 2) << 1) << 1)) | (uint16_t)((uint8_t)(((uint16_t)((uint16_t)((uint16_t)(dx + (((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) & 0xFF) | (uint16_t)((uint8_t)(((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) >> 8) + ((uint16_t)((uint16_t)((uint16_t)(cx << 1) << 1) << 1) & 0xFF)) << 8))) + c.g16(g_randSeed + 2)) + (uint16_t)((uint16_t)(c.g16(g_randSeed + 2) << 1) << 1)) >> 8) + ((uint16_t)((uint16_t)(c.g16(g_randSeed + 2) << 1) << 1) & 0xFF)) << 8)) >> 8) + ((uint16_t)((uint16_t)((uint16_t)(c.g16(g_randSeed + 2) << 1) << 1) << 5) & 0xFF)) << 8)) + cf;
+	c.s16(g_randSeed, ax);
+	c.s16(g_randSeed + 2, dx);
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_DX, dx);
 }
 
@@ -28909,8 +28909,8 @@ void SYS_Randomize(Ctx &c) {
 	uint16_t &ax = r.ax, &cx = r.cx, &dx = r.dx, &es = r.es;
 	ax = (ax & 0xFF) | 0x2C00;
 	c.intRegs(0x21, r);
-	c.s16(g_randSeed - 2, cx);
-	c.s16(g_randSeed, dx);
+	c.s16(g_randSeed, cx);
+	c.s16(g_randSeed + 2, dx);
 	c.cpu.loadSeg(S_ES, es);
 }
 

@@ -34,8 +34,8 @@ DS:C118 g_hotspotGeom 743
 DS:C428 g_itemNames 3276
 DS:D0F4 g_hotspotInfo 2159
 DS:E0C0 g_waypoints 80
-DS:E110 g_pathStart
-DS:E114 g_pathEnd
+DS:E110 g_pathStartX
+DS:E114 g_pathEndX
 DS:E198 g_inventory 50
 DS:E1CA g_verbNames 735  # 35 records of 21 bytes (verb k = record k - 1)
 DS:E4AA g_walkSpeeds 144  # array[1..3, 1..8] of Real: hero step per frame by direction class (row 2 for class 1, row 1 for class 2, row 3 for class 3) and scale (HeroWalkUpdate 22:2B..)
@@ -173,7 +173,7 @@ DS:010E g_heapLimit
 DS:0110 g_heapBlock
 DS:0114 g_heapError 4
 DS:0124 g_inOutRes
-DS:0128 g_randSeed 4
+DS:0126 g_randSeed 4  # System.RandSeed (Random 25:19E7 reads 0126/0128)
 DS:017C g_palIndex
 DS:0F1C g_sampleSlot
 DS:0F1D g_dmaPage
@@ -380,3 +380,32 @@ DS:8990 g_itemSet 12  # object record header of the item sprites; its frames are
 DS:F6CE g_heroAnimName 21  # string[20]: name of the running HeroUseAnim animation
 DS:2196 g_cdDiskInfo 8  # MSCDEX IOCTL buffer: audio disk info (code 0Ah)
 DS:21B8 g_cdDevStatus 5  # MSCDEX IOCTL buffer: device status (code 06h)
+DS:010A g_startDI  # System unit: DI at program start (SysInit stores it)
+DS:0118 g_exitProc 4  # System.ExitProc
+DS:011C g_exitCode  # System.ExitCode
+DS:011E g_errorAddr 4  # System.ErrorAddr
+DS:0122 g_prefixSeg  # System.PrefixSeg: the PSP selector
+DS:012A g_selectorInc  # System.SelectorInc (__AHINCR)
+DS:012C g_seg0000  # selector of real mode segment 0000 (__0000H)
+DS:0130 g_segB000  # System.SegB000
+DS:0132 g_segB800  # System.SegB800
+DS:0134 g_test8086  # System.Test8086: processor type (DPMI 0400h CL - 1)
+DS:FE5E g_savedIntVecs 84  # the 21 real mode interrupt vectors SysInit saves (offset, segment)
+DS:0160 g_pathCost  # FindPath: cost of the direct line (LineOfSight's var result), then of the path so far
+DS:0162 g_pathNewCost  # pathSearch: cost through the node being tried
+DS:017A g_pathMatrixPtr  # pathSearch: address of the distance matrix (g_matrix)
+DS:017E g_pathScratchPtr  # pathSearch: address of g_scratch
+DS:0180 g_pathVisited 20  # FindPath: visited waypoints [1..20]
+DS:0194 g_unused0194  # FindPath clears it, nothing reads it
+DS:E112 g_pathStartY
+DS:E116 g_pathEndY
+DS:FBC8 g_heroArrivedAtHotspot  # HeroWalkUpdate sets it on arriving at a hotspot; nothing reads it
+DS:FBC9 g_heroArrived  # HeroWalkUpdate: 1 in the frame the hero arrives; nothing reads it
+DS:FBAA g_bgObjectX  # PlaceBackgroundObject: x, y
+DS:FBAC g_bgObjectY
+DS:FB58 g_statusWidth  # width of the status line text sprite
+DS:FB42 g_statusSaveWidth  # DrawStatusLine saves the text renderer's object 3 fields here (width, position, frame, inset) and RenderFrame restores them
+DS:FB08 g_statusSavePos 4
+DS:FB0C g_statusSaveFrame 4
+DS:FB64 g_statusSaveInset
+DS:FC08 g_lastEnteredRoom  # the room the last room entry ran for (EnterRoom)
