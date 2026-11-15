@@ -108,7 +108,7 @@ DS:0316 g_frameCount
 DS:0318 g_glyphOfChar
 DS:071A g_fadePal
 DS:0B1A g_fadedOut
-DS:0B1C g_shadow
+DS:0B1C g_shadow 256  # the active shade table (colour -> darker colour); SelectShadeTable copies a zone table here
 DS:7F38 g_cursorSprite 4
 DS:82AC g_glyphs
 DS:C3FF g_items
@@ -368,3 +368,15 @@ DS:FBE3 g_seqAnimateObjects  # SeqSetup1/2 arg: RunSequence keeps animating the 
 DS:FC21 g_menuHotspotIdx  # VerbMenu: index of the hotspot record the verb was chosen on (with g_menuVerbSlot; read by DefaultResponse)
 DS:2BCE g_heroSprites 2661  # 3 object records (obj::SIZE) right before g_objects: the hero's sprite sets that RegisterHeroSprites loads (2BCE, 2F45, 32BC)
 DS:D976 g_dlgActors 570  # array[1..5] of 0x72-byte records: the dialog participants (sprites, positions, talk animation), DialogActorSetup
+DS:0C1C g_shadeZone4 256  # shade table of shade zone 4 (BuildShadeTable fills, SelectShadeTable copies to g_shadow)
+DS:0D1C g_shadeZone3 256  # shade table of shade zone 3
+DS:0E1C g_shadeZone5 256  # shade table of shade zone 5
+DS:0198 g_resFile 128  # Pascal file record of the resource files HW.00n
+DS:27D6 g_wsaFile 128  # Pascal file record of HW.WSA (VESA window parameters)
+DS:2856 g_verbIconSet 887  # object record holding the verb menu icons (frames 0..7, VerbMenu)
+DS:8618 g_invBarSet 887  # object record holding the inventory bar backdrops (InventoryBarPaintBackdrop)
+DS:82A0 g_fontSet 12  # object record header of the font; its frames are g_glyphs
+DS:8990 g_itemSet 12  # object record header of the item sprites; its frames are g_itemSprites
+DS:F6CE g_heroAnimName 21  # string[20]: name of the running HeroUseAnim animation
+DS:2196 g_cdDiskInfo 8  # MSCDEX IOCTL buffer: audio disk info (code 0Ah)
+DS:21B8 g_cdDevStatus 5  # MSCDEX IOCTL buffer: device status (code 06h)
