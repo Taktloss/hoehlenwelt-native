@@ -2537,104 +2537,6 @@ L_3596:
 	}
 }
 
-// procedure AnimFree   (4:379B), derived by tools/decomp.py
-void AnimFree(Ctx &c) {
-	constexpr int SEG = 4;
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es;
-	uint16_t bp; // frame in guest memory
-	uint16_t t1 = 0;
-	bp = c.frame(0x206).off;
-	ax = c.argW(6);
-	dx = c.argW(8);
-	cx = 0x9680;
-	bx = 0x98;
-	c.callRegs(25, 0x0CDD, true, r); // SYS_LongDivMod
-	c.callFar(25, 0x1B6C, Args().w(dx).w(ax).w(3).p(c.ss(bp - 0x106)).w(0xFF)); // SYS_StrLong
-	for (;;) {
-		ax = (uint16_t)c.callFar(25, 0x0E60, Args().p(P(c.m.segSel[SEG], 0x3774)) /* " " */.p(c.ss(bp - 0x106))); // SYS_Pos
-		if ((int16_t)ax <= 0) break;
-		ax = (uint16_t)c.callFar(25, 0x0E60, Args().p(P(c.m.segSel[SEG], 0x3774)) /* " " */.p(c.ss(bp - 0x106))); // SYS_Pos
-		dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-		di = 0x3776;
-		rangeCheck(c, SEG, r);
-		c.wb(c.ss(bp + ax), -0x106, 0x30);
-	}
-	c.callFar(25, 0x0EA6, Args().p(c.ss(bp - 0x106)).p(P(c.m.segSel[SEG], 0x377E)) /* "013" */); // SYS_StrCmp
-	t1 = (uint16_t)c.cpu.flags;
-	if (!(t1 & 0x40)) {
-		c.callFar(25, 0x0DB5, Args().p(c.ss(bp - 0x206)).p(c.ds(g_cdPath))); // SYS_StrLoad
-		c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x206)).p(P(c.m.segSel[SEG], 0x3786)) /* "HW" */); // SYS_StrConcat
-		c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x206)).p(P(c.m.segSel[SEG], 0x3789)) /* "." */); // SYS_StrConcat
-		c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x206)).p(c.ss(bp - 0x106))); // SYS_StrConcat
-		c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x206)).p(c.ss(bp - 0x106)).w(0xFF)); // SYS_StrStore
-	} else {
-		c.callFar(25, 0x0DB5, Args().p(c.ss(bp - 0x206)).p(P(c.m.segSel[SEG], 0x3782)) /* "HW." */); // SYS_StrLoad
-		c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x206)).p(c.ss(bp - 0x106))); // SYS_StrConcat
-		c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x206)).p(c.ss(bp - 0x106)).w(0xFF)); // SYS_StrStore
-	}
-	c.callFar(25, 0x0ACA, Args().p(c.ds(g_resFile)).p(c.ss(bp - 0x106))); // SYS_Assign
-	bx = (uint16_t)c.cpu.r[R_BX];
-	si = (uint16_t)c.cpu.r[R_SI];
-	c.callRegs(25, 0x0B05, true, r, Args().p(c.ds(g_resFile)).w(1)); // SYS_Reset
-	ax = c.argW(6);
-	dx = c.argW(8);
-	cx = 0x9680;
-	bx = 0x98;
-	c.callRegs(25, 0x0CDD, true, r, Args().p(c.ds(g_resFile))); // SYS_LongDivMod
-	c.callFar(25, 0x0C58, Args().p(c.ds(g_resFile)).w(bx).w(cx)); // SYS_Seek
-	c.callFar(25, 0x0BF0, Args().p(c.ds(g_resFile)).p(c.ss(bp - 4)).w(4).w(0).w(0)); // SYS_BlockRead
-	ax = c.rw(c.ss(bp), -4);
-	dx = c.rw(c.ss(bp), -2);
-	cx = 0xF618;
-	bx = 0;
-	c.callRegs(25, 0x0CDD, true, r); // SYS_LongDivMod
-	di = 0x3776;
-	rangeCheck(c, SEG, r);
-	c.wb(c.ss(bp), -6, ax & 0xFF);
-	if (c.rb(c.ss(bp), -6) >= 1) {
-		c.wb(c.ss(bp), -0x107, c.rb(c.ss(bp), -6));
-		if (1 <= c.rb(c.ss(bp), -0x107)) {
-			c.wb(c.ss(bp), -5, 1);
-			for (;;) {
-				ax = c.rb(c.ss(bp), -5);
-				dx = 0;
-				di = 0x3793;
-				rangeCheck(c, SEG, r);
-				cx = ax << 2;
-				ax = c.argB(10);
-				dx = 0;
-				di = 0x378B;
-				rangeCheck(c, SEG, r);
-				c.callFar(9, 0x3EF6, Args().w(c.g16((uint16_t)((uint16_t)((unsigned)ax * 0x50) + cx) + g_animBuffers - 0x52)).w(c.g16((uint16_t)((uint16_t)((unsigned)ax * 0x50) + cx) + g_animBuffers - 0x54))); // MemFree
-				if (c.rb(c.ss(bp), -5) == c.rb(c.ss(bp), -0x107)) break;
-				c.wb(c.ss(bp), -5, (uint8_t)(c.rb(c.ss(bp), -5) + 1));
-			}
-		}
-		ax = c.rb(c.ss(bp), -6) + 1;
-		dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-		di = 0x3793;
-		rangeCheck(c, SEG, r);
-		cx = ax << 2;
-		ax = c.argB(10);
-		dx = 0;
-		di = 0x378B;
-		rangeCheck(c, SEG, r);
-		c.callFar(9, 0x3EF6, Args().w(c.g16((uint16_t)((uint16_t)((unsigned)ax * 0x50) + cx) + g_animBuffers - 0x52)).w(c.g16((uint16_t)((uint16_t)((unsigned)ax * 0x50) + cx) + g_animBuffers - 0x54))); // MemFree
-	} else {
-		ax = c.argB(10);
-		dx = 0;
-		di = 0x378B;
-		rangeCheck(c, SEG, r);
-		c.callFar(9, 0x3EF6, Args().w(c.g16((uint16_t)((unsigned)ax * 0x50) + g_animBuffers - 0x4E)).w(c.g16((uint16_t)((unsigned)ax * 0x50) + g_animBuffers - 0x50))); // MemFree
-	}
-	c.callFar(25, 0x0B86, Args().p(c.ds(g_resFile))); // SYS_Close
-	ax = (uint16_t)c.cpu.r[R_AX];
-	cx = (uint16_t)c.cpu.r[R_CX];
-	di = (uint16_t)c.cpu.r[R_DI];
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
-}
-
 // procedure AnimFreeUnitInit   (4:39A1), derived by tools/decomp.py
 void AnimFreeUnitInit(Ctx &c) {
 }
@@ -26877,7 +26779,6 @@ Register decompiled({
 	{"AnimNextBank", 4, 0x3493, 0, NEAR, AnimNextBank},
 	{"AnimCopyRun", 4, 0x34AB, 0, NEAR, AnimCopyRun},
 	{"AnimFillRun", 4, 0x3597, 0, NEAR, AnimFillRun},
-	{"AnimFree", 4, 0x379B, 6, FAR, AnimFree},
 	{"AnimFreeUnitInit", 4, 0x39A1, 0, FAR, AnimFreeUnitInit},
 	{"MapObjectStepLine", 5, 0x0002, 4, FAR, MapObjectStepLine},
 	{"MapPlaceRoomMarker", 5, 0x0214, 0, FAR, MapPlaceRoomMarker},

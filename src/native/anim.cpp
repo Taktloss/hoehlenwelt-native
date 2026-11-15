@@ -245,7 +245,104 @@ void AnimLoad(Ctx &c) {
 	c.cpu.loadSeg(S_ES, r.es);
 }
 
+// procedure AnimFree(slot: Byte; anim: Longint)   (4:379B)
+// Frees the chunks of the slot: reads the resource's length again for
+// their number. Compiled with range checks ({$R+}); step by step like the
+// original.
+void AnimFree(Ctx &c) {
+	constexpr int SEG = 4;
+	Regs r = c.entryRegs();
+	uint8_t slot = c.argB(10);
+	uint32_t anim = c.argD(6);
+	uint16_t bp = c.frame(0x206).off;
+	Ptr num = c.ss(bp - 0x106), path = c.ss(bp - 0x206), length = c.ss(bp - 4);
+	Ptr chunks = c.ss(bp - 6), i = c.ss(bp - 5), limit = c.ss(bp - 0x107);
+	auto str = [&](uint16_t off) { return P(c.m.segSel[SEG], off); };
+	Ptr file = c.ds(g_resFile);
+	auto divMod = [&](uint32_t v, uint32_t d) {
+		r.ax = (uint16_t)v;
+		r.dx = (uint16_t)(v >> 16);
+		r.cx = (uint16_t)d;
+		r.bx = (uint16_t)(d >> 16);
+	};
+	// {$R+}: dx:ax within the bounds at CS:di (SYS_RangeCheckLong)
+	auto rangeCheck = [&](uint16_t bounds) {
+		r.di = bounds;
+		Ptr t = str(bounds);
+		int32_t v = (int32_t)(((uint32_t)r.dx << 16) | r.ax);
+		r.es = c.m.segSel[SEG];
+		if (v < (int32_t)c.rd(t, 0) || v > (int32_t)c.rd(t, 4))
+			c.callRegs(25, 0x05C1, true, r); // RunError 201
+	};
+	constexpr uint16_t BYTE_RANGE = 0x3776, SLOT_RANGE = 0x378B, CHUNK_RANGE = 0x3793;
+	auto freeChunk = [&](uint16_t k) { // with the original's range checks of k and slot
+		r.ax = k;
+		r.dx = (uint16_t)((int16_t)k < 0 ? 0xFFFF : 0);
+		rangeCheck(CHUNK_RANGE);
+		r.cx = (uint16_t)(r.ax << 2);
+		r.ax = slot;
+		r.dx = 0;
+		rangeCheck(SLOT_RANGE);
+		uint16_t at = (uint16_t)(g_animBuffers - 0x54 + r.ax * 0x50 + r.cx);
+		c.callFar(9, 0x3EF6, Args().d(c.g32(at))); // MemFree
+	};
+
+	divMod(anim, 10000000);
+	c.callRegs(25, 0x0CDD, true, r); // SYS_LongDivMod
+	c.callFar(25, 0x1B6C, Args().w(r.dx).w(r.ax).w(3).p(num).w(0xFF)); // SYS_StrLong
+	for (;;) {
+		r.ax = (uint16_t)c.callFar(25, 0x0E60, Args().p(str(0x3774)).p(num)); // SYS_Pos(' ', num)
+		if ((int16_t)r.ax <= 0)
+			break;
+		r.ax = (uint16_t)c.callFar(25, 0x0E60, Args().p(str(0x3774)).p(num));
+		r.dx = (uint16_t)((int16_t)r.ax < 0 ? 0xFFFF : 0);
+		rangeCheck(BYTE_RANGE);
+		c.wb(num, r.ax, '0');
+	}
+	c.callFar(25, 0x0EA6, Args().p(num).p(str(0x377E))); // SYS_StrCmp(num, '013')
+	if (!(c.cpu.flags & F_ZF)) {
+		c.callFar(25, 0x0DB5, Args().p(path).p(c.ds(g_cdPath))); // SYS_StrLoad
+		c.callFar(25, 0x0E34, Args().p(path).p(str(0x3786))); // + 'HW'
+		c.callFar(25, 0x0E34, Args().p(path).p(str(0x3789))); // + '.'
+		c.callFar(25, 0x0E34, Args().p(path).p(num));
+	} else {
+		c.callFar(25, 0x0DB5, Args().p(path).p(str(0x3782))); // 'HW.'
+		c.callFar(25, 0x0E34, Args().p(path).p(num));
+	}
+	c.callFar(25, 0x0DCF, Args().p(path).p(num).w(0xFF)); // SYS_StrStore
+	c.callFar(25, 0x0ACA, Args().p(file).p(num)); // SYS_Assign
+	r.bx = (uint16_t)c.cpu.r[R_BX];
+	r.si = (uint16_t)c.cpu.r[R_SI];
+	c.callRegs(25, 0x0B05, true, r, Args().p(file).w(1)); // SYS_Reset
+	divMod(anim, 10000000);
+	c.callRegs(25, 0x0CDD, true, r, Args().p(file)); // SYS_LongDivMod
+	c.callFar(25, 0x0C58, Args().p(file).w(r.bx).w(r.cx)); // SYS_Seek
+	c.callFar(25, 0x0BF0, Args().p(file).p(length).w(4).w(0).w(0)); // SYS_BlockRead: the length
+	divMod(c.rd(length), CHUNK);
+	c.callRegs(25, 0x0CDD, true, r); // SYS_LongDivMod
+	rangeCheck(BYTE_RANGE);
+	c.wb(chunks, 0, (uint8_t)r.ax);
+	if (c.rb(chunks) >= 1) {
+		c.wb(limit, 0, c.rb(chunks));
+		if (1 <= c.rb(limit))
+			for (c.wb(i, 0, 1);; c.wb(i, 0, (uint8_t)(c.rb(i) + 1))) {
+				freeChunk(c.rb(i));
+				if (c.rb(i) == c.rb(limit))
+					break;
+			}
+		freeChunk((uint16_t)(c.rb(chunks) + 1));
+	} else {
+		r.ax = slot;
+		r.dx = 0;
+		rangeCheck(SLOT_RANGE);
+		c.callFar(9, 0x3EF6, Args().d(c.g32(animChunk(r.ax, 1)))); // MemFree
+	}
+	c.callFar(25, 0x0B86, Args().p(file)); // SYS_Close
+	c.cpu.loadSeg(S_ES, r.es);
+}
+
 Register reg({
+	{"AnimFree", 4, 0x379B, 6, FAR, AnimFree},
 	{"AnimLoad", 4, 0x2765, 6, FAR, AnimLoad},
 	{"AnimDecodeFrame", 4, 0x2C36, 6, FAR | RET_AL, AnimDecodeFrame},
 });
