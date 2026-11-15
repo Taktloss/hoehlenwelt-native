@@ -78,7 +78,7 @@ def catalogue_names(text):
     # story flags by the names of tools/flags.txt
     import gen_flags
     fl = {off: name for off, name, _ in gen_flags.load()}
-    text = hotspot_comments(dialog_names(verb_names(room_names(item_names(text)))))
+    text = call_wrappers(hotspot_comments(dialog_names(verb_names(room_names(item_names(text))))))
     return re.sub(r'\bg_flags \+ (0x[0-9A-Fa-f]+|\d+)(?=[,)])',
                   lambda m: 'g_flags + flag::' + fl[int(m.group(1), 0)] if int(m.group(1), 0) in fl
                   else m.group(0), text)
@@ -273,6 +273,93 @@ def hotspot_comments(text):
             if n:
                 lines[j] = lj + ' // ' + n
     return '\n'.join(lines)
+
+
+
+# calls written with the wrappers of src/native/calls.h: (seg, off) ->
+# (wrapper, argument shape): w word, p pointer, d resource from two words
+# (high, low), P point and R rectangle from 2/4 words, V the 5 verb/argument
+# pairs of DefineHotspot
+WRAPPERS = {
+    (22, 0x0A4F): ('defineHotspot', 'VpwwRwPw'),
+    (22, 0x720B): ('heroUseAnim', 'pwdPwwww'),
+    (22, 0x72B4): ('heroUseAnimWithObject', 'wwwpwddPwwww'),
+    (22, 0x0003): ('seqSetup1', 'PdwwwPwdwwww'),
+    (22, 0x00BD): ('seqSetup2', 'PPddwwwPwdwwww'),
+    (19, 0x76DF): ('startDialog', 'wwwwwww'),
+    (24, 0x3CBB): ('objectInit', 'pPdwwwww'),
+    (22, 0x7040): ('placeAnim', 'Pwdw'),
+    (22, 0x9482): ('placeBackgroundObject', 'wPwdw'),
+}
+_IMPURE = re.compile(r'call(?:Far|Regs|Import)|\+\+|--|[^=!<>]=[^=]')
+
+
+def _top_args(body):
+    """'.w(x).p(y)...' -> [('w', 'x'), ('p', 'y'), ...] or None"""
+    out, i = [], 0
+    while i < len(body):
+        m = re.match(r'\.(w|p|d)\(', body[i:])
+        if not m:
+            return None
+        k, depth, j = m.group(1), 1, i + 3
+        while j < len(body) and depth:
+            depth += {'(': 1, ')': -1}.get(body[j], 0)
+            j += 1
+        if depth:
+            return None
+        out.append((k, body[i + 3:j - 1]))
+        i = j
+    return out
+
+
+def call_wrappers(text):
+    """c.callFar(seg, off, Args()...) statements of the procedures in WRAPPERS
+    -> the named-parameter wrappers of calls.h (same words pushed). Only
+    statements whose arguments have no side effects (argument evaluation
+    order is unspecified in C++)"""
+    import gen_verbs
+    vb = {off: name for off, name, _ in gen_verbs.load()}
+
+    def const(t):
+        return int(t, 0) if re.fullmatch(r'0x[0-9A-Fa-f]+|\d+', t) else None
+
+    def sub(m):
+        ind, seg, off, body, com = m.group(1), int(m.group(2)), int(m.group(3), 16), m.group(4), m.group(5)
+        w = WRAPPERS.get((seg, off))
+        args = _top_args(body) if w else None
+        if args is None or _IMPURE.search(body):
+            return m.group(0)
+        out, k = [], 0
+        for s in w[1]:
+            need = {'w': 1, 'p': 1, 'd': 2, 'P': 2, 'R': 4, 'V': 10}[s]
+            part = args[k:k + need]
+            k += need
+            if len(part) < need or any(a[0] != ('p' if s == 'p' else 'w') for a in part):
+                return m.group(0)
+            vals = [a[1] for a in part]
+            if s == 'd':
+                hi, lo = const(vals[0]), const(vals[1])
+                if hi is None or lo is None:
+                    return m.group(0)
+                out.append('0x%X' % (hi << 16 | lo))
+            elif s in 'PR':
+                out.append('{%s}' % ', '.join(vals))
+            elif s == 'V':
+                pairs = [(vals[2 * i], vals[2 * i + 1]) for i in range(5)]
+                while pairs and const(pairs[-1][0]) == 0 and const(pairs[-1][1]) == 0:
+                    pairs.pop()
+                ps = []
+                for v, a in pairs:
+                    cv = const(v)
+                    ps.append('{%s, %s}' % ('verb::' + vb[cv] if cv in vb else v, a))
+                out.append('{%s}' % ', '.join(ps))
+            else:
+                out.append(vals[0])
+        if k != len(args):
+            return m.group(0)
+        sm = re.search(r'("(?:[^"\\]|\\.)*")\s*$', com or '')
+        return '%s%s(c, %s);%s' % (ind, w[0], ', '.join(out), ' // ' + sm.group(1) if sm else '')
+    return re.sub(r'^(\s*)c\.callFar\((\d+), 0x([0-9A-F]+), Args\(\)(.*)\);( // .*)?$', sub, text, flags=re.M)
 
 
 def addr_of(tok):

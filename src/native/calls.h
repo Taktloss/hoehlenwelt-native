@@ -1,0 +1,115 @@
+// Calls of the original game procedures with many parameters, with the
+// parameters named. Each wrapper pushes exactly the words the original call
+// pushes (Pascal order: first parameter first) and calls the procedure at
+// its address, so the native or the original implementation runs as before.
+// (calls.h includes verbs.h: DefineHotspot calls name their verbs.)
+// The generators (tools/derive_room.py call_wrappers) write calls this way.
+#pragma once
+
+#include "native.h"
+#include "verbs.h"
+
+#include <initializer_list>
+
+namespace native {
+namespace call {
+
+// a verb of a hotspot's popup menu and its argument (verb record, see
+// DefineHotspot); unused entries are {0, 0}
+// (int members: the generated arguments are int expressions; each is pushed
+// as a word like before)
+struct VerbArg {
+	int verb, arg;
+};
+struct Rect {
+	int x1, y1, x2, y2;
+};
+struct Point {
+	int x, y;
+};
+
+inline Args &verbArgs(Args &a, std::initializer_list<VerbArg> verbs) {
+	size_t n = 0;
+	for (const VerbArg &v : verbs) {
+		a.w(v.verb).w(v.arg);
+		n++;
+	}
+	for (; n < 5; n++)
+		a.w(0).w(0);
+	return a;
+}
+
+} // namespace call
+
+// DefineHotspot(v1, t1, .. v5, t5; name; index, cursor; x1, y1, x2, y2;
+// enabled; walkX, walkY; dir)   (22:0A4F)
+inline void defineHotspot(Ctx &c, std::initializer_list<call::VerbArg> verbs, Ptr name, uint16_t id,
+                          uint16_t cursor, call::Rect r, uint16_t enabled, call::Point walk, uint16_t dir) {
+	Args a;
+	call::verbArgs(a, verbs).p(name).w(id).w(cursor).w(r.x1).w(r.y1).w(r.x2).w(r.y2).w(enabled).w(walk.x).w(walk.y).w(dir);
+	c.callFar(22, 0x0A4F, a);
+}
+
+// HeroUseAnim(name; kind; sprites: resource; x, y; depth; hotspot: Boolean;
+// give, take: item)   (22:720B): hero animation, then the inventory change
+// (give with take: replace; give 0xFF: remove take)
+inline void heroUseAnim(Ctx &c, Ptr name, uint16_t kind, uint32_t sprites, call::Point at, uint16_t depth,
+                        uint16_t hotspot, uint16_t give, uint16_t take) {
+	c.callFar(22, 0x720B, Args().p(name).w(kind).d(sprites).w(at.x).w(at.y).w(depth).w(hotspot).w(give).w(take));
+}
+
+// HeroUseAnimWithObject(delay; once; mode; name; kind; sprites, sprites2:
+// resource; x, y; depth; hotspot; give, take)   (22:72B4)
+inline void heroUseAnimWithObject(Ctx &c, uint16_t delay, uint16_t once, uint16_t mode, Ptr name, uint16_t kind,
+                                  uint32_t sprites, uint32_t sprites2, call::Point at, uint16_t depth,
+                                  uint16_t hotspot, uint16_t give, uint16_t take) {
+	c.callFar(22, 0x72B4, Args().w(delay).w(once).w(mode).p(name).w(kind).d(sprites).d(sprites2).w(at.x).w(at.y)
+	                          .w(depth).w(hotspot).w(give).w(take));
+}
+
+// SeqSetup1(animAt; anim: resource; frameDelay, frameDivisor, renderAtEnd;
+// objAt; depth; sprites: resource; hotspot; give, take: item;
+// animateObjects)   (22:0003): prepares RunSequence
+inline void seqSetup1(Ctx &c, call::Point animAt, uint32_t anim, uint16_t frameDelay, uint16_t frameDivisor,
+                      uint16_t renderAtEnd, call::Point objAt, uint16_t depth, uint32_t sprites, uint16_t hotspot,
+                      uint16_t give, uint16_t take, uint16_t animateObjects) {
+	c.callFar(22, 0x0003, Args().w(animAt.x).w(animAt.y).d(anim).w(frameDelay).w(frameDivisor).w(renderAtEnd)
+	                          .w(objAt.x).w(objAt.y).w(depth).d(sprites).w(hotspot).w(give).w(take).w(animateObjects));
+}
+
+// SeqSetup2: SeqSetup1 with a second animation   (22:00BD)
+inline void seqSetup2(Ctx &c, call::Point animAt, call::Point anim2At, uint32_t anim, uint32_t anim2,
+                      uint16_t frameDelay, uint16_t frameDivisor, uint16_t renderAtEnd, call::Point objAt,
+                      uint16_t depth, uint32_t sprites, uint16_t hotspot, uint16_t give, uint16_t take,
+                      uint16_t animateObjects) {
+	c.callFar(22, 0x00BD, Args().w(animAt.x).w(animAt.y).w(anim2At.x).w(anim2At.y).d(anim).d(anim2).w(frameDelay)
+	                          .w(frameDivisor).w(renderAtEnd).w(objAt.x).w(objAt.y).w(depth).d(sprites).w(hotspot)
+	                          .w(give).w(take).w(animateObjects));
+}
+
+// StartDialog(id; mode; npcNode; opt1..opt4)   (19:76DF)
+inline void startDialog(Ctx &c, uint16_t id, uint16_t mode, uint16_t npcNode, uint16_t opt1, uint16_t opt2,
+                        uint16_t opt3, uint16_t opt4) {
+	c.callFar(19, 0x76DF, Args().w(id).w(mode).w(npcNode).w(opt1).w(opt2).w(opt3).w(opt4));
+}
+
+// ObjectInit(var obj; x, y; origin: Longint; frame, depth; period; dirty,
+// extra)   (24:3CBB)
+inline void objectInit(Ctx &c, Ptr obj, call::Point at, uint32_t origin, uint16_t frame, uint16_t depth,
+                       uint16_t period, uint16_t dirty, uint16_t extra) {
+	c.callFar(24, 0x3CBB, Args().p(obj).w(at.x).w(at.y).d(origin).w(frame).w(depth).w(period).w(dirty).w(extra));
+}
+
+// PlaceAnim(x, y; depth; sprites: resource; hotspot)   (22:7040)
+inline void placeAnim(Ctx &c, call::Point at, uint16_t depth, uint32_t sprites, uint16_t hotspot) {
+	c.callFar(22, 0x7040, Args().w(at.x).w(at.y).w(depth).d(sprites).w(hotspot));
+}
+
+// PlaceBackgroundObject(frame; x, y; depth; sprites: resource; hotspot)
+// (22:9482)
+inline void placeBackgroundObject(Ctx &c, uint16_t frame, call::Point at, uint16_t depth, uint32_t sprites,
+                                  uint16_t hotspot) {
+	c.callFar(22, 0x9482, Args().w(frame).w(at.x).w(at.y).w(depth).d(sprites).w(hotspot));
+}
+
+} // namespace native

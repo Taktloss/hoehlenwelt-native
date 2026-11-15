@@ -2,6 +2,7 @@
 #include <cstring>
 #include <vector>
 // Room engine: per-frame bookkeeping, hotspots, status line (segments 5, 22).
+#include "calls.h"
 #include "flags.h"
 #include "game.h"
 #include "native.h"
@@ -793,13 +794,13 @@ void DefineGlobalHotspots(Ctx &c) {
 	hotspot({}, codeStr(c, 22, 0x0BF8), inv::HOTSPOT_LEFT, 0x4E, 2, 0x60, 0x2A, false);       // "Pfeillinks"
 	hotspot({}, codeStr(c, 22, 0x0C03), inv::HOTSPOT_RIGHT, 0x222, 2, 0x230, 0x2A, false);    // "Pfeilrechts"
 	// ObjectInit(object, x, y, 0, 0, frame set, 0, 0, 1, mode)
-	auto objectInit = [&](uint16_t o, uint16_t x, uint16_t y, uint16_t frameSet) {
-		c.callFar(24, 0x3CBB, Args().p(c.ds(o)).w(x).w(y).w(0).w(0).w(frameSet).w(0).w(0).w(1).w(1));
+	auto initObject = [&](uint16_t o, uint16_t x, uint16_t y, uint16_t frameSet) {
+		objectInit(c, c.ds(o), {x, y}, 0x0, frameSet, 0, 0, 1, 1);
 	};
-	objectInit(uiObjectOff(UI_ARROW_LEFT), 0x46, 0x0A, 2);
-	objectInit(uiObjectOff(UI_ARROW_RIGHT), 0x219, 9, 2);
+	initObject(uiObjectOff(UI_ARROW_LEFT), 0x46, 0x0A, 2);
+	initObject(uiObjectOff(UI_ARROW_RIGHT), 0x219, 9, 2);
 	for (int s = 1; s <= inv::VISIBLE; s++)
-		objectInit(uiObjectOff(1 + s), (uint16_t)(inv::SLOT_X + (s - 1) * inv::SLOT_DX), 8, slotItem(c, s));
+		initObject(uiObjectOff(1 + s), (uint16_t)(inv::SLOT_X + (s - 1) * inv::SLOT_DX), 8, slotItem(c, s));
 	c.callFar(22, 0x0508); // InventoryRefresh
 	c.callFar(25, 0x0DCF, Args().p(codeStr(c, 22, 0x0C0F)).p(hotspotInfo(c, 0) + hsinfo::NAME).w(0x1E)); // name of hotspot 0 := " "
 	c.s8(g_textFirstObj, (uint8_t)(c.g8(g_numObjects) + 1));
@@ -1364,13 +1365,13 @@ void RegisterHeroSprites(Ctx &c) {
 void DefineHotspot18(Ctx &c) {
 	constexpr int SEG = 22;
 	if (c.g8(g_flags + flag::ROOM13_QUELTHAN_IN_HINGE_VISIBLE)) {
-		c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x99B9)).w(0x18).w(0x1).w(0xD7).w(0xD1).w(0xEA).w(0xDB).w((c.g8(g_flags + flag::KNOWS_QUELTHAN_QUEST) && c.g8(g_flags + flag::CELL203_DOOR_CLOSED))).w(0xD7).w(0x12E).w(0x77)); // DefineHotspot "Quel-Than"
+		defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::TAKE, 0x0}}, codeStr(c, SEG, 0x99B9), 0x18, 0x1, {0xD7, 0xD1, 0xEA, 0xDB}, (c.g8(g_flags + flag::KNOWS_QUELTHAN_QUEST) && c.g8(g_flags + flag::CELL203_DOOR_CLOSED)), {0xD7, 0x12E}, 0x77); // "Quel-Than"
 	} else {
 		if (c.g8(g_flags + flag::ROOM13_HINGE_SHOWN_AS_PIN)) {
-			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x99C3)).w(0x18).w(0x1).w(0xD7).w(0xD1).w(0xEA).w(0xDB).w((c.g8(g_flags + flag::KNOWS_QUELTHAN_QUEST) && c.g8(g_flags + flag::CELL203_DOOR_CLOSED))).w(0xD7).w(0x12E).w(0x77)); // DefineHotspot "Stift"
+			defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x99C3), 0x18, 0x1, {0xD7, 0xD1, 0xEA, 0xDB}, (c.g8(g_flags + flag::KNOWS_QUELTHAN_QUEST) && c.g8(g_flags + flag::CELL203_DOOR_CLOSED)), {0xD7, 0x12E}, 0x77); // "Stift"
 		} else {
 			c.s8(g_flags + flag::ROOM13_HINGE_SHOWN_AS_HINGE, 1);
-			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x99C9)).w(0x18).w(0x1).w(0xD7).w(0xD1).w(0xEA).w(0xDB).w((c.g8(g_flags + flag::KNOWS_QUELTHAN_QUEST) && c.g8(g_flags + flag::CELL203_DOOR_CLOSED))).w(0xD7).w(0x12E).w(0x77)); // DefineHotspot "Türangel"
+			defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x99C9), 0x18, 0x1, {0xD7, 0xD1, 0xEA, 0xDB}, (c.g8(g_flags + flag::KNOWS_QUELTHAN_QUEST) && c.g8(g_flags + flag::CELL203_DOOR_CLOSED)), {0xD7, 0x12E}, 0x77); // "Türangel"
 		}
 	}
 }
@@ -1399,7 +1400,7 @@ static void defineEmptyHotspot(Ctx &c, uint16_t name, uint16_t ax) {
 static void placeStatic(Ctx &c, Ptr o, bool present) {
 	Ptr name = c.argP(8);
 	c.callFar(24, 0x401D, Args().p(o).p(name).w(0)); // SpriteSetLoad
-	c.callFar(24, 0x3CBB, Args().p(o).w(c.argW(0x10)).w(c.argW(0xE)).w(0).w(0).w(1).w(c.argB(0xC)).w(1).w(0).w(0)); // ObjectInit
+	objectInit(c, o, {c.argW(0x10), c.argW(0xE)}, 0x0, 1, c.argB(0xC), 1, 0, 0);
 	c.ww(o, 6, c.rw(o, 4));
 	c.callFar(24, 0x1A46, Args().p(o));
 	c.callFar(24, 0x17EA, Args().p(o)); // DrawObject
