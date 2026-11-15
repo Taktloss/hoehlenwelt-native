@@ -16,7 +16,7 @@ namespace {
 
 constexpr uint16_t HERO = 0x3D21; // object 2
 
-Ptr object(Ctx &c, int n) { return c.ds((uint16_t)(0x3633 + n * 0x377)); }
+Ptr object(Ctx &c, int n) { return gameObject(c, n); }
 Ptr codeStr(Ctx &c, int seg, uint16_t off) { return {off, c.m.segSel[seg]}; }
 
 void memMove(Ctx &c, Ptr src, Ptr dst, uint16_t n) { c.callFar(9, 0x3F19, Args().p(src).p(dst).w(n)); }
@@ -30,7 +30,7 @@ void EndFrame(Ctx &c) {
 		c.wb(c.ds(HERO), 1, 0);
 	uint8_t n = c.g8(g_numObjects);
 	for (int i = 3; i <= n; i++)
-		c.wb(object(c, i), 1, 0);
+		c.wb(object(c, i), obj::CHANGED, 0);
 }
 
 // procedure CursorHide   (5:2DB6)
@@ -82,7 +82,7 @@ void HideHotspotName(Ctx &c) {
 	for (int i = 2; i <= 0x11; i++)
 		c.s8((uint16_t)(g_hotspotGeom + i * 15), 0);
 	for (int i = 4; i <= 0x10; i++)
-		c.wb(object(c, i), 2, c.g8((uint16_t)(0xDD8F + i)));
+		c.wb(object(c, i), obj::LAYER, c.g8((uint16_t)(0xDD8F + i)));
 	c.s8(g_mouseButton, 0xFF); // g_mouseButton
 }
 
@@ -141,9 +141,9 @@ void ClearStatusLine(Ctx &c) {
 void AnimateObjects(Ctx &c) {
 	uint8_t n = c.g8(g_numObjects);
 	for (int i = n; i >= 1; i--) {
-		uint8_t mode = c.rb(object(c, i), 3);
+		uint8_t mode = c.rb(object(c, i), obj::MODE);
 		if ((mode == 1 || mode == 2 || mode == 5 || mode == 8 || mode == 10 || mode == 15 || mode == 17) &&
-		    c.rw(object(c, i), 0x34E) == 0) {
+		    c.rw(object(c, i), obj::PERIOD) == 0) {
 			c.callOriginal(); // division by zero in the original
 			return;
 		}
@@ -152,25 +152,25 @@ void AnimateObjects(Ctx &c) {
 	auto random = [&](uint16_t m) { return (uint16_t)c.callFar(25, 0x19E7, Args().w(m)); };
 	auto sounds = [&](Ptr o) {
 		for (int k = 1; k <= 4; k++)
-			if (c.rb(o, 0x340) == c.rb(o, 0x357 + k))
-				c.callFar(23, 0x2789, Args().b(c.rb(o, 0x353 + k)).w(0)); // SamplePlay
+			if (c.rb(o, obj::FRAME) == c.rb(o, obj::SOUND_FRAMES - 1 + k))
+				c.callFar(23, 0x2789, Args().b(c.rb(o, obj::SOUNDS - 1 + k)).w(0)); // SamplePlay
 	};
 	for (int i = n; i >= 1; i--) {
 		Ptr o = object(c, i);
-		uint8_t mode = c.rb(o, 3);
-		auto due = [&]() { return frameCounter % c.rw(o, 0x34E) == 0; };
-		bool running = c.rb(o, 0x352) != 0;
-		auto frame = [&]() { return c.rb(o, 0x340); };
-		auto setFrame = [&](uint8_t f) { c.wb(o, 0x340, f); };
-		auto dirty = [&]() { c.wb(o, 1, 1); };
+		uint8_t mode = c.rb(o, obj::MODE);
+		auto due = [&]() { return frameCounter % c.rw(o, obj::PERIOD) == 0; };
+		bool running = c.rb(o, obj::RUNNING) != 0;
+		auto frame = [&]() { return c.rb(o, obj::FRAME); };
+		auto setFrame = [&](uint8_t f) { c.wb(o, obj::FRAME, f); };
+		auto dirty = [&]() { c.wb(o, obj::CHANGED, 1); };
 		switch (mode) {
 		case 5:
 			if (due() && running) {
 				dirty();
 				setFrame((uint8_t)(frame() + 1));
-				if (frame() > c.rb(o, 0x341)) {
+				if (frame() > c.rb(o, obj::NUM_FRAMES)) {
 					setFrame((uint8_t)(frame() - 1));
-					c.wb(o, 0x352, 0);
+					c.wb(o, obj::RUNNING, 0);
 				}
 			}
 			break;
@@ -180,18 +180,18 @@ void AnimateObjects(Ctx &c) {
 				setFrame((uint8_t)(frame() - 1));
 				if (frame() == 0) {
 					setFrame(1);
-					c.wb(o, 0x352, 0);
+					c.wb(o, obj::RUNNING, 0);
 				}
 			}
 			break;
 		case 15:
 			if (due() && running) {
 				dirty();
-				uint8_t pos = (uint8_t)(c.rb(o, 0x367) + 1);
-				c.wb(o, 0x367, pos);
+				uint8_t pos = (uint8_t)(c.rb(o, obj::SEQ_POS) + 1);
+				c.wb(o, obj::SEQ_POS, pos);
 				uint8_t v = c.g8((uint16_t)(g_frameSequence - 1 + pos)); // index from 1
 				if (v == 0)
-					c.wb(o, 0x352, 0);
+					c.wb(o, obj::RUNNING, 0);
 				else
 					setFrame(v);
 			}
@@ -199,31 +199,31 @@ void AnimateObjects(Ctx &c) {
 		case 8:
 			if (due() && running) {
 				dirty();
-				setFrame((uint8_t)(random(c.rb(o, 0x341)) + 1));
+				setFrame((uint8_t)(random(c.rb(o, obj::NUM_FRAMES)) + 1));
 			}
 			break;
 		case 1:
-			if (due() && running && c.rb(o, 2) != 0xFF) {
+			if (due() && running && c.rb(o, obj::LAYER) != 0xFF) {
 				dirty();
 				sounds(o);
 				setFrame((uint8_t)(frame() + 1));
-				if (frame() > c.rb(o, 0x341))
+				if (frame() > c.rb(o, obj::NUM_FRAMES))
 					setFrame(1);
 			}
 			break;
 		case 2:
 			if (!due())
 				break;
-			if (running && c.rb(o, 2) != 0xFF) {
+			if (running && c.rb(o, obj::LAYER) != 0xFF) {
 				dirty();
 				setFrame((uint8_t)(frame() + 1));
 				sounds(o);
-				if (frame() > c.rb(o, 0x341)) {
+				if (frame() > c.rb(o, obj::NUM_FRAMES)) {
 					setFrame(1);
-					c.wb(o, 0x352, 0);
+					c.wb(o, obj::RUNNING, 0);
 				}
-			} else if (c.rw(o, 0x350) > random(10000)) {
-				c.wb(o, 0x352, 1);
+			} else if (c.rw(o, obj::CHANCE) > random(10000)) {
+				c.wb(o, obj::RUNNING, 1);
 				setFrame(1);
 				dirty();
 			}
@@ -231,19 +231,19 @@ void AnimateObjects(Ctx &c) {
 		case 17: {
 			if (!due())
 				break;
-			uint16_t table = (uint16_t)(0xDB5F + c.rb(o, 0x376) * 0x50);
-			if (running && c.rb(o, 2) != 0xFF) {
+			uint16_t table = (uint16_t)(0xDB5F + c.rb(o, obj::SEQ_TABLE) * 0x50);
+			if (running && c.rb(o, obj::LAYER) != 0xFF) {
 				dirty();
-				uint8_t pos = (uint8_t)(c.rb(o, 0x367) + 1);
-				c.wb(o, 0x367, pos);
+				uint8_t pos = (uint8_t)(c.rb(o, obj::SEQ_POS) + 1);
+				c.wb(o, obj::SEQ_POS, pos);
 				uint8_t v = c.g8((uint16_t)(table + pos));
 				if (v == 0)
-					c.wb(o, 0x352, 0);
+					c.wb(o, obj::RUNNING, 0);
 				else
 					setFrame(v);
-			} else if (c.rw(o, 0x350) > random(10000)) {
-				c.wb(o, 0x352, 1);
-				c.wb(o, 0x367, 1);
+			} else if (c.rw(o, obj::CHANCE) > random(10000)) {
+				c.wb(o, obj::RUNNING, 1);
+				c.wb(o, obj::SEQ_POS, 1);
 				dirty();
 				setFrame(c.g8((uint16_t)(table + 1)));
 			}
@@ -257,7 +257,7 @@ void AnimateObjects(Ctx &c) {
 			if ((int16_t)c.g16(g_sayTime) <= 0) {
 				dirty();
 				c.callFar(24, 0x5351); // RemoveSayText
-				c.wb(o, 1, 0);
+				c.wb(o, obj::CHANGED, 0);
 				c.s8(g_lastSay, 0); // g_lastSay
 			}
 			break;
@@ -371,14 +371,14 @@ void stepTowards(Ctx &c, Ptr o) {
 		m = realDiv(c, realFromLong(c, dy), realFromLong(c, dx));
 	int16_t adx = dx < 0 ? (int16_t)-dx : dx, ady = dy < 0 ? (int16_t)-dy : dy;
 	if (adx > ady) {
-		c.ww(o, 0x346, (uint16_t)(w(0x346) + (w(0x368) < w(0x36C) ? -1 : 1)));
+		c.ww(o, obj::X, (uint16_t)(w(0x346) + (w(0x368) < w(0x36C) ? -1 : 1)));
 		Real48 y = realAdd(c, realMul(c, realFromLong(c, (int16_t)(w(0x346) - w(0x36C))), m), realFromLong(c, w(0x36E)));
-		c.ww(o, 0x348, (uint16_t)realRound(c, y));
+		c.ww(o, obj::Y, (uint16_t)realRound(c, y));
 	} else {
-		c.ww(o, 0x348, (uint16_t)(w(0x348) + (w(0x36A) < w(0x36E) ? -1 : 1)));
+		c.ww(o, obj::Y, (uint16_t)(w(0x348) + (w(0x36A) < w(0x36E) ? -1 : 1)));
 		if (realCmp(c, m, Real48{}) != 0) {
 			Real48 x = realAdd(c, realDiv(c, realFromLong(c, (int16_t)(w(0x348) - w(0x36E))), m), realFromLong(c, w(0x36C)));
-			c.ww(o, 0x346, (uint16_t)realRound(c, x));
+			c.ww(o, obj::X, (uint16_t)realRound(c, x));
 		}
 	}
 }
@@ -1409,7 +1409,7 @@ static void placeStatic(Ctx &c, Ptr o, bool present) {
 	if (present)
 		c.callFar(24, 0x041E, Args().p(o)); // PresentObjectRect
 	else
-		c.wb(o, 1, 1);
+		c.wb(o, obj::CHANGED, 1);
 	c.callFar(24, 0x3D65, Args().p(o).w(1)); // SpriteSetFree
 }
 

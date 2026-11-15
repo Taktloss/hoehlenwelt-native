@@ -29,7 +29,23 @@ constexpr uint16_t HEIGHT = 0x345;     // byte
 constexpr uint16_t X = 0x346;          // word
 constexpr uint16_t Y = 0x348;          // word
 constexpr uint16_t ORIGIN = 0x34A;     // longint: subtracted from the position
-constexpr uint16_t MASKED = 0x35C;     // byte: 0 = opaque copy
+constexpr uint16_t PERIOD = 0x34E;     // word: animation step every PERIOD frames
+constexpr uint16_t CHANCE = 0x350;     // word: start chance per 10000 (random modes); with
+                                       // MASKED == INSET the inset on each side
+constexpr uint16_t RUNNING = 0x352;    // byte: animation running
+constexpr uint16_t EXTRA = 0x353;      // byte: ObjectInit's last argument
+constexpr uint16_t SOUNDS = 0x354;     // byte[4]: sample slots played ..
+constexpr uint16_t SOUND_FRAMES = 0x358; // byte[4]: .. at these frames (looping modes)
+constexpr uint16_t MASKED = 0x35C;     // byte: 0 = opaque copy, INSET: inset by CHANCE
+constexpr uint16_t CLIP_LEFT = 0x35D;  // int16: overhang left of the screen ..
+constexpr uint16_t CLIP_RIGHT = 0x35F; // int16: .. and right; both 0: not clipped
+constexpr uint16_t HSTEP = 0x361;      // word: scaled drawing: horizontal step per 100
+constexpr uint16_t VSTEP = 0x363;      // word: vertical step per 100 (0: not scaled)
+constexpr uint16_t HDROP = 0x365;      // byte: pixels dropped per line
+constexpr uint16_t VDROP = 0x366;      // byte: lines dropped
+constexpr uint16_t SEQ_POS = 0x367;    // byte: position in the frame sequence
+constexpr uint16_t SEQ_TABLE = 0x376;  // byte: random sequence table (0xDB5F + n * 0x50)
+constexpr uint8_t INSET = 0x7B;        // MASKED value
 } // namespace obj
 
 inline Ptr gameObject(const Ctx &c, int n) { return c.ds((uint16_t)(g_objects + n * obj::SIZE)); }

@@ -452,12 +452,12 @@ L_09D2:
 									c.s16(g_frameCounter, 1);
 									for (;;) {
 										c.s8((uint16_t)((unsigned)c.g16(g_frameCounter) * 0x377) + g_objects + obj::LAYER, 0xFF);
-										c.s16((uint16_t)((unsigned)c.g16(g_frameCounter) * 0x377) + g_objects + 0x35F, 0);
-										c.s16((uint16_t)((unsigned)c.g16(g_frameCounter) * 0x377) + g_objects + 0x35D, 0);
-										c.s16((uint16_t)((unsigned)c.g16(g_frameCounter) * 0x377) + g_objects + 0x361, 0);
-										c.s16((uint16_t)((unsigned)c.g16(g_frameCounter) * 0x377) + g_objects + 0x363, 0);
-										c.s8((uint16_t)((unsigned)c.g16(g_frameCounter) * 0x377) + g_objects + 0x365, 0);
-										c.s8((uint16_t)((unsigned)c.g16(g_frameCounter) * 0x377) + g_objects + 0x366, 0);
+										c.s16((uint16_t)((unsigned)c.g16(g_frameCounter) * 0x377) + g_objects + obj::CLIP_RIGHT, 0);
+										c.s16((uint16_t)((unsigned)c.g16(g_frameCounter) * 0x377) + g_objects + obj::CLIP_LEFT, 0);
+										c.s16((uint16_t)((unsigned)c.g16(g_frameCounter) * 0x377) + g_objects + obj::HSTEP, 0);
+										c.s16((uint16_t)((unsigned)c.g16(g_frameCounter) * 0x377) + g_objects + obj::VSTEP, 0);
+										c.s8((uint16_t)((unsigned)c.g16(g_frameCounter) * 0x377) + g_objects + obj::HDROP, 0);
+										c.s8((uint16_t)((unsigned)c.g16(g_frameCounter) * 0x377) + g_objects + obj::VDROP, 0);
 										if (c.g16(g_frameCounter) == 0x10) break;
 										c.s16(g_frameCounter, c.g16(g_frameCounter) + 1);
 									}
@@ -950,8 +950,8 @@ void LoadRoom(Ctx &c) {
 	for (;;) {
 		l2 = 1;
 		for (;;) {
-			c.s8((uint16_t)((uint16_t)((unsigned)l1 * 0x377) + l2) + g_objects + 0x353, 0);
-			c.s8((uint16_t)((uint16_t)((unsigned)l1 * 0x377) + l2) + g_objects + 0x357, 0);
+			c.s8((uint16_t)((uint16_t)((unsigned)l1 * 0x377) + l2) + g_objects + obj::EXTRA, 0);
+			c.s8((uint16_t)((uint16_t)((unsigned)l1 * 0x377) + l2) + g_objects + obj::SOUNDS + 3, 0);
 			if (l2 == 4) break;
 			l2++;
 		}
@@ -1270,8 +1270,8 @@ void OverviewInit(Ctx &c) {
 	for (;;) {
 		l2 = 1;
 		for (;;) {
-			c.s8((uint16_t)((uint16_t)((unsigned)l1 * 0x377) + l2) + g_objects + 0x353, 0);
-			c.s8((uint16_t)((uint16_t)((unsigned)l1 * 0x377) + l2) + g_objects + 0x357, 0);
+			c.s8((uint16_t)((uint16_t)((unsigned)l1 * 0x377) + l2) + g_objects + obj::EXTRA, 0);
+			c.s8((uint16_t)((uint16_t)((unsigned)l1 * 0x377) + l2) + g_objects + obj::SOUNDS + 3, 0);
 			if (l2 == 4) break;
 			l2++;
 		}
@@ -1661,10 +1661,10 @@ void SceneLampsKey(Ctx &c) {
 	}
 	di = c.rw(c.ss(bp), -0x380);
 	es = c.rw(c.ss(bp), -0x37E);
-	c.ww(P(es, di), 0x363, c.g16(g_hero + 0x363));
-	c.ww(P(es, di), 0x361, c.g16(g_hero + 0x361));
-	c.wb(P(es, di), 0x365, c.g8(g_hero + 0x365));
-	c.wb(P(es, di), 0x366, c.g8(g_hero + 0x366));
+	c.ww(P(es, di), 0x363, c.g16(g_hero + obj::VSTEP));
+	c.ww(P(es, di), 0x361, c.g16(g_hero + obj::HSTEP));
+	c.wb(P(es, di), 0x365, c.g8(g_hero + obj::HDROP));
+	c.wb(P(es, di), 0x366, c.g8(g_hero + obj::VDROP));
 	c.wb(c.ss(bp), -3, c.g8(g_numObjects));
 	c.s8(g_hero + obj::LAYER, 0xFF);
 	c.wb(c.ss(bp), -4, 0);
@@ -1698,7 +1698,7 @@ void SceneLampsKey(Ctx &c) {
 				}
 			}
 		}
-		if (!c.rb(c.ss(bp), -4) && c.g8((uint16_t)((unsigned)c.rb(c.ss(bp), -3) * 0x377) + g_objects + 0x367) == 6) {
+		if (!c.rb(c.ss(bp), -4) && c.g8((uint16_t)((unsigned)c.rb(c.ss(bp), -3) * 0x377) + g_objects + obj::SEQ_POS) == 6) {
 			c.wb(c.ss(bp), -4, 1);
 			if (c.g8(g_room) == room::R05_CAVE_OVERVIEW) {
 				c.callFar(22, 0x3068); // ClearStatusLine
@@ -1771,7 +1771,7 @@ void SceneLampsKey(Ctx &c) {
 		c.s8(g_frameDone, 0);
 		c.s8(g_frameFlag, 0);
 		c.s16(g_frameCount, c.g16(g_frameCount) + 1);
-		if (!c.g8((uint16_t)((unsigned)c.rb(c.ss(bp), -3) * 0x377) + g_objects + 0x352)) break;
+		if (!c.g8((uint16_t)((unsigned)c.rb(c.ss(bp), -3) * 0x377) + g_objects + obj::RUNNING)) break;
 	}
 	ax = c.g8(g_useAnimKind);
 	if ((ax & 0xFF) == 8) {
@@ -1877,10 +1877,10 @@ void SceneSpecial2(Ctx &c) {
 	objectInit(c, c.ds(s1), {s2, ax + c.g16(g_heroY)}, 0x1451F, 1, ((uint16_t)(ax + c.g16(g_heroY)) & 0xFF00) | c.g8(g_heroDepth), 2, 1, 0);
 	di = c.rw(c.ss(bp), -0xA);
 	es = c.rw(c.ss(bp), -8);
-	c.ww(P(es, di), 0x363, c.g16(g_hero + 0x363));
-	c.ww(P(es, di), 0x361, c.g16(g_hero + 0x361));
-	c.wb(P(es, di), 0x365, c.g8(g_hero + 0x365));
-	c.wb(P(es, di), 0x366, c.g8(g_hero + 0x366));
+	c.ww(P(es, di), 0x363, c.g16(g_hero + obj::VSTEP));
+	c.ww(P(es, di), 0x361, c.g16(g_hero + obj::HSTEP));
+	c.wb(P(es, di), 0x365, c.g8(g_hero + obj::HDROP));
+	c.wb(P(es, di), 0x366, c.g8(g_hero + obj::VDROP));
 	c.wb(c.ss(bp), -3, c.g8(g_numObjects));
 	c.s8(g_hero + obj::LAYER, 0xFF);
 	c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) + 1));
@@ -1904,7 +1904,7 @@ void SceneSpecial2(Ctx &c) {
 	c.s16(g_frameCount, 0);
 	for (;;) {
 		if (!c.g16(g_useAnimDelay)) {
-			c.s8((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + 0x352, 1);
+			c.s8((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + obj::RUNNING, 1);
 		}
 		c.s16(g_useAnimDelay, c.g16(g_useAnimDelay) - 1);
 		if (c.g8(g_numSoundCues) > 0) {
@@ -1944,7 +1944,7 @@ void SceneSpecial2(Ctx &c) {
 		c.s8(g_frameDone, 0);
 		c.s8(g_frameFlag, 0);
 		c.s16(g_frameCount, c.g16(g_frameCount) + 1);
-		if (!c.g8((uint16_t)((unsigned)c.rb(c.ss(bp), -3) * 0x377) + g_objects + 0x352) && !c.g8((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + 0x352)) break;
+		if (!c.g8((uint16_t)((unsigned)c.rb(c.ss(bp), -3) * 0x377) + g_objects + obj::RUNNING) && !c.g8((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + obj::RUNNING)) break;
 	}
 	c.callFar(24, 0x1A46, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // DrawObjectToBackground
 	ax = (uint16_t)c.callFar(24, 0x3D65, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(c.g8((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + obj::NUM_FRAMES))); // SpriteSetFree
@@ -11316,7 +11316,7 @@ void DialogAskForItem(Ctx &c) {
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.callRegs(19, 0x0002, true, r, Args().w(1)); // DialogInventoryBarInput
 		if (!c.g8(g_sayTextShown)) {
-			c.s8((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects + 0x352, 0);
+			c.s8((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects + obj::RUNNING, 0);
 			c.s8((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects + obj::FRAME, 1);
 			c.s8((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects + obj::CHANGED, 1);
 		}
@@ -11385,7 +11385,7 @@ void DialogReceiveItem(Ctx &c) {
 		c.s8(g_dlgHotspot, ax & 0xFF);
 		c.callRegs(19, 0x0002, true, r, Args().w(0)); // DialogInventoryBarInput
 		if (!c.g8(g_sayTextShown) && c.argB(18)) {
-			c.s8((uint16_t)((unsigned)c.argB(18) * 0x377) + g_objects + 0x352, 0);
+			c.s8((uint16_t)((unsigned)c.argB(18) * 0x377) + g_objects + obj::RUNNING, 0);
 			c.s8((uint16_t)((unsigned)c.argB(18) * 0x377) + g_objects + obj::FRAME, 1);
 			ax = c.argB(18);
 			c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + obj::CHANGED, 1);
@@ -12175,7 +12175,7 @@ void DialogSpeakHero(Ctx &c) {
 		c.wb(P(c.argW(8), c.argW(6)), 0, (uint8_t)(c.rb(P(c.argW(8), c.argW(6))) + 1));
 	}
 	ax = c.g8(g_dialogNpcObj);
-	c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 0x352, 1);
+	c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + obj::RUNNING, 1);
 	di = c.argW(6);
 	es = c.argW(8);
 	if (c.rb(P(es, di)) > 4) {
@@ -12299,7 +12299,7 @@ void DialogNpcSetTalkAnim(Ctx &c) {
 		c.s8((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects + obj::NUM_FRAMES, c.g8(g_dialogNpcFrames));
 		c.s8((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects + obj::FRAME, 1);
 		c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects)).w(c.g8(g_dialogNpcFrames)).w(2)); // ObjectSetAnimMode8
-		c.s8((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects + 0x352, c.g8(g_tempObj + 0x352));
+		c.s8((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects + obj::RUNNING, c.g8(g_tempObj + obj::RUNNING));
 		if (c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x3E) || c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x40)) {
 			ax = (uint16_t)c.callFar(24, 0x3DAB, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects)).w(c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x3E)).w(c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x40))); // ObjectSetPos
 		} else {
@@ -12321,7 +12321,7 @@ void DialogSpeakNpc(Ctx &c) {
 	if (c.rb(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)c.argB(10) * 0x274)) + (uint16_t)((unsigned)c.rb(P(c.argW(8), c.argW(6))) * 0x3E)), 0x70F9) == 0x3D) {
 		di = c.argW(4);
 		if (c.rb(c.ss(di), 0x214C)) {
-			c.s8((uint16_t)((unsigned)c.g8((uint16_t)((unsigned)c.rb(c.ss(di), 0x214C) * 0x72) + g_hotspotInfo + 0x811) * 0x377) + g_objects + 0x352, 0);
+			c.s8((uint16_t)((unsigned)c.g8((uint16_t)((unsigned)c.rb(c.ss(di), 0x214C) * 0x72) + g_hotspotInfo + 0x811) * 0x377) + g_objects + obj::RUNNING, 0);
 			c.s8((uint16_t)((unsigned)c.g8((uint16_t)((unsigned)c.rb(c.ss(c.argW(4)), 0x214C) * 0x72) + g_hotspotInfo + 0x811) * 0x377) + g_objects + obj::FRAME, 1);
 			c.s8((uint16_t)((unsigned)c.g8((uint16_t)((unsigned)c.rb(c.ss(c.argW(4)), 0x214C) * 0x72) + g_hotspotInfo + 0x811) * 0x377) + g_objects + obj::CHANGED, 1);
 		}
@@ -12410,7 +12410,7 @@ void DialogSpeakNpc(Ctx &c) {
 		c.wb(P(c.argW(8), c.argW(6)), 0, (uint8_t)(c.rb(P(c.argW(8), c.argW(6))) + 1));
 	}
 	ax = c.g8((uint16_t)((unsigned)c.rb(c.ss(c.argW(4)), 0x214C) * 0x72) + g_hotspotInfo + 0x811);
-	c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 0x352, 1);
+	c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + obj::RUNNING, 1);
 	di = c.argW(6);
 	es = c.argW(8);
 	if (c.rb(P(es, di)) > 0xA) {
@@ -13107,7 +13107,7 @@ void DialogLoadTalkSprites(Ctx &c) {
 	}
 	if (c.g8(g_dialogNpcFrames)) {
 		c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(c.g8(g_dialogNpcFrames)).w(2)); // ObjectSetAnimMode8
-		c.s8((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects + 0x352, 0);
+		c.s8((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects + obj::RUNNING, 0);
 		c.s8((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects + obj::LAYER, 3);
 	}
 	l1 = 2;
@@ -13142,7 +13142,7 @@ void DialogLoadTalkSprites(Ctx &c) {
 			c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + obj::FRAME, 1);
 			c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(l4, l6), 1) * 0x377) + g_objects)).w(c.g8(g_dialogNpcFrames)).w(2)); // ObjectSetAnimMode8
 			ax = c.rb(P(l4, l6), 1);
-			c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 0x352, 0);
+			c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + obj::RUNNING, 0);
 			ax = (uint16_t)c.callFar(24, 0x3DAB, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(l4, l6), 1) * 0x377) + g_objects)).w(c.g16(g_tempObj + obj::X)).w(c.g16(g_tempObj + obj::Y))); // ObjectSetPos
 		}
 		if (l1 == 5) break;
@@ -13218,10 +13218,10 @@ void DialogRestoreActors(Ctx &c) {
 			c.wb(P(c.m.segSel[26], lA), 2, c.g8((uint16_t)((unsigned)l1 * 0x377) + g_objects + 15 * obj::SIZE + obj::LAYER));
 			c.wb(P(c.m.segSel[26], lA), 0x341, c.g8((uint16_t)((unsigned)l1 * 0x377) + g_objects + 15 * obj::SIZE + obj::NUM_FRAMES));
 			c.wb(P(c.m.segSel[26], lA), 0x342, c.g8((uint16_t)((unsigned)l1 * 0x377) + g_objects + 15 * obj::SIZE + obj::DEPTH));
-			c.ww(P(c.m.segSel[26], lA), 0x34E, c.g16((uint16_t)((unsigned)l1 * 0x377) + g_objects + 15 * obj::SIZE + 0x34E));
-			c.ww(P(c.m.segSel[26], lA), 0x350, c.g16((uint16_t)((unsigned)l1 * 0x377) + g_objects + 15 * obj::SIZE + 0x350));
-			c.wb(P(c.m.segSel[26], lA), 0x352, c.g8((uint16_t)((unsigned)l1 * 0x377) + g_objects + 15 * obj::SIZE + 0x352));
-			c.wb(P(c.m.segSel[26], lA), 0x353, c.g8((uint16_t)((unsigned)l1 * 0x377) + g_objects + 15 * obj::SIZE + 0x353));
+			c.ww(P(c.m.segSel[26], lA), 0x34E, c.g16((uint16_t)((unsigned)l1 * 0x377) + g_objects + 15 * obj::SIZE + obj::PERIOD));
+			c.ww(P(c.m.segSel[26], lA), 0x350, c.g16((uint16_t)((unsigned)l1 * 0x377) + g_objects + 15 * obj::SIZE + obj::CHANCE));
+			c.wb(P(c.m.segSel[26], lA), 0x352, c.g8((uint16_t)((unsigned)l1 * 0x377) + g_objects + 15 * obj::SIZE + obj::RUNNING));
+			c.wb(P(c.m.segSel[26], lA), 0x353, c.g8((uint16_t)((unsigned)l1 * 0x377) + g_objects + 15 * obj::SIZE + obj::EXTRA));
 			c.wb(P(c.m.segSel[26], lA), 0x340, c.g8((uint16_t)((unsigned)l1 * 0x377) + g_objects + 15 * obj::SIZE + obj::FRAME));
 			c.wb(P(c.m.segSel[26], lA), 1, 1);
 		}
@@ -13365,7 +13365,7 @@ void DialogRun(Ctx &c) {
 		if (!c.g8(g_sayTextShown)) {
 			if (c.g8(g_dialogHeroTurn)) {
 				if (c.argB(8524)) {
-					c.s8((uint16_t)((unsigned)c.g8((uint16_t)((unsigned)c.argB(8524) * 0x72) + g_hotspotInfo + 0x811) * 0x377) + g_objects + 0x352, 0);
+					c.s8((uint16_t)((unsigned)c.g8((uint16_t)((unsigned)c.argB(8524) * 0x72) + g_hotspotInfo + 0x811) * 0x377) + g_objects + obj::RUNNING, 0);
 					c.s8((uint16_t)((unsigned)c.g8((uint16_t)((unsigned)c.argB(8524) * 0x72) + g_hotspotInfo + 0x811) * 0x377) + g_objects + obj::FRAME, 1);
 					c.s8((uint16_t)((unsigned)c.g8((uint16_t)((unsigned)c.argB(8524) * 0x72) + g_hotspotInfo + 0x811) * 0x377) + g_objects + obj::CHANGED, 1);
 				}
@@ -13406,7 +13406,7 @@ void DialogRun(Ctx &c) {
 			} else {
 				ax = c.g8(g_dialogNpcObj);
 				di = (uint16_t)((unsigned)ax * 0x377);
-				c.s8(di + g_objects + 0x352, 0);
+				c.s8(di + g_objects + obj::RUNNING, 0);
 				ax = c.g8(g_dialogNpcObj);
 				di = (uint16_t)((unsigned)ax * 0x377);
 				c.s8(di + g_objects + obj::FRAME, 1);
@@ -13463,7 +13463,7 @@ void DialogRun(Ctx &c) {
 			if (c.g8(g_dialogHeroTurn)) {
 				ax = c.g8((uint16_t)((unsigned)c.argB(8524) * 0x72) + g_hotspotInfo + 0x811);
 				di = (uint16_t)((unsigned)ax * 0x377);
-				c.s8(di + g_objects + 0x352, 0);
+				c.s8(di + g_objects + obj::RUNNING, 0);
 				ax = c.g8((uint16_t)((unsigned)c.argB(8524) * 0x72) + g_hotspotInfo + 0x811);
 				di = (uint16_t)((unsigned)ax * 0x377);
 				c.s8(di + g_objects + obj::CHANGED, 0);
@@ -13739,7 +13739,7 @@ void DialogSpeakHero010(Ctx &c) {
 		c.wb(P(c.argW(8), c.argW(6)), 0, (uint8_t)(c.rb(P(c.argW(8), c.argW(6))) + 1));
 	}
 	ax = c.g8(g_dialogNpcObj);
-	c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 0x352, 1);
+	c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + obj::RUNNING, 1);
 	di = c.argW(6);
 	es = c.argW(8);
 	if (c.rb(P(es, di)) > 4) {
@@ -13863,7 +13863,7 @@ void DialogNpcSetTalkAnim010(Ctx &c) {
 		c.s8((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects + obj::NUM_FRAMES, c.g8(g_dialogNpcFrames));
 		c.s8((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects + obj::FRAME, 1);
 		c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects)).w(c.g8(g_dialogNpcFrames)).w(2)); // ObjectSetAnimMode8
-		c.s8((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects + 0x352, c.g8(g_tempObj + 0x352));
+		c.s8((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects + obj::RUNNING, c.g8(g_tempObj + obj::RUNNING));
 		if (c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x3E) || c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x40)) {
 			ax = (uint16_t)c.callFar(24, 0x3DAB, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects)).w(c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x3E)).w(c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x40))); // ObjectSetPos
 		} else {
@@ -13885,7 +13885,7 @@ void DialogSpeakNpc010(Ctx &c) {
 	if (c.rb(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)c.argB(10) * 0x15C)) + (uint16_t)((unsigned)c.rb(P(c.argW(8), c.argW(6))) * 0x44)), -0x62A5) == 0x3D) {
 		di = c.argW(4);
 		if (c.rb(c.ss(di), 0x2E06)) {
-			c.s8((uint16_t)((unsigned)c.g8((uint16_t)((unsigned)c.rb(c.ss(di), 0x2E06) * 0x72) + g_hotspotInfo + 0x811) * 0x377) + g_objects + 0x352, 0);
+			c.s8((uint16_t)((unsigned)c.g8((uint16_t)((unsigned)c.rb(c.ss(di), 0x2E06) * 0x72) + g_hotspotInfo + 0x811) * 0x377) + g_objects + obj::RUNNING, 0);
 			c.s8((uint16_t)((unsigned)c.g8((uint16_t)((unsigned)c.rb(c.ss(c.argW(4)), 0x2E06) * 0x72) + g_hotspotInfo + 0x811) * 0x377) + g_objects + obj::FRAME, 1);
 			c.s8((uint16_t)((unsigned)c.g8((uint16_t)((unsigned)c.rb(c.ss(c.argW(4)), 0x2E06) * 0x72) + g_hotspotInfo + 0x811) * 0x377) + g_objects + obj::CHANGED, 1);
 		}
@@ -13974,7 +13974,7 @@ void DialogSpeakNpc010(Ctx &c) {
 		c.wb(P(c.argW(8), c.argW(6)), 0, (uint8_t)(c.rb(P(c.argW(8), c.argW(6))) + 1));
 	}
 	ax = c.g8((uint16_t)((unsigned)c.rb(c.ss(c.argW(4)), 0x2E06) * 0x72) + g_hotspotInfo + 0x811);
-	c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 0x352, 1);
+	c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + obj::RUNNING, 1);
 	di = c.argW(6);
 	es = c.argW(8);
 	if (c.rb(P(es, di)) > 5) {
@@ -14662,7 +14662,7 @@ void DialogLoadTalkSprites010(Ctx &c) {
 	}
 	if (c.g8(g_dialogNpcFrames)) {
 		c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(c.g8(g_dialogNpcFrames)).w(2)); // ObjectSetAnimMode8
-		c.s8((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects + 0x352, 0);
+		c.s8((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects + obj::RUNNING, 0);
 		c.s8((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects + obj::LAYER, 3);
 	}
 	l1 = 2;
@@ -14697,7 +14697,7 @@ void DialogLoadTalkSprites010(Ctx &c) {
 			c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + obj::FRAME, 1);
 			c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(l4, l6), 1) * 0x377) + g_objects)).w(c.g8(g_dialogNpcFrames)).w(2)); // ObjectSetAnimMode8
 			ax = c.rb(P(l4, l6), 1);
-			c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + 0x352, 0);
+			c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + obj::RUNNING, 0);
 			ax = (uint16_t)c.callFar(24, 0x3DAB, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(l4, l6), 1) * 0x377) + g_objects)).w(c.g16(g_tempObj + obj::X)).w(c.g16(g_tempObj + obj::Y))); // ObjectSetPos
 		}
 		if (l1 == 5) break;
@@ -14793,13 +14793,13 @@ void DialogRestoreActors010(Ctx &c) {
 			c.wb(P(c.m.segSel[26], lA), 0x341, ax & 0xFF);
 			ax = c.g8((uint16_t)((unsigned)l1 * 0x377) + g_objects + 15 * obj::SIZE + obj::DEPTH);
 			c.wb(P(c.m.segSel[26], lA), 0x342, ax & 0xFF);
-			ax = c.g16((uint16_t)((unsigned)l1 * 0x377) + g_objects + 15 * obj::SIZE + 0x34E);
+			ax = c.g16((uint16_t)((unsigned)l1 * 0x377) + g_objects + 15 * obj::SIZE + obj::PERIOD);
 			c.ww(P(c.m.segSel[26], lA), 0x34E, ax);
-			ax = c.g16((uint16_t)((unsigned)l1 * 0x377) + g_objects + 15 * obj::SIZE + 0x350);
+			ax = c.g16((uint16_t)((unsigned)l1 * 0x377) + g_objects + 15 * obj::SIZE + obj::CHANCE);
 			c.ww(P(c.m.segSel[26], lA), 0x350, ax);
-			ax = c.g8((uint16_t)((unsigned)l1 * 0x377) + g_objects + 15 * obj::SIZE + 0x352);
+			ax = c.g8((uint16_t)((unsigned)l1 * 0x377) + g_objects + 15 * obj::SIZE + obj::RUNNING);
 			c.wb(P(c.m.segSel[26], lA), 0x352, ax & 0xFF);
-			ax = c.g8((uint16_t)((unsigned)l1 * 0x377) + g_objects + 15 * obj::SIZE + 0x353);
+			ax = c.g8((uint16_t)((unsigned)l1 * 0x377) + g_objects + 15 * obj::SIZE + obj::EXTRA);
 			c.wb(P(c.m.segSel[26], lA), 0x353, ax & 0xFF);
 			ax = c.g8((uint16_t)((unsigned)l1 * 0x377) + g_objects + 15 * obj::SIZE + obj::FRAME);
 			es = c.m.segSel[26];
@@ -14863,7 +14863,7 @@ void DialogRun010(Ctx &c) {
 		if (!c.g8(g_sayTextShown)) {
 			if (c.g8(g_dialogHeroTurn)) {
 				if (c.argB(11782)) {
-					c.s8((uint16_t)((unsigned)c.g8((uint16_t)((unsigned)c.argB(11782) * 0x72) + g_hotspotInfo + 0x811) * 0x377) + g_objects + 0x352, 0);
+					c.s8((uint16_t)((unsigned)c.g8((uint16_t)((unsigned)c.argB(11782) * 0x72) + g_hotspotInfo + 0x811) * 0x377) + g_objects + obj::RUNNING, 0);
 					c.s8((uint16_t)((unsigned)c.g8((uint16_t)((unsigned)c.argB(11782) * 0x72) + g_hotspotInfo + 0x811) * 0x377) + g_objects + obj::FRAME, 1);
 					c.s8((uint16_t)((unsigned)c.g8((uint16_t)((unsigned)c.argB(11782) * 0x72) + g_hotspotInfo + 0x811) * 0x377) + g_objects + obj::CHANGED, 1);
 				}
@@ -14904,7 +14904,7 @@ void DialogRun010(Ctx &c) {
 			} else {
 				ax = c.g8(g_dialogNpcObj);
 				di = (uint16_t)((unsigned)ax * 0x377);
-				c.s8(di + g_objects + 0x352, 0);
+				c.s8(di + g_objects + obj::RUNNING, 0);
 				ax = c.g8(g_dialogNpcObj);
 				di = (uint16_t)((unsigned)ax * 0x377);
 				c.s8(di + g_objects + obj::FRAME, 1);
@@ -14961,7 +14961,7 @@ void DialogRun010(Ctx &c) {
 			if (c.g8(g_dialogHeroTurn)) {
 				ax = c.g8((uint16_t)((unsigned)c.argB(11782) * 0x72) + g_hotspotInfo + 0x811);
 				di = (uint16_t)((unsigned)ax * 0x377);
-				c.s8(di + g_objects + 0x352, 0);
+				c.s8(di + g_objects + obj::RUNNING, 0);
 				ax = c.g8((uint16_t)((unsigned)c.argB(11782) * 0x72) + g_hotspotInfo + 0x811);
 				di = (uint16_t)((unsigned)ax * 0x377);
 				c.s8(di + g_objects + obj::CHANGED, 0);
@@ -19263,7 +19263,7 @@ L_8C45:
 		si = (uint16_t)c.cpu.r[R_SI];
 		ax = c.g8(g_dialogNpcObj);
 		di = (uint16_t)((unsigned)ax * 0x377);
-		c.s8(di + g_objects + 0x352, 0);
+		c.s8(di + g_objects + obj::RUNNING, 0);
 		ax = c.g8(g_dialogNpcObj);
 		di = (uint16_t)((unsigned)ax * 0x377);
 		c.s8(di + g_objects + obj::LAYER, 3);
@@ -19538,7 +19538,7 @@ L_9017:
 void RunFrame(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &es = r.es;
-	if (c.g8((uint16_t)((unsigned)c.argB(6) * 0x377) + g_objects + obj::MODE) != 1 && c.g8((uint16_t)((unsigned)c.argB(6) * 0x377) + g_objects + obj::MODE) != 8 && c.g8((uint16_t)((unsigned)c.argB(6) * 0x377) + g_objects + obj::MODE) != 2 && c.g8((uint16_t)((unsigned)c.argB(6) * 0x377) + g_objects + 0x352) && c.g16((uint16_t)((unsigned)c.argB(6) * 0x377) + g_objects + 0x34E) != 0xFF) {
+	if (c.g8((uint16_t)((unsigned)c.argB(6) * 0x377) + g_objects + obj::MODE) != 1 && c.g8((uint16_t)((unsigned)c.argB(6) * 0x377) + g_objects + obj::MODE) != 8 && c.g8((uint16_t)((unsigned)c.argB(6) * 0x377) + g_objects + obj::MODE) != 2 && c.g8((uint16_t)((unsigned)c.argB(6) * 0x377) + g_objects + obj::RUNNING) && c.g16((uint16_t)((unsigned)c.argB(6) * 0x377) + g_objects + obj::PERIOD) != 0xFF) {
 		do {
 			c.callRegs(22, 0x33DA, true, r); // AnimateObjects
 			c.callFar(24, 0x384E); // RenderFrame
@@ -19553,7 +19553,7 @@ void RunFrame(Ctx &c) {
 				c.poll();
 			c.s8(g_frameDone, 0);
 			c.s8(g_frameFlag, 0);
-		} while (c.g8((uint16_t)((unsigned)c.argB(6) * 0x377) + g_objects + 0x352));
+		} while (c.g8((uint16_t)((unsigned)c.argB(6) * 0x377) + g_objects + obj::RUNNING));
 	}
 	c.cpu.loadSeg(S_ES, es);
 }
@@ -24983,7 +24983,7 @@ void FindOverlappingObject(Ctx &c) {
 	dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
 	l18 = (uint16_t)((ax ^ dx) - dx) + cx;
 	if (c.g8((uint16_t)((unsigned)c.argB(6) * 0x377) + g_objects + obj::MASKED) == 0x7B) {
-		l18 -= (uint16_t)(c.g16((uint16_t)((unsigned)c.argB(6) * 0x377) + g_objects + 0x350) << 1);
+		l18 -= (uint16_t)(c.g16((uint16_t)((unsigned)c.argB(6) * 0x377) + g_objects + obj::CHANCE) << 1);
 	}
 	di = (uint16_t)((unsigned)c.argB(6) * 0x377);
 	ax = c.g16(di + g_objects + obj::ORIGIN);
@@ -25130,7 +25130,7 @@ void FindOverlappingObject(Ctx &c) {
 						dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
 						l18 = (uint16_t)((ax ^ dx) - dx) + cx;
 						if (c.g8((uint16_t)((unsigned)l2 * 0x377) + g_objects + obj::MASKED) == 0x7B) {
-							l18 -= (uint16_t)(c.g16((uint16_t)((unsigned)l2 * 0x377) + g_objects + 0x350) << 1);
+							l18 -= (uint16_t)(c.g16((uint16_t)((unsigned)l2 * 0x377) + g_objects + obj::CHANCE) << 1);
 						}
 						di = (uint16_t)((unsigned)l2 * 0x377);
 						ax = c.g16(di + g_objects + obj::ORIGIN);
@@ -25335,7 +25335,7 @@ L_319C:
 								dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
 								l18 = (uint16_t)((ax ^ dx) - dx) + cx;
 								if (c.g8((uint16_t)((unsigned)l2 * 0x377) + g_objects + obj::MASKED) == 0x7B) {
-									l18 -= (uint16_t)(c.g16((uint16_t)((unsigned)l2 * 0x377) + g_objects + 0x350) << 1);
+									l18 -= (uint16_t)(c.g16((uint16_t)((unsigned)l2 * 0x377) + g_objects + obj::CHANCE) << 1);
 								}
 								di = (uint16_t)((unsigned)l2 * 0x377);
 								ax = c.g16(di + g_objects + obj::ORIGIN);
@@ -26018,12 +26018,12 @@ void TextToObjects(Ctx &c) {
 	c.s8(g_objects + 3 * obj::SIZE + obj::FRAME, 1);
 	c.s8(g_objects + 3 * obj::SIZE + obj::DEPTH, 0);
 	c.s8(g_objects + 3 * obj::SIZE + obj::LAYER, 0);
-	c.s16(g_objects + 3 * obj::SIZE + 0x350, c.rb(c.ss(bp), -0x48) - 1);
+	c.s16(g_objects + 3 * obj::SIZE + obj::CHANCE, c.rb(c.ss(bp), -0x48) - 1);
 	c.s16(g_objects + 3 * obj::SIZE + obj::ORIGIN, 0);
 	c.s16(g_objects + 3 * obj::SIZE + obj::ORIGIN + 2, 0);
-	c.s16(g_objects + 3 * obj::SIZE + 0x34E, 1);
+	c.s16(g_objects + 3 * obj::SIZE + obj::PERIOD, 1);
 	c.s8(g_objects + 3 * obj::SIZE + obj::MODE, 6);
-	c.s8(g_objects + 3 * obj::SIZE + 0x353, 0);
+	c.s8(g_objects + 3 * obj::SIZE + obj::EXTRA, 0);
 	c.s8(g_objects + 3 * obj::SIZE + obj::MASKED, 0x7B);
 	ax = c.g16(g_objects + 3 * obj::SIZE + obj::X);
 	dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);

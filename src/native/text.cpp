@@ -9,6 +9,7 @@
 //                            0x3F = text colour, other = palette index)
 //   byte [0xFC13]           first object number for texts
 //   word [0xD963 + slot*3]  size of the text sprite, byte [+2] object number
+#include "game.h"
 #include "globals.h"
 #include "native.h"
 #include "rooms.h"
@@ -95,33 +96,33 @@ void RenderText(Ctx &c) {
 	c.s16(slotRec, size);
 	c.s8((uint16_t)(slotRec + 2), objNo);
 
-	Ptr obj = c.ds((uint16_t)(0x3633 + objNo * 0x377));
+	Ptr obj = gameObject(c, objNo);
 	uint32_t mem = c.callFar(9, 0x3E99, Args().w(c.g8(g_allocFlag)).d(size)); // MemAlloc
 	Ptr dst{(uint16_t)mem, (uint16_t)(mem >> 16)};
 	c.wd(obj, 0x10, mem); // frame 1
 
 	uint16_t width = buildTextSprite(c, s, colour, dst);
 
-	c.wb(obj, 0x345, GLYPH_H);
-	c.wb(obj, 0x001, 1);
-	c.wb(obj, 0x340, 1);
-	c.wb(obj, 0x342, 0);
-	c.wb(obj, 0x002, 3);
-	c.ww(obj, 0x350, (uint16_t)(len - 1));
-	c.wd(obj, 0x34A, 0);
-	c.ww(obj, 0x34E, 1);
-	c.wb(obj, 0x003, 6);
-	c.wb(obj, 0x353, 0);
-	c.wb(obj, 0x35C, 0x7B);
-	c.ww(obj, 0x343, width);
+	c.wb(obj, obj::HEIGHT, GLYPH_H);
+	c.wb(obj, obj::CHANGED, 1);
+	c.wb(obj, obj::FRAME, 1);
+	c.wb(obj, obj::DEPTH, 0);
+	c.wb(obj, obj::LAYER, 3);
+	c.ww(obj, obj::CHANCE, (uint16_t)(len - 1));
+	c.wd(obj, obj::ORIGIN, 0);
+	c.ww(obj, obj::PERIOD, 1);
+	c.wb(obj, obj::MODE, 6);
+	c.wb(obj, obj::EXTRA, 0);
+	c.wb(obj, obj::MASKED, 0x7B);
+	c.ww(obj, obj::WIDTH, width);
 	if (x == 0) {
 		x = (uint16_t)(0x140 - (width >> 1) + len - 1); // centred
 		c.setArgW(14, x);
 	}
 	c.callFar(24, 0x3DAB, Args().p(obj).w(x).w(y)); // ObjectSetPos
-	c.wd(obj, 0x00C, c.rd(obj, 0x008));
+	c.wd(obj, obj::FRAMES, c.rd(obj, obj::POS));
 	if (c.g8(g_barOpen))
-		c.s8((uint16_t)(g_savedState + objNo), c.rb(obj, 2));
+		c.s8((uint16_t)(g_savedState + objNo), c.rb(obj, obj::LAYER));
 }
 
 
@@ -136,8 +137,8 @@ void RenderTextLine(Ctx &c) {
 	uint8_t len = (uint8_t)s.size();
 	uint8_t colour = c.argB(6);
 	// the speaker is passed by value: read it before anything can change it
-	int32_t origin = (int32_t)c.rd(spk, 0x34A);
-	uint16_t spkX = c.rw(spk, 0x346), spkW = c.rw(spk, 0x343);
+	int32_t origin = (int32_t)c.rd(spk, obj::ORIGIN);
+	uint16_t spkX = c.rw(spk, obj::X), spkW = c.rw(spk, obj::WIDTH);
 	uint8_t originX = origin > 0 ? (uint8_t)(origin % 640) : 0;
 
 	// the string goes in as a local copy, as in the original
@@ -149,8 +150,8 @@ void RenderTextLine(Ctx &c) {
 	c.callFar(24, 0x494C, Args().b(slot).w(1).w(1).p(tmp).b(colour)); // RenderText
 	m.cpu.r[R_SP] = savedSp;
 
-	Ptr obj = c.ds((uint16_t)(0x3633 + c.g8(g_numObjects) * 0x377));
-	uint16_t tw = (uint16_t)(c.rw(obj, 0x343) - (len - 1) * 2);
+	Ptr obj = gameObject(c, c.g8(g_numObjects));
+	uint16_t tw = (uint16_t)(c.rw(obj, obj::WIDTH) - (len - 1) * 2);
 	int16_t x = (int16_t)(int32_t)((int32_t)(int16_t)(spkX - originX) + (spkW >> 1) - (tw >> 1));
 	if (x < 0) {
 		x = 0;
@@ -160,10 +161,10 @@ void RenderTextLine(Ctx &c) {
 		x = (int16_t)(x - (x + (int16_t)tw - 0x27F));
 		c.s8(g_clippedRight, 1);
 	}
-	c.ww(obj, 0x346, (uint16_t)x);
-	int16_t pos = (int16_t)(c.rw(obj, 0x348) * 0x280 + x);
-	c.wd(obj, 0x008, (uint32_t)(int32_t)pos);
-	c.wd(obj, 0x00C, (uint32_t)(int32_t)pos);
+	c.ww(obj, obj::X, (uint16_t)x);
+	int16_t pos = (int16_t)(c.rw(obj, obj::Y) * 0x280 + x);
+	c.wd(obj, obj::POS, (uint32_t)(int32_t)pos);
+	c.wd(obj, obj::FRAMES, (uint32_t)(int32_t)pos);
 	c.s8(g_sayLines, slot);
 
 	uint8_t t = len < 15 ? 15 : len;
@@ -184,13 +185,13 @@ void RemoveSayText(Ctx &c) {
 		return;
 	uint8_t k = c.g8(g_sayLines);
 	for (int i = k; i >= 1; i--) {
-		Ptr o = c.ds((uint16_t)(0x3633 + (uint8_t)(c.g8(g_textFirstObj) + i - 1) * 0x377));
-		c.wb(o, 2, 1);
-		c.wb(o, 1, 1);
+		Ptr o = gameObject(c, (uint8_t)(c.g8(g_textFirstObj) + i - 1));
+		c.wb(o, obj::LAYER, 1);
+		c.wb(o, obj::CHANGED, 1);
 	}
 	c.callFar(24, 0x384E); // RenderFrame: erase the texts
 	for (int i = k; i >= 1; i--) {
-		Ptr o = c.ds((uint16_t)(0x3633 + c.g8((uint16_t)(g_textSlots + i * 3 + 2)) * 0x377));
+		Ptr o = gameObject(c, c.g8((uint16_t)(g_textSlots + i * 3 + 2)));
 		c.callFar(9, 0x3EF6, Args().p(c.rp(o, 0x10))); // MemFree
 	}
 	c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) - k));
@@ -202,10 +203,10 @@ void RemoveSayText(Ctx &c) {
 // procedure MarkSayText(var obj)   (24:4C56)
 void MarkSayText(Ctx &c) {
 	Ptr o = c.argP(6);
-	c.wb(o, 0x002, 3);
-	c.wd(o, 0x35D, 0);
-	c.wb(o, 0x003, 4);
-	c.wb(o, 0x352, 1);
+	c.wb(o, obj::LAYER, 3);
+	c.wd(o, obj::CLIP_LEFT, 0);
+	c.wb(o, obj::MODE, 4);
+	c.wb(o, obj::RUNNING, 1);
 	c.s8(g_sayTextShown, 1);
 }
 
@@ -253,7 +254,7 @@ void ShowSayText(Ctx &c) {
 	}
 	uint8_t k = c.g8(g_sayLines);
 	auto lineObj = [&](int i) {
-		return c.ds((uint16_t)(0x3633 + (uint16_t)(c.g8(g_numObjects) - (k - i)) * 0x377));
+		return gameObject(c, (uint16_t)(c.g8(g_numObjects) - (k - i)));
 	};
 	if (c.g8(g_clippedLeft))
 		for (int i = 1; i <= k; i++)
@@ -261,8 +262,8 @@ void ShowSayText(Ctx &c) {
 	if (c.g8(g_clippedRight))
 		for (int i = 1; i <= k; i++) {
 			Ptr o = lineObj(i);
-			uint16_t tw = (uint16_t)(c.rw(o, 0x343) - (lens[i] - 1) * 2);
-			c.ww(o, 0x346, (uint16_t)(0x27F - tw));
+			uint16_t tw = (uint16_t)(c.rw(o, obj::WIDTH) - (lens[i] - 1) * 2);
+			c.ww(o, obj::X, (uint16_t)(0x27F - tw));
 		}
 	for (int i = 1; i <= k; i++) {
 		Ptr o = lineObj(i);
@@ -270,7 +271,7 @@ void ShowSayText(Ctx &c) {
 			uint16_t above = (uint16_t)((k - 1) * 15);
 			uint16_t heroY = c.g16(g_heroY);
 			if (c.g8(g_room) == room::R05_CAVE_OVERVIEW) { // g_room
-				c.ww(o, 0x348, (uint16_t)(heroY - 0x36 - above));
+				c.ww(o, obj::Y, (uint16_t)(heroY - 0x36 - above));
 			} else {
 				uint16_t y = (uint16_t)(heroY - 0xA4 - above);
 				switch (c.g8(g_heroScale)) { // g_heroScale: smaller hero, lower text
@@ -278,18 +279,18 @@ void ShowSayText(Ctx &c) {
 				case 5: case 6: y = (uint16_t)(y + 0x3C); break;
 				case 7: case 8: y = (uint16_t)(y + 0x5A); break;
 				}
-				c.ww(o, 0x348, y);
+				c.ww(o, obj::Y, y);
 			}
-			if ((int16_t)c.rw(o, 0x348) < 0)
-				c.ww(o, 0x348, 0);
+			if ((int16_t)c.rw(o, obj::Y) < 0)
+				c.ww(o, obj::Y, 0);
 		} else {
-			c.ww(o, 0x348, (uint16_t)(c.rw(lineObj(1), 0x348) + (i - 1) * 15));
+			c.ww(o, obj::Y, (uint16_t)(c.rw(lineObj(1), 0x348) + (i - 1) * 15));
 		}
-		int32_t pos = (int32_t)(int16_t)c.rw(o, 0x348) * 640 + (int16_t)c.rw(o, 0x346);
-		c.wd(o, 0x008, (uint32_t)pos);
-		c.wd(o, 0x00C, (uint32_t)pos);
+		int32_t pos = (int32_t)(int16_t)c.rw(o, obj::Y) * 640 + (int16_t)c.rw(o, obj::X);
+		c.wd(o, obj::POS, (uint32_t)pos);
+		c.wd(o, obj::FRAMES, (uint32_t)pos);
 	}
-	if (c.g8(g_barOpen) && (int16_t)c.rw(c.ds((uint16_t)(0x3633 + c.g8(g_textFirstObj) * 0x377)), 0x348) < 0x32)
+	if (c.g8(g_barOpen) && (int16_t)c.rw(gameObject(c, c.g8(g_textFirstObj)), 0x348) < 0x32)
 		c.callFar(22, 0x2CA6); // HideHotspotName
 	c.setPstr(c.ds(g_lastSay), c.pstr(c.ds(g_sayLine1)), 0x46);
 }
@@ -321,7 +322,7 @@ void placeHotspotName(Ctx &c) {
 	if (y < 0x30)
 		y = 0x30;
 	Ptr o = c.ds(NAME_OBJ);
-	uint16_t x = (uint16_t)((int16_t)c.g16(g_pointerX) - (c.rw(o, 0x343) >> 1) + c.g8(g_hotspotName) - 1);
+	uint16_t x = (uint16_t)((int16_t)c.g16(g_pointerX) - (c.rw(o, obj::WIDTH) >> 1) + c.g8(g_hotspotName) - 1);
 	c.callFar(24, 0x3DAB, Args().p(o).w(x).w(y)); // ObjectSetPos
 }
 
@@ -333,20 +334,20 @@ void DrawHotspotName(Ctx &c) {
 	uint32_t mem = allocTextSprite(c, len);
 	c.wd(o, 0x10, mem);
 	uint16_t w = buildTextSprite(c, s, c.argB(6), Ptr{(uint16_t)mem, (uint16_t)(mem >> 16)});
-	c.ww(o, 0x343, w);
-	c.wb(o, 0x345, GLYPH_H);
-	c.wb(o, 0x001, 1);
-	c.wb(o, 0x340, 1);
-	c.wb(o, 0x342, 0);
-	c.wb(o, 0x002, 0);
-	c.ww(o, 0x350, (uint16_t)(len - 1));
-	c.wd(o, 0x34A, 0);
-	c.ww(o, 0x34E, 1);
-	c.wb(o, 0x003, 6);
-	c.wb(o, 0x353, 0);
-	c.wb(o, 0x35C, 0x7B);
+	c.ww(o, obj::WIDTH, w);
+	c.wb(o, obj::HEIGHT, GLYPH_H);
+	c.wb(o, obj::CHANGED, 1);
+	c.wb(o, obj::FRAME, 1);
+	c.wb(o, obj::DEPTH, 0);
+	c.wb(o, obj::LAYER, 0);
+	c.ww(o, obj::CHANCE, (uint16_t)(len - 1));
+	c.wd(o, obj::ORIGIN, 0);
+	c.ww(o, obj::PERIOD, 1);
+	c.wb(o, obj::MODE, 6);
+	c.wb(o, obj::EXTRA, 0);
+	c.wb(o, obj::MASKED, 0x7B);
 	placeHotspotName(c);
-	c.wd(o, 0x00C, c.rd(o, 0x008));
+	c.wd(o, obj::FRAMES, c.rd(o, obj::POS));
 }
 
 // procedure UpdateStatusLine(var hotspot: Byte)   (22:932A)

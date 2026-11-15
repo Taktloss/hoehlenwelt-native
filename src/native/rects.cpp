@@ -15,6 +15,7 @@
 // Object fields used here (see draw.cpp): +0x008 position, +0x00C previous
 // position, +0x343 width, +0x345 height, +0x34A origin, +0x350 inset,
 // +0x35C draw mode (0x7B: inset on both sides), +0x35D scale.
+#include "game.h"
 #include "globals.h"
 #include "native.h"
 
@@ -45,21 +46,21 @@ struct Rect {
 };
 
 Rect objectRect(Ctx &c, Ptr o) {
-	int32_t pos = (int32_t)c.rd(o, 0x008), old = (int32_t)c.rd(o, 0x00C);
+	int32_t pos = (int32_t)c.rd(o, obj::POS), old = (int32_t)c.rd(o, obj::FRAMES);
 	int32_t x1 = pos % 640, x2 = old % 640, y1 = pos / 640, y2 = old / 640;
 	int32_t start = (int32_t)((uint32_t)minNonZero(y1, y2) * 640u + (uint32_t)minNonZero(x1, x2));
 	Rect r;
-	r.rel = (int32_t)((uint32_t)start - c.rd(o, 0x34A));
-	r.rows = (uint8_t)(abs16((int16_t)(y2 - y1)) + c.rb(o, 0x345));
-	r.width = (uint16_t)(abs16((int16_t)(x2 - x1)) + c.rw(o, 0x343));
-	if (c.rb(o, 0x35C) == 0x7B)
-		r.width = (uint16_t)(r.width - c.rw(o, 0x350) * 2);
+	r.rel = (int32_t)((uint32_t)start - c.rd(o, obj::ORIGIN));
+	r.rows = (uint8_t)(abs16((int16_t)(y2 - y1)) + c.rb(o, obj::HEIGHT));
+	r.width = (uint16_t)(abs16((int16_t)(x2 - x1)) + c.rw(o, obj::WIDTH));
+	if (c.rb(o, obj::MASKED) == obj::INSET)
+		r.width = (uint16_t)(r.width - c.rw(o, obj::CHANCE) * 2);
 	return r;
 }
 
 // procedure RestoreObjectBackground(var obj)   (24:2639)
 void restoreBackground(Ctx &c, Ptr o) {
-	if (c.rd(o, 0x35D) != 0) {
+	if (c.rd(o, obj::CLIP_LEFT) != 0) {
 		c.callNear(24, 0x23C0, Args().p(o)); // scaled object
 		return;
 	}
@@ -90,7 +91,7 @@ void restoreBackground(Ctx &c, Ptr o) {
 // procedure PresentObjectRect(var obj)   (24:041E)
 // copies the object's rectangle from the back buffer to the screen
 void presentRect(Ctx &c, Ptr o) {
-	if (c.rd(o, 0x35D) != 0) {
+	if (c.rd(o, obj::CLIP_LEFT) != 0) {
 		c.callNear(24, 0x00E4, Args().p(o)); // scaled object
 		return;
 	}

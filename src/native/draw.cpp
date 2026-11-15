@@ -21,6 +21,7 @@
 //                   drawing (BlitSpriteMasked and friends)
 //   +0x361 word     horizontal step (per 100), +0x363 word vertical step
 //   +0x365 byte     pixels dropped per line, +0x366 byte lines dropped
+#include "game.h"
 #include "globals.h"
 #include "native.h"
 
@@ -38,14 +39,14 @@ struct ObjView {
 
 ObjView readObject(Ctx &c, Ptr o) {
 	ObjView v;
-	v.pos = c.rd(o, 0x008);
-	v.origin = c.rd(o, 0x34A);
-	v.scale = c.rd(o, 0x35D);
-	v.frame = c.rp(o, 0x00C + c.rb(o, 0x340) * 4);
-	v.depth = c.rb(o, 0x342);
-	v.width = c.rw(o, 0x343);
-	v.height = c.rb(o, 0x345);
-	v.masked = c.rb(o, 0x35C);
+	v.pos = c.rd(o, obj::POS);
+	v.origin = c.rd(o, obj::ORIGIN);
+	v.scale = c.rd(o, obj::CLIP_LEFT);
+	v.frame = c.rp(o, 0x00C + c.rb(o, obj::FRAME) * 4);
+	v.depth = c.rb(o, obj::DEPTH);
+	v.width = c.rw(o, obj::WIDTH);
+	v.height = c.rb(o, obj::HEIGHT);
+	v.masked = c.rb(o, obj::MASKED);
 	return v;
 }
 
@@ -219,7 +220,7 @@ void DrawObjectToBackground(Ctx &c) {
 // releases the frames 1..count and marks the object unused
 void SpriteSetFree(Ctx &c) {
 	Ptr o = c.argP(8);
-	c.wb(o, 0, 0);
+	c.wb(o, obj::ACTIVE, 0);
 	uint8_t n = c.argB(6);
 	for (int i = 1; i <= n; i++)
 		c.callFar(9, 0x3EF6, Args().p(c.rp(o, 0xC + i * 4))); // MemFree
@@ -235,8 +236,8 @@ void DrawObjectScaled(Ctx &c) {
 		c.callNear(24, 0x06A0, Args().p(objPtr)); // clipped at the screen edge
 		return;
 	}
-	uint16_t hstep = c.rw(objPtr, 0x361), vstep = c.rw(objPtr, 0x363);
-	uint8_t hdrop = c.rb(objPtr, 0x365), vdrop = c.rb(objPtr, 0x366);
+	uint16_t hstep = c.rw(objPtr, obj::HSTEP), vstep = c.rw(objPtr, obj::VSTEP);
+	uint8_t hdrop = c.rb(objPtr, obj::HDROP), vdrop = c.rb(objPtr, obj::VDROP);
 
 	int32_t rel = (int32_t)(o.pos - o.origin) + (int32_t)vdrop * 640;
 	rel += (hdrop & 1) ? (hdrop >> 1) : (int32_t)(hdrop >> 1) - 1;
@@ -381,14 +382,14 @@ void DrawObjects(Ctx &c) {
 	uint8_t n = c.g8(g_drawCount);
 	for (int k = 1; k <= n; k++) {
 		uint8_t num = c.g8((uint16_t)(g_drawList + k));
-		Ptr o = c.ds((uint16_t)(0x3633 + num * 0x377));
-		if (c.rb(o, 2) == 1)
+		Ptr o = gameObject(c, num);
+		if (c.rb(o, obj::LAYER) == 1)
 			continue;
 		uint16_t fn;
-		if (c.rd(o, 0x34A) != 0)
-			fn = c.rw(o, 0x363) == 0 ? 0x17EA : 0x1CC6;
+		if (c.rd(o, obj::ORIGIN) != 0)
+			fn = c.rw(o, obj::VSTEP) == 0 ? 0x17EA : 0x1CC6;
 		else
-			fn = c.rb(o, 0x35C) == 0x7B ? 0x1BB5 : 0x17EA;
+			fn = c.rb(o, obj::MASKED) == obj::INSET ? 0x1BB5 : 0x17EA;
 		c.callFar(24, fn, Args().p(o));
 	}
 }
@@ -403,41 +404,41 @@ void DrawObjects(Ctx &c) {
 void ObjectSetPos(Ctx &c) {
 	Ptr o = c.argP(0xA);
 	int16_t x = (int16_t)c.argW(8), y = (int16_t)c.argW(6);
-	int32_t org = (int32_t)c.rd(o, 0x34A);
+	int32_t org = (int32_t)c.rd(o, obj::ORIGIN);
 	uint16_t ox = 0, oy = 0;
 	if (org != 0) {
 		ox = (uint16_t)(org % 640);
 		oy = (uint16_t)(org / 640);
 	}
-	bool inset = c.rb(o, 0x35C) == 0x7B;
+	bool inset = c.rb(o, obj::MASKED) == obj::INSET;
 	if (inset)
-		c.ww(o, 0x343, (uint16_t)(c.rw(o, 0x343) - c.rw(o, 0x350) * 2));
+		c.ww(o, obj::WIDTH, (uint16_t)(c.rw(o, obj::WIDTH) - c.rw(o, obj::CHANCE) * 2));
 	c.ww(o, 6, c.rw(o, 4));
-	c.wd(o, 0xC, c.rd(o, 8));
-	c.ww(o, 0x35F, c.rw(o, 0x35D));
-	c.ww(o, 0x35D, 0);
-	int32_t right = (int32_t)x + c.rw(o, 0x343) - ox;
+	c.wd(o, obj::FRAMES, c.rd(o, obj::POS));
+	c.ww(o, obj::CLIP_RIGHT, c.rw(o, obj::CLIP_LEFT));
+	c.ww(o, obj::CLIP_LEFT, 0);
+	int32_t right = (int32_t)x + c.rw(o, obj::WIDTH) - ox;
 	if (right >= 640) {
 		if (inset)
 			x = (int16_t)(x - (uint16_t)(right - 640));
 		else
-			c.ww(o, 0x35D, (uint16_t)(x - ox));
+			c.ww(o, obj::CLIP_LEFT, (uint16_t)(x - ox));
 	} else if ((int32_t)x - ox <= 0) {
 		if (inset)
 			x = (int16_t)(ox + 1);
 		else
-			c.ww(o, 0x35D, (uint16_t)(x - ox));
+			c.ww(o, obj::CLIP_LEFT, (uint16_t)(x - ox));
 	}
-	int32_t bottom = (int32_t)(int16_t)(c.rb(o, 0x345) + y) - oy;
+	int32_t bottom = (int32_t)(int16_t)(c.rb(o, obj::HEIGHT) + y) - oy;
 	if (bottom >= 400)
 		y = (int16_t)(y - (uint16_t)(bottom - 400));
 	else if ((int32_t)y - oy < 0)
 		y = (int16_t)(oy + 1);
 	if (inset)
-		c.ww(o, 0x343, (uint16_t)(c.rw(o, 0x343) + c.rw(o, 0x350) * 2));
-	c.wd(o, 8, (uint32_t)((int32_t)y * 640 + x));
-	c.ww(o, 0x346, (uint16_t)x);
-	c.ww(o, 0x348, (uint16_t)y);
+		c.ww(o, obj::WIDTH, (uint16_t)(c.rw(o, obj::WIDTH) + c.rw(o, obj::CHANCE) * 2));
+	c.wd(o, obj::POS, (uint32_t)((int32_t)y * 640 + x));
+	c.ww(o, obj::X, (uint16_t)x);
+	c.ww(o, obj::Y, (uint16_t)y);
 	c.setArgW(8, (uint16_t)x);
 	c.setArgW(6, (uint16_t)y);
 }
@@ -446,24 +447,24 @@ void ObjectSetPos(Ctx &c) {
 //   depth: Byte; period: Word; dirty, flag: Byte)   (24:3CBB)
 void ObjectInit(Ctx &c) {
 	Ptr o = c.argP(0x18);
-	c.wb(o, 0x340, c.argB(0xE));
-	c.wd(o, 0x34A, (uint32_t)c.argW(0x10) | (uint32_t)c.argW(0x12) << 16);
-	c.wb(o, 0x342, c.argB(0xC));
-	c.ww(o, 0x346, c.argW(0x16));
-	c.ww(o, 0x348, c.argW(0x14));
-	c.ww(o, 0x35F, 0);
-	c.ww(o, 0x35D, 0);
-	c.wb(o, 1, c.argB(8));
-	c.wb(o, 2, 3);
-	c.ww(o, 0x34E, c.argW(0xA));
-	c.wb(o, 0x353, c.argB(6));
-	c.ww(o, 0x361, 0);
-	c.ww(o, 0x363, 0);
-	c.wb(o, 0x365, 0);
-	c.wb(o, 0x366, 0);
+	c.wb(o, obj::FRAME, c.argB(0xE));
+	c.wd(o, obj::ORIGIN, (uint32_t)c.argW(0x10) | (uint32_t)c.argW(0x12) << 16);
+	c.wb(o, obj::DEPTH, c.argB(0xC));
+	c.ww(o, obj::X, c.argW(0x16));
+	c.ww(o, obj::Y, c.argW(0x14));
+	c.ww(o, obj::CLIP_RIGHT, 0);
+	c.ww(o, obj::CLIP_LEFT, 0);
+	c.wb(o, obj::CHANGED, c.argB(8));
+	c.wb(o, obj::LAYER, 3);
+	c.ww(o, obj::PERIOD, c.argW(0xA));
+	c.wb(o, obj::EXTRA, c.argB(6));
+	c.ww(o, obj::HSTEP, 0);
+	c.ww(o, obj::VSTEP, 0);
+	c.wb(o, obj::HDROP, 0);
+	c.wb(o, obj::VDROP, 0);
 	c.callFar(24, 0x3DAB, Args().p(o).w(c.argW(0x16)).w(c.argW(0x14))); // ObjectSetPos
 	c.ww(o, 6, c.rw(o, 4));
-	c.wd(o, 0xC, c.rd(o, 8));
+	c.wd(o, obj::FRAMES, c.rd(o, obj::POS));
 }
 
 Register reg({
