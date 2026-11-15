@@ -25795,122 +25795,6 @@ void DosRead(Ctx &c) {
 	c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure SpriteSetLoad   (24:401D), derived by tools/decomp.py
-void SpriteSetLoad(Ctx &c) {
-	constexpr int SEG = 24;
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es;
-	uint16_t ds = c.cpu.s[S_DS].sel;
-	uint16_t bp; // frame in guest memory
-	uint32_t res; // result of a call (dx:ax)
-	uint16_t t1 = 0;
-	bp = c.frame(0x2D0).off;
-	ax = c.argW(8);
-	dx = c.argW(10);
-	cx = 0x9680;
-	bx = 0x98;
-	c.callRegs(25, 0x0CDD, true, r); // SYS_LongDivMod
-	c.callFar(25, 0x1B6C, Args().w(dx).w(ax).w(3).p(c.ss(bp - 0x190)).w(0xFF)); // SYS_StrLong
-	for (;;) {
-		ax = (uint16_t)c.callFar(25, 0x0E60, Args().p(P(c.m.segSel[SEG], 0x400C)) /* " " */.p(c.ss(bp - 0x190))); // SYS_Pos
-		if ((int16_t)ax <= 0) break;
-		ax = (uint16_t)c.callFar(25, 0x0E60, Args().p(P(c.m.segSel[SEG], 0x400C)) /* " " */.p(c.ss(bp - 0x190))); // SYS_Pos
-		c.wb(c.ss(bp + ax), -0x190, 0x30);
-	}
-	c.callFar(25, 0x0EA6, Args().p(c.ss(bp - 0x190)).p(P(c.m.segSel[SEG], 0x400E)) /* "002" */); // SYS_StrCmp
-	t1 = (uint16_t)c.cpu.flags;
-	if (!(t1 & 0x40)) {
-		c.callFar(25, 0x0DB5, Args().p(c.ss(bp - 0x2D0)).p(c.ds(g_cdPath))); // SYS_StrLoad
-		c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x2D0)).p(P(c.m.segSel[SEG], 0x4018)) /* "HW" */); // SYS_StrConcat
-		c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x2D0)).p(P(c.m.segSel[SEG], 0x401B)) /* "." */); // SYS_StrConcat
-		c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x2D0)).p(c.ss(bp - 0x190))); // SYS_StrConcat
-		c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x2D0)).p(P(c.m.segSel[SEG], 0x4016))); // SYS_StrConcat
-		c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x2D0)).p(c.ss(bp - 0x190)).w(0xFF)); // SYS_StrStore
-		bx = (uint16_t)c.cpu.r[R_BX];
-		cx = (uint16_t)c.cpu.r[R_CX];
-		si = (uint16_t)c.cpu.r[R_SI];
-		di = (uint16_t)c.cpu.r[R_DI];
-	} else {
-		c.callFar(25, 0x0DB5, Args().p(c.ss(bp - 0x2D0)).p(P(c.m.segSel[SEG], 0x4012)) /* "HW." */); // SYS_StrLoad
-		c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x2D0)).p(c.ss(bp - 0x190))); // SYS_StrConcat
-		c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x2D0)).p(P(c.m.segSel[SEG], 0x4016))); // SYS_StrConcat
-		c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x2D0)).p(c.ss(bp - 0x190)).w(0xFF)); // SYS_StrStore
-		bx = (uint16_t)c.cpu.r[R_BX];
-		cx = (uint16_t)c.cpu.r[R_CX];
-		si = (uint16_t)c.cpu.r[R_SI];
-		di = (uint16_t)c.cpu.r[R_DI];
-	}
-	ax = 0x3D90;
-	ds = c.cpu.s[S_SS].sel;
-	dx = bp - 0x18F;
-	r.ds = ds; c.intRegs(0x21, r); r.ds = 0;
-	c.ww(c.ss(bp), -0x192, ax);
-	ax = c.argW(8);
-	dx = c.argW(10);
-	cx = 0x9680;
-	bx = 0x98;
-	c.callRegs(25, 0x0CDD, true, r); // SYS_LongDivMod
-	c.ww(c.ss(bp), -0x196, cx);
-	c.ww(c.ss(bp), -0x194, bx);
-	dx = c.rw(c.ss(bp), -0x196);
-	cx = c.rw(c.ss(bp), -0x194);
-	bx = c.rw(c.ss(bp), -0x192);
-	ax = 0x4200;
-	c.intRegs(0x21, r);
-	c.callNear(24, 0x3FF3, Args().p(c.ss(bp - 0x86)).w(2).w(c.rw(c.ss(bp), -0x192)).w(bp)); // DosRead
-	c.ww(c.ss(bp), -0x86, (uint16_t)((c.rw(c.ss(bp), -0x86) & 0xFF) << 8) | (c.rw(c.ss(bp), -0x86) >> 8));
-	c.callNear(24, 0x3FF3, Args().p(c.ss(bp - 0x87)).w(1).w(c.rw(c.ss(bp), -0x192)).w(bp)); // DosRead
-	c.callNear(24, 0x3FF3, Args().p(c.ss(bp - 0x88)).w(1).w(c.rw(c.ss(bp), -0x192)).w(bp)); // DosRead
-	dx = (uint16_t)c.cpu.r[R_DX];
-	cx = (uint16_t)c.cpu.r[R_CX];
-	si = (uint16_t)c.cpu.r[R_SI];
-	di = (uint16_t)c.cpu.r[R_DI];
-	c.ww(c.ss(bp), -0x1D2, c.rb(c.ss(bp), -0x88));
-	if (1 <= c.rw(c.ss(bp), -0x1D2)) {
-		c.ww(c.ss(bp), -2, 1);
-		for (;;) {
-			c.callNear(24, 0x3FF3, Args().p(c.ss(bp - 0x8C)).w(2).w(c.rw(c.ss(bp), -0x192)).w(bp)); // DosRead
-			c.ww(c.ss(bp), -0x8C, (uint16_t)((c.rw(c.ss(bp), -0x8C) & 0xFF) << 8) | (c.rw(c.ss(bp), -0x8C) >> 8));
-			res = c.callFar(9, 0x3E99, Args().w(c.g8(g_allocFlag)).w(0).w(c.rw(c.ss(bp), -0x8C))); // MemAlloc
-			ax = (uint16_t)res;
-			dx = (uint16_t)(res >> 16);
-			di = c.argW(12) + (uint16_t)((uint16_t)(c.argB(6) + c.rw(c.ss(bp), -2)) << 2);
-			c.ww(P(c.argW(14), di), 0xC, ax);
-			c.ww(P(c.argW(14), di), 0xE, dx);
-			dx = c.rw(c.ss(bp), -0x8C);
-			di = c.argW(12) + (uint16_t)((uint16_t)(c.argB(6) + c.rw(c.ss(bp), -2)) << 1);
-			c.ww(P(c.argW(14), di), 0x22E, dx);
-			c.callNear(24, 0x3FF3, Args().p(c.ss(bp - 0x89)).w(1).w(c.rw(c.ss(bp), -0x192)).w(bp)); // DosRead
-			c.wb(P(c.argW(14), c.argW(12)), 0x35C, c.rb(c.ss(bp), -0x89));
-			c.callNear(24, 0x3FF3, Args().w(c.rw(P(c.argW(14), c.argW(12) + (uint16_t)((uint16_t)(c.argB(6) + c.rw(c.ss(bp), -2)) << 2)), 0xE)).w(c.rw(P(c.argW(14), c.argW(12) + (uint16_t)((uint16_t)(c.argB(6) + c.rw(c.ss(bp), -2)) << 2)), 0xC)).w(c.rw(c.ss(bp), -0x8C)).w(c.rw(c.ss(bp), -0x192)).w(bp)); // DosRead
-			dx = (uint16_t)c.cpu.r[R_DX];
-			cx = (uint16_t)c.cpu.r[R_CX];
-			si = (uint16_t)c.cpu.r[R_SI];
-			di = c.argW(12);
-			es = c.argW(14);
-			c.ww(P(es, di), 4, 0);
-			c.ww(P(es, di), 0x343, c.rw(c.ss(bp), -0x86));
-			c.wb(P(es, di), 0x345, c.rb(c.ss(bp), -0x87));
-			c.wb(P(es, di), 3, 0xFF);
-			c.wb(P(es, di), 0x341, c.rb(c.ss(bp), -0x88));
-			c.wb(P(es, di), 0, 1);
-			c.wb(P(es, di), 2, 3);
-			c.ww(P(es, di), 0x35F, 0);
-			c.ww(P(es, di), 0x35D, 0);
-			c.ww(P(es, di), 0x361, 0);
-			c.ww(P(es, di), 0x363, 0);
-			c.wb(P(es, di), 0x365, 0);
-			c.wb(P(es, di), 0x366, 0);
-			if (c.rw(c.ss(bp), -2) == c.rw(c.ss(bp), -0x1D2)) break;
-			c.ww(c.ss(bp), -2, c.rw(c.ss(bp), -2) + 1);
-		}
-	}
-	ax = 0x3E00;
-	bx = c.rw(c.ss(bp), -0x192);
-	c.intRegs(0x21, r);
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
-}
-
 // procedure TextToObjects   (24:470A), derived by tools/decomp.py
 void TextToObjects(Ctx &c) {
 	uint16_t ax = (uint16_t)c.entryR[R_AX];
@@ -29597,7 +29481,6 @@ Register decompiled({
 	{"StatusLineShadeBackground", 24, 0x369A, 2, NEAR, StatusLineShadeBackground},
 	{"DrawUiSprite", 24, 0x3B16, 6, FAR, DrawUiSprite},
 	{"DosRead", 24, 0x3FF3, 10, NEAR, DosRead},
-	{"SpriteSetLoad", 24, 0x401D, 10, FAR, SpriteSetLoad},
 	{"TextToObjects", 24, 0x470A, 6, FAR, TextToObjects},
 	{"ObjectSetAnimModeE", 24, 0x4C84, 4, FAR, ObjectSetAnimModeE},
 	{"ObjectSetRandomAnim", 24, 0x4C9F, 10, FAR, ObjectSetRandomAnim},
