@@ -62,7 +62,7 @@ void HotspotAtCursor(Ctx &c) {
 // and puts the object states back
 void HideHotspotName(Ctx &c) {
 	cursorHide(c);
-	memMove(c, c.gp(0xF6BE), c.gp(0xF696), 0x7800);
+	memMove(c, c.gp(g_barSave), c.gp(g_backBands), 0x7800);
 	if (c.g8(g_room) == room::R05_CAVE_OVERVIEW) { // g_room 5: menu hotspot over the whole top bar
 		Args a;
 		for (int i = 0; i < 10; i++)
@@ -76,13 +76,13 @@ void HideHotspotName(Ctx &c) {
 	c.s8(g_leftPressed, 0);
 	c.s8(g_rightPressed, 0);
 	c.callFar(5, 0x1A82, Args().w(0).w(c.g16(g_vesaWriteWin))); // VesaSetBank
-	memMove(c, c.gp(0xF6BE), Ptr{0, c.g16(g_windowSel)}, 0x7800);
+	memMove(c, c.gp(g_barSave), Ptr{0, c.g16(g_windowSel)}, 0x7800);
 	cursorShow(c);
 	c.s8(g_barOpen, 0);
 	for (int i = 2; i <= 0x11; i++)
 		c.s8((uint16_t)(g_hotspotGeom + i * 15), 0);
 	for (int i = 4; i <= 0x10; i++)
-		c.wb(object(c, i), obj::LAYER, c.g8((uint16_t)(0xDD8F + i)));
+		c.wb(object(c, i), obj::LAYER, c.g8((uint16_t)(g_savedState + i)));
 	c.s8(g_mouseButton, 0xFF); // g_mouseButton
 }
 
@@ -104,14 +104,14 @@ void ClearStatusLine(Ctx &c) {
 			p.off = (uint16_t)(p.off - 0x3A80);
 			return p;
 		};
-		memMove(c, c.gp(0xF6CA), minus(0xF6A2), 0x3480);
+		memMove(c, c.gp(g_statusBgSave), minus(g_backBands + 0xC), 0x3480);
 		uint8_t room = c.g8(g_room);
 		bool noHero = (room >= 8 && room <= 10) || room == 0x10 || room == 0x15 || room == 0x17 ||
 		              room == 0x21 || room == 0x2F || room == 0x37 || room == 0x3E;
 		if (!noHero)
 			c.callFar(24, 0x17EA, Args().p(c.ds(HERO))); // DrawObject
-		memMove(c, c.gp(0xF6CA), minus(0xF682), 0x3480);
-		memMove(c, minus(0xF6A2), Ptr{off, c.g16(g_windowSel)}, 0x3480);
+		memMove(c, c.gp(g_statusBgSave), minus(g_bgBands + 0xC), 0x3480);
+		memMove(c, minus(g_backBands + 0xC), Ptr{off, c.g16(g_windowSel)}, 0x3480);
 		cursorShow(c);
 	}
 	c.setPstr(c.ds(g_statusLine), " ", 0x46);
@@ -310,8 +310,8 @@ void heroLoadScale(Ctx &c, uint8_t scale) {
 	uint8_t set = (uint8_t)((scale + 1) / 2);
 	for (int i = 1; i <= 0x88; i++) {
 		uint16_t src = (uint16_t)(set * 0x377 + i * 4 + 0x2863);
-		c.s16((uint16_t)(0x3D2D + i * 4), c.g16(src));
-		c.s16((uint16_t)(0x3D2F + i * 4), c.g16((uint16_t)(src + 2)));
+		c.s16((uint16_t)(g_hero + obj::FRAMES + i * 4), c.g16(src));
+		c.s16((uint16_t)(g_hero + obj::FRAMES + 2 + i * 4), c.g16((uint16_t)(src + 2)));
 	}
 }
 
@@ -518,7 +518,7 @@ void DefineHotspot(Ctx &c) {
 	c.s16((uint16_t)(h + 0xC), c.argW(8));
 	c.s8((uint16_t)(h + 0xE), c.argB(6));
 	c.s8(h, c.argB(0xC));
-	Ptr rec = c.ds((uint16_t)(0xD0F4 + idx * 0x2F)), name = c.argP(0x1A);
+	Ptr rec = hotspotInfo(c, idx), name = c.argP(0x1A);
 	uint8_t len = std::min<uint8_t>(c.rb(name), 0x1E);
 	c.wb(rec, 0x10, len);
 	for (int k = 1; k <= len; k++)
@@ -586,7 +586,7 @@ static void cursorSaveBackground(Ctx &c, uint32_t lin, uint8_t *buf) {
 	Machine &m = c.m;
 	uint16_t band = (uint16_t)((lin / 64000) << 2);
 	c.s16(g_vramBank, band);
-	Ptr src = c.gp((uint16_t)(0xF696 + band));
+	Ptr src = c.gp((uint16_t)(g_backBands + band));
 	uint32_t sBase = m.selBase(src.sel);
 	uint16_t si = (uint16_t)(src.off + lin % 64000);
 	for (int row = 0, di = 0; row < 32; row++) {
@@ -595,7 +595,7 @@ static void cursorSaveBackground(Ctx &c, uint32_t lin, uint8_t *buf) {
 		si = (uint16_t)(si + 640);
 		if (si > 0xF9FF) {
 			c.s16(g_vramBank, (uint16_t)(c.g16(g_vramBank) + 4));
-			sBase = m.selBase(c.g16((uint16_t)(0xF698 + c.g16(g_vramBank))));
+			sBase = m.selBase(c.g16((uint16_t)(g_backBands + 2 + c.g16(g_vramBank))));
 			si = (uint16_t)(si - 64000);
 		}
 	}
@@ -654,7 +654,7 @@ static void cursorBlitAndShow(Ctx &c, uint32_t lin, uint8_t *buf) {
 		c.s16(g_bank, (uint16_t)(c.g16(g_bank) + 0x10000u / c.g16(g_winM1)));
 		m.setBank(c.g16(g_bank));
 	};
-	Ptr win = c.gp(0xF6AE);
+	Ptr win = c.gp(g_window);
 	uint32_t wBase = m.selBase(win.sel);
 	uint16_t wd = (uint16_t)(win.off + off);
 	int bi = 0;
@@ -695,7 +695,7 @@ void SetDirectionCursor(Ctx &c) {
 		c.s8(g_itemCursor, 0);
 		cursorSetSprite(c, 0xF6C2);
 	} else
-		cursorSetSprite(c, (uint16_t)(0x7F34 + dir * 4));
+		cursorSetSprite(c, (uint16_t)(g_cursorObj + obj::FRAMES + dir * 4));
 	cursorBlitAndShow(c, lin, buf);
 }
 
@@ -964,7 +964,7 @@ void HandleInput(Ctx &c) {
 bool isWalkable(Ctx &c, uint16_t x, uint16_t y) {
 	uint32_t lin = (uint32_t)y * 640 + x;
 	uint16_t band = (uint16_t)((lin / 64000) << 2);
-	Ptr p = c.gp((uint16_t)(0xF686 + band));
+	Ptr p = c.gp((uint16_t)(g_maskBands + band));
 	p.off = (uint16_t)(p.off + lin % 64000);
 	return c.rb(p, 0) >= 0x80;
 }
@@ -1516,7 +1516,7 @@ static void backBlock(Ctx &c, uint32_t lin, uint8_t *buf, bool toBack) {
 	Machine &m = c.m;
 	uint16_t band = (uint16_t)((lin / 64000) << 2);
 	c.s16(g_vramBank, band);
-	Ptr p = c.gp((uint16_t)(0xF696 + band));
+	Ptr p = c.gp((uint16_t)(g_backBands + band));
 	uint32_t base = m.selBase(p.sel);
 	uint16_t o = (uint16_t)(p.off + lin % 64000);
 	uint8_t w = c.g8(g_cursorWidth), rows = c.g8(g_cursorHeight);
@@ -1531,7 +1531,7 @@ static void backBlock(Ctx &c, uint32_t lin, uint8_t *buf, bool toBack) {
 		o = (uint16_t)(o + skip);
 		if (o > 0xF9FF) {
 			c.s16(g_vramBank, (uint16_t)(c.g16(g_vramBank) + 4));
-			base = m.selBase(c.g16((uint16_t)(0xF698 + c.g16(g_vramBank))));
+			base = m.selBase(c.g16((uint16_t)(g_backBands + 2 + c.g16(g_vramBank))));
 			o = (uint16_t)(o - 0xFA00);
 		}
 	} while (--rows != 0);
@@ -1565,12 +1565,12 @@ void PlaceBackgroundObject(Ctx &c) {
 	backBlock(c, lin, saved.data(), false);
 
 	// the cursor sprite (RLE: 0, n = skip n) into the back buffer
-	Ptr spr = c.gp(0x7F38);
+	Ptr spr = c.gp(g_cursorSprite);
 	uint32_t sBase = m.selBase(spr.sel);
 	uint16_t si = spr.off;
 	uint16_t band = (uint16_t)((lin / 64000) << 2);
 	c.s16(g_vramBank, band);
-	Ptr p = c.gp((uint16_t)(0xF696 + band));
+	Ptr p = c.gp((uint16_t)(g_backBands + band));
 	uint32_t base = m.selBase(p.sel);
 	uint16_t di = (uint16_t)(p.off + lin % 64000);
 	uint8_t w = c.g8(g_cursorWidth), rows = c.g8(g_cursorHeight);
@@ -1593,7 +1593,7 @@ void PlaceBackgroundObject(Ctx &c) {
 		di = (uint16_t)(di + skip);
 		if (di > 0xF9FF) {
 			c.s16(g_vramBank, (uint16_t)(c.g16(g_vramBank) + 4));
-			base = m.selBase(c.g16((uint16_t)(0xF698 + c.g16(g_vramBank))));
+			base = m.selBase(c.g16((uint16_t)(g_backBands + 2 + c.g16(g_vramBank))));
 			di = (uint16_t)(di - 0xFA00);
 		}
 	} while (--rows != 0);

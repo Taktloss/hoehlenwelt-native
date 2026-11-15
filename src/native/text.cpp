@@ -306,7 +306,7 @@ void DrawStatusLine(Ctx &c) {
 	c.s32(g_statusSavePos, c.g32(g_objects + 3 * obj::SIZE + obj::POS));
 	c.s32(g_statusSaveFrame, c.g32(g_objects + 3 * obj::SIZE + obj::FRAMES));
 	c.s16(g_statusSaveInset, c.g16(g_objects + 3 * obj::SIZE + obj::CHANCE));
-	c.callFar(9, 0x3EF6, Args().p(c.gp(0x40A8))); // MemFree
+	c.callFar(9, 0x3EF6, Args().p(c.gp(g_objects + 3 * obj::SIZE + obj::FRAMES + 4))); // MemFree
 	uint32_t mem = allocTextSprite(c, (uint8_t)s.size());
 	c.s32(g_objects + 3 * obj::SIZE + obj::FRAMES + 4, mem);
 	uint16_t w = buildTextSprite(c, s, c.argB(6), Ptr{(uint16_t)mem, (uint16_t)(mem >> 16)});
