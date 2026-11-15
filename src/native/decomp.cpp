@@ -18342,85 +18342,12 @@ void HeroUseAnimWithObject(Ctx &c) {
 	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure SetHeroEntryWalk   (22:737B), derived by tools/decomp.py
-void SetHeroEntryWalk(Ctx &c) {
-	uint16_t ax = 0;
-	c.s16(g_walkTargetX, c.argW(10));
-	c.s16(g_walkTargetY, c.argW(8));
-	ax = (c.argW(8) & 0xFF00) | c.argB(6);
-	c.s8(g_walkTargetDir, ax & 0xFF);
-	c.s8(g_entryWalkPending, 1);
-	c.cpu.set16(R_AX, ax);
-}
-
 // procedure SetHeroExitWalk   (22:7399), derived by tools/decomp.py
 void SetHeroExitWalk(Ctx &c) {
 	c.s16(g_walkTargetX, c.argW(10));
 	c.s16(g_walkTargetY, c.argW(8));
 	c.s8(g_walkTargetDir, c.argB(6));
 	c.s8(g_exitWalkPending, 1);
-}
-
-// procedure BuildShadeTable   (22:73B7), derived by tools/decomp.py
-void BuildShadeTable(Ctx &c) {
-	uint16_t ax = 0, cx = 0, dx = 0, di = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	uint16_t l2 = 0, l8 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
-	uint8_t l3 = 0, l4 = 0, l5 = 0, l9 = 0, lA = 0, lB = 0;
-	lB = 0;
-	for (;;) {
-		l8 = 0;
-		dx = c.argB(6);
-		ax = c.g8((uint16_t)((uint16_t)(lB << 1) + lB) + g_palette);
-		t1 = dx;
-		{ uint32_t p = (uint32_t)ax * t1; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
-		dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-		t2 = 0x3F;
-		{ int32_t n = (int32_t)(((uint32_t)dx << 16) | ax); ax = (uint16_t)(n / (int16_t)t2); dx = (uint16_t)(n % (int16_t)t2); }
-		l5 = ax & 0xFF;
-		dx = c.argB(6);
-		ax = c.g8((uint16_t)((uint16_t)(lB << 1) + lB) + g_palette + 1);
-		t3 = dx;
-		{ uint32_t p = (uint32_t)ax * t3; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
-		dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-		t4 = 0x3F;
-		{ int32_t n = (int32_t)(((uint32_t)dx << 16) | ax); ax = (uint16_t)(n / (int16_t)t4); dx = (uint16_t)(n % (int16_t)t4); }
-		l4 = ax & 0xFF;
-		dx = c.argB(6);
-		ax = c.g8((uint16_t)((uint16_t)(lB << 1) + lB) + g_palette + 2);
-		t5 = dx;
-		{ uint32_t p = (uint32_t)ax * t5; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
-		dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-		t6 = 0x3F;
-		{ int32_t n = (int32_t)(((uint32_t)dx << 16) | ax); ax = (uint16_t)(n / (int16_t)t6); dx = (uint16_t)(n % (int16_t)t6); }
-		l3 = ax & 0xFF;
-		lA = 0;
-		for (;;) {
-			l2 = 0xFF;
-			for (;;) {
-				if ((int16_t)(uint16_t)(c.g8((uint16_t)((uint16_t)(l2 << 1) + l2) + g_palette + 2) - l8) <= (int16_t)l3 && (int16_t)(uint16_t)(c.g8((uint16_t)((uint16_t)(l2 << 1) + l2) + g_palette + 2) + l8) >= (int16_t)l3 && (int16_t)(uint16_t)(c.g8((uint16_t)((uint16_t)(l2 << 1) + l2) + g_palette + 1) - l8) <= (int16_t)l4 && (int16_t)(uint16_t)(c.g8((uint16_t)((uint16_t)(l2 << 1) + l2) + g_palette + 1) + l8) >= (int16_t)l4 && (int16_t)(uint16_t)(c.g8((uint16_t)((uint16_t)(l2 << 1) + l2) + g_palette) - l8) <= (int16_t)l5 && (int16_t)(uint16_t)(c.g8((uint16_t)((uint16_t)(l2 << 1) + l2) + g_palette) + l8) >= (int16_t)l5) {
-					l9 = l2 & 0xFF;
-					lA = 1;
-				}
-				if (!l2) break;
-				l2--;
-			}
-			l8++;
-			if (lA) break;
-		}
-		es = c.argW(10);
-		di = c.argW(8) + lB;
-		c.wb(P(es, di), 0, l9);
-		ax = l8 + 6;
-		dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-		cx = 0xC;
-		t7 = 0xC;
-		{ int32_t n = (int32_t)(((uint32_t)dx << 16) | ax); ax = (uint16_t)(n / (int16_t)t7); dx = (uint16_t)(n % (int16_t)t7); }
-		ax++;
-		if (lB == 0x3F) break;
-		lB++;
-	}
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
 }
 
 // procedure ScrollInventoryNextSrcBand   (22:75E5), derived by tools/decomp.py
@@ -25763,21 +25690,6 @@ void DosRead(Ctx &c) {
 	c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure DefineShadeZone   (24:53FA), derived by tools/decomp.py
-void DefineShadeZone(Ctx &c) {
-	uint16_t di = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	c.s8(g_numShadeZones, c.argB(16));
-	di = (uint16_t)((unsigned)c.argB(16) * 9) - 0x3C3F;
-	es = c.m.segSel[26];
-	c.ww(P(es, di), 0, c.argW(14));
-	c.ww(P(es, di), 2, c.argW(12));
-	c.ww(P(es, di), 4, c.argW(10));
-	c.ww(P(es, di), 6, c.argW(8));
-	c.wb(P(es, di), 8, c.argB(6));
-	c.cpu.loadSeg(S_ES, es);
-}
-
 // procedure SaveScreen   (24:5593), derived by tools/decomp.py
 void SaveScreen(Ctx &c) {
 	Regs r = c.entryRegs();
@@ -28907,9 +28819,7 @@ Register decompiled({
 	{"CursorVesaNextBank", 22, 0x3DFD, 0, NEAR, CursorVesaNextBank},
 	{"PlaceSayText", 22, 0x54BE, 12, FAR, PlaceSayText},
 	{"HeroUseAnimWithObject", 22, 0x72B4, 32, FAR, HeroUseAnimWithObject},
-	{"SetHeroEntryWalk", 22, 0x737B, 6, FAR, SetHeroEntryWalk},
 	{"SetHeroExitWalk", 22, 0x7399, 6, FAR, SetHeroExitWalk},
-	{"BuildShadeTable", 22, 0x73B7, 6, FAR, BuildShadeTable},
 	{"ScrollInventoryNextSrcBand", 22, 0x75E5, 0, NEAR, ScrollInventoryNextSrcBand},
 	{"ScrollInventoryNextBank", 22, 0x7733, 0, NEAR, ScrollInventoryNextBank},
 	{"HeroUseAnimLoadSprites", 22, 0x7A51, 12, FAR, HeroUseAnimLoadSprites},
@@ -29019,7 +28929,6 @@ Register decompiled({
 	{"StatusLineShadeBackground", 24, 0x369A, 2, NEAR, StatusLineShadeBackground},
 	{"DrawUiSprite", 24, 0x3B16, 6, FAR, DrawUiSprite},
 	{"DosRead", 24, 0x3FF3, 10, NEAR, DosRead},
-	{"DefineShadeZone", 24, 0x53FA, 12, FAR, DefineShadeZone},
 	{"SaveScreen", 24, 0x5593, 0, FAR, SaveScreen},
 	{"InitGlyphOfCharTable", 24, 0x571E, 0, FAR, InitGlyphOfCharTable},
 	{"DpmiHookRealModeInt", 25, 0x0108, 0, NEAR, DpmiHookRealModeInt},
