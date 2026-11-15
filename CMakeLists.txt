@@ -64,6 +64,7 @@ set(HWSAGA_SOURCES
 	src/native/roomobj.cpp
 	src/native/room.cpp
 	src/native/dialog.cpp
+	src/native/map.cpp
 	src/native/derived.cpp
 	src/native/decomp.cpp
 )

@@ -179,8 +179,10 @@ public:
 	// another point (after a VESA bank switch, for instance)
 	uint8_t in8(uint16_t port) {
 		m.cpu.icount += Machine::INSTR_PER_US;
+		m.nativePortRead = true;
 		uint8_t v = m.in8(port);
-		m.servicePoint();
+		m.nativePortRead = false;
+		m.servicePoint(); // interrupts are taken here, through a guest stub
 		return v;
 	}
 

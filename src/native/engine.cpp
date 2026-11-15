@@ -148,14 +148,22 @@ void AnimateObjects(Ctx &c) {
 			return;
 		}
 	}
+	// the original's frame (enter 4): its loop variables are bytes at bp - 1
+	// (the object) and bp - 2 (the sound); the calls run below it, and
+	// later procedures find what they leave on the stack
+	uint16_t bp = c.frame(4).off;
+	Ptr iVar = c.ss(bp - 1), kVar = c.ss(bp - 2);
 	uint16_t frameCounter = c.g16(g_frameCounter);
 	auto random = [&](uint16_t m) { return (uint16_t)c.callFar(25, 0x19E7, Args().w(m)); };
 	auto sounds = [&](Ptr o) {
-		for (int k = 1; k <= 4; k++)
+		for (int k = 1; k <= 4; k++) {
+			c.wb(kVar, 0, (uint8_t)k);
 			if (c.rb(o, obj::FRAME) == c.rb(o, obj::SOUND_FRAMES - 1 + k))
 				c.callFar(23, 0x2789, Args().b(c.rb(o, obj::SOUNDS - 1 + k)).w(0)); // SamplePlay
+		}
 	};
 	for (int i = n; i >= 1; i--) {
+		c.wb(iVar, 0, (uint8_t)i);
 		Ptr o = object(c, i);
 		uint8_t mode = c.rb(o, obj::MODE);
 		auto due = [&]() { return frameCounter % c.rw(o, obj::PERIOD) == 0; };
