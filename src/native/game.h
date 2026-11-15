@@ -77,7 +77,7 @@ constexpr int NAME_LEN = 20;
 constexpr uint8_t NONE = 1;
 } // namespace item
 
-inline uint16_t itemOff(uint8_t id) { return (uint16_t)(g_items + id * item::SIZE); }
+constexpr uint16_t itemOff(uint8_t id) { return (uint16_t)(g_items + id * item::SIZE); }
 inline Ptr itemRec(const Ctx &c, uint8_t id) { return c.ds(itemOff(id)); }
 
 // ---- inventory: the item list g_invItems, 12 visible slots from the
