@@ -113,8 +113,8 @@ DS:C3FF g_items
 DS:D963 g_textSlots
 DS:DD8F g_savedState
 DS:DDA0 g_matrix
-DS:E15E g_depthTable
-DS:E176 g_scaleY
+DS:E160 g_depthBands 24  # array[1..12] of Integer: y bounds of the depth bands (hero depth steps by 2)
+DS:E178 g_scaleBands 16  # array[1..8] of Integer: y thresholds of the hero scales (HeroScaleByY)
 DS:E187 g_drawList
 DS:E197 g_invItems
 DS:F676 g_bgBands 16
@@ -125,6 +125,7 @@ DS:FAEE g_acc
 DS:FB5A g_winM1
 DS:FB6E g_bank
 DS:FB96 g_sayTime
+DS:FBBA g_seqPlaceAnimObj  # RunSequence places the object g_animObjectRes at its end
 DS:FBCC g_barOpen
 DS:FBCE g_freePending
 DS:FBD0 g_statusPending
@@ -252,6 +253,8 @@ DS:FB82 g_pointerX
 DS:FB84 g_pointerY
 DS:FB8A g_cursorX
 DS:FB8C g_cursorY
+DS:FB8E g_autoWalkX  # target of the scripted walk (g_autoWalkPending)
+DS:FB90 g_autoWalkY
 DS:FB92 g_mouseSaveX
 DS:FB94 g_mouseSaveY
 DS:FB98 g_seqObjX
@@ -284,6 +287,7 @@ DS:FBDB g_useAnimWithObj
 DS:FBDC g_overviewExit
 DS:FBDD g_entryWalkPending
 DS:FBDF g_exitWalkPending
+DS:FBE0 g_autoWalkPending  # RoomLoop walks the hero to g_autoWalkX/Y (mouse position set to it)
 DS:FBE4 g_seqHeroWalk
 DS:FBE5 g_seqHeroPlace
 DS:FBE6 g_seqAnimateWalk

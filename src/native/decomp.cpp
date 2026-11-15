@@ -569,13 +569,13 @@ L_09D2:
 									c.callFar(24, 0x3D65, Args().p(c.ds(0x8618)).w(2)); // SpriteSetFree
 									c.s16(g_frameCounter, 1);
 									for (;;) {
-										c.callFar(9, 0x3EF6, Args().w(c.g16((uint16_t)(c.g16(g_frameCounter) << 2) + g_maskBands + 0xE)).w(c.g16((uint16_t)(c.g16(g_frameCounter) << 2) + g_maskBands + 0xC))); // MemFree
+										c.callFar(9, 0x3EF6, Args().w(c.g16((uint16_t)(c.g16(g_frameCounter) << 2) + g_backBands - 2)).w(c.g16((uint16_t)(c.g16(g_frameCounter) << 2) + g_backBands - 4))); // MemFree
 										if (c.g16(g_frameCounter) == 4) break;
 										c.s16(g_frameCounter, c.g16(g_frameCounter) + 1);
 									}
 									c.s16(g_frameCounter, 1);
 									for (;;) {
-										c.callFar(9, 0x3EF6, Args().w(c.g16((uint16_t)(c.g16(g_frameCounter) << 2) + g_bgBands + 0xE)).w(c.g16((uint16_t)(c.g16(g_frameCounter) << 2) + g_bgBands + 0xC))); // MemFree
+										c.callFar(9, 0x3EF6, Args().w(c.g16((uint16_t)(c.g16(g_frameCounter) << 2) + g_maskBands - 2)).w(c.g16((uint16_t)(c.g16(g_frameCounter) << 2) + g_maskBands - 4))); // MemFree
 										if (c.g16(g_frameCounter) == 4) break;
 										c.s16(g_frameCounter, c.g16(g_frameCounter) + 1);
 									}
@@ -763,7 +763,7 @@ void Room05Enter(Ctx &c) {
 	c.callFar(22, 0x7546, Args().w(0).w(1)); // ScrollInventory
 	l1 = 2;
 	for (;;) {
-		c.callFar(9, 0x3EF6, Args().w(c.g16((uint16_t)(l1 << 2) + g_cursorObj + obj::FRAMES + 2)).w(c.g16((uint16_t)(l1 << 2) + g_cursorObj + obj::FRAMES))); // MemFree
+		c.callFar(9, 0x3EF6, Args().w(c.g16((uint16_t)(l1 << 2) + g_cursorSprite - 2)).w(c.g16((uint16_t)(l1 << 2) + g_cursorSprite - 4))); // MemFree
 		if (l1 == 5) break;
 		l1++;
 	}
@@ -959,18 +959,18 @@ void LoadRoom(Ctx &c) {
 	}
 	l1 = 1;
 	for (;;) {
-		c.s16((uint16_t)(l1 << 1) + g_depthTable, 0x3E7);
+		c.s16((uint16_t)(l1 << 1) + g_depthBands - 2, 0x3E7);
 		if (l1 == 0xC) break;
 		l1++;
 	}
 	l1 = 1;
 	for (;;) {
-		c.s16((uint16_t)(l1 << 1) + g_scaleY, 0x3E7);
+		c.s16((uint16_t)(l1 << 1) + g_scaleBands - 2, 0x3E7);
 		if (l1 == 8) break;
 		l1++;
 	}
 	c.s8(g_drawMode, 0);
-	c.s8(0xFBE1, 0);
+	c.s8(g_autoWalkPending + 1, 0);
 	c.callFar(5, 0x20CE, Args().w(c.argW(12)).w(c.argW(10))); // LoadMask
 	ax = (uint16_t)c.cpu.r[R_AX];
 	cx = (uint16_t)c.cpu.r[R_CX];
@@ -1227,7 +1227,7 @@ void OverviewInit(Ctx &c) {
 	c.s8(g_hero + obj::MODE, 0xFF);
 	c.s8(g_heroNumFrames, c.g8(g_objects + obj::NUM_FRAMES));
 	c.s8(g_hero + obj::LAYER, 3);
-	c.s8(g_exitWalkPending + 1, 0);
+	c.s8(g_autoWalkPending, 0);
 	c.s16(g_roomBgRes, 0x581A);
 	c.s16(g_roomBgRes + 2, 0x271);
 	c.s16(g_roomMaskRes, 0xA831);
@@ -1279,18 +1279,18 @@ void OverviewInit(Ctx &c) {
 	}
 	l1 = 1;
 	for (;;) {
-		c.s16((uint16_t)(l1 << 1) + g_depthTable, 0xA);
+		c.s16((uint16_t)(l1 << 1) + g_depthBands - 2, 0xA);
 		if (l1 == 0xC) break;
 		l1++;
 	}
 	l1 = 1;
 	for (;;) {
-		c.s16((uint16_t)(l1 << 1) + g_scaleY, 0x3E7);
+		c.s16((uint16_t)(l1 << 1) + g_scaleBands - 2, 0x3E7);
 		if (l1 == 8) break;
 		l1++;
 	}
 	ax = 0;
-	c.s16(0xE184, 0);
+	c.s16(g_scaleBands + 0xC, 0);
 	c.s8(0xFC2D, 1);
 	c.callRegs(22, 0x0A4F, true, r, Args().w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 4)).w(1).w(1).w(0).w(0).w(0x280).w(0x10).w(1).w(0).w(0).w(0)); // DefineHotspot
 	c.callRegs(24, 0x470A, true, r, Args().p(c.ds(g_statusLine)).w(2)); // TextToObjects
@@ -1332,7 +1332,7 @@ void VerbMenu(Ctx &c) {
 	c.wb(c.ss(bp), -9, 1);
 	for (;;) {
 		ax = c.argB(8);
-		if (c.g8((uint16_t)((uint16_t)((unsigned)ax * 0x2F) + c.rb(c.ss(bp), -9)) + g_itemNames + 0xCCB)) {
+		if (c.g8((uint16_t)((uint16_t)((unsigned)ax * 0x2F) + c.rb(c.ss(bp), -9)) + g_hotspotInfo - 1)) {
 			c.wb(c.ss(bp), -6, (uint8_t)(c.rb(c.ss(bp), -6) + 1));
 		}
 		if (c.rb(c.ss(bp), -9) == 5) break;
@@ -1454,7 +1454,7 @@ void VerbMenu(Ctx &c) {
 					c.wb(c.ss(bp), -0xC, 0);
 				}
 				if (c.rb(c.ss(bp), -4) != c.rb(c.ss(bp), -3) && c.rb(c.ss(bp), -3) >= c.rb(c.ss(bp), -0xA)) {
-					c.callFar(25, 0x0DCF, Args().p(c.ds((uint16_t)((unsigned)c.g8((uint16_t)((uint16_t)((unsigned)c.argB(8) * 0x2F) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -3) - c.rb(c.ss(bp), -0xA)) + 1)) + g_itemNames + 0xCCB) * 0x15) + g_inventory + 0x1D)).p(c.ds(g_statusLine)).w(0x46)); // SYS_StrStore
+					c.callFar(25, 0x0DCF, Args().p(c.ds((uint16_t)((unsigned)c.g8((uint16_t)((uint16_t)((unsigned)c.argB(8) * 0x2F) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -3) - c.rb(c.ss(bp), -0xA)) + 1)) + g_hotspotInfo - 1) * 0x15) + g_inventory + 0x1D)).p(c.ds(g_statusLine)).w(0x46)); // SYS_StrStore
 					ax = (uint16_t)c.cpu.r[R_AX];
 					dx = (uint16_t)c.cpu.r[R_DX];
 					bx = (uint16_t)c.cpu.r[R_BX];
@@ -1490,16 +1490,16 @@ void VerbMenu(Ctx &c) {
 			} else {
 				if (c.rb(c.ss(bp), -3) >= c.rb(c.ss(bp), -0xA)) {
 					c.s8(g_mouseButton, 1);
-					c.callFar(25, 0x0DB5, Args().p(c.ss(bp - 0x10C)).p(c.ds((uint16_t)((unsigned)c.g8((uint16_t)((uint16_t)((unsigned)c.argB(8) * 0x2F) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -3) - c.rb(c.ss(bp), -0xA)) + 1)) + g_itemNames + 0xCCB) * 0x15) + g_inventory + 0x1D))); // SYS_StrLoad
+					c.callFar(25, 0x0DB5, Args().p(c.ss(bp - 0x10C)).p(c.ds((uint16_t)((unsigned)c.g8((uint16_t)((uint16_t)((unsigned)c.argB(8) * 0x2F) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -3) - c.rb(c.ss(bp), -0xA)) + 1)) + g_hotspotInfo - 1) * 0x15) + g_inventory + 0x1D))); // SYS_StrLoad
 					c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x10C)).p(c.ds((uint16_t)((unsigned)c.argB(8) * 0x2F) + g_hotspotInfo + 0x10))); // SYS_StrConcat
 					c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x10C)).p(c.ds(g_statusLine)).w(0x46)); // SYS_StrStore
 					cx = (uint16_t)c.cpu.r[R_CX];
 					ax = (uint16_t)(c.rb(c.ss(bp), -3) - c.rb(c.ss(bp), -0xA)) + 1;
 					c.s8(g_dialogMode + 1, ax & 0xFF);
 					c.s8(0xFC21, c.argB(8));
-					ax = c.g8((uint16_t)((uint16_t)((unsigned)c.argB(8) * 0x2F) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -3) - c.rb(c.ss(bp), -0xA)) + 1)) + g_itemNames + 0xCCB);
+					ax = c.g8((uint16_t)((uint16_t)((unsigned)c.argB(8) * 0x2F) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -3) - c.rb(c.ss(bp), -0xA)) + 1)) + g_hotspotInfo - 1);
 					if ((ax & 0xFF) == 2 || (ax & 0xFF) == 0xE || (ax & 0xFF) == 0x11) {
-						ax = c.g8((uint16_t)((uint16_t)((unsigned)c.argB(8) * 0x2F) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -3) - c.rb(c.ss(bp), -0xA)) + 1)) + g_itemNames + 0xCCB);
+						ax = c.g8((uint16_t)((uint16_t)((unsigned)c.argB(8) * 0x2F) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -3) - c.rb(c.ss(bp), -0xA)) + 1)) + g_hotspotInfo - 1);
 						if ((ax & 0xFF) == 2) {
 							c.callFar(25, 0x0DB5, Args().p(c.ss(bp - 0x10C)).p(c.ds(g_statusLine))); // SYS_StrLoad
 							c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x10C)).p(P(c.m.segSel[SEG], 0x413)) /* " mit " */); // SYS_StrConcat
@@ -1519,7 +1519,7 @@ void VerbMenu(Ctx &c) {
 						c.s8(g_freePending + 1, 0);
 						c.s8(g_selectedHotspot, c.argB(8));
 						if (c.argB(8) <= 0x11) {
-							ax = (uint16_t)((unsigned)c.g8((uint16_t)((uint16_t)((unsigned)c.argB(8) * 0x2F) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -3) - c.rb(c.ss(bp), -0xA)) + 1)) + g_itemNames + 0xCCB) * 0x64);
+							ax = (uint16_t)((unsigned)c.g8((uint16_t)((uint16_t)((unsigned)c.argB(8) * 0x2F) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -3) - c.rb(c.ss(bp), -0xA)) + 1)) + g_hotspotInfo - 1) * 0x64);
 							c.s16(g_verb, ax);
 							ax = c.g8((uint16_t)(c.g8(g_inventoryScroll) + c.argB(8)) + g_inventory - 3);
 							c.s16(g_object1, ax);
@@ -1527,7 +1527,7 @@ void VerbMenu(Ctx &c) {
 							ax = (uint16_t)c.cpu.r[R_AX];
 							cx = (uint16_t)c.cpu.r[R_CX];
 						} else {
-							ax = c.g8((uint16_t)((uint16_t)((unsigned)c.argB(8) * 0x2F) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -3) - c.rb(c.ss(bp), -0xA)) + 1)) + g_itemNames + 0xCCB);
+							ax = c.g8((uint16_t)((uint16_t)((unsigned)c.argB(8) * 0x2F) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -3) - c.rb(c.ss(bp), -0xA)) + 1)) + g_hotspotInfo - 1);
 							c.s16(g_verb, ax);
 							ax = c.argB(8);
 							c.s16(g_object1, ax);
@@ -1538,7 +1538,7 @@ void VerbMenu(Ctx &c) {
 						c.s8(g_freePending + 1, 0);
 						c.s8(g_actionPending, 1);
 						if (c.argB(8) > 0x11) {
-							ax = c.g8((uint16_t)((uint16_t)((unsigned)c.argB(8) * 0x2F) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -3) - c.rb(c.ss(bp), -0xA)) + 1)) + g_itemNames + 0xCCB);
+							ax = c.g8((uint16_t)((uint16_t)((unsigned)c.argB(8) * 0x2F) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -3) - c.rb(c.ss(bp), -0xA)) + 1)) + g_hotspotInfo - 1);
 							c.s16(g_verb, ax);
 							c.s16(g_object1, c.argB(8));
 							ax = c.g16(g_verb);
@@ -1558,7 +1558,7 @@ void VerbMenu(Ctx &c) {
 								cx = (uint16_t)c.cpu.r[R_CX];
 							}
 						} else {
-							ax = (uint16_t)((unsigned)c.g8((uint16_t)((uint16_t)((unsigned)c.argB(8) * 0x2F) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -3) - c.rb(c.ss(bp), -0xA)) + 1)) + g_itemNames + 0xCCB) * 0x64);
+							ax = (uint16_t)((unsigned)c.g8((uint16_t)((uint16_t)((unsigned)c.argB(8) * 0x2F) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -3) - c.rb(c.ss(bp), -0xA)) + 1)) + g_hotspotInfo - 1) * 0x64);
 							c.s16(g_verb, ax);
 							ax = c.g8((uint16_t)(c.g8(g_inventoryScroll) + c.argB(8)) + g_inventory - 3);
 							c.s16(g_object1, ax);
@@ -4386,8 +4386,8 @@ L_2289:
 				dx = c.rw(c.ss(bp), -0x88) - (ax < cx);
 				c.ww(c.ss(bp), -0x9C, ax - cx);
 				c.ww(c.ss(bp), -0x9A, dx);
-				t10 = c.g16((uint16_t)(c.rb(c.ss(bp), -0x8B) << 2) + g_bgBands + 0xE);
-				c.ww(c.ss(bp), -0x1A8, c.g16((uint16_t)(c.rb(c.ss(bp), -0x8B) << 2) + g_bgBands + 0xC));
+				t10 = c.g16((uint16_t)(c.rb(c.ss(bp), -0x8B) << 2) + g_maskBands - 2);
+				c.ww(c.ss(bp), -0x1A8, c.g16((uint16_t)(c.rb(c.ss(bp), -0x8B) << 2) + g_maskBands - 4));
 				c.ww(c.ss(bp), -0x1A6, t10);
 				c.ww(c.ss(bp), -0x1AA, c.rw(c.ss(bp), -0x9C));
 				es = c.rw(c.ss(bp), -0x1A6);
@@ -4401,8 +4401,8 @@ L_2289:
 				for (; cx; cx--) { c.wb(P(es, di), 0, (uint8_t)ax); di += 1; }
 				c.callNear(5, 0x20A1, Args().w(bp)); // LoadMaskNextBand
 				if (c.rb(c.ss(bp), -0x8B) < 5) {
-					t12 = c.g16((uint16_t)(c.rb(c.ss(bp), -0x8B) << 2) + g_bgBands + 0xE);
-					c.ww(c.ss(bp), -0x1A8, c.g16((uint16_t)(c.rb(c.ss(bp), -0x8B) << 2) + g_bgBands + 0xC));
+					t12 = c.g16((uint16_t)(c.rb(c.ss(bp), -0x8B) << 2) + g_maskBands - 2);
+					c.ww(c.ss(bp), -0x1A8, c.g16((uint16_t)(c.rb(c.ss(bp), -0x8B) << 2) + g_maskBands - 4));
 					c.ww(c.ss(bp), -0x1A6, t12);
 					c.ww(c.ss(bp), -0x1AA, c.rb(c.ss(bp), -0x93) - c.rw(c.ss(bp), -0x9C));
 					es = c.rw(c.ss(bp), -0x1A6);
@@ -4418,8 +4418,8 @@ L_2289:
 				}
 			} else {
 				if ((int16_t)dx >= (int16_t)c.rw(c.ss(bp), -0x88) && ax >= c.rw(c.ss(bp), -0x8A)) goto L_2289;
-				t8 = c.g16((uint16_t)(c.rb(c.ss(bp), -0x8B) << 2) + g_bgBands + 0xE);
-				c.ww(c.ss(bp), -0x1A8, c.g16((uint16_t)(c.rb(c.ss(bp), -0x8B) << 2) + g_bgBands + 0xC));
+				t8 = c.g16((uint16_t)(c.rb(c.ss(bp), -0x8B) << 2) + g_maskBands - 2);
+				c.ww(c.ss(bp), -0x1A8, c.g16((uint16_t)(c.rb(c.ss(bp), -0x8B) << 2) + g_maskBands - 4));
 				c.ww(c.ss(bp), -0x1A6, t8);
 				es = c.rw(c.ss(bp), -0x1A6);
 				di = c.rw(c.ss(bp), -0x1A8) + c.rw(c.ss(bp), -0x92);
@@ -4446,7 +4446,7 @@ L_2289:
 				if (1 <= c.rw(c.ss(bp), -0x1AC)) {
 					c.ww(c.ss(bp), -0x90, 1);
 					for (;;) {
-						c.wb(P(c.g16((uint16_t)(c.rb(c.ss(bp), -0x8B) << 2) + g_bgBands + 0xE), c.g16((uint16_t)(c.rb(c.ss(bp), -0x8B) << 2) + g_bgBands + 0xC) + c.rw(c.ss(bp), -0x92)), 0, c.rb(P(c.rw(c.ss(bp), -0x1A2), c.rw(c.ss(bp), -0x1A4) + c.rw(c.ss(bp), -0x8E))));
+						c.wb(P(c.g16((uint16_t)(c.rb(c.ss(bp), -0x8B) << 2) + g_maskBands - 2), c.g16((uint16_t)(c.rb(c.ss(bp), -0x8B) << 2) + g_maskBands - 4) + c.rw(c.ss(bp), -0x92)), 0, c.rb(P(c.rw(c.ss(bp), -0x1A2), c.rw(c.ss(bp), -0x1A4) + c.rw(c.ss(bp), -0x8E))));
 						c.ww(c.ss(bp), -0x8E, c.rw(c.ss(bp), -0x8E) + 1);
 						if (c.rw(c.ss(bp), -0x8E) >= 0xFA00) {
 							c.callNear(5, 0x20B7, Args().w(bp)); // LoadMaskWrapInput
@@ -4471,7 +4471,7 @@ L_24AE:
 					if (1 <= c.rw(c.ss(bp), -0x1AC)) {
 						c.ww(c.ss(bp), -0x90, 1);
 						for (;;) {
-							c.wb(P(c.g16((uint16_t)(c.rb(c.ss(bp), -0x8B) << 2) + g_bgBands + 0xE), c.g16((uint16_t)(c.rb(c.ss(bp), -0x8B) << 2) + g_bgBands + 0xC) + c.rw(c.ss(bp), -0x92)), 0, c.rb(P(c.rw(c.ss(bp), -0x1A2), c.rw(c.ss(bp), -0x1A4) + c.rw(c.ss(bp), -0x8E))));
+							c.wb(P(c.g16((uint16_t)(c.rb(c.ss(bp), -0x8B) << 2) + g_maskBands - 2), c.g16((uint16_t)(c.rb(c.ss(bp), -0x8B) << 2) + g_maskBands - 4) + c.rw(c.ss(bp), -0x92)), 0, c.rb(P(c.rw(c.ss(bp), -0x1A2), c.rw(c.ss(bp), -0x1A4) + c.rw(c.ss(bp), -0x8E))));
 							c.ww(c.ss(bp), -0x8E, c.rw(c.ss(bp), -0x8E) + 1);
 							if (c.rw(c.ss(bp), -0x8E) >= 0xFA00) {
 								c.callNear(5, 0x20B7, Args().w(bp)); // LoadMaskWrapInput
@@ -4490,7 +4490,7 @@ L_253A:
 					}
 				} else {
 					if ((int16_t)0 >= (int16_t)c.rw(c.ss(bp), -0x88) && ax >= c.rw(c.ss(bp), -0x8A)) goto L_24AE;
-					c.callFar(9, 0x3E5E, Args().w(c.rw(c.ss(bp), -0x1A2)).w(c.rw(c.ss(bp), -0x1A4) + c.rw(c.ss(bp), -0x8E)).w(c.g16((uint16_t)(c.rb(c.ss(bp), -0x8B) << 2) + g_bgBands + 0xE)).w(c.g16((uint16_t)(c.rb(c.ss(bp), -0x8B) << 2) + g_bgBands + 0xC) + c.rw(c.ss(bp), -0x92)).w(c.rb(c.ss(bp), -0x93))); // MemCopyToVram
+					c.callFar(9, 0x3E5E, Args().w(c.rw(c.ss(bp), -0x1A2)).w(c.rw(c.ss(bp), -0x1A4) + c.rw(c.ss(bp), -0x8E)).w(c.g16((uint16_t)(c.rb(c.ss(bp), -0x8B) << 2) + g_maskBands - 2)).w(c.g16((uint16_t)(c.rb(c.ss(bp), -0x8B) << 2) + g_maskBands - 4) + c.rw(c.ss(bp), -0x92)).w(c.rb(c.ss(bp), -0x93))); // MemCopyToVram
 					ax = c.rb(c.ss(bp), -0x93);
 					c.ww(c.ss(bp), -0x92, c.rw(c.ss(bp), -0x92) + ax);
 					ax = c.rw(c.ss(bp), -0x92);
@@ -8687,13 +8687,13 @@ void GameMenu(Ctx &c) {
 		c.callFar(5, 0x382A, Args().p(c.ds(g_palette)).w(3).w(0)); // FadeIn
 		c.ww(c.ss(bp), -2, 1);
 		for (;;) {
-			c.callFar(9, 0x3EF6, Args().w(c.g16((uint16_t)(c.rw(c.ss(bp), -2) << 2) + g_maskBands + 0xE)).w(c.g16((uint16_t)(c.rw(c.ss(bp), -2) << 2) + g_maskBands + 0xC))); // MemFree
+			c.callFar(9, 0x3EF6, Args().w(c.g16((uint16_t)(c.rw(c.ss(bp), -2) << 2) + g_backBands - 2)).w(c.g16((uint16_t)(c.rw(c.ss(bp), -2) << 2) + g_backBands - 4))); // MemFree
 			if (c.rw(c.ss(bp), -2) == 4) break;
 			c.ww(c.ss(bp), -2, c.rw(c.ss(bp), -2) + 1);
 		}
 		c.ww(c.ss(bp), -2, 1);
 		for (;;) {
-			c.callFar(9, 0x3EF6, Args().w(c.g16((uint16_t)(c.rw(c.ss(bp), -2) << 2) + g_bgBands + 0xE)).w(c.g16((uint16_t)(c.rw(c.ss(bp), -2) << 2) + g_bgBands + 0xC))); // MemFree
+			c.callFar(9, 0x3EF6, Args().w(c.g16((uint16_t)(c.rw(c.ss(bp), -2) << 2) + g_maskBands - 2)).w(c.g16((uint16_t)(c.rw(c.ss(bp), -2) << 2) + g_maskBands - 4))); // MemFree
 			if (c.rw(c.ss(bp), -2) == 4) break;
 			c.ww(c.ss(bp), -2, c.rw(c.ss(bp), -2) + 1);
 		}
@@ -8716,8 +8716,8 @@ void GameMenu(Ctx &c) {
 			ax = (uint16_t)res;
 			dx = (uint16_t)(res >> 16);
 			di = c.rw(c.ss(bp), -2) << 2;
-			c.s16(di + g_maskBands + 0xC, ax);
-			c.s16(di + g_maskBands + 0xE, dx);
+			c.s16(di + g_backBands - 4, ax);
+			c.s16(di + g_backBands - 2, dx);
 			if (c.rw(c.ss(bp), -2) == 4) break;
 			c.ww(c.ss(bp), -2, c.rw(c.ss(bp), -2) + 1);
 		}
@@ -8727,8 +8727,8 @@ void GameMenu(Ctx &c) {
 			ax = (uint16_t)res;
 			dx = (uint16_t)(res >> 16);
 			di = c.rw(c.ss(bp), -2) << 2;
-			c.s16(di + g_bgBands + 0xC, ax);
-			c.s16(di + g_bgBands + 0xE, dx);
+			c.s16(di + g_maskBands - 4, ax);
+			c.s16(di + g_maskBands - 2, dx);
 			if (c.rw(c.ss(bp), -2) == 4) break;
 			c.ww(c.ss(bp), -2, c.rw(c.ss(bp), -2) + 1);
 		}
@@ -15385,7 +15385,7 @@ void NewGame(Ctx &c) {
 	c.s8(g_prevRoom, 0xFF);
 	c.s8(g_overviewPos, 1);
 	c.s8(g_overviewFrom, 1);
-	c.s8(g_exitWalkPending + 1, 0);
+	c.s8(g_autoWalkPending, 0);
 	l1 = 1;
 	for (;;) {
 		c.s8(l1 + g_invItems, 1);
@@ -15422,8 +15422,8 @@ void AllocBuffers(Ctx &c) {
 		res = c.callFar(9, 0x3E99, Args().w(c.g8(g_allocFlagBuffers)).w(0).w(0xFA00)); // MemAlloc
 		ax = (uint16_t)res;
 		dx = (uint16_t)(res >> 16);
-		c.s16((uint16_t)(l2 << 2) + g_maskBands + 0xC, ax);
-		c.s16((uint16_t)(l2 << 2) + g_maskBands + 0xE, dx);
+		c.s16((uint16_t)(l2 << 2) + g_backBands - 4, ax);
+		c.s16((uint16_t)(l2 << 2) + g_backBands - 2, dx);
 		if (l2 == 4) break;
 		l2++;
 	}
@@ -15432,8 +15432,8 @@ void AllocBuffers(Ctx &c) {
 		res = c.callFar(9, 0x3E99, Args().w(c.g8(g_allocFlagBuffers)).w(0).w(0xFA00)); // MemAlloc
 		ax = (uint16_t)res;
 		dx = (uint16_t)(res >> 16);
-		c.s16((uint16_t)(l2 << 2) + g_bgBands + 0xC, ax);
-		c.s16((uint16_t)(l2 << 2) + g_bgBands + 0xE, dx);
+		c.s16((uint16_t)(l2 << 2) + g_maskBands - 4, ax);
+		c.s16((uint16_t)(l2 << 2) + g_maskBands - 2, dx);
 		if (l2 == 4) break;
 		l2++;
 	}
@@ -19441,12 +19441,12 @@ L_9017:
 		si = (uint16_t)c.cpu.r[R_SI];
 		di = (uint16_t)c.cpu.r[R_DI];
 	}
-	if (c.g8(0xFBBA)) {
+	if (c.g8(g_seqPlaceAnimObj)) {
 		c.callFar(22, 0x7040, Args().w(0x12C).w(0x5B).w(9).w(c.g16(g_animObjectRes + 2)).w(c.g16(g_animObjectRes)).w(0)); // PlaceAnim
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
 		di = (uint16_t)c.cpu.r[R_DI];
-		c.s8(0xFBBA, 0);
+		c.s8(g_seqPlaceAnimObj, 0);
 	}
 	if (c.g16(g_seqAnimRes + 2) == 0x691 && c.g16(g_seqAnimRes) == 0xD37D) {
 		c.callFar(22, 0x7040, Args().w(0xC5).w(0x2A).w(9).w(0xC9).w(0x8B82).w(0)); // PlaceAnim
@@ -21471,7 +21471,7 @@ void MusicLoad(Ctx &c) {
 			}
 			if (c.argW(8) != 0x5F5 || c.argW(6) != 0xE0FF) {
 				c.callFar(25, 0x0BF0, Args().p(c.ss(bp - 0x80)).p(c.ds((uint16_t)((unsigned)c.argB(10) * 0x109) + g_adlibInstrPtr)).w(4).w(0).w(0)); // SYS_BlockRead
-				res = c.callFar(9, 0x3E99, Args().w(c.g8(g_allocFlag)).w(c.g16((uint16_t)((unsigned)c.argB(10) * 0x109) + g_adlibInstrPtr + 2)).w(c.g16((uint16_t)((unsigned)c.argB(10) * 0x109) + g_adlibInstrPtr))); // MemAlloc
+				res = c.callFar(9, 0x3E99, Args().w(c.g8(g_allocFlag)).w(c.g16((uint16_t)((unsigned)c.argB(10) * 0x109) + g_musicTracks - 2)).w(c.g16((uint16_t)((unsigned)c.argB(10) * 0x109) + g_adlibInstrPtr))); // MemAlloc
 				ax = (uint16_t)res;
 				dx = (uint16_t)(res >> 16);
 				c.s16((uint16_t)((unsigned)c.argB(10) * 0x109) + 0x137F, ax);
