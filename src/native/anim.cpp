@@ -129,7 +129,124 @@ void AnimDecodeFrame(Ctx &c) {
 	c.retB(result);
 }
 
+// the chunk size of an animation's delta stream (each chunk is a block from
+// MemAlloc)
+constexpr uint16_t CHUNK = 0xF618;
+
+// g_animBuffers[slot, i]
+uint16_t animChunk(int slot, int i) { return (uint16_t)(g_animBuffers - 0x54 + slot * 0x50 + i * 4); }
+
+// procedure AnimLoad(slot: Byte; anim: Longint)   (4:2765)
+// Reads the delta stream of a resource (a Longint length, then the data)
+// into chunks of CHUNK bytes of the slot. A slot already loaded (g_animBuf)
+// gets the chunks after g_animLast (which then stays). Written step by step
+// like the original, with the same runtime calls, locals and registers.
+void AnimLoad(Ctx &c) {
+	constexpr int SEG = 4;
+	Regs r = c.entryRegs();
+	uint8_t slot = c.argB(10);
+	uint32_t anim = c.argD(6);
+	// locals (num, path: string; length, part: Longint; n, i, ...: Byte)
+	uint16_t bp = c.frame(0x20E).off;
+	Ptr num = c.ss(bp - 0x10E), path = c.ss(bp - 0x20E), length = c.ss(bp - 8), part = c.ss(bp - 4);
+	Ptr chunks = c.ss(bp - 0xB), i = c.ss(bp - 0xA), limit = c.ss(bp - 0x10F), rest = c.ss(bp - 0xE);
+	auto str = [&](uint16_t off) { return P(c.m.segSel[SEG], off); };
+	Ptr file = c.ds(g_resFile);
+	auto divMod = [&](uint32_t v, uint32_t d) { // SYS_LongDivMod: dx:ax quotient, bx:cx remainder
+		r.ax = (uint16_t)v;
+		r.dx = (uint16_t)(v >> 16);
+		r.cx = (uint16_t)d;
+		r.bx = (uint16_t)(d >> 16);
+	};
+	// chunk k of the slot := MemAlloc(size); read size bytes into it
+	auto loadChunk = [&](int k, uint32_t size, bool setDi) {
+		uint32_t mem = c.callFar(9, 0x3E99, Args().w(c.g8(g_allocFlag)).d(size)); // MemAlloc
+		r.ax = (uint16_t)mem;
+		r.dx = (uint16_t)(mem >> 16);
+		if (setDi)
+			r.di = (uint16_t)(slot * 0x50 + k * 4);
+		c.s32(animChunk(slot, k), mem);
+		c.callFar(25, 0x0BF0, Args().p(file).d(c.g32(animChunk(slot, k))).w((uint16_t)size).w(0).w(0)); // SYS_BlockRead
+	};
+
+	// num := Str(anim div 10000000 : 3) with the blanks as '0'
+	divMod(anim, 10000000);
+	c.callRegs(25, 0x0CDD, true, r); // SYS_LongDivMod
+	c.callFar(25, 0x1B6C, Args().w(r.dx).w(r.ax).w(3).p(num).w(0xFF)); // SYS_StrLong
+	for (;;) {
+		r.ax = (uint16_t)c.callFar(25, 0x0E60, Args().p(str(0x2756)).p(num)); // SYS_Pos(' ', num)
+		if ((int16_t)r.ax <= 0)
+			break;
+		r.ax = (uint16_t)c.callFar(25, 0x0E60, Args().p(str(0x2756)).p(num));
+		c.wb(num, r.ax, '0');
+	}
+	// num := 'HW.' + num for HW.013 (game directory), else the CD path
+	c.callFar(25, 0x0EA6, Args().p(num).p(str(0x2758))); // SYS_StrCmp(num, '013')
+	if (!(c.cpu.flags & F_ZF)) {
+		c.callFar(25, 0x0DB5, Args().p(path).p(c.ds(g_cdPath))); // SYS_StrLoad
+		c.callFar(25, 0x0E34, Args().p(path).p(str(0x2760))); // + 'HW'
+		c.callFar(25, 0x0E34, Args().p(path).p(str(0x2763))); // + '.'
+		c.callFar(25, 0x0E34, Args().p(path).p(num));
+	} else {
+		c.callFar(25, 0x0DB5, Args().p(path).p(str(0x275C))); // 'HW.'
+		c.callFar(25, 0x0E34, Args().p(path).p(num));
+	}
+	c.callFar(25, 0x0DCF, Args().p(path).p(num).w(0xFF)); // SYS_StrStore: num := path
+	c.callFar(25, 0x0ACA, Args().p(file).p(num)); // SYS_Assign
+	r.bx = (uint16_t)c.cpu.r[R_BX];
+	r.si = (uint16_t)c.cpu.r[R_SI];
+	c.callRegs(25, 0x0B05, true, r, Args().p(file).w(1)); // SYS_Reset(file, 1)
+	divMod(anim, 10000000);
+	c.callRegs(25, 0x0CDD, true, r, Args().p(file)); // SYS_LongDivMod
+	c.callFar(25, 0x0C58, Args().p(file).w(r.bx).w(r.cx)); // SYS_Seek(file, the offset)
+	c.callFar(25, 0x0BF0, Args().p(file).p(length).w(4).w(0).w(0)); // SYS_BlockRead: the length
+	divMod(c.rd(length), CHUNK);
+	c.callRegs(25, 0x0CDD, true, r); // SYS_LongDivMod
+	c.wb(chunks, 0, (uint8_t)r.ax); // the full chunks
+
+	bool append = c.g8((uint16_t)(g_animBuf + slot)) != 0;
+	auto first = [&]() { return append ? c.g8((uint16_t)(g_animLast + slot)) : 0; }; // chunks before
+	if (c.rb(chunks) >= 1) {
+		c.wb(limit, 0, c.rb(chunks));
+		if (1 <= c.rb(limit))
+			for (c.wb(i, 0, 1);; c.wb(i, 0, (uint8_t)(c.rb(i) + 1))) {
+				loadChunk(c.rb(i) + first(), CHUNK, true);
+				if (c.rb(i) == c.rb(limit))
+					break;
+			}
+		// the rest: length - chunks * CHUNK
+		c.wd(part, 0, c.rb(chunks));
+		r.ax = c.rw(part);
+		r.dx = c.rw(part, 2);
+		r.cx = CHUNK;
+		r.bx = 0;
+		c.callRegs(25, 0x0CA0, true, r); // SYS_LongMul
+		c.ww(part, 0, r.ax);
+		c.ww(part, 2, r.dx);
+		r.ax = c.rw(length);
+		r.dx = (uint16_t)((uint16_t)(c.rw(length, 2) - c.rw(part, 2)) - (r.ax < c.rw(part)));
+		c.ww(length, 0, (uint16_t)(r.ax - c.rw(part)));
+		c.ww(length, 2, r.dx);
+		c.ww(rest, 0, c.rw(length));
+		loadChunk(c.rb(chunks) + 1 + first(), c.rw(rest), true);
+		if (!append)
+			c.s8((uint16_t)(g_animLast + slot), (uint8_t)(c.rb(chunks) + 1));
+	} else if (!append) { // one chunk
+		loadChunk(1, c.rd(length), false);
+		c.s8((uint16_t)(g_animLast + slot), 1);
+	} else
+		loadChunk(first() + 1, c.rd(length), true);
+	c.callFar(25, 0x0B86, Args().p(file)); // SYS_Close
+	r.cx = (uint16_t)c.cpu.r[R_CX];
+	c.s16((uint16_t)(g_animPos + slot * 2), 0);
+	c.s8((uint16_t)(g_animBuf + slot), 1);
+	c.cpu.set16(R_AX, slot);
+	c.cpu.set16(R_CX, r.cx);
+	c.cpu.loadSeg(S_ES, r.es);
+}
+
 Register reg({
+	{"AnimLoad", 4, 0x2765, 6, FAR, AnimLoad},
 	{"AnimDecodeFrame", 4, 0x2C36, 6, FAR | RET_AL, AnimDecodeFrame},
 });
 
