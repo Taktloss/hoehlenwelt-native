@@ -724,14 +724,14 @@ void Room3Action(Ctx &c) {
 			} else {
 				if (c.g8(g_flags + flag::ROOM3_EMPTY_BATTERY_ON_BENCH)) {
 					seqSetup1(c, {0x0, 0x0}, resource(6, 2269387), 0x0, 0x1, 0x1, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
-					c.callFar(22, 0x018C, Args().w(0x83).w(0x102).w(0x66).w(0xA1).w(0x104).w(0x44).w(0x0)); // SeqHeroExit
+					seqHeroExit(c, {0x83, 0x102}, 0x66, {0xA1, 0x104}, 0x44, 0x0);
 					setSoundCue(c, 0x1, 0x6, 0x1A, 0x0, 0x0);
 					say({0x00D9}); // "Das Abenteuer fängt ja gut an"
 					c.s8(g_flags + flag::ROOM3_AGGREGATE_SEQ_SHOWN, 1);
 				} else {
 					if (c.g8(g_flags + flag::HAS_EMPTY_BATTERY)) {
 						seqSetup1(c, {0x33, 0x4C}, resource(6, 2720219), 0x0, 0x1, 0x1, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
-						c.callFar(22, 0x018C, Args().w(0x83).w(0x102).w(0x66).w(0xA1).w(0x104).w(0x44).w(0x0)); // SeqHeroExit
+						seqHeroExit(c, {0x83, 0x102}, 0x66, {0xA1, 0x104}, 0x44, 0x0);
 						setSoundCue(c, 0x1, 0x6, 0x1A, 0x0, 0x0);
 						say({0x00D9}); // "Das Abenteuer fängt ja gut an"
 						c.s8(g_flags + flag::ROOM3_AGGREGATE_SEQ_SHOWN, 1);
@@ -756,13 +756,13 @@ void Room3Action(Ctx &c) {
 						} else {
 							if (c.g8(g_flags + flag::ROOM3_EMPTY_BATTERY_ON_BENCH)) {
 								seqSetup1(c, {0x0, 0x0}, resource(6, 2269387), 0x0, 0x1, 0x1, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
-								c.callFar(22, 0x018C, Args().w(0x83).w(0x102).w(0x66).w(0xA1).w(0x104).w(0x44).w(0x0)); // SeqHeroExit
+								seqHeroExit(c, {0x83, 0x102}, 0x66, {0xA1, 0x104}, 0x44, 0x0);
 								setSoundCue(c, 0x1, 0x6, 0x1A, 0x0, 0x0);
 								c.s8(g_flags + flag::ROOM3_AGGREGATE_SEQ_SHOWN, 1);
 							} else {
 								if (c.g8(g_flags + flag::HAS_EMPTY_BATTERY)) {
 									seqSetup1(c, {0x33, 0x4C}, resource(6, 2720219), 0x0, 0x1, 0x1, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
-									c.callFar(22, 0x018C, Args().w(0x83).w(0x102).w(0x66).w(0xA1).w(0x104).w(0x44).w(0x0)); // SeqHeroExit
+									seqHeroExit(c, {0x83, 0x102}, 0x66, {0xA1, 0x104}, 0x44, 0x0);
 									setSoundCue(c, 0x1, 0x6, 0x1A, 0x0, 0x0);
 									c.s8(g_flags + flag::ROOM3_AGGREGATE_SEQ_SHOWN, 1);
 								} else {
@@ -828,7 +828,7 @@ void Room3Action(Ctx &c) {
 				heroUseAnim(c, codeStr(c, SEG, 0x04E3), 0x5, resource(1, 216656), {0x5B, 0x9C}, 0x9, 0x0, item::BATTERY, 0x0); // "R3BatterieNehmen"
 				setSoundCue(c, 0x1, 0x1, 0x6, 0x0, 0x0);
 				c.callFar(22, 0x032E, Args().w(0x5B).w(0x9C).w(0x9).w(0x9B).w(0xE69E).w(0x0)); // PlaceObject
-				c.callFar(22, 0x01DA, Args().w(0x7).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0).w(0x4).w(0x0).w(0x0)); // SetObjectStates
+				setObjectStates(c, {0x7, 0x1, 0x4}, {0x0, 0x0, 0x0}, {0x0, 0x0, 0x0});
 				defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x04F4), 0x17, 0x1, {0x5A, 0x9B, 0x66, 0xAC}, 0x1, {0x83, 0x102}, 0x55); // "Hohlraum"
 				say({0x04FD}); // "Ich schätze mal, die ist voll."
 				if (c.g8(g_flags + flag::ROOM3_EMPTY_BATTERY_IN_CHARGER)) {
@@ -1132,7 +1132,7 @@ void Room3Action(Ctx &c) {
 				} else {
 					if (c.g8(g_flags + flag::ROOM3_MOONCAR_POWERED)) {
 						seqSetup1(c, {0x0, 0x0}, resource(6, 36276), 0x0, 0x5, 0x1, {0x258, 0xC5}, 0x9, resource(1, 200682), 0x0, 0x0, 0x0, 0x1);
-						c.callFar(22, 0x018C, Args().w(0x0).w(0x0).w(0x0).w(0xAF).w(0x124).w(0x11).w(0x0)); // SeqHeroExit
+						seqHeroExit(c, {0x0, 0x0}, 0x0, {0xAF, 0x124}, 0x11, 0x0);
 						say({0x0632}); // "Wer sein Mondauto liebt, der schiebt."
 						c.s8(g_flags + flag::MOONCAR_IN_CARGO_HOLD, 0);
 						defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::START, 0x1}, {verb::SHOVE, 0x0}}, codeStr(c, SEG, 0x0658), 0x1A, 0x1, {0xCC, 0xC5, 0x1BB, 0x118}, 0x0, {0xAF, 0x123}, 0x11); // "Mondauto"
@@ -2279,7 +2279,7 @@ void Room0CAction(Ctx &c) {
 						say({0x07DA, 0x0809}); // "Ich sollte vorher das Zeug vom Boden aufheben."
 					} else {
 						seqSetup1(c, {0x0, 0x0}, resource(6, 466651), 0x0, 0x1, 0x1, {0x1DC, 0x11E}, 0x1, resource(1, 1305382), 0x0, 0x0, 0x0, 0x1);
-						c.callFar(22, 0x018C, Args().w(0x0).w(0x0).w(0x0).w(0x1E0).w(0x158).w(0x22).w(0x1)); // SeqHeroExit
+						seqHeroExit(c, {0x0, 0x0}, 0x0, {0x1E0, 0x158}, 0x22, 0x1);
 						setSoundCue(c, 0x1, 0x6, 0xD0, 0x0, 0x0);
 						setSoundCue(c, 0x2, 0x7, 0x1A, 0x1, 0xFF8A);
 						c.callFar(5, 0x20CE, Args().w(0x85E).w(0xCCA0)); // LoadMask
@@ -2316,7 +2316,7 @@ void Room0CAction(Ctx &c) {
 		case 0x3FD: // Blechnapf + Wand
 			seqSetup1(c, {0x0, 0x0}, resource(6, 353513), 0x0, 0x1, 0x1, {0x1B0, 0x139}, 0x9, resource(1, 172397), 0x0, 0xFFFF, 0xA, 0x1);
 			setSoundCue(c, 0x1, 0x8, 0x3A, 0x0, 0x0);
-			c.callFar(22, 0x018C, Args().w(0x18C).w(0x158).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqHeroExit
+			seqHeroExit(c, {0x18C, 0x158}, 0x11, {0x0, 0x0}, 0x0, 0x0);
 			say({0x068D}); // "Sieh an ! Es hat geklappt..."
 			c.s8(g_flags + flag::ROOM0C_BOWL_ON_FLOOR, 1);
 			c.s8(g_flags + flag::TIN_BOWL_HAS_PORRIDGE, 0);
@@ -3861,7 +3861,7 @@ void Room18Action(Ctx &c) {
 				say({0x2DED, 0x2E09}); // "Ich muß erst meine Schulden"
 			} else {
 				seqSetup1(c, {0x34, 0xCE}, resource(9, 1384566), 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
-				c.callFar(22, 0x02DC, Args().w(0x5).w(0x6).w(0x2).w(0x1).w(0x1).w(0x0)); // SeqAfterStates
+				seqAfterStates(c, {0x5, 0x1}, {0x6, 0x1}, {0x2, 0x0});
 				c.s8(g_flags + flag::FLYING_ON_SUSI, 1);
 				c.s8(g_seqNoCursor, 1);
 			}
@@ -4370,7 +4370,7 @@ void Room1BAction(Ctx &c) {
 			if (c.g8(g_flags + flag::ROOM1B_SWIM_STATE) == 2) {
 				if (c.g8(g_flags + flag::ROOM1B_LAKE_SHADOW_PRESENT)) {
 					seqSetup1(c, {0x99, 0x93}, resource(6, 4651314), 0x7, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
-					c.callFar(22, 0x01DA, Args().w(0x5).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SetObjectStates
+					setObjectStates(c, {0x5, 0x1, 0x1}, {0x0, 0x0, 0x0}, {0x0, 0x0, 0x0});
 					c.s8(g_flags + flag::ROOM1B_SWIM_STATE, 0);
 					c.s8(g_flags + flag::GAME_OVER, 1);
 					c.s8(g_chapter, 14);
@@ -4378,7 +4378,7 @@ void Room1BAction(Ctx &c) {
 					c.s8(g_flags + flag::ROOM1B_NUTS_FLOATING_IN_LAKE, 0);
 					c.s8(g_flags + flag::HAS_NUTS_FROM_LAKE, 1);
 					seqSetup1(c, {0x99, 0x93}, resource(6, 4766896), 0x7, 0x0, 0x1, {0x153, 0xFB}, 0x9, resource(1, 1609967), 0x17, 0x15, 0x0, 0x1);
-					c.callFar(22, 0x01DA, Args().w(0x5).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SetObjectStates
+					setObjectStates(c, {0x5, 0x1, 0x1}, {0x0, 0x0, 0x0}, {0x0, 0x0, 0x0});
 					c.s8(g_flags + flag::ROOM1B_SWIM_STATE, 0);
 					defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x0A3B), 0x12, 0x2, {0x3E, 0x67, 0x8B, 0xDA}, 0x1, {0x6D, 0xBA}, 0x11); // "Pfad"
 					defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x0A3B), 0x13, 0x2, {0x8C, 0xB6, 0xB0, 0xCE}, 0x1, {0x6D, 0xBA}, 0x11); // "Pfad"
@@ -4571,7 +4571,7 @@ void Room1BAction(Ctx &c) {
 				} else {
 					if (c.g8(g_flags + flag::ROOM1B_SWIM_STATE) == 2) {
 						seqSetup1(c, {0x99, 0x93}, resource(6, 4541150), 0x7, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
-						c.callFar(22, 0x01DA, Args().w(0x5).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SetObjectStates
+						setObjectStates(c, {0x5, 0x1, 0x1}, {0x0, 0x0, 0x0}, {0x0, 0x0, 0x0});
 						c.s8(g_flags + flag::ROOM1B_SWIM_STATE, 0);
 						defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x0A3B), 0x12, 0x2, {0x3E, 0x67, 0x8B, 0xDA}, 0x1, {0x6D, 0xBA}, 0x11); // "Pfad"
 						defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x0A3B), 0x13, 0x2, {0x8C, 0xB6, 0xB0, 0xCE}, 0x1, {0x6D, 0xBA}, 0x11); // "Pfad"
@@ -4661,7 +4661,7 @@ void Room1BAction(Ctx &c) {
 			if (c.g8(g_flags + flag::ROOM1B_SWIM_STATE) == 2) {
 				if (c.g8(g_flags + flag::ROOM1B_LAKE_SHADOW_PRESENT)) {
 					seqSetup1(c, {0x99, 0x93}, resource(6, 4651314), 0x7, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
-					c.callFar(22, 0x01DA, Args().w(0x5).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SetObjectStates
+					setObjectStates(c, {0x5, 0x1, 0x1}, {0x0, 0x0, 0x0}, {0x0, 0x0, 0x0});
 					c.s8(g_flags + flag::ROOM1B_SWIM_STATE, 0);
 					c.s8(g_flags + flag::GAME_OVER, 1);
 					c.s8(g_chapter, 14);
@@ -4669,7 +4669,7 @@ void Room1BAction(Ctx &c) {
 					c.s8(g_flags + flag::ROOM1B_NUTS_FLOATING_IN_LAKE, 0);
 					c.s8(g_flags + flag::HAS_NUTS_FROM_LAKE, 1);
 					seqSetup1(c, {0x99, 0x93}, resource(6, 4766896), 0x7, 0x0, 0x1, {0x153, 0xFB}, 0x9, resource(1, 1609967), 0x17, 0x15, 0x0, 0x1);
-					c.callFar(22, 0x01DA, Args().w(0x5).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SetObjectStates
+					setObjectStates(c, {0x5, 0x1, 0x1}, {0x0, 0x0, 0x0}, {0x0, 0x0, 0x0});
 					c.s8(g_flags + flag::ROOM1B_SWIM_STATE, 0);
 					defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x0A3B), 0x12, 0x2, {0x3E, 0x67, 0x8B, 0xDA}, 0x1, {0x6D, 0xBA}, 0x11); // "Pfad"
 					defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x0A3B), 0x13, 0x2, {0x8C, 0xB6, 0xB0, 0xCE}, 0x1, {0x6D, 0xBA}, 0x11); // "Pfad"
@@ -4750,7 +4750,7 @@ void Room1BAction(Ctx &c) {
 		case 0x18: // Schatten
 			if (c.g8(g_flags + flag::ROOM1B_SWIM_STATE) == 2) {
 				seqSetup1(c, {0x99, 0x93}, resource(6, 4651314), 0x7, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
-				c.callFar(22, 0x01DA, Args().w(0x5).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SetObjectStates
+				setObjectStates(c, {0x5, 0x1, 0x1}, {0x0, 0x0, 0x0}, {0x0, 0x0, 0x0});
 				c.s8(g_flags + flag::ROOM1B_SWIM_STATE, 0);
 				c.s8(g_flags + flag::GAME_OVER, 1);
 				c.s8(g_chapter, 14);
@@ -5686,7 +5686,7 @@ void Room29Action(Ctx &c) {
 		switch (act) {
 		case 0x18: // Susi
 			seqSetup1(c, {0x116, 0x82}, resource(9, 1554958), 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
-			c.callFar(22, 0x02DC, Args().w(0x4).w(0x2).w(0x0).w(0x1).w(0x0).w(0x0)); // SeqAfterStates
+			seqAfterStates(c, {0x4, 0x1}, {0x2, 0x0}, {0x0, 0x0});
 			c.s8(g_flags + flag::FLYING_ON_SUSI, 1);
 			c.s8(g_seqNoCursor, 1);
 			break;
@@ -6007,7 +6007,7 @@ void Room2CAction(Ctx &c) {
 			if (c.g8(g_flags + flag::SUSI_IN_GINBART_STABLE)) {
 				if (c.g8(g_flags + flag::GINBART_STABLE_FEE_SETTLED)) {
 					seqSetup1(c, {0x131, 0xBE}, resource(9, 289993), 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
-					c.callFar(22, 0x02DC, Args().w(0x4).w(0x5).w(0x2).w(0x0).w(0x0).w(0x0)); // SeqAfterStates
+					seqAfterStates(c, {0x4, 0x0}, {0x5, 0x0}, {0x2, 0x0});
 					c.s8(g_flags + flag::FLYING_ON_SUSI, 1);
 					c.s8(g_seqNoCursor, 1);
 				} else {
@@ -6015,7 +6015,7 @@ void Room2CAction(Ctx &c) {
 				}
 			} else {
 				seqSetup1(c, {0x131, 0xBE}, resource(9, 289993), 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
-				c.callFar(22, 0x02DC, Args().w(0x4).w(0x5).w(0x2).w(0x0).w(0x0).w(0x0)); // SeqAfterStates
+				seqAfterStates(c, {0x4, 0x0}, {0x5, 0x0}, {0x2, 0x0});
 				c.s8(g_flags + flag::FLYING_ON_SUSI, 1);
 				c.s8(g_seqNoCursor, 1);
 			}
@@ -6316,7 +6316,7 @@ void Room30Action(Ctx &c) {
 				say({0x01EC}); // "Ich muß erst noch meine Schulden bei Remgur bezahlen."
 			} else {
 				seqSetup1(c, {0xD, 0x87}, resource(9, 1498291), 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
-				c.callFar(22, 0x02DC, Args().w(0x7).w(0x8).w(0x2).w(0x1).w(0x1).w(0x0)); // SeqAfterStates
+				seqAfterStates(c, {0x7, 0x1}, {0x8, 0x1}, {0x2, 0x0});
 				c.s8(g_flags + flag::FLYING_ON_SUSI, 1);
 				c.s8(g_seqNoCursor, 1);
 			}
@@ -6456,7 +6456,7 @@ void Room32Action(Ctx &c) {
 		switch (act) {
 		case 0x15: // Mullooh
 			seqSetup1(c, {0x4B, 0xB7}, resource(9, 1295043), 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
-			c.callFar(22, 0x01DA, Args().w(0x4).w(0x5).w(0x0).w(0x1).w(0x1).w(0x0).w(0x1).w(0x1).w(0x0)); // SetObjectStates
+			setObjectStates(c, {0x4, 0x1, 0x1}, {0x5, 0x1, 0x1}, {0x0, 0x0, 0x0});
 			setSoundCue(c, 0x1, 0x1, 0x2C, 0x0, 0x0);
 			c.s8(g_flags + flag::MULLOOH_RIDE_IN_PROGRESS, 1);
 			c.s8(g_seqNoCursor, 1);
@@ -6559,7 +6559,7 @@ void Room34Action(Ctx &c) {
 		switch (act) {
 		case 0x13: // Edelstein
 			seqSetup1(c, {0xE6, 0x3C}, resource(9, 1242156), 0x6, 0x0, 0x1, {0x128, 0x42}, 0x9, resource(1, 1816631), 0x13, 0x2A, 0x0, 0x1);
-			c.callFar(22, 0x018C, Args().w(0x15A).w(0xE7).w(0x66).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqHeroExit
+			seqHeroExit(c, {0x15A, 0xE7}, 0x66, {0x0, 0x0}, 0x0, 0x1);
 			setSoundCue(c, 0x1, 0x1, 0x43, 0x0, 0x0);
 			c.s8(g_flags + flag::HAS_STONE_OF_LAKKASOOR, 1);
 			c.s8(g_flags + flag::ROOM34_STONE_IN_PLACE, 0);
@@ -6677,7 +6677,7 @@ void Room35Action(Ctx &c) {
 		switch (act) {
 		case 0x19: // Pyramide
 			if (c.g8(g_flags + flag::ROOM36_PYRAMID1_PRESSED)) {
-				c.callFar(22, 0x02DC, Args().w(0x5).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SeqAfterStates
+				seqAfterStates(c, {0x5, 0x1}, {0x0, 0x0}, {0x0, 0x0});
 				c.s8(g_flags + flag::ROOM35_PYRAMID_PRESSED, 1);
 				c.s8(g_flags + flag::ROOM35_PYRAMID_UP, 0);
 				defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::TAKE, 0x6}, {verb::PRESS, 0x0}}, codeStr(c, SEG, 0x39FF), 0x19, 0x1, {0x19, 0x139, 0x3B, 0x163}, 0x0, {0x3E, 0x15B}, 0x55); // "Pyramide"
@@ -6695,7 +6695,7 @@ void Room35Action(Ctx &c) {
 		switch (act) {
 		case 0x12: // Susi
 			seqSetup1(c, {0xF, 0xD3}, resource(9, 2596202), 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
-			c.callFar(22, 0x02DC, Args().w(0x5).w(0x6).w(0x2).w(0x1).w(0x0).w(0x0)); // SeqAfterStates
+			seqAfterStates(c, {0x5, 0x1}, {0x6, 0x0}, {0x2, 0x0});
 			c.s8(g_itemNames + 0x938, 0);
 			c.s8(g_itemNames + 0x93D, 0);
 			c.callFar(22, 0x0508, Args()); // HotspotsEnable
@@ -6722,18 +6722,18 @@ void Room35Action(Ctx &c) {
 		switch (act) {
 		case 0x3A: // Kügelchen
 			if (c.g8(g_flags + flag::ROOM35_ASK_ZEP_WARNING_2)) {
-				c.callFar(22, 0x01DA, Args().w(0x4).w(0x5).w(0x6).w(0x1).w(0x1).w(0x1).w(0x1).w(0x1).w(0x1)); // SetObjectStates
+				setObjectStates(c, {0x4, 0x1, 0x1}, {0x5, 0x1, 0x1}, {0x6, 0x1, 0x1});
 				seqSetup1(c, {0x14, 0xB1}, resource(11, 3157746), 0x5, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
 				setSoundCue(c, 0x1, 0x1, 0x103, 0x0, 0x0);
-				c.callFar(22, 0x018C, Args().w(0x7F).w(0x160).w(0xFF88).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqHeroExit
+				seqHeroExit(c, {0x7F, 0x160}, 0xFF88, {0x0, 0x0}, 0x0, 0x1);
 				c.s8(g_flags + flag::GAME_OVER, 1);
 				c.s8(g_chapter, 16);
 			} else {
 				if (c.g8(g_flags + flag::ZEP_SAID_TRY_AIR_BEAN)) {
-					c.callFar(22, 0x01DA, Args().w(0x4).w(0x5).w(0x6).w(0x1).w(0x1).w(0x1).w(0x1).w(0x1).w(0x1)); // SetObjectStates
+					setObjectStates(c, {0x4, 0x1, 0x1}, {0x5, 0x1, 0x1}, {0x6, 0x1, 0x1});
 					seqSetup1(c, {0x14, 0xB1}, resource(11, 3157746), 0x5, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
 					setSoundCue(c, 0x1, 0x1, 0x103, 0x0, 0x0);
-					c.callFar(22, 0x018C, Args().w(0x7F).w(0x160).w(0xFF88).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqHeroExit
+					seqHeroExit(c, {0x7F, 0x160}, 0xFF88, {0x0, 0x0}, 0x0, 0x1);
 					c.s8(g_flags + flag::GAME_OVER, 1);
 					c.s8(g_chapter, 16);
 				} else {
@@ -6815,7 +6815,7 @@ void Room36Action(Ctx &c) {
 		case 0x1C: // Pyramide
 			seqSetup1(c, {0x83, 0xA6}, resource(11, 2370461), 0x5, 0x0, 0x1, {0xC0, 0xFB}, 0x9, resource(1, 3323082), 0x0, 0x0, 0x0, 0x0);
 			c.s8(g_flags + flag::ROOM36_PYRAMID1_REVEALED, 0);
-			c.callFar(22, 0x018C, Args().w(0x0).w(0x0).w(0x0).w(0xD9).w(0x11A).w(0x11).w(0x1)); // SeqHeroExit
+			seqHeroExit(c, {0x0, 0x0}, 0x0, {0xD9, 0x11A}, 0x11, 0x1);
 			c.s8(g_flags + flag::ROOM36_PYRAMID1_PRESSED, 1);
 			say({0x2533}); // "Na bitte...!"
 			defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::PRESS, 0x0}}, codeStr(c, SEG, 0x2296), 0x1C, 0x2, {0xC6, 0x100, 0xD4, 0x112}, 0x0, {0xD6, 0x119}, 0x66); // "Pyramide"
@@ -6849,7 +6849,7 @@ void Room36Action(Ctx &c) {
 		case 0x15: // See
 		case 0x16: // See
 			seqSetup1(c, {0x93, 0xC3}, resource(9, 4219934), 0x5, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
-			c.callFar(22, 0x01DA, Args().w(0x4).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SetObjectStates
+			setObjectStates(c, {0x4, 0x1, 0x1}, {0x0, 0x0, 0x0}, {0x0, 0x0, 0x0});
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R37_UNDERWATER_TUNNEL);
 			break;
@@ -6879,7 +6879,7 @@ void Room36Action(Ctx &c) {
 			if (c.g8(g_flags + flag::ROOM36_HERO_IN_LAKE)) {
 				if (!c.g8(g_flags + flag::ROOM36_HERO_ON_FAR_SHORE)) {
 					seqSetup1(c, {0x93, 0xC3}, resource(9, 4086035), 0x5, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
-					c.callFar(22, 0x01DA, Args().w(0x4).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SetObjectStates
+					setObjectStates(c, {0x4, 0x1, 0x1}, {0x0, 0x0, 0x0}, {0x0, 0x0, 0x0});
 					c.s8(g_itemNames + 0x3F0, 17);
 					c.s8(g_itemNames + 0x3F5, 0);
 					c.callFar(22, 0x0508, Args()); // HotspotsEnable
@@ -6971,12 +6971,12 @@ void Room36Action(Ctx &c) {
 		case 0x1A: // Ufer
 			if (c.g8(g_flags + flag::ROOM36_HERO_IN_LAKE)) {
 				seqSetup1(c, {0xA8, 0xB7}, resource(9, 4996402), 0x5, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
-				c.callFar(22, 0x018C, Args().w(0x0).w(0x0).w(0x0).w(0xDB).w(0x119).w(0x33).w(0x1)); // SeqHeroExit
+				seqHeroExit(c, {0x0, 0x0}, 0x0, {0xDB, 0x119}, 0x33, 0x1);
 				c.s8(g_itemNames + 0x3F0, 0);
 				c.s8(g_itemNames + 0x3F5, 0);
 				c.callFar(22, 0x0508, Args()); // HotspotsEnable
 				c.callFar(22, 0x5638, Args().w(0x119)); // HeroScaleByY
-				c.callFar(22, 0x01DA, Args().w(0x4).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SetObjectStates
+				setObjectStates(c, {0x4, 0x1, 0x1}, {0x0, 0x0, 0x0}, {0x0, 0x0, 0x0});
 				c.s8(g_flags + flag::ROOM36_HERO_IN_LAKE, 0);
 				c.s8(g_flags + flag::ROOM36_HERO_ON_FAR_SHORE, 1);
 				defineHotspot(c, {}, codeStr(c, SEG, 0x226E), 0x12, 0x2, {0x114, 0x2D, 0x27F, 0x180}, 0x1, {0x0, 0x0}, 0x33); // " "
@@ -11087,7 +11087,7 @@ void Room01Enter(Ctx &c) {
 	c.s16(g_waypoints + 0x1A, 0x104);
 	c.s8(g_numObjects, 7);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x1).w(0x262).w(0x5A00).w(0x860).w(0x7AFD).w(0x8F0).w(0xD180)); // LoadRoom
+	loadRoom(c, room::R01_SPACESHIP_COCKPIT, resource(4, 0), resource(14, 540669), resource(15, 0));
 	c.callFar(4, 0x1F4A, Args().w(0xD)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
@@ -11128,7 +11128,7 @@ void Room02Enter(Ctx &c) {
 	c.s16(g_waypoints + 0x26, 0x13B);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x2).w(0x264).w(0xFD9E).w(0x860).w(0x5886).w(0x8F0).w(0xD584)); // LoadRoom
+	loadRoom(c, room::R02_LANDING_SITE, resource(4, 172958), resource(14, 531846), resource(15, 1028));
 	c.callFar(4, 0x1F4A, Args().w(0x6)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
@@ -11155,19 +11155,19 @@ void Room03Enter(Ctx &c) {
 	if (c.g8(g_flags + flag::MOONCAR_IN_CARGO_HOLD)) {
 		if (c.g8(g_flags + flag::ROOM3_MOONCAR_HOOD_OPEN)) {
 			if (c.g8(g_flags + flag::ROOM3_SHAFT_HAS_CHARGED_BATTERY)) {
-				c.callFar(2, 0x3818, Args().w(0x3).w(0x268).w(0x47C).w(0x860).w(0x2B8B).w(0x8F0).w(0xD988)); // LoadRoom
+				loadRoom(c, room::R03_CARGO_HOLD, resource(4, 371324), resource(14, 520331), resource(15, 2056));
 			} else {
 				if (c.g8(g_flags + flag::ROOM3_SHAFT_HAS_EMPTY_BATTERY)) {
-					c.callFar(2, 0x3818, Args().w(0x3).w(0x268).w(0x47C).w(0x85F).w(0xFE94).w(0x8F0).w(0xD988)); // LoadRoom
+					loadRoom(c, room::R03_CARGO_HOLD, resource(4, 371324), resource(14, 508820), resource(15, 2056));
 				} else {
-					c.callFar(2, 0x3818, Args().w(0x3).w(0x268).w(0x47C).w(0x85F).w(0xD18D).w(0x8F0).w(0xD988)); // LoadRoom
+					loadRoom(c, room::R03_CARGO_HOLD, resource(4, 371324), resource(14, 497293), resource(15, 2056));
 				}
 			}
 		} else {
-			c.callFar(2, 0x3818, Args().w(0x3).w(0x268).w(0x47C).w(0x85F).w(0x7C32).w(0x8F0).w(0xD988)); // LoadRoom
+			loadRoom(c, room::R03_CARGO_HOLD, resource(4, 371324), resource(14, 475442), resource(15, 2056));
 		}
 	} else {
-		c.callFar(2, 0x3818, Args().w(0x3).w(0x26B).w(0x2282).w(0x85F).w(0xA8B1).w(0x8F0).w(0xD988)); // LoadRoom
+		loadRoom(c, room::R03_CARGO_HOLD, resource(4, 575618), resource(14, 486833), resource(15, 2056));
 	}
 	c.callFar(4, 0x1F4A, Args().w(0x10)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
@@ -11195,7 +11195,7 @@ void Room04Enter(Ctx &c) {
 	c.s16(g_waypoints + 0xE, 0x139);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x4).w(0x26E).w(0x32B0).w(0x85F).w(0x564A).w(0x8F0).w(0xDD8C)); // LoadRoom
+	loadRoom(c, room::R04_GORGE_BRIDGE, resource(4, 776368), resource(14, 465738), resource(15, 3084));
 	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 }
@@ -11213,7 +11213,7 @@ void Room06Enter(Ctx &c) {
 	c.s16(g_waypoints + 0xE, 0xD0);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x6).w(0x272).w(0xE12A).w(0x85F).w(0x34E4).w(0x8F0).w(0xE594)); // LoadRoom
+	loadRoom(c, room::R06_AIRLOCK, resource(4, 1083178), resource(14, 457188), resource(15, 5140));
 	c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
@@ -11243,7 +11243,7 @@ void Room07Enter(Ctx &c) {
 	c.s16(g_waypoints + 0x1E, 0xF8);
 	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x7).w(0x274).w(0x9B1F).w(0x85F).w(0xEF6).w(0x8F0).w(0xE998)); // LoadRoom
+	loadRoom(c, room::R07_GUARD_HUT_PLATFORM, resource(4, 1196319), resource(14, 447478), resource(15, 6168));
 	c.callFar(4, 0x1F4A, Args().w(0x9)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
@@ -11257,7 +11257,7 @@ void Room08Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 2);
 	c.s8(g_numObjects, 5);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x8).w(0x278).w(0x11B4).w(0x858).w(0x3B00).w(0x8F0).w(0xED9C)); // LoadRoom
+	loadRoom(c, room::R08_COMMANDER_OFFICE, resource(4, 1423284), resource(14, 0), resource(15, 7196));
 	c.callFar(4, 0x1F4A, Args().w(0x6)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
@@ -11270,7 +11270,7 @@ void Room09Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 2);
 	c.s8(g_numObjects, 10);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x9).w(0x27B).w(0x4890).w(0x858).w(0x3B00).w(0x8F0).w(0xF1A0)); // LoadRoom
+	loadRoom(c, room::R09_DRAGON_FLIGHT, resource(4, 1633936), resource(14, 0), resource(15, 8224));
 	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
@@ -11287,7 +11287,7 @@ void Room0AaEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 2);
 	c.s8(g_numObjects, 5);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0xA).w(0x27E).w(0x78BC).w(0x858).w(0x3B00).w(0x8F0).w(0xF5A4)); // LoadRoom
+	loadRoom(c, room::R0A_GUARD_CAPTAIN, resource(4, 1842876), resource(14, 0), resource(15, 9252));
 	c.callFar(4, 0x1F4A, Args().w(0x0)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
@@ -11303,7 +11303,7 @@ void Room0AbEnter(Ctx &c) {
 	c.s16(g_waypoints + 6, 0x13F);
 	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0xA).w(0x4C4).w(0xB400).w(0x85C).w(0x3AAA).w(0x8F0).w(0xF5A4)); // LoadRoom
+	loadRoom(c, room::R0A_GUARD_CAPTAIN, resource(8, 0), resource(14, 262058), resource(15, 9252));
 	c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
@@ -11317,7 +11317,7 @@ void Room0BEnter(Ctx &c) {
 	c.s16(g_waypoints + 2, 0xDF);
 	c.s8(g_numObjects, 8);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0xB).w(0x281).w(0xA7ED).w(0x85E).w(0xEC02).w(0x8F0).w(0xF9A8)); // LoadRoom
+	loadRoom(c, room::R0B_PRISON_CORRIDOR_FRONT, resource(4, 2051565), resource(14, 438530), resource(15, 10280));
 	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x4)); // SpriteSetFree
@@ -11338,7 +11338,7 @@ void Room0CEnter(Ctx &c) {
 	c.s16(g_waypoints + 6, 0x143);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0xC).w(0x285).w(0x2B24).w(0x85E).w(0xAD92).w(0x8F0).w(0xFDAC)); // LoadRoom
+	loadRoom(c, room::R0C_CELL_101, resource(4, 2281764), resource(14, 422546), resource(15, 11308));
 	c.callFar(4, 0x1F4A, Args().w(0xC)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
@@ -11362,7 +11362,7 @@ void Room0DEnter(Ctx &c) {
 	c.s16(g_waypoints + 6, 0x13B);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0xD).w(0x288).w(0xA1AA).w(0x85E).w(0x8E2E).w(0x8F0).w(0xFDAC)); // LoadRoom
+	loadRoom(c, room::R0D_CELL_102, resource(4, 2508714), resource(14, 414510), resource(15, 11308));
 	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
@@ -11394,9 +11394,9 @@ void Room0EEnter(Ctx &c) {
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	if (c.g8(g_flags + flag::ROOM0E_HOLE_DUG_GFX)) {
-		c.callFar(2, 0x3818, Args().w(0xE).w(0x28C).w(0x1930).w(0x85E).w(0x6F20).w(0x8F0).w(0xFDAC)); // LoadRoom
+		loadRoom(c, room::R0E_CELL_103, resource(4, 2735920), resource(14, 406560), resource(15, 11308));
 	} else {
-		c.callFar(2, 0x3818, Args().w(0xE).w(0x28C).w(0x1930).w(0x85E).w(0xAD92).w(0x8F0).w(0xFDAC)); // LoadRoom
+		loadRoom(c, room::R0E_CELL_103, resource(4, 2735920), resource(14, 422546), resource(15, 11308));
 	}
 	c.callFar(4, 0x1F4A, Args().w(0x8)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
@@ -11416,7 +11416,7 @@ void Room0FaEnter(Ctx &c) {
 	c.s16(g_waypoints + 2, 0x132);
 	c.s8(g_numObjects, 8);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0xF).w(0x535).w(0x3441).w(0x859).w(0x349A).w(0x8F0).w(0xF9A8)); // LoadRoom
+	loadRoom(c, room::R0F_PRISON_CORRIDOR_GUARD, resource(8, 7372865), resource(14, 63898), resource(15, 10280));
 	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
@@ -11435,7 +11435,7 @@ void Room0FbEnter(Ctx &c) {
 	c.s16(g_waypoints + 2, 0x132);
 	c.s8(g_numObjects, 9);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0xF).w(0x28F).w(0x9134).w(0x85E).w(0x4F2E).w(0x8F0).w(0xF9A8)); // LoadRoom
+	loadRoom(c, room::R0F_PRISON_CORRIDOR_GUARD, resource(4, 2963252), resource(14, 398382), resource(15, 10280));
 	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x4)); // SpriteSetFree
@@ -11451,7 +11451,7 @@ void Room10Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 2);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x10).w(0x293).w(0xD9A).w(0x858).w(0x3B00).w(0x8F1).w(0x1B0)); // LoadRoom
+	loadRoom(c, room::R10_SECRET_PASSAGE, resource(4, 3191706), resource(14, 0), resource(15, 12336));
 	c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 }
@@ -11465,7 +11465,7 @@ void Room11Enter(Ctx &c) {
 	c.s16(g_waypoints + 6, 0x15A);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x11).w(0x294).w(0x122B).w(0x85E).w(0x2FC4).w(0x8F0).w(0xFDAC)); // LoadRoom
+	loadRoom(c, room::R11_CELL_201, resource(4, 3258411), resource(14, 390340), resource(15, 11308));
 	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
@@ -11483,7 +11483,7 @@ void Room12Enter(Ctx &c) {
 	c.s16(g_waypoints + 6, 0x143);
 	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x12).w(0x297).w(0x85A0).w(0x85E).w(0xAD92).w(0x8F0).w(0xFDAC)); // LoadRoom
+	loadRoom(c, room::R12_CELL_202, resource(4, 3484576), resource(14, 422546), resource(15, 11308));
 	c.callFar(4, 0x1F4A, Args().w(0x6)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
@@ -11502,7 +11502,7 @@ void Room13Enter(Ctx &c) {
 	c.s16(g_waypoints + 6, 0x143);
 	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x13).w(0x29A).w(0xFF37).w(0x85E).w(0xAD92).w(0x8F0).w(0xFDAC)); // LoadRoom
+	loadRoom(c, room::R13_CELL_203, resource(4, 3712311), resource(14, 422546), resource(15, 11308));
 	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
@@ -11518,7 +11518,7 @@ void Room14Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 2);
 	c.s8(g_numObjects, 9);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x14).w(0x29E).w(0x7668).w(0x85E).w(0x106C).w(0x8F0).w(0xF9A8)); // LoadRoom
+	loadRoom(c, room::R14_PRISON_CORRIDOR_REAR, resource(4, 3939432), resource(14, 382316), resource(15, 10280));
 	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x4)); // SpriteSetFree
@@ -11536,7 +11536,7 @@ void Room15Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 2);
 	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x15).w(0x2A1).w(0xF903).w(0x858).w(0x3B00).w(0x8F1).w(0x5B4)); // LoadRoom
+	loadRoom(c, room::R15_GUARD_ROOM, resource(4, 4169475), resource(14, 0), resource(15, 13364));
 	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x2)); // SpriteSetFree
@@ -11563,7 +11563,7 @@ void Room16Enter(Ctx &c) {
 	c.s16(g_waypoints + 0x1E, 0xF1);
 	c.s8(g_numObjects, 5);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x16).w(0x2A4).w(0xE532).w(0x85C).w(0x193C).w(0x8F1).w(0x9B8)); // LoadRoom
+	loadRoom(c, room::R16_BARRACKS_YARD, resource(4, 4361010), resource(14, 253500), resource(15, 14392));
 	c.callFar(4, 0x1F4A, Args().w(0x9)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
@@ -11575,7 +11575,7 @@ void Room17Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 2);
 	c.s8(g_numObjects, 9);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x17).w(0x2A7).w(0xBA1F).w(0x858).w(0x3B00).w(0x8F1).w(0xDBC)); // LoadRoom
+	loadRoom(c, room::R17_SOLDIERS_DEPARTURE, resource(4, 4546591), resource(14, 0), resource(15, 15420));
 	c.callFar(4, 0x1F4A, Args().w(0x2)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x4)); // SpriteSetFree
@@ -11609,7 +11609,7 @@ void Room18Enter(Ctx &c) {
 	c.s16(g_waypoints + 0x22, 0x14C);
 	c.s8(g_numObjects, 7);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x18).w(0x4C7).w(0xE1C9).w(0x85B).w(0xF51A).w(0x8F1).w(0x11C0)); // LoadRoom
+	loadRoom(c, room::R18_STABLES, resource(8, 208329), resource(14, 244250), resource(15, 16448));
 	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x4)); // SpriteSetFree
@@ -11639,7 +11639,7 @@ void Room19Enter(Ctx &c) {
 	c.s16(g_waypoints + 0x1E, 0x13D);
 	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x19).w(0x4CA).w(0xF86B).w(0x85B).w(0xCDE5).w(0x8F1).w(0x15C4)); // LoadRoom
+	loadRoom(c, room::R19_MARKET_SQUARE, resource(8, 410731), resource(14, 234213), resource(15, 17476));
 	c.callFar(4, 0x1F4A, Args().w(0xB)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
@@ -11655,7 +11655,7 @@ void Room1AEnter(Ctx &c) {
 	c.s16(g_waypoints + 6, 0x172);
 	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x1A).w(0x4CE).w(0x43AB).w(0x85B).w(0xAD2A).w(0x8F1).w(0x19C8)); // LoadRoom
+	loadRoom(c, room::R1A_WAHRINGEN_GATE, resource(8, 626603), resource(14, 225834), resource(15, 18504));
 	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
@@ -11694,7 +11694,7 @@ void Room1BEnter(Ctx &c) {
 	c.s16(g_waypoints + 0x36, 0xFF);
 	c.s8(g_numObjects, 5);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x1B).w(0x2AA).w(0xD7B9).w(0x85D).w(0xE640).w(0x8F1).w(0x1DCC)); // LoadRoom
+	loadRoom(c, room::R1B_MOUNTAIN_LAKE, resource(4, 4750777), resource(14, 371520), resource(15, 19532));
 	c.callFar(4, 0x1F4A, Args().w(0xA)); // RoomLoop
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x4)); // SpriteSetFree
@@ -11720,7 +11720,7 @@ void Room1CEnter(Ctx &c) {
 	c.s16(g_waypoints + 0x16, 0x164);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x1C).w(0x2AD).w(0xE1F8).w(0x85D).w(0xC215).w(0x8F1).w(0x21D0)); // LoadRoom
+	loadRoom(c, room::R1C_CLIFF_PATH, resource(4, 4950008), resource(14, 362261), resource(15, 20560));
 	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
@@ -11751,7 +11751,7 @@ void Room1DEnter(Ctx &c) {
 	c.s16(g_waypoints + 0x26, 0xA0);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x1D).w(0x2B1).w(0xA5FA).w(0x85D).w(0x9C83).w(0x8F1).w(0x25D4)); // LoadRoom
+	loadRoom(c, room::R1D_FORK_IN_THE_ROAD, resource(4, 5196794), resource(14, 352643), resource(15, 21588));
 	c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 }
@@ -11781,7 +11781,7 @@ void Room1EEnter(Ctx &c) {
 	c.s16(g_waypoints + 0x26, 0x97);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x1E).w(0x2B5).w(0x3A61).w(0x85D).w(0x7791).w(0x8F1).w(0x29D8)); // LoadRoom
+	loadRoom(c, room::R1E_DRAGON_FACE_STATUE, resource(4, 5431393), resource(14, 343185), resource(15, 22616));
 	c.callFar(4, 0x1F4A, Args().w(0xA)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
@@ -11806,7 +11806,7 @@ void Room1FEnter(Ctx &c) {
 	c.s16(g_waypoints + 0x1A, 0x130);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x1F).w(0x538).w(0xAFF5).w(0x859).w(0x126E).w(0x8F1).w(0x2DDC)); // LoadRoom
+	loadRoom(c, room::R1F_RUINED_CITY_VIEW, resource(8, 7601141), resource(14, 55150), resource(15, 23644));
 	c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 }
@@ -11816,7 +11816,7 @@ void Room20aEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 2);
 	c.s8(g_numObjects, 6);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x20).w(0x2E8).w(0xEBA1).w(0x858).w(0x3B00).w(0x8F1).w(0x31E0)); // LoadRoom
+	loadRoom(c, room::R20_SEKAMIDOOR, resource(4, 8819105), resource(14, 0), resource(15, 24672));
 	c.callFar(4, 0x1F4A, Args().w(0x0)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
@@ -11864,9 +11864,9 @@ void Room20bEnter(Ctx &c) {
 	c.s8(g_numObjects, 6);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	if (c.g8(g_flags + flag::ROOM20_LIGHT_TOWERS_ACTIVE)) {
-		c.callFar(2, 0x3818, Args().w(0x20).w(0x540).w(0x1705).w(0x858).w(0x7A1E).w(0x8F1).w(0x31E0)); // LoadRoom
+		loadRoom(c, room::R20_SEKAMIDOOR, resource(8, 8086277), resource(14, 16158), resource(15, 24672));
 	} else {
-		c.callFar(2, 0x3818, Args().w(0x20).w(0x53C).w(0x71A8).w(0x858).w(0x7A1E).w(0x8F1).w(0x31E0)); // LoadRoom
+		loadRoom(c, room::R20_SEKAMIDOOR, resource(8, 7847336), resource(14, 16158), resource(15, 24672));
 	}
 	c.callFar(4, 0x1F4A, Args().w(0x11)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
@@ -11880,7 +11880,7 @@ void Room21Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 2);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x21).w(0x4D1).w(0x2C55).w(0x858).w(0x3B00).w(0x8F1).w(0x35E4)); // LoadRoom
+	loadRoom(c, room::R21_SEKAMIDOOR_STATUE, resource(8, 817237), resource(14, 0), resource(15, 25700));
 	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 }
@@ -11891,9 +11891,9 @@ void Room22Enter(Ctx &c) {
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	if (c.g8(g_flags + flag::ROOM22_ESCAPE_CUTSCENE_PENDING)) {
-		c.callFar(2, 0x3818, Args().w(0x22).w(0x2EC).w(0x80C7).w(0x858).w(0x3B00).w(0x8F1).w(0x39E8)); // LoadRoom
+		loadRoom(c, room::R22_MAN_AT_TABLE, resource(4, 9053895), resource(14, 0), resource(15, 26728));
 	} else {
-		c.callFar(2, 0x3818, Args().w(0x22).w(0x4D4).w(0xEB3A).w(0x858).w(0x3B00).w(0x8F1).w(0x39E8)); // LoadRoom
+		loadRoom(c, room::R22_MAN_AT_TABLE, resource(8, 1062714), resource(14, 0), resource(15, 26728));
 	}
 	c.callFar(4, 0x1F4A, Args().w(0x0)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
@@ -11933,7 +11933,7 @@ void Room23Enter(Ctx &c) {
 	c.s16(g_waypoints + 0x36, 0x15F);
 	c.s8(g_numObjects, 6);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x23).w(0x2B8).w(0x9B5B).w(0x85D).w(0x53F7).w(0x8F1).w(0x3DEC)); // LoadRoom
+	loadRoom(c, room::R23_GROCERY_STREET, resource(4, 5652827), resource(14, 334071), resource(15, 27756));
 	c.callFar(4, 0x1F4A, Args().w(0x8)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x2)); // SpriteSetFree
@@ -11952,7 +11952,7 @@ void Room24Enter(Ctx &c) {
 	c.s16(g_waypoints + 0xA, 0x121);
 	c.s8(g_numObjects, 9);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x24).w(0x2BB).w(0xBF1C).w(0x85D).w(0x3329).w(0x8F1).w(0x41F0)); // LoadRoom
+	loadRoom(c, room::R24_VILLAGE_AIRFIELD, resource(4, 5858588), resource(14, 325673), resource(15, 28784));
 	c.callFar(4, 0x1F4A, Args().w(0x9)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
@@ -11993,7 +11993,7 @@ void Room25aEnter(Ctx &c) {
 	c.s16(g_waypoints + 0x2A, 0x124);
 	c.s8(g_numObjects, 10);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x25).w(0x2C2).w(0x1FE).w(0x85D).w(0x656).w(0x8F1).w(0x45F4)); // LoadRoom
+	loadRoom(c, room::R25_INN, resource(4, 6268926), resource(14, 314198), resource(15, 29812));
 	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
@@ -12034,7 +12034,7 @@ void Room25bEnter(Ctx &c) {
 	c.s16(g_waypoints + 0x2A, 0x124);
 	c.s8(g_numObjects, 9);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x25).w(0x4D8).w(0x91C9).w(0x85D).w(0x656).w(0x8F1).w(0x45F4)); // LoadRoom
+	loadRoom(c, room::R25_INN, resource(8, 1301961), resource(14, 314198), resource(15, 29812));
 	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
@@ -12074,7 +12074,7 @@ void Room25cEnter(Ctx &c) {
 	c.s16(g_waypoints + 0x2A, 0x124);
 	c.s8(g_numObjects, 7);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x25).w(0x2BE).w(0xF75D).w(0x85D).w(0x656).w(0x8F1).w(0x45F4)); // LoadRoom
+	loadRoom(c, room::R25_INN, resource(4, 6069597), resource(14, 314198), resource(15, 29812));
 	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
@@ -12107,7 +12107,7 @@ void Room26Enter(Ctx &c) {
 	c.s16(g_waypoints + 0x1E, 0x14E);
 	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x26).w(0x2C5).w(0x1085).w(0x85C).w(0xE3E6).w(0x8F1).w(0x49F8)); // LoadRoom
+	loadRoom(c, room::R26_OSTHOR_SHOP, resource(4, 6469253), resource(14, 305382), resource(15, 30840));
 	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
@@ -12150,12 +12150,12 @@ void Room28Enter(Ctx &c) {
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	if (c.g8(g_flags + flag::SUSI_FED_ROOM28)) {
 		if (c.g8(g_flags + flag::SUSI_JOINED_HERO)) {
-			c.callFar(2, 0x3818, Args().w(0x28).w(0x2CD).w(0xDFAF).w(0x85C).w(0xA124).w(0x8F1).w(0x5200)); // LoadRoom
+			loadRoom(c, room::R28_DRAGON_CAVE, resource(4, 7046575), resource(14, 288292), resource(15, 32896));
 		} else {
-			c.callFar(2, 0x3818, Args().w(0x28).w(0x2CD).w(0xDFAF).w(0x85B).w(0x1A2A).w(0x8F1).w(0x5200)); // LoadRoom
+			loadRoom(c, room::R28_DRAGON_CAVE, resource(4, 7046575), resource(14, 188202), resource(15, 32896));
 		}
 	} else {
-		c.callFar(2, 0x3818, Args().w(0x28).w(0x2CD).w(0xDFAF).w(0x85C).w(0xA124).w(0x8F1).w(0x5200)); // LoadRoom
+		loadRoom(c, room::R28_DRAGON_CAVE, resource(4, 7046575), resource(14, 288292), resource(15, 32896));
 	}
 	if (!c.g8(g_flags + flag::DRAGON_FIRST_TALK_PENDING)) {
 		c.s8(g_itemNames + 0x323, 17);
@@ -12199,7 +12199,7 @@ void Room29Enter(Ctx &c) {
 	c.s16(g_waypoints + 0x2A, 0x13E);
 	c.s8(g_numObjects, 5);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x29).w(0x2D0).w(0x4293).w(0x85A).w(0xF8B4).w(0x8F1).w(0x5604)); // LoadRoom
+	loadRoom(c, room::R29_JUNGLE_PLATEAU, resource(4, 7202963), resource(14, 179636), resource(15, 33924));
 	c.callFar(4, 0x1F4A, Args().w(0x9)); // RoomLoop
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x12)); // SpriteSetFree
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x1)); // SpriteSetFree
@@ -12223,7 +12223,7 @@ void Room2AEnter(Ctx &c) {
 	c.s16(g_waypoints + 0x16, 0x186);
 	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x2A).w(0x2D3).w(0xA2EE).w(0x859).w(0x5606).w(0x8F1).w(0x5A08)); // LoadRoom
+	loadRoom(c, room::R2A_TEMPLE_PORTAL, resource(4, 7424238), resource(14, 72454), resource(15, 34952));
 	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
@@ -12238,7 +12238,7 @@ void Room2BEnter(Ctx &c) {
 	c.s16(g_waypoints + 6, 0x17F);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x2B).w(0x2D6).w(0xB9F8).w(0x85C).w(0x7FC0).w(0x8F1).w(0x5E0C)); // LoadRoom
+	loadRoom(c, room::R2B_DRAGON_STATUE_HALL, resource(4, 7626744), resource(14, 279744), resource(15, 35980));
 	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 }
@@ -12290,7 +12290,7 @@ void Room2CEnter(Ctx &c) {
 	c.s16(g_walkSpeeds + 0x8A, 0x5C80);
 	c.s16(g_walkSpeeds + 0x8C, 0xC28F);
 	c.s16(g_walkSpeeds + 0x8E, 0x28F5);
-	c.callFar(2, 0x3818, Args().w(0x2C).w(0x2D9).w(0x706).w(0x85B).w(0x3C4A).w(0x8F1).w(0x6210)); // LoadRoom
+	loadRoom(c, room::R2C_BERG_WOLKENHEIM, resource(4, 7777542), resource(14, 196938), resource(15, 37008));
 	c.callFar(4, 0x1F4A, Args().w(0xA)); // RoomLoop
 	c.s16(g_walkSpeeds + 0x54, 0x3D81);
 	c.s16(g_walkSpeeds + 0x56, 0xD70A);
@@ -12337,7 +12337,7 @@ void Room2DEnter(Ctx &c) {
 	c.s16(g_waypoints + 0x1A, 0x14F);
 	c.s8(g_numObjects, 6);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x2D).w(0x2DB).w(0xFD8C).w(0x85B).w(0x5FBD).w(0x8F1).w(0x6614)); // LoadRoom
+	loadRoom(c, room::R2D_WOLKENHEIM_INN, resource(4, 7971724), resource(14, 206013), resource(15, 38036));
 	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x6)); // SpriteSetFree
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x10)); // SpriteSetFree
@@ -12360,7 +12360,7 @@ void Room2EEnter(Ctx &c) {
 	c.s16(g_waypoints + 0x12, 0x122);
 	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x2E).w(0x2DF).w(0x25BD).w(0x85B).w(0x87FF).w(0x8F1).w(0x6A18)); // LoadRoom
+	loadRoom(c, room::R2E_INN_BACK_ROOM, resource(4, 8178621), resource(14, 216319), resource(15, 39064));
 	c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
@@ -12373,7 +12373,7 @@ void Room2FEnter(Ctx &c) {
 	c.s16(g_waypoints + 2, 0xDF);
 	c.s8(g_numObjects, 5);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x2F).w(0x4DB).w(0xA05D).w(0x85A).w(0xD74C).w(0x8F1).w(0x6E1C)); // LoadRoom
+	loadRoom(c, room::R2F_SHADY_MEN, resource(8, 1502301), resource(14, 171084), resource(15, 40092));
 	c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
@@ -12407,7 +12407,7 @@ void Room30Enter(Ctx &c) {
 	c.s16(g_waypoints + 0x2A, 0x166);
 	c.s8(g_numObjects, 9);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x30).w(0x2E1).w(0x9E14).w(0x85C).w(0x5A70).w(0x8F1).w(0x7220)); // LoadRoom
+	loadRoom(c, room::R30_MULLOOH_RENTAL, resource(4, 8340500), resource(14, 270192), resource(15, 41120));
 	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0xD)); // SpriteSetFree
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x1)); // SpriteSetFree
@@ -12433,7 +12433,7 @@ void Room31Enter(Ctx &c) {
 	c.s16(g_waypoints + 0x12, 0x128);
 	c.s8(g_numObjects, 5);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x31).w(0x4DF).w(0x2BD8).w(0x85A).w(0xB4F2).w(0x8F1).w(0x7624)); // LoadRoom
+	loadRoom(c, room::R31_SOUTH_SEA_HARBOUR, resource(8, 1734616), resource(14, 162290), resource(15, 42148));
 	c.callFar(4, 0x1F4A, Args().w(0x6)); // RoomLoop
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x5)); // SpriteSetFree
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x1)); // SpriteSetFree
@@ -12463,7 +12463,7 @@ void Room32Enter(Ctx &c) {
 	c.s16(g_waypoints + 0x22, 0xD4);
 	c.s8(g_numObjects, 5);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x32).w(0x4E1).w(0xC173).w(0x85A).w(0x8C2C).w(0x8F1).w(0x7A28)); // LoadRoom
+	loadRoom(c, room::R32_DESERT_RUIN, resource(8, 1903987), resource(14, 151852), resource(15, 43176));
 	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
@@ -12480,7 +12480,7 @@ void Room33Enter(Ctx &c) {
 	c.s16(g_waypoints + 6, 0x176);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x33).w(0x4E5).w(0x5E6).w(0x85A).w(0x6B82).w(0x8F1).w(0x7E2C)); // LoadRoom
+	loadRoom(c, room::R33_DESERT_TEMPLE, resource(8, 2118118), resource(14, 143490), resource(15, 44204));
 	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
@@ -12499,7 +12499,7 @@ void Room34Enter(Ctx &c) {
 	c.s16(g_waypoints + 0xE, 0xF5);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x34).w(0x4E8).w(0x265F).w(0x859).w(0xE93A).w(0x8F1).w(0x8230)); // LoadRoom
+	loadRoom(c, room::R34_TEMPLE_INTERIOR, resource(8, 2323039), resource(14, 110138), resource(15, 45232));
 	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
@@ -12522,7 +12522,7 @@ void Room35Enter(Ctx &c) {
 	c.s16(g_waypoints + 0x16, 0x15B);
 	c.s8(g_numObjects, 6);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x35).w(0x4EB).w(0x905E).w(0x85A).w(0x4ABE).w(0x8F1).w(0x8634)); // LoadRoom
+	loadRoom(c, room::R35_WATERFALL, resource(8, 2546782), resource(14, 135102), resource(15, 46260));
 	c.callFar(4, 0x1F4A, Args().w(0x8)); // RoomLoop
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x7)); // SpriteSetFree
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0xD)); // SpriteSetFree
@@ -12546,7 +12546,7 @@ void Room36Enter(Ctx &c) {
 	c.s16(g_waypoints + 0x12, 0x17D);
 	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x36).w(0x4EE).w(0x520D).w(0x85A).w(0x2996).w(0x8F1).w(0x8A38)); // LoadRoom
+	loadRoom(c, room::R36_LAKE_SHORE, resource(8, 2727437), resource(14, 126614), resource(15, 47288));
 	c.callFar(4, 0x1F4A, Args().w(0xC)); // RoomLoop
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0xC)); // SpriteSetFree
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
@@ -12557,7 +12557,7 @@ void Room37Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 2);
 	c.s8(g_numObjects, 6);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x37).w(0x4F1).w(0x6B93).w(0x858).w(0x3B00).w(0x8F1).w(0x8E3C)); // LoadRoom
+	loadRoom(c, room::R37_UNDERWATER_TUNNEL, resource(8, 2930579), resource(14, 0), resource(15, 48316));
 	c.callFar(4, 0x1F4A, Args().w(0x6)); // RoomLoop
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0xE)); // SpriteSetFree
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0xE)); // SpriteSetFree
@@ -12572,7 +12572,7 @@ void Room39Enter(Ctx &c) {
 	c.s16(g_waypoints + 2, 0x146);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x39).w(0x4F4).w(0xDB04).w(0x85A).w(0x974).w(0x8F1).w(0x9240)); // LoadRoom
+	loadRoom(c, room::R39_PYRAMID_PORTAL, resource(8, 3155716), resource(14, 118388), resource(15, 49344));
 	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 }
@@ -12610,7 +12610,7 @@ void Room3AEnter(Ctx &c) {
 	c.s16(g_waypoints + 0x36, 0xF2);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x3A).w(0x4F8).w(0x40E1).w(0x859).w(0xC256).w(0x8F1).w(0x9644)); // LoadRoom
+	loadRoom(c, room::R3A_PYRAMID_HALL, resource(8, 3378401), resource(14, 100182), resource(15, 50372));
 	c.s16(g_walkSpeeds + 0x54, 0x82);
 	c.s16(g_walkSpeeds + 0x56, 0x0);
 	c.s16(g_walkSpeeds + 0x58, 0x0);
@@ -12662,7 +12662,7 @@ void Room3CaEnter(Ctx &c) {
 	c.s16(g_waypoints + 0xA, 0x144);
 	c.s8(g_numObjects, 5);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x3C).w(0x4FE).w(0xBAC1).w(0x859).w(0xA2A8).w(0x8F1).w(0x9A48)); // LoadRoom
+	loadRoom(c, room::R3C_NOTICE_BOARD, resource(8, 3802817), resource(14, 92072), resource(15, 51400));
 	c.callFar(4, 0x1F4A, Args().w(0x17)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
@@ -12681,7 +12681,7 @@ void Room3CbEnter(Ctx &c) {
 	c.s16(g_waypoints + 0xA, 0x144);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x3C).w(0x4FB).w(0xD51C).w(0x859).w(0xA2A8).w(0x8F1).w(0x9A48)); // LoadRoom
+	loadRoom(c, room::R3C_NOTICE_BOARD, resource(8, 3612956), resource(14, 92072), resource(15, 51400));
 	c.callFar(4, 0x1F4A, Args().w(0x17)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
@@ -12696,7 +12696,7 @@ void Room3DEnter(Ctx &c) {
 	c.s16(g_waypoints + 6, 0x13A);
 	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x3D).w(0x543).w(0xA89D).w(0x858).w(0x5A5A).w(0x8F1).w(0x9E4C)); // LoadRoom
+	loadRoom(c, room::R3D_NUT_STORE, resource(8, 8320157), resource(14, 8026), resource(15, 52428));
 	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
@@ -12707,7 +12707,7 @@ void Room3EEnter(Ctx &c) {
 	c.s8(g_numWaypoints, 2);
 	c.s8(g_numObjects, 4);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x3E).w(0x2C7).w(0xD439).w(0x858).w(0x3B00).w(0x8F1).w(0xA250)); // LoadRoom
+	loadRoom(c, room::R3E_SHIP_HOLD, resource(4, 6650425), resource(14, 0), resource(15, 53456));
 	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x3)); // SpriteSetFree
@@ -12741,7 +12741,7 @@ void Room27Enter(Ctx &c) {
 	c.s16(g_waypoints + 0xA, 0x122);
 	c.s8(g_numObjects, 3);
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
-	c.callFar(2, 0x3818, Args().w(0x27).w(0x2CA).w(0x30FC).w(0x85C).w(0xC316).w(0x8F1).w(0x4DFC)); // LoadRoom
+	loadRoom(c, room::R27_CAVE_BUSH, resource(4, 6805244), resource(14, 296982), resource(15, 31868));
 	c.s16(g_walkSpeeds + 0x54, 0x80);
 	c.s16(g_walkSpeeds + 0x56, 0x0);
 	c.s16(g_walkSpeeds + 0x58, 0x4000);
