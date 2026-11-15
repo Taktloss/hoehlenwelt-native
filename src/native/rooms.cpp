@@ -1,5 +1,6 @@
 // Room scripts (segment 13 and following): what happens when a verb is used
 // on a hotspot in a particular room.
+#include "dialogs.h"
 #include "flags.h"
 #include "globals.h"
 #include "items.h"
@@ -202,54 +203,54 @@ void Room1Action(Ctx &c) {
 				say({0x2B11}); // "Da gehts raus - auf die Oberfläche dieses Planeten."
 			}
 			break;
-		case 0x13:
+		case 0x13: // Knopf
 			say({0x2B45, 0x2B69}); // "Ein roter Knopf. Das Zeichen darauf"
 			break;
-		case 0x14:
+		case 0x14: // Taste
 			say({0x2B8C}); // "Eine gelbe Taste - leider steht nichts drauf."
 			break;
-		case 0x15:
+		case 0x15: // Messuhr
 			if (c.g8(g_flags + flag::ROOM1_CABIN_PRESSURIZED)) {
 				say({0x2BBA}); // "Eine Druck-Anzeige. Sie steht auf... 100 Prozent."
 			} else {
 				say({0x2BEC}); // "Der Druck ist sozusagen Null."
 			}
 			break;
-		case 0x16:
+		case 0x16: // Fensterchen
 			if (c.g8(g_flags)) {
 				say({0x2C0A}); // "Oha ! Da draußen sieht`s aus wie auf dem Mond !"
 			}
 			break;
-		case 0x17:
+		case 0x17: // Blechschrank
 			say({0x2C3A, 0x2C61}); // "Ziemlich schmal. Meine große Garderobe"
 			break;
-		case 0x18:
+		case 0x18: // Pilotensessel
 			say({0x2C7D, 0x2C9D}); // "Ein Pilotensessel. Offenbar für"
 			break;
-		case 0x19:
+		case 0x19: // Konsolen
 			say({0x2CB3, 0x2CCD}); // "Schaltkonsolen, Armaturen"
 			break;
-		case 0x1A:
+		case 0x1A: // Schalter
 			if (c.g8(g_flags + flag::ROOM1_GREEN_SWITCH_ACTIVE)) {
 				say({0x2CE2, 0x2D05}); // "Ein Schalter, der grün leuchtet - "
 			} else {
 				say({0x2D26}); // "Ein einzelner, grüner Schalter."
 			}
 			break;
-		case 0x1B:
+		case 0x1B: // Sicherheitsschloß
 			say({0x2D46, 0x2D6F}); // "Das Ding ist klein und eher unauffällig."
 			break;
-		case 0x1C:
+		case 0x1C: // Cal
 			say({0x2D9B}); // "Der schläft. Tief und fest. Wie schön für ihn."
 			break;
-		case 0x1D:
+		case 0x1D: // Masterkey / Schlüssel
 			if (c.g8(g_flags + flag::ROOM1_KEY_IN_SWITCH_LOCK)) {
 				say({0x2DCA, 0x2DEB}); // "Da steckt ein kleiner, silberner"
 			} else {
 				say({0x2E00, 0x2E22}); // "Sieh an. Ein kleiner Schlüssel..."
 			}
 			break;
-		case 0x1E:
+		case 0x1E: // Sauerstoffpatrone
 			say({0x2E4B, 0x2E6D}); // "Sieh an - Eine Sauerstoffpatrone."
 			break;
 		default:
@@ -258,7 +259,7 @@ void Room1Action(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x1C:
+		case 0x1C: // Cal
 			say({0x2E8E, 0x2EA8}); // "Wie soll ich das machen ?"
 			break;
 		default:
@@ -267,7 +268,7 @@ void Room1Action(Ctx &c) {
 		break;
 	case verb::TAKE:
 		switch (act) {
-		case 0x1D:
+		case 0x1D: // Masterkey / Schlüssel
 			if (c.g8(g_flags + flag::ROOM1_KEY_IN_SWITCH_LOCK)) {
 				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x2ED4)).w(0x4).w(0x9A).w(0xF87A).w(0x1C9).w(0xEC).w(0x9).w(0x0).w(item::MASTERKEY).w(0x0)); // HeroUseAnim "R1LampenAus"
 				c.callFar(22, 0x941C, Args().w(0x1).w(0x7).w(0x6).w(0x0).w(0x0)); // SetHotspotState
@@ -284,7 +285,7 @@ void Room1Action(Ctx &c) {
 				}
 			}
 			break;
-		case 0x1E:
+		case 0x1E: // Sauerstoffpatrone
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x2B10)).w(0x3).w(0x9B).w(0x260B).w(0x1A).w(0xAD).w(0x9).w(0x1).w(item::OXYGEN_CARTRIDGE).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x3).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			c.s8(g_flags + flag::ROOM1_OXYGEN_CARTRIDGE_IN_LOCKER, 0);
@@ -296,7 +297,7 @@ void Room1Action(Ctx &c) {
 		break;
 	case verb::PRESS:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Knopf
 			if (c.g8(g_flags + flag::ROOM1_CABIN_PRESSURIZED)) {
 				say({0x2EE0, 0x2F05}); // "Bevor ich da draufdrücke, sollte ich"
 			} else {
@@ -323,7 +324,7 @@ void Room1Action(Ctx &c) {
 				}
 			}
 			break;
-		case 0x14:
+		case 0x14: // Taste
 			if (c.g8(g_flags + flag::WEARING_BREATHING_MASK)) {
 				if (c.g8(g_flags)) {
 					c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x2B10)).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
@@ -346,7 +347,7 @@ void Room1Action(Ctx &c) {
 				say({0x2FBF, 0x2FE6}); // "Hm...ich glaube, das endet fatal, wenn"
 			}
 			break;
-		case 0x1A:
+		case 0x1A: // Schalter
 			if (c.g8(g_flags + flag::ROOM1_GREEN_SWITCH_ACTIVE)) {
 				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x2B10)).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 				say({0x301C}); // "Was war das denn für ein Geräusch ?"
@@ -370,7 +371,7 @@ void Room1Action(Ctx &c) {
 		break;
 	case verb::CLOSE:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Blechschrank
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x2B10)).w(0x5).w(0x9B).w(0x4394).w(0x12).w(0x62).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 			c.s8(g_flags + flag::ROOM1_LOCKER_CLOSED, 1);
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x5).w(0x6).w(0x0).w(0x0)); // SetHotspotState
@@ -385,7 +386,7 @@ void Room1Action(Ctx &c) {
 		case 0x12:
 			say({0x304D, 0x306D, 0x308C}); // "Das ist eine hydraulische Tür !"
 			break;
-		case 0x17:
+		case 0x17: // Blechschrank
 			if (c.g8(g_flags + flag::ROOM1_LOCKER_CLOSED)) {
 				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x2B10)).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 				say({0x30A9}); // "Hm... der ist abgesperrt..."
@@ -409,7 +410,7 @@ void Room1Action(Ctx &c) {
 		break;
 	case verb::onItem(verb::USE_WITH):
 		switch (act) {
-		case 0xDF:
+		case 0xDF: // Masterkey + Blechschrank
 			if (c.g8(g_flags + flag::ROOM1_OXYGEN_CARTRIDGE_IN_LOCKER)) {
 				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x2B10)).w(0x5).w(0x9B).w(0x6486).w(0x12).w(0x62).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 				c.s8(g_flags + flag::ROOM1_LOCKER_CLOSED, 0);
@@ -420,7 +421,7 @@ void Room1Action(Ctx &c) {
 				say({0x30D0}); // "Wozu. Der ist sowieso leer."
 			}
 			break;
-		case 0xE3:
+		case 0xE3: // Masterkey + Sicherheitsschloß
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x30C5)).w(0x4).w(0x9A).w(0xF75B).w(0x1C9).w(0xEC).w(0x9).w(0x0).w(0xFFFF).w(item::MASTERKEY)); // HeroUseAnim "R1LampenAn"
 			c.s8(g_flags + flag::ROOM1_KEY_IN_SWITCH_LOCK, 1);
 			c.s8(g_flags + flag::ROOM1_KEY_TAKEN, 0);
@@ -446,22 +447,22 @@ void Room4Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Schlucht
 			say({0x2421}); // "Da geht`s ja ganz schön `runter..."
 			break;
-		case 0x13:
+		case 0x13: // Fahrzeug
 			say({0x2444}); // "Mein Mondauto."
 			break;
-		case 0x14:
+		case 0x14: // Felsbrücke
 			say({0x2453}); // "Eine hübsche Brücke. Hoffentlich hält sie auch..."
 			break;
-		case 0x15:
+		case 0x15: // Himmel
 			say({0x2485, 0x24B8}); // "Diese Sternenbilder hab` ich noch nie gesehen. Muß"
 			break;
-		case 0x16:
+		case 0x16: // Felsen
 			say({0x24E3, 0x2505, 0x252E}); // "Das sind ja seltsame Formationen."
 			break;
-		case 0x17:
+		case 0x17: // Tunnel
 			say({0x2557}); // "Wenn es das ist, was ich hoffe, daß es ist, dann..."
 			break;
 		default:
@@ -470,7 +471,7 @@ void Room4Action(Ctx &c) {
 		break;
 	case verb::USE:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Fahrzeug
 			say({0x23C4, 0x23F1}); // "Ich schätze, ich sollte mich nicht rückwärts"
 			break;
 		default:
@@ -479,13 +480,13 @@ void Room4Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Tunnel
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R05_CAVE_OVERVIEW);
 			c.s8(g_overviewFrom, 1);
 			c.s8(g_overviewPos, 1);
 			break;
-		case 0x18:
+		case 0x18: // Tunnel
 			say({0x23C4, 0x23F1}); // "Ich schätze, ich sollte mich nicht rückwärts"
 			break;
 		default:
@@ -596,10 +597,10 @@ void DispatchRoomAction(Ctx &c) {
 		}
 	auto flag = [&](uint16_t a) { return c.g8(a) != 0; };
 	switch (room) {
-	case 0x0A: flag(0x2580) ? c.callFar(1, 0x3FF5) : c.callFar(1, 0x2216); break;
-	case 0x0F: flag(0x2528) ? c.callFar(11, 0x11CA) : c.callFar(11, 0x15F9); break;
-	case 0x20: flag(0x25CA) ? c.callFar(1, 0x12A1) : c.callFar(1, 0x299E); break;
-	case 0x25:
+	case room::R0A_GUARD_CAPTAIN: flag(0x2580) ? c.callFar(1, 0x3FF5) : c.callFar(1, 0x2216); break;
+	case room::R0F_PRISON_CORRIDOR_GUARD: flag(0x2528) ? c.callFar(11, 0x11CA) : c.callFar(11, 0x15F9); break;
+	case room::R20_SEKAMIDOOR: flag(0x25CA) ? c.callFar(1, 0x12A1) : c.callFar(1, 0x299E); break;
+	case room::R25_INN:
 		if (flag(0x2478) || flag(0x249D))
 			c.callFar(9, 0x2536);
 		else if (flag(0x24FC) || flag(0x24FD))
@@ -607,8 +608,8 @@ void DispatchRoomAction(Ctx &c) {
 		else
 			c.callFar(9, 0x28D6);
 		break;
-	case 0x28: flag(0x251D) ? c.callFar(1, 0x301F) : c.callFar(9, 0x14E9); break;
-	case 0x3C: flag(0x2589) ? c.callFar(1, 0x1BA1) : c.callFar(8, 0x072C); break;
+	case room::R28_DRAGON_CAVE: flag(0x251D) ? c.callFar(1, 0x301F) : c.callFar(9, 0x14E9); break;
+	case room::R3C_NOTICE_BOARD: flag(0x2589) ? c.callFar(1, 0x1BA1) : c.callFar(8, 0x072C); break;
 	}
 }
 
@@ -620,23 +621,23 @@ void Room2Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Luke / Laderaum
 			if (c.g8(g_flags + flag::ROOM2_CARGO_HATCH_CLOSED)) {
 				say({0x2764}); // "Sieh an ! Eine Ladeluke !"
 			} else {
 				say({0x277E}); // "Das muß eine Art Laderaum sein..."
 			}
 			break;
-		case 0x13:
+		case 0x13: // Luke
 			say({0x27A0, 0x27C7}); // "Die Ladeluke ist offen. Dahinter liegt"
 			break;
-		case 0x14:
+		case 0x14: // Raumschiff
 			say({0x27E2, 0x2808, 0x2827}); // "Ein richtig altmodischer Raumdampfer."
 			break;
-		case 0x15:
+		case 0x15: // Bergzinken
 			say({0x283D, 0x2863}); // "Gut, daß ich da bei der Landung nicht"
 			break;
-		case 0x17:
+		case 0x17: // Mondauto
 			say({0x287A}); // "Jetzt müßte es nur noch anspringen."
 			break;
 		default:
@@ -645,7 +646,7 @@ void Room2Action(Ctx &c) {
 		break;
 	case verb::USE:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Mondauto
 			say({0x289E, 0x28CB}); // "Tja... da ist nicht viel los mit "benutzen"."
 			break;
 		default:
@@ -654,16 +655,16 @@ void Room2Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Luke / Laderaum
 			if (!c.g8(g_flags + flag::ROOM2_CARGO_HATCH_CLOSED)) {
 				c.s8(g_leaveRoom, 1);
 				c.s8(g_room, room::R03_CARGO_HOLD);
 			}
 			break;
-		case 0x15:
+		case 0x15: // Bergzinken
 			say({0x270C, 0x2733}); // "Ziemlich weit weg. Laufen kann ich bis"
 			break;
-		case 0x16:
+		case 0x16: // Tür
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R01_SPACESHIP_COCKPIT);
 			break;
@@ -673,7 +674,7 @@ void Room2Action(Ctx &c) {
 		break;
 	case verb::onItem(verb::USE_WITH):
 		switch (act) {
-		case 0xDF:
+		case 0xDF: // Masterkey + Mondauto
 			c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x397).w(0xFEF9).w(0x0).w(0x3).w(0x0).w(0x21D).w(0x108).w(0x9).w(0x9E).w(0xEBAC).w(0x0).w(0xFFFF).w(0x2).w(0x0)); // SeqSetup1
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x2).w(0x11).w(0x0).w(0x0)); // SetHotspotState
 			c.callFar(22, 0x941C, Args().w(0x2).w(0x1).w(0x13).w(0x0).w(0x0)); // SetHotspotState
@@ -696,19 +697,19 @@ void Room3Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Regal
 			say({0x0002}); // 
 			break;
-		case 0x13:
+		case 0x13: // Hebel
 			say({0x0027, 0x0051}); // "Ein Hebel. Irgendwas wird wohl passieren,"
 			break;
-		case 0x14:
+		case 0x14: // Werkbank
 			say({0x007D}); // "Eine Werkbank. Ziemlich ölverschmiert."
 			break;
-		case 0x15:
+		case 0x15: // Kasten
 			say({0x00A4}); // "Wohl eines von den mächtig vielen Ersatzteilen hier."
 			break;
-		case 0x16:
+		case 0x16: // Aggregat
 			if (c.g8(g_flags + flag::ROOM3_AGGREGATE_SEQ_SHOWN)) {
 				say({0x00F7, 0x0114}); // "Irgendein größeres Aggregat."
 			} else {
@@ -731,7 +732,7 @@ void Room3Action(Ctx &c) {
 				}
 			}
 			break;
-		case 0x17:
+		case 0x17: // Hohlraum / Batterie / Kasten
 			if (c.g8(g_flags + flag::ROOM3_CHARGED_BATTERY_IN_CHARGER)) {
 				say({0x0136, 0x014E}); // "Eine richtige Batterie."
 			} else {
@@ -764,28 +765,28 @@ void Room3Action(Ctx &c) {
 				}
 			}
 			break;
-		case 0x19:
+		case 0x19: // Schalter
 			say({0x01DB, 0x0205}); // "Der unvermeidliche, große, rote Schalter."
 			break;
-		case 0x1A:
+		case 0x1A: // Mondauto
 			say({0x023F, 0x0263}); // "Ist wohl so was wie ein Mondauto..."
 			break;
-		case 0x1B:
+		case 0x1B: // Räder
 			say({0x02A0}); // "Räder !!! Un-glaub-lich !!"
 			break;
-		case 0x1C:
+		case 0x1C: // Knopf
 			say({0x02BB, 0x02E0}); // "Ein kleiner Knopf. Den wird man doch"
 			break;
-		case 0x1D:
+		case 0x1D: // Cockpit
 			say({0x02FC}); // "Tja - wenn das Ding nicht fahren will..."
 			break;
-		case 0x1E:
+		case 0x1E: // Maschine
 			say({0x0325, 0x0354}); // "12 Zylinder, Doppelvergaser... nicht schlecht."
 			break;
-		case 0x1F:
+		case 0x1F: // Klappe
 			say({0x038B, 0x03A7}); // "Eine Klappe. Zum Zuklappen."
 			break;
-		case 0x20:
+		case 0x20: // Schacht / Batterie / Kasten
 			if (c.g8(g_flags + flag::ROOM3_SHAFT_HAS_CHARGED_BATTERY)) {
 				say({0x03C5}); // "Da steckt eine Batterie im Schacht. Erfreulich."
 			} else {
@@ -796,7 +797,7 @@ void Room3Action(Ctx &c) {
 				}
 			}
 			break;
-		case 0x21:
+		case 0x21: // Klotz
 			say({0x048A, 0x04A3}); // "Was ist das ? Ein Art..."
 			break;
 		default:
@@ -805,13 +806,13 @@ void Room3Action(Ctx &c) {
 		break;
 	case verb::TAKE:
 		switch (act) {
-		case 0x15:
+		case 0x15: // Kasten
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x9B).w(0x2696).w(0x8F).w(0x97).w(0x9).w(0x1).w(item::BOX).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			c.s8(g_flags + flag::ROOM3_EMPTY_BATTERY_ON_BENCH, 0);
 			c.s8(g_flags + flag::HAS_EMPTY_BATTERY, 1);
 			break;
-		case 0x17:
+		case 0x17: // Hohlraum / Batterie / Kasten
 			if (c.g8(g_flags + flag::ROOM3_CHARGED_BATTERY_IN_CHARGER)) {
 				c.s8(g_flags + flag::ROOM3_CHARGED_BATTERY_IN_CHARGER, 0);
 				c.s8(g_flags + flag::HAS_CHARGED_BATTERY, 1);
@@ -838,7 +839,7 @@ void Room3Action(Ctx &c) {
 				}
 			}
 			break;
-		case 0x20:
+		case 0x20: // Schacht / Batterie / Kasten
 			if (c.g8(g_flags + flag::ROOM3_SHAFT_HOTSPOT_SHOWS_CHARGED_BATTERY)) {
 				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x9E).w(0x9521).w(0x174).w(0xA1).w(0x3).w(0x0).w(item::BATTERY).w(0x0)); // HeroUseAnim
 				c.s8(g_flags + flag::ROOM3_SHAFT_HAS_CHARGED_BATTERY, 0);
@@ -858,7 +859,7 @@ void Room3Action(Ctx &c) {
 				c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			}
 			break;
-		case 0x21:
+		case 0x21: // Klotz
 			if (c.g8(g_flags + flag::ROOM3_BLOCKER_RELEASED)) {
 				c.s8(g_flags + flag::ROOM3_MOONCAR_BLOCKED, 0);
 				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x4).w(0x9B).w(0x2841).w(0x132).w(0x111).w(0x3).w(0x1).w(item::BLOCK).w(0x0)); // HeroUseAnim
@@ -874,7 +875,7 @@ void Room3Action(Ctx &c) {
 		break;
 	case verb::PRESS:
 		switch (act) {
-		case 0x19:
+		case 0x19: // Schalter
 			if (c.g8(g_flags + flag::ROOM3_EMPTY_BATTERY_IN_CHARGER)) {
 				c.callFar(22, 0x72B4, Args().w(0x6).w(0x1).w(0x8).p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x9B).w(0xE785).w(0x0).w(0x0).w(0x5B).w(0x9C).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
 				c.s8(g_flags + flag::ROOM3_EMPTY_BATTERY_IN_CHARGER, 0);
@@ -888,7 +889,7 @@ void Room3Action(Ctx &c) {
 				say({0x05F3}); // "Hm. Da passiert nichts..."
 			}
 			break;
-		case 0x1C:
+		case 0x1C: // Knopf
 			if (c.g8(g_flags + flag::ROOM3_MOONCAR_HOOD_OPEN)) {
 				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 				say({0x05B4}); // "Hm. Da passiert nichts."
@@ -1096,7 +1097,7 @@ void Room3Action(Ctx &c) {
 				}
 			}
 			break;
-		case 0x21:
+		case 0x21: // Klotz
 			if (c.g8(g_flags + flag::ROOM3_BLOCKER_RELEASED)) {
 				c.s8(g_flags + flag::ROOM3_MOONCAR_BLOCKED, 0);
 				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x4).w(0x9B).w(0x2841).w(0x132).w(0x111).w(0x3).w(0x1).w(item::BLOCK).w(0x0)); // HeroUseAnim
@@ -1113,7 +1114,7 @@ void Room3Action(Ctx &c) {
 		break;
 	case verb::SHOVE:
 		switch (act) {
-		case 0x1A:
+		case 0x1A: // Mondauto
 			if (c.g8(g_flags + flag::ROOM3_MOONCAR_BLOCKED)) {
 				say({0x060D}); // "Hm. Irgendwas hab` ich noch nicht..."
 			} else {
@@ -1144,7 +1145,7 @@ void Room3Action(Ctx &c) {
 		break;
 	case verb::CLOSE:
 		switch (act) {
-		case 0x1F:
+		case 0x1F: // Klappe
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x9E).w(0x80E3).w(0x174).w(0xA1).w(0x3).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x5).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			if (c.g8(g_flags + flag::ROOM3_MOONCAR_HOOD_OPEN)) {
@@ -1163,7 +1164,7 @@ void Room3Action(Ctx &c) {
 		break;
 	case verb::START:
 		switch (act) {
-		case 0x1A:
+		case 0x1A: // Mondauto
 			say({0x0675, 0x068F}); // "Hat sich was mit starten."
 			break;
 		default:
@@ -1172,7 +1173,7 @@ void Room3Action(Ctx &c) {
 		break;
 	case verb::PULL:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Hebel
 			if (c.g8(g_flags + flag::ROOM3_LEVER_NOT_PULLED)) {
 				c.s8(g_flags + flag::ROOM3_LEVER_NOT_PULLED, 0);
 				c.s8(g_flags + flag::ROOM3_LEVER_PULLED, 1);
@@ -1193,7 +1194,7 @@ void Room3Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x18:
+		case 0x18: // Planetenoberfläche
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R02_LANDING_SITE);
 			break;
@@ -1203,7 +1204,7 @@ void Room3Action(Ctx &c) {
 		break;
 	case verb::onItem(verb::USE_WITH):
 		switch (act) {
-		case 0x20B:
+		case 0x20B: // Kasten + Hohlraum / Batterie / Kasten
 			c.s8(g_flags + flag::ROOM3_EMPTY_BATTERY_IN_CHARGER, 1);
 			c.s8(g_flags + flag::HAS_EMPTY_BATTERY, 0);
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x9B).w(0xE5B7).w(0x5B).w(0x9C).w(0x9).w(0x0).w(0xFFFF).w(item::BOX)); // HeroUseAnim
@@ -1211,7 +1212,7 @@ void Room3Action(Ctx &c) {
 			say({0x06D5}); // "Na bitte, das passt ja..."
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x05AD)).w(0x17).w(0x1).w(0x5A).w(0x9B).w(0x66).w(0xAC).w(0x1).w(0x83).w(0x102).w(0x55)); // DefineHotspot "Kasten"
 			break;
-		case 0x214:
+		case 0x214: // Kasten + Schacht / Batterie / Kasten
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x9E).w(0xBD9D).w(0x174).w(0xA1).w(0x3).w(0x0).w(0xFFFF).w(item::BOX)); // HeroUseAnim
 			c.s8(g_flags + flag::HAS_EMPTY_BATTERY, 0);
 			c.s8(g_flags + flag::ROOM3_SHAFT_HOTSPOT_SHOWS_EMPTY_BATTERY, 1);
@@ -1222,10 +1223,10 @@ void Room3Action(Ctx &c) {
 			c.callFar(5, 0x20CE, Args().w(0x85F).w(0xFE94)); // LoadMask
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x5).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			break;
-		case 0x26F:
+		case 0x26F: // Batterie + Hohlraum / Batterie / Kasten
 			say({0x06B0}); // "Das ist jetzt wohl nicht mehr nötig."
 			break;
-		case 0x278:
+		case 0x278: // Batterie + Schacht / Batterie / Kasten
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x9E).w(0xA95F).w(0x174).w(0xA1).w(0x3).w(0x0).w(0xFFFF).w(item::BATTERY)); // HeroUseAnim
 			c.s8(g_flags + flag::HAS_CHARGED_BATTERY, 0);
 			c.s8(g_flags + flag::ROOM3_SHAFT_HOTSPOT_SHOWS_CHARGED_BATTERY, 1);
@@ -1243,7 +1244,7 @@ void Room3Action(Ctx &c) {
 		break;
 	case verb::onItem(verb::INSERT_INTO):
 		switch (act) {
-		case 0x26F:
+		case 0x26F: // Batterie + Hohlraum / Batterie / Kasten
 			say({0x06B0}); // "Das ist jetzt wohl nicht mehr nötig."
 			break;
 		default:
@@ -1262,13 +1263,13 @@ void Room6Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Innentür
 			say({0x1D32, 0x1D5F}); // "Das ist die Innentür - wenn man das hier als"
 			break;
-		case 0x13:
+		case 0x13: // Außentür
 			say({0x1D7A, 0x1D9B}); // "Wenn das hier eine Schleuse ist,"
 			break;
-		case 0x14:
+		case 0x14: // Rad
 			say({0x1DB6, 0x1DCA, 0x1DE4}); // "Ein Riesen-Handrad."
 			break;
 		default:
@@ -1277,7 +1278,7 @@ void Room6Action(Ctx &c) {
 		break;
 	case verb::TURN:
 		switch (act) {
-		case 0x14:
+		case 0x14: // Rad
 			if (c.g8(g_flags + flag::ROOM6_OUTER_AIRLOCK_DOOR_OPEN)) {
 				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x1D79)).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 				say({0x1DF8}); // "Das Ding rührt sich kein Stück."
@@ -1309,7 +1310,7 @@ void Room6Action(Ctx &c) {
 		break;
 	case verb::CLOSE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Innentür
 			if (c.g8(g_flags + flag::ROOM6_INNER_AIRLOCK_DOOR_OPEN)) {
 				c.s8(g_flags + flag::ROOM6_INNER_AIRLOCK_DOOR_OPEN, 0);
 				c.callFar(22, 0x72B4, Args().w(0x6).w(0x2).w(0x5).p(codeStr(c, SEG, 0x1D79)).w(0x5).w(0xA0).w(0x1224).w(0x0).w(0x0).w(0x48).w(0x96).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
@@ -1317,7 +1318,7 @@ void Room6Action(Ctx &c) {
 				c.callFar(22, 0x941C, Args().w(0x1).w(0x3).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			}
 			break;
-		case 0x13:
+		case 0x13: // Außentür
 			if (c.g8(g_flags + flag::ROOM6_OUTER_AIRLOCK_DOOR_OPEN)) {
 				if (c.g8(g_flags + flag::HAS_CAVE_MAP)) {
 					if (c.g8(g_flags + flag::HAS_BOOK)) {
@@ -1339,7 +1340,7 @@ void Room6Action(Ctx &c) {
 		break;
 	case verb::OPEN:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Innentür
 			if (!c.g8(g_flags + flag::ROOM6_INNER_AIRLOCK_DOOR_OPEN)) {
 				if (c.g8(g_flags + flag::ROOM6_AIRLOCK_PRESSURIZED)) {
 					c.s8(g_flags + flag::ROOM6_INNER_AIRLOCK_DOOR_OPEN, 1);
@@ -1351,7 +1352,7 @@ void Room6Action(Ctx &c) {
 				}
 			}
 			break;
-		case 0x13:
+		case 0x13: // Außentür
 			if (!c.g8(g_flags + flag::ROOM6_OUTER_AIRLOCK_DOOR_OPEN)) {
 				if (c.g8(g_flags + flag::ROOM6_AIRLOCK_PRESSURIZED)) {
 					say({0x1EC7, 0x1EBA}); // "Das wird nicht gehen. Der Luftdruck hält sie"
@@ -1369,7 +1370,7 @@ void Room6Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Innentür
 			if (c.g8(g_flags + flag::ROOM6_INNER_AIRLOCK_DOOR_OPEN)) {
 				if (c.g8(g_flags + flag::WEARING_BREATHING_MASK)) {
 					c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x1D2A)).w(0xF).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0xFFFF).w(item::BREATHING_MASK_WORN)); // HeroUseAnim "MaskeAb"
@@ -1384,7 +1385,7 @@ void Room6Action(Ctx &c) {
 				}
 			}
 			break;
-		case 0x13:
+		case 0x13: // Außentür
 			if (c.g8(g_flags + flag::ROOM6_OUTER_AIRLOCK_DOOR_OPEN)) {
 				c.s8(g_leaveRoom, 1);
 				c.s8(g_room, room::R05_CAVE_OVERVIEW);
@@ -1406,31 +1407,31 @@ void Room7Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Gang
 			say({0x178E, 0x17B1}); // "Da geht`s tief in den Fels hinein."
 			break;
-		case 0x13:
+		case 0x13: // Häuschen
 			say({0x17DD}); // "Sieht aus wie eine Wachhütte oder so."
 			break;
-		case 0x14:
+		case 0x14: // Drachen / Plattform
 			say({0x1803}); // "Eine riesige Plattform - wozu die wohl gut ist ?"
 			break;
-		case 0x15:
+		case 0x15: // Tür
 			say({0x1834}); // "Eine stabile Holztür."
 			break;
-		case 0x16:
+		case 0x16: // Tal
 			say({0x184A}); // "Huiii... Da geht`s aber ein paar Meter `runter..."
 			break;
-		case 0x17:
+		case 0x17: // Blümchen
 			say({0x187C}); // "Ein zartes Blümchen. Wie lieb."
 			break;
-		case 0x18:
+		case 0x18: // Skulptur
 			say({0x189B}); // "Eine Art Drachenskulptur...?"
 			break;
-		case 0x19:
+		case 0x19: // Wachmann
 			say({0x18B8}); // "Der Typ sieht ziemlich ungemütlich aus."
 			break;
-		case 0x1A:
+		case 0x1A: // Stützpfeiler
 			say({0x18E0}); // "Die riesigen Stützpfeiler ragen bis in den Himmel."
 			break;
 		default:
@@ -1439,11 +1440,11 @@ void Room7Action(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x19:
+		case 0x19: // Wachmann
 			if (c.g8(g_flags + flag::TALKED_TO_ROOM7_GUARD)) {
-				c.callFar(19, 0x76DF, Args().w(0x1).w(0x7).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::PLATFORM_GUARD).w(0x7).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			} else {
-				c.callFar(19, 0x76DF, Args().w(0x1).w(0x7).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::PLATFORM_GUARD).w(0x7).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				c.s8(g_flags + flag::TALKED_TO_ROOM7_GUARD, 1);
 			}
 			break;
@@ -1453,7 +1454,7 @@ void Room7Action(Ctx &c) {
 		break;
 	case verb::TAKE:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Blümchen
 			if (c.g8(g_flags + flag::ROOM7_FLOWER_HESITATED)) {
 				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x17DC)).w(0x4).w(0x9B).w(0x2AA0).w(0x169).w(0x109).w(0x9).w(0x1).w(item::FLOWER).w(0x0)); // HeroUseAnim
 				c.s8(g_flags + flag::ROOM7_FLOWER_PICKED, 1);
@@ -1470,7 +1471,7 @@ void Room7Action(Ctx &c) {
 		break;
 	case verb::CLOSE:
 		switch (act) {
-		case 0x15:
+		case 0x15: // Tür
 			if (c.g8(g_flags + flag::ROOM7_DOOR_OPEN)) {
 				c.callFar(22, 0x72B4, Args().w(0x6).w(0x2).w(0x4).p(codeStr(c, SEG, 0x17DC)).w(0x5).w(0x9F).w(0x4174).w(0x0).w(0x0).w(0x1FD).w(0xD9).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
 				c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x12).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x1934)).w(0x15).w(0x1).w(0x1FF).w(0xE4).w(0x241).w(0x14C).w(0x1).w(0x21D).w(0x156).w(0x77)); // DefineHotspot "Tür"
@@ -1484,7 +1485,7 @@ void Room7Action(Ctx &c) {
 		break;
 	case verb::OPEN:
 		switch (act) {
-		case 0x15:
+		case 0x15: // Tür
 			if (!c.g8(g_flags + flag::ROOM7_DOOR_OPEN)) {
 				c.callFar(22, 0x72B4, Args().w(0x6).w(0x1).w(0x4).p(codeStr(c, SEG, 0x17DC)).w(0x5).w(0x9F).w(0x4174).w(0x0).w(0x0).w(0x1FD).w(0xD9).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
 				c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0xC).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x1934)).w(0x15).w(0x1).w(0x1FF).w(0xE4).w(0x241).w(0x14C).w(0x1).w(0x21D).w(0x156).w(0x77)); // DefineHotspot "Tür"
@@ -1498,17 +1499,17 @@ void Room7Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x12:
-			c.callFar(19, 0x76DF, Args().w(0x1).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+		case 0x12: // Gang
+			c.callFar(19, 0x76DF, Args().w(dlg::PLATFORM_GUARD).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			break;
-		case 0x14:
+		case 0x14: // Drachen / Plattform
 			if (c.g8(g_flags + flag::DRAGON_AT_PLATFORM)) {
 				c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x3AC).w(0x510E).w(0x7).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 				c.s8(g_leaveRoom, 1);
 				c.s8(g_room, room::R09_DRAGON_FLIGHT);
 			}
 			break;
-		case 0x15:
+		case 0x15: // Tür
 			if (c.g8(g_flags + flag::ROOM7_DOOR_OPEN)) {
 				c.s8(g_leaveRoom, 1);
 				c.s8(g_room, room::R08_COMMANDER_OFFICE);
@@ -1530,22 +1531,22 @@ void Room8Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Drakken
 			say({0x395D}); // "Mit dem ist sicher nicht gut Kirschen essen..."
 			break;
-		case 0x13:
+		case 0x13: // Portrait
 			say({0x398D, 0x39AC}); // "Das wird der Kommandeur dieser"
 			break;
-		case 0x14:
+		case 0x14: // Mädchen
 			say({0x39D7, 0x39EF}); // "So ein hübsches Ding..."
 			break;
-		case 0x15:
+		case 0x15: // Tür
 			say({0x3A17, 0x3A3C}); // "Eine schöne Tür. Besonders, weil man"
 			break;
-		case 0x16:
+		case 0x16: // Lasergewehr
 			say({0x3A66}); // "Genau das Richtige um Elefanten zu schießen."
 			break;
-		case 0x17:
+		case 0x17: // Laserpistole
 			say({0x3A93}); // "Ich sollte vorsichtig sein. Der Kerl ist bewaffnet !"
 			break;
 		default:
@@ -1554,23 +1555,23 @@ void Room8Action(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Drakken
 			if (c.g8(g_flags + flag::DRAKKEN_OFFICER_INSULTED)) {
-				c.callFar(19, 0x76DF, Args().w(0x3).w(0x6).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::DRAKKEN_OFFICER).w(0x6).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			} else {
 				if (c.g8(g_flags + flag::DRAKKEN_OFFICER_PROVOKED_ONCE)) {
-					c.callFar(19, 0x76DF, Args().w(0x3).w(0x6).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::DRAKKEN_OFFICER).w(0x6).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				} else {
 					if (c.g8(g_flags + flag::DRAKKEN_OFFICER_MET)) {
-						c.callFar(19, 0x76DF, Args().w(0x3).w(0x6).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::DRAKKEN_OFFICER).w(0x6).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
-						c.callFar(19, 0x76DF, Args().w(0x3).w(0x6).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::DRAKKEN_OFFICER).w(0x6).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					}
 				}
 			}
 			break;
-		case 0x14:
-			c.callFar(19, 0x76DF, Args().w(0x3).w(0x6).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+		case 0x14: // Mädchen
+			c.callFar(19, 0x76DF, Args().w(dlg::DRAKKEN_OFFICER).w(0x6).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			break;
 		default:
 			defaultResponse(c);
@@ -1578,7 +1579,7 @@ void Room8Action(Ctx &c) {
 		break;
 	case verb::TAKE:
 		switch (act) {
-		case 0x16:
+		case 0x16: // Lasergewehr
 			say({0x3AC8, 0x3AE7}); // "Ich bin doch nicht lebensmüde."
 			break;
 		default:
@@ -1587,7 +1588,7 @@ void Room8Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x15:
+		case 0x15: // Tür
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R07_GUARD_HUT_PLATFORM);
 			break;
@@ -1608,7 +1609,7 @@ void Room09Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Flugdrache
 			if (c.g8(g_hotspotStateIdx + 1)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -1616,14 +1617,14 @@ void Room09Action(Ctx &c) {
 				} else {
 					c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x399).w(0x63C6).w(0x0).w(0x3).w(0x1).w(0xB6).w(0x0).w(0x9).w(0x9F).w(0x622).w(0x15).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 					c.s8(g_flags + flag::ROOM9_DRAGON_PILOT_APPEARED, 1);
-					c.callFar(19, 0x76DF, Args().w(0x2).w(0xC).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::BALKOPP).w(0xC).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					say({0x377F}); // "Erstaunlich, daß das Tier so friedlich ist...?"
 				}
 			} else {
 				say({0x377F}); // "Erstaunlich, daß das Tier so friedlich ist...?"
 			}
 			break;
-		case 0x13:
+		case 0x13: // Aufbau
 			if (c.g8(g_hotspotStateIdx + 1)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -1631,15 +1632,15 @@ void Room09Action(Ctx &c) {
 				} else {
 					c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x399).w(0x63C6).w(0x0).w(0x3).w(0x1).w(0xB6).w(0x0).w(0x9).w(0x9F).w(0x622).w(0x15).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 					c.s8(g_flags + flag::ROOM9_DRAGON_PILOT_APPEARED, 1);
-					c.callFar(19, 0x76DF, Args().w(0x2).w(0xC).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::BALKOPP).w(0xC).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					say({0x37AF}); // "Das ist wohl eine Art Frachtraum."
 				}
 			} else {
 				say({0x37AF}); // "Das ist wohl eine Art Frachtraum."
 			}
 			break;
-		case 0x14:
-		case 0x16:
+		case 0x14: // Leute
+		case 0x16: // Leute
 			if (c.g8(g_hotspotStateIdx + 1)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -1647,14 +1648,14 @@ void Room09Action(Ctx &c) {
 				} else {
 					c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x399).w(0x63C6).w(0x0).w(0x3).w(0x1).w(0xB6).w(0x0).w(0x9).w(0x9F).w(0x622).w(0x15).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 					c.s8(g_flags + flag::ROOM9_DRAGON_PILOT_APPEARED, 1);
-					c.callFar(19, 0x76DF, Args().w(0x2).w(0xC).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::BALKOPP).w(0xC).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					say({0x37D1, 0x37F4}); // "Von denen scheint keiner besondere"
 				}
 			} else {
 				say({0x37D1, 0x37F4}); // "Von denen scheint keiner besondere"
 			}
 			break;
-		case 0x15:
+		case 0x15: // Pilot
 			if (c.g8(g_hotspotStateIdx + 1)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -1662,7 +1663,7 @@ void Room09Action(Ctx &c) {
 				} else {
 					c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x399).w(0x63C6).w(0x0).w(0x3).w(0x1).w(0xB6).w(0x0).w(0x9).w(0x9F).w(0x622).w(0x15).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 					c.s8(g_flags + flag::ROOM9_DRAGON_PILOT_APPEARED, 1);
-					c.callFar(19, 0x76DF, Args().w(0x2).w(0xC).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::BALKOPP).w(0xC).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					say({0x3806, 0x3824}); // "Aha, das Herrchen. Ich hoffe,"
 				}
 			} else {
@@ -1677,7 +1678,7 @@ void Room09Action(Ctx &c) {
 				} else {
 					c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x399).w(0x63C6).w(0x0).w(0x3).w(0x1).w(0xB6).w(0x0).w(0x9).w(0x9F).w(0x622).w(0x15).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 					c.s8(g_flags + flag::ROOM9_DRAGON_PILOT_APPEARED, 1);
-					c.callFar(19, 0x76DF, Args().w(0x2).w(0xC).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::BALKOPP).w(0xC).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					defaultResponse(c);
 				}
 			} else {
@@ -1700,7 +1701,7 @@ void Room09Action(Ctx &c) {
 			} else {
 				c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x399).w(0x63C6).w(0x0).w(0x3).w(0x1).w(0xB6).w(0x0).w(0x9).w(0x9F).w(0x622).w(0x15).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 				c.s8(g_flags + flag::ROOM9_DRAGON_PILOT_APPEARED, 1);
-				c.callFar(19, 0x76DF, Args().w(0x2).w(0xC).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::BALKOPP).w(0xC).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				defaultResponse(c);
 			}
 		} else {
@@ -1716,19 +1717,19 @@ void Room0BAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Zellentür
 			say({0x2FF2}); // "Zelle 101... die hat mich nicht halten können."
 			break;
-		case 0x13:
+		case 0x13: // Zellentür
 			say({0x3021}); // "Zelle 102... Ob da auch jemand drin schmort ?"
 			break;
-		case 0x14:
+		case 0x14: // Gang
 			say({0x304F}); // "Aha... da scheint ein Gang abzuzweigen."
 			break;
-		case 0x15:
+		case 0x15: // Amtsstube
 			say({0x3077}); // "Dort führt eine Treppe zur Amtsstube."
 			break;
-		case 0x16:
+		case 0x16: // Zellentür
 			say({0x309D}); // "Noch eine Tür... Zelle 103."
 			break;
 		default:
@@ -1737,19 +1738,19 @@ void Room0BAction(Ctx &c) {
 		break;
 	case verb::CLOSE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Zellentür
 			c.callFar(22, 0x72B4, Args().w(0x6).w(0x2).w(0x5).p(codeStr(c, SEG, 0x2FF1)).w(0x5).w(0xA6).w(0xA7B).w(0x0).w(0x0).w(0x193).w(0x91).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
 			c.s8(g_flags + flag::CELL101_DOOR_CLOSED, 1);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x30B9)).w(0x12).w(0x1).w(0x193).w(0x94).w(0x1BA).w(0x131).w(0x1).w(0x190).w(0x133).w(0xFF88)); // DefineHotspot "Zellentür"
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x2).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			break;
-		case 0x13:
+		case 0x13: // Zellentür
 			c.callFar(22, 0x72B4, Args().w(0x6).w(0x2).w(0x5).p(codeStr(c, SEG, 0x2FF1)).w(0x5).w(0xA5).w(0xC2D1).w(0x0).w(0x0).w(0xC2).w(0x91).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
 			c.s8(g_flags + flag::CELL102_DOOR_CLOSED, 1);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x30B9)).w(0x13).w(0x1).w(0xC7).w(0x94).w(0xEA).w(0x131).w(0x1).w(0xEB).w(0x133).w(0x66)); // DefineHotspot "Zellentür"
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x2).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			break;
-		case 0x16:
+		case 0x16: // Zellentür
 			c.callFar(22, 0x72B4, Args().w(0x6).w(0x2).w(0x7).p(codeStr(c, SEG, 0x2FF1)).w(0x5).w(0x9B).w(0x2F7D).w(0x0).w(0x0).w(0x134).w(0xAF).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
 			c.s8(g_flags + flag::CELL103_DOOR_CLOSED, 1);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x30B9)).w(0x16).w(0x1).w(0x136).w(0xB2).w(0x148).w(0xD7).w(0x1).w(0x13D).w(0xD8).w(0x77)); // DefineHotspot "Zellentür"
@@ -1759,24 +1760,24 @@ void Room0BAction(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Zellentür
 			if (!c.g8(g_flags + flag::CELL101_DOOR_CLOSED)) {
 				c.s8(g_leaveRoom, 1);
 				c.s8(g_room, room::R0C_CELL_101);
 			}
 			break;
-		case 0x13:
+		case 0x13: // Zellentür
 			if (!c.g8(g_flags + flag::CELL102_DOOR_CLOSED)) {
 				c.s8(g_leaveRoom, 1);
 				c.s8(g_room, room::R0D_CELL_102);
 			}
 			break;
-		case 0x14:
+		case 0x14: // Gang
 			c.callFar(22, 0x7399, Args().w(0x172).w(0xDD).w(0x11)); // SetHeroExitWalk
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R0F_PRISON_CORRIDOR_GUARD);
 			break;
-		case 0x15:
+		case 0x15: // Amtsstube
 			if (c.g8(g_flags + flag::ROOM3C_REACHED)) {
 				c.s8(g_leaveRoom, 1);
 				c.s8(g_room, room::R3C_NOTICE_BOARD);
@@ -1784,7 +1785,7 @@ void Room0BAction(Ctx &c) {
 				say({0x2FC6}); // "Lieber nicht. Das wäre viel zu gefährlich."
 			}
 			break;
-		case 0x16:
+		case 0x16: // Zellentür
 			if (!c.g8(g_flags + flag::CELL103_DOOR_CLOSED)) {
 				c.s8(g_leaveRoom, 1);
 				c.s8(g_room, room::R0E_CELL_103);
@@ -1794,8 +1795,8 @@ void Room0BAction(Ctx &c) {
 		break;
 	case verb::onItem(verb::USE_WITH):
 		switch (act) {
-		case 0x45E:
-		case 0x1336:
+		case 0x45E: // Hauptschlüssel + Zellentür
+		case 0x1336: // roter Schlüssel + Zellentür
 			if (c.g8(g_flags + flag::CELL101_DOOR_CLOSED)) {
 				c.callFar(22, 0x72B4, Args().w(0x6).w(0x1).w(0x5).p(codeStr(c, SEG, 0x2FF1)).w(0x5).w(0xA6).w(0xA7B).w(0x0).w(0x0).w(0x193).w(0x91).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
 				c.s8(g_flags + flag::CELL101_DOOR_CLOSED, 0);
@@ -1805,8 +1806,8 @@ void Room0BAction(Ctx &c) {
 				say({0x30EE}); // "Offene Türen aufschließen ? Nein soweit bin ich noch nicht."
 			}
 			break;
-		case 0x45F:
-		case 0x1337:
+		case 0x45F: // Hauptschlüssel + Zellentür
+		case 0x1337: // roter Schlüssel + Zellentür
 			if (c.g8(g_flags + flag::CELL102_DOOR_CLOSED)) {
 				c.callFar(22, 0x72B4, Args().w(0x6).w(0x1).w(0x5).p(codeStr(c, SEG, 0x2FF1)).w(0x5).w(0xA5).w(0xC2D1).w(0x0).w(0x0).w(0xC2).w(0x91).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
 				c.s8(g_flags + flag::CELL102_DOOR_CLOSED, 0);
@@ -1816,8 +1817,8 @@ void Room0BAction(Ctx &c) {
 				say({0x30EE}); // "Offene Türen aufschließen ? Nein soweit bin ich noch nicht."
 			}
 			break;
-		case 0x462:
-		case 0x133A:
+		case 0x462: // Hauptschlüssel + Zellentür
+		case 0x133A: // roter Schlüssel + Zellentür
 			if (c.g8(g_flags + flag::CELL103_DOOR_CLOSED)) {
 				c.callFar(22, 0x72B4, Args().w(0x6).w(0x1).w(0x8).p(codeStr(c, SEG, 0x2FF1)).w(0x5).w(0x9B).w(0x2F7D).w(0x0).w(0x0).w(0x134).w(0xAF).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
 				c.s8(g_flags + flag::CELL103_DOOR_CLOSED, 0);
@@ -1827,30 +1828,30 @@ void Room0BAction(Ctx &c) {
 				say({0x30EE}); // "Offene Türen aufschließen ? Nein soweit bin ich noch nicht."
 			}
 			break;
-		case 0x126E:
-		case 0x126F:
-		case 0x1272:
-		case 0x12D2:
-		case 0x12D3:
-		case 0x12D6:
-		case 0x139A:
-		case 0x139B:
-		case 0x139E:
-		case 0x13FE:
-		case 0x13FF:
-		case 0x1402:
-		case 0x1462:
-		case 0x1463:
-		case 0x1466:
-		case 0x14C6:
-		case 0x14C7:
-		case 0x14CA:
-		case 0x152A:
-		case 0x152B:
-		case 0x152E:
-		case 0x158E:
-		case 0x158F:
-		case 0x1592:
+		case 0x126E: // weißer Schlüssel + Zellentür
+		case 0x126F: // weißer Schlüssel + Zellentür
+		case 0x1272: // weißer Schlüssel + Zellentür
+		case 0x12D2: // grüner Schlüssel + Zellentür
+		case 0x12D3: // grüner Schlüssel + Zellentür
+		case 0x12D6: // grüner Schlüssel + Zellentür
+		case 0x139A: // gelber Schlüssel + Zellentür
+		case 0x139B: // gelber Schlüssel + Zellentür
+		case 0x139E: // gelber Schlüssel + Zellentür
+		case 0x13FE: // schwarzer Schlüssel + Zellentür
+		case 0x13FF: // schwarzer Schlüssel + Zellentür
+		case 0x1402: // schwarzer Schlüssel + Zellentür
+		case 0x1462: // oranger Schlüssel + Zellentür
+		case 0x1463: // oranger Schlüssel + Zellentür
+		case 0x1466: // oranger Schlüssel + Zellentür
+		case 0x14C6: // brauner Schlüssel + Zellentür
+		case 0x14C7: // brauner Schlüssel + Zellentür
+		case 0x14CA: // brauner Schlüssel + Zellentür
+		case 0x152A: // blauer Schlüssel + Zellentür
+		case 0x152B: // blauer Schlüssel + Zellentür
+		case 0x152E: // blauer Schlüssel + Zellentür
+		case 0x158E: // grauer Schlüssel + Zellentür
+		case 0x158F: // grauer Schlüssel + Zellentür
+		case 0x1592: // grauer Schlüssel + Zellentür
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x2FF1)).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 			say({0x30C3}); // "Hm. Dieser Schlüssel passt offenbar nicht."
 			break;
@@ -1870,22 +1871,22 @@ void Room0CAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Boden
 			say({0x0002, 0x001B, 0x0035}); // 
 			break;
-		case 0x13:
+		case 0x13: // Zellentür
 			say({0x004E, 0x0075}); // "Das ist mal eine richtige hübsche Tür."
 			break;
-		case 0x14:
+		case 0x14: // Wand
 			say({0x008C, 0x00AC}); // "Solide Wand - da werd` ich mich"
 			break;
-		case 0x15:
+		case 0x15: // Wand
 			say({0x00C4}); // "Granit reinsten Wassers..."
 			break;
-		case 0x16:
+		case 0x16: // Wand
 			say({0x00DF, 0x00F4}); // "Ein echtes Bollwerk."
 			break;
-		case 0x17:
+		case 0x17: // Pritsche
 			if (c.g8(g_flags + flag::ROOM0C_BUNK_BROKEN)) {
 				say({0x01F4, 0x0220}); // "Die ist den Weg alles Irdischen gegangen..."
 			} else {
@@ -1902,22 +1903,22 @@ void Room0CAction(Ctx &c) {
 				}
 			}
 			break;
-		case 0x18:
+		case 0x18: // Latte
 			say({0x0249, 0x026C}); // "Eine einzelne, brauchbare Latte..."
 			break;
-		case 0x19:
+		case 0x19: // Blechnapf
 			say({0x0293}); // "Das soll wohl die Verpflegung sein..."
 			break;
-		case 0x1A:
+		case 0x1A: // Löffel
 			say({0x02B9}); // "Ein Löffel zum löffeln von Brei."
 			break;
-		case 0x1B:
+		case 0x1B: // Blechnapf
 			say({0x02DA}); // "Der Napf ist leer..."
 			break;
-		case 0x1C:
+		case 0x1C: // Brei
 			say({0x02EF}); // "Kleebrigrr, kluumpigrr Rrreis..."
 			break;
-		case 0x1D:
+		case 0x1D: // Mauerstein / Loch
 			if (c.g8(g_flags + flag::ROOM0C_LOOSE_STONE_FOUND)) {
 				say({0x0310, 0x033B}); // "Sieh an ! Ein lockerer Mauerstein. Da wird"
 			} else {
@@ -1931,31 +1932,31 @@ void Room0CAction(Ctx &c) {
 		break;
 	case verb::TAKE:
 		switch (act) {
-		case 0x18:
+		case 0x18: // Latte
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x004D)).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1).w(item::PLANK).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			c.s8(g_flags + flag::HAS_PLANK, 1);
 			c.s8(g_flags + flag::ROOM0C_PLANK_ON_FLOOR, 0);
 			break;
-		case 0x19:
+		case 0x19: // Blechnapf
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x004D)).w(0x4).w(0x9B).w(0x2CCF).w(0x15A).w(0x121).w(0x9).w(0x1).w(item::TIN_BOWL_WITH_FOOD).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			c.s8(g_flags + flag::ROOM0C_FOOD_BOWL_DELIVERED, 0);
 			c.s8(g_flags + flag::HAS_TIN_BOWL, 1);
 			break;
-		case 0x1A:
+		case 0x1A: // Löffel
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x004D)).w(0x4).w(0x9F).w(0x3F7).w(0x1B3).w(0x139).w(0x9).w(0x1).w(item::SPOON).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			c.s8(g_flags + flag::HAS_SPOON, 1);
 			c.s8(g_flags + flag::ROOM0C_SPOON_ON_FLOOR, 0);
 			break;
-		case 0x1B:
+		case 0x1B: // Blechnapf
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x004D)).w(0x4).w(0x9F).w(0x2AB).w(0x1B0).w(0x14D).w(0x9).w(0x1).w(item::TIN_BOWL).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			c.s8(g_flags + flag::HAS_TIN_BOWL, 1);
 			c.s8(g_flags + flag::ROOM0C_BOWL_ON_FLOOR, 0);
 			break;
-		case 0x1C:
+		case 0x1C: // Brei
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x004D)).w(0x4).w(0x9F).w(0x4C2).w(0x1DA).w(0x140).w(0x9).w(0x1).w(item::PORRIDGE).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			c.s8(g_flags + flag::ROOM0C_PORRIDGE_ON_FLOOR, 0);
@@ -1967,7 +1968,7 @@ void Room0CAction(Ctx &c) {
 		break;
 	case verb::USE:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Pritsche
 			if (!c.g8(g_flags + flag::ROOM0C_BUNK_BROKEN)) {
 				say({0x0367, 0x0391}); // "Jetzt schlafen ? Jetzt, wo hier (ähem...)"
 			}
@@ -1978,7 +1979,7 @@ void Room0CAction(Ctx &c) {
 		break;
 	case verb::PRESS:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Pritsche
 			if (!c.g8(g_flags + flag::ROOM0C_BUNK_FOLDED_UP)) {
 				if (c.g8(g_flags + flag::ROOM0C_BUNK_MOVE_COUNT)) {
 					if (c.g8(g_flags + flag::ROOM0C_BUNK_MOVE_COUNT) != 2) {
@@ -2020,7 +2021,7 @@ void Room0CAction(Ctx &c) {
 		break;
 	case verb::SMASH:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Zellentür
 			if (c.g8(g_flags + flag::CELL101_DOOR_CLOSED)) {
 				say({0x03D6, 0x03F9, 0x041B, 0x0441, 0x0463}); // "Ich hab mal in einen Film gesehen,"
 			}
@@ -2031,7 +2032,7 @@ void Room0CAction(Ctx &c) {
 		break;
 	case verb::CLOSE:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Zellentür
 			c.callFar(22, 0x72B4, Args().w(0x6).w(0x2).w(0x4).p(codeStr(c, SEG, 0x004D)).w(0x5).w(0xA2).w(0xBEFA).w(0x0).w(0x0).w(0x16F).w(0xAA).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
 			c.s8(g_flags + flag::CELL101_DOOR_CLOSED, 1);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x12).w(0x5).w(0xA).w(0x1).w(0x1F).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x0485)).w(0x13).w(0x1).w(0x173).w(0xB8).w(0x1AB).w(0x129).w(0x1).w(0x18F).w(0x131).w(0x77)); // DefineHotspot "Zellentür"
@@ -2041,7 +2042,7 @@ void Room0CAction(Ctx &c) {
 		break;
 	case verb::PULL:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Pritsche
 			if (c.g8(g_flags + flag::ROOM0C_BUNK_FOLDED_UP)) {
 				if (c.g8(g_flags + flag::ROOM0C_BUNK_MOVE_COUNT) < 5) {
 					if (c.g8(g_flags + flag::ROOM0C_BUNK_MOVE_COUNT)) {
@@ -2093,9 +2094,9 @@ void Room0CAction(Ctx &c) {
 		break;
 	case verb::DESTROY:
 		switch (act) {
-		case 0x14:
-		case 0x15:
-		case 0x16:
+		case 0x14: // Wand
+		case 0x15: // Wand
+		case 0x16: // Wand
 			say({0x0495, 0x04C3}); // "Dazu bräuchte man mindestens einen Zerstörer."
 			break;
 		default:
@@ -2104,9 +2105,9 @@ void Room0CAction(Ctx &c) {
 		break;
 	case verb::ANNIHILATE:
 		switch (act) {
-		case 0x14:
-		case 0x15:
-		case 0x16:
+		case 0x14: // Wand
+		case 0x15: // Wand
+		case 0x16: // Wand
 			say({0x04EA, 0x0515}); // "Ich versuchs`s mal mit einem vernichtenden"
 			break;
 		default:
@@ -2115,9 +2116,9 @@ void Room0CAction(Ctx &c) {
 		break;
 	case verb::TEAR:
 		switch (act) {
-		case 0x14:
-		case 0x15:
-		case 0x16:
+		case 0x14: // Wand
+		case 0x15: // Wand
+		case 0x16: // Wand
 			say({0x053B, 0x0564, 0x058C}); // "Vom Aufreißen hab` ich schon mal gehört."
 			break;
 		default:
@@ -2126,7 +2127,7 @@ void Room0CAction(Ctx &c) {
 		break;
 	case verb::KNOCK_2:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Zellentür
 			if (c.g8(g_flags + flag::CELL101_DOOR_CLOSED)) {
 				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x004D)).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 				c.callFar(22, 0x941C, Args().w(0x1).w(0x9).w(0x1).w(0x0).w(0x0)); // SetHotspotState
@@ -2134,7 +2135,7 @@ void Room0CAction(Ctx &c) {
 				say({0x059F}); // "Der Etagenkellner hat heut` wohl frei..."
 			}
 			break;
-		case 0x14:
+		case 0x14: // Wand
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x004D)).w(0x8).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0xA).w(0x4).w(0x0).w(0x0)); // SetHotspotState
 			c.callFar(22, 0x941C, Args().w(0x2).w(0xA).w(0xB).w(0x0).w(0x0)); // SetHotspotState
@@ -2146,7 +2147,7 @@ void Room0CAction(Ctx &c) {
 				}
 			}
 			break;
-		case 0x15:
+		case 0x15: // Wand
 			if (c.g8(g_flags + flag::ROOM0C_FOOD_BOWL_DELIVERED)) {
 				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x004D)).w(0x8).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 				c.callFar(22, 0x941C, Args().w(0x1).w(0xA).w(0x4).w(0x0).w(0x0)); // SetHotspotState
@@ -2217,7 +2218,7 @@ void Room0CAction(Ctx &c) {
 				}
 			}
 			break;
-		case 0x16:
+		case 0x16: // Wand
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x004D)).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0xA).w(0x1).w(0x0).w(0x0)); // SetHotspotState
 			c.callFar(22, 0x941C, Args().w(0x2).w(0xA).w(0x6).w(0x0).w(0x0)); // SetHotspotState
@@ -2235,7 +2236,7 @@ void Room0CAction(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Zellentür
 			if (!c.g8(g_flags + flag::CELL101_DOOR_CLOSED)) {
 				c.s8(g_leaveRoom, 1);
 				c.s8(g_room, room::R0B_PRISON_CORRIDOR_FRONT);
@@ -2245,8 +2246,8 @@ void Room0CAction(Ctx &c) {
 		break;
 	case verb::onItem(verb::USE_WITH):
 		switch (act) {
-		case 0x45F:
-		case 0x1337:
+		case 0x45F: // Hauptschlüssel + Zellentür
+		case 0x1337: // roter Schlüssel + Zellentür
 			if (c.g8(g_flags + flag::CELL101_DOOR_CLOSED)) {
 				say({0x077B, 0x0785}); // "Na bitte."
 				c.callFar(22, 0x72B4, Args().w(0x6).w(0x1).w(0x5).p(codeStr(c, SEG, 0x004D)).w(0x5).w(0xA2).w(0xBEFA).w(0x0).w(0x0).w(0x16F).w(0xAA).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
@@ -2257,10 +2258,10 @@ void Room0CAction(Ctx &c) {
 				say({0x079E}); // "Offene Türen aufschließen ? Nein soweit bin ich noch nicht."
 			}
 			break;
-		case 0x526:
+		case 0x526: // Blechnapf + Boden
 			say({0x0730, 0x074E}); // "Der Boden ist hier steinhart."
 			break;
-		case 0x5F9:
+		case 0x5F9: // Löffel + Mauerstein / Loch
 			if (c.g8(g_flags + flag::ROOM0C_LOOSE_STONE_FOUND)) {
 				if (c.g8(g_flags + flag::ROOM0C_PORRIDGE_ON_FLOOR)) {
 					say({0x07DA, 0x0809}); // "Ich sollte vorher das Zeug vom Boden aufheben."
@@ -2282,14 +2283,14 @@ void Room0CAction(Ctx &c) {
 				}
 			}
 			break;
-		case 0x126F:
-		case 0x12D3:
-		case 0x139B:
-		case 0x13FF:
-		case 0x1463:
-		case 0x14C7:
-		case 0x152B:
-		case 0x158F:
+		case 0x126F: // weißer Schlüssel + Zellentür
+		case 0x12D3: // grüner Schlüssel + Zellentür
+		case 0x139B: // gelber Schlüssel + Zellentür
+		case 0x13FF: // schwarzer Schlüssel + Zellentür
+		case 0x1463: // oranger Schlüssel + Zellentür
+		case 0x14C7: // brauner Schlüssel + Zellentür
+		case 0x152B: // blauer Schlüssel + Zellentür
+		case 0x158F: // grauer Schlüssel + Zellentür
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x004D)).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 			say({0x0705}); // "Hm. Dieser Schlüssel passt offenbar nicht."
 			break;
@@ -2299,11 +2300,11 @@ void Room0CAction(Ctx &c) {
 		break;
 	case verb::onItem(verb::THROW_AT):
 		switch (act) {
-		case 0x3FC:
-		case 0x3FE:
+		case 0x3FC: // Blechnapf + Wand
+		case 0x3FE: // Blechnapf + Wand
 			say({0x06C0, 0x06DC}); // "Gute Idee, aber ich glaube,"
 			break;
-		case 0x3FD:
+		case 0x3FD: // Blechnapf + Wand
 			c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x398).w(0xEBE9).w(0x0).w(0x1).w(0x1).w(0x1B0).w(0x139).w(0x9).w(0x9B).w(0x37ED).w(0x0).w(0xFFFF).w(0xA).w(0x1)); // SeqSetup1
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x8).w(0x3A).w(0x0).w(0x0)); // SetHotspotState
 			c.callFar(22, 0x018C, Args().w(0x18C).w(0x158).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqHeroExit
@@ -2333,7 +2334,7 @@ void Room0DAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Boden
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -2347,7 +2348,7 @@ void Room0DAction(Ctx &c) {
 				say({0x24C6}); // "Ein Boden aus gestampfter Erde."
 			}
 			break;
-		case 0x13:
+		case 0x13: // Zellentür
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -2361,7 +2362,7 @@ void Room0DAction(Ctx &c) {
 				say({0x24E7, 0x2507}); // "Das einzige, was hier von guter"
 			}
 			break;
-		case 0x14:
+		case 0x14: // Wand
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -2375,7 +2376,7 @@ void Room0DAction(Ctx &c) {
 				say({0x2527}); // "Solide Wand - zu hart für meine dritten Zähne..."
 			}
 			break;
-		case 0x15:
+		case 0x15: // Wand
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -2389,7 +2390,7 @@ void Room0DAction(Ctx &c) {
 				say({0x2558}); // "Granit reinsten Wassers..."
 			}
 			break;
-		case 0x16:
+		case 0x16: // Wand
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -2403,7 +2404,7 @@ void Room0DAction(Ctx &c) {
 				say({0x2573, 0x2588}); // "Ein echtes Bollwerk."
 			}
 			break;
-		case 0x17:
+		case 0x17: // Pritsche
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -2417,7 +2418,7 @@ void Room0DAction(Ctx &c) {
 				say({0x259F}); // "Noch so eine ungemütliche Pritsche..."
 			}
 			break;
-		case 0x18:
+		case 0x18: // Fenster
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -2448,7 +2449,7 @@ void Room0DAction(Ctx &c) {
 		break;
 	case verb::USE:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Pritsche
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -2479,7 +2480,7 @@ void Room0DAction(Ctx &c) {
 		break;
 	case verb::PRESS:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Pritsche
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -2525,7 +2526,7 @@ void Room0DAction(Ctx &c) {
 		break;
 	case verb::SMASH:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Zellentür
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -2562,7 +2563,7 @@ void Room0DAction(Ctx &c) {
 		break;
 	case verb::CLOSE:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Zellentür
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -2597,7 +2598,7 @@ void Room0DAction(Ctx &c) {
 		break;
 	case verb::PULL:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Pritsche
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -2643,9 +2644,9 @@ void Room0DAction(Ctx &c) {
 		break;
 	case verb::DESTROY:
 		switch (act) {
-		case 0x14:
-		case 0x15:
-		case 0x16:
+		case 0x14: // Wand
+		case 0x15: // Wand
+		case 0x16: // Wand
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -2676,9 +2677,9 @@ void Room0DAction(Ctx &c) {
 		break;
 	case verb::ANNIHILATE:
 		switch (act) {
-		case 0x14:
-		case 0x15:
-		case 0x16:
+		case 0x14: // Wand
+		case 0x15: // Wand
+		case 0x16: // Wand
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -2709,9 +2710,9 @@ void Room0DAction(Ctx &c) {
 		break;
 	case verb::TEAR:
 		switch (act) {
-		case 0x14:
-		case 0x15:
-		case 0x16:
+		case 0x14: // Wand
+		case 0x15: // Wand
+		case 0x16: // Wand
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -2742,7 +2743,7 @@ void Room0DAction(Ctx &c) {
 		break;
 	case verb::KNOCK_2:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Zellentür
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -2771,7 +2772,7 @@ void Room0DAction(Ctx &c) {
 				}
 			}
 			break;
-		case 0x14:
+		case 0x14: // Wand
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -2794,7 +2795,7 @@ void Room0DAction(Ctx &c) {
 				say({0x272C}); // "Hört sich ziemlich solide an."
 			}
 			break;
-		case 0x15:
+		case 0x15: // Wand
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -2817,7 +2818,7 @@ void Room0DAction(Ctx &c) {
 				say({0x274A}); // "Hallooo...? Jemand zuhause ?"
 			}
 			break;
-		case 0x16:
+		case 0x16: // Wand
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -2857,7 +2858,7 @@ void Room0DAction(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Zellentür
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
 				if (c.g8(g_hotspotStateIdx + 1)) {
 					if (!c.g8(g_flags + flag::CELL102_DOOR_CLOSED)) {
@@ -2890,8 +2891,8 @@ void Room0DAction(Ctx &c) {
 		break;
 	case verb::onItem(verb::USE_WITH):
 		switch (act) {
-		case 0x45F:
-		case 0x1337:
+		case 0x45F: // Hauptschlüssel + Zellentür
+		case 0x1337: // roter Schlüssel + Zellentür
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -2929,7 +2930,7 @@ void Room0DAction(Ctx &c) {
 				}
 			}
 			break;
-		case 0x526:
+		case 0x526: // Blechnapf + Boden
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -2943,14 +2944,14 @@ void Room0DAction(Ctx &c) {
 				say({0x27B6, 0x27D4}); // "Der Boden ist hier steinhart."
 			}
 			break;
-		case 0x126F:
-		case 0x12D3:
-		case 0x139B:
-		case 0x13FF:
-		case 0x1463:
-		case 0x14C7:
-		case 0x152B:
-		case 0x158F:
+		case 0x126F: // weißer Schlüssel + Zellentür
+		case 0x12D3: // grüner Schlüssel + Zellentür
+		case 0x139B: // gelber Schlüssel + Zellentür
+		case 0x13FF: // schwarzer Schlüssel + Zellentür
+		case 0x1463: // oranger Schlüssel + Zellentür
+		case 0x14C7: // brauner Schlüssel + Zellentür
+		case 0x152B: // blauer Schlüssel + Zellentür
+		case 0x158F: // grauer Schlüssel + Zellentür
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
 				c.s8(g_hotspotStateIdx + 1, (uint8_t)(c.g8(g_hotspotStateIdx + 1) - 1));
 				if (c.g8(g_hotspotStateIdx + 1)) {
@@ -3005,25 +3006,25 @@ void Room0EAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Boden
 			say({0x17E2, 0x17F5}); // "Gestampfte Erde..."
 			break;
-		case 0x13:
+		case 0x13: // Zellentür
 			say({0x1814}); // "Solide Handwerksarbeit..."
 			break;
-		case 0x14:
+		case 0x14: // Wand
 			say({0x182E, 0x184E}); // "Solide Wand - ob man wenigstens"
 			break;
-		case 0x15:
+		case 0x15: // Wand
 			say({0x1865}); // "Bester Höhlenwelt-Fels..."
 			break;
-		case 0x16:
+		case 0x16: // Wand
 			say({0x187F, 0x1899}); // "Wer hier mal festsitzt..."
 			break;
-		case 0x17:
+		case 0x17: // Pritsche
 			say({0x18B8}); // "Die Pritschen sind hier alle gleich."
 			break;
-		case 0x18:
+		case 0x18: // noch mehr Boden
 			say({0x18DD}); // "Hm... was ist denn da los...?"
 			break;
 		default:
@@ -3032,7 +3033,7 @@ void Room0EAction(Ctx &c) {
 		break;
 	case verb::USE:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Pritsche
 			say({0x18FB}); // "Nein, Nein. Ich bin überhaupt nicht müde."
 			break;
 		default:
@@ -3041,7 +3042,7 @@ void Room0EAction(Ctx &c) {
 		break;
 	case verb::PRESS:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Pritsche
 			if (!c.g8(g_flags + flag::ROOM0E_BUNK_FOLDED_UP)) {
 				c.s8(g_flags + flag::ROOM0E_BUNK_FOLDED_UP, 1);
 				c.callFar(22, 0x72B4, Args().w(0x6).w(0x1).w(0x4).p(codeStr(c, SEG, 0x1813)).w(0x4).w(0xA0).w(0xD0D4).w(0x0).w(0x0).w(0x3A).w(0x107).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
@@ -3065,7 +3066,7 @@ void Room0EAction(Ctx &c) {
 		break;
 	case verb::SMASH:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Zellentür
 			if (c.g8(g_flags + flag::CELL103_DOOR_CLOSED)) {
 				say({0x1949, 0x1957}); // "Lieber nicht."
 			}
@@ -3076,7 +3077,7 @@ void Room0EAction(Ctx &c) {
 		break;
 	case verb::CLOSE:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Zellentür
 			c.callFar(22, 0x72B4, Args().w(0x6).w(0x2).w(0x4).p(codeStr(c, SEG, 0x1813)).w(0x5).w(0xA2).w(0xBEFA).w(0x0).w(0x0).w(0x16F).w(0xAA).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
 			c.s8(g_flags + flag::CELL103_DOOR_CLOSED, 1);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x12).w(0x5).w(0xA).w(0x1).w(0x1F).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x1979)).w(0x13).w(0x1).w(0x173).w(0xB8).w(0x1AB).w(0x129).w(0x1).w(0x18F).w(0x131).w(0x77)); // DefineHotspot "Zellentür"
@@ -3086,7 +3087,7 @@ void Room0EAction(Ctx &c) {
 		break;
 	case verb::PULL:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Pritsche
 			if (c.g8(g_flags + flag::ROOM0E_BUNK_FOLDED_UP)) {
 				c.s8(g_flags + flag::ROOM0E_BUNK_FOLDED_UP, 0);
 				c.callFar(22, 0x72B4, Args().w(0x6).w(0x2).w(0x3).p(codeStr(c, SEG, 0x1813)).w(0x5).w(0xA0).w(0xD0D4).w(0x0).w(0x0).w(0x3A).w(0x107).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
@@ -3104,9 +3105,9 @@ void Room0EAction(Ctx &c) {
 		break;
 	case verb::DESTROY:
 		switch (act) {
-		case 0x14:
-		case 0x15:
-		case 0x16:
+		case 0x14: // Wand
+		case 0x15: // Wand
+		case 0x16: // Wand
 			say({0x1983, 0x19B1}); // "Dazu bräuchte man mindestens einen Zerstörer."
 			break;
 		default:
@@ -3115,9 +3116,9 @@ void Room0EAction(Ctx &c) {
 		break;
 	case verb::ANNIHILATE:
 		switch (act) {
-		case 0x14:
-		case 0x15:
-		case 0x16:
+		case 0x14: // Wand
+		case 0x15: // Wand
+		case 0x16: // Wand
 			say({0x19D8, 0x1A03}); // "Ich versuchs`s mal mit einem vernichtenden"
 			break;
 		default:
@@ -3126,9 +3127,9 @@ void Room0EAction(Ctx &c) {
 		break;
 	case verb::TEAR:
 		switch (act) {
-		case 0x14:
-		case 0x15:
-		case 0x16:
+		case 0x14: // Wand
+		case 0x15: // Wand
+		case 0x16: // Wand
 			say({0x1A29, 0x1A52, 0x1A7A}); // "Vom Aufreißen hab` ich schon mal gehört."
 			break;
 		default:
@@ -3137,7 +3138,7 @@ void Room0EAction(Ctx &c) {
 		break;
 	case verb::KNOCK_2:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Zellentür
 			if (c.g8(g_flags + flag::CELL103_DOOR_CLOSED)) {
 				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x1813)).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 				c.callFar(22, 0x941C, Args().w(0x1).w(0x4).w(0x1).w(0x0).w(0x0)); // SetHotspotState
@@ -3145,19 +3146,19 @@ void Room0EAction(Ctx &c) {
 				say({0x1A8D}); // "Klopffestigkeit... 98 Oktan."
 			}
 			break;
-		case 0x14:
+		case 0x14: // Wand
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x1813)).w(0x8).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x5).w(0x4).w(0x0).w(0x0)); // SetHotspotState
 			c.callFar(22, 0x941C, Args().w(0x2).w(0x5).w(0xB).w(0x0).w(0x0)); // SetHotspotState
 			say({0x1AAA}); // "Klingt wie Fels."
 			break;
-		case 0x15:
+		case 0x15: // Wand
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x1813)).w(0x8).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x5).w(0x4).w(0x0).w(0x0)); // SetHotspotState
 			c.callFar(22, 0x941C, Args().w(0x2).w(0x5).w(0xB).w(0x0).w(0x0)); // SetHotspotState
 			say({0x1ABB}); // "Wie kann man nur so zugemauert sein ?"
 			break;
-		case 0x16:
+		case 0x16: // Wand
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x1813)).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x5).w(0x1).w(0x0).w(0x0)); // SetHotspotState
 			c.callFar(22, 0x941C, Args().w(0x2).w(0x5).w(0x6).w(0x0).w(0x0)); // SetHotspotState
@@ -3169,13 +3170,13 @@ void Room0EAction(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Zellentür
 			if (!c.g8(g_flags + flag::CELL103_DOOR_CLOSED)) {
 				c.s8(g_leaveRoom, 1);
 				c.s8(g_room, room::R0B_PRISON_CORRIDOR_FRONT);
 			}
 			break;
-		case 0x19:
+		case 0x19: // Geheimgang
 			c.callFar(22, 0x0003, Args().w(0x4F).w(0xAE).w(0x3DF).w(0xB83F).w(0x0).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R11_CELL_201);
@@ -3184,8 +3185,8 @@ void Room0EAction(Ctx &c) {
 		break;
 	case verb::onItem(verb::USE_WITH):
 		switch (act) {
-		case 0x45F:
-		case 0x1337:
+		case 0x45F: // Hauptschlüssel + Zellentür
+		case 0x1337: // roter Schlüssel + Zellentür
 			if (c.g8(g_flags + flag::CELL103_DOOR_CLOSED)) {
 				say({0x1B7B, 0x1B84}); // "Pssst..."
 				c.callFar(22, 0x72B4, Args().w(0x6).w(0x1).w(0x5).p(codeStr(c, SEG, 0x1813)).w(0x5).w(0xA2).w(0xBEFA).w(0x0).w(0x0).w(0x16F).w(0xAA).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
@@ -3196,10 +3197,10 @@ void Room0EAction(Ctx &c) {
 				say({0x1BA8}); // "Offene Türen aufschließen ? Nein soweit bin ich noch nicht."
 			}
 			break;
-		case 0x526:
+		case 0x526: // Blechnapf + Boden
 			say({0x1B05, 0x1B23}); // "Der Boden ist hier steinhart."
 			break;
-		case 0x52C:
+		case 0x52C: // Blechnapf + noch mehr Boden
 			c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x39D).w(0x492F).w(0x0).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x6).w(0x64).w(0x0).w(0x0)); // SetHotspotState
 			c.callFar(22, 0x941C, Args().w(0x2).w(0x7).w(0x78).w(0x0).w(0x0)); // SetHotspotState
@@ -3209,14 +3210,14 @@ void Room0EAction(Ctx &c) {
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R10_SECRET_PASSAGE);
 			break;
-		case 0x126F:
-		case 0x12D3:
-		case 0x139B:
-		case 0x13FF:
-		case 0x1463:
-		case 0x14C7:
-		case 0x152B:
-		case 0x158F:
+		case 0x126F: // weißer Schlüssel + Zellentür
+		case 0x12D3: // grüner Schlüssel + Zellentür
+		case 0x139B: // gelber Schlüssel + Zellentür
+		case 0x13FF: // schwarzer Schlüssel + Zellentür
+		case 0x1463: // oranger Schlüssel + Zellentür
+		case 0x14C7: // brauner Schlüssel + Zellentür
+		case 0x152B: // blauer Schlüssel + Zellentür
+		case 0x158F: // grauer Schlüssel + Zellentür
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x1813)).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 			say({0x1B50}); // "Hm. Dieser Schlüssel passt offenbar nicht."
 			break;
@@ -3236,13 +3237,13 @@ void Room10Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Geheimgang
 			say({0x3C85, 0x3CA7}); // "Ein uralter, geheimer Geheimgang."
 			break;
-		case 0x13:
+		case 0x13: // Zelle 103
 			say({0x3CB7}); // "Da geht`s zurück nach Zelle 103..."
 			break;
-		case 0x14:
+		case 0x14: // Ende des Geheimgangs
 			if (c.g8(g_flags + flag::SECRET_PASSAGE_TO_CELL201_KNOWN)) {
 				say({0x3CDA}); // "Da geht`s nach Zelle 201."
 			} else {
@@ -3253,12 +3254,12 @@ void Room10Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Zelle 103
 			c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x3A3).w(0x90DC).w(0x0).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R0E_CELL_103);
 			break;
-		case 0x14:
+		case 0x14: // Ende des Geheimgangs
 			c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x39E).w(0xE2B0).w(0x0).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R11_CELL_201);
@@ -3279,22 +3280,22 @@ void Room11Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Boden
 			say({0x07BF, 0x07D2}); // "Gestampfte Erde..."
 			break;
-		case 0x13:
+		case 0x13: // Zellentür
 			say({0x07F1}); // "Solide Handwerksarbeit..."
 			break;
-		case 0x14:
+		case 0x14: // Wand
 			say({0x080B, 0x082B}); // "Solide Wand - ob man wenigstens"
 			break;
-		case 0x15:
+		case 0x15: // Wand
 			say({0x0842}); // "Bester Höhlenwelt-Fels..."
 			break;
-		case 0x16:
+		case 0x16: // Wand
 			say({0x085C, 0x0876}); // "Wer hier mal festsitzt..."
 			break;
-		case 0x17:
+		case 0x17: // Pritsche
 			say({0x0895}); // "Die Pritschen sind hier alle gleich."
 			break;
 		default:
@@ -3303,7 +3304,7 @@ void Room11Action(Ctx &c) {
 		break;
 	case verb::USE:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Pritsche
 			say({0x08BA}); // "Für ein Nickerchen fehlt mir leider die Zeit."
 			break;
 		default:
@@ -3312,7 +3313,7 @@ void Room11Action(Ctx &c) {
 		break;
 	case verb::PRESS:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Pritsche
 			if (!c.g8(g_flags + flag::ROOM11_BUNK_FOLDED_UP)) {
 				c.s8(g_flags + flag::ROOM11_BUNK_FOLDED_UP, 1);
 				c.callFar(22, 0x72B4, Args().w(0x6).w(0x1).w(0x4).p(codeStr(c, SEG, 0x07F0)).w(0x4).w(0xA1).w(0x35EE).w(0x0).w(0x0).w(0x1C6).w(0x108).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
@@ -3328,7 +3329,7 @@ void Room11Action(Ctx &c) {
 		break;
 	case verb::CLOSE:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Zellentür
 			c.callFar(22, 0x72B4, Args().w(0x6).w(0x2).w(0x4).p(codeStr(c, SEG, 0x07F0)).w(0x5).w(0xA4).w(0x2475).w(0x0).w(0x0).w(0xC4).w(0xAA).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
 			c.s8(g_flags + flag::CELL201_DOOR_CLOSED, 1);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x12).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x08FC)).w(0x13).w(0x1).w(0xD3).w(0xAE).w(0x110).w(0x12B).w(0x1).w(0xEF).w(0x12E).w(0x77)); // DefineHotspot "Zellentür"
@@ -3338,7 +3339,7 @@ void Room11Action(Ctx &c) {
 		break;
 	case verb::PULL:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Pritsche
 			if (c.g8(g_flags + flag::ROOM11_BUNK_FOLDED_UP)) {
 				c.s8(g_flags + flag::ROOM11_BUNK_FOLDED_UP, 0);
 				c.callFar(22, 0x72B4, Args().w(0x6).w(0x2).w(0x3).p(codeStr(c, SEG, 0x07F0)).w(0x5).w(0xA1).w(0x35EE).w(0x0).w(0x0).w(0x1C6).w(0x108).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
@@ -3354,19 +3355,19 @@ void Room11Action(Ctx &c) {
 		break;
 	case verb::KNOCK_2:
 		switch (act) {
-		case 0x14:
+		case 0x14: // Wand
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x07F0)).w(0x8).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x4).w(0x4).w(0x0).w(0x0)); // SetHotspotState
 			c.callFar(22, 0x941C, Args().w(0x2).w(0x4).w(0xB).w(0x0).w(0x0)); // SetHotspotState
 			say({0x0906}); // "Aua. Ziemlich hart, das Zeug."
 			break;
-		case 0x15:
+		case 0x15: // Wand
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x07F0)).w(0x8).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x4).w(0x4).w(0x0).w(0x0)); // SetHotspotState
 			c.callFar(22, 0x941C, Args().w(0x2).w(0x4).w(0xB).w(0x0).w(0x0)); // SetHotspotState
 			say({0x0924}); // "Hier führt auch kein Geheimgang weiter."
 			break;
-		case 0x16:
+		case 0x16: // Wand
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x07F0)).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x4).w(0x1).w(0x0).w(0x0)); // SetHotspotState
 			c.callFar(22, 0x941C, Args().w(0x2).w(0x4).w(0x6).w(0x0).w(0x0)); // SetHotspotState
@@ -3378,7 +3379,7 @@ void Room11Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Zellentür
 			if (!c.g8(g_flags + flag::CELL201_DOOR_CLOSED)) {
 				if (c.g8(g_flags + flag::ROOM3C_REACHED)) {
 					c.s8(g_leaveRoom, 1);
@@ -3389,7 +3390,7 @@ void Room11Action(Ctx &c) {
 				}
 			}
 			break;
-		case 0x18:
+		case 0x18: // Geheimgang
 			c.callFar(22, 0x0003, Args().w(0x162).w(0xC8).w(0x3E0).w(0xB3E2).w(0x0).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R0E_CELL_103);
@@ -3398,8 +3399,8 @@ void Room11Action(Ctx &c) {
 		break;
 	case verb::onItem(verb::USE_WITH):
 		switch (act) {
-		case 0x45F:
-		case 0x14C7:
+		case 0x45F: // Hauptschlüssel + Zellentür
+		case 0x14C7: // brauner Schlüssel + Zellentür
 			if (c.g8(g_flags + flag::CELL201_DOOR_CLOSED)) {
 				say({0x09D7, 0x09E0}); // "Pssst..."
 				c.callFar(22, 0x72B4, Args().w(0x6).w(0x1).w(0x5).p(codeStr(c, SEG, 0x07F0)).w(0x5).w(0xA4).w(0x2475).w(0x0).w(0x0).w(0xC4).w(0xAA).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
@@ -3410,17 +3411,17 @@ void Room11Action(Ctx &c) {
 				say({0x09FD}); // "Offene Türen aufschließen ? Nein soweit bin ich noch nicht."
 			}
 			break;
-		case 0x526:
+		case 0x526: // Blechnapf + Boden
 			say({0x098C, 0x09AA}); // "Der Boden ist hier steinhart."
 			break;
-		case 0x126F:
-		case 0x12D3:
-		case 0x1337:
-		case 0x139B:
-		case 0x13FF:
-		case 0x1463:
-		case 0x152B:
-		case 0x158F:
+		case 0x126F: // weißer Schlüssel + Zellentür
+		case 0x12D3: // grüner Schlüssel + Zellentür
+		case 0x1337: // roter Schlüssel + Zellentür
+		case 0x139B: // gelber Schlüssel + Zellentür
+		case 0x13FF: // schwarzer Schlüssel + Zellentür
+		case 0x1463: // oranger Schlüssel + Zellentür
+		case 0x152B: // blauer Schlüssel + Zellentür
+		case 0x158F: // grauer Schlüssel + Zellentür
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x07F0)).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 			say({0x0961}); // "Hm. Dieser Schlüssel passt offenbar nicht."
 			break;
@@ -3441,13 +3442,13 @@ void Room14Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Zellentür
 			say({0x29CA}); // "Zelle 202... Ob da auch jemand drin schmort ?"
 			break;
-		case 0x13:
+		case 0x13: // Zellentür
 			say({0x29F9}); // "Noch eine Tür... Zelle 203."
 			break;
-		case 0x16:
+		case 0x16: // Ausgangstür
 			say({0x2A15}); // "Das muß der hintere Ausgang sein."
 			break;
 		default:
@@ -3456,19 +3457,19 @@ void Room14Action(Ctx &c) {
 		break;
 	case verb::CLOSE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Zellentür
 			c.callFar(22, 0x72B4, Args().w(0x6).w(0x2).w(0x5).p(codeStr(c, SEG, 0x29F8)).w(0x5).w(0xA6).w(0x65D7).w(0x0).w(0x0).w(0x16A).w(0xAD).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
 			c.s8(g_flags + flag::CELL202_DOOR_CLOSED, 1);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x2A37)).w(0x12).w(0x1).w(0x16B).w(0xB0).w(0x17D).w(0xFE).w(0x1).w(0x160).w(0xF7).w(0x11)); // DefineHotspot "Zellentür"
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x2).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			break;
-		case 0x13:
+		case 0x13: // Zellentür
 			c.callFar(22, 0x72B4, Args().w(0x6).w(0x2).w(0x5).p(codeStr(c, SEG, 0x29F8)).w(0x5).w(0xA5).w(0xC2D1).w(0x0).w(0x0).w(0xC2).w(0x91).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
 			c.s8(g_flags + flag::CELL203_DOOR_CLOSED, 1);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x2A37)).w(0x13).w(0x1).w(0xC7).w(0x94).w(0xEA).w(0x131).w(0x1).w(0xEB).w(0x133).w(0x66)); // DefineHotspot "Zellentür"
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x2).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			break;
-		case 0x16:
+		case 0x16: // Ausgangstür
 			c.callFar(22, 0x72B4, Args().w(0x6).w(0x2).w(0x7).p(codeStr(c, SEG, 0x29F8)).w(0x5).w(0x9B).w(0x2F7D).w(0x0).w(0x0).w(0x134).w(0xAF).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
 			c.s8(g_flags + flag::BLOCK2_EXIT_DOOR_CLOSED, 1);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x2A41)).w(0x16).w(0x1).w(0x136).w(0xB2).w(0x148).w(0xD7).w(0x1).w(0x13D).w(0xD8).w(0x77)); // DefineHotspot "Ausgangstür"
@@ -3478,19 +3479,19 @@ void Room14Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Zellentür
 			if (!c.g8(g_flags + flag::CELL202_DOOR_CLOSED)) {
 				c.s8(g_leaveRoom, 1);
 				c.s8(g_room, room::R12_CELL_202);
 			}
 			break;
-		case 0x13:
+		case 0x13: // Zellentür
 			if (!c.g8(g_flags + flag::CELL203_DOOR_CLOSED)) {
 				c.s8(g_leaveRoom, 1);
 				c.s8(g_room, room::R13_CELL_203);
 			}
 			break;
-		case 0x14:
+		case 0x14: // Gang / Zelle 201
 			if (c.g8(g_flags + flag::ROOM3C_REACHED)) {
 				c.s8(g_leaveRoom, 1);
 				c.s8(g_room, room::R0F_PRISON_CORRIDOR_GUARD);
@@ -3499,7 +3500,7 @@ void Room14Action(Ctx &c) {
 				c.s8(g_room, room::R11_CELL_201);
 			}
 			break;
-		case 0x16:
+		case 0x16: // Ausgangstür
 			if (!c.g8(g_flags + flag::BLOCK2_EXIT_DOOR_CLOSED)) {
 				c.s8(g_leaveRoom, 1);
 				c.s8(g_room, room::R16_BARRACKS_YARD);
@@ -3509,8 +3510,8 @@ void Room14Action(Ctx &c) {
 		break;
 	case verb::onItem(verb::USE_WITH):
 		switch (act) {
-		case 0x45E:
-		case 0x14C6:
+		case 0x45E: // Hauptschlüssel + Zellentür
+		case 0x14C6: // brauner Schlüssel + Zellentür
 			if (c.g8(g_flags + flag::CELL202_DOOR_CLOSED)) {
 				c.callFar(22, 0x72B4, Args().w(0x6).w(0x1).w(0x5).p(codeStr(c, SEG, 0x29F8)).w(0x5).w(0xA6).w(0x65D7).w(0x0).w(0x0).w(0x16A).w(0xAD).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
 				c.s8(g_flags + flag::CELL202_DOOR_CLOSED, 0);
@@ -3520,8 +3521,8 @@ void Room14Action(Ctx &c) {
 				say({0x2A78}); // "Offene Türen aufschließen ? Nein soweit bin ich noch nicht."
 			}
 			break;
-		case 0x45F:
-		case 0x14C7:
+		case 0x45F: // Hauptschlüssel + Zellentür
+		case 0x14C7: // brauner Schlüssel + Zellentür
 			if (c.g8(g_flags + flag::CELL203_DOOR_CLOSED)) {
 				c.callFar(22, 0x72B4, Args().w(0x6).w(0x1).w(0x5).p(codeStr(c, SEG, 0x29F8)).w(0x5).w(0xA5).w(0xC2D1).w(0x0).w(0x0).w(0xC2).w(0x91).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
 				c.s8(g_flags + flag::CELL203_DOOR_CLOSED, 0);
@@ -3531,8 +3532,8 @@ void Room14Action(Ctx &c) {
 				say({0x2A78}); // "Offene Türen aufschließen ? Nein soweit bin ich noch nicht."
 			}
 			break;
-		case 0x462:
-		case 0x152E:
+		case 0x462: // Hauptschlüssel + Ausgangstür
+		case 0x152E: // blauer Schlüssel + Ausgangstür
 			if (c.g8(g_flags + flag::BLOCK2_EXIT_DOOR_CLOSED)) {
 				if (c.g8(g_flags + flag::HELLAMI_CELL_NOT_VISITED)) {
 					say({0x2AB4, 0x2AD6, 0x2AF1}); // "Hatte ich da nicht einer hübschen"
@@ -3546,30 +3547,30 @@ void Room14Action(Ctx &c) {
 				say({0x2A78}); // "Offene Türen aufschließen ? Nein soweit bin ich noch nicht."
 			}
 			break;
-		case 0x126E:
-		case 0x126F:
-		case 0x1272:
-		case 0x12D2:
-		case 0x12D3:
-		case 0x12D6:
-		case 0x1336:
-		case 0x1337:
-		case 0x133A:
-		case 0x139A:
-		case 0x139B:
-		case 0x139E:
-		case 0x13FE:
-		case 0x13FF:
-		case 0x1402:
-		case 0x1462:
-		case 0x1463:
-		case 0x1466:
-		case 0x14CA:
-		case 0x152A:
-		case 0x152B:
-		case 0x158E:
-		case 0x158F:
-		case 0x1592:
+		case 0x126E: // weißer Schlüssel + Zellentür
+		case 0x126F: // weißer Schlüssel + Zellentür
+		case 0x1272: // weißer Schlüssel + Ausgangstür
+		case 0x12D2: // grüner Schlüssel + Zellentür
+		case 0x12D3: // grüner Schlüssel + Zellentür
+		case 0x12D6: // grüner Schlüssel + Ausgangstür
+		case 0x1336: // roter Schlüssel + Zellentür
+		case 0x1337: // roter Schlüssel + Zellentür
+		case 0x133A: // roter Schlüssel + Ausgangstür
+		case 0x139A: // gelber Schlüssel + Zellentür
+		case 0x139B: // gelber Schlüssel + Zellentür
+		case 0x139E: // gelber Schlüssel + Ausgangstür
+		case 0x13FE: // schwarzer Schlüssel + Zellentür
+		case 0x13FF: // schwarzer Schlüssel + Zellentür
+		case 0x1402: // schwarzer Schlüssel + Ausgangstür
+		case 0x1462: // oranger Schlüssel + Zellentür
+		case 0x1463: // oranger Schlüssel + Zellentür
+		case 0x1466: // oranger Schlüssel + Ausgangstür
+		case 0x14CA: // brauner Schlüssel + Ausgangstür
+		case 0x152A: // blauer Schlüssel + Zellentür
+		case 0x152B: // blauer Schlüssel + Zellentür
+		case 0x158E: // grauer Schlüssel + Zellentür
+		case 0x158F: // grauer Schlüssel + Zellentür
+		case 0x1592: // grauer Schlüssel + Ausgangstür
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x29F8)).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 			say({0x2A4D}); // "Hm. Dieser Schlüssel passt offenbar nicht."
 			break;
@@ -3590,7 +3591,7 @@ void Room15Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Wächter / Mann
 			if (c.g8(g_flags + flag::ROOM15_SLEEPING_GUARD_NOTICED)) {
 				say({0x25C3, 0x25E6}); // "Der Bursche schläft wie ein Stein."
 			} else {
@@ -3599,10 +3600,10 @@ void Room15Action(Ctx &c) {
 				c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x2665)).w(0x12).w(0x1).w(0x186).w(0x8D).w(0x1D4).w(0xF3).w(0x1).w(0x13C).w(0xE2).w(0x11)); // DefineHotspot "Wächter"
 			}
 			break;
-		case 0x13:
+		case 0x13: // Tisch
 			say({0x266D}); // "Das ist mal ein richtig schöner Tisch !"
 			break;
-		case 0x14:
+		case 0x14: // Hauptschlüssel / Objekt der Begierde
 			if (c.g8(g_flags + flag::ROOM15_MASTER_KEY_NOTICED)) {
 				say({0x26EF, 0x2704}); // "Der Hauptschlüssel !"
 			} else {
@@ -3617,7 +3618,7 @@ void Room15Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x15:
+		case 0x15: // Zelle
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R0C_CELL_101);
 			break;
@@ -3627,10 +3628,10 @@ void Room15Action(Ctx &c) {
 		break;
 	case verb::onItem(verb::USE_WITH):
 		switch (act) {
-		case 0x398:
+		case 0x398: // Latte + Hauptschlüssel / Objekt der Begierde
 			say({0x2729}); // "Mist ! Ich krieg` ihn nicht zu fassen."
 			break;
-		case 0x6B8:
+		case 0x6B8: // Breilatte + Hauptschlüssel / Objekt der Begierde
 			c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x578).w(0x3CF4).w(0x6).w(0x0).w(0x1).w(0x143).w(0xDF).w(0x9).w(0x9C).w(0x2173).w(0x0).w(0xB).w(0x0).w(0x0)); // SeqSetup1
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x5).w(0x17).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x26E0)).w(0x14).w(0x1).w(0x146).w(0xE3).w(0x166).w(0xEF).w(0x0).w(0x13C).w(0xE2).w(0x11)); // DefineHotspot "Hauptschlüssel"
 			say({0x2750}); // "Er hat ihn schon, meine Damen und Herren...!"
@@ -3653,35 +3654,35 @@ void Room16Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Gelände
 			say({0x1F8C, 0x1F9E}); // "Eine Landebahn..."
 			break;
-		case 0x13:
+		case 0x13: // Stabsgebäude
 			say({0x1FBE}); // "Die Kommandantur der Kaserne."
 			break;
-		case 0x14:
+		case 0x14: // Unterkünfte
 			say({0x1FDC}); // "Das sind wohl die Unterkünfte der Soldaten."
 			break;
-		case 0x15:
+		case 0x15: // Wachsoldat
 			say({0x2008, 0x2027}); // "Ein Wachsoldat. Hier wird wohl"
 			break;
-		case 0x16:
+		case 0x16: // Ufo
 			say({0x2045, 0x206E}); // "Das muß eins dieser Drakkenschiffe sein."
 			break;
-		case 0x17:
+		case 0x17: // Schuppen
 			say({0x2091}); // "Ein Schuppen. Wie schön."
 			break;
-		case 0x18:
+		case 0x18: // Bunker
 			say({0x20AA, 0x20CC}); // "Sieht wie ein Munitionslager aus."
 			break;
-		case 0x19:
+		case 0x19: // Schuppentür
 			if (c.g8(g_flags + flag::ROOM16_SHED_DOOR_LOCKED)) {
 				say({0x20FF, 0x2117}); // "Die Tür ist abgesperrt."
 			} else {
 				say({0x212D}); // "Die Schuppentür ist offen."
 			}
 			break;
-		case 0x1A:
+		case 0x1A: // Eingang
 			say({0x2148}); // "Das ist die Eingangstür zum hinteren Gefängnistrakt."
 			break;
 		default:
@@ -3690,11 +3691,11 @@ void Room16Action(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x15:
+		case 0x15: // Wachsoldat
 			if (c.g8(g_flags + flag::TALKED_TO_ROOM16_GUARD)) {
-				c.callFar(19, 0x76DF, Args().w(0x10).w(0x13).w(0xE).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::BARRACKS_GUARD).w(0x13).w(0xE).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			} else {
-				c.callFar(19, 0x76DF, Args().w(0x10).w(0x13).w(0xD).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::BARRACKS_GUARD).w(0x13).w(0xD).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			}
 			break;
 		default:
@@ -3703,7 +3704,7 @@ void Room16Action(Ctx &c) {
 		break;
 	case verb::CLOSE:
 		switch (act) {
-		case 0x19:
+		case 0x19: // Schuppentür
 			c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x578).w(0x3CF4).w(0x6).w(0x0).w(0x1).w(0x15E).w(0x103).w(0x9).w(0xB6).w(0xC7F6).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
 			c.s8(g_flags + flag::ROOM16_SHED_DOOR_LOCKED, 1);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x12).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x217D)).w(0x19).w(0x1).w(0x161).w(0x106).w(0x16E).w(0x11A).w(0x1).w(0x164).w(0x11A).w(0xFF88)); // DefineHotspot "Schuppentür"
@@ -3712,18 +3713,18 @@ void Room16Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Stabsgebäude
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R3C_NOTICE_BOARD);
 			break;
-		case 0x17:
-		case 0x19:
+		case 0x17: // Schuppen
+		case 0x19: // Schuppentür
 			if (!c.g8(g_flags + flag::ROOM16_SHED_DOOR_LOCKED)) {
 				c.s8(g_leaveRoom, 1);
 				c.s8(g_room, room::R3D_NUT_STORE);
 			}
 			break;
-		case 0x1A:
+		case 0x1A: // Eingang
 			if (c.g8(g_flags + flag::BLOCK2_EXIT_DOOR_CLOSED)) {
 				say({0x1F50, 0x1F68}); // "Dies ist ein Gefängnis."
 			} else {
@@ -3737,8 +3738,8 @@ void Room16Action(Ctx &c) {
 		break;
 	case verb::onItem(verb::USE_WITH):
 		switch (act) {
-		case 0x1273:
-		case 0x1275:
+		case 0x1273: // weißer Schlüssel + Schuppen
+		case 0x1275: // weißer Schlüssel + Schuppentür
 			if (c.g8(g_flags + flag::ROOM16_SHED_DOOR_LOCKED)) {
 				c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x578).w(0x3CF4).w(0x6).w(0x0).w(0x1).w(0x15E).w(0x103).w(0x9).w(0xB6).w(0xC935).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
 				c.s8(g_flags + flag::ROOM16_SHED_DOOR_LOCKED, 0);
@@ -3747,14 +3748,14 @@ void Room16Action(Ctx &c) {
 				say({0x21B4}); // "Die Tür ist doch schon auf."
 			}
 			break;
-		case 0x12D9:
-		case 0x133D:
-		case 0x13A1:
-		case 0x1405:
-		case 0x1469:
-		case 0x14CD:
-		case 0x1531:
-		case 0x1595:
+		case 0x12D9: // grüner Schlüssel + Schuppentür
+		case 0x133D: // roter Schlüssel + Schuppentür
+		case 0x13A1: // gelber Schlüssel + Schuppentür
+		case 0x1405: // schwarzer Schlüssel + Schuppentür
+		case 0x1469: // oranger Schlüssel + Schuppentür
+		case 0x14CD: // brauner Schlüssel + Schuppentür
+		case 0x1531: // blauer Schlüssel + Schuppentür
+		case 0x1595: // grauer Schlüssel + Schuppentür
 			if (c.g8(g_flags + flag::ROOM16_SHED_DOOR_LOCKED)) {
 				say({0x21B4}); // "Die Tür ist doch schon auf."
 			} else {
@@ -3778,10 +3779,10 @@ void Room17Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Drakken
 			say({0x3B95}); // "Den sollte ich lieber nicht reizen."
 			break;
-		case 0x13:
+		case 0x13: // Soldaten
 			say({0x3BBA}); // "Die fliegen bestimmt zu ihrem nächsten Einsatz."
 			break;
 		default:
@@ -3790,9 +3791,9 @@ void Room17Action(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Drakken
 			if (!c.g8(g_flags + flag::ROOM17_ARRESTED_SCENE_PENDING)) {
-				c.callFar(19, 0x76DF, Args().w(0x45).w(0x12).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::DRAKKEN_MARCHING_ORDERS).w(0x12).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			}
 			break;
 		default:
@@ -3812,19 +3813,19 @@ void Room18Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Stallungen
 			say({0x2CD7, 0x2CF1, 0x2D0E}); // "Die hieseigen Stallungen."
 			break;
-		case 0x13:
+		case 0x13: // Frachtgut
 			say({0x2D2A, 0x2D47, 0x2D5D}); // "Fässer, Kisten und Kästen..."
 			break;
-		case 0x14:
+		case 0x14: // Marktplatz
 			say({0x2D78}); // "Da geht`s in die Stadt hinein."
 			break;
-		case 0x15:
+		case 0x15: // Stallmeister
 			say({0x2D97, 0x2DB7}); // "Das ist wohl derjenige, dem die"
 			break;
-		case 0x16:
+		case 0x16: // Susi
 			say({0x2DD7}); // "Gutes, altes Mädchen."
 			break;
 		default:
@@ -3833,11 +3834,11 @@ void Room18Action(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x15:
+		case 0x15: // Stallmeister
 			if (c.g8(g_flags + flag::ROOM18_STABLEKEEPER_MET)) {
-				c.callFar(19, 0x76DF, Args().w(0x6).w(0xB).w(0xC).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::STABLE_MASTER).w(0xB).w(0xC).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			} else {
-				c.callFar(19, 0x76DF, Args().w(0x6).w(0xB).w(0xB).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::STABLE_MASTER).w(0xB).w(0xB).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			}
 			break;
 		default:
@@ -3846,7 +3847,7 @@ void Room18Action(Ctx &c) {
 		break;
 	case verb::CLIMB_ONTO:
 		switch (act) {
-		case 0x16:
+		case 0x16: // Susi
 			if (c.g8(g_flags + flag::ROOM18_SUSI_IN_STABLE_UNPAID)) {
 				say({0x2DED, 0x2E09}); // "Ich muß erst meine Schulden"
 			} else {
@@ -3860,7 +3861,7 @@ void Room18Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x14:
+		case 0x14: // Marktplatz
 			if (c.g8(g_flags + flag::ROOM18_SUSI_WAITING_OUTSIDE)) {
 				say({0x2C95, 0x2CB7}); // "Ich glaub`, ich sollte Susi nicht"
 			} else {
@@ -3885,24 +3886,24 @@ void Room19Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x14:
+		case 0x14: // Wirtshaus
 			say({0x281D, 0x283F}); // "Eine Institution gegen den Durst."
 			break;
-		case 0x16:
+		case 0x16: // Warenstand
 			say({0x2851, 0x2878, 0x2899}); // "Eine Gemüsehändlerin. Da gibt`s alles,"
 			break;
-		case 0x17:
-		case 0x19:
-		case 0x1A:
+		case 0x17: // Schweinsbohnen
+		case 0x19: // Bullerkohl
+		case 0x1A: // Dapfsalat
 			say({0x28BB, 0x28DA}); // "Ziemlich ungewöhnliche Sachen."
 			break;
-		case 0x18:
+		case 0x18: // Golaanüsse
 			say({0x2904, 0x2938}); // "Das sind die hierzulande wohlbekannten Golaanüsse -"
 			break;
-		case 0x1B:
+		case 0x1B: // Holzkiste
 			say({0x295E, 0x2983, 0x299C}); // "Eine Holzkiste. Kräftig und solide -"
 			break;
-		case 0x1C:
+		case 0x1C: // Magolia
 			say({0x29B2, 0x29D6, 0x2A0A}); // "Die gute Frau guckt ziemlich streng"
 			break;
 		default:
@@ -3911,17 +3912,17 @@ void Room19Action(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x1C:
+		case 0x1C: // Magolia
 			if (c.g8(g_flags + flag::MARKET_NUTS_DEAL_DONE)) {
-				c.callFar(19, 0x76DF, Args().w(0x8).w(0xB).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::MAGOLIA).w(0xB).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			} else {
 				if (c.g8(g_flags + flag::MARKET_NUTS_BOUGHT_NEED_CONTAINER)) {
-					c.callFar(19, 0x76DF, Args().w(0x8).w(0xB).w(0x16).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::MAGOLIA).w(0xB).w(0x16).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				} else {
 					if (c.g8(g_flags + flag::MARKETWOMAN_GREETED)) {
-						c.callFar(19, 0x76DF, Args().w(0x8).w(0xB).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::MAGOLIA).w(0xB).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
-						c.callFar(19, 0x76DF, Args().w(0x8).w(0xB).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::MAGOLIA).w(0xB).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					}
 				}
 			}
@@ -3932,7 +3933,7 @@ void Room19Action(Ctx &c) {
 		break;
 	case verb::TAKE:
 		switch (act) {
-		case 0x1B:
+		case 0x1B: // Holzkiste
 			if (c.g8(g_flags + flag::ROOM19_CRATE_OWNER_WARNED)) {
 				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x2850)).w(0x4).w(0xB6).w(0xE546).w(0x1D).w(0x138).w(0x9).w(0x1).w(item::CRATE).w(0x0)); // HeroUseAnim
 				c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
@@ -3947,15 +3948,15 @@ void Room19Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Flugplatz
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R18_STABLES);
 			break;
-		case 0x13:
+		case 0x13: // Ausgang
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R1A_WAHRINGEN_GATE);
 			break;
-		case 0x15:
+		case 0x15: // Eingang
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R2F_SHADY_MEN);
 			break;
@@ -3976,19 +3977,19 @@ void Room1AAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Wahringen
 			say({0x253C, 0x2561}); // "Ein hübsches Städtchen. Und ohne die"
 			break;
-		case 0x13:
+		case 0x13: // Mauer
 			say({0x2584, 0x25B2, 0x25EC}); // "Vielleicht sollte ich die Drakken mal fragen,"
 			break;
-		case 0x14:
+		case 0x14: // Häuschen
 			say({0x2615}); // "Ein Wachhäuschen. Wie nett."
 			break;
-		case 0x15:
+		case 0x15: // Kasernentor
 			say({0x2631, 0x264B, 0x266E}); // "Ein ziemlich solides Tor."
 			break;
-		case 0x16:
+		case 0x16: // Wachsoldat
 			say({0x2697, 0x26A3}); // "Ein Soldat."
 			break;
 		default:
@@ -3997,12 +3998,12 @@ void Room1AAction(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x16:
+		case 0x16: // Wachsoldat
 			if (c.g8(g_flags + flag::ROOM1A_GUARD_TALKED)) {
-				c.callFar(19, 0x76DF, Args().w(0xF).w(0xB).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::GATE_GUARD).w(0xB).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				c.s8(g_flags + flag::ROOM1A_GUARD_TALKED, 1);
 			} else {
-				c.callFar(19, 0x76DF, Args().w(0xF).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::GATE_GUARD).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				c.s8(g_flags + flag::ROOM1A_GUARD_TALKED, 1);
 			}
 			break;
@@ -4012,11 +4013,11 @@ void Room1AAction(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Marktplatz
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R19_MARKET_SQUARE);
 			break;
-		case 0x18:
+		case 0x18: // Eingang
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R0A_GUARD_CAPTAIN);
 			break;
@@ -4037,29 +4038,29 @@ void Room13Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Boden
 			say({0x3106, 0x3120}); // "Der Boden ist der gleiche"
 			break;
-		case 0x13:
+		case 0x13: // Zellentür
 			if (c.g8(g_flags + flag::CELL203_DOOR_CLOSED)) {
 				say({0x313B, 0x3158}); // "Langweiliges Ding. Hilft mir"
 			} else {
 				say({0x316B}); // "Zellentür einfach, Standardmodell..."
 			}
 			break;
-		case 0x14:
+		case 0x14: // Wand
 			say({0x3190}); // "Tja, wo soll`s hier was geben...?"
 			break;
-		case 0x15:
+		case 0x15: // Wand
 			say({0x31B2}); // "Dick, stark und wasserdicht."
 			break;
-		case 0x16:
+		case 0x16: // Wand
 			say({0x31CF, 0x31EB}); // "Ich war mal wo, da war`n..."
 			break;
-		case 0x17:
+		case 0x17: // Pritsche
 			say({0x3202}); // "Die gleiche Pritsche wie in den anderen Zellen."
 			break;
-		case 0x18:
+		case 0x18: // Stift / Quel-Than
 			if (c.g8(g_flags + flag::ROOM13_QUELTHAN_TAKEN_FROM_HINGE)) {
 				say({0x3232}); // "Eine Türangel. Ganz normal."
 			} else {
@@ -4100,7 +4101,7 @@ void Room13Action(Ctx &c) {
 														}
 													}
 												} else {
-													c.callFar(19, 0x76DF, Args().w(0x62).w(0x3).w(0x0).w(0x1).w(0x0).w(0x0).w(0x0)); // StartDialog
+													c.callFar(19, 0x76DF, Args().w(dlg::QUEL_THAN_RANT).w(0x3).w(0x0).w(0x1).w(0x0).w(0x0).w(0x0)); // StartDialog
 													c.s8(g_flags + flag::ROOM13_HINGE_SHOWN_AS_PIN, 0);
 													c.s8(g_flags + flag::ROOM13_QUELTHAN_IN_HINGE_VISIBLE, 1);
 													c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x338B)).w(0x18).w(0x1).w(0xD7).w(0xD1).w(0xEA).w(0xDB).w((c.g8(g_flags + flag::KNOWS_QUELTHAN_QUEST) && c.g8(g_flags + flag::CELL203_DOOR_CLOSED))).w(0xD7).w(0x12E).w(0x77)); // DefineHotspot "Quel-Than"
@@ -4167,7 +4168,7 @@ void Room13Action(Ctx &c) {
 		break;
 	case verb::TAKE:
 		switch (act) {
-		case 0x18:
+		case 0x18: // Stift / Quel-Than
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x313A)).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(item::QUEL_THAN).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x4).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			c.s8(g_flags + flag::ROOM13_QUELTHAN_IN_HINGE_VISIBLE, 0);
@@ -4181,7 +4182,7 @@ void Room13Action(Ctx &c) {
 		break;
 	case verb::USE:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Pritsche
 			say({0x346E}); // "Nein, Nein. Ich bin überhaupt nicht müde."
 			break;
 		default:
@@ -4190,7 +4191,7 @@ void Room13Action(Ctx &c) {
 		break;
 	case verb::PRESS:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Pritsche
 			if (!c.g8(g_flags + flag::ROOM13_BUNK_FOLDED_UP)) {
 				c.s8(g_flags + flag::ROOM13_BUNK_FOLDED_UP, 1);
 				c.callFar(22, 0x72B4, Args().w(0x6).w(0x1).w(0x4).p(codeStr(c, SEG, 0x313A)).w(0x4).w(0xA0).w(0xD0D4).w(0x0).w(0x0).w(0x3A).w(0x107).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
@@ -4204,7 +4205,7 @@ void Room13Action(Ctx &c) {
 		break;
 	case verb::CLOSE:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Zellentür
 			c.callFar(22, 0x72B4, Args().w(0x6).w(0x2).w(0x4).p(codeStr(c, SEG, 0x313A)).w(0x5).w(0xA4).w(0x2475).w(0x0).w(0x0).w(0xC4).w(0xAA).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
 			c.s8(g_flags + flag::CELL203_DOOR_CLOSED, 1);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x12).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x34A1)).w(0x13).w(0x1).w(0xD3).w(0xAE).w(0x110).w(0x12B).w(0x1).w(0xEF).w(0x12E).w(0x77)); // DefineHotspot "Zellentür"
@@ -4215,7 +4216,7 @@ void Room13Action(Ctx &c) {
 		break;
 	case verb::PULL:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Pritsche
 			if (c.g8(g_flags + flag::ROOM13_BUNK_FOLDED_UP)) {
 				c.s8(g_flags + flag::ROOM13_BUNK_FOLDED_UP, 0);
 				c.callFar(22, 0x72B4, Args().w(0x6).w(0x2).w(0x3).p(codeStr(c, SEG, 0x313A)).w(0x5).w(0xA0).w(0xD0D4).w(0x0).w(0x0).w(0x3A).w(0x107).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
@@ -4229,19 +4230,19 @@ void Room13Action(Ctx &c) {
 		break;
 	case verb::KNOCK_2:
 		switch (act) {
-		case 0x14:
+		case 0x14: // Wand
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x313A)).w(0x8).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x5).w(0x4).w(0x0).w(0x0)); // SetHotspotState
 			c.callFar(22, 0x941C, Args().w(0x2).w(0x5).w(0xB).w(0x0).w(0x0)); // SetHotspotState
 			say({0x34AB}); // "Nichts als steinerner Stein."
 			break;
-		case 0x15:
+		case 0x15: // Wand
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x313A)).w(0x8).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x5).w(0x4).w(0x0).w(0x0)); // SetHotspotState
 			c.callFar(22, 0x941C, Args().w(0x2).w(0x5).w(0xB).w(0x0).w(0x0)); // SetHotspotState
 			say({0x34C8}); // "Tja. Da ist rein gar nichts."
 			break;
-		case 0x16:
+		case 0x16: // Wand
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x313A)).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x5).w(0x1).w(0x0).w(0x0)); // SetHotspotState
 			c.callFar(22, 0x941C, Args().w(0x2).w(0x5).w(0x6).w(0x0).w(0x0)); // SetHotspotState
@@ -4253,7 +4254,7 @@ void Room13Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Zellentür
 			if (!c.g8(g_flags + flag::CELL203_DOOR_CLOSED)) {
 				c.s8(g_leaveRoom, 1);
 				c.s8(g_room, room::R14_PRISON_CORRIDOR_REAR);
@@ -4263,8 +4264,8 @@ void Room13Action(Ctx &c) {
 		break;
 	case verb::onItem(verb::USE_WITH):
 		switch (act) {
-		case 0x45F:
-		case 0x14C7:
+		case 0x45F: // Hauptschlüssel + Zellentür
+		case 0x14C7: // brauner Schlüssel + Zellentür
 			if (c.g8(g_flags + flag::CELL203_DOOR_CLOSED)) {
 				c.callFar(22, 0x72B4, Args().w(0x6).w(0x1).w(0x4).p(codeStr(c, SEG, 0x313A)).w(0x5).w(0xA4).w(0x2475).w(0x0).w(0x0).w(0xC4).w(0xAA).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
 				c.s8(g_flags + flag::CELL203_DOOR_CLOSED, 0);
@@ -4275,17 +4276,17 @@ void Room13Action(Ctx &c) {
 				say({0x356C}); // "Offene Türen aufschließen ? Nein soweit bin ich noch nicht."
 			}
 			break;
-		case 0x526:
+		case 0x526: // Blechnapf + Boden
 			say({0x3521, 0x353F}); // "Der Boden ist hier steinhart."
 			break;
-		case 0x126F:
-		case 0x12D3:
-		case 0x1337:
-		case 0x139B:
-		case 0x13FF:
-		case 0x1463:
-		case 0x152B:
-		case 0x158F:
+		case 0x126F: // weißer Schlüssel + Zellentür
+		case 0x12D3: // grüner Schlüssel + Zellentür
+		case 0x1337: // roter Schlüssel + Zellentür
+		case 0x139B: // gelber Schlüssel + Zellentür
+		case 0x13FF: // schwarzer Schlüssel + Zellentür
+		case 0x1463: // oranger Schlüssel + Zellentür
+		case 0x152B: // blauer Schlüssel + Zellentür
+		case 0x158F: // grauer Schlüssel + Zellentür
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x313A)).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 			say({0x34F6}); // "Hm. Dieser Schlüssel passt offenbar nicht."
 			break;
@@ -4306,20 +4307,20 @@ void Room1BAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
-		case 0x13:
+		case 0x12: // Pfad
+		case 0x13: // Pfad
 			say({0x0B11, 0x0B1B}); // "Sieh an !"
 			break;
-		case 0x14:
+		case 0x14: // Weg
 			say({0x0B3D}); // "Da führt ein Weg hangabwärts ins Tal hinunter."
 			break;
-		case 0x15:
+		case 0x15: // See / Ufer
 			say({0x0B6C, 0x0B91}); // "Hübsche Gegend hier. Und vor allem :"
 			break;
-		case 0x16:
+		case 0x16: // Baum
 			say({0x0D3F}); // "Das ist wohl ein Golaabaum."
 			break;
-		case 0x17:
+		case 0x17: // Nüsse
 			if (c.g8(g_flags + flag::ROOM1B_NUTS_ON_TREE)) {
 				say({0x0D5B, 0x0D7F, 0x0DAE}); // "Golaanüsse - groß, rund und saftig."
 			} else {
@@ -4328,13 +4329,13 @@ void Room1BAction(Ctx &c) {
 				}
 			}
 			break;
-		case 0x18:
+		case 0x18: // Schatten
 			say({0x0C53, 0x0C7E, 0x0CBB, 0x0CE8, 0x0D18}); // "Hm - Da scheint es irgendeinen unbekannten"
 			break;
-		case 0x1A:
+		case 0x1A: // Nuss
 			say({0x0BAE, 0x0BBD}); // "Eine Golaanuß."
 			break;
-		case 0x1B:
+		case 0x1B: // Pilz
 			say({0x0BDF, 0x0BF3, 0x0C16, 0x0C3E}); // "Ein Pilz, ein Pilz."
 			break;
 		default:
@@ -4343,11 +4344,11 @@ void Room1BAction(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x19:
+		case 0x19: // Hellami
 			if (c.g8(g_flags + flag::TALKED_TO_HELLAMI_AT_LAKE)) {
-				c.callFar(19, 0x76DF, Args().w(0x15).w(0x11).w(0x22).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::HELLAMI_MOUNTAIN_LAKE).w(0x11).w(0x22).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			} else {
-				c.callFar(19, 0x76DF, Args().w(0x15).w(0x11).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::HELLAMI_MOUNTAIN_LAKE).w(0x11).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			}
 			break;
 		default:
@@ -4356,7 +4357,7 @@ void Room1BAction(Ctx &c) {
 		break;
 	case verb::TAKE:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Nüsse
 			if (c.g8(g_flags + flag::ROOM1B_SWIM_STATE) == 2) {
 				if (c.g8(g_flags + flag::ROOM1B_LAKE_SHADOW_PRESENT)) {
 					c.callFar(22, 0x0003, Args().w(0x99).w(0x93).w(0x3DA).w(0x8032).w(0x7).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
@@ -4446,13 +4447,13 @@ void Room1BAction(Ctx &c) {
 				}
 			}
 			break;
-		case 0x1A:
+		case 0x1A: // Nuss
 			c.callFar(22, 0x0003, Args().w(0x1A7).w(0x96).w(0x426).w(0xD721).w(0x5).w(0x0).w(0x1).w(0x1DE).w(0xF5).w(0x9).w(0xB4).w(0x5123).w(0x1A).w(0x14).w(0x0).w(0x1)); // SeqSetup1
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x13).w(0x0).w(0x0)); // SetHotspotState
 			c.s8(g_flags + flag::ROOM1B_SINGLE_NUT_PRESENT, 0);
 			c.s8(g_flags + flag::HAS_GOLAA_NUT, 1);
 			break;
-		case 0x1B:
+		case 0x1B: // Pilz
 			c.callFar(22, 0x0003, Args().w(0x38).w(0xA3).w(0x426).w(0xE92E).w(0x5).w(0x0).w(0x1).w(0xAE).w(0x144).w(0x9).w(0xB4).w(0x506C).w(0x1B).w(0x1A).w(0x0).w(0x1)); // SeqSetup1
 			c.s8(g_flags + flag::ROOM1B_MUSHROOM_PRESENT, 0);
 			c.s8(g_flags + flag::HAS_STINKPILZ, 1);
@@ -4464,15 +4465,15 @@ void Room1BAction(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x12:
-		case 0x13:
+		case 0x12: // Pfad
+		case 0x13: // Pfad
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R1C_CLIFF_PATH);
 			if (c.g8(g_flags + flag::HELLAMI_DIALOG_COMPLETE)) {
 				c.s8(g_flags + flag::HELLAMI_LEFT_LAKE, 1);
 			}
 			break;
-		case 0x14:
+		case 0x14: // Weg
 			if (c.g8(g_flags + flag::ROOM1B_SWIM_STATE) != 2) {
 				c.s8(g_leaveRoom, 1);
 				c.s8(g_room, room::R1D_FORK_IN_THE_ROAD);
@@ -4481,7 +4482,7 @@ void Room1BAction(Ctx &c) {
 				}
 			}
 			break;
-		case 0x15:
+		case 0x15: // See / Ufer
 			if (c.g8(g_flags + flag::ROOM1B_SWIM_STATE)) {
 				if (c.g8(g_flags + flag::ROOM1B_SWIM_STATE) == 1) {
 					c.callFar(22, 0x0003, Args().w(0x99).w(0x93).w(0x3D7).w(0xA3BF).w(0x7).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
@@ -4647,7 +4648,7 @@ void Room1BAction(Ctx &c) {
 				}
 			}
 			break;
-		case 0x17:
+		case 0x17: // Nüsse
 			if (c.g8(g_flags + flag::ROOM1B_SWIM_STATE) == 2) {
 				if (c.g8(g_flags + flag::ROOM1B_LAKE_SHADOW_PRESENT)) {
 					c.callFar(22, 0x0003, Args().w(0x99).w(0x93).w(0x3DA).w(0x8032).w(0x7).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
@@ -4737,7 +4738,7 @@ void Room1BAction(Ctx &c) {
 				}
 			}
 			break;
-		case 0x18:
+		case 0x18: // Schatten
 			if (c.g8(g_flags + flag::ROOM1B_SWIM_STATE) == 2) {
 				c.callFar(22, 0x0003, Args().w(0x99).w(0x93).w(0x3DA).w(0x8032).w(0x7).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 				c.callFar(22, 0x01DA, Args().w(0x5).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SetObjectStates
@@ -4750,7 +4751,7 @@ void Room1BAction(Ctx &c) {
 		break;
 	case verb::onItem(verb::THROW_AT):
 		switch (act) {
-		case 0x9DC:
+		case 0x9DC: // Drachenfeuer + Schatten
 			c.s8(g_flags + flag::ROOM1B_LAKE_SHADOW_PRESENT, 0);
 			c.callFar(22, 0x0003, Args().w(0x14E).w(0x92).w(0x3DF).w(0x3BAE).w(0x0).w(0x2).w(0x1).w(0x153).w(0xFB).w(0x9).w(0xB1).w(0x1A41).w(0x18).w(0xFFFF).w(0x19).w(0x1)); // SeqSetup1
 			say({0x0E13}); // "Treffer."
@@ -4772,13 +4773,13 @@ void Room1CAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Felswand
 			say({0x3879, 0x38A6}); // "Ohne eine passende Ausrüstung kommt man dort"
 			break;
-		case 0x13:
+		case 0x13: // Pfad
 			say({0x38B4}); // "Da gehts runter in Richtung des Bergsees."
 			break;
-		case 0x18:
+		case 0x18: // Objekt
 			say({0x38DE}); // "Was ist denn das... ?"
 			break;
 		default:
@@ -4787,13 +4788,13 @@ void Room1CAction(Ctx &c) {
 		break;
 	case verb::TAKE:
 		switch (act) {
-		case 0x14:
-		case 0x15:
-		case 0x16:
-		case 0x17:
+		case 0x14: // Stein
+		case 0x15: // Stein
+		case 0x16: // Stein
+		case 0x17: // Stein
 			say({0x381B, 0x3838}); // "Der Stein ist ziemlich groß."
 			break;
-		case 0x18:
+		case 0x18: // Objekt
 			c.callFar(22, 0x0003, Args().w(0x2F).w(0xB2).w(0x429).w(0x3195).w(0x5).w(0x0).w(0x1).w(0x3D).w(0x139).w(0x9).w(0xB4).w(0x8230).w(0x18).w(0x13).w(0x0).w(0x1)); // SeqSetup1
 			say({0x3858}); // "Sieh an ! Ein Polizeiabzeichen !"
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x2D).w(0x0).w(0x0)); // SetHotspotState
@@ -4804,28 +4805,28 @@ void Room1CAction(Ctx &c) {
 		break;
 	case verb::SHOVE:
 		switch (act) {
-		case 0x14:
+		case 0x14: // Stein
 			c.callFar(22, 0x0003, Args().w(0x2F).w(0xB2).w(0x428).w(0x72A1).w(0x5).w(0x0).w(0x1).w(0x3D).w(0x139).w(0x9).w(0xB4).w(0x7B30).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.s8(g_flags + flag::ROOM1C_STONE_UNMOVED, 0);
 			c.s8(g_flags + flag::ROOM1C_BADGE_REVEALED, 1);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0xB).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x37DA)).w(0x14).w(0x1).w(0x52).w(0x13C).w(0x6D).w(0x156).w(0x0).w(0x8F).w(0x163).w(0x66)); // DefineHotspot "Stein"
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x37E0)).w(0x18).w(0x1).w(0x46).w(0x143).w(0x70).w(0x15C).w(c.g8(g_flags + flag::ROOM1C_BADGE_REVEALED)).w(0x8F).w(0x163).w(0x66)); // DefineHotspot "Objekt"
 			break;
-		case 0x15:
-		case 0x16:
-		case 0x17:
+		case 0x15: // Stein
+		case 0x16: // Stein
+		case 0x17: // Stein
 			say({0x37E7, 0x3809}); // "Den Stein kann ich nicht bewegen."
 			break;
 		}
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Felswand
 			if (!c.g8(g_flags + flag::BOUGHT_CLIMBING_GEAR)) {
 				say({0x37A9}); // "Ohne Kletterausrüstung komme ich da nicht hoch."
 			}
 			break;
-		case 0x13:
+		case 0x13: // Pfad
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R1B_MOUNTAIN_LAKE);
 			break;
@@ -4833,7 +4834,7 @@ void Room1CAction(Ctx &c) {
 		break;
 	case verb::onItem(verb::USE_WITH):
 		switch (act) {
-		case 0xB02:
+		case 0xB02: // Ausrüstung + Felswand
 			c.callFar(22, 0x0003, Args().w(0xFF).w(0x0).w(0x3E9).w(0x9F66).w(0x0).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R27_CAVE_BUSH);
@@ -4853,7 +4854,7 @@ void Room1DAction(Ctx &c) {
 	switch (verb) {
 	case verb::WALK:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Ortschaft
 			if (c.g8(g_flags + flag::ROOM1E_VISITED)) {
 				c.s8(g_leaveRoom, 1);
 				c.s8(g_room, room::R23_GROCERY_STREET);
@@ -4862,11 +4863,11 @@ void Room1DAction(Ctx &c) {
 				c.s8(g_room, room::R1E_DRAGON_FACE_STATUE);
 			}
 			break;
-		case 0x13:
+		case 0x13: // Wegabzweigung
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R1E_DRAGON_FACE_STATUE);
 			break;
-		case 0x14:
+		case 0x14: // Weg
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R1B_MOUNTAIN_LAKE);
 			break;
@@ -4887,46 +4888,46 @@ void Room1EAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Weg
 			say({0x0029}); // "Da führt ein Weg weiter..."
 			break;
-		case 0x13:
+		case 0x13: // Bergpfad
 			say({0x0044}); // "Das ist der Pfad hinauf in die Berge."
 			break;
-		case 0x14:
+		case 0x14: // Statue
 			say({0x006A, 0x0080, 0x00A2}); // "Eine Drachenstatue..."
 			break;
-		case 0x15:
+		case 0x15: // Drachengesicht
 			say({0x00D2, 0x00ED}); // "Vielleicht das Wahrzeichen"
 			break;
-		case 0x16:
+		case 0x16: // linkes Auge
 			if (c.g8(g_flags + flag::ROOM1E_GEM_IN_LEFT_EYE)) {
 				say({0x0103, 0x012E}); // "Da steckt ein Edelstein in der Augenhöhle."
 			} else {
 				say({0x014D, 0x0164}); // "Eine leere Augenhöhle."
 			}
 			break;
-		case 0x17:
+		case 0x17: // rechtes Auge
 			if (c.g8(g_flags + flag::ROOM1E_GEM_IN_RIGHT_EYE)) {
 				say({0x0172, 0x0195}); // "Da ist der Edelstein, den ich dort"
 			} else {
 				say({0x014D, 0x0164}); // "Eine leere Augenhöhle."
 			}
 			break;
-		case 0x18:
+		case 0x18: // Vertiefung
 			if (c.g8(g_flags + flag::ROOM1E_GEM_HORN_IN_FOREHEAD)) {
 				say({0x01AA, 0x01D3}); // "Da steckt ein kleines Horn aus Edelstein"
 			} else {
 				say({0x01E6, 0x0200}); // "Da ist eine Vertiefung..."
 			}
 			break;
-		case 0x19:
+		case 0x19: // Maul
 			say({0x0205, 0x0229, 0x0244, 0x0264}); // "Soweit ich weiß, speien die Drachen"
 			break;
-		case 0x1A:
+		case 0x1A: // Schlucht
 			say({0x0286, 0x0297, 0x02B8}); // "Ganz schön tief."
 			break;
-		case 0x1B:
+		case 0x1B: // Weg
 			say({0x02DE, 0x0300}); // "Tja... wohin es da drüben geht..."
 			break;
 		default:
@@ -4935,12 +4936,12 @@ void Room1EAction(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x12:
-		case 0x13:
+		case 0x12: // Weg
+		case 0x13: // Bergpfad
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R1D_FORK_IN_THE_ROAD);
 			break;
-		case 0x1B:
+		case 0x1B: // Weg
 			if (c.g8(g_flags + flag::ROOM1E_STATUE_COMPLETE)) {
 				c.s8(g_leaveRoom, 1);
 				c.s8(g_room, room::R1F_RUINED_CITY_VIEW);
@@ -4954,7 +4955,7 @@ void Room1EAction(Ctx &c) {
 		break;
 	case verb::onItem(verb::INSERT_INTO):
 		switch (act) {
-		case 0x107E:
+		case 0x107E: // Stein von Lakkasoor + linkes Auge
 			if (c.g8(g_flags + flag::ROOM1E_GEM_IN_RIGHT_EYE)) {
 				if (c.g8(g_flags + flag::ROOM1E_GEM_HORN_IN_FOREHEAD)) {
 					c.s8(g_flags + flag::ROOM1E_STATUE_COMPLETE, 1);
@@ -5004,15 +5005,15 @@ void Room1EAction(Ctx &c) {
 				}
 			}
 			break;
-		case 0x107F:
-		case 0x1080:
-		case 0x184E:
-		case 0x1850:
-		case 0x18B2:
-		case 0x18B3:
+		case 0x107F: // Stein von Lakkasoor + rechtes Auge
+		case 0x1080: // Stein von Lakkasoor + Vertiefung
+		case 0x184E: // Edelstein + linkes Auge
+		case 0x1850: // Edelstein + Vertiefung
+		case 0x18B2: // Edelstein + linkes Auge
+		case 0x18B3: // Edelstein + rechtes Auge
 			say({0x0380}); // "Ich glaube, DORT paßt der Stein nicht hinein."
 			break;
-		case 0x184F:
+		case 0x184F: // Edelstein + rechtes Auge
 			if (c.g8(g_flags + flag::ROOM1E_GEM_IN_LEFT_EYE)) {
 				if (c.g8(g_flags + flag::ROOM1E_GEM_HORN_IN_FOREHEAD)) {
 					c.s8(g_flags + flag::ROOM1E_STATUE_COMPLETE, 1);
@@ -5062,7 +5063,7 @@ void Room1EAction(Ctx &c) {
 				}
 			}
 			break;
-		case 0x18B4:
+		case 0x18B4: // Edelstein + Vertiefung
 			if (c.g8(g_flags + flag::ROOM1E_GEM_IN_LEFT_EYE)) {
 				if (c.g8(g_flags + flag::ROOM1E_GEM_IN_RIGHT_EYE)) {
 					c.s8(g_flags + flag::ROOM1E_STATUE_COMPLETE, 1);
@@ -5129,7 +5130,7 @@ void Room1FAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Ruinenstadt
 			if (c.g8(g_flags + flag::VISITED_SEKAMIDOOR)) {
 				say({0x2C59, 0x2C7D}); // "Da liegt das sagenhafte Sekamidoor."
 			} else {
@@ -5141,7 +5142,7 @@ void Room1FAction(Ctx &c) {
 				}
 			}
 			break;
-		case 0x14:
+		case 0x14: // Fluß
 			say({0x2D18, 0x2D42}); // "Eine echt abenteuerliche Landschaft hier."
 			break;
 		default:
@@ -5150,11 +5151,11 @@ void Room1FAction(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Weg
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R1E_DRAGON_FACE_STATUE);
 			break;
-		case 0x13:
+		case 0x13: // Ruinenstadt
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R20_SEKAMIDOOR);
 			c.s8(g_flags + flag::VISITED_SEKAMIDOOR, 1);
@@ -5176,17 +5177,17 @@ void Room21Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Statue
 			say({0x2392, 0x23A6}); // "Eine kleine Statue."
 			break;
-		case 0x13:
+		case 0x13: // Maul
 			if (c.g8(g_flags + flag::ROOM21_CRYSTAL_IN_STATUE_MOUTH)) {
 				say({0x23D1}); // "Das wird doch nicht DER Kristall sein...!?"
 			} else {
 				say({0x23FC}); // "Ein Drachenmaul. Tja."
 			}
 			break;
-		case 0x14:
+		case 0x14: // Hauptschlüssel / funkelndes Etwas
 			say({0x23D1}); // "Das wird doch nicht DER Kristall sein...!?"
 			break;
 		default:
@@ -5195,7 +5196,7 @@ void Room21Action(Ctx &c) {
 		break;
 	case verb::TAKE:
 		switch (act) {
-		case 0x14:
+		case 0x14: // Hauptschlüssel / funkelndes Etwas
 			c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x578).w(0x3CF4).w(0x6).w(0x0).w(0x1).w(0x128).w(0x50).w(0x9).w(0xC9).w(0x13AC).w(0x14).w(0x43).w(0x0).w(0x0)); // SeqSetup1
 			c.s8(g_flags + flag::TOOK_CRYSTAL_FROM_STATUE, 1);
 			c.s8(g_flags + flag::ROOM21_CRYSTAL_IN_STATUE_MOUTH, 0);
@@ -5206,7 +5207,7 @@ void Room21Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x15:
+		case 0x15: // Sekamidoor
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R20_SEKAMIDOOR);
 			break;
@@ -5216,10 +5217,10 @@ void Room21Action(Ctx &c) {
 		break;
 	case verb::onItem(verb::USE_WITH):
 		switch (act) {
-		case 0x398:
+		case 0x398: // Latte + Hauptschlüssel / funkelndes Etwas
 			say({0x2412}); // "Mist ! Ich krieg` ihn nicht zu fassen."
 			break;
-		case 0x6B8:
+		case 0x6B8: // Breilatte + Hauptschlüssel / funkelndes Etwas
 			c.callFar(22, 0x081C, Args().w(item::MAIN_KEY)); // InventoryAdd
 			c.callFar(22, 0x0508, Args()); // HotspotsEnable
 			if (c.g8(g_barOpen)) {
@@ -5283,24 +5284,24 @@ void Room23Action(Ctx &c) {
 		case 0x12:
 			say({0x33B9, 0x33D9}); // "Eine Durst-Bekämpfungs-Anstalt."
 			break;
-		case 0x13:
+		case 0x13: // Krämerladen
 			say({0x33F5, 0x3419}); // "Da kann ich mir vielleicht ein paar"
 			break;
-		case 0x16:
+		case 0x16: // Polizist
 			if (c.g8(g_flags + flag::MET_TAVERN_KOLLIE)) {
 				say({0x3434, 0x345A}); // "Das ist dieser miese Kollie von einem"
 			} else {
 				say({0x3479, 0x34A2}); // "Ein Höhlenweltler im Dienst der Drakken."
 			}
 			break;
-		case 0x17:
+		case 0x17: // Plakat
 			if (c.g8(g_flags + flag::ROOM23_NOTICE_SHOWS_LECTURE)) {
 				say({0x34C5, 0x34ED, 0x3517, 0x353F}); // "Soso. Heute ist ein allgemeiner Vortrag"
 			} else {
 				say({0x3558, 0x3583}); // "Man heißt die Gäste der 250. Zusammenkunft"
 			}
 			break;
-		case 0x19:
+		case 0x19: // Weg
 			say({0x35A7}); // "Da gehts zum Pfad hinauf in die Berge."
 			break;
 		default:
@@ -5309,14 +5310,14 @@ void Room23Action(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x16:
+		case 0x16: // Polizist
 			if (c.g8(g_flags + flag::TAVERN_KOLLIE_INTIMIDATED)) {
-				c.callFar(19, 0x76DF, Args().w(0x1E).w(0xB).w(0x23).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::POLICEMAN).w(0xB).w(0x23).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			} else {
 				if (c.g8(g_flags + flag::MET_TAVERN_KOLLIE)) {
-					c.callFar(19, 0x76DF, Args().w(0x1E).w(0xB).w(0xA).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::POLICEMAN).w(0xB).w(0xA).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				} else {
-					c.callFar(19, 0x76DF, Args().w(0x1E).w(0xB).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::POLICEMAN).w(0xB).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				}
 			}
 			break;
@@ -5324,19 +5325,19 @@ void Room23Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x14:
+		case 0x14: // Eingang
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R25_INN);
 			break;
-		case 0x15:
+		case 0x15: // Flugplatz
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R24_VILLAGE_AIRFIELD);
 			break;
-		case 0x18:
+		case 0x18: // Eingang
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R26_OSTHOR_SHOP);
 			break;
-		case 0x19:
+		case 0x19: // Weg
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R1D_FORK_IN_THE_ROAD);
 			break;
@@ -5357,16 +5358,16 @@ void Room24Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Berge
 			say({0x2BD1, 0x2BF5}); // "Das sind die Berge von Ost-Veldoor."
 			break;
-		case 0x14:
+		case 0x14: // Stallungen
 			say({0x2C20, 0x2C45, 0x2C6D}); // "Das sind die Stallungen von Gremgor."
 			break;
-		case 0x15:
+		case 0x15: // Stallmeister
 			say({0x2C86}); // "Das ist Gremgor, der Stallmeister von Wiesen-Sulzthal."
 			break;
-		case 0x16:
+		case 0x16: // drei Brüder
 			if (c.g8(g_flags + flag::GOT_PACKAGE_FROM_QUALBERT)) {
 				if (c.g8(g_flags + flag::MET_THREE_BROTHERS)) {
 					say({0x2D32, 0x2D4D}); // "Holbor, Malmon und Janbar."
@@ -5381,16 +5382,16 @@ void Room24Action(Ctx &c) {
 				}
 			}
 			break;
-		case 0x17:
+		case 0x17: // Fetzen
 			say({0x2D7E, 0x2D93}); // "Ein alter Handschuh."
 			break;
-		case 0x18:
+		case 0x18: // Landebahn
 			say({0x2DBF}); // "Von hier starten die Flugdrachen."
 			break;
-		case 0x19:
+		case 0x19: // Susi
 			say({0x2DE1, 0x2DF3}); // "Meine treue Susi."
 			break;
-		case 0x1A:
+		case 0x1A: // Turm
 			say({0x2E0F}); // "Sieht aus wie ein Beobachtungsposten der Drakken."
 			break;
 		default:
@@ -5399,43 +5400,43 @@ void Room24Action(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x15:
+		case 0x15: // Stallmeister
 			if (c.g8(g_flags + flag::GREMGOR_UNUSED_BB)) {
-				c.callFar(19, 0x76DF, Args().w(0x28).w(0xB).w(0x25).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::GREMGOR).w(0xB).w(0x25).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				c.s8(g_flags + flag::TALKED_TO_GREMGOR, 1);
 			} else {
 				if (c.g8(g_flags + flag::GREMGOR_UNUSED_BC)) {
-					c.callFar(19, 0x76DF, Args().w(0x28).w(0xB).w(0x24).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::GREMGOR).w(0xB).w(0x24).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					c.s8(g_flags + flag::TALKED_TO_GREMGOR, 1);
 				} else {
 					if (c.g8(g_flags + flag::SUSI_IN_GREMGOR_STABLE)) {
 						if (c.g8(g_flags + flag::TALKED_TO_GREMGOR)) {
-							c.callFar(19, 0x76DF, Args().w(0x28).w(0xB).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::GREMGOR).w(0xB).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							c.s8(g_flags + flag::TALKED_TO_GREMGOR, 1);
 						} else {
 							if (c.g8(g_flags + flag::ROOM24_ARRIVED_BY_DRAGON)) {
-								c.callFar(19, 0x76DF, Args().w(0x28).w(0xB).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::GREMGOR).w(0xB).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								c.s8(g_flags + flag::TALKED_TO_GREMGOR, 1);
 							} else {
-								c.callFar(19, 0x76DF, Args().w(0x28).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::GREMGOR).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								c.s8(g_flags + flag::TALKED_TO_GREMGOR, 1);
 							}
 						}
 					} else {
 						if (c.g8(g_flags + flag::ROOM24_ARRIVED_BY_DRAGON)) {
 							if (c.g8(g_flags + flag::TALKED_TO_GREMGOR)) {
-								c.callFar(19, 0x76DF, Args().w(0x28).w(0xB).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::GREMGOR).w(0xB).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								c.s8(g_flags + flag::TALKED_TO_GREMGOR, 1);
 							} else {
-								c.callFar(19, 0x76DF, Args().w(0x28).w(0xB).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::GREMGOR).w(0xB).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								c.s8(g_flags + flag::TALKED_TO_GREMGOR, 1);
 							}
 						} else {
 							if (c.g8(g_flags + flag::TALKED_TO_GREMGOR)) {
-								c.callFar(19, 0x76DF, Args().w(0x28).w(0xB).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::GREMGOR).w(0xB).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								c.s8(g_flags + flag::TALKED_TO_GREMGOR, 1);
 							} else {
-								c.callFar(19, 0x76DF, Args().w(0x28).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::GREMGOR).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								c.s8(g_flags + flag::TALKED_TO_GREMGOR, 1);
 							}
 						}
@@ -5443,42 +5444,42 @@ void Room24Action(Ctx &c) {
 				}
 			}
 			break;
-		case 0x16:
+		case 0x16: // drei Brüder
 			if (c.g8(g_flags + flag::QUALBERT_HIT_WITH_PIE)) {
 				if (c.g8(g_flags + flag::BROTHERS_PAID_PIE_REWARD)) {
 					if (c.g8(g_flags + flag::HEARD_OF_LAKKASOOR)) {
-						c.callFar(19, 0x76DF, Args().w(0x2D).w(0x7).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::THREE_BROTHERS_AFTERWARDS).w(0x7).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
-						c.callFar(19, 0x76DF, Args().w(0x2D).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::THREE_BROTHERS_AFTERWARDS).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					}
 				} else {
 					if (c.g8(g_flags + flag::BROTHERS_GAVE_PIE_ADVANCE)) {
-						c.callFar(19, 0x76DF, Args().w(0x2C).w(0x7).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::THREE_BROTHERS_REWARD).w(0x7).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
-						c.callFar(19, 0x76DF, Args().w(0x2C).w(0x7).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::THREE_BROTHERS_REWARD).w(0x7).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					}
 				}
 			} else {
 				if (c.g8(g_flags + flag::BROTHERS_GAVE_PIE_ADVANCE)) {
-					c.callFar(19, 0x76DF, Args().w(0x2C).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::THREE_BROTHERS_REWARD).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				} else {
 					if (c.g8(g_flags + flag::BROTHERS_HIRED_HERO_VS_QUALBERT)) {
-						c.callFar(19, 0x76DF, Args().w(0x2B).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::THREE_BROTHERS_PROGRESS).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
 						if (c.g8(g_flags + flag::PACKAGE_DELIVERED_TO_BROTHERS)) {
-							c.callFar(19, 0x76DF, Args().w(0x2A).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::THREE_BROTHERS_QUALBERT).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						} else {
 							if (c.g8(g_flags + flag::GOT_PACKAGE_FROM_QUALBERT)) {
 								if (c.g8(g_flags + flag::MET_THREE_BROTHERS)) {
-									c.callFar(19, 0x76DF, Args().w(0x29).w(0x7).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+									c.callFar(19, 0x76DF, Args().w(dlg::THREE_BROTHERS_FIRST_MEETING).w(0x7).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								} else {
-									c.callFar(19, 0x76DF, Args().w(0x29).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+									c.callFar(19, 0x76DF, Args().w(dlg::THREE_BROTHERS_FIRST_MEETING).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								}
 							} else {
 								if (c.g8(g_flags + flag::MET_THREE_BROTHERS)) {
-									c.callFar(19, 0x76DF, Args().w(0x29).w(0x7).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+									c.callFar(19, 0x76DF, Args().w(dlg::THREE_BROTHERS_FIRST_MEETING).w(0x7).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								} else {
-									c.callFar(19, 0x76DF, Args().w(0x29).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+									c.callFar(19, 0x76DF, Args().w(dlg::THREE_BROTHERS_FIRST_MEETING).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								}
 							}
 						}
@@ -5492,7 +5493,7 @@ void Room24Action(Ctx &c) {
 		break;
 	case verb::TAKE:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Fetzen
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x2BD0)).w(0x5).w(0xB2).w(0x32BC).w(0x78).w(0x132).w(0x9).w(0x1).w(item::GLOVE).w(0x0)); // HeroUseAnim
 			c.s8(g_flags + flag::ROOM24_GLOVE_PRESENT, 0);
 			c.s8(g_flags + flag::TOOK_GLOVE_ROOM24, 1);
@@ -5504,7 +5505,7 @@ void Room24Action(Ctx &c) {
 		break;
 	case verb::CLIMB_ONTO:
 		switch (act) {
-		case 0x19:
+		case 0x19: // Susi
 			if (c.g8(g_flags + flag::SUSI_IN_GREMGOR_STABLE_137)) {
 				say({0x2E41}); // "Ich muß erst noch meine Schulden bei Gremgor bezahlen."
 			} else {
@@ -5522,7 +5523,7 @@ void Room24Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Dorf
 			if (c.g8(g_flags + flag::SUSI_JOINED_HERO)) {
 				if (c.g8(g_flags + flag::SUSI_IN_GREMGOR_STABLE_137)) {
 					c.s8(g_leaveRoom, 1);
@@ -5552,26 +5553,26 @@ void Room26Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Osthor
 			say({0x3C43}); // "Das ist Osthor, der Besitzer dieses Krämerladens."
 			break;
-		case 0x14:
+		case 0x14: // Bündel
 			say({0x3C76, 0x3C96, 0x3CAF}); // "Sieht so aus wie die Ausrüstung"
 			break;
-		case 0x15:
+		case 0x15: // Sahnetorten
 			if (c.g8(g_flags + flag::BROTHERS_HIRED_HERO_VS_QUALBERT)) {
 				say({0x3D13, 0x3D33}); // "Sahnetorten. Wie geschaffen für"
 			} else {
 				say({0x3CD0, 0x3CF9}); // "Unglaublich ! Hier gibt es Sahnetorten -"
 			}
 			break;
-		case 0x16:
+		case 0x16: // Dose
 			say({0x3D54}); // "Diese Dose erinnern mich an was..."
 			break;
-		case 0x17:
+		case 0x17: // Messer
 			say({0x3D77}); // "Das ist mal ein richtig schönes Messer..."
 			break;
-		case 0x18:
+		case 0x18: // Karte
 			say({0x3DA1, 0x3DDA}); // "Aha, eine Eintrittskarte. Wahrscheinlich für eine dieser"
 			break;
 		default:
@@ -5580,15 +5581,15 @@ void Room26Action(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Osthor
 			if (c.g8(g_flags + flag::OSTHOR_UNUSED_87)) {
 				if (c.g8(g_flags + flag::OSTHOR_GREETED_THIS_VISIT)) {
-					c.callFar(19, 0x76DF, Args().w(0x27).w(0xB).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::OSTHOR).w(0xB).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				} else {
-					c.callFar(19, 0x76DF, Args().w(0x27).w(0xB).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::OSTHOR).w(0xB).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				}
 			} else {
-				c.callFar(19, 0x76DF, Args().w(0x27).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::OSTHOR).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			}
 			break;
 		default:
@@ -5597,7 +5598,7 @@ void Room26Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Ausgang
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R23_GROCERY_STREET);
 			c.s8(g_flags + flag::OSTHOR_GREETED_THIS_VISIT, 0);
@@ -5623,25 +5624,25 @@ void Room29Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
-		case 0x13:
+		case 0x12: // Urwald
+		case 0x13: // Urwald
 			say({0x18FA, 0x1926}); // "Dichter Urwald, abgelegen... wie geschaffen"
 			break;
-		case 0x14:
-		case 0x15:
-		case 0x16:
+		case 0x14: // Felswand
+		case 0x15: // Felswand
+		case 0x16: // Felswand
 			say({0x1946, 0x195D}); // "Hier kommt man absolut"
 			break;
-		case 0x17:
+		case 0x17: // Pfad
 			say({0x1976}); // "Da führt ein Pfad zu einer Lichtung."
 			break;
-		case 0x18:
+		case 0x18: // Susi
 			say({0x199B, 0x19AD}); // "Meine treue Susi."
 			break;
-		case 0x19:
+		case 0x19: // Plateau
 			say({0x19C9}); // "Hier droben soll also dieser Josbaol leben...?"
 			break;
-		case 0x1A:
+		case 0x1A: // Stengel / Blüte
 			if (c.g8(g_flags + flag::ROOM29_BLOSSOM_PRESENT)) {
 				say({0x19F8}); // "Eine kleine lila Blüte. Wie hübsch."
 			} else {
@@ -5654,7 +5655,7 @@ void Room29Action(Ctx &c) {
 		break;
 	case verb::TAKE:
 		switch (act) {
-		case 0x1A:
+		case 0x1A: // Stengel / Blüte
 			if (c.g8(g_flags + flag::ROOM29_BLOSSOM_PRESENT)) {
 				c.callFar(22, 0x0003, Args().w(0x188).w(0xA3).w(0x59E).w(0x2462).w(0x6).w(0x0).w(0x1).w(0x1CE).w(0x13A).w(0x5).w(0xBC).w(0xA960).w(0x0).w(0x3C).w(0x0).w(0x1)); // SeqSetup1
 				c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x1A61)).w(0x1A).w(0x1).w(0x1CF).w(0x13F).w(0x1D7).w(0x146).w(0x1).w(0x1DE).w(0x13D).w(0x44)); // DefineHotspot "Stengel"
@@ -5674,7 +5675,7 @@ void Room29Action(Ctx &c) {
 		break;
 	case verb::CLIMB_ONTO:
 		switch (act) {
-		case 0x18:
+		case 0x18: // Susi
 			c.callFar(22, 0x0003, Args().w(0x116).w(0x82).w(0x575).w(0x48E).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.callFar(22, 0x02DC, Args().w(0x4).w(0x2).w(0x0).w(0x1).w(0x0).w(0x0)); // SeqAfterStates
 			c.s8(g_flags + flag::FLYING_ON_SUSI, 1);
@@ -5684,7 +5685,7 @@ void Room29Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Pfad
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R2A_TEMPLE_PORTAL);
 			break;
@@ -5703,23 +5704,23 @@ void Room2AAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Tempel
 			say({0x1D85, 0x1DB2}); // "Daß es hier oben einen alten Tempel gibt...?"
 			break;
-		case 0x13:
+		case 0x13: // Tempelportal
 			say({0x1D3A, 0x1D5D}); // "Da geht es in den Tempel hinein..."
 			break;
-		case 0x14:
+		case 0x14: // Urwaldpfad
 			say({0x1DD2}); // "Da gehts zurück zu Susi..."
 			break;
-		case 0x15:
+		case 0x15: // Josbaol
 			if (c.g8(g_flags + flag::MET_JOSBAOL)) {
 				say({0x1DED, 0x1E21}); // "Das ist Josbaol, der Einsiedler, der hier oben lebt"
 			} else {
 				say({0x1E4A}); // "Der einzige Mensch hier - weit und breit."
 			}
 			break;
-		case 0x16:
+		case 0x16: // Felswand
 			say({0x1E74, 0x1E97}); // "Wie es scheint, sind es immer noch"
 			break;
 		default:
@@ -5728,36 +5729,36 @@ void Room2AAction(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x15:
+		case 0x15: // Josbaol
 			if (c.g8(g_flags + flag::MET_JOSBAOL)) {
 				if (c.g8(g_flags + flag::JOSBAOL_TOLD_ABOUT_MAOMI)) {
-					c.callFar(19, 0x76DF, Args().w(0x35).w(0x7).w(0x26).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::JOSBAOL).w(0x7).w(0x26).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				} else {
 					if (c.g8(g_flags + flag::JOSBAOL_LEFT_LATER)) {
-						c.callFar(19, 0x76DF, Args().w(0x35).w(0x7).w(0x19).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::JOSBAOL).w(0x7).w(0x19).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
 						if (c.g8(g_flags + flag::JOSBAOL_LEFT_EARLY)) {
-							c.callFar(19, 0x76DF, Args().w(0x35).w(0x7).w(0x18).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::JOSBAOL).w(0x7).w(0x18).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						} else {
-							c.callFar(19, 0x76DF, Args().w(0x35).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::JOSBAOL).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						}
 					}
 				}
 			} else {
-				c.callFar(19, 0x76DF, Args().w(0x35).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::JOSBAOL).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			}
 			break;
 		}
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Tempelportal
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_flags + flag::ROOM2A_JOSBAOL_PRESENT, 0);
 			c.s8(g_flags + flag::ROOM2A_JOSBAOL_ARRIVAL_PENDING, 0);
 			c.s8(g_room, room::R2B_DRAGON_STATUE_HALL);
 			break;
-		case 0x14:
+		case 0x14: // Urwaldpfad
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_flags + flag::ROOM2A_JOSBAOL_PRESENT, 0);
 			c.s8(g_flags + flag::ROOM2A_JOSBAOL_ARRIVAL_PENDING, 0);
@@ -5778,14 +5779,14 @@ void Room2BAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
-		case 0x13:
+		case 0x12: // Drachenstatue
+		case 0x13: // Drachenstatue
 			say({0x0C4F, 0x0C84}); // "Ein altes Heiligtum der Höhlenwelt, würde ich sagen."
 			break;
-		case 0x14:
+		case 0x14: // Horn
 			say({0x0CB3}); // "Der Drache trägt ein kleines Horn auf der Stirn."
 			break;
-		case 0x15:
+		case 0x15: // Auge
 			if (c.g8(g_flags + flag::ROOM2B_STATUE_GEM_PRESENT)) {
 				say({0x0D27, 0x0D4F, 0x0D6C}); // "He ! Da steckt ja ein kleiner Edelstein"
 				c.s8(g_flags + flag::ROOM2B_STATUE_GEM_SPOTTED, 1);
@@ -5794,10 +5795,10 @@ void Room2BAction(Ctx &c) {
 				say({0x0CE4, 0x0CFC}); // "Zwei blicklose Augen..."
 			}
 			break;
-		case 0x17:
+		case 0x17: // Edelstein
 			say({0x0D9B}); // "Ein kleiner Edelstein, möglicherweise sehr kostbar."
 			break;
-		case 0x18:
+		case 0x18: // Spiegel
 			say({0x0DCF}); // "Das werden doch wohl nicht DIE Spiegel sein ?"
 			break;
 		default:
@@ -5806,7 +5807,7 @@ void Room2BAction(Ctx &c) {
 		break;
 	case verb::TAKE:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Edelstein
 			c.callFar(22, 0x0003, Args().w(0xFC).w(0x1E).w(0x590).w(0xC3CB).w(0x5).w(0x0).w(0x1).w(0x15B).w(0x28).w(0x5).w(0xBC).w(0x1AD2).w(0x17).w(0x3E).w(0x0).w(0x0)); // SeqSetup1
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x0D91)).w(0x17).w(0x1).w(0x15C).w(0x27).w(0x166).w(0x2E).w(0x0).w(0x139).w(0xDE).w(0xFF88)); // DefineHotspot "Edelstein"
 			c.s8(g_flags + flag::ROOM2B_STATUE_GEM_SPOTTED, 0);
@@ -5814,7 +5815,7 @@ void Room2BAction(Ctx &c) {
 			c.s8(g_flags + flag::ROOM2B_GEM_TAKEN_FROM_STATUE_EYE, 1);
 			c.s8(g_flags + flag::ROOM2B_STATUE_GEM_PRESENT, 0);
 			break;
-		case 0x18:
+		case 0x18: // Spiegel
 			c.callFar(22, 0x0003, Args().w(0xE1).w(0x32).w(0x6C5).w(0xA6A5).w(0x5).w(0x0).w(0x1).w(0x140).w(0x6A).w(0x9).w(0xC3).w(0x9C47).w(0x18).w(0x42).w(0x0).w(0x0)); // SeqSetup1
 			c.s8(g_flags + flag::HAS_MAGIC_MIRRORS, 1);
 			break;
@@ -5824,7 +5825,7 @@ void Room2BAction(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x16:
+		case 0x16: // Ausgang
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R2A_TEMPLE_PORTAL);
 			c.s8(g_flags + flag::ROOM2A_ENTERED_FROM_TEMPLE, 1);
@@ -5844,22 +5845,22 @@ void Room2CAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Landeplatz
 			say({0x0607, 0x0632, 0x065D}); // "Ein Start- und Landeplatz - allerdings nur"
 			break;
-		case 0x13:
+		case 0x13: // Stallungen
 			say({0x066D, 0x0691}); // "Die Stallungen von Berg-Wolkenheim."
 			break;
-		case 0x14:
+		case 0x14: // Wirtshaus
 			say({0x06B3, 0x06C2}); // "Das Wirtshaus."
 			break;
-		case 0x15:
+		case 0x15: // Susi
 			say({0x06E7, 0x06F9}); // "Meine treue Susi."
 			break;
-		case 0x18:
+		case 0x18: // Stallmeister
 			say({0x0715, 0x073E}); // "Das ist Ginbart - der Stallmeister hier."
 			break;
-		case 0x19:
+		case 0x19: // Graubart
 			if (c.g8(g_flags + flag::GRAUBART_INTRODUCED)) {
 				if (c.g8(g_flags + flag::GRAUBART_RETURN_VISIT)) {
 					say({0x07A8, 0x07C0}); // "Der alte Graubart sitzt"
@@ -5876,40 +5877,40 @@ void Room2CAction(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x18:
+		case 0x18: // Stallmeister
 			if (c.g8(g_flags + flag::GINBART_DLG67_GREETED)) {
 				if (c.g8(g_flags + flag::GINBART_GAVE_TIP)) {
-					c.callFar(19, 0x76DF, Args().w(0x43).w(0xB).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::GINBART_AFTER_TIP).w(0xB).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				} else {
 					if (c.g8(g_flags + flag::MAOMI_RESCUED_FROM_GULDONOR)) {
 						if (c.g8(g_flags + flag::GINBART_ASKED_SUSI_ORIGIN)) {
-							c.callFar(19, 0x76DF, Args().w(0x42).w(0xB).w(0x26).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::GINBART_WITH_MAOMI).w(0xB).w(0x26).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						} else {
 							if (c.g8(g_flags + flag::GINBART_DLG66_ENDED)) {
-								c.callFar(19, 0x76DF, Args().w(0x42).w(0xB).w(0x26).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::GINBART_WITH_MAOMI).w(0xB).w(0x26).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
 								if (c.g8(g_flags + flag::GINBART_MET_WITH_MAOMI)) {
-									c.callFar(19, 0x76DF, Args().w(0x42).w(0xB).w(0x21).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+									c.callFar(19, 0x76DF, Args().w(dlg::GINBART_WITH_MAOMI).w(0xB).w(0x21).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								} else {
-									c.callFar(19, 0x76DF, Args().w(0x42).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+									c.callFar(19, 0x76DF, Args().w(dlg::GINBART_WITH_MAOMI).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								}
 							}
 						}
 					} else {
 						if (c.g8(g_flags + flag::SUSI_IN_GINBART_STABLE)) {
 							if (c.g8(g_flags + flag::STALLMASTER_GREETED)) {
-								c.callFar(19, 0x76DF, Args().w(0x39).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::GINBART_RETURN).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
-								c.callFar(19, 0x76DF, Args().w(0x38).w(0xB).w(0xF).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::GINBART_FIRST_MEETING).w(0xB).w(0xF).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							}
 						} else {
 							if (c.g8(g_flags + flag::GINBART_MET_WITH_MAOMI)) {
-								c.callFar(19, 0x76DF, Args().w(0x38).w(0xB).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::GINBART_FIRST_MEETING).w(0xB).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
 								if (c.g8(g_flags + flag::STALLMASTER_GREETED)) {
-									c.callFar(19, 0x76DF, Args().w(0x38).w(0xB).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+									c.callFar(19, 0x76DF, Args().w(dlg::GINBART_FIRST_MEETING).w(0xB).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								} else {
-									c.callFar(19, 0x76DF, Args().w(0x38).w(0xB).w(0xF).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+									c.callFar(19, 0x76DF, Args().w(dlg::GINBART_FIRST_MEETING).w(0xB).w(0xF).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								}
 							}
 						}
@@ -5917,37 +5918,37 @@ void Room2CAction(Ctx &c) {
 				}
 			} else {
 				if (c.g8(g_flags + flag::GINBART_GAVE_TIP)) {
-					c.callFar(19, 0x76DF, Args().w(0x43).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::GINBART_AFTER_TIP).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				} else {
 					if (c.g8(g_flags + flag::MAOMI_RESCUED_FROM_GULDONOR)) {
 						if (c.g8(g_flags + flag::GINBART_ASKED_SUSI_ORIGIN)) {
-							c.callFar(19, 0x76DF, Args().w(0x42).w(0xB).w(0x26).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::GINBART_WITH_MAOMI).w(0xB).w(0x26).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						} else {
 							if (c.g8(g_flags + flag::GINBART_DLG66_ENDED)) {
-								c.callFar(19, 0x76DF, Args().w(0x42).w(0xB).w(0x26).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::GINBART_WITH_MAOMI).w(0xB).w(0x26).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
 								if (c.g8(g_flags + flag::GINBART_MET_WITH_MAOMI)) {
-									c.callFar(19, 0x76DF, Args().w(0x42).w(0xB).w(0x21).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+									c.callFar(19, 0x76DF, Args().w(dlg::GINBART_WITH_MAOMI).w(0xB).w(0x21).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								} else {
-									c.callFar(19, 0x76DF, Args().w(0x42).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+									c.callFar(19, 0x76DF, Args().w(dlg::GINBART_WITH_MAOMI).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								}
 							}
 						}
 					} else {
 						if (c.g8(g_flags + flag::SUSI_IN_GINBART_STABLE)) {
 							if (c.g8(g_flags + flag::STALLMASTER_GREETED)) {
-								c.callFar(19, 0x76DF, Args().w(0x39).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::GINBART_RETURN).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
-								c.callFar(19, 0x76DF, Args().w(0x38).w(0xB).w(0xF).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::GINBART_FIRST_MEETING).w(0xB).w(0xF).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							}
 						} else {
 							if (c.g8(g_flags + flag::GINBART_MET_WITH_MAOMI)) {
-								c.callFar(19, 0x76DF, Args().w(0x38).w(0xB).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::GINBART_FIRST_MEETING).w(0xB).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
 								if (c.g8(g_flags + flag::STALLMASTER_GREETED)) {
-									c.callFar(19, 0x76DF, Args().w(0x38).w(0xB).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+									c.callFar(19, 0x76DF, Args().w(dlg::GINBART_FIRST_MEETING).w(0xB).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								} else {
-									c.callFar(19, 0x76DF, Args().w(0x38).w(0xB).w(0xF).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+									c.callFar(19, 0x76DF, Args().w(dlg::GINBART_FIRST_MEETING).w(0xB).w(0xF).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								}
 							}
 						}
@@ -5955,34 +5956,34 @@ void Room2CAction(Ctx &c) {
 				}
 			}
 			break;
-		case 0x19:
+		case 0x19: // Graubart
 			if (c.g8(g_flags + flag::GRAUBART_RETURN_VISIT)) {
-				c.callFar(19, 0x76DF, Args().w(0x3C).w(0x2).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::GRAUBART).w(0x2).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			} else {
 				if (c.g8(g_flags + flag::GRAUBART_INTRODUCED)) {
-					c.callFar(19, 0x76DF, Args().w(0x3C).w(0x2).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::GRAUBART).w(0x2).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				} else {
-					c.callFar(19, 0x76DF, Args().w(0x3C).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::GRAUBART).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				}
 			}
 			break;
-		case 0x1A:
+		case 0x1A: // Maomi
 			if (c.g8(g_flags + flag::MAOMI_FETCHING_SW_MAP)) {
-				c.callFar(19, 0x76DF, Args().w(0x3F).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::MAOMI_LAKKASOOR).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			} else {
 				if (c.g8(g_flags + flag::HEARD_OF_LAKKASOOR)) {
-					c.callFar(19, 0x76DF, Args().w(0x3F).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::MAOMI_LAKKASOOR).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				} else {
 					if (c.g8(g_flags + flag::MAOMI_TOLD_ABOUT_GULDONOR)) {
-						c.callFar(19, 0x76DF, Args().w(0x41).w(0x7).w(0x18).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::MAOMI_FREED).w(0x7).w(0x18).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
 						if (c.g8(g_flags + flag::MAOMI_POST_RESCUE_RESUME_PLAN)) {
-							c.callFar(19, 0x76DF, Args().w(0x41).w(0x7).w(0x18).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::MAOMI_FREED).w(0x7).w(0x18).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						} else {
 							if (c.g8(g_flags + flag::MAOMI_POST_RESCUE_GREETED)) {
-								c.callFar(19, 0x76DF, Args().w(0x41).w(0x7).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::MAOMI_FREED).w(0x7).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
-								c.callFar(19, 0x76DF, Args().w(0x41).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::MAOMI_FREED).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							}
 						}
 					}
@@ -5993,7 +5994,7 @@ void Room2CAction(Ctx &c) {
 		break;
 	case verb::CLIMB_ONTO:
 		switch (act) {
-		case 0x15:
+		case 0x15: // Susi
 			if (c.g8(g_flags + flag::SUSI_IN_GINBART_STABLE)) {
 				if (c.g8(g_flags + flag::GINBART_STABLE_FEE_SETTLED)) {
 					c.callFar(22, 0x0003, Args().w(0x131).w(0xBE).w(0x561).w(0xB749).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
@@ -6014,7 +6015,7 @@ void Room2CAction(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x14:
+		case 0x14: // Wirtshaus
 		case 0x1B:
 			if (c.g8(g_flags + flag::GINBART_STABLE_FEE_SETTLED)) {
 				c.s8(g_leaveRoom, 1);
@@ -6043,16 +6044,16 @@ void Room2DAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Ausgang
 			say({0x20BE}); // "Dort geht es zurück nach Berg-Wolkenheim."
 			break;
-		case 0x13:
+		case 0x13: // Hintertür
 			say({0x20E8, 0x20F2, 0x2129}); // "Eine Tür."
 			break;
-		case 0x14:
+		case 0x14: // Leute
 			say({0x212D, 0x214E, 0x216A, 0x2190}); // "Die Berg-Wolkenheimer müssen ein"
 			break;
-		case 0x15:
+		case 0x15: // Wirt
 			if (c.g8(g_flags + flag::MET_GULDONOR)) {
 				say({0x2220, 0x2234}); // "Der doofe Guldonor."
 			} else {
@@ -6065,32 +6066,32 @@ void Room2DAction(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x14:
+		case 0x14: // Leute
 			say({0x2094}); // "Ich glaube, die beachten mich gar nicht."
 			break;
-		case 0x15:
+		case 0x15: // Wirt
 			if (c.g8(g_flags + flag::GULDONOR_SERVED_HERO)) {
 				if (c.g8(g_flags + flag::ROOM2E_MAOMI_REUNION_DONE)) {
-					c.callFar(19, 0x76DF, Args().w(0x3D).w(0x7).w(0x39).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::GULDONOR_RETURN).w(0x7).w(0x39).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				} else {
 					if (c.g8(g_flags + flag::MAOMI_PLAN_TIE_UP_GULDONOR)) {
-						c.callFar(19, 0x76DF, Args().w(0x3D).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::GULDONOR_RETURN).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
 						if (c.g8(g_flags + flag::MET_GULDONOR)) {
-							c.callFar(19, 0x76DF, Args().w(0x3B).w(0x7).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::GULDONOR_FIRST_MEETING).w(0x7).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						} else {
-							c.callFar(19, 0x76DF, Args().w(0x3B).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::GULDONOR_FIRST_MEETING).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						}
 					}
 				}
 			} else {
 				if (c.g8(g_flags + flag::MAOMI_PLAN_TIE_UP_GULDONOR)) {
-					c.callFar(19, 0x76DF, Args().w(0x3D).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::GULDONOR_RETURN).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				} else {
 					if (c.g8(g_flags + flag::MET_GULDONOR)) {
-						c.callFar(19, 0x76DF, Args().w(0x3B).w(0x7).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::GULDONOR_FIRST_MEETING).w(0x7).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
-						c.callFar(19, 0x76DF, Args().w(0x3B).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::GULDONOR_FIRST_MEETING).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					}
 				}
 			}
@@ -6099,7 +6100,7 @@ void Room2DAction(Ctx &c) {
 		break;
 	case verb::OPEN:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Hintertür
 			if (c.g8(g_flags + flag::ROOM2D_BACKDOOR_OPEN)) {
 				say({0x2263}); // "Die Tür ist schon auf !"
 			} else {
@@ -6110,11 +6111,11 @@ void Room2DAction(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Ausgang
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R2C_BERG_WOLKENHEIM);
 			break;
-		case 0x13:
+		case 0x13: // Hintertür
 			if (c.g8(g_flags + flag::ROOM2D_BACKDOOR_OPEN)) {
 				c.callFar(22, 0x0003, Args().w(0xC4).w(0x57).w(0x58B).w(0xC9C2).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 				c.s8(g_leaveRoom, 1);
@@ -6125,7 +6126,7 @@ void Room2DAction(Ctx &c) {
 		break;
 	case verb::onItem(verb::USE_WITH):
 		switch (act) {
-		case 0x1017:
+		case 0x1017: // Schlüssel + Hintertür
 			if (c.g8(g_flags + flag::ROOM2D_BACKDOOR_OPEN)) {
 				say({0x2263}); // "Die Tür ist schon auf !"
 			} else {
@@ -6150,7 +6151,7 @@ void Room2FAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Männer
 			say({0x3DEC}); // "Das sind ziemlich finstere Gesellen."
 			break;
 		default:
@@ -6159,31 +6160,31 @@ void Room2FAction(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Männer
 			c.s8(g_flags + flag::ROOM2F_REBEL_TALK_SEQ_PLAYED, 1);
 			c.callFar(22, 0x0003, Args().w(0x1A1).w(0x4C).w(0x59F).w(0xA834).w(0x6).w(0x0).w(0x1).w(0x1E4).w(0x93).w(0x9).w(0xBD).w(0x3643).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			if (c.g8(g_flags + flag::ROOM2F_REBELS_DOLMONAR_STAGE)) {
 				if (c.g8(g_flags + flag::PROMISED_REBELS_RIOT_AT_KOMMANDANTUR)) {
-					c.callFar(19, 0x76DF, Args().w(0xA).w(0x14).w(0x16).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::REBELS_DOLMONAR).w(0x14).w(0x16).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				} else {
 					if (c.g8(g_flags + flag::TALKED_TO_REBELS_DLG10)) {
-						c.callFar(19, 0x76DF, Args().w(0xA).w(0x14).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::REBELS_DOLMONAR).w(0x14).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
-						c.callFar(19, 0x76DF, Args().w(0xA).w(0x14).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::REBELS_DOLMONAR).w(0x14).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						c.s8(g_flags + flag::TALKED_TO_REBELS_DLG10, 1);
 					}
 				}
 			} else {
 				if (c.g8(g_flags + flag::REBELS_THINK_ERIC_IS_SPY)) {
-					c.callFar(19, 0x76DF, Args().w(0xC).w(0x14).w(0x19).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::REBELS_FIRST_MEETING).w(0x14).w(0x19).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				} else {
 					if (c.g8(g_flags + flag::REBELS_ANNOYED)) {
-						c.callFar(19, 0x76DF, Args().w(0xC).w(0x14).w(0xA).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::REBELS_FIRST_MEETING).w(0x14).w(0xA).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
 						if (c.g8(g_flags + flag::REBELS_CHATTED_POLITELY)) {
-							c.callFar(19, 0x76DF, Args().w(0xC).w(0x14).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::REBELS_FIRST_MEETING).w(0x14).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						} else {
-							c.callFar(19, 0x76DF, Args().w(0xC).w(0x14).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::REBELS_FIRST_MEETING).w(0x14).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						}
 					}
 				}
@@ -6195,7 +6196,7 @@ void Room2FAction(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Ausgang
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R19_MARKET_SQUARE);
 			c.s8(g_flags + flag::ROOM2F_REBELS_GONE_THIS_VISIT, 0);
@@ -6217,22 +6218,22 @@ void Room30Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Felspfeiler
 			say({0x0049}); // "In der Wüste gibt es ungezählte riesige Felspfeiler."
 			break;
-		case 0x14:
+		case 0x14: // Mullooh-Verleih
 			say({0x007E, 0x00A3}); // "Der Mullooh-Verleih von Südmeerfleck"
 			break;
-		case 0x15:
+		case 0x15: // Baracke
 			say({0x00C2, 0x00E3}); // "Die Stallungen von Südmeerfleck."
 			break;
-		case 0x16:
+		case 0x16: // Susi
 			say({0x0110, 0x0122}); // "Meine treue Susi."
 			break;
-		case 0x17:
+		case 0x17: // Remgur
 			say({0x013E, 0x014E}); // "Das ist Remgur."
 			break;
-		case 0x18:
+		case 0x18: // Alina
 			if (c.g8(g_flags + flag::MET_ALINA)) {
 				say({0x0167, 0x0179, 0x019B}); // "Die schöne Alina."
 			} else {
@@ -6245,54 +6246,54 @@ void Room30Action(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Remgur
 			if (c.g8(g_flags + flag::SUSI_LEFT_WITH_REMGUR)) {
-				c.callFar(19, 0x76DF, Args().w(0x46).w(0xB).w(0x16).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::REMGUR).w(0xB).w(0x16).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			} else {
 				if (c.g8(g_flags + flag::ROOM30_KEEPER_QUARRELED)) {
-					c.callFar(19, 0x76DF, Args().w(0x46).w(0xB).w(0xE).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::REMGUR).w(0xB).w(0xE).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				} else {
 					if (c.g8(g_flags + flag::ROOM30_ARRIVED_BY_DRAGON)) {
 						if (c.g8(g_flags + flag::ROOM30_KEEPER_GREETED)) {
-							c.callFar(19, 0x76DF, Args().w(0x46).w(0xB).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::REMGUR).w(0xB).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						} else {
-							c.callFar(19, 0x76DF, Args().w(0x46).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::REMGUR).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						}
 					} else {
 						if (c.g8(g_flags + flag::ROOM30_KEEPER_GREETED)) {
-							c.callFar(19, 0x76DF, Args().w(0x46).w(0xB).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::REMGUR).w(0xB).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						} else {
 							if (c.g8(g_flags + flag::ROOM30_KEEPER_GREETED_WITH_DRAGON)) {
-								c.callFar(19, 0x76DF, Args().w(0x46).w(0x1).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::REMGUR).w(0x1).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
-								c.callFar(19, 0x76DF, Args().w(0x46).w(0x1).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::REMGUR).w(0x1).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							}
 						}
 					}
 				}
 			}
 			break;
-		case 0x18:
+		case 0x18: // Alina
 			if (c.g8(g_flags + flag::MET_ALINA)) {
 				if (c.g8(g_flags + flag::ALINA_TEMPLE_NEWS_READY)) {
-					c.callFar(19, 0x76DF, Args().w(0x48).w(0x1).w(0x1E).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::ALINA).w(0x1).w(0x1E).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				} else {
 					if (c.g8(g_flags + flag::HEARD_ALINA_SICK_MULLOOH_STORY)) {
-						c.callFar(19, 0x76DF, Args().w(0x48).w(0x1).w(0x19).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::ALINA).w(0x1).w(0x19).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
 						if (c.g8(g_flags + flag::ALINA_UNUSED_CE)) {
-							c.callFar(19, 0x76DF, Args().w(0x48).w(0x1).w(0x19).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::ALINA).w(0x1).w(0x19).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						} else {
 							if (c.g8(g_flags + flag::ALINA_COMPLIMENTED)) {
-								c.callFar(19, 0x76DF, Args().w(0x48).w(0x1).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::ALINA).w(0x1).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
-								c.callFar(19, 0x76DF, Args().w(0x48).w(0x1).w(0x19).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::ALINA).w(0x1).w(0x19).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							}
 						}
 					}
 				}
 			} else {
-				c.callFar(19, 0x76DF, Args().w(0x48).w(0x1).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::ALINA).w(0x1).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			}
 			break;
 		default:
@@ -6301,7 +6302,7 @@ void Room30Action(Ctx &c) {
 		break;
 	case verb::CLIMB_ONTO:
 		switch (act) {
-		case 0x16:
+		case 0x16: // Susi
 			if (c.g8(g_flags + flag::SUSI_LEFT_WITH_REMGUR)) {
 				say({0x01EC}); // "Ich muß erst noch meine Schulden bei Remgur bezahlen."
 			} else {
@@ -6315,7 +6316,7 @@ void Room30Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Südmeerfleck
 			if (c.g8(g_flags + flag::SUSI_LEFT_WITH_REMGUR)) {
 				c.s8(g_leaveRoom, 1);
 				c.s8(g_room, room::R31_SOUTH_SEA_HARBOUR);
@@ -6340,26 +6341,26 @@ void Room31Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Mann
 			if (c.g8(g_flags + flag::MET_DIKTOR)) {
 				say({0x38C3}); // "Da sitzt ja immer noch der Diktor."
 			} else {
 				say({0x38E7}); // "Ein Müßiggänger..."
 			}
 			break;
-		case 0x13:
+		case 0x13: // Südmeerfleck
 			say({0x38FA}); // "Die Metropole von Süd-Veldoor."
 			break;
-		case 0x14:
+		case 0x14: // Warenstand
 			say({0x3919, 0x393C}); // "Da hat eine Händlerin ihren Stand."
 			break;
-		case 0x15:
+		case 0x15: // Majulie
 			say({0x3969, 0x398A}); // "Die Gute sieht aus, als wäre sie"
 			break;
-		case 0x16:
+		case 0x16: // Hafen
 			say({0x39A9}); // "Hier möchte ich mal eine Kreuzfahrt starten..."
 			break;
-		case 0x17:
+		case 0x17: // Straße
 			say({0x39D8}); // "Da gehts zum Flugplatz. Und zu Susi."
 			break;
 		default:
@@ -6368,32 +6369,32 @@ void Room31Action(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Mann
 			if (c.g8(g_flags + flag::ROOM31_DIKTOR_TALK_COMPLETE)) {
-				c.callFar(19, 0x76DF, Args().w(0x20).w(0x7).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::DIKTOR).w(0x7).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			} else {
 				if (c.g8(g_flags + flag::MET_DIKTOR)) {
-					c.callFar(19, 0x76DF, Args().w(0x20).w(0x7).w(0x15).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::DIKTOR).w(0x7).w(0x15).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				} else {
-					c.callFar(19, 0x76DF, Args().w(0x20).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::DIKTOR).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				}
 			}
 			break;
-		case 0x15:
+		case 0x15: // Majulie
 			if (c.g8(g_flags + flag::FOUND_MANYANA_TEMPLE)) {
 				if (c.g8(g_flags + flag::ROOM31_SCHOLAR_REVISIT_UNSET)) {
-					c.callFar(19, 0x76DF, Args().w(0x4A).w(0x3).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::MAJULIE_LAKKASOOR).w(0x3).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				} else {
-					c.callFar(19, 0x76DF, Args().w(0x4A).w(0x3).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::MAJULIE_LAKKASOOR).w(0x3).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				}
 			} else {
 				if (c.g8(g_flags + flag::HAENDLERIN_KNOWS_NAME)) {
-					c.callFar(19, 0x76DF, Args().w(0x49).w(0x3).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::MAJULIE_FIRST_MEETING).w(0x3).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				} else {
 					if (c.g8(g_flags + flag::HAENDLERIN_MET_AS_STRANGER)) {
-						c.callFar(19, 0x76DF, Args().w(0x49).w(0x3).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::MAJULIE_FIRST_MEETING).w(0x3).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
-						c.callFar(19, 0x76DF, Args().w(0x49).w(0x3).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::MAJULIE_FIRST_MEETING).w(0x3).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					}
 				}
 			}
@@ -6404,7 +6405,7 @@ void Room31Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x17:
+		case 0x17: // Straße
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R30_MULLOOH_RENTAL);
 			break;
@@ -6431,10 +6432,10 @@ void Room32Action(Ctx &c) {
 		case 0x13:
 			say({0x369D}); // "Da beginnt die Wüste von Süd-Veldoor..."
 			break;
-		case 0x14:
+		case 0x14: // Stein
 			say({0x36C5, 0x36F5}); // "Das muß irgendein Relikt aus alten Zeiten sein."
 			break;
-		case 0x15:
+		case 0x15: // Mullooh
 			say({0x3718, 0x3732}); // "Ein einsames Mullooh...!?"
 			c.s8(g_flags + flag::LOOKED_AT_LONELY_MULLOOH, 1);
 			break;
@@ -6444,7 +6445,7 @@ void Room32Action(Ctx &c) {
 		break;
 	case verb::CLIMB_ONTO:
 		switch (act) {
-		case 0x15:
+		case 0x15: // Mullooh
 			c.callFar(22, 0x0003, Args().w(0x4B).w(0xB7).w(0x571).w(0xD43).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.callFar(22, 0x01DA, Args().w(0x4).w(0x5).w(0x0).w(0x1).w(0x1).w(0x0).w(0x1).w(0x1).w(0x0)); // SetObjectStates
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x2C).w(0x0).w(0x0)); // SetHotspotState
@@ -6455,7 +6456,7 @@ void Room32Action(Ctx &c) {
 				c.s8(g_flags + flag::FIRST_MULLOOH_RIDE_DONE, 1);
 			}
 			break;
-		case 0x16:
+		case 0x16: // Susi
 			c.callFar(22, 0x0003, Args().w(0x136).w(0x61).w(0x586).w(0x70FB).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.s8(g_flags + flag::FLYING_ON_SUSI, 1);
 			c.s8(g_seqNoCursor, 1);
@@ -6477,16 +6478,16 @@ void Room33Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Wüste
 			say({0x33EE, 0x340D}); // "Das ist die Sorte von Wüste..."
 			break;
-		case 0x13:
+		case 0x13: // Tempel
 			say({0x3443, 0x3451, 0x3474}); // "Mann-o-Mann !"
 			break;
-		case 0x14:
+		case 0x14: // Mulloh
 			say({0x34A4, 0x34BC, 0x34E4}); // "Das gute, alte Mullooh."
 			break;
-		case 0x15:
+		case 0x15: // Eingang
 			say({0x3503}); // "Der Eingang - ins Reich der Vergangenheit."
 			break;
 		default:
@@ -6495,7 +6496,7 @@ void Room33Action(Ctx &c) {
 		break;
 	case verb::CLIMB_ONTO:
 		switch (act) {
-		case 0x14:
+		case 0x14: // Mulloh
 			c.callFar(22, 0x0003, Args().w(0x58).w(0xEA).w(0x588).w(0xFEAE).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x1A).w(0x0).w(0x0)); // SetHotspotState
 			c.s8(g_flags + flag::MULLOOH_RIDE_IN_PROGRESS, 1);
@@ -6507,7 +6508,7 @@ void Room33Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x15:
+		case 0x15: // Eingang
 			c.callFar(22, 0x0003, Args().w(0x104).w(0xA3).w(0x567).w(0xAADF).w(0x6).w(0x0).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R34_TEMPLE_INTERIOR);
@@ -6529,16 +6530,16 @@ void Room34Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Statue
 			say({0x31B4}); // "Diese Drachenstatuen kehren immer wieder..."
 			break;
-		case 0x13:
+		case 0x13: // Edelstein
 			say({0x31E1}); // "Ein kleiner Edelstein !"
 			break;
-		case 0x14:
+		case 0x14: // rätselhaftes Objekt
 			say({0x31F9}); // "Sieh an - ein altes Relikt..."
 			break;
-		case 0x15:
+		case 0x15: // Ausgang
 			say({0x3217}); // "Da gehts wieder hinaus aus dem Tempel."
 			break;
 		default:
@@ -6547,14 +6548,14 @@ void Room34Action(Ctx &c) {
 		break;
 	case verb::TAKE:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Edelstein
 			c.callFar(22, 0x0003, Args().w(0xE6).w(0x3C).w(0x570).w(0x3EAC).w(0x6).w(0x0).w(0x1).w(0x128).w(0x42).w(0x9).w(0xB4).w(0x4EB7).w(0x13).w(0x2A).w(0x0).w(0x1)); // SeqSetup1
 			c.callFar(22, 0x018C, Args().w(0x15A).w(0xE7).w(0x66).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqHeroExit
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x43).w(0x0).w(0x0)); // SetHotspotState
 			c.s8(g_flags + flag::HAS_STONE_OF_LAKKASOOR, 1);
 			c.s8(g_flags + flag::ROOM34_STONE_IN_PLACE, 0);
 			break;
-		case 0x14:
+		case 0x14: // rätselhaftes Objekt
 			c.callFar(22, 0x0003, Args().w(0xEE).w(0x3A).w(0x5A0).w(0xA2AF).w(0x6).w(0x0).w(0x1).w(0x18A).w(0xC2).w(0x9).w(0xB6).w(0xECD4).w(0x14).w(0x41).w(0x0).w(0x1)); // SeqSetup1
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x1E).w(0x0).w(0x0)); // SetHotspotState
 			c.s8(g_flags + flag::ROOM34_GOLD_CUP_PRESENT, 0);
@@ -6566,7 +6567,7 @@ void Room34Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x15:
+		case 0x15: // Ausgang
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R33_DESERT_TEMPLE);
 			c.s8(g_flags + flag::FOUND_MANYANA_TEMPLE, 1);
@@ -6593,32 +6594,32 @@ void Room35Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Susi
 			say({0x377E, 0x3790}); // "Meine treue Susi."
 			break;
-		case 0x13:
+		case 0x13: // Wasserfall
 			say({0x37AD}); // "Nett. Hier läßt sich`s aushalten."
 			break;
-		case 0x14:
+		case 0x14: // See
 			say({0x37CF}); // "Eindeutig zu kalt für ein Bad."
 			break;
-		case 0x15:
+		case 0x15: // Schwemmholz
 			say({0x37EE}); // "Ein Haufen Schwemmholz."
 			break;
-		case 0x16:
+		case 0x16: // Ufer
 			say({0x3806, 0x382B}); // "Ein gemütlicher Platz für eine Rast."
 			break;
-		case 0x17:
+		case 0x17: // Hütte
 			say({0x3853, 0x3876, 0x3899}); // "Die Hütte von Zep, dem Einsiedler."
 			break;
-		case 0x18:
+		case 0x18: // Zep
 			if (c.g8(g_flags + flag::MET_ZEP)) {
 				say({0x3905, 0x391A}); // "Zep, der Einsiedler."
 			} else {
 				say({0x3938, 0x3952}); // "Dem Burschen scheint`s ja"
 			}
 			break;
-		case 0x19:
+		case 0x19: // Pyramide
 			if (c.g8(g_flags + flag::ROOM35_LOOKED_AT_PYRAMID)) {
 				say({0x38CB, 0x38E4}); // "Eine Pyramide aus Stein."
 			} else {
@@ -6632,27 +6633,27 @@ void Room35Action(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x18:
+		case 0x18: // Zep
 			if (c.g8(g_flags + flag::ZEP_SENT_HERO_TO_SEARCH)) {
-				c.callFar(19, 0x76DF, Args().w(0x4D).w(0xB).w(0x30).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::ZEP).w(0xB).w(0x30).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			} else {
 				if (c.g8(g_flags + flag::ZEP_MENTIONED_AIR_BEAN)) {
-					c.callFar(19, 0x76DF, Args().w(0x4D).w(0xB).w(0x31).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::ZEP).w(0xB).w(0x31).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				} else {
 					if (c.g8(g_flags + flag::ZEP_TOLD_OF_SECRET_TRICK)) {
-						c.callFar(19, 0x76DF, Args().w(0x4D).w(0xB).w(0x26).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::ZEP).w(0xB).w(0x26).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
 						if (c.g8(g_flags + flag::SURFACED_FROM_LAKE_DIVE)) {
 							if (c.g8(g_flags + flag::MET_ZEP)) {
-								c.callFar(19, 0x76DF, Args().w(0x4D).w(0xB).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::ZEP).w(0xB).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
-								c.callFar(19, 0x76DF, Args().w(0x4D).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::ZEP).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							}
 						} else {
 							if (c.g8(g_flags + flag::MET_ZEP)) {
-								c.callFar(19, 0x76DF, Args().w(0x4D).w(0xB).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::ZEP).w(0xB).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
-								c.callFar(19, 0x76DF, Args().w(0x4D).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::ZEP).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							}
 						}
 					}
@@ -6665,7 +6666,7 @@ void Room35Action(Ctx &c) {
 		break;
 	case verb::PRESS:
 		switch (act) {
-		case 0x19:
+		case 0x19: // Pyramide
 			if (c.g8(g_flags + flag::ROOM36_PYRAMID1_PRESSED)) {
 				c.callFar(22, 0x02DC, Args().w(0x5).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SeqAfterStates
 				c.s8(g_flags + flag::ROOM35_PYRAMID_PRESSED, 1);
@@ -6683,7 +6684,7 @@ void Room35Action(Ctx &c) {
 		break;
 	case verb::CLIMB_ONTO:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Susi
 			c.callFar(22, 0x0003, Args().w(0xF).w(0xD3).w(0x584).w(0xE7EA).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.callFar(22, 0x02DC, Args().w(0x5).w(0x6).w(0x2).w(0x1).w(0x0).w(0x0)); // SeqAfterStates
 			c.s8(g_itemNames + 0x938, 0);
@@ -6698,7 +6699,7 @@ void Room35Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x14:
+		case 0x14: // See
 			c.callFar(22, 0x00BD, Args().w(0xDB).w(0xC6).w(0x141).w(0xC8).w(0x592).w(0x5F1).w(0x593).w(0x2D6A).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup2
 			c.s8(g_itemNames + 0x938, 0);
 			c.s8(g_itemNames + 0x93D, 0);
@@ -6710,7 +6711,7 @@ void Room35Action(Ctx &c) {
 		break;
 	case verb::onItem(verb::USE):
 		switch (act) {
-		case 0x3A:
+		case 0x3A: // Kügelchen
 			if (c.g8(g_flags + flag::ROOM35_ASK_ZEP_WARNING_2)) {
 				c.callFar(22, 0x01DA, Args().w(0x4).w(0x5).w(0x6).w(0x1).w(0x1).w(0x1).w(0x1).w(0x1).w(0x1)); // SetObjectStates
 				c.callFar(22, 0x0003, Args().w(0x14).w(0xB1).w(0x6BE).w(0xA672).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
@@ -6755,17 +6756,17 @@ void Room36Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x15:
-		case 0x16:
+		case 0x15: // See
+		case 0x16: // See
 			say({0x2372}); // "Eindeutig zu kalt für ein Bad."
 			break;
-		case 0x17:
+		case 0x17: // Schwemmholz
 			say({0x2391}); // "Ein Haufen Schwemmholz."
 			break;
-		case 0x18:
+		case 0x18: // Baum
 			say({0x248C, 0x24B6}); // "Das ist, wenn mich nicht alles täuscht..."
 			break;
-		case 0x19:
+		case 0x19: // Büsche
 			if (c.g8(g_flags + flag::ROOM36_NOTICED_SOMETHING_IN_BUSHES)) {
 				say({0x23E0, 0x23E6}); // "Hm..."
 				c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x1E).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x228A)).w(0x19).w(0x1).w(0x9A).w(0xF5).w(0xF0).w(0x120).w(0x1).w(0xD6).w(0x119).w(0x66)); // DefineHotspot "Büsche"
@@ -6776,13 +6777,13 @@ void Room36Action(Ctx &c) {
 				}
 			}
 			break;
-		case 0x1B:
+		case 0x1B: // Pilz
 			say({0x2408, 0x2421, 0x244B, 0x2468}); // "Ein Pilz, ein Pilz. Tja."
 			break;
-		case 0x1C:
+		case 0x1C: // Pyramide
 			say({0x230E, 0x2329}); // "Eine dritte Steinpyramide."
 			break;
-		case 0x1D:
+		case 0x1D: // Pyramide
 			say({0x2359}); // "Noch so eine Pyramide..."
 			break;
 		default:
@@ -6791,7 +6792,7 @@ void Room36Action(Ctx &c) {
 		break;
 	case verb::TAKE:
 		switch (act) {
-		case 0x1B:
+		case 0x1B: // Pilz
 			c.s8(g_flags + flag::ROOM36_MUSHROOM_PRESENT, 0);
 			c.s8(g_flags + flag::HAS_GREYWHITE_MUSHROOM, 1);
 			c.callFar(22, 0x0003, Args().w(0xA8).w(0xB7).w(0x68E).w(0xCC58).w(0x5).w(0x0).w(0x1).w(0x121).w(0xFF).w(0x9).w(0xC8).w(0xDDF1).w(0x1B).w(0x40).w(0x0).w(0x0)); // SeqSetup1
@@ -6802,7 +6803,7 @@ void Room36Action(Ctx &c) {
 		break;
 	case verb::PRESS:
 		switch (act) {
-		case 0x1C:
+		case 0x1C: // Pyramide
 			c.callFar(22, 0x0003, Args().w(0x83).w(0xA6).w(0x6B2).w(0xA31D).w(0x5).w(0x0).w(0x1).w(0xC0).w(0xFB).w(0x9).w(0xCB).w(0x4B4A).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
 			c.s8(g_flags + flag::ROOM36_PYRAMID1_REVEALED, 0);
 			c.callFar(22, 0x018C, Args().w(0x0).w(0x0).w(0x0).w(0xD9).w(0x11A).w(0x11).w(0x1)); // SeqHeroExit
@@ -6810,7 +6811,7 @@ void Room36Action(Ctx &c) {
 			say({0x2533}); // "Na bitte...!"
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x7).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x2296)).w(0x1C).w(0x2).w(0xC6).w(0x100).w(0xD4).w(0x112).w(0x0).w(0xD6).w(0x119).w(0x66)); // DefineHotspot "Pyramide"
 			break;
-		case 0x1D:
+		case 0x1D: // Pyramide
 			if (c.g8(g_flags + flag::ROOM35_PYRAMID_PRESSED)) {
 				c.callFar(22, 0x0003, Args().w(0x136).w(0xB1).w(0x6BD).w(0xA678).w(0x5).w(0x0).w(0x1).w(0x23F).w(0x13B).w(0x9).w(0xCB).w(0x83BA).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
 				say({0x2540}); // "Na bitte..."
@@ -6827,7 +6828,7 @@ void Room36Action(Ctx &c) {
 		break;
 	case verb::TEAR:
 		switch (act) {
-		case 0x19:
+		case 0x19: // Büsche
 			say({0x2575, 0x258B}); // "Das Zeug ist zu hart."
 			break;
 		default:
@@ -6836,8 +6837,8 @@ void Room36Action(Ctx &c) {
 		break;
 	case verb::DIVE_INTO:
 		switch (act) {
-		case 0x15:
-		case 0x16:
+		case 0x15: // See
+		case 0x16: // See
 			c.callFar(22, 0x0003, Args().w(0x93).w(0xC3).w(0x59D).w(0xAE9E).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
 			c.callFar(22, 0x01DA, Args().w(0x4).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SetObjectStates
 			c.s8(g_leaveRoom, 1);
@@ -6847,7 +6848,7 @@ void Room36Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Ufer
 			if (!c.g8(g_flags + flag::ROOM36_HERO_IN_LAKE)) {
 				if (!c.g8(g_flags + flag::ROOM36_HERO_ON_FAR_SHORE)) {
 					c.s8(g_itemNames + 0x3F0, 0);
@@ -6865,7 +6866,7 @@ void Room36Action(Ctx &c) {
 				}
 			}
 			break;
-		case 0x14:
+		case 0x14: // Ufer
 			if (c.g8(g_flags + flag::ROOM36_HERO_IN_LAKE)) {
 				if (!c.g8(g_flags + flag::ROOM36_HERO_ON_FAR_SHORE)) {
 					c.callFar(22, 0x0003, Args().w(0x93).w(0xC3).w(0x59B).w(0xA393).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
@@ -6890,8 +6891,8 @@ void Room36Action(Ctx &c) {
 				}
 			}
 			break;
-		case 0x15:
-		case 0x16:
+		case 0x15: // See
+		case 0x16: // See
 			if (c.g8(g_flags + flag::ROOM36_LAKE_REFUSED_ONCE)) {
 				if (!c.g8(g_flags + flag::ROOM36_HERO_IN_LAKE)) {
 					if (c.g8(g_flags + flag::ROOM36_HERO_ON_FAR_SHORE)) {
@@ -6958,7 +6959,7 @@ void Room36Action(Ctx &c) {
 				say({0x229F, 0x22AB, 0x22D0, 0x22F0}); // "Daaa rein ?"
 			}
 			break;
-		case 0x1A:
+		case 0x1A: // Ufer
 			if (c.g8(g_flags + flag::ROOM36_HERO_IN_LAKE)) {
 				c.callFar(22, 0x0003, Args().w(0xA8).w(0xB7).w(0x5A9).w(0x87B2).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
 				c.callFar(22, 0x018C, Args().w(0x0).w(0x0).w(0x0).w(0xDB).w(0x119).w(0x33).w(0x1)); // SeqHeroExit
@@ -6993,7 +6994,7 @@ void Room36Action(Ctx &c) {
 		break;
 	case verb::onItem(verb::USE_WITH):
 		switch (act) {
-		case 0x915:
+		case 0x915: // Messer + Büsche
 			if (c.g8(g_flags + flag::ROOM36_NOTICED_SOMETHING_IN_BUSHES)) {
 				if (c.g8(g_flags + flag::ROOM36_BUSHES_CLEARED)) {
 					say({0x2518}); // "Dazu gibt es keinen Grund."
@@ -7012,8 +7013,8 @@ void Room36Action(Ctx &c) {
 		break;
 	case verb::onItem(verb::THROW_AT):
 		switch (act) {
-		case 0x9D9:
-		case 0x9DA:
+		case 0x9D9: // Drachenfeuer + See
+		case 0x9DA: // Drachenfeuer + See
 			if (c.g8(g_flags + flag::SNARE_PLANT_STUNNED)) {
 				say({0x24C8}); // "Ich habe die Schlingpflanze schon betäubt !"
 			} else {
@@ -7038,14 +7039,14 @@ void Room39Action(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Becken
 			say({0x3276}); // "Da gehts zurück in die Welt der Lebenden..."
 			break;
-		case 0x13:
+		case 0x13: // Portal
 			say({0x32A2, 0x32B6}); // "Ein solides Portal."
 			break;
-		case 0x14:
-		case 0x15:
+		case 0x14: // Pyramide
+		case 0x15: // Pyramide
 			say({0x32E0, 0x3301}); // "Steinpyramiden gibt`s hier genug"
 			break;
 		default:
@@ -7054,7 +7055,7 @@ void Room39Action(Ctx &c) {
 		break;
 	case verb::PRESS:
 		switch (act) {
-		case 0x14:
+		case 0x14: // Pyramide
 			if (c.g8((uint16_t)(0x256D + c.g8(g_flags + flag::ROOM39_PYRAMID_SEQ_STEP))) != 1) {
 				say({0x333F}); // "Die Pyramide ist blockiert."
 				if (c.g8(g_flags + flag::ROOM39_RIGHT_PYRAMID_AT_REST)) {
@@ -7079,7 +7080,7 @@ void Room39Action(Ctx &c) {
 				c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x3336)).w(0x14).w(0x1).w(0x67).w(0xEF).w(0x9E).w(0x141).w(0x1).w(0xB6).w(0x147).w(0x55)); // DefineHotspot "Pyramide"
 			}
 			break;
-		case 0x15:
+		case 0x15: // Pyramide
 			if (c.g8((uint16_t)(0x256D + c.g8(g_flags + flag::ROOM39_PYRAMID_SEQ_STEP))) == 3) {
 				c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x3336)).w(0x15).w(0x1).w(0x1CF).w(0xED).w(0x20A).w(0x141).w(0x1).w(0x1B7).w(0x146).w(0x11)); // DefineHotspot "Pyramide"
 				c.callFar(22, 0x0003, Args().w(0xE3).w(0x8C).w(0x5E3).w(0x8C7C).w(0x4).w(0x0).w(0x1).w(0x1CA).w(0xEB).w(0x9).w(0xC4).w(0xA7AA).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
@@ -7185,7 +7186,7 @@ void Room39Action(Ctx &c) {
 		break;
 	case verb::PULL:
 		switch (act) {
-		case 0x14:
+		case 0x14: // Pyramide
 			if (c.g8((uint16_t)(0x256D + c.g8(g_flags + flag::ROOM39_PYRAMID_SEQ_STEP))) != 2) {
 				c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x7).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x3336)).w(0x14).w(0x1).w(0x67).w(0xEF).w(0x9E).w(0x141).w(0x1).w(0xB6).w(0x147).w(0x55)); // DefineHotspot "Pyramide"
 				if (c.g8(g_flags + flag::ROOM39_RIGHT_PYRAMID_AT_REST)) {
@@ -7214,7 +7215,7 @@ void Room39Action(Ctx &c) {
 				c.s8(g_flags + flag::ROOM39_LEFT_PYRAMID_AT_REST, 1);
 			}
 			break;
-		case 0x15:
+		case 0x15: // Pyramide
 			if (c.g8((uint16_t)(0x256D + c.g8(g_flags + flag::ROOM39_PYRAMID_SEQ_STEP))) == 4) {
 				c.s8(g_flags + flag::ROOM39_RIGHT_PYRAMID_AT_REST, 1);
 				c.callFar(22, 0x0003, Args().w(0xE3).w(0x8C).w(0x5DF).w(0xD8D9).w(0x4).w(0x0).w(0x1).w(0x1CA).w(0xEB).w(0x9).w(0xC4).w(0x8E66).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
@@ -7275,7 +7276,7 @@ void Room39Action(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Becken
 			if (c.g8(g_flags + flag::ROOM39_PORTAL_OPEN)) {
 				c.callFar(22, 0x0003, Args().w(0xA0).w(0xC2).w(0x695).w(0xD4F3).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 				c.s8(g_leaveRoom, 1);
@@ -7286,7 +7287,7 @@ void Room39Action(Ctx &c) {
 				c.s8(g_room, room::R37_UNDERWATER_TUNNEL);
 			}
 			break;
-		case 0x13:
+		case 0x13: // Portal
 			if (c.g8(g_flags + flag::ROOM39_PORTAL_OPEN)) {
 				c.s8(g_leaveRoom, 1);
 				c.s8(g_room, room::R3A_PYRAMID_HALL);
@@ -7309,13 +7310,13 @@ void Room3DAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Nüssehaufen
 			say({0x12AB, 0x12C2, 0x12E1}); // "Jede Menge Golaanüsse."
 			break;
-		case 0x14:
+		case 0x14: // Sprechanlage
 			say({0x1307}); // "Hm. Wozu ist dieses Ding denn gut ?"
 			break;
-		case 0x15:
+		case 0x15: // Knopf
 			say({0x132B}); // "Das ist ein Knopf. Wie spannend !"
 			break;
 		default:
@@ -7324,7 +7325,7 @@ void Room3DAction(Ctx &c) {
 		break;
 	case verb::TAKE:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Nüssehaufen
 			say({0x134D}); // "Ich glaube, die laß` ich lieber hier."
 			break;
 		default:
@@ -7333,12 +7334,12 @@ void Room3DAction(Ctx &c) {
 		break;
 	case verb::PRESS:
 		switch (act) {
-		case 0x15:
+		case 0x15: // Knopf
 			if (c.g8(g_flags + flag::FUEL_LEAK_ALARM_RAISED)) {
 				say({0x1373, 0x139B}); // "Ich sollte nun wirklich keine Zeit mehr"
 			} else {
 				c.callFar(22, 0x0003, Args().w(0xD6).w(0xAD).w(0x68E).w(0x7780).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
-				c.callFar(19, 0x76DF, Args().w(0x5D).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::INTERCOM).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			}
 			break;
 		default:
@@ -7347,7 +7348,7 @@ void Room3DAction(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Ausgang
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R16_BARRACKS_YARD);
 			break;
@@ -7355,7 +7356,7 @@ void Room3DAction(Ctx &c) {
 		break;
 	case verb::onItem(verb::USE_WITH):
 		switch (act) {
-		case 0x120B:
+		case 0x120B: // Golaakiste + Nüssehaufen
 			say({0x13BE}); // "Ich bin doch nicht blöd. Die Nüsse werd` ich einfach behalten."
 			break;
 		default:
@@ -7375,16 +7376,16 @@ void Room3EAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Laderaum
 			say({0x300A}); // "Ziemlich eng hier."
 			break;
-		case 0x13:
+		case 0x13: // Tür
 			say({0x301E}); // "Die ist verriegelt und verrammelt."
 			break;
-		case 0x14:
+		case 0x14: // Holzkisten
 			say({0x3041, 0x306B}); // "Kisten, Kästen, Tonnen, Fässer und Säcke."
 			break;
-		case 0x15:
+		case 0x15: // Mädchen
 			say({0x308E}); // "Das ist das Mädchen aus der Wachhütte..."
 			break;
 		default:
@@ -7393,11 +7394,11 @@ void Room3EAction(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x15:
+		case 0x15: // Mädchen
 			if (c.g8(g_flags + flag::HELLAMI_SNUBBED_HERO)) {
-				c.callFar(19, 0x76DF, Args().w(0x5).w(0xA).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::HELLAMI_SHIP_HOLD).w(0xA).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			} else {
-				c.callFar(19, 0x76DF, Args().w(0x5).w(0xA).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::HELLAMI_SHIP_HOLD).w(0xA).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			}
 			break;
 		default:
@@ -7417,10 +7418,10 @@ void Room0AbAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Wachleiter
 			say({0x2171}); // "Ein Höhlenweltler... offenbar im Dienst der Drakken."
 			break;
-		case 0x14:
+		case 0x14: // Drakkenoffizier
 			say({0x21A7, 0x21CB, 0x21F2}); // "Puuh... ein echt ungemütlicher Typ."
 			break;
 		default:
@@ -7429,17 +7430,17 @@ void Room0AbAction(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Wachleiter
 			if (c.g8(g_flags + flag::REBELS_SUMMONED_TO_HALANTOOR)) {
-				c.callFar(19, 0x76DF, Args().w(0xD).w(0xB).w(0xC).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::HUSBARUL_VISIT).w(0xB).w(0xC).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			} else {
 				if (c.g8(g_flags + flag::STINK_MUSHROOM_PRANK_PENDING)) {
-					c.callFar(19, 0x76DF, Args().w(0xD).w(0xB).w(0xC).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::HUSBARUL_VISIT).w(0xB).w(0xC).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				} else {
 					if (c.g8(g_flags + flag::TALKED_TO_WACHLEITER)) {
-						c.callFar(19, 0x76DF, Args().w(0xD).w(0xB).w(0xB).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::HUSBARUL_VISIT).w(0xB).w(0xB).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
-						c.callFar(19, 0x76DF, Args().w(0xD).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::HUSBARUL_VISIT).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					}
 				}
 			}
@@ -7450,7 +7451,7 @@ void Room0AbAction(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Ausgang / Gang
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R1A_WAHRINGEN_GATE);
 			break;
@@ -7469,16 +7470,16 @@ void Room0FaAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Gang
 			say({0x10BD, 0x10D4}); // "Das ist der Zugang zum"
 			break;
-		case 0x13:
+		case 0x13: // Gang
 			say({0x10F5}); // "Dort geht es zum vorderen Gefängnisgang."
 			break;
-		case 0x14:
+		case 0x14: // Tisch
 			say({0x111E}); // "Den Tisch kenne ich auch..."
 			break;
-		case 0x16:
+		case 0x16: // Zellentür
 			say({0x113A}); // "Da geht es in die Zelle 201..."
 			break;
 		default:
@@ -7487,7 +7488,7 @@ void Room0FaAction(Ctx &c) {
 		break;
 	case verb::CLOSE:
 		switch (act) {
-		case 0x16:
+		case 0x16: // Zellentür
 			c.callFar(22, 0x72B4, Args().w(0x6).w(0x2).w(0x5).p(codeStr(c, SEG, 0x10F4)).w(0x5).w(0xA6).w(0x5225).w(0x0).w(0x0).w(0x100).w(0xAD).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
 			c.s8(g_flags + flag::CELL201_DOOR_CLOSED, 1);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x1159)).w(0x16).w(0x1).w(0x103).w(0xAF).w(0x115).w(0xFE).w(0x1).w(0x122).w(0xFD).w(0x55)); // DefineHotspot "Zellentür"
@@ -7497,15 +7498,15 @@ void Room0FaAction(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Gang
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R14_PRISON_CORRIDOR_REAR);
 			break;
-		case 0x13:
+		case 0x13: // Gang
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R0B_PRISON_CORRIDOR_FRONT);
 			break;
-		case 0x16:
+		case 0x16: // Zellentür
 			if (!c.g8(g_flags + flag::CELL201_DOOR_CLOSED)) {
 				c.s8(g_leaveRoom, 1);
 				c.s8(g_room, room::R11_CELL_201);
@@ -7515,8 +7516,8 @@ void Room0FaAction(Ctx &c) {
 		break;
 	case verb::onItem(verb::USE_WITH):
 		switch (act) {
-		case 0x462:
-		case 0x14CA:
+		case 0x462: // Hauptschlüssel + Zellentür
+		case 0x14CA: // brauner Schlüssel + Zellentür
 			if (c.g8(g_flags + flag::CELL201_DOOR_CLOSED)) {
 				c.callFar(22, 0x72B4, Args().w(0x6).w(0x1).w(0x5).p(codeStr(c, SEG, 0x10F4)).w(0x5).w(0xA6).w(0x5225).w(0x0).w(0x0).w(0x100).w(0xAD).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
 				c.s8(g_flags + flag::CELL201_DOOR_CLOSED, 0);
@@ -7526,14 +7527,14 @@ void Room0FaAction(Ctx &c) {
 				say({0x118E}); // "Offene Türen aufschließen ? Nein soweit bin ich noch nicht."
 			}
 			break;
-		case 0x1272:
-		case 0x12D6:
-		case 0x133A:
-		case 0x139E:
-		case 0x1402:
-		case 0x1466:
-		case 0x152E:
-		case 0x1592:
+		case 0x1272: // weißer Schlüssel + Zellentür
+		case 0x12D6: // grüner Schlüssel + Zellentür
+		case 0x133A: // roter Schlüssel + Zellentür
+		case 0x139E: // gelber Schlüssel + Zellentür
+		case 0x1402: // schwarzer Schlüssel + Zellentür
+		case 0x1466: // oranger Schlüssel + Zellentür
+		case 0x152E: // blauer Schlüssel + Zellentür
+		case 0x1592: // grauer Schlüssel + Zellentür
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x10F4)).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // HeroUseAnim
 			say({0x1163}); // "Hm. Dieser Schlüssel passt offenbar nicht."
 			break;
@@ -7554,19 +7555,19 @@ void Room0FbAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Gang
 			say({0x14BD, 0x14D4}); // "Das ist der Zugang zum"
 			break;
-		case 0x13:
+		case 0x13: // Gang
 			say({0x14F4}); // "Dort geht es zum vorderen Gefängnisgang."
 			break;
-		case 0x14:
+		case 0x14: // Tisch
 			say({0x151D}); // "Den Tisch kenne ich auch..."
 			break;
-		case 0x15:
+		case 0x15: // Wächter
 			say({0x1539, 0x1550}); // "Da ist ja mein Spezi !"
 			break;
-		case 0x16:
+		case 0x16: // Zellentür
 			say({0x157E}); // "Da geht es in die Zelle 201..."
 			break;
 		default:
@@ -7575,17 +7576,17 @@ void Room0FbAction(Ctx &c) {
 		break;
 	case verb::BEAT_UP:
 		switch (act) {
-		case 0x15:
+		case 0x15: // Wächter
 			say({0x159D, 0x15CE}); // "Ich weiß nicht, ob ich dem Kerl gewachsen bin..."
 			break;
 		}
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x12:
-		case 0x16:
+		case 0x12: // Gang
+		case 0x16: // Zellentür
 			if (c.g8(g_flags + flag::ROOM0F_GUARD_WARNING_GIVEN)) {
-				c.callFar(19, 0x76DF, Args().w(0x14).w(0x11).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::PRISON_GUARD_CAUGHT).w(0x11).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			} else {
 				say({0x1472, 0x148E}); // "Das ist nicht ungefährlich."
 				c.s8(g_flags + flag::ROOM0F_GUARD_WARNING_GIVEN, 1);
@@ -7593,7 +7594,7 @@ void Room0FbAction(Ctx &c) {
 				c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x14B3)).w(0x16).w(0x1).w(0x103).w(0xAF).w(0x115).w(0xFE).w(0x1).w(0x112).w(0x115).w(0x22)); // DefineHotspot "Zellentür"
 			}
 			break;
-		case 0x13:
+		case 0x13: // Gang
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R0B_PRISON_CORRIDOR_FRONT);
 			break;
@@ -7619,42 +7620,42 @@ void Room20bAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Tempelstadt
 			say({0x26C0, 0x26DE}); // "Das sagenumwobene Sekamidoor."
 			break;
-		case 0x14:
+		case 0x14: // Statue
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R21_SEKAMIDOOR_STATUE);
 			break;
-		case 0x15:
+		case 0x15: // Stein
 			say({0x2702, 0x272B}); // "Das muß der Stein der Äonen sein. Er hat"
 			break;
-		case 0x16:
-		case 0x17:
-		case 0x18:
+		case 0x16: // Turm
+		case 0x17: // Turm
+		case 0x18: // Turm
 			say({0x274F, 0x2769, 0x2781, 0x27A9, 0x27CA}); // "Das muß das Geheimnis der"
 			break;
-		case 0x19:
-		case 0x1A:
-		case 0x1B:
+		case 0x19: // Lichtstrahl
+		case 0x1A: // Lichtstrahl
+		case 0x1B: // Lichtstrahl
 			say({0x27FB, 0x2822, 0x2846}); // "Erstaunlich. Fast wie ein Laserstrahl."
 			break;
-		case 0x1C:
-		case 0x1D:
-		case 0x1E:
+		case 0x1C: // Steinquader
+		case 0x1D: // Steinquader
+		case 0x1E: // Steinquader
 			say({0x286E, 0x2886, 0x28A3}); // "Drei große Steinquader."
 			break;
-		case 0x1F:
+		case 0x1F: // Gusmar
 			say({0x28BD}); // "Das ist Gusmar, der Wächter von Sekamidoor."
 			break;
-		case 0x20:
+		case 0x20: // Loch
 			if (c.g8(g_flags + flag::QUELTHAN_IN_TEMPLE_HOLE)) {
 				say({0x28E9}); // "Da steckt der Quel-Than drin."
 			} else {
 				say({0x2907, 0x292A, 0x2952}); // "Hm. Da ist ein kleines Loch in der"
 			}
 			break;
-		case 0x21:
+		case 0x21: // Vertiefung
 			say({0x2965, 0x2981}); // "Da sind ovale Vertiefungen."
 			break;
 		default:
@@ -7663,35 +7664,35 @@ void Room20bAction(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x1F:
-		case 0x22:
+		case 0x1F: // Gusmar
+		case 0x22: // Maomi
 			c.s16(g_flags + flag::MAOMI_DLG_MOOD_SCORE_W, 0x0);
 			if (c.g8(g_flags + flag::ROOM20_LIGHT_TOWERS_ACTIVE)) {
-				c.callFar(19, 0x76DF, Args().w(0x5F).w(0x3).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::SEKAMIDOOR_LIGHT_BEAM).w(0x3).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			} else {
 				if (c.g8(g_flags + flag::ROOM20_STONE_BLOCKS_RAISED)) {
 					if (c.g8(g_flags + flag::MAOMI_STAYS_WITH_GUSMAR)) {
-						c.callFar(19, 0x76DF, Args().w(0x1A).w(0x3).w(0xC).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::MAOMI_MIRROR_LEGEND).w(0x3).w(0xC).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
-						c.callFar(19, 0x76DF, Args().w(0x1A).w(0x3).w(0xA).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::MAOMI_MIRROR_LEGEND).w(0x3).w(0xA).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					}
 				} else {
 					if (c.g8(g_flags + flag::GUSMAR_FRIENDLY_BRIEF)) {
-						c.callFar(19, 0x76DF, Args().w(0x18).w(0x3).w(0x3F).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::GUSMAR).w(0x3).w(0x3F).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
 						if (c.g8(g_flags + flag::GUSMAR_FRIENDLY_FULL)) {
-							c.callFar(19, 0x76DF, Args().w(0x18).w(0x3).w(0x3F).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::GUSMAR).w(0x3).w(0x3F).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						} else {
 							if (c.g8(g_flags + flag::KNOWS_QUELTHAN_QUEST)) {
-								c.callFar(19, 0x76DF, Args().w(0x18).w(0x3).w(0x3F).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::GUSMAR).w(0x3).w(0x3F).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
 								if (c.g8(g_flags + flag::GUSMAR_SENT_HERO_AWAY_TWICE)) {
-									c.callFar(19, 0x76DF, Args().w(0x18).w(0x3).w(0x3C).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+									c.callFar(19, 0x76DF, Args().w(dlg::GUSMAR).w(0x3).w(0x3C).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								} else {
 									if (c.g8(g_flags + flag::GUSMAR_SENT_HERO_AWAY_ONCE)) {
-										c.callFar(19, 0x76DF, Args().w(0x18).w(0x3).w(0x3B).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+										c.callFar(19, 0x76DF, Args().w(dlg::GUSMAR).w(0x3).w(0x3B).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 									} else {
-										c.callFar(19, 0x76DF, Args().w(0x18).w(0x3).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+										c.callFar(19, 0x76DF, Args().w(dlg::GUSMAR).w(0x3).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 									}
 								}
 							}
@@ -7704,7 +7705,7 @@ void Room20bAction(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Weg
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R1F_RUINED_CITY_VIEW);
 			break;
@@ -7725,17 +7726,17 @@ void Room25aAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Gast
 			if (c.g8(g_flags + flag::QUALBERT_MET_OFFER_DECLINED)) {
 				say({0x243E, 0x245A}); // "Qualbert ist noch immer da."
 			} else {
 				say({0x2480, 0x24B3}); // "Ein einsamer Gast - wohl einer von denen, die sich"
 			}
 			break;
-		case 0x14:
+		case 0x14: // Wirt
 			say({0x24E4}); // "Das scheint der Wirt dieses Gasthauses zu sein."
 			break;
-		case 0x15:
+		case 0x15: // Drakken / Frau
 			say({0x2514}); // "Eine Frau weiblichen Geschlechts."
 			break;
 		default:
@@ -7744,40 +7745,40 @@ void Room25aAction(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Gast
 			if (c.g8(g_flags + flag::BROTHERS_HIRED_HERO_VS_QUALBERT)) {
 				if (c.g8(g_flags + flag::QUALBERT_PAID_DELIVERY_REWARD)) {
 					if (c.g8(g_flags + flag::CREAM_PIE_1_CARRIED)) {
-						c.callFar(19, 0x76DF, Args().w(0x23).w(0x11).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PIE).w(0x11).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
 						if (c.g8(g_flags + flag::CREAM_PIE_2_CARRIED)) {
-							c.callFar(19, 0x76DF, Args().w(0x23).w(0x11).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PIE).w(0x11).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						} else {
 							if (c.g8(g_flags + flag::QUALBERT_UNUSED_84)) {
 								if (c.g8(g_flags + flag::PACKAGE_DELIVERED_TO_BROTHERS)) {
-									c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+									c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								} else {
 									if (c.g8(g_flags + flag::GOT_PACKAGE_FROM_QUALBERT)) {
-										c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+										c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 									} else {
 										if (c.g8(g_flags + flag::QUALBERT_MET_OFFER_DECLINED)) {
-											c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x12).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+											c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x12).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 										} else {
-											c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+											c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 										}
 									}
 								}
 							} else {
 								if (c.g8(g_flags + flag::PACKAGE_DELIVERED_TO_BROTHERS)) {
-									c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+									c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								} else {
 									if (c.g8(g_flags + flag::GOT_PACKAGE_FROM_QUALBERT)) {
-										c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+										c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 									} else {
 										if (c.g8(g_flags + flag::QUALBERT_MET_OFFER_DECLINED)) {
-											c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x12).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+											c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x12).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 										} else {
-											c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+											c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 										}
 									}
 								}
@@ -7787,21 +7788,21 @@ void Room25aAction(Ctx &c) {
 				} else {
 					if (c.g8(g_flags + flag::QUALBERT_UNUSED_84)) {
 						if (c.g8(g_flags + flag::CREAM_PIE_1_CARRIED)) {
-							c.callFar(19, 0x76DF, Args().w(0x23).w(0x11).w(0xA).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PIE).w(0x11).w(0xA).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						} else {
 							if (c.g8(g_flags + flag::CREAM_PIE_2_CARRIED)) {
-								c.callFar(19, 0x76DF, Args().w(0x23).w(0x11).w(0xA).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PIE).w(0x11).w(0xA).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
 								if (c.g8(g_flags + flag::PACKAGE_DELIVERED_TO_BROTHERS)) {
-									c.callFar(19, 0x76DF, Args().w(0x21).w(0x11).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+									c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PAYMENT).w(0x11).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								} else {
 									if (c.g8(g_flags + flag::GOT_PACKAGE_FROM_QUALBERT)) {
-										c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+										c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 									} else {
 										if (c.g8(g_flags + flag::QUALBERT_MET_OFFER_DECLINED)) {
-											c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x12).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+											c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x12).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 										} else {
-											c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+											c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 										}
 									}
 								}
@@ -7809,15 +7810,15 @@ void Room25aAction(Ctx &c) {
 						}
 					} else {
 						if (c.g8(g_flags + flag::PACKAGE_DELIVERED_TO_BROTHERS)) {
-							c.callFar(19, 0x76DF, Args().w(0x21).w(0x11).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PAYMENT).w(0x11).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						} else {
 							if (c.g8(g_flags + flag::GOT_PACKAGE_FROM_QUALBERT)) {
-								c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
 								if (c.g8(g_flags + flag::QUALBERT_MET_OFFER_DECLINED)) {
-									c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x12).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+									c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x12).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								} else {
-									c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+									c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								}
 							}
 						}
@@ -7826,68 +7827,68 @@ void Room25aAction(Ctx &c) {
 			} else {
 				if (c.g8(g_flags + flag::PACKAGE_DELIVERED_TO_BROTHERS)) {
 					if (c.g8(g_flags + flag::QUALBERT_PAID_DELIVERY_REWARD)) {
-						c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
-						c.callFar(19, 0x76DF, Args().w(0x21).w(0x11).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PAYMENT).w(0x11).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					}
 				} else {
 					if (c.g8(g_flags + flag::GOT_PACKAGE_FROM_QUALBERT)) {
-						c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
 						if (c.g8(g_flags + flag::QUALBERT_MET_OFFER_DECLINED)) {
-							c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x12).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x12).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						} else {
-							c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						}
 					}
 				}
 			}
 			break;
-		case 0x14:
+		case 0x14: // Wirt
 			if (c.g8(g_flags + flag::WIRT_BOUGHT_BEER_RECIPE)) {
-				c.callFar(19, 0x76DF, Args().w(0x25).w(0x11).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_BEER_RECIPE).w(0x11).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			} else {
 				if (c.g8(g_flags + flag::WIRT_RECIPE_PRICE_DECLINED)) {
 					if (c.g8(g_flags + flag::HAS_BEER_CAN)) {
-						c.callFar(19, 0x76DF, Args().w(0x25).w(0x11).w(0x8).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_BEER_RECIPE).w(0x11).w(0x8).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
 						if (c.g8(g_flags + flag::WIRT_WANTS_BEER_RECIPE)) {
 							if (c.g8(g_flags + flag::TALKED_TO_WIRT)) {
-								c.callFar(19, 0x76DF, Args().w(0x24).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_DRINKS).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
-								c.callFar(19, 0x76DF, Args().w(0x24).w(0x11).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_DRINKS).w(0x11).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							}
 						} else {
 							if (c.g8(g_flags + flag::TALKED_TO_WIRT)) {
-								c.callFar(19, 0x76DF, Args().w(0x24).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_DRINKS).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
-								c.callFar(19, 0x76DF, Args().w(0x24).w(0x11).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_DRINKS).w(0x11).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							}
 						}
 					}
 				} else {
 					if (c.g8(g_flags + flag::WIRT_WANTS_BEER_RECIPE)) {
 						if (c.g8(g_flags + flag::HAS_BEER_CAN)) {
-							c.callFar(19, 0x76DF, Args().w(0x25).w(0x11).w(0x7).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_BEER_RECIPE).w(0x11).w(0x7).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						} else {
 							if (c.g8(g_flags + flag::TALKED_TO_WIRT)) {
-								c.callFar(19, 0x76DF, Args().w(0x24).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_DRINKS).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
-								c.callFar(19, 0x76DF, Args().w(0x24).w(0x11).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_DRINKS).w(0x11).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							}
 						}
 					} else {
 						if (c.g8(g_flags + flag::TALKED_TO_WIRT)) {
-							c.callFar(19, 0x76DF, Args().w(0x24).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_DRINKS).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						} else {
-							c.callFar(19, 0x76DF, Args().w(0x24).w(0x11).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_DRINKS).w(0x11).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						}
 					}
 				}
 			}
 			break;
-		case 0x15:
-			c.callFar(19, 0x76DF, Args().w(0x5E).w(0x3).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+		case 0x15: // Drakken / Frau
+			c.callFar(19, 0x76DF, Args().w(dlg::INN_WOMAN).w(0x3).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			break;
 		default:
 			defaultResponse(c);
@@ -7895,7 +7896,7 @@ void Room25aAction(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Ausgang
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R23_GROCERY_STREET);
 			c.s8(g_flags + flag::INN_LECTURE_VARIANT_ACTIVE, 0);
@@ -7917,10 +7918,10 @@ void Room25bAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x14:
+		case 0x14: // Wirt
 			say({0x22AC}); // "Das scheint der Wirt dieses Gasthauses zu sein."
 			break;
-		case 0x16:
+		case 0x16: // Frau
 			say({0x22DD}); // "Eine Frau weiblichen Geschlechts."
 			break;
 		default:
@@ -7929,44 +7930,44 @@ void Room25bAction(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x14:
+		case 0x14: // Wirt
 			if (c.g8(g_flags + flag::WIRT_BOUGHT_BEER_RECIPE)) {
-				c.callFar(19, 0x76DF, Args().w(0x25).w(0x11).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_BEER_RECIPE).w(0x11).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			} else {
 				if (c.g8(g_flags + flag::WIRT_RECIPE_PRICE_DECLINED)) {
 					if (c.g8(g_flags + flag::HAS_BEER_CAN)) {
-						c.callFar(19, 0x76DF, Args().w(0x25).w(0x11).w(0x8).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_BEER_RECIPE).w(0x11).w(0x8).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
 						if (c.g8(g_flags + flag::WIRT_WANTS_BEER_RECIPE)) {
 							if (c.g8(g_flags + flag::TALKED_TO_WIRT)) {
-								c.callFar(19, 0x76DF, Args().w(0x24).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_DRINKS).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
-								c.callFar(19, 0x76DF, Args().w(0x24).w(0x11).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_DRINKS).w(0x11).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							}
 						} else {
 							if (c.g8(g_flags + flag::TALKED_TO_WIRT)) {
-								c.callFar(19, 0x76DF, Args().w(0x24).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_DRINKS).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
-								c.callFar(19, 0x76DF, Args().w(0x24).w(0x11).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_DRINKS).w(0x11).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							}
 						}
 					}
 				} else {
 					if (c.g8(g_flags + flag::WIRT_WANTS_BEER_RECIPE)) {
 						if (c.g8(g_flags + flag::HAS_BEER_CAN)) {
-							c.callFar(19, 0x76DF, Args().w(0x25).w(0x11).w(0x7).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_BEER_RECIPE).w(0x11).w(0x7).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						} else {
 							if (c.g8(g_flags + flag::TALKED_TO_WIRT)) {
-								c.callFar(19, 0x76DF, Args().w(0x24).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_DRINKS).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
-								c.callFar(19, 0x76DF, Args().w(0x24).w(0x11).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_DRINKS).w(0x11).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							}
 						}
 					} else {
 						if (c.g8(g_flags + flag::TALKED_TO_WIRT)) {
-							c.callFar(19, 0x76DF, Args().w(0x24).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_DRINKS).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						} else {
-							c.callFar(19, 0x76DF, Args().w(0x24).w(0x11).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_DRINKS).w(0x11).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						}
 					}
 				}
@@ -7978,7 +7979,7 @@ void Room25bAction(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Ausgang
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R23_GROCERY_STREET);
 			c.s8(g_flags + flag::AT_GUILD_MEETING_ROOM25B, 0);
@@ -8000,17 +8001,17 @@ void Room25cAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Gast
 			if (c.g8(g_flags + flag::QUALBERT_MET_OFFER_DECLINED)) {
 				say({0x27DE, 0x27FA}); // "Qualbert ist noch immer da."
 			} else {
 				say({0x2820, 0x2853}); // "Ein einsamer Gast - wohl einer von denen, die sich"
 			}
 			break;
-		case 0x14:
+		case 0x14: // Wirt
 			say({0x2884}); // "Das scheint der Wirt dieses Gasthauses zu sein."
 			break;
-		case 0x15:
+		case 0x15: // Drakken / Frau
 			say({0x28B4}); // "Eine Frau weiblichen Geschlechts."
 			break;
 		default:
@@ -8019,56 +8020,56 @@ void Room25cAction(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x13:
+		case 0x13: // Gast
 			if (c.g8(g_flags + flag::PACKAGE_DELIVERED_TO_BROTHERS)) {
 				if (c.g8(g_flags + flag::QUALBERT_PAID_DELIVERY_REWARD)) {
 					if (c.g8(g_flags + flag::BROTHERS_HIRED_HERO_VS_QUALBERT)) {
 						if (c.g8(g_flags + flag::CREAM_PIE_1_CARRIED)) {
-							c.callFar(19, 0x76DF, Args().w(0x23).w(0x11).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PIE).w(0x11).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						} else {
 							if (c.g8(g_flags + flag::CREAM_PIE_2_CARRIED)) {
-								c.callFar(19, 0x76DF, Args().w(0x23).w(0x11).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PIE).w(0x11).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
 								if (c.g8(g_flags + flag::QUALBERT_UNUSED_84)) {
-									c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+									c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								} else {
-									c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+									c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								}
 							}
 						}
 					} else {
-						c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					}
 				} else {
-					c.callFar(19, 0x76DF, Args().w(0x21).w(0x11).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PAYMENT).w(0x11).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				}
 			} else {
 				if (c.g8(g_flags + flag::BROTHERS_HIRED_HERO_VS_QUALBERT)) {
 					if (c.g8(g_flags + flag::QUALBERT_PAID_DELIVERY_REWARD)) {
 						if (c.g8(g_flags + flag::CREAM_PIE_1_CARRIED)) {
-							c.callFar(19, 0x76DF, Args().w(0x23).w(0x11).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PIE).w(0x11).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						} else {
 							if (c.g8(g_flags + flag::CREAM_PIE_2_CARRIED)) {
-								c.callFar(19, 0x76DF, Args().w(0x23).w(0x11).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PIE).w(0x11).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
 								if (c.g8(g_flags + flag::QUALBERT_UNUSED_84)) {
 									if (c.g8(g_flags + flag::GOT_PACKAGE_FROM_QUALBERT)) {
-										c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+										c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 									} else {
 										if (c.g8(g_flags + flag::QUALBERT_MET_OFFER_DECLINED)) {
-											c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x12).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+											c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x12).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 										} else {
-											c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+											c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 										}
 									}
 								} else {
 									if (c.g8(g_flags + flag::GOT_PACKAGE_FROM_QUALBERT)) {
-										c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+										c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 									} else {
 										if (c.g8(g_flags + flag::QUALBERT_MET_OFFER_DECLINED)) {
-											c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x12).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+											c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x12).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 										} else {
-											c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+											c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 										}
 									}
 								}
@@ -8077,92 +8078,92 @@ void Room25cAction(Ctx &c) {
 					} else {
 						if (c.g8(g_flags + flag::QUALBERT_UNUSED_84)) {
 							if (c.g8(g_flags + flag::CREAM_PIE_1_CARRIED)) {
-								c.callFar(19, 0x76DF, Args().w(0x23).w(0x11).w(0xA).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PIE).w(0x11).w(0xA).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
 								if (c.g8(g_flags + flag::CREAM_PIE_2_CARRIED)) {
-									c.callFar(19, 0x76DF, Args().w(0x23).w(0x11).w(0xA).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+									c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PIE).w(0x11).w(0xA).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								} else {
 									if (c.g8(g_flags + flag::GOT_PACKAGE_FROM_QUALBERT)) {
-										c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+										c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 									} else {
 										if (c.g8(g_flags + flag::QUALBERT_MET_OFFER_DECLINED)) {
-											c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x12).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+											c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x12).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 										} else {
-											c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+											c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 										}
 									}
 								}
 							}
 						} else {
 							if (c.g8(g_flags + flag::GOT_PACKAGE_FROM_QUALBERT)) {
-								c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
 								if (c.g8(g_flags + flag::QUALBERT_MET_OFFER_DECLINED)) {
-									c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x12).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+									c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x12).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								} else {
-									c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+									c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 								}
 							}
 						}
 					}
 				} else {
 					if (c.g8(g_flags + flag::GOT_PACKAGE_FROM_QUALBERT)) {
-						c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x13).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
 						if (c.g8(g_flags + flag::QUALBERT_MET_OFFER_DECLINED)) {
-							c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x12).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x12).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						} else {
-							c.callFar(19, 0x76DF, Args().w(0x1F).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::QUALBERT_PACKAGE_OFFER).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						}
 					}
 				}
 			}
 			break;
-		case 0x14:
+		case 0x14: // Wirt
 			if (c.g8(g_flags + flag::WIRT_BOUGHT_BEER_RECIPE)) {
-				c.callFar(19, 0x76DF, Args().w(0x25).w(0x11).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_BEER_RECIPE).w(0x11).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			} else {
 				if (c.g8(g_flags + flag::WIRT_RECIPE_PRICE_DECLINED)) {
 					if (c.g8(g_flags + flag::HAS_BEER_CAN)) {
-						c.callFar(19, 0x76DF, Args().w(0x25).w(0x11).w(0x8).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_BEER_RECIPE).w(0x11).w(0x8).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
 						if (c.g8(g_flags + flag::WIRT_WANTS_BEER_RECIPE)) {
 							if (c.g8(g_flags + flag::TALKED_TO_WIRT)) {
-								c.callFar(19, 0x76DF, Args().w(0x24).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_DRINKS).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
-								c.callFar(19, 0x76DF, Args().w(0x24).w(0x11).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_DRINKS).w(0x11).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							}
 						} else {
 							if (c.g8(g_flags + flag::TALKED_TO_WIRT)) {
-								c.callFar(19, 0x76DF, Args().w(0x24).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_DRINKS).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
-								c.callFar(19, 0x76DF, Args().w(0x24).w(0x11).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_DRINKS).w(0x11).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							}
 						}
 					}
 				} else {
 					if (c.g8(g_flags + flag::WIRT_WANTS_BEER_RECIPE)) {
 						if (c.g8(g_flags + flag::HAS_BEER_CAN)) {
-							c.callFar(19, 0x76DF, Args().w(0x25).w(0x11).w(0x7).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_BEER_RECIPE).w(0x11).w(0x7).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						} else {
 							if (c.g8(g_flags + flag::TALKED_TO_WIRT)) {
-								c.callFar(19, 0x76DF, Args().w(0x24).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_DRINKS).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							} else {
-								c.callFar(19, 0x76DF, Args().w(0x24).w(0x11).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_DRINKS).w(0x11).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 							}
 						}
 					} else {
 						if (c.g8(g_flags + flag::TALKED_TO_WIRT)) {
-							c.callFar(19, 0x76DF, Args().w(0x24).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_DRINKS).w(0x11).w(0x11).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						} else {
-							c.callFar(19, 0x76DF, Args().w(0x24).w(0x11).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+							c.callFar(19, 0x76DF, Args().w(dlg::INN_KEEPER_DRINKS).w(0x11).w(0x10).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 						}
 					}
 				}
 			}
 			break;
-		case 0x15:
-			c.callFar(19, 0x76DF, Args().w(0x5E).w(0x3).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+		case 0x15: // Drakken / Frau
+			c.callFar(19, 0x76DF, Args().w(dlg::INN_WOMAN).w(0x3).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			break;
 		default:
 			defaultResponse(c);
@@ -8170,7 +8171,7 @@ void Room25cAction(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Ausgang
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R23_GROCERY_STREET);
 			if (c.g8(g_flags + flag::LECTURE_PENDING)) {
@@ -8195,20 +8196,20 @@ void Room28aAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Ausgang
 			say({0x2F00, 0x2F26}); // "Freier, höhlenweltlerischer Luftraum."
 			break;
-		case 0x13:
+		case 0x13: // Höhle
 			say({0x2F4A, 0x2F6F}); // "Hätte gar nicht gedacht, daß es hier"
 			break;
-		case 0x19:
+		case 0x19: // Flocken
 			if (c.g8(g_flags + flag::KNOWS_ABOUT_DRAGONFIRE)) {
 				say({0x2FA2, 0x2FC4}); // "Das muß dieses Drachenfeuer sein,"
 			} else {
 				say({0x2FF1, 0x300A}); // "Hm... was mag das sein ?"
 			}
 			break;
-		case 0x1A:
+		case 0x1A: // Golanuss / Golanuß / Golaanuss
 			say({0x2F89}); // "Eine matschige Golanuss."
 			break;
 		default:
@@ -8217,8 +8218,8 @@ void Room28aAction(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x14:
-			c.callFar(19, 0x76DF, Args().w(0x17).w(0x2).w(0x0).w(0x1).w(0x0).w(0x0).w(0x0)); // StartDialog
+		case 0x14: // Flugdrache / Kreatur / Susi
+			c.callFar(19, 0x76DF, Args().w(dlg::SUSI_FEEDING).w(0x2).w(0x0).w(0x1).w(0x0).w(0x0).w(0x0)); // StartDialog
 			break;
 		default:
 			defaultResponse(c);
@@ -8226,7 +8227,7 @@ void Room28aAction(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Ausgang
 			c.callFar(22, 0x0003, Args().w(0x55).w(0x92).w(0x429).w(0xD1E9).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R27_CAVE_BUSH);
@@ -8235,7 +8236,7 @@ void Room28aAction(Ctx &c) {
 		break;
 	case verb::onItem(verb::USE_WITH):
 		switch (act) {
-		case 0x8B1:
+		case 0x8B1: // Handschuh + Flocken
 			if (c.g8(g_flags + flag::KNOWS_ABOUT_DRAGONFIRE)) {
 				if (c.g8(g_flags + flag::ROOM28_FLAKES_USED_COUNT) < 2) {
 					if (c.g8(g_flags + flag::ROOM28_THROWN_NUT_LYING)) {
@@ -8271,66 +8272,66 @@ void Room3CaAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Anschlagebrett
 			say({0x15CB, 0x15F6, 0x1634, 0x165D}); // "Da sind alle möglichen Papiere ausgehängt:"
 			break;
-		case 0x13:
+		case 0x13: // Dienstplan
 			say({0x167B, 0x16AC}); // "Da steht, daß heute der Drakkenoffizier Kimbhuur"
 			break;
-		case 0x14:
+		case 0x14: // Urlaubsplan
 			say({0x16DE, 0x170B}); // "Der Urlaub ist derzeit für alle gestrichen !"
 			break;
-		case 0x15:
+		case 0x15: // Zellenbelegungsplan
 			say({0x1726, 0x1750, 0x1776, 0x179E, 0x17C7}); // "Da ist nur ein einziger Mann eingesperrt,"
 			break;
-		case 0x16:
+		case 0x16: // Schlüsselkasten
 			say({0x17EE, 0x1821}); // "Ein Schlüsselkasten. Mit vielen bunten Schlüsseln."
 			break;
-		case 0x17:
+		case 0x17: // Frachtpläne
 			say({0x184B, 0x1873, 0x189B, 0x18BF}); // "Da steht, daß heute ein Posten Werkzeug"
 			break;
-		case 0x18:
+		case 0x18: // weißer Schlüssel
 			say({0x18D4}); // "Ein Schlüssel mit weißem Anhänger."
 			break;
-		case 0x19:
+		case 0x19: // grüner Schlüssel
 			say({0x18F7}); // "Ein Schlüssel mit grünem Anhänger."
 			break;
-		case 0x1A:
+		case 0x1A: // roter Schlüssel
 			say({0x191A}); // "Ein Schlüssel mit einem roten Anhänger."
 			break;
-		case 0x1B:
+		case 0x1B: // gelber Schlüssel
 			say({0x1942}); // "Ein Schlüssel mit einem gelben Anhänger."
 			break;
-		case 0x1C:
+		case 0x1C: // schwarzer Schlüssel
 			say({0x196B}); // "Ein Schlüssel mit schwarzem Anhänger."
 			break;
-		case 0x1D:
+		case 0x1D: // oranger Schlüssel
 			say({0x1991}); // "Ein Schlüssel mit orangem Anhänger."
 			break;
-		case 0x1E:
+		case 0x1E: // brauner Schlüssel
 			say({0x19B5}); // "Ein Schlüssel mit einem braunen Anhänger."
 			break;
-		case 0x1F:
+		case 0x1F: // blauer Schlüssel
 			say({0x19DF}); // "Ein Schlüssel mit blauem Anhänger."
 			break;
-		case 0x20:
+		case 0x20: // grauer Schlüssel
 			say({0x1A02}); // "Ein Schlüssel mit einem grauen Anhänger."
 			break;
-		case 0x21:
+		case 0x21: // Schublade
 			if (c.g8(g_flags + flag::ROOM3C_DRAWER1_OPEN)) {
 				say({0x1A2B}); // "Schade. Die ist leer."
 			} else {
 				say({0x1A41, 0x1A69}); // "Eine Schublade. Wahrscheinlich sind nur"
 			}
 			break;
-		case 0x22:
+		case 0x22: // Schublade
 			if (c.g8(g_flags + flag::ROOM3C_DRAWER2_OPEN)) {
 				say({0x1A84}); // "Tja. Das war wohl nichts."
 			} else {
 				say({0x1A41, 0x1A69}); // "Eine Schublade. Wahrscheinlich sind nur"
 			}
 			break;
-		case 0x23:
+		case 0x23: // Schublade
 			if (c.g8(g_flags + flag::ROOM3C_DRAWER3_OPEN)) {
 				if (c.g8(g_flags + flag::ROOM3C_LEAVE_PASS_IN_DRAWER)) {
 					say({0x1A9E}); // "Da liegen einige Formulare in der Schublade."
@@ -8341,13 +8342,13 @@ void Room3CaAction(Ctx &c) {
 				say({0x1A41, 0x1A69}); // "Eine Schublade. Wahrscheinlich sind nur"
 			}
 			break;
-		case 0x24:
+		case 0x24: // Urlaubsschein
 			say({0x1B04, 0x1B28}); // "Oh. Das sind ja... Urlaubsscheine !"
 			break;
-		case 0x25:
+		case 0x25: // Drakkenoffzier / Drakkenoffizier
 			say({0x1B5A}); // "Der Bursche sieht nicht ganz so finster aus."
 			break;
-		case 0x26:
+		case 0x26: // Soldat
 			say({0x1B87}); // "Ein Höhlenweltler-Soldat."
 			break;
 		default:
@@ -8356,17 +8357,17 @@ void Room3CaAction(Ctx &c) {
 		break;
 	case verb::TALK_TO:
 		switch (act) {
-		case 0x25:
+		case 0x25: // Drakkenoffzier / Drakkenoffizier
 			if (c.g8(g_flags + flag::RETURNED_KEY_TO_OFFICER)) {
-				c.callFar(19, 0x76DF, Args().w(0x11).w(0xB).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::KEY_BOX_OFFICER).w(0xB).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			} else {
 				if (c.g8(g_flags + flag::HAS_KEY_WHITE)) {
-					c.callFar(19, 0x76DF, Args().w(0x11).w(0xB).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+					c.callFar(19, 0x76DF, Args().w(dlg::KEY_BOX_OFFICER).w(0xB).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 				} else {
 					if (c.g8(g_flags + flag::MET_DRAKKEN_OFFICER)) {
-						c.callFar(19, 0x76DF, Args().w(0x11).w(0xB).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::KEY_BOX_OFFICER).w(0xB).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
-						c.callFar(19, 0x76DF, Args().w(0x11).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::KEY_BOX_OFFICER).w(0xB).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					}
 				}
 			}
@@ -8375,15 +8376,15 @@ void Room3CaAction(Ctx &c) {
 		break;
 	case verb::TAKE:
 		switch (act) {
-		case 0x18:
-		case 0x19:
-		case 0x1A:
-		case 0x1B:
-		case 0x1C:
-		case 0x1D:
-		case 0x1E:
-		case 0x1F:
-		case 0x20:
+		case 0x18: // weißer Schlüssel
+		case 0x19: // grüner Schlüssel
+		case 0x1A: // roter Schlüssel
+		case 0x1B: // gelber Schlüssel
+		case 0x1C: // schwarzer Schlüssel
+		case 0x1D: // oranger Schlüssel
+		case 0x1E: // brauner Schlüssel
+		case 0x1F: // blauer Schlüssel
+		case 0x20: // grauer Schlüssel
 			say({0x158A, 0x15B1}); // "Das sollte ich lieber nicht versuchen,"
 			break;
 		default:
@@ -8392,9 +8393,9 @@ void Room3CaAction(Ctx &c) {
 		break;
 	case verb::OPEN:
 		switch (act) {
-		case 0x21:
-		case 0x22:
-		case 0x23:
+		case 0x21: // Schublade
+		case 0x22: // Schublade
+		case 0x23: // Schublade
 			say({0x158A, 0x15B1}); // "Das sollte ich lieber nicht versuchen,"
 			break;
 		default:
@@ -8403,11 +8404,11 @@ void Room3CaAction(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x27:
+		case 0x27: // Ausgang
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R16_BARRACKS_YARD);
 			break;
-		case 0x28:
+		case 0x28: // Keller
 			say({0x158A, 0x15B1}); // "Das sollte ich lieber nicht versuchen,"
 			break;
 		default:
@@ -8416,33 +8417,33 @@ void Room3CaAction(Ctx &c) {
 		break;
 	case verb::onItem(verb::USE_WITH):
 		switch (act) {
-		case 0x127D:
-		case 0x127E:
-		case 0x127F:
-		case 0x12E1:
-		case 0x12E2:
-		case 0x12E3:
-		case 0x1345:
-		case 0x1346:
-		case 0x1347:
-		case 0x13A9:
-		case 0x13AA:
-		case 0x13AB:
-		case 0x140D:
-		case 0x140E:
-		case 0x140F:
-		case 0x1471:
-		case 0x1472:
-		case 0x1473:
-		case 0x14D5:
-		case 0x14D6:
-		case 0x14D7:
-		case 0x1539:
-		case 0x153A:
-		case 0x153B:
-		case 0x159D:
-		case 0x159E:
-		case 0x159F:
+		case 0x127D: // weißer Schlüssel + Schublade
+		case 0x127E: // weißer Schlüssel + Schublade
+		case 0x127F: // weißer Schlüssel + Schublade
+		case 0x12E1: // grüner Schlüssel + Schublade
+		case 0x12E2: // grüner Schlüssel + Schublade
+		case 0x12E3: // grüner Schlüssel + Schublade
+		case 0x1345: // roter Schlüssel + Schublade
+		case 0x1346: // roter Schlüssel + Schublade
+		case 0x1347: // roter Schlüssel + Schublade
+		case 0x13A9: // gelber Schlüssel + Schublade
+		case 0x13AA: // gelber Schlüssel + Schublade
+		case 0x13AB: // gelber Schlüssel + Schublade
+		case 0x140D: // schwarzer Schlüssel + Schublade
+		case 0x140E: // schwarzer Schlüssel + Schublade
+		case 0x140F: // schwarzer Schlüssel + Schublade
+		case 0x1471: // oranger Schlüssel + Schublade
+		case 0x1472: // oranger Schlüssel + Schublade
+		case 0x1473: // oranger Schlüssel + Schublade
+		case 0x14D5: // brauner Schlüssel + Schublade
+		case 0x14D6: // brauner Schlüssel + Schublade
+		case 0x14D7: // brauner Schlüssel + Schublade
+		case 0x1539: // blauer Schlüssel + Schublade
+		case 0x153A: // blauer Schlüssel + Schublade
+		case 0x153B: // blauer Schlüssel + Schublade
+		case 0x159D: // grauer Schlüssel + Schublade
+		case 0x159E: // grauer Schlüssel + Schublade
+		case 0x159F: // grauer Schlüssel + Schublade
 			say({0x158A, 0x15B1}); // "Das sollte ich lieber nicht versuchen,"
 			break;
 		default:
@@ -8462,66 +8463,66 @@ void Room3CbAction(Ctx &c) {
 	switch (verb) {
 	case verb::EXAMINE:
 		switch (act) {
-		case 0x12:
+		case 0x12: // Anschlagebrett
 			say({0x0002, 0x002D, 0x006B, 0x0094}); // 
 			break;
-		case 0x13:
+		case 0x13: // Dienstplan
 			say({0x00B3, 0x00E4}); // "Da steht, daß heute der Drakkenoffizier Kimbhuur"
 			break;
-		case 0x14:
+		case 0x14: // Urlaubsplan
 			say({0x0116, 0x0143}); // "Der Urlaub ist derzeit für alle gestrichen !"
 			break;
-		case 0x15:
+		case 0x15: // Zellenbelegungsplan
 			say({0x015E, 0x0188, 0x01AE, 0x01D6, 0x01FF}); // "Da ist nur ein einziger Mann eingesperrt,"
 			break;
-		case 0x16:
+		case 0x16: // Schlüsselkasten
 			say({0x0226, 0x0259}); // "Ein Schlüsselkasten. Mit vielen bunten Schlüsseln."
 			break;
-		case 0x17:
+		case 0x17: // Frachtpläne
 			say({0x0283, 0x02AB, 0x02D3, 0x02F7}); // "Da steht, daß heute ein Posten Werkzeug"
 			break;
-		case 0x18:
+		case 0x18: // weißer Schlüssel
 			say({0x030C}); // "Ein Schlüssel mit weißem Anhänger."
 			break;
-		case 0x19:
+		case 0x19: // grüner Schlüssel
 			say({0x032F}); // "Ein Schlüssel mit grünem Anhänger."
 			break;
-		case 0x1A:
+		case 0x1A: // roter Schlüssel
 			say({0x0352}); // "Ein Schlüssel mit einem roten Anhänger."
 			break;
-		case 0x1B:
+		case 0x1B: // gelber Schlüssel
 			say({0x037A}); // "Ein Schlüssel mit einem gelben Anhänger."
 			break;
-		case 0x1C:
+		case 0x1C: // schwarzer Schlüssel
 			say({0x03A3}); // "Ein Schlüssel mit schwarzem Anhänger."
 			break;
-		case 0x1D:
+		case 0x1D: // oranger Schlüssel
 			say({0x03C9}); // "Ein Schlüssel mit orangem Anhänger."
 			break;
-		case 0x1E:
+		case 0x1E: // brauner Schlüssel
 			say({0x03ED}); // "Ein Schlüssel mit einem braunen Anhänger."
 			break;
-		case 0x1F:
+		case 0x1F: // blauer Schlüssel
 			say({0x0417}); // "Ein Schlüssel mit blauem Anhänger."
 			break;
-		case 0x20:
+		case 0x20: // grauer Schlüssel
 			say({0x043A}); // "Ein Schlüssel mit einem grauen Anhänger."
 			break;
-		case 0x21:
+		case 0x21: // Schublade
 			if (c.g8(g_flags + flag::ROOM3C_DRAWER1_OPEN)) {
 				say({0x0463}); // "Schade. Die ist leer."
 			} else {
 				say({0x0479, 0x04A1}); // "Eine Schublade. Wahrscheinlich sind nur"
 			}
 			break;
-		case 0x22:
+		case 0x22: // Schublade
 			if (c.g8(g_flags + flag::ROOM3C_DRAWER2_OPEN)) {
 				say({0x04BC}); // "Tja. Das war wohl nichts."
 			} else {
 				say({0x0479, 0x04A1}); // "Eine Schublade. Wahrscheinlich sind nur"
 			}
 			break;
-		case 0x23:
+		case 0x23: // Schublade
 			if (c.g8(g_flags + flag::ROOM3C_DRAWER3_OPEN)) {
 				if (c.g8(g_flags + flag::ROOM3C_LEAVE_PASS_IN_DRAWER)) {
 					say({0x04D6}); // "Da liegen einige Formulare in der Schublade."
@@ -8532,13 +8533,13 @@ void Room3CbAction(Ctx &c) {
 				say({0x0479, 0x04A1}); // "Eine Schublade. Wahrscheinlich sind nur"
 			}
 			break;
-		case 0x24:
+		case 0x24: // Urlaubsschein
 			say({0x053C, 0x0560}); // "Oh. Das sind ja... Urlaubsscheine !"
 			break;
-		case 0x25:
+		case 0x25: // Drakkenoffzier / Drakkenoffizier
 			say({0x0592}); // "Der Bursche sieht nicht ganz so finster aus."
 			break;
-		case 0x26:
+		case 0x26: // Soldat
 			say({0x05BF}); // "Ein Höhlenweltler-Soldat."
 			break;
 		default:
@@ -8547,7 +8548,7 @@ void Room3CbAction(Ctx &c) {
 		break;
 	case verb::TAKE:
 		switch (act) {
-		case 0x18:
+		case 0x18: // weißer Schlüssel
 			if (c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) < 2) {
 				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3471).w(0x1B5).w(0xCE).w(0x9).w(0x1).w(item::WHITE_KEY).w(0x0)); // HeroUseAnim
 				c.s8(g_flags + flag::HAS_KEY_WHITE, 1);
@@ -8558,7 +8559,7 @@ void Room3CbAction(Ctx &c) {
 				say({0x05E7, 0x060A}); // "Lieber nicht. Ich hab` schon zwei."
 			}
 			break;
-		case 0x19:
+		case 0x19: // grüner Schlüssel
 			if (c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) < 2) {
 				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x35BF).w(0x1C0).w(0xCD).w(0x9).w(0x1).w(item::GREEN_KEY).w(0x0)); // HeroUseAnim
 				c.s8(g_flags + flag::HAS_KEY_GREEN, 1);
@@ -8569,7 +8570,7 @@ void Room3CbAction(Ctx &c) {
 				say({0x05E7, 0x060A}); // "Lieber nicht. Ich hab` schon zwei."
 			}
 			break;
-		case 0x1A:
+		case 0x1A: // roter Schlüssel
 			if (c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) < 2) {
 				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x370D).w(0x1CA).w(0xCD).w(0x9).w(0x1).w(item::RED_KEY).w(0x0)); // HeroUseAnim
 				c.s8(g_flags + flag::HAS_KEY_RED, 1);
@@ -8580,7 +8581,7 @@ void Room3CbAction(Ctx &c) {
 				say({0x05E7, 0x060A}); // "Lieber nicht. Ich hab` schon zwei."
 			}
 			break;
-		case 0x1B:
+		case 0x1B: // gelber Schlüssel
 			if (c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) < 2) {
 				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x385B).w(0x1B4).w(0xDD).w(0x9).w(0x1).w(item::YELLOW_KEY).w(0x0)); // HeroUseAnim
 				c.s8(g_flags + flag::HAS_KEY_YELLOW, 1);
@@ -8591,7 +8592,7 @@ void Room3CbAction(Ctx &c) {
 				say({0x05E7, 0x060A}); // "Lieber nicht. Ich hab` schon zwei."
 			}
 			break;
-		case 0x1C:
+		case 0x1C: // schwarzer Schlüssel
 			if (c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) < 2) {
 				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x39A9).w(0x1BF).w(0xDD).w(0x9).w(0x1).w(item::BLACK_KEY).w(0x0)); // HeroUseAnim
 				c.s8(g_flags + flag::HAS_KEY_BLACK, 1);
@@ -8602,7 +8603,7 @@ void Room3CbAction(Ctx &c) {
 				say({0x05E7, 0x060A}); // "Lieber nicht. Ich hab` schon zwei."
 			}
 			break;
-		case 0x1D:
+		case 0x1D: // oranger Schlüssel
 			if (c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) < 2) {
 				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3AF7).w(0x1CB).w(0xDD).w(0x9).w(0x1).w(item::ORANGE_KEY).w(0x0)); // HeroUseAnim
 				c.s8(g_flags + flag::HAS_KEY_ORANGE, 1);
@@ -8613,7 +8614,7 @@ void Room3CbAction(Ctx &c) {
 				say({0x05E7, 0x060A}); // "Lieber nicht. Ich hab` schon zwei."
 			}
 			break;
-		case 0x1E:
+		case 0x1E: // brauner Schlüssel
 			if (c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) < 2) {
 				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3C45).w(0x1B4).w(0xEC).w(0x9).w(0x1).w(item::BROWN_KEY).w(0x0)); // HeroUseAnim
 				c.s8(g_flags + flag::HAS_KEY_BROWN, 1);
@@ -8624,7 +8625,7 @@ void Room3CbAction(Ctx &c) {
 				say({0x05E7, 0x060A}); // "Lieber nicht. Ich hab` schon zwei."
 			}
 			break;
-		case 0x1F:
+		case 0x1F: // blauer Schlüssel
 			if (c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) < 2) {
 				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3D93).w(0x1C0).w(0xEC).w(0x9).w(0x1).w(item::BLUE_KEY).w(0x0)); // HeroUseAnim
 				c.s8(g_flags + flag::HAS_KEY_BLUE, 1);
@@ -8635,7 +8636,7 @@ void Room3CbAction(Ctx &c) {
 				say({0x05E7, 0x060A}); // "Lieber nicht. Ich hab` schon zwei."
 			}
 			break;
-		case 0x20:
+		case 0x20: // grauer Schlüssel
 			if (c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) < 2) {
 				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3EE1).w(0x1CB).w(0xEC).w(0x9).w(0x1).w(item::GREY_KEY).w(0x0)); // HeroUseAnim
 				c.s8(g_flags + flag::HAS_KEY_GREY, 1);
@@ -8646,7 +8647,7 @@ void Room3CbAction(Ctx &c) {
 				say({0x05E7, 0x060A}); // "Lieber nicht. Ich hab` schon zwei."
 			}
 			break;
-		case 0x24:
+		case 0x24: // Urlaubsschein
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x4).w(0xBB).w(0x4B73).w(0x19C).w(0x126).w(0x9).w(0x1).w(item::LEAVE_PERMIT).w(0x0)); // HeroUseAnim
 			c.s8(g_flags + flag::HAS_LEAVE_PASS, 1);
 			c.s8(g_flags + flag::ROOM3C_LEAVE_PASS_IN_DRAWER, 0);
@@ -8659,19 +8660,19 @@ void Room3CbAction(Ctx &c) {
 		break;
 	case verb::CLOSE:
 		switch (act) {
-		case 0x21:
+		case 0x21: // Schublade
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x4).w(0xBB).w(0x5B7D).w(0x19C).w(0xFC).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x12).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x061F)).w(0x21).w(0x1).w(0x1AB).w(0xFC).w(0x1CF).w(0x111).w(0x1).w(0x1BD).w(0x145).w(0x77)); // DefineHotspot "Schublade"
 			c.s8(g_flags + flag::ROOM3C_DRAWER1_OPEN, 0);
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			break;
-		case 0x22:
+		case 0x22: // Schublade
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x4).w(0xBB).w(0x50FC).w(0x19C).w(0x10F).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x12).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x061F)).w(0x22).w(0x1).w(0x1AB).w(0x112).w(0x1CF).w(0x128).w(0x1).w(0x1BD).w(0x145).w(0x77)); // DefineHotspot "Schublade"
 			c.s8(g_flags + flag::ROOM3C_DRAWER2_OPEN, 0);
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			break;
-		case 0x23:
+		case 0x23: // Schublade
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x4).w(0xBB).w(0x4061).w(0x19C).w(0x126).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x12).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x061F)).w(0x23).w(0x1).w(0x1AB).w(0x128).w(0x1CF).w(0x13E).w(0x1).w(0x1BD).w(0x145).w(0x77)); // DefineHotspot "Schublade"
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x05D9)).w(0x24).w(0x1).w(0x1BE).w(0x12C).w(0x1CE).w(0x130).w(0x0).w(0x1BD).w(0x145).w(0x77)); // DefineHotspot "Urlaubsschein"
@@ -8684,7 +8685,7 @@ void Room3CbAction(Ctx &c) {
 		break;
 	case verb::OPEN:
 		switch (act) {
-		case 0x21:
+		case 0x21: // Schublade
 			if (c.g8(g_flags + flag::ROOM3C_DRAWER1_OPEN)) {
 				say({0x0646}); // "Wozu. Die Schublade ist doch schon offen."
 			} else {
@@ -8692,7 +8693,7 @@ void Room3CbAction(Ctx &c) {
 				say({0x0629}); // "Pech. Die ist abgeschlossen."
 			}
 			break;
-		case 0x22:
+		case 0x22: // Schublade
 			if (c.g8(g_flags + flag::ROOM3C_DRAWER2_OPEN)) {
 				say({0x0646}); // "Wozu. Die Schublade ist doch schon offen."
 			} else {
@@ -8700,7 +8701,7 @@ void Room3CbAction(Ctx &c) {
 				say({0x0629}); // "Pech. Die ist abgeschlossen."
 			}
 			break;
-		case 0x23:
+		case 0x23: // Schublade
 			if (c.g8(g_flags + flag::ROOM3C_DRAWER3_OPEN)) {
 				say({0x0646}); // "Wozu. Die Schublade ist doch schon offen."
 			} else {
@@ -8714,11 +8715,11 @@ void Room3CbAction(Ctx &c) {
 		break;
 	case verb::WALK:
 		switch (act) {
-		case 0x27:
+		case 0x27: // Ausgang
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R16_BARRACKS_YARD);
 			break;
-		case 0x28:
+		case 0x28: // Keller
 			c.callFar(22, 0x0003, Args().w(0x108).w(0x94).w(0x5AB).w(0x6FB7).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_room, room::R0B_PRISON_CORRIDOR_FRONT);
@@ -8731,21 +8732,21 @@ void Room3CbAction(Ctx &c) {
 		break;
 	case verb::onItem(verb::USE_WITH):
 		switch (act) {
-		case 0x1272:
+		case 0x1272: // weißer Schlüssel + Schlüsselkasten
 			c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) - 1));
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x33CA).w(0x1B5).w(0xCE).w(0x9).w(0x0).w(0xFFFF).w(item::WHITE_KEY)); // HeroUseAnim
 			c.s8(g_flags + flag::HAS_KEY_WHITE, 0);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x068F)).w(0x18).w(0x1).w(0x1B6).w(0xD0).w(0x1BD).w(0xDC).w(0x1).w(0x1BD).w(0x145).w(0x77)); // DefineHotspot "weißer Schlüssel"
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			break;
-		case 0x127D:
-		case 0x12E1:
-		case 0x1345:
-		case 0x13A9:
-		case 0x140D:
-		case 0x1471:
-		case 0x14D5:
-		case 0x1539:
+		case 0x127D: // weißer Schlüssel + Schublade
+		case 0x12E1: // grüner Schlüssel + Schublade
+		case 0x1345: // roter Schlüssel + Schublade
+		case 0x13A9: // gelber Schlüssel + Schublade
+		case 0x140D: // schwarzer Schlüssel + Schublade
+		case 0x1471: // oranger Schlüssel + Schublade
+		case 0x14D5: // brauner Schlüssel + Schublade
+		case 0x1539: // blauer Schlüssel + Schublade
 			if (c.g8(g_flags + flag::ROOM3C_DRAWER1_OPEN)) {
 				say({0x0646}); // "Wozu. Die Schublade ist doch schon offen."
 			} else {
@@ -8753,14 +8754,14 @@ void Room3CbAction(Ctx &c) {
 				say({0x0670}); // "Hm. Der Schlüssel passt nicht."
 			}
 			break;
-		case 0x127E:
-		case 0x12E2:
-		case 0x1346:
-		case 0x13AA:
-		case 0x140E:
-		case 0x1472:
-		case 0x14D6:
-		case 0x153A:
+		case 0x127E: // weißer Schlüssel + Schublade
+		case 0x12E2: // grüner Schlüssel + Schublade
+		case 0x1346: // roter Schlüssel + Schublade
+		case 0x13AA: // gelber Schlüssel + Schublade
+		case 0x140E: // schwarzer Schlüssel + Schublade
+		case 0x1472: // oranger Schlüssel + Schublade
+		case 0x14D6: // brauner Schlüssel + Schublade
+		case 0x153A: // blauer Schlüssel + Schublade
 			if (c.g8(g_flags + flag::ROOM3C_DRAWER2_OPEN)) {
 				say({0x0646}); // "Wozu. Die Schublade ist doch schon offen."
 			} else {
@@ -8768,14 +8769,14 @@ void Room3CbAction(Ctx &c) {
 				say({0x0670}); // "Hm. Der Schlüssel passt nicht."
 			}
 			break;
-		case 0x127F:
-		case 0x12E3:
-		case 0x1347:
-		case 0x13AB:
-		case 0x140F:
-		case 0x1473:
-		case 0x14D7:
-		case 0x153B:
+		case 0x127F: // weißer Schlüssel + Schublade
+		case 0x12E3: // grüner Schlüssel + Schublade
+		case 0x1347: // roter Schlüssel + Schublade
+		case 0x13AB: // gelber Schlüssel + Schublade
+		case 0x140F: // schwarzer Schlüssel + Schublade
+		case 0x1473: // oranger Schlüssel + Schublade
+		case 0x14D7: // brauner Schlüssel + Schublade
+		case 0x153B: // blauer Schlüssel + Schublade
 			if (c.g8(g_flags + flag::ROOM3C_DRAWER3_OPEN)) {
 				say({0x0646}); // "Wozu. Die Schublade ist doch schon offen."
 			} else {
@@ -8783,63 +8784,63 @@ void Room3CbAction(Ctx &c) {
 				say({0x0670}); // "Hm. Der Schlüssel passt nicht."
 			}
 			break;
-		case 0x12D6:
+		case 0x12D6: // grüner Schlüssel + Schlüsselkasten
 			c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) - 1));
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3518).w(0x1C0).w(0xCD).w(0x9).w(0x0).w(0xFFFF).w(item::GREEN_KEY)); // HeroUseAnim
 			c.s8(g_flags + flag::HAS_KEY_GREEN, 0);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x06A0)).w(0x19).w(0x1).w(0x1C0).w(0xCE).w(0x1BD).w(0xDB).w(0x1).w(0x1BD).w(0x145).w(0x77)); // DefineHotspot "grüner Schlüssel"
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			break;
-		case 0x133A:
+		case 0x133A: // roter Schlüssel + Schlüsselkasten
 			c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) - 1));
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3666).w(0x1CA).w(0xCD).w(0x9).w(0x0).w(0xFFFF).w(item::RED_KEY)); // HeroUseAnim
 			c.s8(g_flags + flag::HAS_KEY_RED, 0);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x06B1)).w(0x1A).w(0x1).w(0x1CB).w(0xCD).w(0x1D2).w(0xDA).w(0x1).w(0x1BD).w(0x145).w(0x77)); // DefineHotspot "roter Schlüssel"
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			break;
-		case 0x139E:
+		case 0x139E: // gelber Schlüssel + Schlüsselkasten
 			c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) - 1));
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x37B4).w(0x1B4).w(0xDD).w(0x9).w(0x0).w(0xFFFF).w(item::YELLOW_KEY)); // HeroUseAnim
 			c.s8(g_flags + flag::HAS_KEY_YELLOW, 0);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x06C1)).w(0x1B).w(0x1).w(0x1B5).w(0xDF).w(0x1BC).w(0xEB).w(0x1).w(0x1BD).w(0x145).w(0x77)); // DefineHotspot "gelber Schlüssel"
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			break;
-		case 0x1402:
+		case 0x1402: // schwarzer Schlüssel + Schlüsselkasten
 			c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) - 1));
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3902).w(0x1BF).w(0xDD).w(0x9).w(0x0).w(0xFFFF).w(item::BLACK_KEY)); // HeroUseAnim
 			c.s8(g_flags + flag::HAS_KEY_BLACK, 0);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x06D2)).w(0x1C).w(0x1).w(0x1C0).w(0xDE).w(0x1C7).w(0xEB).w(0x1).w(0x1BD).w(0x145).w(0x77)); // DefineHotspot "schwarzer Schlüssel"
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			break;
-		case 0x1466:
+		case 0x1466: // oranger Schlüssel + Schlüsselkasten
 			c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) - 1));
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3A50).w(0x1CB).w(0xDD).w(0x9).w(0x0).w(0xFFFF).w(item::ORANGE_KEY)); // HeroUseAnim
 			c.s8(g_flags + flag::HAS_KEY_ORANGE, 0);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x06E6)).w(0x1D).w(0x1).w(0x1CC).w(0xDF).w(0x1D3).w(0xEB).w(0x1).w(0x1BD).w(0x145).w(0x77)); // DefineHotspot "oranger Schlüssel"
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			break;
-		case 0x14CA:
+		case 0x14CA: // brauner Schlüssel + Schlüsselkasten
 			c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) - 1));
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3B9E).w(0x1B4).w(0xEC).w(0x9).w(0x0).w(0xFFFF).w(item::BROWN_KEY)); // HeroUseAnim
 			c.s8(g_flags + flag::HAS_KEY_BROWN, 0);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x06F8)).w(0x1E).w(0x1).w(0x1B6).w(0xEE).w(0x1BC).w(0xFA).w(0x1).w(0x1BD).w(0x145).w(0x77)); // DefineHotspot "brauner Schlüssel"
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			break;
-		case 0x152E:
+		case 0x152E: // blauer Schlüssel + Schlüsselkasten
 			c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) - 1));
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3CEC).w(0x1C0).w(0xEC).w(0x9).w(0x0).w(0xFFFF).w(item::BLUE_KEY)); // HeroUseAnim
 			c.s8(g_flags + flag::HAS_KEY_BLUE, 0);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x070A)).w(0x1F).w(0x1).w(0x1C0).w(0xEE).w(0x1C7).w(0xFA).w(0x1).w(0x1BD).w(0x145).w(0x77)); // DefineHotspot "blauer Schlüssel"
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			break;
-		case 0x1592:
+		case 0x1592: // grauer Schlüssel + Schlüsselkasten
 			c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) - 1));
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3E3A).w(0x1CB).w(0xEC).w(0x9).w(0x0).w(0xFFFF).w(item::GREY_KEY)); // HeroUseAnim
 			c.s8(g_flags + flag::HAS_KEY_GREY, 0);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x071B)).w(0x20).w(0x1).w(0x1CB).w(0xEE).w(0x1D2).w(0xFA).w(0x1).w(0x1BD).w(0x145).w(0x77)); // DefineHotspot "grauer Schlüssel"
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			break;
-		case 0x159D:
+		case 0x159D: // grauer Schlüssel + Schublade
 			if (c.g8(g_flags + flag::ROOM3C_DRAWER1_OPEN)) {
 				say({0x0646}); // "Wozu. Die Schublade ist doch schon offen."
 			} else {
@@ -8849,7 +8850,7 @@ void Room3CbAction(Ctx &c) {
 				c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			}
 			break;
-		case 0x159E:
+		case 0x159E: // grauer Schlüssel + Schublade
 			if (c.g8(g_flags + flag::ROOM3C_DRAWER2_OPEN)) {
 				say({0x0646}); // "Wozu. Die Schublade ist doch schon offen."
 			} else {
@@ -8859,7 +8860,7 @@ void Room3CbAction(Ctx &c) {
 				c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			}
 			break;
-		case 0x159F:
+		case 0x159F: // grauer Schlüssel + Schublade
 			if (c.g8(g_flags + flag::ROOM3C_DRAWER3_OPEN)) {
 				say({0x0646}); // "Wozu. Die Schublade ist doch schon offen."
 			} else {
@@ -12809,127 +12810,127 @@ void RunCurrentRoom(Ctx &c) {
 	uint8_t room = c.g8(g_room);
 	c.s8(0xFC08, room); // last room entered
 	switch (room) {
-	case 0x01:
+	case room::R01_SPACESHIP_COCKPIT:
 		c.callFar(2, 0x0002);
 		break;
-	case 0x02:
+	case room::R02_LANDING_SITE:
 		c.callFar(2, 0x00F0);
 		break;
-	case 0x03:
+	case room::R03_CARGO_HOLD:
 		c.callFar(2, 0x01AF);
 		break;
-	case 0x04:
+	case room::R04_GORGE_BRIDGE:
 		c.callFar(2, 0x0309);
 		break;
-	case 0x05:
+	case room::R05_CAVE_OVERVIEW:
 		c.callFar(2, 0x0372);
 		break;
-	case 0x06:
+	case room::R06_AIRLOCK:
 		c.callFar(2, 0x06E0);
 		break;
-	case 0x07:
+	case room::R07_GUARD_HUT_PLATFORM:
 		c.callFar(2, 0x0765);
 		break;
-	case 0x08:
+	case room::R08_COMMANDER_OFFICE:
 		c.callFar(2, 0x081F);
 		break;
-	case 0x09:
+	case room::R09_DRAGON_FLIGHT:
 		c.callFar(2, 0x0877);
 		break;
-	case 0x0A:
+	case room::R0A_GUARD_CAPTAIN:
 		if (c.g8(g_flags + flag::ROOM0A_FIRST_VISIT) != 0) {
 			c.callFar(2, 0x0904);
 		} else {
 			c.callFar(2, 0x0955);
 		}
 		break;
-	case 0x0B:
+	case room::R0B_PRISON_CORRIDOR_FRONT:
 		c.callFar(2, 0x09B9);
 		break;
-	case 0x0C:
+	case room::R0C_CELL_101:
 		c.callFar(2, 0x0A48);
 		break;
-	case 0x0D:
+	case room::R0D_CELL_102:
 		c.callFar(2, 0x0ADF);
 		break;
-	case 0x0E:
+	case room::R0E_CELL_103:
 		c.callFar(2, 0x0B53);
 		break;
-	case 0x0F:
+	case room::R0F_PRISON_CORRIDOR_GUARD:
 		if (c.g8(g_flags + flag::ROOM3C_REACHED) != 0) {
 			c.callFar(2, 0x0CC2);
 		} else {
 			c.callFar(2, 0x0C35);
 		}
 		break;
-	case 0x10:
+	case room::R10_SECRET_PASSAGE:
 		c.callFar(2, 0x0D51);
 		break;
-	case 0x11:
+	case room::R11_CELL_201:
 		c.callFar(2, 0x0D8A);
 		break;
-	case 0x12:
+	case room::R12_CELL_202:
 		c.callFar(2, 0x0DF7);
 		break;
-	case 0x13:
+	case room::R13_CELL_203:
 		c.callFar(2, 0x0E70);
 		break;
-	case 0x14:
+	case room::R14_PRISON_CORRIDOR_REAR:
 		c.callFar(2, 0x0EF0);
 		break;
-	case 0x15:
+	case room::R15_GUARD_ROOM:
 		c.callFar(2, 0x0F7F);
 		break;
-	case 0x16:
+	case room::R16_BARRACKS_YARD:
 		c.callFar(2, 0x0FC4);
 		break;
-	case 0x17:
+	case room::R17_SOLDIERS_DEPARTURE:
 		c.callFar(2, 0x1075);
 		break;
-	case 0x18:
+	case room::R18_STABLES:
 		c.callFar(2, 0x10F6);
 		break;
-	case 0x19:
+	case room::R19_MARKET_SQUARE:
 		c.callFar(2, 0x11CB);
 		break;
-	case 0x1A:
+	case room::R1A_WAHRINGEN_GATE:
 		c.callFar(2, 0x1277);
 		break;
-	case 0x1B:
+	case room::R1B_MOUNTAIN_LAKE:
 		c.callFar(2, 0x12D4);
 		break;
-	case 0x1C:
+	case room::R1C_CLIFF_PATH:
 		c.callFar(2, 0x13DB);
 		break;
-	case 0x1D:
+	case room::R1D_FORK_IN_THE_ROAD:
 		c.callFar(2, 0x1463);
 		break;
-	case 0x1E:
+	case room::R1E_DRAGON_FACE_STATUE:
 		c.callFar(2, 0x1514);
 		break;
-	case 0x1F:
+	case room::R1F_RUINED_CITY_VIEW:
 		c.callFar(2, 0x15CC);
 		break;
-	case 0x20:
+	case room::R20_SEKAMIDOOR:
 		if (c.g8(g_flags + flag::CRYSTAL_DELIVERED_TO_CAL) != 0) {
 			c.callFar(2, 0x17A4);
 		} else {
 			c.callFar(2, 0x1659);
 		}
 		break;
-	case 0x21:
+	case room::R21_SEKAMIDOOR_STATUE:
 		c.callFar(2, 0x1801);
 		break;
-	case 0x22:
+	case room::R22_MAN_AT_TABLE:
 		c.callFar(2, 0x183A);
 		break;
-	case 0x23:
+	case room::R23_GROCERY_STREET:
 		c.callFar(2, 0x189C);
 		break;
-	case 0x24:
+	case room::R24_VILLAGE_AIRFIELD:
 		c.callFar(2, 0x19A1);
 		break;
-	case 0x25:
+	case room::R25_INN:
 		if (c.g8(g_flags + flag::LECTURE_STARTS_NEXT_INN_VISIT) != 0 || c.g8(g_flags + flag::INN_LECTURE_VARIANT_ACTIVE) != 0) {
 			c.callFar(2, 0x1B5D);
 		} else if (c.g8(g_flags + flag::ROOM25B_GUILD_MEETING_PENDING) != 0 || c.g8(g_flags + flag::AT_GUILD_MEETING_ROOM25B) != 0) {
@@ -12938,77 +12939,77 @@ void RunCurrentRoom(Ctx &c) {
 			c.callFar(2, 0x1A5B);
 		}
 		break;
-	case 0x26:
+	case room::R26_OSTHOR_SHOP:
 		c.callFar(2, 0x1D8F);
 		break;
-	case 0x27:
+	case room::R27_CAVE_BUSH:
 		c.callFar(2, 0x1E34);
 		break;
-	case 0x28:
+	case room::R28_DRAGON_CAVE:
 		c.callFar(2, 0x231E);
 		break;
-	case 0x29:
+	case room::R29_JUNGLE_PLATEAU:
 		c.callFar(2, 0x2433);
 		break;
-	case 0x2A:
+	case room::R2A_TEMPLE_PORTAL:
 		c.callFar(2, 0x2508);
 		break;
-	case 0x2B:
+	case room::R2B_DRAGON_STATUE_HALL:
 		c.callFar(2, 0x2595);
 		break;
-	case 0x2C:
+	case room::R2C_BERG_WOLKENHEIM:
 		c.callFar(2, 0x25E6);
 		break;
-	case 0x2D:
+	case room::R2D_WOLKENHEIM_INN:
 		c.callFar(2, 0x27C3);
 		break;
-	case 0x2E:
+	case room::R2E_INN_BACK_ROOM:
 		c.callFar(2, 0x2874);
 		break;
-	case 0x2F:
+	case room::R2F_SHADY_MEN:
 		c.callFar(2, 0x28F5);
 		break;
-	case 0x30:
+	case room::R30_MULLOOH_RENTAL:
 		c.callFar(2, 0x2952);
 		break;
-	case 0x31:
+	case room::R31_SOUTH_SEA_HARBOUR:
 		c.callFar(2, 0x2A57);
 		break;
-	case 0x32:
+	case room::R32_DESERT_RUIN:
 		c.callFar(2, 0x2AE4);
 		break;
-	case 0x33:
+	case room::R33_DESERT_TEMPLE:
 		c.callFar(2, 0x2BA8);
 		break;
-	case 0x34:
+	case room::R34_TEMPLE_INTERIOR:
 		c.callFar(2, 0x2C00);
 		break;
-	case 0x35:
+	case room::R35_WATERFALL:
 		c.callFar(2, 0x2C70);
 		break;
-	case 0x36:
+	case room::R36_LAKE_SHORE:
 		c.callFar(2, 0x2D1C);
 		break;
-	case 0x37:
+	case room::R37_UNDERWATER_TUNNEL:
 		c.callFar(2, 0x2D9D);
 		break;
-	case 0x39:
+	case room::R39_PYRAMID_PORTAL:
 		c.callFar(2, 0x2DFA);
 		break;
-	case 0x3A:
+	case room::R3A_PYRAMID_HALL:
 		c.callFar(2, 0x2E3F);
 		break;
-	case 0x3C:
+	case room::R3C_NOTICE_BOARD:
 		if (c.g8(g_flags + flag::ROOM3C_OFFICER_AT_DESK) != 0) {
 			c.callFar(2, 0x305C);
 		} else {
 			c.callFar(2, 0x2FF8);
 		}
 		break;
-	case 0x3D:
+	case room::R3D_NUT_STORE:
 		c.callFar(2, 0x30D8);
 		break;
-	case 0x3E:
+	case room::R3E_SHIP_HOLD:
 		c.callFar(2, 0x3135);
 		break;
 	}
