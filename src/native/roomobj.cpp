@@ -37,7 +37,7 @@ void Room02Objects(Ctx &c) {
 	constexpr int SEG = 18;
 	if (c.argB(6)) {
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R01_SPACESHIP_COCKPIT) {
 				if (c.g8(g_prevRoom) != room::R03_CARGO_HOLD) {
@@ -138,7 +138,7 @@ void Room03Objects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 5 * obj::SIZE), resource(1, 155540), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 6 * obj::SIZE), resource(1, 155582), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			objectInit(c, c.ds(g_hero), {0x262, 0x10C}, 0x1451F, 0x55, 0x2, 0x4, 0x1, 0x0);
 		}
@@ -287,7 +287,7 @@ void Room04Objects(Ctx &c) {
 	constexpr int SEG = 18;
 	if (c.argB(6)) {
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R02_LANDING_SITE) {
 				objectInit(c, c.ds(g_hero), {0x3F, 0xA3}, 0x1451F, 0x44, 0x4, 0x4, 0x1, 0x0);
@@ -390,7 +390,7 @@ void Room06Objects(Ctx &c) {
 	constexpr int SEG = 18;
 	if (c.argB(6)) {
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			objectInit(c, c.ds(g_hero), {0x1CC, 0xB9}, 0x1451F, 0x44, 0x4, 0x4, 0x1, 0x0);
 		}
@@ -487,7 +487,7 @@ void Room07Objects(Ctx &c) {
 		objectInit(c, c.ds(g_objects + 4 * obj::SIZE), {0x2A, 0x8D}, 0x0, 0x1, 0x5, 0x4, 0x1, 0x1);
 		c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R08_COMMANDER_OFFICE) {
 				if (c.g8(g_prevRoom) != room::R06_AIRLOCK) {
@@ -615,7 +615,7 @@ void Room08Objects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 5 * obj::SIZE), resource(1, 232966), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 5 * obj::SIZE), resource(1, 262616), 0x3);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			objectInit(c, c.ds(g_hero), {0x85, 0x12F}, 0x1451F, 0x1, 0x4, 0x4, 0x0, 0x0);
 		}
@@ -623,7 +623,7 @@ void Room08Objects(Ctx &c) {
 		objectInit(c, c.ds(g_objects + 5 * obj::SIZE), {0x1B0, 0xCD}, 0x0, 0x1, 0x9, 0x4, 0x1, 0x1);
 		c.callFar(24, 0x4D6B, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x3).w(0x23)); // ObjectSetAnimMode8
 		c.callFar(24, 0x4D6B, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x6).w(0x5)); // ObjectSetAnimMode8
-		c.s8(g_hero + 2, 255);
+		c.s8(g_hero + obj::LAYER, 255);
 		if (c.g8(g_firstRoom)) {
 			if (c.g8(g_musicType) != 1) {
 				if (c.g8(g_musicType) != 3) {
@@ -706,7 +706,7 @@ void Room09Objects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 9 * obj::SIZE), resource(1, 225508), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 10 * obj::SIZE), resource(1, 1264096), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			objectInit(c, c.ds(g_hero), {0x13C, 0xBE}, 0x1451F, 0x11, 0x4, 0x4, 0x0, 0x0);
 		}
@@ -724,7 +724,7 @@ void Room09Objects(Ctx &c) {
 		c.callFar(24, 0x4DFD, Args().w(0x4).w(0xFA).w(0x1).w(0x1).w(0x2).w(0x2).w(0x2).w(0x2).w(0x1).w(0x3).w(0x3).w(0x1).w(0x1).w(0x3).w(0x3).w(0x1).w(0x1).w(0x3).w(0x3).w(0x1).w(0x1).w(0x1).w(0x1).w(0x6).w(0x5).w(0x5).w(0x4).w(0x5).w(0x5).w(0x4).w(0x5).w(0x5).w(0x4).w(0x4).w(0x4).w(0x4).w(0x6).w(0x1).w(0x1).w(0x1).w(0x1).w(0x1).w(0x1).w(0x1).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).p(c.ds(g_objects + 8 * obj::SIZE)).w(0x2)); // ObjectSetRandomSequence
 		c.callFar(24, 0x4DFD, Args().w(0x5).w(0xFA).w(0x1).w(0x2).w(0x2).w(0x2).w(0x2).w(0x2).w(0x2).w(0x2).w(0x2).w(0x2).w(0x2).w(0x2).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(c.ds(g_objects + 9 * obj::SIZE)).w(0x2)); // ObjectSetRandomSequence
 		c.callFar(24, 0x4DFD, Args().w(0x6).w(0x12C).w(0x1).w(0x2).w(0x2).w(0x2).w(0x2).w(0x2).w(0x2).w(0x2).w(0x2).w(0x3).w(0x3).w(0x3).w(0x3).w(0x3).w(0x2).w(0x2).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(c.ds(g_objects + 10 * obj::SIZE)).w(0x2)); // ObjectSetRandomSequence
-		c.s8(g_hero + 2, 255);
+		c.s8(g_hero + obj::LAYER, 255);
 		if (!c.g8(g_flags + flag::ROOM9_DRAGON_PILOT_APPEARED)) {
 			c.s8(g_objects + 4 * obj::SIZE + obj::LAYER, 255);
 		}
@@ -778,7 +778,7 @@ void Room0AObjects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 4 * obj::SIZE), resource(1, 1265069), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 5 * obj::SIZE), resource(1, 1267200), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R3E_SHIP_HOLD) {
 				objectInit(c, c.ds(g_hero), {0xD1, 0x148}, 0x1451F, 0x22, 0x4, 0x4, 0x1, 0x0);
@@ -790,7 +790,7 @@ void Room0AObjects(Ctx &c) {
 		objectInit(c, c.ds(g_objects + 5 * obj::SIZE), {0x11F, 0xE3}, 0x0, 0x1, 0x9, 0x4, 0x1, 0x0);
 		c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		c.s8(g_hero + 2, 255);
+		c.s8(g_hero + obj::LAYER, 255);
 		c.s8(g_firstRoom, 1);
 		if (c.g8(g_musicType) != 1) {
 			if (c.g8(g_musicType) != 3) {
@@ -839,7 +839,7 @@ void Room0BObjects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 7 * obj::SIZE), resource(1, 830713), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 8 * obj::SIZE), resource(1, 860685), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R0C_CELL_101) {
 				if (c.g8(g_prevRoom) != room::R0D_CELL_102) {
@@ -992,7 +992,7 @@ void Room0CObjects(Ctx &c) {
 	constexpr int SEG = 18;
 	if (c.argB(6)) {
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R0B_PRISON_CORRIDOR_FRONT) {
 				if (c.g8(g_prevRoom) != room::R15_GUARD_ROOM) {
@@ -1174,7 +1174,7 @@ void Room0DObjects(Ctx &c) {
 	constexpr int SEG = 18;
 	if (c.argB(6)) {
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) == room::R0B_PRISON_CORRIDOR_FRONT) {
 				objectInit(c, c.ds(g_hero), {0x13D, 0x12E}, 0x1451F, 0x33, 0x4, 0x4, 0x1, 0x0);
@@ -1312,7 +1312,7 @@ void Room0EObjects(Ctx &c) {
 	constexpr int SEG = 18;
 	if (c.argB(6)) {
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R0B_PRISON_CORRIDOR_FRONT) {
 				if (c.g8(g_prevRoom) != room::R10_SECRET_PASSAGE) {
@@ -1445,7 +1445,7 @@ void Room0FaObjects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 7 * obj::SIZE), resource(1, 830713), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 8 * obj::SIZE), resource(1, 860685), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R0B_PRISON_CORRIDOR_FRONT) {
 				if (c.g8(g_prevRoom) != room::R14_PRISON_CORRIDOR_REAR) {
@@ -1573,7 +1573,7 @@ void Room0FbObjects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 8 * obj::SIZE), resource(1, 860685), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 9 * obj::SIZE), resource(1, 969562), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R0B_PRISON_CORRIDOR_FRONT) {
 				objectInit(c, c.ds(g_hero), {0x140, 0x150}, 0x1451F, 0x77, 0x2, 0x4, 0x1, 0x0);
@@ -1683,11 +1683,11 @@ void Room10Objects(Ctx &c) {
 	constexpr int SEG = 17;
 	if (c.argB(6)) {
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			objectInit(c, c.ds(g_hero), {0x94, 0x14F}, 0x1451F, 0x11, 0x4, 0x4, 0x0, 0x0);
 		}
-		c.s8(g_hero + 2, 255);
+		c.s8(g_hero + obj::LAYER, 255);
 		c.s8(g_firstRoom, 1);
 		if (c.g8(g_musicType) != 1) {
 			if (c.g8(g_musicType) != 3) {
@@ -1731,7 +1731,7 @@ void Room11Objects(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x32A7, l); };
 	if (c.argB(6)) {
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R0E_CELL_103) {
 				if (c.g8(g_prevRoom) != room::R10_SECRET_PASSAGE) {
@@ -1863,7 +1863,7 @@ void Room12Objects(Ctx &c) {
 	if (c.argB(6)) {
 		spriteSetLoad(c, c.ds(g_objects + 4 * obj::SIZE), resource(1, 436388), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R14_PRISON_CORRIDOR_REAR) {
 				objectInit(c, c.ds(g_hero), {0x13F, 0x131}, 0x1451F, 0x33, 0x4, 0x4, 0x1, 0x0);
@@ -1986,7 +1986,7 @@ void Room13Objects(Ctx &c) {
 	if (c.argB(6)) {
 		spriteSetLoad(c, c.ds(g_objects + 4 * obj::SIZE), resource(1, 2271496), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R14_PRISON_CORRIDOR_REAR) {
 				objectInit(c, c.ds(g_hero), {0xEF, 0x12E}, 0x1451F, 0x33, 0x4, 0x4, 0x1, 0x0);
@@ -2102,7 +2102,7 @@ void Room14Objects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 8 * obj::SIZE), resource(1, 852929), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 9 * obj::SIZE), resource(1, 862817), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) == room::R11_CELL_201) {
 				objectInit(c, c.ds(g_hero), {0x13F, 0x133}, 0x1451F, 0x77, 0x2, 0x4, 0x1, 0x0);
@@ -2255,11 +2255,11 @@ void Room15Objects(Ctx &c) {
 	if (c.argB(6)) {
 		spriteSetLoad(c, c.ds(g_objects + 4 * obj::SIZE), resource(1, 225773), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			objectInit(c, c.ds(g_hero), {0x13C, 0xE2}, 0x1451F, 0x11, 0x0, 0x4, 0x0, 0x0);
 		}
-		c.s8(g_hero + 2, 255);
+		c.s8(g_hero + obj::LAYER, 255);
 		objectInit(c, c.ds(g_objects + 4 * obj::SIZE), {0x1A9, 0x8C}, 0x0, 0x1, 0x9, 0x4, 0x1, 0x1);
 		c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x2).w(0xC)); // ObjectSetLoopAnim
 		c.s8(g_firstRoom, 1);
@@ -2322,7 +2322,7 @@ void Room16Objects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 5 * obj::SIZE), resource(1, 3018298), 0xC);
 		spriteSetLoad(c, c.ds(g_objects + 5 * obj::SIZE), resource(1, 3051886), 0x10);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_flags + flag::ROOM16_ESCAPE_SEQ_PENDING)) {
 				objectInit(c, c.ds(g_hero), {0x10B, 0x15E}, 0x1451F, 0x77, 0x4, 0x4, 0x0, 0x0);
@@ -2349,7 +2349,7 @@ void Room16Objects(Ctx &c) {
 		c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x14).w(0x2)); // ObjectSetLoopAnim
 		if (c.g8(g_flags + flag::ROOM16_ESCAPE_SEQ_PENDING)) {
-			c.s8(g_hero + 2, 255);
+			c.s8(g_hero + obj::LAYER, 255);
 		}
 		if (c.g8(g_prevRoom) != room::R3C_NOTICE_BOARD) {
 			c.s8(g_firstRoom, 1);
@@ -2454,7 +2454,7 @@ void Room17Objects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 8 * obj::SIZE), resource(1, 3380515), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 9 * obj::SIZE), resource(1, 3384178), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			objectInit(c, c.ds(g_hero), {0xF6, 0x108}, 0x1451F, 0x11, 0x4, 0x4, 0x0, 0x0);
 		}
@@ -2473,7 +2473,7 @@ void Room17Objects(Ctx &c) {
 		if (c.g8(g_flags + flag::ROOM17_ARRESTED_SCENE_PENDING)) {
 			c.s8(g_objects + 9 * obj::SIZE + obj::LAYER, 255);
 		}
-		c.s8(g_hero + 2, 255);
+		c.s8(g_hero + obj::LAYER, 255);
 		if (c.g8(g_prevRoom) != room::R17_SOLDIERS_DEPARTURE) {
 			c.s8(g_firstRoom, 1);
 		}
@@ -2558,7 +2558,7 @@ void Room19Objects(Ctx &c) {
 	if (c.argB(6)) {
 		spriteSetLoad(c, c.ds(g_objects + 4 * obj::SIZE), resource(1, 1964951), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R0A_GUARD_CAPTAIN) {
 				if (c.g8(g_prevRoom) != room::R18_STABLES) {
@@ -2679,7 +2679,7 @@ void Room1AObjects(Ctx &c) {
 	if (c.argB(6)) {
 		spriteSetLoad(c, c.ds(g_objects + 4 * obj::SIZE), resource(1, 1965511), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R0A_GUARD_CAPTAIN) {
 				if (c.g8(g_prevRoom) != room::R19_MARKET_SQUARE) {
@@ -2795,7 +2795,7 @@ void Room1BObjects(Ctx &c) {
 			}
 		}
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R1C_CLIFF_PATH) {
 				if (c.g8(g_prevRoom) != room::R1D_FORK_IN_THE_ROAD) {
@@ -2809,7 +2809,7 @@ void Room1BObjects(Ctx &c) {
 			}
 		}
 		if (c.g8(g_flags + flag::ROOM1B_ARRIVAL_SEQ_PENDING)) {
-			c.s8(g_hero + 2, 255);
+			c.s8(g_hero + obj::LAYER, 255);
 			c.s8(g_firstRoom, 1);
 		}
 		if (c.g8(g_firstRoom)) {
@@ -2951,7 +2951,7 @@ void Room1CObjects(Ctx &c) {
 	constexpr int SEG = 17;
 	if (c.argB(6)) {
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R1B_MOUNTAIN_LAKE) {
 				if (c.g8(g_prevRoom) != room::R27_CAVE_BUSH) {
@@ -3049,7 +3049,7 @@ void Room1DObjects(Ctx &c) {
 	constexpr int SEG = 17;
 	if (c.argB(6)) {
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R23_GROCERY_STREET) {
 				if (c.g8(g_prevRoom) != room::R1B_MOUNTAIN_LAKE) {
@@ -3152,7 +3152,7 @@ void Room1EObjects(Ctx &c) {
 	constexpr int SEG = 17;
 	if (c.argB(6)) {
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R1D_FORK_IN_THE_ROAD) {
 				if (c.g8(g_prevRoom) != room::R1F_RUINED_CITY_VIEW) {
@@ -3271,7 +3271,7 @@ void Room1FObjects(Ctx &c) {
 	constexpr int SEG = 14;
 	if (c.argB(6)) {
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R1E_DRAGON_FACE_STATUE) {
 				if (c.g8(g_prevRoom) != room::R20_SEKAMIDOOR) {
@@ -3361,11 +3361,11 @@ void Room21Objects(Ctx &c) {
 	constexpr int SEG = 14;
 	if (c.argB(6)) {
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			objectInit(c, c.ds(g_hero), {0x13A, 0xDC}, 0x1451F, 0x11, 0x0, 0x4, 0x0, 0x0);
 		}
-		c.s8(g_hero + 2, 255);
+		c.s8(g_hero + obj::LAYER, 255);
 		if (c.g8(g_prevRoom) != room::R20_SEKAMIDOOR) {
 			c.s8(g_firstRoom, 1);
 		}
@@ -3444,11 +3444,11 @@ void Room22Objects(Ctx &c) {
 	constexpr int SEG = 14;
 	if (c.argB(6)) {
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			objectInit(c, c.ds(g_hero), {0x13C, 0xE2}, 0x1451F, 0x11, 0x0, 0x4, 0x0, 0x0);
 		}
-		c.s8(g_hero + 2, 255);
+		c.s8(g_hero + obj::LAYER, 255);
 		c.s8(g_firstRoom, 0);
 		if (c.g8(g_justLoaded)) {
 			if (c.g8(g_musicType) != 1) {
@@ -3513,7 +3513,7 @@ void Room23Objects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 5 * obj::SIZE), resource(1, 1490029), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 6 * obj::SIZE), resource(1, 1491136), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R26_OSTHOR_SHOP) {
 				if (c.g8(g_prevRoom) != room::R25_INN) {
@@ -3638,7 +3638,7 @@ void Room25aObjects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 9 * obj::SIZE), resource(1, 1678835), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 10 * obj::SIZE), resource(1, 1711618), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			objectInit(c, c.ds(g_hero), {0x1EE, 0xF3}, 0x1451F, 0x44, 0x6, 0x4, 0x1, 0x0);
 		}
@@ -3767,7 +3767,7 @@ void Room25bObjects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 8 * obj::SIZE), resource(1, 1711618), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 9 * obj::SIZE), resource(1, 1985563), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			objectInit(c, c.ds(g_hero), {0x1EE, 0xF3}, 0x1451F, 0x44, 0x6, 0x4, 0x1, 0x0);
 		}
@@ -3887,7 +3887,7 @@ void Room25cObjects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 6 * obj::SIZE), resource(1, 1582108), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 7 * obj::SIZE), resource(1, 1354702), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			objectInit(c, c.ds(g_hero), {0x1EE, 0xF3}, 0x1451F, 0x44, 0x6, 0x4, 0x1, 0x0);
 		}
@@ -3989,7 +3989,7 @@ void Room26Objects(Ctx &c) {
 	if (c.argB(6)) {
 		spriteSetLoad(c, c.ds(g_objects + 4 * obj::SIZE), resource(1, 1539448), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			objectInit(c, c.ds(g_hero), {0x277, 0x133}, 0x1451F, 0x44, 0x4, 0x4, 0x1, 0x0);
 		}
@@ -4090,7 +4090,7 @@ void Room27Objects(Ctx &c) {
 	constexpr int SEG = 16;
 	if (c.argB(6)) {
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R1C_CLIFF_PATH) {
 				if (c.g8(g_prevRoom) != room::R28_DRAGON_CAVE) {
@@ -4195,7 +4195,7 @@ void Room28aObjects(Ctx &c) {
 		objectInit(c, c.ds(g_objects + 4 * obj::SIZE), {0x40, 0x10}, 0x0, 0x1, 0x9, 0x4, 0x1, 0x1);
 		c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			c.s8(g_firstRoom, 1);
 			if (c.g8(g_flags + flag::SUSI_JOINED_HERO)) {
@@ -4330,7 +4330,7 @@ void Room28bObjects(Ctx &c) {
 		objectInit(c, c.ds(g_objects + 4 * obj::SIZE), {0x40, 0x10}, 0x0, 0x1, 0x9, 0x4, 0x1, 0x1);
 		c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			c.s8(g_firstRoom, 1);
 			objectInit(c, c.ds(g_hero), {0xDE, 0xF9}, 0x1451F, 0x33, 0x4, 0x4, 0x0, 0x0);
@@ -4456,7 +4456,7 @@ void Room29Objects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 4 * obj::SIZE), resource(1, 2031780), 0x9);
 		spriteSetLoad(c, c.ds(g_objects + 5 * obj::SIZE), resource(1, 2046807), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R2A_TEMPLE_PORTAL) {
 				objectInit(c, c.ds(g_hero), {0x25F, 0x145}, 0x1451F, 0x22, 0x2, 0x4, 0x0, 0x0);
@@ -4570,7 +4570,7 @@ void Room2AObjects(Ctx &c) {
 	if (c.argB(6)) {
 		spriteSetLoad(c, c.ds(g_objects + 4 * obj::SIZE), resource(1, 2140336), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R2B_DRAGON_STATUE_HALL) {
 				if (c.g8(g_prevRoom) != room::R29_JUNGLE_PLATEAU) {
@@ -4688,7 +4688,7 @@ void Room2BObjects(Ctx &c) {
 	constexpr int SEG = 16;
 	if (c.argB(6)) {
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R2A_TEMPLE_PORTAL) {
 				objectInit(c, c.ds(g_hero), {0x26E, 0x183}, 0x1451F, 0x55, 0x4, 0x4, 0x1, 0x0);
@@ -4789,7 +4789,7 @@ void Room2CObjects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 7 * obj::SIZE), resource(1, 2116894), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 8 * obj::SIZE), resource(1, 2142574), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R2D_WOLKENHEIM_INN) {
 				objectInit(c, c.ds(g_hero), {0x26E, 0x16A}, 0x1451F, 0x22, 0x4, 0x4, 0x0, 0x0);
@@ -4889,7 +4889,7 @@ void Room2DObjects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 5 * obj::SIZE), resource(1, 1957571), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 6 * obj::SIZE), resource(1, 1979838), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) == room::R2E_INN_BACK_ROOM) {
 				if (c.g8(g_flags + flag::ROOM2D_MAOMI_ESCAPE_PENDING)) {
@@ -4971,7 +4971,7 @@ void Room2EObjects(Ctx &c) {
 	if (c.argB(6)) {
 		spriteSetLoad(c, c.ds(g_objects + 4 * obj::SIZE), resource(1, 2053574), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R2D_WOLKENHEIM_INN) {
 				objectInit(c, c.ds(g_hero), {0x22F, 0x11F}, 0x1451F, 0x55, 0x2, 0x4, 0x1, 0x0);
@@ -5038,7 +5038,7 @@ void Room2FObjects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 4 * obj::SIZE), resource(1, 1973210), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 5 * obj::SIZE), resource(1, 1975976), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) == room::R19_MARKET_SQUARE) {
 				objectInit(c, c.ds(g_hero), {0x27F, 0xDD}, 0x1451F, 0x55, 0x4, 0x4, 0x1, 0x0);
@@ -5121,7 +5121,7 @@ void Room30Objects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 8 * obj::SIZE), resource(1, 1910361), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 9 * obj::SIZE), resource(1, 1816781), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R31_SOUTH_SEA_HARBOUR) {
 				objectInit(c, c.ds(g_hero), {0x48, 0x112}, 0x1451F, 0x44, 0x4, 0x4, 0x0, 0x0);
@@ -5237,7 +5237,7 @@ void Room31Objects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 4 * obj::SIZE), resource(1, 408411), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 5 * obj::SIZE), resource(1, 1980069), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R30_MULLOOH_RENTAL) {
 				objectInit(c, c.ds(g_hero), {0xBA, 0x17D}, 0x1451F, 0x11, 0x4, 0x4, 0x1, 0x0);
@@ -5336,7 +5336,7 @@ void Room32Objects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 4 * obj::SIZE), resource(1, 1559652), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 5 * obj::SIZE), resource(1, 1563921), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R30_MULLOOH_RENTAL) {
 				if (c.g8(g_flags + flag::ROOM32_ARRIVED_BY_MULLOOH)) {
@@ -5457,7 +5457,7 @@ void Room34Objects(Ctx &c) {
 	constexpr int SEG = 15;
 	if (c.argB(6)) {
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R33_DESERT_TEMPLE) {
 				objectInit(c, c.ds(g_hero), {0x20, 0x184}, 0x1451F, 0x11, 0x4, 0x4, 0x1, 0x0);
@@ -5520,7 +5520,7 @@ void Room35Objects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 5 * obj::SIZE), resource(1, 2318034), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 6 * obj::SIZE), resource(1, 2325890), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R36_LAKE_SHORE) {
 				objectInit(c, c.ds(g_hero), {0x4B, 0x149}, 0x1451F, 0x44, 0x2, 0x2, 0x0, 0x0);
@@ -5633,14 +5633,14 @@ void Room36Objects(Ctx &c) {
 	if (c.argB(6)) {
 		spriteSetLoad(c, c.ds(g_objects + 4 * obj::SIZE), resource(1, 2369267), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R35_WATERFALL) {
 				if (c.g8(g_prevRoom) != room::R37_UNDERWATER_TUNNEL) {
 					objectInit(c, c.ds(g_hero), {0x1B9, 0x16E}, 0x1451F, 0x66, 0x4, 0x4, 0x1, 0x0);
 				} else {
 					objectInit(c, c.ds(g_hero), {0x1B9, 0x16E}, 0x1451F, 0x66, 0x4, 0x4, 0x0, 0x0);
-					c.s8(g_hero + 2, 255);
+					c.s8(g_hero + obj::LAYER, 255);
 					seqSetup1(c, {0x93, 0xC3}, resource(9, 4238561), 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
 					c.s8(g_flags + flag::ROOM36_HERO_IN_LAKE, 1);
 				}
@@ -5817,7 +5817,7 @@ void Room37Objects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 6 * obj::SIZE), resource(1, 3085474), 0x0);
 		c.s8(g_flags + flag::ROOM37_AIR_TIMER, 0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R36_LAKE_SHORE) {
 				if (c.g8(g_prevRoom) != room::R39_PYRAMID_PORTAL) {
@@ -5891,7 +5891,7 @@ void Room37Objects(Ctx &c) {
 			}
 		}
 	}
-	c.s8(g_hero + 2, 255);
+	c.s8(g_hero + obj::LAYER, 255);
 	objectInit(c, c.ds(g_objects + 4 * obj::SIZE), {0x102, 0xF9}, 0x0, 0x1, 0x4, 0x4, 0x0, 0x0);
 	c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0xE).w(0x2)); // ObjectSetLoopAnim
 	c.s8(g_objects + 4 * obj::SIZE + obj::LAYER, 255);
@@ -5944,7 +5944,7 @@ void Room39Objects(Ctx &c) {
 	constexpr int SEG = 14;
 	if (c.argB(6)) {
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R3A_PYRAMID_HALL) {
 				if (c.g8(g_prevRoom) == room::R37_UNDERWATER_TUNNEL) {
@@ -6067,7 +6067,7 @@ void Room3AObjects(Ctx &c) {
 	constexpr int SEG = 14;
 	if (c.argB(6)) {
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) == room::R39_PYRAMID_PORTAL) {
 				if (c.g8(g_flags + flag::ROOM3A_HERO_LEDGE_POS) != 1) {
@@ -6262,7 +6262,7 @@ void Room3CaObjects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 4 * obj::SIZE), resource(1, 1967276), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 5 * obj::SIZE), resource(1, 1969254), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R16_BARRACKS_YARD) {
 				if (c.g8(g_prevRoom) != room::R0B_PRISON_CORRIDOR_FRONT) {
@@ -6445,7 +6445,7 @@ void Room3CbObjects(Ctx &c) {
 	constexpr int SEG = 15;
 	if (c.argB(6)) {
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R16_BARRACKS_YARD) {
 				if (c.g8(g_prevRoom) != room::R0B_PRISON_CORRIDOR_FRONT) {
@@ -6619,13 +6619,13 @@ void Room3EObjects(Ctx &c) {
 	if (c.argB(6)) {
 		spriteSetLoad(c, c.ds(g_objects + 4 * obj::SIZE), resource(1, 916394), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			objectInit(c, c.ds(g_hero), {0xCB, 0x12E}, 0x1451F, 0x11, 0x4, 0x4, 0x0, 0x0);
 		}
 		objectInit(c, c.ds(g_objects + 4 * obj::SIZE), {0x1AF, 0xB2}, 0x0, 0x1, 0x9, 0x4, 0x1, 0x1);
 		c.callFar(24, 0x4D6B, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x3).w(0x23)); // ObjectSetAnimMode8
-		c.s8(g_hero + 2, 255);
+		c.s8(g_hero + obj::LAYER, 255);
 		if (c.g8(g_firstRoom)) {
 			if (c.g8(g_musicType) != 1) {
 				if (c.g8(g_musicType) != 3) {
@@ -6702,7 +6702,7 @@ void Room18Objects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 6 * obj::SIZE), resource(1, 1944874), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 7 * obj::SIZE), resource(1, 1965855), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R19_MARKET_SQUARE) {
 				objectInit(c, c.ds(g_hero), {0x113, 0x14B}, 0x1451F, 0x22, 0x6, 0x4, 0x0, 0x0);
@@ -6817,7 +6817,7 @@ void Room20Objects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 5 * obj::SIZE), resource(1, 3171672), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 6 * obj::SIZE), resource(1, 3176394), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) == room::R1F_RUINED_CITY_VIEW) {
 				objectInit(c, c.ds(g_hero), {0x1, 0x162}, 0x1451F, 0x11, 0x2, 0x4, 0x1, 0x0);
@@ -7027,7 +7027,7 @@ void Room24Objects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 9 * obj::SIZE), resource(1, 2053791), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 9 * obj::SIZE), resource(1, 2097022), 0x9);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R23_GROCERY_STREET) {
 				objectInit(c, c.ds(g_hero), {0x18F, 0x116}, 0x1451F, 0x22, 0x4, 0x4, 0x0, 0x0);
@@ -7162,11 +7162,11 @@ void Room33Objects(Ctx &c) {
 	constexpr int SEG = 15;
 	if (c.argB(6)) {
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) == room::R32_DESERT_RUIN) {
 				objectInit(c, c.ds(g_hero), {0x11B, 0x183}, 0x1451F, 0x22, 0x4, 0x4, 0x0, 0x0);
-				c.s8(g_hero + 2, 255);
+				c.s8(g_hero + obj::LAYER, 255);
 				placeAnim(c, {0x76, 0x122}, 0x9, resource(1, 2327912), 0x0);
 				seqSetup1(c, {0x3C, 0xE8}, resource(9, 2810966), 0x6, 0x0, 0x1, {0x76, 0x122}, 0x9, resource(1, 2336966), 0x0, 0x0, 0x0, 0x1);
 			} else {
@@ -7179,7 +7179,7 @@ void Room33Objects(Ctx &c) {
 					}
 				} else {
 					objectInit(c, c.ds(g_hero), {0x11B, 0x183}, 0x1451F, 0x22, 0x4, 0x4, 0x0, 0x0);
-					c.s8(g_hero + 2, 255);
+					c.s8(g_hero + obj::LAYER, 255);
 					placeAnim(c, {0x76, 0x122}, 0x9, resource(1, 2327912), 0x0);
 					seqSetup1(c, {0x3C, 0xE8}, resource(9, 2810966), 0x6, 0x0, 0x1, {0x76, 0x122}, 0x9, resource(1, 2336966), 0x0, 0x0, 0x0, 0x1);
 				}

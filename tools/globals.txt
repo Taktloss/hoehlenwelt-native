@@ -123,7 +123,7 @@ DS:F676 g_bgBands 16
 DS:F686 g_maskBands 16
 DS:F696 g_backBands 16
 DS:F6AE g_window 4
-DS:FAEE g_acc
+DS:FAEE g_acc 6  # Real48 accumulator (HeroStep and the scale code)
 DS:FB5A g_winM1
 DS:FB6E g_bank
 DS:FB96 g_sayTime
@@ -411,3 +411,12 @@ DS:FB64 g_statusSaveInset
 DS:FC08 g_lastEnteredRoom  # the room the last room entry ran for (EnterRoom)
 DS:DBAF g_randomSeqs 480  # array[1..6] of 0x50-byte frame sequences for object mode 17 (ObjectSetRandomSequence; element n at DB5F + n * 0x50)
 DS:C3CA g_shadeZones 45  # array[1..5] of (x1, y1, x2, y2: Word; shade: Byte), element n at C3C1 + n * 9: DefineShadeZone, ShadeZoneAtObject
+DS:0418 g_charLoop  # InitGlyphOfCharTable's loop variable (a global byte: the character)
+DS:0F26 g_musicTrackStart  # MusicSkipSmfHeader: g_musicPos of the track data; MidiHandleMetaEvent loops back to it
+DS:11EC g_adlibBendCache 4  # AdlibCalcPitchBend: the last value (MusicInit: 7FFFFFFF)
+DS:FC07 g_unusedFC07  # write-only: RoomLoop, LoadRoom and the overview clear it
+DS:FC2C g_unusedFC2C  # write-only: OverviewInit and SetDirectionCursor store the direction, nothing reads it
+DS:FC4B g_crtCheckEOF  # Crt.CheckEOF
+DS:FC5A g_crtNormAttr  # Crt: the normal text attribute (TextAttr := NormAttr)
+DS:FC5B g_crtScanCode  # Crt private byte CrtInit clears (medium: the pending scan code)
+DS:FC5C g_crtBreakFlag  # Crt private byte CrtInit clears (medium: Ctrl-Break seen)

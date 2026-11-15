@@ -256,9 +256,9 @@ void RenderFrame(Ctx &c) {
 	}
 	if (c.g8(g_freePending)) {
 		c.s8(g_freePending, 0);
-		c.s8(g_labelObj + 1, 0);
-		c.s8(g_labelObj + 2, 0xFF);
-		c.callFar(9, 0x3EF6, Args().w(c.g16(g_labelObj + 0x12)).w(c.g16(g_labelObj + 0x10))); // MemFree
+		c.s8(g_labelObj + obj::CHANGED, 0);
+		c.s8(g_labelObj + obj::LAYER, 0xFF);
+		c.callFar(9, 0x3EF6, Args().w(c.g16(g_labelObj + obj::FRAMES + 6)).w(c.g16(g_labelObj + obj::FRAMES + 4))); // MemFree
 	}
 	c.s8(g_cursorVisible, 1);
 	if (c.g8(g_statusPending)) {

@@ -95,7 +95,7 @@ void Room20aObjects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 5 * obj::SIZE), resource(1, 3171672), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 6 * obj::SIZE), resource(1, 3173992), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) == room::R20_SEKAMIDOOR) {
 				objectInit(c, c.ds(g_hero), {0xAB, 0x165}, 0x1451F, 0x55, 0x2, 0x4, 0x1, 0x0);
@@ -193,7 +193,7 @@ void Room3DObjects(Ctx &c) {
 	if (c.argB(6)) {
 		spriteSetLoad(c, c.ds(g_objects + 4 * obj::SIZE), resource(1, 1971626), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R16_BARRACKS_YARD) {
 				objectInit(c, c.ds(g_hero), {0x27F, 0x14D}, 0x1451F, 0x55, 0x4, 0x4, 0x1, 0x0);
@@ -249,7 +249,7 @@ void Room0AbObjects(Ctx &c) {
 	if (c.argB(6)) {
 		spriteSetLoad(c, c.ds(g_objects + 4 * obj::SIZE), resource(1, 1966044), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R1A_WAHRINGEN_GATE) {
 				objectInit(c, c.ds(g_hero), {0x52, 0x129}, 0x1451F, 0x33, 0x4, 0x4, 0x1, 0x0);
@@ -311,7 +311,7 @@ void Room01Objects(Ctx &c) {
 		spriteSetLoad(c, c.ds(g_objects + 6 * obj::SIZE), resource(1, 164977), 0x0);
 		spriteSetLoad(c, c.ds(g_objects + 7 * obj::SIZE), resource(1, 156601), 0x0);
 		if (c.g8(g_justLoaded)) {
-			c.s8(g_hero + 1, 1);
+			c.s8(g_hero + obj::CHANGED, 1);
 		} else {
 			if (c.g8(g_prevRoom) != 255) {
 				objectInit(c, c.ds(g_hero), {0x6C, 0xF4}, 0x1451F, 0x22, 0x4, 0x4, 0x1, 0x0);
@@ -5037,7 +5037,7 @@ void DialogEvents2(Ctx &c) {
 																				seqSetup1(c, {0x0, 0x0}, resource(9, 1766004), 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
 																				setObjectStates(c, {0x9, 0x0, 0x1}, {0x0, 0x0, 0x0}, {0x0, 0x0, 0x0});
 																				seqHeroExit(c, {0x15C, 0x138}, 0x77, {0x0, 0x0}, 0x0, 0x1);
-																				c.s8(g_hero + 2, 3);
+																				c.s8(g_hero + obj::LAYER, 3);
 																				c.callFar(24, 0x3D65, Args().p(c.ds((uint16_t)((uint16_t)(c.g8(g_dialogNpcObj) * 0x377) + 0x3633))).w(0x3)); // SpriteSetFree
 																				spriteSetLoad(c, c.ds((uint16_t)((uint16_t)(c.g8(g_dialogNpcObj) * 0x377) + 0x3633)), resource(2, 482787), 0x0);
 																				objectInit(c, c.ds((uint16_t)((uint16_t)(c.g8(g_dialogNpcObj) * 0x377) + 0x3633)), {0x15C, 0x138}, 0x1451F, 0x77, 0x4, 0x4, 0x0, 0x0);
@@ -6265,7 +6265,7 @@ void DialogEvents3(Ctx &c) {
 																															seqSetup1(c, {0x0, 0x0}, resource(9, 1766004), 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
 																															setObjectStates(c, {0x9, 0x0, 0x1}, {0x0, 0x0, 0x0}, {0x0, 0x0, 0x0});
 																															seqHeroExit(c, {0x1DA, 0x100}, 0xFF88, {0x0, 0x0}, 0x0, 0x1);
-																															c.s8(g_hero + 2, 3);
+																															c.s8(g_hero + obj::LAYER, 3);
 																															c.callFar(24, 0x3D65, Args().p(c.ds((uint16_t)((uint16_t)(c.g8(g_dialogNpcObj) * 0x377) + 0x3633))).w(0x1)); // SpriteSetFree
 																															spriteSetLoad(c, c.ds((uint16_t)((uint16_t)(c.g8(g_dialogNpcObj) * 0x377) + 0x3633)), resource(7, 345781), 0x0);
 																															objectInit(c, c.ds((uint16_t)((uint16_t)(c.g8(g_dialogNpcObj) * 0x377) + 0x3633)), {0x1DA, 0x100}, 0x1451F, 0xFF88, 0x6, 0x4, 0x0, 0x0);
@@ -6298,7 +6298,7 @@ void DialogEvents3(Ctx &c) {
 																																						if (c.argB(4) == 21) {
 																																							seqSetup1(c, {0x0, 0x0}, resource(9, 1766004), 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
 																																							seqHeroExit(c, {0xD2, 0x153}, 0x66, {0x0, 0x0}, 0x0, 0x1);
-																																							c.s8(g_hero + 2, 3);
+																																							c.s8(g_hero + obj::LAYER, 3);
 																																							c.callFar(24, 0x3D65, Args().p(c.ds((uint16_t)((uint16_t)(c.g8(g_dialogNpcObj) * 0x377) + 0x3633))).w(0x1)); // SpriteSetFree
 																																							spriteSetLoad(c, c.ds((uint16_t)((uint16_t)(c.g8(g_dialogNpcObj) * 0x377) + 0x3633)), resource(2, 407475), 0x0);
 																																							objectInit(c, c.ds((uint16_t)((uint16_t)(c.g8(g_dialogNpcObj) * 0x377) + 0x3633)), {0xD2, 0x153}, 0x1451F, 0x66, 0x4, 0x4, 0x0, 0x0);
@@ -7395,10 +7395,10 @@ void FreeRoom(Ctx &c) {
 	c.s8(g_lastSay, 0);
 	c.s8(g_sampleLoop, 0);
 	if (c.g8(g_hotspotNameShown)) {
-		c.callFar(9, 0x3EF6, Args().w(c.g16(g_labelObj + 0x12)).w(c.g16(g_labelObj + 0x10))); // MemFree
+		c.callFar(9, 0x3EF6, Args().w(c.g16(g_labelObj + obj::FRAMES + 6)).w(c.g16(g_labelObj + obj::FRAMES + 4))); // MemFree
 	}
-	c.s8(g_labelObj + 1, 0);
-	c.s8(g_labelObj + 2, 255);
+	c.s8(g_labelObj + obj::CHANGED, 0);
+	c.s8(g_labelObj + obj::LAYER, 255);
 	c.callFar(9, 0x3EF6, Args().w(c.g16(g_objects + 3 * obj::SIZE + obj::FRAMES + 6)).w(c.g16(g_objects + 3 * obj::SIZE + obj::FRAMES + 4))); // MemFree
 }
 
