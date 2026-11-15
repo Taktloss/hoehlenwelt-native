@@ -22644,38 +22644,6 @@ void VramNextBank(Ctx &c) {
 	c.retW(ax);
 }
 
-// procedure MinNonZero   (24:0070), derived by tools/decomp.py
-void MinNonZero(Ctx &c) {
-	uint16_t ax = 0, dx = 0;
-	uint16_t l2 = 0, l4 = 0;
-	if (!(c.argW(8) | c.argW(10)) || !(c.argW(4) | c.argW(6))) {
-		if (!(c.argW(8) | c.argW(10))) {
-			l4 = c.argW(4);
-			l2 = c.argW(6);
-		}
-		if (!(c.argW(4) | c.argW(6))) {
-			l4 = c.argW(8);
-			l2 = c.argW(10);
-		}
-	} else {
-		ax = c.argW(8);
-		dx = c.argW(10);
-		if ((int16_t)dx > (int16_t)c.argW(6)) {
-L_0096:
-			l4 = c.argW(4);
-			l2 = c.argW(6);
-		} else {
-			if ((int16_t)dx >= (int16_t)c.argW(6) && ax >= c.argW(4)) goto L_0096;
-			l4 = c.argW(8);
-			l2 = c.argW(10);
-		}
-	}
-	ax = l4;
-	dx = l2;
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_DX, dx);
-	c.retD(((uint32_t)dx << 16) | ax);
-}
-
 // procedure PresentObjectRectClipped   (24:00E4), derived by tools/decomp.py
 void PresentObjectRectClipped(Ctx &c) {
 	Regs r = c.entryRegs();
@@ -25920,197 +25888,6 @@ void TextToObjects(Ctx &c) {
 	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure ObjectSetAnimModeE   (24:4C84), derived by tools/decomp.py
-void ObjectSetAnimModeE(Ctx &c) {
-	c.wb(P(c.argW(8), c.argW(6)), 2, 0);
-	c.wb(P(c.argW(8), c.argW(6)), 3, 0xE);
-	c.wb(P(c.argW(8), c.argW(6)), 0x352, 1);
-}
-
-// procedure ObjectSetRandomAnim   (24:4C9F), derived by tools/decomp.py
-void ObjectSetRandomAnim(Ctx &c) {
-	uint16_t ax = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	es = c.argW(14);
-	c.wb(P(es, c.argW(12)), 0x340, 1);
-	c.wb(P(es, c.argW(12)), 3, 2);
-	c.wb(P(es, c.argW(12)), 0x341, c.argB(10));
-	c.ww(P(es, c.argW(12)), 0x34E, c.argB(8));
-	ax = c.argW(6);
-	c.ww(P(es, c.argW(12)), 0x350, ax);
-	c.wb(P(es, c.argW(12)), 0x352, 0);
-	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
-}
-
-// procedure ObjectSetFrameSequence   (24:4CD5), derived by tools/decomp.py
-void ObjectSetFrameSequence(Ctx &c) {
-	c.s8(g_frameSequence, c.argB(30));
-	c.s8(g_frameSequence + 1, c.argB(28));
-	c.s8(g_frameSequence + 2, c.argB(26));
-	c.s8(g_frameSequence + 3, c.argB(24));
-	c.s8(g_frameSequence + 4, c.argB(22));
-	c.s8(g_frameSequence + 5, c.argB(20));
-	c.s8(g_frameSequence + 6, c.argB(18));
-	c.s8(g_frameSequence + 7, c.argB(16));
-	c.s8(g_frameSequence + 8, c.argB(14));
-	c.s8(g_frameSequence + 9, c.argB(12));
-	c.wb(P(c.argW(10), c.argW(8)), 3, 0xF);
-	c.ww(P(c.argW(10), c.argW(8)), 0x34E, c.argB(6));
-	c.wb(P(c.argW(10), c.argW(8)), 0x340, 1);
-	c.wb(P(c.argW(10), c.argW(8)), 0x367, 1);
-	c.wb(P(c.argW(10), c.argW(8)), 0x352, 0);
-}
-
-// procedure ObjectSetLoopAnim   (24:4D3D), derived by tools/decomp.py
-void ObjectSetLoopAnim(Ctx &c) {
-	uint16_t ax = 0, di = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	di = c.argW(10);
-	es = c.argW(12);
-	c.wb(P(es, di), 0x340, 1);
-	c.wb(P(es, di), 3, 1);
-	c.wb(P(es, di), 0x341, c.argB(8));
-	ax = c.argB(6);
-	c.ww(P(es, di), 0x34E, ax);
-	c.wb(P(es, di), 0x352, 1);
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
-}
-
-// procedure ObjectSetAnimMode8   (24:4D6B), derived by tools/decomp.py
-void ObjectSetAnimMode8(Ctx &c) {
-	uint16_t ax = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	es = c.argW(12);
-	c.wb(P(es, c.argW(10)), 0x340, 1);
-	c.wb(P(es, c.argW(10)), 3, 8);
-	c.wb(P(es, c.argW(10)), 0x341, c.argB(8));
-	ax = c.argB(6);
-	c.ww(P(es, c.argW(10)), 0x34E, ax);
-	c.wb(P(es, c.argW(10)), 0x352, 1);
-	c.wb(P(es, c.argW(10)), 0x340, 1);
-	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
-}
-
-// procedure ObjectSetAnimMode5   (24:4D9F), derived by tools/decomp.py
-void ObjectSetAnimMode5(Ctx &c) {
-	uint16_t es = c.cpu.s[S_ES].sel;
-	es = c.argW(12);
-	c.wb(P(es, c.argW(10)), 3, 5);
-	c.wb(P(es, c.argW(10)), 0x341, c.argB(8));
-	c.ww(P(es, c.argW(10)), 0x34E, c.argB(6));
-	c.wb(P(es, c.argW(10)), 0x340, 1);
-	c.wb(P(es, c.argW(10)), 0x352, 0);
-	c.cpu.loadSeg(S_ES, es);
-}
-
-// procedure ObjectSetAnimModeA   (24:4DCD), derived by tools/decomp.py
-void ObjectSetAnimModeA(Ctx &c) {
-	uint16_t es = c.cpu.s[S_ES].sel;
-	es = c.argW(12);
-	c.wb(P(es, c.argW(10)), 3, 0xA);
-	c.wb(P(es, c.argW(10)), 0x341, c.argB(8));
-	c.ww(P(es, c.argW(10)), 0x34E, c.argB(6));
-	c.wb(P(es, c.argW(10)), 0x340, c.argB(8));
-	c.wb(P(es, c.argW(10)), 0x352, 0);
-	c.cpu.loadSeg(S_ES, es);
-}
-
-// procedure ObjectSetRandomSequence   (24:4DFD), derived by tools/decomp.py
-void ObjectSetRandomSequence(Ctx &c) {
-	uint16_t ax = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x4F, c.argB(170));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x4E, c.argB(168));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x4D, c.argB(166));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x4C, c.argB(164));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x4B, c.argB(162));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x4A, c.argB(160));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x49, c.argB(158));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x48, c.argB(156));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x47, c.argB(154));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x46, c.argB(152));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x45, c.argB(150));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x44, c.argB(148));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x43, c.argB(146));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x42, c.argB(144));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x41, c.argB(142));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x40, c.argB(140));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x3F, c.argB(138));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x3E, c.argB(136));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x3D, c.argB(134));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x3C, c.argB(132));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x3B, c.argB(130));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x3A, c.argB(128));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x39, c.argB(126));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x38, c.argB(124));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x37, c.argB(122));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x36, c.argB(120));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x35, c.argB(118));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x34, c.argB(116));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x33, c.argB(114));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x32, c.argB(112));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x31, c.argB(110));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x30, c.argB(108));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x2F, c.argB(106));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x2E, c.argB(104));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x2D, c.argB(102));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x2C, c.argB(100));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x2B, c.argB(98));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x2A, c.argB(96));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x29, c.argB(94));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x28, c.argB(92));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x27, c.argB(90));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x26, c.argB(88));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x25, c.argB(86));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x24, c.argB(84));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x23, c.argB(82));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x22, c.argB(80));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x21, c.argB(78));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x20, c.argB(76));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x1F, c.argB(74));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x1E, c.argB(72));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x1D, c.argB(70));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x1C, c.argB(68));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x1B, c.argB(66));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x1A, c.argB(64));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x19, c.argB(62));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x18, c.argB(60));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x17, c.argB(58));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x16, c.argB(56));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x15, c.argB(54));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x14, c.argB(52));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x13, c.argB(50));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x12, c.argB(48));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x11, c.argB(46));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0x10, c.argB(44));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0xF, c.argB(42));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0xE, c.argB(40));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0xD, c.argB(38));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0xC, c.argB(36));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0xB, c.argB(34));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 0xA, c.argB(32));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 9, c.argB(30));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 8, c.argB(28));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 7, c.argB(26));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 6, c.argB(24));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 5, c.argB(22));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 4, c.argB(20));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 3, c.argB(18));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 2, c.argB(16));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs - 1, c.argB(14));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_randomSeqs, c.argB(12));
-	es = c.argW(10);
-	c.wb(P(es, c.argW(8)), 3, 0x11);
-	c.ww(P(es, c.argW(8)), 0x350, c.argW(172));
-	c.ww(P(es, c.argW(8)), 0x34E, c.argB(6));
-	c.wb(P(es, c.argW(8)), 0x340, 1);
-	c.wb(P(es, c.argW(8)), 0x367, 1);
-	c.wb(P(es, c.argW(8)), 0x352, 0);
-	ax = c.argB(174);
-	c.wb(P(es, c.argW(8)), 0x376, ax & 0xFF);
-	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
-}
-
 // procedure DefineShadeZone   (24:53FA), derived by tools/decomp.py
 void DefineShadeZone(Ctx &c) {
 	uint16_t di = 0;
@@ -29350,7 +29127,6 @@ Register decompiled({
 	{"NextBackBandSrc", 24, 0x0002, 0, NEAR, NextBackBandSrc},
 	{"NextBackBand", 24, 0x001D, 0, NEAR, NextBackBand},
 	{"VramNextBank", 24, 0x003A, 0, NEAR | RET_AX, VramNextBank},
-	{"MinNonZero", 24, 0x0070, 8, NEAR | RET_DXAX, MinNonZero},
 	{"PresentObjectRectClipped", 24, 0x00E4, 4, NEAR, PresentObjectRectClipped},
 	{"DrawObjectScaledClipped", 24, 0x06A0, 4, NEAR, DrawObjectScaledClipped},
 	{"DrawObjectScaledShadedClipped", 24, 0x0AFB, 4, NEAR, DrawObjectScaledShadedClipped},
@@ -29369,14 +29145,6 @@ Register decompiled({
 	{"DrawUiSprite", 24, 0x3B16, 6, FAR, DrawUiSprite},
 	{"DosRead", 24, 0x3FF3, 10, NEAR, DosRead},
 	{"TextToObjects", 24, 0x470A, 6, FAR, TextToObjects},
-	{"ObjectSetAnimModeE", 24, 0x4C84, 4, FAR, ObjectSetAnimModeE},
-	{"ObjectSetRandomAnim", 24, 0x4C9F, 10, FAR, ObjectSetRandomAnim},
-	{"ObjectSetFrameSequence", 24, 0x4CD5, 26, FAR, ObjectSetFrameSequence},
-	{"ObjectSetLoopAnim", 24, 0x4D3D, 8, FAR, ObjectSetLoopAnim},
-	{"ObjectSetAnimMode8", 24, 0x4D6B, 8, FAR, ObjectSetAnimMode8},
-	{"ObjectSetAnimMode5", 24, 0x4D9F, 8, FAR, ObjectSetAnimMode5},
-	{"ObjectSetAnimModeA", 24, 0x4DCD, 8, FAR, ObjectSetAnimModeA},
-	{"ObjectSetRandomSequence", 24, 0x4DFD, 170, FAR, ObjectSetRandomSequence},
 	{"DefineShadeZone", 24, 0x53FA, 12, FAR, DefineShadeZone},
 	{"SaveScreen", 24, 0x5593, 0, FAR, SaveScreen},
 	{"InitGlyphOfCharTable", 24, 0x571E, 0, FAR, InitGlyphOfCharTable},
