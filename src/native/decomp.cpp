@@ -5,6 +5,7 @@
 #include "flags.h"
 #include "game.h"
 #include "globals.h"
+#include "items.h"
 #include "native.h"
 
 namespace native {
@@ -10135,7 +10136,7 @@ L_00F2:
 						ax = ((uint16_t)((uint16_t)(c.g8(g_inventoryScroll) + c.g8(g_dlgHotspot)) - 2) & 0xFF00) | c.g8((uint16_t)(c.g8(g_inventoryScroll) + c.g8(g_dlgHotspot)) + g_inventory - 3);
 						c.s8(g_dlgChosenItem, ax & 0xFF);
 					} else {
-						ax = (uint16_t)c.callFar(22, 0x3BFC, Args().w(0x1E).w(1)); // SetItemCursor
+						ax = (uint16_t)c.callFar(22, 0x3BFC, Args().w(item::MONEY).w(1)); // SetItemCursor
 						c.s8(g_dlgChosenItem, 0x1E);
 					}
 				}
@@ -11390,7 +11391,7 @@ void DialogReceiveItem(Ctx &c) {
 				c.callFar(22, 0x081C, Args().w((ax & 0xFF00) | c.argB(20))); // InventoryAdd
 			}
 			if (c.argB(20) == 0x20) {
-				c.callFar(22, 0x081C, Args().w(0x21)); // InventoryAdd
+				c.callFar(22, 0x081C, Args().w(item::CREAM_PIE_2)); // InventoryAdd
 			}
 			c.callFar(22, 0x0508); // HotspotsEnable
 			if (c.g8(g_barOpen)) {
@@ -19557,39 +19558,39 @@ void RunFrame(Ctx &c) {
 void InventoryRemoveColoredKeys(Ctx &c) {
 	uint16_t es = c.cpu.s[S_ES].sel;
 	if (c.g8(g_flags + flag::HAS_KEY_WHITE)) {
-		c.callFar(22, 0x0849, Args().w(0x2F)); // InventoryRemove
+		c.callFar(22, 0x0849, Args().w(item::WHITE_KEY)); // InventoryRemove
 		c.callFar(22, 0x0508); // HotspotsEnable
 	}
 	if (c.g8(g_flags + flag::HAS_KEY_GREEN)) {
-		c.callFar(22, 0x0849, Args().w(0x30)); // InventoryRemove
+		c.callFar(22, 0x0849, Args().w(item::GREEN_KEY)); // InventoryRemove
 		c.callFar(22, 0x0508); // HotspotsEnable
 	}
 	if (c.g8(g_flags + flag::HAS_KEY_RED)) {
-		c.callFar(22, 0x0849, Args().w(0x31)); // InventoryRemove
+		c.callFar(22, 0x0849, Args().w(item::RED_KEY)); // InventoryRemove
 		c.callFar(22, 0x0508); // HotspotsEnable
 	}
 	if (c.g8(g_flags + flag::HAS_KEY_YELLOW)) {
-		c.callFar(22, 0x0849, Args().w(0x32)); // InventoryRemove
+		c.callFar(22, 0x0849, Args().w(item::YELLOW_KEY)); // InventoryRemove
 		c.callFar(22, 0x0508); // HotspotsEnable
 	}
 	if (c.g8(g_flags + flag::HAS_KEY_BLACK)) {
-		c.callFar(22, 0x0849, Args().w(0x33)); // InventoryRemove
+		c.callFar(22, 0x0849, Args().w(item::BLACK_KEY)); // InventoryRemove
 		c.callFar(22, 0x0508); // HotspotsEnable
 	}
 	if (c.g8(g_flags + flag::HAS_KEY_ORANGE)) {
-		c.callFar(22, 0x0849, Args().w(0x34)); // InventoryRemove
+		c.callFar(22, 0x0849, Args().w(item::ORANGE_KEY)); // InventoryRemove
 		c.callFar(22, 0x0508); // HotspotsEnable
 	}
 	if (c.g8(g_flags + flag::HAS_KEY_BROWN)) {
-		c.callFar(22, 0x0849, Args().w(0x35)); // InventoryRemove
+		c.callFar(22, 0x0849, Args().w(item::BROWN_KEY)); // InventoryRemove
 		c.callFar(22, 0x0508); // HotspotsEnable
 	}
 	if (c.g8(g_flags + flag::HAS_KEY_BLUE)) {
-		c.callFar(22, 0x0849, Args().w(0x36)); // InventoryRemove
+		c.callFar(22, 0x0849, Args().w(item::BLUE_KEY)); // InventoryRemove
 		c.callFar(22, 0x0508); // HotspotsEnable
 	}
 	if (c.g8(g_flags + flag::HAS_KEY_GREY)) {
-		c.callFar(22, 0x0849, Args().w(0x37)); // InventoryRemove
+		c.callFar(22, 0x0849, Args().w(item::GREY_KEY)); // InventoryRemove
 		c.callFar(22, 0x0508); // HotspotsEnable
 	}
 	c.cpu.loadSeg(S_ES, es);

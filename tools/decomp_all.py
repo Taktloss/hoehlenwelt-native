@@ -29,6 +29,7 @@ HEADER = '''// Procedures decompiled with tools/decomp.py (loops, register flow,
 #include "flags.h"
 #include "game.h"
 #include "globals.h"
+#include "items.h"
 #include "native.h"
 
 namespace native {
@@ -159,10 +160,12 @@ def main():
         print('%7d %4d %s' % (w, why[k], k))
     if dry:
         return
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import derive_room
     with open(out_path, 'w', encoding='utf-8') as f:
         f.write(HEADER)
         for b in bodies:
-            f.write('\n' + b)
+            f.write('\n' + derive_room.item_names(b))
         f.write('\n} // namespace\n\nRegister decompiled({\n')
         f.write('\n'.join(regs) + '\n});\n\n} // namespace native\n')
     print('wrote', os.path.relpath(out_path, root))

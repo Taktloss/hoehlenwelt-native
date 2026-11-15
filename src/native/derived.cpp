@@ -3,6 +3,7 @@
 // other segments. Names from re/names.txt where known.
 #include "flags.h"
 #include "globals.h"
+#include "items.h"
 #include "native.h"
 
 #include <initializer_list>
@@ -2325,7 +2326,7 @@ void DialogEvents1(Ctx &c) {
 										c.s8(g_flags + flag::MONEY_FOLINT, (uint8_t)(c.g8(g_flags + flag::MONEY_FOLINT) - 3));
 									}
 								} else {
-									c.callFar(19, 0x7503, Args().w(0x2D).w(0x8).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
+									c.callFar(19, 0x7503, Args().w(item::ADMISSION_TICKET_2).w(0x8).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
 									c.s8(g_flags + flag::MONEY_FOLINT, (uint8_t)(c.g8(g_flags + flag::MONEY_FOLINT) - 20));
 									c.s8(g_flags + flag::HAS_ENTRANCE_TICKET, 1);
 									c.s8(g_flags + flag::GOT_BREEDER_CONVENTION_TICKET, 1);
@@ -2335,8 +2336,8 @@ void DialogEvents1(Ctx &c) {
 								}
 							} else {
 								c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x15))); // DialogAskForItem
-								if (c.g8(g_dlgChosenItem) != 30) {
-									if (c.g8(g_dlgChosenItem) != 30) {
+								if (c.g8(g_dlgChosenItem) != item::MONEY) {
+									if (c.g8(g_dlgChosenItem) != item::MONEY) {
 										c.s8(g_dlgNpcNode, 21);
 									} else {
 										if (c.g8(g_flags + flag::MONEY_FOLINT) >= 3) {
@@ -2359,8 +2360,8 @@ void DialogEvents1(Ctx &c) {
 						}
 					} else {
 						c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x15))); // DialogAskForItem
-						if (c.g8(g_dlgChosenItem) != 30) {
-							if (c.g8(g_dlgChosenItem) != 30) {
+						if (c.g8(g_dlgChosenItem) != item::MONEY) {
+							if (c.g8(g_dlgChosenItem) != item::MONEY) {
 								c.s8(g_dlgNpcNode, 14);
 							} else {
 								if (c.g8(g_flags + flag::MONEY_FOLINT) >= 20) {
@@ -2400,7 +2401,7 @@ void DialogEvents1(Ctx &c) {
 			if (c.argB(4) != 1) {
 				if (c.argB(4) == 2) {
 					c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x16))); // DialogAskForItem
-					if (c.g8(g_dlgChosenItem) == 35) {
+					if (c.g8(g_dlgChosenItem) == item::PACKAGE) {
 						c.s8(g_flags + flag::PACKAGE_DELIVERED_TO_BROTHERS, 1);
 						c.s8(g_dlgNpcNode, 12);
 						c.callFar(22, 0x0003, Args().w(0x0).w(0xC8).w(0x3EB).w(0xC453).w(0x7).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0xFFFF).w(0x23).w(0x1)); // SeqSetup1
@@ -2446,7 +2447,7 @@ void DialogEvents1(Ctx &c) {
 								} else {
 									c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x3C4).w(0xC5E9).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
 									c.callFar(22, 0x01DA, Args().w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SetObjectStates
-									c.callFar(22, 0x0849, Args().w(0xB)); // InventoryRemove
+									c.callFar(22, 0x0849, Args().w(item::MAIN_KEY)); // InventoryRemove
 									c.callFar(22, 0x0508, Args()); // HotspotsEnable
 									c.s8(g_flags + flag::CELL102_TIMER_DISABLED, 0);
 								}
@@ -2525,13 +2526,13 @@ void DialogEvents1(Ctx &c) {
 																				}
 																			} else {
 																				c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x15))); // DialogAskForItem
-																				if (c.g8(g_dlgChosenItem) != 30) {
-																					if (c.g8(g_dlgChosenItem) == 30) {
+																				if (c.g8(g_dlgChosenItem) != item::MONEY) {
+																					if (c.g8(g_dlgChosenItem) == item::MONEY) {
 																						if (c.g8(g_flags + flag::MONEY_FOLINT) < 5) {
 																							c.s8(g_dlgNpcNode, 30);
 																						}
 																					}
-																					if (c.g8(g_dlgChosenItem) != 30) {
+																					if (c.g8(g_dlgChosenItem) != item::MONEY) {
 																						c.s8(g_dlgNpcNode, 31);
 																					}
 																				} else {
@@ -2545,13 +2546,13 @@ void DialogEvents1(Ctx &c) {
 																			}
 																		} else {
 																			c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x15))); // DialogAskForItem
-																			if (c.g8(g_dlgChosenItem) != 30) {
-																				if (c.g8(g_dlgChosenItem) == 30) {
+																			if (c.g8(g_dlgChosenItem) != item::MONEY) {
+																				if (c.g8(g_dlgChosenItem) == item::MONEY) {
 																					if (c.g8(g_flags + flag::MONEY_FOLINT) < 3) {
 																						c.s8(g_dlgNpcNode, 26);
 																					}
 																				}
-																				if (c.g8(g_dlgChosenItem) != 30) {
+																				if (c.g8(g_dlgChosenItem) != item::MONEY) {
 																					c.s8(g_dlgNpcNode, 27);
 																				}
 																			} else {
@@ -2564,7 +2565,7 @@ void DialogEvents1(Ctx &c) {
 																			}
 																		}
 																	} else {
-																		c.callFar(19, 0x7503, Args().w(0x29).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
+																		c.callFar(19, 0x7503, Args().w(item::KEY).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
 																		c.s8(g_flags + flag::GOT_PENSION_KEY, 1);
 																	}
 																} else {
@@ -2727,13 +2728,13 @@ void DialogEvents1(Ctx &c) {
 																			}
 																		} else {
 																			c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x15))); // DialogAskForItem
-																			if (c.g8(g_dlgChosenItem) != 30) {
-																				if (c.g8(g_dlgChosenItem) == 30) {
+																			if (c.g8(g_dlgChosenItem) != item::MONEY) {
+																				if (c.g8(g_dlgChosenItem) == item::MONEY) {
 																					if (c.g8(g_flags + flag::MONEY_FOLINT) < 4) {
 																						c.s8(g_dlgNpcNode, 12);
 																					}
 																				}
-																				if (c.g8(g_dlgChosenItem) != 30) {
+																				if (c.g8(g_dlgChosenItem) != item::MONEY) {
 																					c.s8(g_dlgNpcNode, 13);
 																				}
 																			} else {
@@ -2747,13 +2748,13 @@ void DialogEvents1(Ctx &c) {
 																		}
 																	} else {
 																		c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x15))); // DialogAskForItem
-																		if (c.g8(g_dlgChosenItem) != 30) {
-																			if (c.g8(g_dlgChosenItem) == 30) {
+																		if (c.g8(g_dlgChosenItem) != item::MONEY) {
+																			if (c.g8(g_dlgChosenItem) == item::MONEY) {
 																				if (c.g8(g_flags + flag::MONEY_FOLINT) < 2) {
 																					c.s8(g_dlgNpcNode, 8);
 																				}
 																			}
-																			if (c.g8(g_dlgChosenItem) != 30) {
+																			if (c.g8(g_dlgChosenItem) != item::MONEY) {
 																				c.s8(g_dlgNpcNode, 9);
 																			}
 																		} else {
@@ -2860,7 +2861,7 @@ void DialogEvents1(Ctx &c) {
 																						if (c.argB(4) == 6) {
 																							c.s8(g_flags + flag::GOT_MAP_SUEDMEERFLECK, 1);
 																							c.s8(g_flags + flag::MAOMI_FETCHING_SW_MAP, 0);
-																							c.callFar(19, 0x7503, Args().w(0x27).w(0x8).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
+																							c.callFar(19, 0x7503, Args().w(item::MAP_SW).w(0x8).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
 																						}
 																					} else {
 																						c.s8(g_flags + flag::KNOWS_NAME_LAKKASOOR, 1);
@@ -3046,7 +3047,7 @@ void DialogEvents1(Ctx &c) {
 																																													c.s8(g_flags + flag::GINBART_DLG66_ENDED, 1);
 																																												}
 																																											} else {
-																																												c.callFar(19, 0x7503, Args().w(0x2C).w(0x7).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
+																																												c.callFar(19, 0x7503, Args().w(item::CERTIFICATE).w(0x7).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
 																																												c.s8(g_flags + flag::GOT_SUSI_CERTIFICATE, 1);
 																																											}
 																																										} else {
@@ -3431,8 +3432,8 @@ void DialogEvents1(Ctx &c) {
 																												}
 																											} else {
 																												c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x17))); // DialogAskForItem
-																												if (c.g8(g_dlgChosenItem) != 30) {
-																													if (c.g8(g_dlgChosenItem) != 30) {
+																												if (c.g8(g_dlgChosenItem) != item::MONEY) {
+																													if (c.g8(g_dlgChosenItem) != item::MONEY) {
 																														c.s8(g_dlgNpcNode, 26);
 																													} else {
 																														if (c.g8(g_flags + flag::MONEY_FOLINT) >= 7) {
@@ -3592,19 +3593,19 @@ void DialogEvents1(Ctx &c) {
 																																				c.s8(g_flags + flag::MAJULIE_MENTIONED_STRANGER, 1);
 																																			}
 																																		} else {
-																																			c.callFar(19, 0x7503, Args().w(0x28).w(0x4).w(0x98).w(0xC1).w(0x9).w(0xAF).w(0xB7F0).w(0x0)); // DialogReceiveItem
+																																			c.callFar(19, 0x7503, Args().w(item::BOWL).w(0x4).w(0x98).w(0xC1).w(0x9).w(0xAF).w(0xB7F0).w(0x0)); // DialogReceiveItem
 																																			c.s8(g_flags + flag::HAENDLERIN_GAVE_BOWL, 1);
 																																			c.s8(g_flags + flag::MONEY_FOLINT, (uint8_t)(c.g8(g_flags + flag::MONEY_FOLINT) - 10));
 																																		}
 																																	} else {
 																																		c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x15))); // DialogAskForItem
-																																		if (c.g8(g_dlgChosenItem) != 30) {
-																																			if (c.g8(g_dlgChosenItem) == 30) {
+																																		if (c.g8(g_dlgChosenItem) != item::MONEY) {
+																																			if (c.g8(g_dlgChosenItem) == item::MONEY) {
 																																				if (c.g8(g_flags + flag::MONEY_FOLINT) < 10) {
 																																					c.s8(g_dlgNpcNode, 37);
 																																				}
 																																			}
-																																			if (c.g8(g_dlgChosenItem) != 30) {
+																																			if (c.g8(g_dlgChosenItem) != item::MONEY) {
 																																				c.s8(g_dlgNpcNode, 38);
 																																			}
 																																		} else {
@@ -3619,7 +3620,7 @@ void DialogEvents1(Ctx &c) {
 																																	c.s8(g_flags + flag::DLG73_EV9_DONE_UNUSED, 1);
 																																}
 																															} else {
-																																c.callFar(19, 0x7503, Args().w(0x25).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
+																																c.callFar(19, 0x7503, Args().w(item::MAP_NW).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
 																																c.s8(g_flags + flag::GOT_MAP_NW_VELDOOR, 1);
 																															}
 																														} else {
@@ -3749,7 +3750,7 @@ void DialogEvents1(Ctx &c) {
 																																					}
 																																				}
 																																			} else {
-																																				c.callFar(19, 0x7503, Args().w(0x1E).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
+																																				c.callFar(19, 0x7503, Args().w(item::MONEY).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
 																																				if (c.g8(g_flags + flag::MAJULIE_CUP_PRICE_60)) {
 																																					c.s8(g_flags + flag::MONEY_FOLINT, (uint8_t)(c.g8(g_flags + flag::MONEY_FOLINT) + 60));
 																																				} else {
@@ -3759,7 +3760,7 @@ void DialogEvents1(Ctx &c) {
 																																						c.s8(g_flags + flag::MONEY_FOLINT, (uint8_t)(c.g8(g_flags + flag::MONEY_FOLINT) + 100));
 																																					}
 																																				}
-																																				c.callFar(22, 0x0849, Args().w(0x41)); // InventoryRemove
+																																				c.callFar(22, 0x0849, Args().w(item::CHALICE)); // InventoryRemove
 																																				c.callFar(22, 0x0508, Args()); // HotspotsEnable
 																																				c.s8(g_flags + flag::HAS_TEMPLE_RELIC_CHALICE, 0);
 																																				c.s8(g_flags + flag::SOLD_GOLD_CUP_TO_MAJULIE, 1);
@@ -3775,7 +3776,7 @@ void DialogEvents1(Ctx &c) {
 																																}
 																															} else {
 																																c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x15))); // DialogAskForItem
-																																if (c.g8(g_dlgChosenItem) != 65) {
+																																if (c.g8(g_dlgChosenItem) != item::CHALICE) {
 																																	c.s8(g_dlgNpcNode, 18);
 																																} else {
 																																	c.s8(g_dlgNpcNode, 17);
@@ -3877,7 +3878,7 @@ void DialogEvents1(Ctx &c) {
 																																	}
 																																} else {
 																																	c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x18))); // DialogAskForItem
-																																	if (c.g8(g_dlgChosenItem) != 58) {
+																																	if (c.g8(g_dlgChosenItem) != item::PELLETS) {
 																																		c.s8(g_dlgNpcNode, 44);
 																																	} else {
 																																		c.s8(g_dlgNpcNode, 43);
@@ -4056,7 +4057,7 @@ void DialogEvents1(Ctx &c) {
 															c.s8(g_flags + flag::JOSBAOL_TOLD_ABOUT_MAOMI, 1);
 														}
 													} else {
-														c.callFar(19, 0x7503, Args().w(0x26).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
+														c.callFar(19, 0x7503, Args().w(item::MAP_SE).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
 														c.s8(g_flags + flag::GOT_MAP_BERG_WOLKENHEIM, 1);
 													}
 												} else {
@@ -4094,12 +4095,12 @@ void DialogEvents1(Ctx &c) {
 					} else {
 						if (c.argB(4) != 1) {
 							if (c.argB(4) == 2) {
-								c.callFar(19, 0x7503, Args().w(0x1E).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
+								c.callFar(19, 0x7503, Args().w(item::MONEY).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
 								c.s8(g_flags + flag::MONEY_FOLINT, (uint8_t)(c.g8(g_flags + flag::MONEY_FOLINT) + 20));
 								c.s8(g_flags + flag::BROTHERS_PAID_PIE_REWARD, 1);
 							}
 						} else {
-							c.callFar(19, 0x7503, Args().w(0x1E).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
+							c.callFar(19, 0x7503, Args().w(item::MONEY).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
 							c.s8(g_flags + flag::MONEY_FOLINT, (uint8_t)(c.g8(g_flags + flag::MONEY_FOLINT) + 25));
 							c.s8(g_flags + flag::BROTHERS_PAID_PIE_REWARD, 1);
 						}
@@ -4110,7 +4111,7 @@ void DialogEvents1(Ctx &c) {
 							c.s8(g_flags + flag::BROTHERS_GAVE_PIE_ADVANCE, 1);
 						}
 					} else {
-						c.callFar(19, 0x7503, Args().w(0x1E).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
+						c.callFar(19, 0x7503, Args().w(item::MONEY).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
 						c.s8(g_flags + flag::MONEY_FOLINT, (uint8_t)(c.g8(g_flags + flag::MONEY_FOLINT) + 5));
 					}
 				}
@@ -4343,8 +4344,8 @@ void DialogEvents2(Ctx &c) {
 										}
 									} else {
 										c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x15))); // DialogAskForItem
-										if (c.g8(g_dlgChosenItem) != 30) {
-											if (c.g8(g_dlgChosenItem) != 30) {
+										if (c.g8(g_dlgChosenItem) != item::MONEY) {
+											if (c.g8(g_dlgChosenItem) != item::MONEY) {
 												c.s8(g_dlgNpcNode, 9);
 											} else {
 												if (c.g8(g_flags + flag::MONEY_FOLINT) >= 3) {
@@ -4395,9 +4396,9 @@ void DialogEvents2(Ctx &c) {
 															c.s8(g_flags + flag::MARKET_NUTS_BOUGHT_NEED_CONTAINER, 0);
 														}
 													} else {
-														c.callFar(22, 0x0849, Args().w(0x2B)); // InventoryRemove
+														c.callFar(22, 0x0849, Args().w(item::CRATE)); // InventoryRemove
 														c.callFar(22, 0x0508, Args()); // HotspotsEnable
-														c.callFar(19, 0x7503, Args().w(0x2E).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
+														c.callFar(19, 0x7503, Args().w(item::GOLAA_CRATE).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
 														c.s8(g_flags + flag::HAS_GOLAA_NUT_CRATE, 1);
 													}
 												} else {
@@ -4405,7 +4406,7 @@ void DialogEvents2(Ctx &c) {
 												}
 											} else {
 												c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x1C))); // DialogAskForItem
-												if (c.g8(g_dlgChosenItem) != 43) {
+												if (c.g8(g_dlgChosenItem) != item::CRATE) {
 													c.s8(g_dlgNpcNode, 21);
 												} else {
 													c.s8(g_dlgNpcNode, 20);
@@ -4423,8 +4424,8 @@ void DialogEvents2(Ctx &c) {
 									}
 								} else {
 									c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x1C))); // DialogAskForItem
-									if (c.g8(g_dlgChosenItem) != 30) {
-										if (c.g8(g_dlgChosenItem) != 30) {
+									if (c.g8(g_dlgChosenItem) != item::MONEY) {
+										if (c.g8(g_dlgChosenItem) != item::MONEY) {
 											c.s8(g_dlgNpcNode, 19);
 										} else {
 											if (c.g8(g_flags + flag::MONEY_FOLINT) >= 10) {
@@ -4443,8 +4444,8 @@ void DialogEvents2(Ctx &c) {
 								}
 							} else {
 								c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x1C))); // DialogAskForItem
-								if (c.g8(g_dlgChosenItem) != 30) {
-									if (c.g8(g_dlgChosenItem) != 30) {
+								if (c.g8(g_dlgChosenItem) != item::MONEY) {
+									if (c.g8(g_dlgChosenItem) != item::MONEY) {
 										c.s8(g_dlgNpcNode, 18);
 									} else {
 										if (c.g8(g_flags + flag::MONEY_FOLINT) >= 20) {
@@ -4592,12 +4593,12 @@ void DialogEvents2(Ctx &c) {
 																c.callFar(22, 0x02DC, Args().w(0x4).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SeqAfterStates
 																c.s8(g_flags + flag::STINK_MUSHROOM_PRANK_PENDING, 1);
 																if (c.g8(g_flags + flag::HAS_GREYWHITE_MUSHROOM)) {
-																	c.callFar(22, 0x0849, Args().w(0x40)); // InventoryRemove
+																	c.callFar(22, 0x0849, Args().w(item::GREYWHITE_MUSHROOM)); // InventoryRemove
 																	c.callFar(22, 0x0508, Args()); // HotspotsEnable
 																	c.s8(g_flags + flag::HAS_GREYWHITE_MUSHROOM, 0);
 																}
 																if (c.g8(g_flags + flag::HAS_STINKPILZ)) {
-																	c.callFar(22, 0x0849, Args().w(0x1A)); // InventoryRemove
+																	c.callFar(22, 0x0849, Args().w(item::STINK_MUSHROOM)); // InventoryRemove
 																	c.callFar(22, 0x0508, Args()); // HotspotsEnable
 																	c.s8(g_flags + flag::HAS_STINKPILZ, 0);
 																}
@@ -4616,12 +4617,12 @@ void DialogEvents2(Ctx &c) {
 																				c.s8(g_chapter, 2);
 																			}
 																		} else {
-																			c.callFar(19, 0x7503, Args().w(0x1E).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
+																			c.callFar(19, 0x7503, Args().w(item::MONEY).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
 																			c.s8(g_flags + flag::MONEY_FOLINT, (uint8_t)(c.g8(g_flags + flag::MONEY_FOLINT) + 50));
 																			c.s8(g_flags + flag::REPORTED_RUMOR_TO_WACHLEITER, 1);
 																		}
 																	} else {
-																		c.callFar(19, 0x7503, Args().w(0x12).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
+																		c.callFar(19, 0x7503, Args().w(item::PASS).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
 																		c.s8(g_flags + flag::HAS_PASS_FOR_NUT_DELIVERY, 1);
 																		c.s8(g_flags + flag::GOT_BARRACKS_PASS, 1);
 																	}
@@ -4733,7 +4734,7 @@ void DialogEvents2(Ctx &c) {
 																	}
 																} else {
 																	c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x16))); // DialogAskForItem
-																	if (c.g8(g_dlgChosenItem) != 18) {
+																	if (c.g8(g_dlgChosenItem) != item::PASS) {
 																		c.s8(g_dlgNpcNode, 7);
 																	} else {
 																		c.s8(g_dlgNpcNode, 6);
@@ -4779,11 +4780,11 @@ void DialogEvents2(Ctx &c) {
 																			if (c.argB(4) != 7) {
 																				if (c.argB(4) == 8) {
 																					c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x15))); // DialogAskForItem
-																					if (c.g8(g_dlgChosenItem) != 57) {
+																					if (c.g8(g_dlgChosenItem) != item::LEAVE_PERMIT) {
 																						c.s8(g_dlgNpcNode, 16);
 																					} else {
 																						c.s8(g_dlgNpcNode, 15);
-																						c.callFar(22, 0x0849, Args().w(0x39)); // InventoryRemove
+																						c.callFar(22, 0x0849, Args().w(item::LEAVE_PERMIT)); // InventoryRemove
 																						c.callFar(22, 0x0508, Args()); // HotspotsEnable
 																						c.s8(g_flags + flag::HAS_LEAVE_PASS, 0);
 																					}
@@ -4834,13 +4835,13 @@ void DialogEvents2(Ctx &c) {
 																											if (c.argB(4) != 13) {
 																												if (c.argB(4) == 14) {
 																													c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x25))); // DialogAskForItem
-																													if (c.g8(g_dlgChosenItem) != 47) {
+																													if (c.g8(g_dlgChosenItem) != item::WHITE_KEY) {
 																														c.s8(g_dlgNpcNode, 21);
 																													} else {
 																														c.s8(g_dlgNpcNode, 20);
 																														c.s8(g_flags + flag::RETURNED_KEY_TO_OFFICER, 1);
 																														c.s8(g_flags + flag::HAS_KEY_WHITE, 0);
-																														c.callFar(22, 0x0849, Args().w(0x2F)); // InventoryRemove
+																														c.callFar(22, 0x0849, Args().w(item::WHITE_KEY)); // InventoryRemove
 																														c.callFar(22, 0x0508, Args()); // HotspotsEnable
 																														c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) - 1));
 																													}
@@ -4858,7 +4859,7 @@ void DialogEvents2(Ctx &c) {
 																												}
 																											}
 																										} else {
-																											c.callFar(19, 0x7503, Args().w(0x2F).w(0x4).w(0x1B5).w(0xCE).w(0x9).w(0xBB).w(0x3471).w(0x18)); // DialogReceiveItem
+																											c.callFar(19, 0x7503, Args().w(item::WHITE_KEY).w(0x4).w(0x1B5).w(0xCE).w(0x9).w(0xBB).w(0x3471).w(0x18)); // DialogReceiveItem
 																											c.s8(g_flags + flag::HAS_KEY_WHITE, 1);
 																											c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) + 1));
 																										}
@@ -5046,7 +5047,7 @@ void DialogEvents2(Ctx &c) {
 																			c.s8(g_chapter, 5);
 																		}
 																	} else {
-																		c.callFar(22, 0x0849, Args().w(0xB)); // InventoryRemove
+																		c.callFar(22, 0x0849, Args().w(item::MAIN_KEY)); // InventoryRemove
 																		c.callFar(22, 0x0508, Args()); // HotspotsEnable
 																		c.s8(g_flags + flag::CELL102_TIMER_DISABLED, 0);
 																	}
@@ -5218,7 +5219,7 @@ void DialogEvents3(Ctx &c) {
 																		}
 																	} else {
 																		c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x14))); // DialogAskForItem
-																		if (c.g8(g_dlgChosenItem) != 21) {
+																		if (c.g8(g_dlgChosenItem) != item::GOLAA_NUTS) {
 																			c.s8(g_dlgNpcNode, 15);
 																		} else {
 																			c.s8(g_dlgNpcNode, 14);
@@ -5454,11 +5455,11 @@ void DialogEvents3(Ctx &c) {
 									}
 								} else {
 									c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x22))); // DialogAskForItem
-									if (c.g8(g_dlgChosenItem) != 56) {
+									if (c.g8(g_dlgChosenItem) != item::QUEL_THAN) {
 										c.s8(g_dlgNpcNode, 16);
 									} else {
 										c.s8(g_dlgNpcNode, 12);
-										c.callFar(22, 0x0849, Args().w(0x38)); // InventoryRemove
+										c.callFar(22, 0x0849, Args().w(item::QUEL_THAN)); // InventoryRemove
 										c.callFar(22, 0x0508, Args()); // HotspotsEnable
 										c.s8(g_flags + flag::HAS_QUELTHAN_FROM_CELL, 0);
 									}
@@ -5613,7 +5614,7 @@ void DialogEvents3(Ctx &c) {
 													}
 												} else {
 													c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x1F))); // DialogAskForItem
-													if (c.g8(g_dlgChosenItem) != 66) {
+													if (c.g8(g_dlgChosenItem) != item::MIRRORS) {
 														c.s8(g_dlgNpcNode, 12);
 													} else {
 														c.callFar(22, 0x0003, Args().w(0x4C).w(0xA9).w(0x6CD).w(0xC887).w(0x7).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0xFFFF).w(0x42).w(0x1)); // SeqSetup1
@@ -5628,7 +5629,7 @@ void DialogEvents3(Ctx &c) {
 										} else {
 											c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x1F))); // DialogAskForItem
 											c.s16(g_flags + flag::MAOMI_DLG_MOOD_SCORE_W, (uint16_t)(c.g16(g_flags + flag::MAOMI_DLG_MOOD_SCORE_W) + 10));
-											if (c.g8(g_dlgChosenItem) != 66) {
+											if (c.g8(g_dlgChosenItem) != item::MIRRORS) {
 												c.s8(g_dlgNpcNode, 9);
 											} else {
 												c.callFar(22, 0x0003, Args().w(0x4C).w(0xA9).w(0x6CD).w(0xC887).w(0x7).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0xFFFF).w(0x42).w(0x1)); // SeqSetup1
@@ -5752,12 +5753,12 @@ void DialogEvents3(Ctx &c) {
 														if (c.argB(4) != 3) {
 															if (c.argB(4) != 4) {
 																if (c.argB(4) == 5) {
-																	c.callFar(19, 0x7503, Args().w(0x23).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
+																	c.callFar(19, 0x7503, Args().w(item::PACKAGE).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
 																	c.s8(g_flags + flag::GOT_PACKAGE_FROM_QUALBERT, 1);
 																	c.s8(g_flags + flag::QUALBERT_DEAL_35_FOLINT, 1);
 																}
 															} else {
-																c.callFar(19, 0x7503, Args().w(0x23).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
+																c.callFar(19, 0x7503, Args().w(item::PACKAGE).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
 																c.s8(g_flags + flag::GOT_PACKAGE_FROM_QUALBERT, 1);
 																c.s8(g_flags + flag::QUALBERT_DEAL_25_FOLINT, 1);
 															}
@@ -5765,7 +5766,7 @@ void DialogEvents3(Ctx &c) {
 															c.s8(g_flags + flag::QUALBERT_MET_OFFER_DECLINED, 0);
 														}
 													} else {
-														c.callFar(19, 0x7503, Args().w(0x23).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
+														c.callFar(19, 0x7503, Args().w(item::PACKAGE).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
 														c.s8(g_flags + flag::GOT_PACKAGE_FROM_QUALBERT, 1);
 														c.s8(g_flags + flag::QUALBERT_DEAL_PAY_LATER, 1);
 													}
@@ -5862,15 +5863,15 @@ void DialogEvents3(Ctx &c) {
 																																		c.s8(g_flags + flag::KNOWS_DRAKKEN_ENCLAVE_RUINS, 1);
 																																	}
 																																} else {
-																																	c.callFar(19, 0x7503, Args().w(0x1E).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
+																																	c.callFar(19, 0x7503, Args().w(item::MONEY).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
 																																	c.s8(g_flags + flag::MONEY_FOLINT, (uint8_t)(c.g8(g_flags + flag::MONEY_FOLINT) + 70));
 																																}
 																															} else {
-																																c.callFar(19, 0x7503, Args().w(0x1E).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
+																																c.callFar(19, 0x7503, Args().w(item::MONEY).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
 																																c.s8(g_flags + flag::MONEY_FOLINT, (uint8_t)(c.g8(g_flags + flag::MONEY_FOLINT) + 10));
 																															}
 																														} else {
-																															c.callFar(22, 0x0849, Args().w(0x3B)); // InventoryRemove
+																															c.callFar(22, 0x0849, Args().w(item::ROOT)); // InventoryRemove
 																															c.callFar(22, 0x0508, Args()); // HotspotsEnable
 																															c.s8(g_flags + flag::HAS_ROOT_TO_SELL, 0);
 																														}
@@ -5878,7 +5879,7 @@ void DialogEvents3(Ctx &c) {
 																														c.s8(g_flags + flag::HAS_ROOT_TO_SELL, 1);
 																													}
 																												} else {
-																													c.callFar(22, 0x0849, Args().w(0x8)); // InventoryRemove
+																													c.callFar(22, 0x0849, Args().w(item::FLOWER)); // InventoryRemove
 																													c.callFar(22, 0x0508, Args()); // HotspotsEnable
 																													c.s8(g_flags + flag::HAS_FLOWER_TO_SELL, 0);
 																												}
@@ -5901,12 +5902,12 @@ void DialogEvents3(Ctx &c) {
 																										}
 																									} else {
 																										c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x12))); // DialogAskForItem
-																										if (c.g8(g_dlgChosenItem) != 8) {
-																											if (c.g8(g_dlgChosenItem) == 26) {
+																										if (c.g8(g_dlgChosenItem) != item::FLOWER) {
+																											if (c.g8(g_dlgChosenItem) == item::STINK_MUSHROOM) {
 																												c.s8(g_dlgNpcNode, 23);
 																											} else {
-																												if (c.g8(g_dlgChosenItem) != 64) {
-																													if (c.g8(g_dlgChosenItem) != 59) {
+																												if (c.g8(g_dlgChosenItem) != item::GREYWHITE_MUSHROOM) {
+																													if (c.g8(g_dlgChosenItem) != item::ROOT) {
 																														c.s8(g_dlgNpcNode, 26);
 																													} else {
 																														c.s8(g_dlgNpcNode, 25);
@@ -5971,15 +5972,15 @@ void DialogEvents3(Ctx &c) {
 																			c.s8(g_flags + flag::QUALBERT_PAID_DELIVERY_REWARD, 1);
 																		}
 																	} else {
-																		c.callFar(19, 0x7503, Args().w(0x1E).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
+																		c.callFar(19, 0x7503, Args().w(item::MONEY).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
 																		c.s8(g_flags + flag::MONEY_FOLINT, (uint8_t)(c.g8(g_flags + flag::MONEY_FOLINT) + 35));
 																	}
 																} else {
-																	c.callFar(19, 0x7503, Args().w(0x1E).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
+																	c.callFar(19, 0x7503, Args().w(item::MONEY).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
 																	c.s8(g_flags + flag::MONEY_FOLINT, (uint8_t)(c.g8(g_flags + flag::MONEY_FOLINT) + 25));
 																}
 															} else {
-																c.callFar(19, 0x7503, Args().w(0x1E).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
+																c.callFar(19, 0x7503, Args().w(item::MONEY).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
 																c.s8(g_flags + flag::MONEY_FOLINT, (uint8_t)(c.g8(g_flags + flag::MONEY_FOLINT) + 10));
 															}
 														} else {
@@ -5999,7 +6000,7 @@ void DialogEvents3(Ctx &c) {
 														if (c.argB(6) == 35) {
 															if (c.argB(4) == 1) {
 																c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x13))); // DialogAskForItem
-																if (c.g8(g_dlgChosenItem) == 32) {
+																if (c.g8(g_dlgChosenItem) == item::CREAM_PIE) {
 																	c.s8(g_dlgNpcNode, 4);
 																	c.s8(g_flags + flag::CREAM_PIE_1_CARRIED, 0);
 																	c.s8(g_flags + flag::QUALBERT_PIE_DONE_UNUSED, 1);
@@ -6013,7 +6014,7 @@ void DialogEvents3(Ctx &c) {
 																	c.callFar(22, 0x31DB, Args().w(0x1BE).w(0x96).p(codeStr(c, SEG, 0x3A0E)).p(codeStr(c, SEG, 0x3A32)).p(codeStr(c, SEG, 0x3A51)).p(codeStr(c, SEG, 0x3A51)).p(codeStr(c, SEG, 0x3A51)).w(0x69).w(0x8C).w(0x11)); // SetTalkTarget "Pfui Deibel ! So eine Gemeinheit..." "...wo ist die nächste Dusche ?"
 																	c.callFar(22, 0x01DA, Args().w(0x4).w(0x7).w(0x0).w(0x1).w(0x1).w(0x0).w(0x1).w(0x1).w(0x0)); // SetObjectStates
 																} else {
-																	if (c.g8(g_dlgChosenItem) == 33) {
+																	if (c.g8(g_dlgChosenItem) == item::CREAM_PIE_2) {
 																		c.s8(g_dlgNpcNode, 4);
 																		c.s8(g_flags + flag::CREAM_PIE_2_CARRIED, 0);
 																		c.s8(g_flags + flag::QUALBERT_PIE_DONE_UNUSED, 1);
@@ -6044,7 +6045,7 @@ void DialogEvents3(Ctx &c) {
 																								if (c.argB(4) != 11) {
 																									if (c.argB(4) == 12) {
 																										c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x14))); // DialogAskForItem
-																										if (c.g8(g_dlgChosenItem) == 34) {
+																										if (c.g8(g_dlgChosenItem) == item::BEER_CAN) {
 																											if (c.g8(g_flags + flag::QUALBERT_IN_INN)) {
 																												c.callFar(22, 0x0003, Args().w(0x186).w(0xBE).w(0x3FD).w(0xDF0E).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0xFFFF).w(0x22).w(0x1)); // SeqSetup1
 																												c.callFar(22, 0x02DC, Args().w(0x6).w(0x4).w(0x0).w(0x1).w(0x1).w(0x0)); // SeqAfterStates
@@ -6088,7 +6089,7 @@ void DialogEvents3(Ctx &c) {
 																													c.s8(g_flags + flag::WIRT_BOUGHT_BEER_RECIPE, 1);
 																												}
 																											} else {
-																												c.callFar(19, 0x7503, Args().w(0x1E).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
+																												c.callFar(19, 0x7503, Args().w(item::MONEY).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
 																												c.s8(g_flags + flag::MONEY_FOLINT, (uint8_t)(c.g8(g_flags + flag::MONEY_FOLINT) + 25));
 																											}
 																										} else {
@@ -6129,8 +6130,8 @@ void DialogEvents3(Ctx &c) {
 																				}
 																			} else {
 																				c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x14))); // DialogAskForItem
-																				if (c.g8(g_dlgChosenItem) != 30) {
-																					if (c.g8(g_dlgChosenItem) != 30) {
+																				if (c.g8(g_dlgChosenItem) != item::MONEY) {
+																					if (c.g8(g_dlgChosenItem) != item::MONEY) {
 																						c.s8(g_dlgNpcNode, 19);
 																					} else {
 																						if (c.g8(g_flags + flag::MONEY_FOLINT) >= 10) {
@@ -6150,8 +6151,8 @@ void DialogEvents3(Ctx &c) {
 																			}
 																		} else {
 																			c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x14))); // DialogAskForItem
-																			if (c.g8(g_dlgChosenItem) != 30) {
-																				if (c.g8(g_dlgChosenItem) != 30) {
+																			if (c.g8(g_dlgChosenItem) != item::MONEY) {
+																				if (c.g8(g_dlgChosenItem) != item::MONEY) {
 																					c.s8(g_dlgNpcNode, 18);
 																				} else {
 																					if (c.g8(g_flags + flag::MONEY_FOLINT) >= 2) {
@@ -6188,7 +6189,7 @@ void DialogEvents3(Ctx &c) {
 																if (c.argB(6) == 37) {
 																	if (c.argB(4) == 1) {
 																		c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x14))); // DialogAskForItem
-																		if (c.g8(g_dlgChosenItem) == 34) {
+																		if (c.g8(g_dlgChosenItem) == item::BEER_CAN) {
 																			if (c.g8(g_flags + flag::QUALBERT_IN_INN)) {
 																				c.callFar(22, 0x0003, Args().w(0x186).w(0xBE).w(0x3FD).w(0xDF0E).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0xFFFF).w(0x22).w(0x1)); // SeqSetup1
 																				c.callFar(22, 0x02DC, Args().w(0x6).w(0x4).w(0x0).w(0x1).w(0x1).w(0x0)); // SeqAfterStates
@@ -6223,7 +6224,7 @@ void DialogEvents3(Ctx &c) {
 																					c.s8(g_flags + flag::WIRT_BOUGHT_BEER_RECIPE, 1);
 																				}
 																			} else {
-																				c.callFar(19, 0x7503, Args().w(0x1E).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
+																				c.callFar(19, 0x7503, Args().w(item::MONEY).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // DialogReceiveItem
 																				c.s8(g_flags + flag::MONEY_FOLINT, (uint8_t)(c.g8(g_flags + flag::MONEY_FOLINT) + 25));
 																			}
 																		} else {
@@ -6270,12 +6271,12 @@ void DialogEvents3(Ctx &c) {
 																															if (c.argB(4) != 14) {
 																																if (c.argB(4) == 15) {
 																																	c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x15))); // DialogAskForItem
-																																	if (c.g8(g_dlgChosenItem) == 32) {
+																																	if (c.g8(g_dlgChosenItem) == item::CREAM_PIE) {
 																																		c.s8(g_dlgNpcNode, 26);
 																																		c.s8(g_flags + flag::CREAM_PIE_1_CARRIED, 0);
 																																		c.callFar(22, 0x0003, Args().w(0x144).w(0x78).w(0x578).w(0x4067).w(0x5).w(0x0).w(0x1).w(0x1F5).w(0x9D).w(0x9).w(0xB9).w(0x38F9).w(0x0).w(0xFFFF).w(0x20).w(0x1)); // SeqSetup1
 																																	} else {
-																																		if (c.g8(g_dlgChosenItem) != 33) {
+																																		if (c.g8(g_dlgChosenItem) != item::CREAM_PIE_2) {
 																																			c.s8(g_dlgNpcNode, 27);
 																																		} else {
 																																			c.s8(g_dlgNpcNode, 26);
@@ -6452,8 +6453,8 @@ void DialogEvents3(Ctx &c) {
 																																			if (c.argB(4) != 17) {
 																																				if (c.argB(4) == 18) {
 																																					c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x13))); // DialogAskForItem
-																																					if (c.g8(g_dlgChosenItem) != 30) {
-																																						if (c.g8(g_dlgChosenItem) != 30) {
+																																					if (c.g8(g_dlgChosenItem) != item::MONEY) {
+																																						if (c.g8(g_dlgChosenItem) != item::MONEY) {
 																																							c.s8(g_dlgNpcNode, 17);
 																																						} else {
 																																							if (c.g8(g_flags + flag::MONEY_FOLINT) >= 8) {
@@ -6471,15 +6472,15 @@ void DialogEvents3(Ctx &c) {
 																																					}
 																																				}
 																																			} else {
-																																				c.callFar(19, 0x7503, Args().w(0x22).w(0x4).w(0xF8).w(0xD2).w(0x9).w(0xB0).w(0xE017).w(0x16)); // DialogReceiveItem
+																																				c.callFar(19, 0x7503, Args().w(item::BEER_CAN).w(0x4).w(0xF8).w(0xD2).w(0x9).w(0xB0).w(0xE017).w(0x16)); // DialogReceiveItem
 																																				c.s8(g_flags + flag::MONEY_FOLINT, (uint8_t)(c.g8(g_flags + flag::MONEY_FOLINT) - 20));
 																																				c.s8(g_flags + flag::HAS_BEER_CAN, 1);
 																																				c.s8(g_flags + flag::ROOM26_BOUGHT_CAN, 1);
 																																			}
 																																		} else {
 																																			c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x13))); // DialogAskForItem
-																																			if (c.g8(g_dlgChosenItem) != 30) {
-																																				if (c.g8(g_dlgChosenItem) != 30) {
+																																			if (c.g8(g_dlgChosenItem) != item::MONEY) {
+																																				if (c.g8(g_dlgChosenItem) != item::MONEY) {
 																																					c.s8(g_dlgNpcNode, 17);
 																																				} else {
 																																					if (c.g8(g_flags + flag::MONEY_FOLINT) >= 10) {
@@ -6498,8 +6499,8 @@ void DialogEvents3(Ctx &c) {
 																																		}
 																																	} else {
 																																		c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x13))); // DialogAskForItem
-																																		if (c.g8(g_dlgChosenItem) != 30) {
-																																			if (c.g8(g_dlgChosenItem) != 30) {
+																																		if (c.g8(g_dlgChosenItem) != item::MONEY) {
+																																			if (c.g8(g_dlgChosenItem) != item::MONEY) {
 																																				c.s8(g_dlgNpcNode, 17);
 																																			} else {
 																																				if (c.g8(g_flags + flag::MONEY_FOLINT) >= 20) {
@@ -6517,23 +6518,23 @@ void DialogEvents3(Ctx &c) {
 																																		}
 																																	}
 																																} else {
-																																	c.callFar(19, 0x7503, Args().w(0x1C).w(0x4).w(0x1DF).w(0x115).w(0x9).w(0xB0).w(0xE186).w(0x14)); // DialogReceiveItem
+																																	c.callFar(19, 0x7503, Args().w(item::EQUIPMENT).w(0x4).w(0x1DF).w(0x115).w(0x9).w(0xB0).w(0xE186).w(0x14)); // DialogReceiveItem
 																																	c.s8(g_flags + flag::MONEY_FOLINT, (uint8_t)(c.g8(g_flags + flag::MONEY_FOLINT) - 12));
 																																	c.s8(g_flags + flag::BOUGHT_CLIMBING_GEAR, 1);
 																																}
 																															} else {
-																																c.callFar(19, 0x7503, Args().w(0x22).w(0x4).w(0xF8).w(0xD2).w(0x9).w(0xB0).w(0xE017).w(0x16)); // DialogReceiveItem
+																																c.callFar(19, 0x7503, Args().w(item::BEER_CAN).w(0x4).w(0xF8).w(0xD2).w(0x9).w(0xB0).w(0xE017).w(0x16)); // DialogReceiveItem
 																																c.s8(g_flags + flag::MONEY_FOLINT, (uint8_t)(c.g8(g_flags + flag::MONEY_FOLINT) - 10));
 																																c.s8(g_flags + flag::HAS_BEER_CAN, 1);
 																																c.s8(g_flags + flag::ROOM26_BOUGHT_CAN, 1);
 																															}
 																														} else {
-																															c.callFar(19, 0x7503, Args().w(0x17).w(0x4).w(0x97).w(0x162).w(0x9).w(0xB0).w(0xDD40).w(0x17)); // DialogReceiveItem
+																															c.callFar(19, 0x7503, Args().w(item::KNIFE).w(0x4).w(0x97).w(0x162).w(0x9).w(0xB0).w(0xDD40).w(0x17)); // DialogReceiveItem
 																															c.s8(g_flags + flag::MONEY_FOLINT, (uint8_t)(c.g8(g_flags + flag::MONEY_FOLINT) - 8));
 																															c.s8(g_flags + flag::BOUGHT_KNIFE_FROM_OSTHOR, 1);
 																														}
 																													} else {
-																														c.callFar(19, 0x7503, Args().w(0x20).w(0x4).w(0x82).w(0xAE).w(0x9).w(0xB0).w(0xD94A).w(0x15)); // DialogReceiveItem
+																														c.callFar(19, 0x7503, Args().w(item::CREAM_PIE).w(0x4).w(0x82).w(0xAE).w(0x9).w(0xB0).w(0xD94A).w(0x15)); // DialogReceiveItem
 																														c.s8(g_flags + flag::MONEY_FOLINT, (uint8_t)(c.g8(g_flags + flag::MONEY_FOLINT) - 3));
 																														c.s8(g_flags + flag::OSTHOR_GAVE_BOTH_PIES, 1);
 																														c.s8(g_flags + flag::CREAM_PIE_1_CARRIED, 1);
@@ -6542,8 +6543,8 @@ void DialogEvents3(Ctx &c) {
 																													}
 																												} else {
 																													c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x13))); // DialogAskForItem
-																													if (c.g8(g_dlgChosenItem) != 30) {
-																														if (c.g8(g_dlgChosenItem) != 30) {
+																													if (c.g8(g_dlgChosenItem) != item::MONEY) {
+																														if (c.g8(g_dlgChosenItem) != item::MONEY) {
 																															c.s8(g_dlgNpcNode, 17);
 																														} else {
 																															if (c.g8(g_flags + flag::MONEY_FOLINT) >= 12) {
@@ -6562,8 +6563,8 @@ void DialogEvents3(Ctx &c) {
 																												}
 																											} else {
 																												c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x13))); // DialogAskForItem
-																												if (c.g8(g_dlgChosenItem) != 30) {
-																													if (c.g8(g_dlgChosenItem) != 30) {
+																												if (c.g8(g_dlgChosenItem) != item::MONEY) {
+																													if (c.g8(g_dlgChosenItem) != item::MONEY) {
 																														c.s8(g_dlgNpcNode, 17);
 																													} else {
 																														if (c.g8(g_flags + flag::MONEY_FOLINT) >= 15) {
@@ -6582,8 +6583,8 @@ void DialogEvents3(Ctx &c) {
 																											}
 																										} else {
 																											c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x13))); // DialogAskForItem
-																											if (c.g8(g_dlgChosenItem) != 30) {
-																												if (c.g8(g_dlgChosenItem) != 30) {
+																											if (c.g8(g_dlgChosenItem) != item::MONEY) {
+																												if (c.g8(g_dlgChosenItem) != item::MONEY) {
 																													c.s8(g_dlgNpcNode, 17);
 																												} else {
 																													if (c.g8(g_flags + flag::MONEY_FOLINT) >= 8) {
@@ -6602,8 +6603,8 @@ void DialogEvents3(Ctx &c) {
 																										}
 																									} else {
 																										c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x13))); // DialogAskForItem
-																										if (c.g8(g_dlgChosenItem) != 30) {
-																											if (c.g8(g_dlgChosenItem) != 30) {
+																										if (c.g8(g_dlgChosenItem) != item::MONEY) {
+																											if (c.g8(g_dlgChosenItem) != item::MONEY) {
 																												c.s8(g_dlgNpcNode, 17);
 																											} else {
 																												if (c.g8(g_flags + flag::MONEY_FOLINT) >= 3) {
@@ -6621,7 +6622,7 @@ void DialogEvents3(Ctx &c) {
 																										}
 																									}
 																								} else {
-																									c.callFar(19, 0x7503, Args().w(0x1F).w(0x4).w(0x154).w(0x114).w(0x9).w(0x9F).w(0x407B).w(0x18)); // DialogReceiveItem
+																									c.callFar(19, 0x7503, Args().w(item::ADMISSION_TICKET).w(0x4).w(0x154).w(0x114).w(0x9).w(0x9F).w(0x407B).w(0x18)); // DialogReceiveItem
 																									c.s8(g_flags + flag::MONEY_FOLINT, (uint8_t)(c.g8(g_flags + flag::MONEY_FOLINT) - 8));
 																									c.s8(g_flags + flag::LECTURE_TICKET_BOUGHT, 1);
 																									c.s8(g_flags + flag::ROOM26_BOUGHT_LECTURE_TICKET, 1);
@@ -7032,7 +7033,7 @@ void Room3AAction(Ctx &c) {
 					if (c.g16(g_action) == 30) {
 						if (c.g8(g_flags + flag::ROOM3A_HERO_LEDGE_POS) == 1) {
 							if (c.g8(g_flags + flag::ROOM3A_GEM_REVEALED)) {
-								c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x004A)).w(0x4).w(0xCB).w(0x53D4).w(0x13E).w(0x133).w(0x9).w(0x1).w(0x3F).w(0x0)); // HeroUseAnim
+								c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x004A)).w(0x4).w(0xCB).w(0x53D4).w(0x13E).w(0x133).w(0x9).w(0x1).w(item::TEMPLE_GEM_ROOM3A).w(0x0)); // HeroUseAnim
 								c.s8(g_flags + flag::ROOM3A_GEM_TAKEN, 1);
 								c.callFar(22, 0x941C, Args().w(0x1).w(0x3).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 								c.s8(g_flags + flag::HAS_TEMPLE_GEM_ROOM3A, 1);

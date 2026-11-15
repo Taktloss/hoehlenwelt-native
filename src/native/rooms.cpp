@@ -2,6 +2,7 @@
 // on a hotspot in a particular room.
 #include "flags.h"
 #include "globals.h"
+#include "items.h"
 #include "native.h"
 
 #include <initializer_list>
@@ -266,7 +267,7 @@ void Room1Action(Ctx &c) {
 		switch (act) {
 		case 0x1D:
 			if (c.g8(g_flags + flag::ROOM1_KEY_IN_SWITCH_LOCK)) {
-				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x2ED4)).w(0x4).w(0x9A).w(0xF87A).w(0x1C9).w(0xEC).w(0x9).w(0x0).w(0x2).w(0x0)); // HeroUseAnim "R1LampenAus"
+				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x2ED4)).w(0x4).w(0x9A).w(0xF87A).w(0x1C9).w(0xEC).w(0x9).w(0x0).w(item::MASTERKEY).w(0x0)); // HeroUseAnim "R1LampenAus"
 				c.callFar(22, 0x941C, Args().w(0x1).w(0x7).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 				c.s8(g_flags + flag::ROOM1_KEY_IN_SWITCH_LOCK, 0);
 				c.s8(g_flags + flag::ROOM1_KEY_TAKEN, 1);
@@ -275,14 +276,14 @@ void Room1Action(Ctx &c) {
 				c.s8(g_flags + flag::ROOM2_CARGO_HATCH_OPEN, 0);
 			} else {
 				if (!c.g8(g_flags + flag::ROOM1_KEY_TAKEN)) {
-					c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x2B10)).w(0x5).w(0x9A).w(0xF6D4).w(0x1A7).w(0xCC).w(0x9).w(0x1).w(0x2).w(0x0)); // HeroUseAnim
+					c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x2B10)).w(0x5).w(0x9A).w(0xF6D4).w(0x1A7).w(0xCC).w(0x9).w(0x1).w(item::MASTERKEY).w(0x0)); // HeroUseAnim
 					c.s8(g_flags + flag::ROOM1_KEY_TAKEN, 1);
 					c.callFar(22, 0x941C, Args().w(0x1).w(0x3).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 				}
 			}
 			break;
 		case 0x1E:
-			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x2B10)).w(0x3).w(0x9B).w(0x260B).w(0x1A).w(0xAD).w(0x9).w(0x1).w(0x3).w(0x0)); // HeroUseAnim
+			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x2B10)).w(0x3).w(0x9B).w(0x260B).w(0x1A).w(0xAD).w(0x9).w(0x1).w(item::OXYGEN_CARTRIDGE).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x3).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			c.s8(g_flags + flag::ROOM1_OXYGEN_CARTRIDGE_IN_LOCKER, 0);
 			c.s8(g_flags + flag::HAS_OXYGEN_CARTRIDGE, 1);
@@ -418,7 +419,7 @@ void Room1Action(Ctx &c) {
 			}
 			break;
 		case 0xE3:
-			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x30C5)).w(0x4).w(0x9A).w(0xF75B).w(0x1C9).w(0xEC).w(0x9).w(0x0).w(0xFFFF).w(0x2)); // HeroUseAnim "R1LampenAn"
+			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x30C5)).w(0x4).w(0x9A).w(0xF75B).w(0x1C9).w(0xEC).w(0x9).w(0x0).w(0xFFFF).w(item::MASTERKEY)); // HeroUseAnim "R1LampenAn"
 			c.s8(g_flags + flag::ROOM1_KEY_IN_SWITCH_LOCK, 1);
 			c.s8(g_flags + flag::ROOM1_KEY_TAKEN, 0);
 			c.s8(g_flags + flag::ROOM1_GREEN_SWITCH_ACTIVE, 1);
@@ -539,7 +540,7 @@ void CaveOverviewAction(Ctx &c) {
 	if (pos == 0x0B && verb == 1 && act == 0x13) { // look at the book
 		say(c, 13, 0x19CD, 0x19F3, 0x19F3, 0x19F3, 0x19F3); // "Da liegt etwas... ein kleines Buch..."
 	} else if (pos == 0x0B && verb == 4 && act == 0x13) { // take the book
-		c.callFar(22, 0x720B, Args().p(codeStr(c, 13, 0x19F3)).w(0x0E).w(0x00AC).w(0x7EDA).w(0x36).w(0x87).w(9).w(1).w(0x10).w(0)); // HeroUseAnim
+		c.callFar(22, 0x720B, Args().p(codeStr(c, 13, 0x19F3)).w(0x0E).w(0x00AC).w(0x7EDA).w(0x36).w(0x87).w(9).w(1).w(item::BOOK).w(0)); // HeroUseAnim
 		c.s8(g_flags + flag::HAS_BOOK, 1);
 		c.s8(g_flags + flag::BOOK_IN_CAVE, 0);
 		c.callFar(22, 0x941C, Args().w(1).w(1).w(6).w(0).w(0)); // SetHotspotState
@@ -551,7 +552,7 @@ void CaveOverviewAction(Ctx &c) {
 	} else if (pos == 0x24 && verb == 1 && act == 0x13) {
 		say(c, 13, 0x19F4, 0x1A18, 0x19F3, 0x19F3, 0x19F3); // "Sieh an... da hat ein netter Mensch" / "was für mich deponiert..."
 	} else if (pos == 0x24 && verb == 4 && act == 0x14) {
-		c.callFar(22, 0x720B, Args().p(codeStr(c, 13, 0x19F3)).w(0x0E).w(0x00AC).w(0x7F8B).w(0x64).w(0x17B).w(5).w(1).w(0x24).w(0)); // HeroUseAnim
+		c.callFar(22, 0x720B, Args().p(codeStr(c, 13, 0x19F3)).w(0x0E).w(0x00AC).w(0x7F8B).w(0x64).w(0x17B).w(5).w(1).w(item::MAP_NE).w(0)); // HeroUseAnim
 		c.s8(g_flags + flag::MAP_IN_CAVE, 0);
 		c.s8(g_flags + flag::HAS_CAVE_MAP, 1);
 		c.s8(g_flags + flag::TOOK_DEPOSITED_ITEM_CAVE, 1);
@@ -803,7 +804,7 @@ void Room3Action(Ctx &c) {
 	case 0x4:
 		switch (act) {
 		case 0x15:
-			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x9B).w(0x2696).w(0x8F).w(0x97).w(0x9).w(0x1).w(0x5).w(0x0)); // HeroUseAnim
+			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x9B).w(0x2696).w(0x8F).w(0x97).w(0x9).w(0x1).w(item::BOX).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			c.s8(g_flags + flag::ROOM3_EMPTY_BATTERY_ON_BENCH, 0);
 			c.s8(g_flags + flag::HAS_EMPTY_BATTERY, 1);
@@ -812,7 +813,7 @@ void Room3Action(Ctx &c) {
 			if (c.g8(g_flags + flag::ROOM3_CHARGED_BATTERY_IN_CHARGER)) {
 				c.s8(g_flags + flag::ROOM3_CHARGED_BATTERY_IN_CHARGER, 0);
 				c.s8(g_flags + flag::HAS_CHARGED_BATTERY, 1);
-				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x04E3)).w(0x5).w(0x9B).w(0xE4D0).w(0x5B).w(0x9C).w(0x9).w(0x0).w(0x6).w(0x0)); // HeroUseAnim "R3BatterieNehmen"
+				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x04E3)).w(0x5).w(0x9B).w(0xE4D0).w(0x5B).w(0x9C).w(0x9).w(0x0).w(item::BATTERY).w(0x0)); // HeroUseAnim "R3BatterieNehmen"
 				c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 				c.callFar(22, 0x032E, Args().w(0x5B).w(0x9C).w(0x9).w(0x9B).w(0xE69E).w(0x0)); // PlaceObject
 				c.callFar(22, 0x01DA, Args().w(0x7).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0).w(0x4).w(0x0).w(0x0)); // SetObjectStates
@@ -821,7 +822,7 @@ void Room3Action(Ctx &c) {
 				if (c.g8(g_flags + flag::ROOM3_EMPTY_BATTERY_IN_CHARGER)) {
 					c.s8(g_flags + flag::ROOM3_EMPTY_BATTERY_IN_CHARGER, 0);
 					c.s8(g_flags + flag::HAS_EMPTY_BATTERY, 1);
-					c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x9B).w(0xE4D0).w(0x5B).w(0x9C).w(0x9).w(0x0).w(0x5).w(0x0)); // HeroUseAnim
+					c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x9B).w(0xE4D0).w(0x5B).w(0x9C).w(0x9).w(0x0).w(item::BOX).w(0x0)); // HeroUseAnim
 					c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 					c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x04F4)).w(0x17).w(0x1).w(0x5A).w(0x9B).w(0x66).w(0xAC).w(0x1).w(0x83).w(0x102).w(0x55)); // DefineHotspot "Hohlraum"
 				}
@@ -829,7 +830,7 @@ void Room3Action(Ctx &c) {
 				if (c.g8(g_flags + flag::ROOM3_EMPTY_BATTERY_IN_CHARGER)) {
 					c.s8(g_flags + flag::ROOM3_EMPTY_BATTERY_IN_CHARGER, 0);
 					c.s8(g_flags + flag::HAS_EMPTY_BATTERY, 1);
-					c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x9B).w(0xE4D0).w(0x5B).w(0x9C).w(0x9).w(0x0).w(0x5).w(0x0)); // HeroUseAnim
+					c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x9B).w(0xE4D0).w(0x5B).w(0x9C).w(0x9).w(0x0).w(item::BOX).w(0x0)); // HeroUseAnim
 					c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 					c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x04F4)).w(0x17).w(0x1).w(0x5A).w(0x9B).w(0x66).w(0xAC).w(0x1).w(0x83).w(0x102).w(0x55)); // DefineHotspot "Hohlraum"
 				}
@@ -837,7 +838,7 @@ void Room3Action(Ctx &c) {
 			break;
 		case 0x20:
 			if (c.g8(g_flags + flag::ROOM3_SHAFT_HOTSPOT_SHOWS_CHARGED_BATTERY)) {
-				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x9E).w(0x9521).w(0x174).w(0xA1).w(0x3).w(0x0).w(0x6).w(0x0)); // HeroUseAnim
+				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x9E).w(0x9521).w(0x174).w(0xA1).w(0x3).w(0x0).w(item::BATTERY).w(0x0)); // HeroUseAnim
 				c.s8(g_flags + flag::ROOM3_SHAFT_HAS_CHARGED_BATTERY, 0);
 				c.s8(g_flags + flag::HAS_CHARGED_BATTERY, 1);
 				c.s8(g_flags + flag::ROOM3_SHAFT_EMPTY, 1);
@@ -846,7 +847,7 @@ void Room3Action(Ctx &c) {
 				c.callFar(5, 0x20CE, Args().w(0x85F).w(0xD18D)); // LoadMask
 				c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			} else {
-				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x9E).w(0x9521).w(0x174).w(0xA1).w(0x3).w(0x0).w(0x5).w(0x0)); // HeroUseAnim
+				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x9E).w(0x9521).w(0x174).w(0xA1).w(0x3).w(0x0).w(item::BOX).w(0x0)); // HeroUseAnim
 				c.s8(g_flags + flag::ROOM3_SHAFT_HAS_EMPTY_BATTERY, 0);
 				c.s8(g_flags + flag::HAS_EMPTY_BATTERY, 1);
 				c.s8(g_flags + flag::ROOM3_SHAFT_EMPTY, 1);
@@ -858,7 +859,7 @@ void Room3Action(Ctx &c) {
 		case 0x21:
 			if (c.g8(g_flags + flag::ROOM3_BLOCKER_RELEASED)) {
 				c.s8(g_flags + flag::ROOM3_MOONCAR_BLOCKED, 0);
-				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x4).w(0x9B).w(0x2841).w(0x132).w(0x111).w(0x3).w(0x1).w(0x7).w(0x0)); // HeroUseAnim
+				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x4).w(0x9B).w(0x2841).w(0x132).w(0x111).w(0x3).w(0x1).w(item::BLOCK).w(0x0)); // HeroUseAnim
 				c.callFar(22, 0x941C, Args().w(0x1).w(0x5).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			} else {
 				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
@@ -1096,7 +1097,7 @@ void Room3Action(Ctx &c) {
 		case 0x21:
 			if (c.g8(g_flags + flag::ROOM3_BLOCKER_RELEASED)) {
 				c.s8(g_flags + flag::ROOM3_MOONCAR_BLOCKED, 0);
-				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x4).w(0x9B).w(0x2841).w(0x132).w(0x111).w(0x3).w(0x1).w(0x7).w(0x0)); // HeroUseAnim
+				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x4).w(0x9B).w(0x2841).w(0x132).w(0x111).w(0x3).w(0x1).w(item::BLOCK).w(0x0)); // HeroUseAnim
 				say({0x054C}); // "Na bitte - geht doch !"
 				c.callFar(22, 0x941C, Args().w(0x1).w(0x5).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			} else {
@@ -1203,13 +1204,13 @@ void Room3Action(Ctx &c) {
 		case 0x20B:
 			c.s8(g_flags + flag::ROOM3_EMPTY_BATTERY_IN_CHARGER, 1);
 			c.s8(g_flags + flag::HAS_EMPTY_BATTERY, 0);
-			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x9B).w(0xE5B7).w(0x5B).w(0x9C).w(0x9).w(0x0).w(0xFFFF).w(0x5)); // HeroUseAnim
+			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x9B).w(0xE5B7).w(0x5B).w(0x9C).w(0x9).w(0x0).w(0xFFFF).w(item::BOX)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x2).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			say({0x06D5}); // "Na bitte, das passt ja..."
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x05AD)).w(0x17).w(0x1).w(0x5A).w(0x9B).w(0x66).w(0xAC).w(0x1).w(0x83).w(0x102).w(0x55)); // DefineHotspot "Kasten"
 			break;
 		case 0x214:
-			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x9E).w(0xBD9D).w(0x174).w(0xA1).w(0x3).w(0x0).w(0xFFFF).w(0x5)); // HeroUseAnim
+			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x9E).w(0xBD9D).w(0x174).w(0xA1).w(0x3).w(0x0).w(0xFFFF).w(item::BOX)); // HeroUseAnim
 			c.s8(g_flags + flag::HAS_EMPTY_BATTERY, 0);
 			c.s8(g_flags + flag::ROOM3_SHAFT_HOTSPOT_SHOWS_EMPTY_BATTERY, 1);
 			c.s8(g_flags + flag::ROOM3_SHAFT_EMPTY, 0);
@@ -1223,7 +1224,7 @@ void Room3Action(Ctx &c) {
 			say({0x06B0}); // "Das ist jetzt wohl nicht mehr nötig."
 			break;
 		case 0x278:
-			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x9E).w(0xA95F).w(0x174).w(0xA1).w(0x3).w(0x0).w(0xFFFF).w(0x6)); // HeroUseAnim
+			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x9E).w(0xA95F).w(0x174).w(0xA1).w(0x3).w(0x0).w(0xFFFF).w(item::BATTERY)); // HeroUseAnim
 			c.s8(g_flags + flag::HAS_CHARGED_BATTERY, 0);
 			c.s8(g_flags + flag::ROOM3_SHAFT_HOTSPOT_SHOWS_CHARGED_BATTERY, 1);
 			c.s8(g_flags + flag::ROOM3_SHAFT_EMPTY, 0);
@@ -1369,7 +1370,7 @@ void Room6Action(Ctx &c) {
 		case 0x12:
 			if (c.g8(g_flags + flag::ROOM6_INNER_AIRLOCK_DOOR_OPEN)) {
 				if (c.g8(g_flags + flag::WEARING_BREATHING_MASK)) {
-					c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x1D2A)).w(0xF).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0xFFFF).w(0xC)); // HeroUseAnim "MaskeAb"
+					c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x1D2A)).w(0xF).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0xFFFF).w(item::BREATHING_MASK_WORN)); // HeroUseAnim "MaskeAb"
 					c.s8(g_heroFrame, 34);
 					c.s8(g_hero + 1, 1);
 					c.s8(g_heroFacing, 34);
@@ -1452,7 +1453,7 @@ void Room7Action(Ctx &c) {
 		switch (act) {
 		case 0x17:
 			if (c.g8(g_flags + flag::ROOM7_FLOWER_HESITATED)) {
-				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x17DC)).w(0x4).w(0x9B).w(0x2AA0).w(0x169).w(0x109).w(0x9).w(0x1).w(0x8).w(0x0)); // HeroUseAnim
+				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x17DC)).w(0x4).w(0x9B).w(0x2AA0).w(0x169).w(0x109).w(0x9).w(0x1).w(item::FLOWER).w(0x0)); // HeroUseAnim
 				c.s8(g_flags + flag::ROOM7_FLOWER_PICKED, 1);
 				c.s8(g_flags + flag::HAS_FLOWER_TO_SELL, 1);
 				c.callFar(22, 0x941C, Args().w(0x1).w(0x3).w(0x6).w(0x0).w(0x0)); // SetHotspotState
@@ -1929,31 +1930,31 @@ void Room0CAction(Ctx &c) {
 	case 0x4:
 		switch (act) {
 		case 0x18:
-			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x004D)).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1).w(0x9).w(0x0)); // HeroUseAnim
+			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x004D)).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1).w(item::PLANK).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			c.s8(g_flags + flag::HAS_PLANK, 1);
 			c.s8(g_flags + flag::ROOM0C_PLANK_ON_FLOOR, 0);
 			break;
 		case 0x19:
-			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x004D)).w(0x4).w(0x9B).w(0x2CCF).w(0x15A).w(0x121).w(0x9).w(0x1).w(0xA).w(0x0)); // HeroUseAnim
+			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x004D)).w(0x4).w(0x9B).w(0x2CCF).w(0x15A).w(0x121).w(0x9).w(0x1).w(item::TIN_BOWL_WITH_FOOD).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			c.s8(g_flags + flag::ROOM0C_FOOD_BOWL_DELIVERED, 0);
 			c.s8(g_flags + flag::HAS_TIN_BOWL, 1);
 			break;
 		case 0x1A:
-			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x004D)).w(0x4).w(0x9F).w(0x3F7).w(0x1B3).w(0x139).w(0x9).w(0x1).w(0xF).w(0x0)); // HeroUseAnim
+			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x004D)).w(0x4).w(0x9F).w(0x3F7).w(0x1B3).w(0x139).w(0x9).w(0x1).w(item::SPOON).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			c.s8(g_flags + flag::HAS_SPOON, 1);
 			c.s8(g_flags + flag::ROOM0C_SPOON_ON_FLOOR, 0);
 			break;
 		case 0x1B:
-			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x004D)).w(0x4).w(0x9F).w(0x2AB).w(0x1B0).w(0x14D).w(0x9).w(0x1).w(0xD).w(0x0)); // HeroUseAnim
+			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x004D)).w(0x4).w(0x9F).w(0x2AB).w(0x1B0).w(0x14D).w(0x9).w(0x1).w(item::TIN_BOWL).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			c.s8(g_flags + flag::HAS_TIN_BOWL, 1);
 			c.s8(g_flags + flag::ROOM0C_BOWL_ON_FLOOR, 0);
 			break;
 		case 0x1C:
-			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x004D)).w(0x4).w(0x9F).w(0x4C2).w(0x1DA).w(0x140).w(0x9).w(0x1).w(0xE).w(0x0)); // HeroUseAnim
+			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x004D)).w(0x4).w(0x9F).w(0x4C2).w(0x1DA).w(0x140).w(0x9).w(0x1).w(item::PORRIDGE).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			c.s8(g_flags + flag::ROOM0C_PORRIDGE_ON_FLOOR, 0);
 			c.s8(g_flags + flag::HAS_PORRIDGE, 1);
@@ -3931,7 +3932,7 @@ void Room19Action(Ctx &c) {
 		switch (act) {
 		case 0x1B:
 			if (c.g8(g_flags + flag::ROOM19_CRATE_OWNER_WARNED)) {
-				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x2850)).w(0x4).w(0xB6).w(0xE546).w(0x1D).w(0x138).w(0x9).w(0x1).w(0x2B).w(0x0)); // HeroUseAnim
+				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x2850)).w(0x4).w(0xB6).w(0xE546).w(0x1D).w(0x138).w(0x9).w(0x1).w(item::CRATE).w(0x0)); // HeroUseAnim
 				c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 				c.s8(g_flags + flag::ROOM19_CRATE_HIDDEN, 0);
 				c.s8(g_flags + flag::HAS_MARKET_CRATE, 1);
@@ -4165,7 +4166,7 @@ void Room13Action(Ctx &c) {
 	case 0x4:
 		switch (act) {
 		case 0x18:
-			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x313A)).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x38).w(0x0)); // HeroUseAnim
+			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x313A)).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(item::QUEL_THAN).w(0x0)); // HeroUseAnim
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x4).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			c.s8(g_flags + flag::ROOM13_QUELTHAN_IN_HINGE_VISIBLE, 0);
 			c.s8(g_flags + flag::HAS_QUELTHAN_FROM_CELL, 1);
@@ -5217,7 +5218,7 @@ void Room21Action(Ctx &c) {
 			say({0x2412}); // "Mist ! Ich krieg` ihn nicht zu fassen."
 			break;
 		case 0x6B8:
-			c.callFar(22, 0x081C, Args().w(0xB)); // InventoryAdd
+			c.callFar(22, 0x081C, Args().w(item::MAIN_KEY)); // InventoryAdd
 			c.callFar(22, 0x0508, Args()); // HotspotsEnable
 			if (c.g8(g_barOpen)) {
 				c.callFar(22, 0x2E07, Args().w(0x1)); // InventoryDraw
@@ -5490,7 +5491,7 @@ void Room24Action(Ctx &c) {
 	case 0x4:
 		switch (act) {
 		case 0x17:
-			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x2BD0)).w(0x5).w(0xB2).w(0x32BC).w(0x78).w(0x132).w(0x9).w(0x1).w(0x16).w(0x0)); // HeroUseAnim
+			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x2BD0)).w(0x5).w(0xB2).w(0x32BC).w(0x78).w(0x132).w(0x9).w(0x1).w(item::GLOVE).w(0x0)); // HeroUseAnim
 			c.s8(g_flags + flag::ROOM24_GLOVE_PRESENT, 0);
 			c.s8(g_flags + flag::TOOK_GLOVE_ROOM24, 1);
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
@@ -8546,7 +8547,7 @@ void Room3CbAction(Ctx &c) {
 		switch (act) {
 		case 0x18:
 			if (c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) < 2) {
-				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3471).w(0x1B5).w(0xCE).w(0x9).w(0x1).w(0x2F).w(0x0)); // HeroUseAnim
+				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3471).w(0x1B5).w(0xCE).w(0x9).w(0x1).w(item::WHITE_KEY).w(0x0)); // HeroUseAnim
 				c.s8(g_flags + flag::HAS_KEY_WHITE, 1);
 				c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 				c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) + 1));
@@ -8557,7 +8558,7 @@ void Room3CbAction(Ctx &c) {
 			break;
 		case 0x19:
 			if (c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) < 2) {
-				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x35BF).w(0x1C0).w(0xCD).w(0x9).w(0x1).w(0x30).w(0x0)); // HeroUseAnim
+				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x35BF).w(0x1C0).w(0xCD).w(0x9).w(0x1).w(item::GREEN_KEY).w(0x0)); // HeroUseAnim
 				c.s8(g_flags + flag::HAS_KEY_GREEN, 1);
 				c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 				c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) + 1));
@@ -8568,7 +8569,7 @@ void Room3CbAction(Ctx &c) {
 			break;
 		case 0x1A:
 			if (c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) < 2) {
-				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x370D).w(0x1CA).w(0xCD).w(0x9).w(0x1).w(0x31).w(0x0)); // HeroUseAnim
+				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x370D).w(0x1CA).w(0xCD).w(0x9).w(0x1).w(item::RED_KEY).w(0x0)); // HeroUseAnim
 				c.s8(g_flags + flag::HAS_KEY_RED, 1);
 				c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 				c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) + 1));
@@ -8579,7 +8580,7 @@ void Room3CbAction(Ctx &c) {
 			break;
 		case 0x1B:
 			if (c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) < 2) {
-				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x385B).w(0x1B4).w(0xDD).w(0x9).w(0x1).w(0x32).w(0x0)); // HeroUseAnim
+				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x385B).w(0x1B4).w(0xDD).w(0x9).w(0x1).w(item::YELLOW_KEY).w(0x0)); // HeroUseAnim
 				c.s8(g_flags + flag::HAS_KEY_YELLOW, 1);
 				c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 				c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) + 1));
@@ -8590,7 +8591,7 @@ void Room3CbAction(Ctx &c) {
 			break;
 		case 0x1C:
 			if (c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) < 2) {
-				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x39A9).w(0x1BF).w(0xDD).w(0x9).w(0x1).w(0x33).w(0x0)); // HeroUseAnim
+				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x39A9).w(0x1BF).w(0xDD).w(0x9).w(0x1).w(item::BLACK_KEY).w(0x0)); // HeroUseAnim
 				c.s8(g_flags + flag::HAS_KEY_BLACK, 1);
 				c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 				c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) + 1));
@@ -8601,7 +8602,7 @@ void Room3CbAction(Ctx &c) {
 			break;
 		case 0x1D:
 			if (c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) < 2) {
-				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3AF7).w(0x1CB).w(0xDD).w(0x9).w(0x1).w(0x34).w(0x0)); // HeroUseAnim
+				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3AF7).w(0x1CB).w(0xDD).w(0x9).w(0x1).w(item::ORANGE_KEY).w(0x0)); // HeroUseAnim
 				c.s8(g_flags + flag::HAS_KEY_ORANGE, 1);
 				c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 				c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) + 1));
@@ -8612,7 +8613,7 @@ void Room3CbAction(Ctx &c) {
 			break;
 		case 0x1E:
 			if (c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) < 2) {
-				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3C45).w(0x1B4).w(0xEC).w(0x9).w(0x1).w(0x35).w(0x0)); // HeroUseAnim
+				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3C45).w(0x1B4).w(0xEC).w(0x9).w(0x1).w(item::BROWN_KEY).w(0x0)); // HeroUseAnim
 				c.s8(g_flags + flag::HAS_KEY_BROWN, 1);
 				c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 				c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) + 1));
@@ -8623,7 +8624,7 @@ void Room3CbAction(Ctx &c) {
 			break;
 		case 0x1F:
 			if (c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) < 2) {
-				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3D93).w(0x1C0).w(0xEC).w(0x9).w(0x1).w(0x36).w(0x0)); // HeroUseAnim
+				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3D93).w(0x1C0).w(0xEC).w(0x9).w(0x1).w(item::BLUE_KEY).w(0x0)); // HeroUseAnim
 				c.s8(g_flags + flag::HAS_KEY_BLUE, 1);
 				c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 				c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) + 1));
@@ -8634,7 +8635,7 @@ void Room3CbAction(Ctx &c) {
 			break;
 		case 0x20:
 			if (c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) < 2) {
-				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3EE1).w(0x1CB).w(0xEC).w(0x9).w(0x1).w(0x37).w(0x0)); // HeroUseAnim
+				c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3EE1).w(0x1CB).w(0xEC).w(0x9).w(0x1).w(item::GREY_KEY).w(0x0)); // HeroUseAnim
 				c.s8(g_flags + flag::HAS_KEY_GREY, 1);
 				c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 				c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) + 1));
@@ -8644,7 +8645,7 @@ void Room3CbAction(Ctx &c) {
 			}
 			break;
 		case 0x24:
-			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x4).w(0xBB).w(0x4B73).w(0x19C).w(0x126).w(0x9).w(0x1).w(0x39).w(0x0)); // HeroUseAnim
+			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x4).w(0xBB).w(0x4B73).w(0x19C).w(0x126).w(0x9).w(0x1).w(item::LEAVE_PERMIT).w(0x0)); // HeroUseAnim
 			c.s8(g_flags + flag::HAS_LEAVE_PASS, 1);
 			c.s8(g_flags + flag::ROOM3C_LEAVE_PASS_IN_DRAWER, 0);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x05D9)).w(0x24).w(0x1).w(0x1BE).w(0x12C).w(0x1CE).w(0x130).w(0x0).w(0x1BD).w(0x145).w(0x77)); // DefineHotspot "Urlaubsschein"
@@ -8730,7 +8731,7 @@ void Room3CbAction(Ctx &c) {
 		switch (act) {
 		case 0x1272:
 			c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) - 1));
-			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x33CA).w(0x1B5).w(0xCE).w(0x9).w(0x0).w(0xFFFF).w(0x2F)); // HeroUseAnim
+			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x33CA).w(0x1B5).w(0xCE).w(0x9).w(0x0).w(0xFFFF).w(item::WHITE_KEY)); // HeroUseAnim
 			c.s8(g_flags + flag::HAS_KEY_WHITE, 0);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x068F)).w(0x18).w(0x1).w(0x1B6).w(0xD0).w(0x1BD).w(0xDC).w(0x1).w(0x1BD).w(0x145).w(0x77)); // DefineHotspot "weißer Schlüssel"
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
@@ -8782,56 +8783,56 @@ void Room3CbAction(Ctx &c) {
 			break;
 		case 0x12D6:
 			c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) - 1));
-			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3518).w(0x1C0).w(0xCD).w(0x9).w(0x0).w(0xFFFF).w(0x30)); // HeroUseAnim
+			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3518).w(0x1C0).w(0xCD).w(0x9).w(0x0).w(0xFFFF).w(item::GREEN_KEY)); // HeroUseAnim
 			c.s8(g_flags + flag::HAS_KEY_GREEN, 0);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x06A0)).w(0x19).w(0x1).w(0x1C0).w(0xCE).w(0x1BD).w(0xDB).w(0x1).w(0x1BD).w(0x145).w(0x77)); // DefineHotspot "grüner Schlüssel"
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			break;
 		case 0x133A:
 			c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) - 1));
-			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3666).w(0x1CA).w(0xCD).w(0x9).w(0x0).w(0xFFFF).w(0x31)); // HeroUseAnim
+			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3666).w(0x1CA).w(0xCD).w(0x9).w(0x0).w(0xFFFF).w(item::RED_KEY)); // HeroUseAnim
 			c.s8(g_flags + flag::HAS_KEY_RED, 0);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x06B1)).w(0x1A).w(0x1).w(0x1CB).w(0xCD).w(0x1D2).w(0xDA).w(0x1).w(0x1BD).w(0x145).w(0x77)); // DefineHotspot "roter Schlüssel"
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			break;
 		case 0x139E:
 			c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) - 1));
-			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x37B4).w(0x1B4).w(0xDD).w(0x9).w(0x0).w(0xFFFF).w(0x32)); // HeroUseAnim
+			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x37B4).w(0x1B4).w(0xDD).w(0x9).w(0x0).w(0xFFFF).w(item::YELLOW_KEY)); // HeroUseAnim
 			c.s8(g_flags + flag::HAS_KEY_YELLOW, 0);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x06C1)).w(0x1B).w(0x1).w(0x1B5).w(0xDF).w(0x1BC).w(0xEB).w(0x1).w(0x1BD).w(0x145).w(0x77)); // DefineHotspot "gelber Schlüssel"
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			break;
 		case 0x1402:
 			c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) - 1));
-			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3902).w(0x1BF).w(0xDD).w(0x9).w(0x0).w(0xFFFF).w(0x33)); // HeroUseAnim
+			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3902).w(0x1BF).w(0xDD).w(0x9).w(0x0).w(0xFFFF).w(item::BLACK_KEY)); // HeroUseAnim
 			c.s8(g_flags + flag::HAS_KEY_BLACK, 0);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x06D2)).w(0x1C).w(0x1).w(0x1C0).w(0xDE).w(0x1C7).w(0xEB).w(0x1).w(0x1BD).w(0x145).w(0x77)); // DefineHotspot "schwarzer Schlüssel"
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			break;
 		case 0x1466:
 			c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) - 1));
-			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3A50).w(0x1CB).w(0xDD).w(0x9).w(0x0).w(0xFFFF).w(0x34)); // HeroUseAnim
+			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3A50).w(0x1CB).w(0xDD).w(0x9).w(0x0).w(0xFFFF).w(item::ORANGE_KEY)); // HeroUseAnim
 			c.s8(g_flags + flag::HAS_KEY_ORANGE, 0);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x06E6)).w(0x1D).w(0x1).w(0x1CC).w(0xDF).w(0x1D3).w(0xEB).w(0x1).w(0x1BD).w(0x145).w(0x77)); // DefineHotspot "oranger Schlüssel"
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			break;
 		case 0x14CA:
 			c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) - 1));
-			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3B9E).w(0x1B4).w(0xEC).w(0x9).w(0x0).w(0xFFFF).w(0x35)); // HeroUseAnim
+			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3B9E).w(0x1B4).w(0xEC).w(0x9).w(0x0).w(0xFFFF).w(item::BROWN_KEY)); // HeroUseAnim
 			c.s8(g_flags + flag::HAS_KEY_BROWN, 0);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x06F8)).w(0x1E).w(0x1).w(0x1B6).w(0xEE).w(0x1BC).w(0xFA).w(0x1).w(0x1BD).w(0x145).w(0x77)); // DefineHotspot "brauner Schlüssel"
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			break;
 		case 0x152E:
 			c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) - 1));
-			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3CEC).w(0x1C0).w(0xEC).w(0x9).w(0x0).w(0xFFFF).w(0x36)); // HeroUseAnim
+			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3CEC).w(0x1C0).w(0xEC).w(0x9).w(0x0).w(0xFFFF).w(item::BLUE_KEY)); // HeroUseAnim
 			c.s8(g_flags + flag::HAS_KEY_BLUE, 0);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x070A)).w(0x1F).w(0x1).w(0x1C0).w(0xEE).w(0x1C7).w(0xFA).w(0x1).w(0x1BD).w(0x145).w(0x77)); // DefineHotspot "blauer Schlüssel"
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState
 			break;
 		case 0x1592:
 			c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) - 1));
-			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3E3A).w(0x1CB).w(0xEC).w(0x9).w(0x0).w(0xFFFF).w(0x37)); // HeroUseAnim
+			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x5).w(0xBB).w(0x3E3A).w(0x1CB).w(0xEC).w(0x9).w(0x0).w(0xFFFF).w(item::GREY_KEY)); // HeroUseAnim
 			c.s8(g_flags + flag::HAS_KEY_GREY, 0);
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x071B)).w(0x20).w(0x1).w(0x1CB).w(0xEE).w(0x1D2).w(0xFA).w(0x1).w(0x1BD).w(0x145).w(0x77)); // DefineHotspot "grauer Schlüssel"
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x6).w(0x0).w(0x0)); // SetHotspotState

@@ -1,0 +1,70 @@
+# Inventory item ids (g_inventory, g_itemNames record id-1; 1 = empty slot).
+# German names are the strings InitTables (21:1406) stores in g_itemNames.
+# (item::NONE = 1, the empty slot, and the record layout are in game.h)
+# format: id NAME  # German name; evidence for the duplicate names
+0x02 MASTERKEY  # Masterkey
+0x03 OXYGEN_CARTRIDGE  # Sauerstoffpatrone
+0x04 BREATHING_MASK  # Atemmaske
+0x05 BOX  # Kasten
+0x06 BATTERY  # Batterie
+0x07 BLOCK  # Klotz
+0x08 FLOWER  # Blume
+0x09 PLANK  # Latte
+0x0A TIN_BOWL_WITH_FOOD  # Blechnapf; the food bowl delivered in Room0C (act 0x19); flag TIN_BOWL_HAS_PORRIDGE: "Ein Blechnapf - mit irgendwas"
+0x0B MAIN_KEY  # Hauptschlüssel
+0x0C BREATHING_MASK_WORN  # Atemmaske; "MaskeAuf"/"MaskeAb" animations, taking it off in Room6 removes 0x0C
+0x0D TIN_BOWL  # Blechnapf; the second bowl in Room0C (act 0x1B)
+0x0E PORRIDGE  # Brei
+0x0F SPOON  # Löffel
+0x10 BOOK  # Buch
+0x11 PORRIDGE_PLANK  # Breilatte
+0x12 PASS  # Passierschein
+0x13 POLICE_BADGE  # Polizeiabzeichen
+0x14 GOLAA_NUT  # Golaanuß
+0x15 GOLAA_NUTS  # Golaanüsse
+0x16 GLOVE  # Handschuh
+0x17 KNIFE  # Messer
+0x18 THORN  # Dorn
+0x19 DRAGON_FIRE  # Drachenfeuer
+0x1A STINK_MUSHROOM  # Stinkpilz
+0x1B GOLAA_NUT_2  # Golaanuß (second record of the same name)
+0x1C EQUIPMENT  # Ausrüstung
+0x1D PURSE  # Geldbörse
+0x1E MONEY  # Geld; DialogReceiveItem does not add it to the inventory (MONEY_FOLINT flag counts it)
+0x1F ADMISSION_TICKET  # Eintrittskarte
+0x20 CREAM_PIE  # Torte; DialogReceiveItem adds CREAM_PIE_2 with it
+0x21 CREAM_PIE_2  # Torte; flag CREAM_PIE_2_CARRIED
+0x22 BEER_CAN  # Bierdose
+0x23 PACKAGE  # Päckchen
+0x24 MAP_NE  # Karte NO
+0x25 MAP_NW  # Karte NW
+0x26 MAP_SE  # Karte SO
+0x27 MAP_SW  # Karte SW
+0x28 BOWL  # Schale
+0x29 KEY  # Schlüssel
+0x2A STONE_OF_LAKKASOOR  # Stein von Lakkasoor
+0x2B CRATE  # Kiste
+0x2C CERTIFICATE  # Zertifikat
+0x2D ADMISSION_TICKET_2  # Eintrittskarte (second record of the same name)
+0x2E GOLAA_CRATE  # Golaakiste
+0x2F WHITE_KEY  # weißer Schlüssel
+0x30 GREEN_KEY  # grüner Schlüssel
+0x31 RED_KEY  # roter Schlüssel
+0x32 YELLOW_KEY  # gelber Schlüssel
+0x33 BLACK_KEY  # schwarzer Schlüssel
+0x34 ORANGE_KEY  # oranger Schlüssel
+0x35 BROWN_KEY  # brauner Schlüssel
+0x36 BLUE_KEY  # blauer Schlüssel
+0x37 GREY_KEY  # grauer Schlüssel
+0x38 QUEL_THAN  # Quel-Than
+0x39 LEAVE_PERMIT  # Urlaubsschein
+0x3A PELLETS  # Kügelchen
+0x3B ROOT  # Wurzel
+0x3C BLOSSOM  # Blüte
+0x3D STICK  # Stock
+0x3E TEMPLE_GEM_ROOM2B  # Edelstein; taken in Room2B (flag HAS_TEMPLE_GEM_ROOM2B)
+0x3F TEMPLE_GEM_ROOM3A  # Edelstein; taken in Room3A (flag HAS_TEMPLE_GEM_ROOM3A)
+0x40 GREYWHITE_MUSHROOM  # grauweißer Pilz
+0x41 CHALICE  # Pokal
+0x42 MIRRORS  # Spiegel
+0x43 CRYSTAL  # Kristall
