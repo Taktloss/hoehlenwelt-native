@@ -7066,7 +7066,7 @@ void Room39Action(Ctx &c) {
 	case verb::PRESS:
 		switch (act) {
 		case 0x14: // Pyramide
-			if (c.g8((uint16_t)(0x256D + c.g8(g_flags + flag::ROOM39_PYRAMID_SEQ_STEP))) != 1) {
+			if (c.g8((uint16_t)(g_flags + flag::ROOM39_PYRAMID_SEQ_1_OR_SOLVED - 1 + c.g8(g_flags + flag::ROOM39_PYRAMID_SEQ_STEP))) != 1) {
 				say({0x333F}); // "Die Pyramide ist blockiert."
 				if (c.g8(g_flags + flag::ROOM39_RIGHT_PYRAMID_AT_REST)) {
 					c.s8(g_flags + flag::ROOM39_RIGHT_PYRAMID_AT_REST, 1);
@@ -7091,7 +7091,7 @@ void Room39Action(Ctx &c) {
 			}
 			break;
 		case 0x15: // Pyramide
-			if (c.g8((uint16_t)(0x256D + c.g8(g_flags + flag::ROOM39_PYRAMID_SEQ_STEP))) == 3) {
+			if (c.g8((uint16_t)(g_flags + flag::ROOM39_PYRAMID_SEQ_1_OR_SOLVED - 1 + c.g8(g_flags + flag::ROOM39_PYRAMID_SEQ_STEP))) == 3) {
 				defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::PULL, 0x0}}, codeStr(c, SEG, 0x3336), 0x15, 0x1, {0x1CF, 0xED, 0x20A, 0x141}, 0x1, {0x1B7, 0x146}, 0x11); // "Pyramide"
 				seqSetup1(c, {0xE3, 0x8C}, resource(9, 8798716), 0x4, 0x0, 0x1, {0x1CA, 0xEB}, 0x9, resource(1, 2887978), 0x0, 0x0, 0x0, 0x1);
 				c.s8(g_flags + flag::ROOM39_RIGHT_PYRAMID_AT_REST, 0);
@@ -7197,7 +7197,7 @@ void Room39Action(Ctx &c) {
 	case verb::PULL:
 		switch (act) {
 		case 0x14: // Pyramide
-			if (c.g8((uint16_t)(0x256D + c.g8(g_flags + flag::ROOM39_PYRAMID_SEQ_STEP))) != 2) {
+			if (c.g8((uint16_t)(g_flags + flag::ROOM39_PYRAMID_SEQ_1_OR_SOLVED - 1 + c.g8(g_flags + flag::ROOM39_PYRAMID_SEQ_STEP))) != 2) {
 				defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::PRESS, 0x0}}, codeStr(c, SEG, 0x3336), 0x14, 0x1, {0x67, 0xEF, 0x9E, 0x141}, 0x1, {0xB6, 0x147}, 0x55); // "Pyramide"
 				if (c.g8(g_flags + flag::ROOM39_RIGHT_PYRAMID_AT_REST)) {
 					seqSetup1(c, {0x5B, 0x9B}, resource(9, 8087878), 0x4, 0x0, 0x1, {0x5F, 0xED}, 0x9, resource(1, 2868574), 0x0, 0x0, 0x0, 0x1);
@@ -7226,7 +7226,7 @@ void Room39Action(Ctx &c) {
 			}
 			break;
 		case 0x15: // Pyramide
-			if (c.g8((uint16_t)(0x256D + c.g8(g_flags + flag::ROOM39_PYRAMID_SEQ_STEP))) == 4) {
+			if (c.g8((uint16_t)(g_flags + flag::ROOM39_PYRAMID_SEQ_1_OR_SOLVED - 1 + c.g8(g_flags + flag::ROOM39_PYRAMID_SEQ_STEP))) == 4) {
 				c.s8(g_flags + flag::ROOM39_RIGHT_PYRAMID_AT_REST, 1);
 				seqSetup1(c, {0xE3, 0x8C}, resource(9, 8556121), 0x4, 0x0, 0x1, {0x1CA, 0xEB}, 0x9, resource(1, 2881510), 0x0, 0x0, 0x0, 0x1);
 				defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::PRESS, 0x0}}, codeStr(c, SEG, 0x3336), 0x15, 0x1, {0x1CF, 0xED, 0x20A, 0x141}, 0x1, {0x1B7, 0x146}, 0x11); // "Pyramide"
@@ -8904,7 +8904,7 @@ void DefaultResponseNative(Ctx &c) {
 	// why the action makes no sense, from the verb record of the target
 	// (DS:D0F4 + 0x2F * FC21, byte FC20 + 4); read once, nothing below
 	// changes it before it is used
-	const uint8_t kind = c.g8((uint16_t)(0xD0F8 + c.g8(g_menuHotspotIdx) * 0x2F + c.g8(g_menuVerbSlot)));
+	const uint8_t kind = c.g8((uint16_t)(g_hotspotInfo + hsinfo::VERB_ARGS - 1 + c.g8(g_menuHotspotIdx) * hsinfo::SIZE + c.g8(g_menuVerbSlot)));
 	switch (verb) {
 	case verb::EXAMINE:
 		c.s8(g_defaultResponseGiven, 1);
@@ -12726,7 +12726,7 @@ void Room27Enter(Ctx &c) {
 	spriteSetLoad(c, c.ds(g_objects), resource(1, 1413067), 0x66);
 	spriteSetLoad(c, c.ds(g_objects), resource(1, 1406791), 0x77);
 	for (int i = 0x1; i <= 0x88; i++) // far pointers
-		c.s32(0x3D2D + 4 * i, c.g32(0x363F + 4 * i));
+		c.s32(g_hero + obj::FRAMES + 4 * i, c.g32(g_objects + obj::FRAMES + 4 * i));
 	c.s16(g_heroWidth, c.g16(g_objects + obj::WIDTH));
 	c.s8(g_hero + obj::HEIGHT, c.g8(g_objects + obj::HEIGHT));
 	c.s8(g_hero + obj::MASKED, 1);
@@ -12804,7 +12804,7 @@ void Room27Enter(Ctx &c) {
 	spriteSetLoad(c, c.ds(g_objects), resource(7, 635983), 0xFF83);
 	spriteSetLoad(c, c.ds(g_objects), resource(7, 638690), 0xFF87);
 	for (int i = 0x1; i <= 0x88; i++) // far pointers
-		c.s32(0x3D2D + 4 * i, c.g32(0x363F + 4 * i));
+		c.s32(g_hero + obj::FRAMES + 4 * i, c.g32(g_objects + obj::FRAMES + 4 * i));
 	c.s16(g_heroWidth, c.g16(g_objects + obj::WIDTH));
 	c.s8(g_hero + obj::HEIGHT, c.g8(g_objects + obj::HEIGHT));
 	c.s8(g_hero + obj::MASKED, 1);
