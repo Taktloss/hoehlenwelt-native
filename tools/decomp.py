@@ -1192,7 +1192,7 @@ def obj_field(name, d):
 
 # element sizes of record arrays indexed from 1: an indexed access's base up
 # to one element below the array is element 0 plus a field
-RECORD_SIZE = {'g_dlgActors': 0x72, 'g_randomSeqs': 0x50, 'g_animBuffers': 0x54}
+RECORD_SIZE = {'g_dlgActors': 0x72, 'g_randomSeqs': 0x50, 'g_animBuffers': 0x54, 'g_shadeZones': 9}
 
 
 import gen_items  # noqa: E402

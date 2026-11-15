@@ -410,3 +410,4 @@ DS:FB0C g_statusSaveFrame 4
 DS:FB64 g_statusSaveInset
 DS:FC08 g_lastEnteredRoom  # the room the last room entry ran for (EnterRoom)
 DS:DBAF g_randomSeqs 480  # array[1..6] of 0x50-byte frame sequences for object mode 17 (ObjectSetRandomSequence; element n at DB5F + n * 0x50)
+DS:C3CA g_shadeZones 45  # array[1..5] of (x1, y1, x2, y2: Word; shade: Byte), element n at C3C1 + n * 9: DefineShadeZone, ShadeZoneAtObject
