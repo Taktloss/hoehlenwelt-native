@@ -1,6 +1,7 @@
 // Further procedures derived with tools/derive_setup.py --tables: game state
 // reset and table setup (segment 21) and smaller straight-line helpers of
 // other segments. Names from re/names.txt where known.
+#include "dialogs.h"
 #include "flags.h"
 #include "globals.h"
 #include "items.h"
@@ -98,7 +99,7 @@ void Room20aObjects(Ctx &c) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xAB).w(0x165).w(0x1).w(0x451F).w(0x55).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				c.callFar(22, 0x0003, Args().w(0x7C).w(0xA8).w(0x6D5).w(0x7533).w(0x7).w(0x0).w(0x1).w(0x9C).w(0xE4).w(0x9).w(0xCB).w(0xAD6F).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 				c.callFar(22, 0x018C, Args().w(0x0).w(0x0).w(0x0).w(0xB1).w(0x164).w(0x77).w(0x1)); // SeqHeroExit
-				c.callFar(19, 0x76DF, Args().w(0x60).w(0x3).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+				c.callFar(19, 0x76DF, Args().w(dlg::DRAKKEN_AMBUSH).w(0x3).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 			}
 		}
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x440F)).w(0x155).w(0x105).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x0).w(0x1)); // ObjectInit
@@ -2239,7 +2240,7 @@ const uint16_t kDialogEvents1Calls1[][5] = {
 // procedure DialogEvents1   (19:04B5), derived by tools/derive_setup.py
 void DialogEvents1(Ctx &c) {
 	constexpr int SEG = 19;
-	if (c.argB(6) == 40) {
+	if (c.argB(6) == dlg::GREMGOR) {
 		if (c.argB(4) != 1) {
 			if (c.argB(4) == 2) {
 				if (c.g8(g_flags + flag::KOLLIE_REVEALED_TRANSPORT)) {
@@ -2399,7 +2400,7 @@ void DialogEvents1(Ctx &c) {
 			}
 		}
 	} else {
-		if (c.argB(6) == 41) {
+		if (c.argB(6) == dlg::THREE_BROTHERS_FIRST_MEETING) {
 			if (c.argB(4) != 1) {
 				if (c.argB(4) == 2) {
 					c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x16))); // DialogAskForItem
@@ -2425,10 +2426,10 @@ void DialogEvents1(Ctx &c) {
 				c.s8(g_flags + flag::MET_THREE_BROTHERS, 1);
 			}
 		} else {
-			if (c.argB(6) != 42) {
-				if (c.argB(6) != 43) {
-					if (c.argB(6) != 44) {
-						if (c.argB(6) == 46) {
+			if (c.argB(6) != dlg::THREE_BROTHERS_QUALBERT) {
+				if (c.argB(6) != dlg::THREE_BROTHERS_PROGRESS) {
+					if (c.argB(6) != dlg::THREE_BROTHERS_REWARD) {
+						if (c.argB(6) == dlg::HELLAMI_CELL) {
 							if (c.argB(4) != 1) {
 								if (c.argB(4) != 2) {
 									if (c.argB(4) != 3) {
@@ -2458,10 +2459,10 @@ void DialogEvents1(Ctx &c) {
 								c.callFar(22, 0x01DA, Args().w(0x4).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SetObjectStates
 							}
 						} else {
-							if (c.argB(6) != 48) {
-								if (c.argB(6) != 50) {
-									if (c.argB(6) != 53) {
-										if (c.argB(6) == 56) {
+							if (c.argB(6) != dlg::HELLAMI_ESCAPE_TRICK) {
+								if (c.argB(6) != dlg::KEY_BOX_OFFICER_CAUGHT) {
+									if (c.argB(6) != dlg::JOSBAOL) {
+										if (c.argB(6) == dlg::GINBART_FIRST_MEETING) {
 											if (c.argB(4) != 1) {
 												if (c.argB(4) != 2) {
 													if (c.argB(4) != 3) {
@@ -2489,8 +2490,8 @@ void DialogEvents1(Ctx &c) {
 												c.s8(g_flags + flag::GINBART_STABLE_FEE_SETTLED, 1);
 											}
 										} else {
-											if (c.argB(6) != 57) {
-												if (c.argB(6) == 59) {
+											if (c.argB(6) != dlg::GINBART_RETURN) {
+												if (c.argB(6) == dlg::GULDONOR_FIRST_MEETING) {
 													if (c.argB(4) != 1) {
 														if (c.argB(4) != 2) {
 															if (c.argB(4) != 3) {
@@ -2596,7 +2597,7 @@ void DialogEvents1(Ctx &c) {
 														c.s8(g_flags + flag::MET_GULDONOR, 1);
 													}
 												} else {
-													if (c.argB(6) == 60) {
+													if (c.argB(6) == dlg::GRAUBART) {
 														if (c.argB(4) != 1) {
 															if (c.argB(4) != 2) {
 																if (c.argB(4) != 3) {
@@ -2647,7 +2648,7 @@ void DialogEvents1(Ctx &c) {
 															c.s8(g_flags + flag::GRAUBART_INTRODUCED, 1);
 														}
 													} else {
-														if (c.argB(6) == 61) {
+														if (c.argB(6) == dlg::GULDONOR_RETURN) {
 															if (c.argB(4) != 1) {
 																if (c.argB(4) != 2) {
 																	if (c.argB(4) != 3) {
@@ -2779,7 +2780,7 @@ void DialogEvents1(Ctx &c) {
 																c.s8(g_flags + flag::INN_DRINK_ORDERED_KIND, 1);
 															}
 														} else {
-															if (c.argB(6) == 62) {
+															if (c.argB(6) == dlg::MAOMI_BACK_ROOM_REUNION) {
 																if (c.argB(4) != 1) {
 																	if (c.argB(4) != 2) {
 																		if (c.argB(4) != 3) {
@@ -2854,7 +2855,7 @@ void DialogEvents1(Ctx &c) {
 																	c.s16(g_flags + flag::MAOMI_DLG_MOOD_SCORE_W, (uint16_t)(c.g16(g_flags + flag::MAOMI_DLG_MOOD_SCORE_W) - 10));
 																}
 															} else {
-																if (c.argB(6) == 63) {
+																if (c.argB(6) == dlg::MAOMI_LAKKASOOR) {
 																	if (c.argB(4) != 1) {
 																		if (c.argB(4) != 2) {
 																			if (c.argB(4) != 3) {
@@ -2895,7 +2896,7 @@ void DialogEvents1(Ctx &c) {
 																		}
 																	}
 																} else {
-																	if (c.argB(6) == 65) {
+																	if (c.argB(6) == dlg::MAOMI_FREED) {
 																		if (c.argB(4) != 1) {
 																			if (c.argB(4) != 2) {
 																				if (c.argB(4) != 3) {
@@ -3001,7 +3002,7 @@ void DialogEvents1(Ctx &c) {
 																			c.s8(g_flags + flag::MAOMI_POST_RESCUE_GREETED, 1);
 																		}
 																	} else {
-																		if (c.argB(6) == 66) {
+																		if (c.argB(6) == dlg::GINBART_WITH_MAOMI) {
 																			if (c.argB(4) != 28) {
 																				if (c.argB(4) != 29) {
 																					if (c.argB(4) != 1) {
@@ -3200,7 +3201,7 @@ void DialogEvents1(Ctx &c) {
 																				c.s8(g_flags + flag::GINBART_ASKED_SUSI_ORIGIN, 1);
 																			}
 																		} else {
-																			if (c.argB(6) == 67) {
+																			if (c.argB(6) == dlg::GINBART_AFTER_TIP) {
 																				if (c.argB(4) != 1) {
 																					if (c.argB(4) != 2) {
 																						if (c.argB(4) != 3) {
@@ -3417,8 +3418,8 @@ void DialogEvents1(Ctx &c) {
 																					}
 																				}
 																			} else {
-																				if (c.argB(6) != 69) {
-																					if (c.argB(6) == 70) {
+																				if (c.argB(6) != dlg::DRAKKEN_MARCHING_ORDERS) {
+																					if (c.argB(6) == dlg::REMGUR) {
 																						if (c.argB(4) != 1) {
 																							if (c.argB(4) != 2) {
 																								if (c.argB(4) != 3) {
@@ -3469,7 +3470,7 @@ void DialogEvents1(Ctx &c) {
 																							c.s8(g_flags + flag::ROOM30_KEEPER_GREETED_WITH_DRAGON, 1);
 																						}
 																					} else {
-																						if (c.argB(6) == 72) {
+																						if (c.argB(6) == dlg::ALINA) {
 																							if (c.argB(4) != 1) {
 																								if (c.argB(4) != 2) {
 																									if (c.argB(4) != 3) {
@@ -3570,7 +3571,7 @@ void DialogEvents1(Ctx &c) {
 																								c.s8(g_flags + flag::MET_ALINA, 1);
 																							}
 																						} else {
-																							if (c.argB(6) == 73) {
+																							if (c.argB(6) == dlg::MAJULIE_FIRST_MEETING) {
 																								if (c.argB(4) != 1) {
 																									if (c.argB(4) != 2) {
 																										if (c.argB(4) != 3) {
@@ -3687,7 +3688,7 @@ void DialogEvents1(Ctx &c) {
 																									c.s8(g_flags + flag::HAENDLERIN_MET_AS_STRANGER, 1);
 																								}
 																							} else {
-																								if (c.argB(6) == 74) {
+																								if (c.argB(6) == dlg::MAJULIE_LAKKASOOR) {
 																									if (c.argB(4) != 1) {
 																										if (c.argB(4) != 2) {
 																											if (c.argB(4) != 3) {
@@ -3841,7 +3842,7 @@ void DialogEvents1(Ctx &c) {
 																										c.s8(g_flags + flag::MAJULIE_DLG74_STARTED, 1);
 																									}
 																								} else {
-																									if (c.argB(6) == 77) {
+																									if (c.argB(6) == dlg::ZEP) {
 																										if (c.argB(4) != 1) {
 																											if (c.argB(4) != 2) {
 																												if (c.argB(4) != 3) {
@@ -3916,7 +3917,7 @@ void DialogEvents1(Ctx &c) {
 																											c.s8(g_flags + flag::MET_ZEP, 1);
 																										}
 																									} else {
-																										if (c.argB(6) == 90) {
+																										if (c.argB(6) == dlg::MAOMI_SEKAMIDOOR_CONFESSION) {
 																											if (c.argB(4) == 1) {
 																												c.s8(g_flags + flag::GUSMAR_APPEARED, 1);
 																												c.s8(g_flags + flag::GUSMAR_PRESENT, 1);
@@ -3925,7 +3926,7 @@ void DialogEvents1(Ctx &c) {
 																												c.callFar(5, 0x20CE, Args().w(0x858).w(0xC2DC)); // LoadMask
 																											}
 																										} else {
-																											if (c.argB(6) == 93) {
+																											if (c.argB(6) == dlg::INTERCOM) {
 																												if (c.argB(4) != 1) {
 																													if (c.argB(4) != 2) {
 																														if (c.argB(4) != 3) {
@@ -3986,9 +3987,9 @@ void DialogEvents1(Ctx &c) {
 																													}
 																												}
 																											} else {
-																												if (c.argB(6) != 95) {
-																													if (c.argB(6) != 96) {
-																														if (c.argB(6) == 99) {
+																												if (c.argB(6) != dlg::SEKAMIDOOR_LIGHT_BEAM) {
+																													if (c.argB(6) != dlg::DRAKKEN_AMBUSH) {
+																														if (c.argB(6) == dlg::DOLMONAR_LECTURE) {
 																															if (c.argB(4) == 1) {
 																																c.callFar(22, 0x0003, Args().w(0xF).w(0x2B).w(0x3F3).w(0x1386).w(0x5).w(0x0).w(0x1).w(0x1C).w(0x60).w(0x9).w(0xB2).w(0x1DF1).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 																																c.callFar(22, 0x01DA, Args().w(0x8).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SetObjectStates
@@ -4128,9 +4129,9 @@ void DialogEvents1(Ctx &c) {
 
 // procedure DialogEvents2   (19:2589), derived by tools/derive_setup.py
 void DialogEvents2(Ctx &c) {
-	if (c.argB(6) != 1) {
-		if (c.argB(6) != 2) {
-			if (c.argB(6) == 3) {
+	if (c.argB(6) != dlg::PLATFORM_GUARD) {
+		if (c.argB(6) != dlg::BALKOPP) {
+			if (c.argB(6) == dlg::DRAKKEN_OFFICER) {
 				if (c.argB(4) != 1) {
 					if (c.argB(4) != 2) {
 						if (c.argB(4) != 3) {
@@ -4176,7 +4177,7 @@ void DialogEvents2(Ctx &c) {
 					c.s8(g_flags + flag::DRAKKEN_OFFICER_MET, 1);
 				}
 			} else {
-				if (c.argB(6) == 5) {
+				if (c.argB(6) == dlg::HELLAMI_SHIP_HOLD) {
 					if (c.argB(4) != 1) {
 						if (c.argB(4) != 2) {
 							if (c.argB(4) != 3) {
@@ -4334,7 +4335,7 @@ void DialogEvents2(Ctx &c) {
 						c.s8(g_flags + flag::HELLAMI_SYMPATHY_COUNT, (uint8_t)(c.g8(g_flags + flag::HELLAMI_SYMPATHY_COUNT) + 1));
 					}
 				} else {
-					if (c.argB(6) == 6) {
+					if (c.argB(6) == dlg::STABLE_MASTER) {
 						if (c.argB(4) != 1) {
 							if (c.argB(4) != 2) {
 								if (c.argB(4) != 4) {
@@ -4385,7 +4386,7 @@ void DialogEvents2(Ctx &c) {
 							}
 						}
 					} else {
-						if (c.argB(6) == 8) {
+						if (c.argB(6) == dlg::MAGOLIA) {
 							if (c.argB(4) != 2) {
 								if (c.argB(4) != 3) {
 									if (c.argB(4) != 4) {
@@ -4465,7 +4466,7 @@ void DialogEvents2(Ctx &c) {
 								}
 							}
 						} else {
-							if (c.argB(6) == 10) {
+							if (c.argB(6) == dlg::REBELS_DOLMONAR) {
 								if (c.argB(4) != 1) {
 									if (c.argB(4) != 2) {
 										if (c.argB(4) != 3) {
@@ -4500,7 +4501,7 @@ void DialogEvents2(Ctx &c) {
 									c.s8(g_flags + flag::TALKED_TO_REBELS_DLG10, 1);
 								}
 							} else {
-								if (c.argB(6) == 11) {
+								if (c.argB(6) == dlg::HUSBARUL_ARRIVAL) {
 									if (c.argB(4) != 1) {
 										if (c.argB(4) == 2) {
 											c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x3A4).w(0x91DB).w(0x6).w(0x0).w(0x1).w(0xB).w(0xF3).w(0x0).w(0xA6).w(0x7989).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
@@ -4513,7 +4514,7 @@ void DialogEvents2(Ctx &c) {
 										c.s8(g_room, room::R0C_CELL_101);
 									}
 								} else {
-									if (c.argB(6) == 12) {
+									if (c.argB(6) == dlg::REBELS_FIRST_MEETING) {
 										if (c.argB(4) != 1) {
 											if (c.argB(4) != 2) {
 												if (c.argB(4) != 3) {
@@ -4584,7 +4585,7 @@ void DialogEvents2(Ctx &c) {
 											c.callFar(22, 0x01DA, Args().w(c.g8(g_dialogNpcObj)).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SetObjectStates
 										}
 									} else {
-										if (c.argB(6) == 13) {
+										if (c.argB(6) == dlg::HUSBARUL_VISIT) {
 											if (c.argB(4) != 1) {
 												if (c.argB(4) != 2) {
 													if (c.argB(4) != 3) {
@@ -4693,7 +4694,7 @@ void DialogEvents2(Ctx &c) {
 												c.s8(g_flags + flag::TALKED_TO_WACHLEITER, 1);
 											}
 										} else {
-											if (c.argB(6) == 14) {
+											if (c.argB(6) == dlg::REBELS_AFTER_PRANK) {
 												if (c.argB(4) != 1) {
 													if (c.argB(4) == 2) {
 														c.s8(g_flags + flag::REBELS_AT_TAVERN_TABLE, 0);
@@ -4709,7 +4710,7 @@ void DialogEvents2(Ctx &c) {
 													c.s8(g_flags + flag::ROOM2F_REBELS_GONE_THIS_VISIT, 1);
 												}
 											} else {
-												if (c.argB(6) == 15) {
+												if (c.argB(6) == dlg::GATE_GUARD) {
 													if (c.argB(4) != 1) {
 														if (c.argB(4) != 2) {
 															if (c.argB(4) != 3) {
@@ -4773,7 +4774,7 @@ void DialogEvents2(Ctx &c) {
 														}
 													}
 												} else {
-													if (c.argB(6) == 16) {
+													if (c.argB(6) == dlg::BARRACKS_GUARD) {
 														if (c.argB(4) != 1) {
 															if (c.argB(4) != 3) {
 																if (c.argB(4) != 4) {
@@ -4821,7 +4822,7 @@ void DialogEvents2(Ctx &c) {
 															c.s8(g_flags + flag::TALKED_TO_ROOM16_GUARD, 1);
 														}
 													} else {
-														if (c.argB(6) == 17) {
+														if (c.argB(6) == dlg::KEY_BOX_OFFICER) {
 															if (c.argB(4) != 1) {
 																if (c.argB(4) != 2) {
 																	if (c.argB(4) != 3) {
@@ -5026,7 +5027,7 @@ void DialogEvents2(Ctx &c) {
 																c.s8(g_flags + flag::MET_DRAKKEN_OFFICER, 1);
 															}
 														} else {
-															if (c.argB(6) == 20) {
+															if (c.argB(6) == dlg::PRISON_GUARD_CAUGHT) {
 																if (c.argB(4) != 1) {
 																	if (c.argB(4) != 2) {
 																		if (c.argB(4) != 3) {
@@ -5084,7 +5085,7 @@ void DialogEvents2(Ctx &c) {
 // procedure DialogEvents3   (19:3A52), derived by tools/derive_setup.py
 void DialogEvents3(Ctx &c) {
 	constexpr int SEG = 19;
-	if (c.argB(6) == 21) {
+	if (c.argB(6) == dlg::HELLAMI_MOUNTAIN_LAKE) {
 		if (c.argB(4) != 1) {
 			if (c.argB(4) != 2) {
 				if (c.argB(4) != 3) {
@@ -5136,7 +5137,7 @@ void DialogEvents3(Ctx &c) {
 			c.s8(g_flags + flag::TALKED_TO_HELLAMI_AT_LAKE, 1);
 		}
 	} else {
-		if (c.argB(6) == 22) {
+		if (c.argB(6) == dlg::SUSI_FIRST_MEETING) {
 			if (c.argB(4) != 1) {
 				if (c.argB(4) != 2) {
 					if (c.argB(4) != 3) {
@@ -5181,7 +5182,7 @@ void DialogEvents3(Ctx &c) {
 				c.callFar(22, 0x941C, Args().w(0x2).w(0x2).w(0xA).w(0x0).w(0x0)); // SetHotspotState
 			}
 		} else {
-			if (c.argB(6) == 23) {
+			if (c.argB(6) == dlg::SUSI_FEEDING) {
 				if (c.argB(4) == 3) {
 					c.callFar(22, 0x0003, Args().w(0x7A).w(0x6A).w(0x582).w(0x7E11).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
 				} else {
@@ -5267,7 +5268,7 @@ void DialogEvents3(Ctx &c) {
 					}
 				}
 			} else {
-				if (c.argB(6) == 24) {
+				if (c.argB(6) == dlg::GUSMAR) {
 					if (c.argB(4) != 1) {
 						if (c.argB(4) != 3) {
 							if (c.argB(4) != 4) {
@@ -5408,7 +5409,7 @@ void DialogEvents3(Ctx &c) {
 						}
 					}
 				} else {
-					if (c.argB(6) == 25) {
+					if (c.argB(6) == dlg::MAOMI_QUEL_THAN_RETURN) {
 						if (c.argB(4) != 1) {
 							if (c.argB(4) != 2) {
 								if (c.argB(4) != 3) {
@@ -5473,7 +5474,7 @@ void DialogEvents3(Ctx &c) {
 							c.s16(g_flags + flag::MAOMI_DLG_MOOD_SCORE_W, (uint16_t)(c.g16(g_flags + flag::MAOMI_DLG_MOOD_SCORE_W) - 10));
 						}
 					} else {
-						if (c.argB(6) == 26) {
+						if (c.argB(6) == dlg::MAOMI_MIRROR_LEGEND) {
 							if (c.argB(4) != 1) {
 								if (c.argB(4) != 2) {
 									if (c.argB(4) != 3) {
@@ -5584,7 +5585,7 @@ void DialogEvents3(Ctx &c) {
 								c.s16(g_flags + flag::MAOMI_DLG_MOOD_SCORE_W, (uint16_t)(c.g16(g_flags + flag::MAOMI_DLG_MOOD_SCORE_W) - 10));
 							}
 						} else {
-							if (c.argB(6) == 27) {
+							if (c.argB(6) == dlg::MAOMI_MIRRORS_RETURN) {
 								if (c.argB(4) != 1) {
 									if (c.argB(4) != 2) {
 										if (c.argB(4) != 3) {
@@ -5646,7 +5647,7 @@ void DialogEvents3(Ctx &c) {
 									c.s16(g_flags + flag::MAOMI_DLG_MOOD_SCORE_W, (uint16_t)(c.g16(g_flags + flag::MAOMI_DLG_MOOD_SCORE_W) + 10));
 								}
 							} else {
-								if (c.argB(6) == 28) {
+								if (c.argB(6) == dlg::MAOMI_CRYSTAL_RETURN) {
 									if (c.argB(4) != 1) {
 										if (c.argB(4) != 2) {
 											if (c.argB(4) != 3) {
@@ -5700,7 +5701,7 @@ void DialogEvents3(Ctx &c) {
 									}
 								} else {
 									if (c.argB(6) != 29) {
-										if (c.argB(6) == 30) {
+										if (c.argB(6) == dlg::POLICEMAN) {
 											if (c.argB(4) != 1) {
 												if (c.argB(4) != 2) {
 													if (c.argB(4) != 3) {
@@ -5749,7 +5750,7 @@ void DialogEvents3(Ctx &c) {
 												c.s8(g_chapter, 6);
 											}
 										} else {
-											if (c.argB(6) == 31) {
+											if (c.argB(6) == dlg::QUALBERT_PACKAGE_OFFER) {
 												if (c.argB(4) != 1) {
 													if (c.argB(4) != 2) {
 														if (c.argB(4) != 3) {
@@ -5776,7 +5777,7 @@ void DialogEvents3(Ctx &c) {
 													c.s8(g_flags + flag::QUALBERT_MET_OFFER_DECLINED, 1);
 												}
 											} else {
-												if (c.argB(6) == 32) {
+												if (c.argB(6) == dlg::DIKTOR) {
 													if (c.argB(4) != 1) {
 														if (c.argB(4) != 2) {
 															if (c.argB(4) != 3) {
@@ -5965,7 +5966,7 @@ void DialogEvents3(Ctx &c) {
 														c.s8(g_flags + flag::MET_DIKTOR, 1);
 													}
 												} else {
-													if (c.argB(6) == 33) {
+													if (c.argB(6) == dlg::QUALBERT_PAYMENT) {
 														if (c.argB(4) != 1) {
 															if (c.argB(4) != 2) {
 																if (c.argB(4) != 3) {
@@ -5999,7 +6000,7 @@ void DialogEvents3(Ctx &c) {
 															}
 														}
 													} else {
-														if (c.argB(6) == 35) {
+														if (c.argB(6) == dlg::QUALBERT_PIE) {
 															if (c.argB(4) == 1) {
 																c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x13))); // DialogAskForItem
 																if (c.g8(g_dlgChosenItem) == item::CREAM_PIE) {
@@ -6035,7 +6036,7 @@ void DialogEvents3(Ctx &c) {
 																}
 															}
 														} else {
-															if (c.argB(6) == 36) {
+															if (c.argB(6) == dlg::INN_KEEPER_DRINKS) {
 																if (c.argB(4) != 1) {
 																	if (c.argB(4) != 2) {
 																		if (c.argB(4) != 5) {
@@ -6188,7 +6189,7 @@ void DialogEvents3(Ctx &c) {
 																	}
 																}
 															} else {
-																if (c.argB(6) == 37) {
+																if (c.argB(6) == dlg::INN_KEEPER_BEER_RECIPE) {
 																	if (c.argB(4) == 1) {
 																		c.s8(g_dlgChosenItem, (uint8_t)c.callFar(19, 0x741C, Args().w(0x14))); // DialogAskForItem
 																		if (c.g8(g_dlgChosenItem) == item::BEER_CAN) {
@@ -6245,7 +6246,7 @@ void DialogEvents3(Ctx &c) {
 																		}
 																	}
 																} else {
-																	if (c.argB(6) == 38) {
+																	if (c.argB(6) == dlg::DOLMONAR_LECTURE_QUESTIONS) {
 																		if (c.argB(4) != 1) {
 																			if (c.argB(4) != 2) {
 																				if (c.argB(4) != 3) {
@@ -6393,7 +6394,7 @@ void DialogEvents3(Ctx &c) {
 																			c.s8(g_flags + flag::DOLMONAR_ASKED_TAME_WILD_DRAGONS, 1);
 																		}
 																	} else {
-																		if (c.argB(6) == 39) {
+																		if (c.argB(6) == dlg::OSTHOR) {
 																			if (c.argB(4) != 1) {
 																				if (c.argB(4) != 2) {
 																					if (c.argB(4) != 3) {
@@ -7165,7 +7166,7 @@ void Room28bAction(Ctx &c) {
 						c.s8(g_itemNames + 0x323, 0);
 						c.s8(g_itemNames + 0x328, 0);
 						c.callFar(22, 0x0508, Args()); // HotspotsEnable
-						c.callFar(19, 0x76DF, Args().w(0x17).w(0x1).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+						c.callFar(19, 0x76DF, Args().w(dlg::SUSI_FEEDING).w(0x1).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 					} else {
 						defaultResponse(c);
 					}
@@ -7235,26 +7236,26 @@ void Room28bAction(Ctx &c) {
 							if (c.g8(g_flags + flag::DRAGON_FIRST_TALK_PENDING)) {
 								c.s8(g_flags + flag::DRAGON_FIRST_TALK_PENDING, 0);
 								c.s8(g_flags + flag::ROOM28_DRAGON_NOTICED, 1);
-								c.callFar(19, 0x76DF, Args().w(0x16).w(0x1).w(0x0).w(0x1).w(0x2).w(0x3).w(0x0)); // StartDialog
+								c.callFar(19, 0x76DF, Args().w(dlg::SUSI_FIRST_MEETING).w(0x1).w(0x0).w(0x1).w(0x2).w(0x3).w(0x0)); // StartDialog
 								c.s8(g_itemNames + 0x323, 17);
 								c.s8(g_itemNames + 0x328, 1);
 								c.callFar(22, 0x0508, Args()); // HotspotsEnable
 							} else {
 								if (c.g8(g_flags + flag::DRAGON_THORN_REMOVED_AWAITING_FOOD)) {
 									if (c.g8(g_flags + flag::HAS_NUTS_FROM_LAKE)) {
-										c.callFar(19, 0x76DF, Args().w(0x17).w(0x1).w(0xD).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+										c.callFar(19, 0x76DF, Args().w(dlg::SUSI_FEEDING).w(0x1).w(0xD).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 									} else {
-										c.callFar(19, 0x76DF, Args().w(0x17).w(0x1).w(0xC).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+										c.callFar(19, 0x76DF, Args().w(dlg::SUSI_FEEDING).w(0x1).w(0xC).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 									}
 								} else {
 									if (c.g8(g_flags + flag::ROOM28_DRAGON_NOTICED)) {
 										if (c.g8(g_flags + flag::DRAGON_EXPLAINED_PROBLEM)) {
-											c.callFar(19, 0x76DF, Args().w(0x16).w(0x1).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+											c.callFar(19, 0x76DF, Args().w(dlg::SUSI_FIRST_MEETING).w(0x1).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 										} else {
-											c.callFar(19, 0x76DF, Args().w(0x16).w(0x1).w(0xB).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+											c.callFar(19, 0x76DF, Args().w(dlg::SUSI_FIRST_MEETING).w(0x1).w(0xB).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 										}
 									} else {
-										c.callFar(19, 0x76DF, Args().w(0x16).w(0x1).w(0xB).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
+										c.callFar(19, 0x76DF, Args().w(dlg::SUSI_FIRST_MEETING).w(0x1).w(0xB).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
 									}
 								}
 							}

@@ -78,7 +78,7 @@ def catalogue_names(text):
     # story flags by the names of tools/flags.txt
     import gen_flags
     fl = {off: name for off, name, _ in gen_flags.load()}
-    text = verb_names(room_names(item_names(text)))
+    text = hotspot_comments(dialog_names(verb_names(room_names(item_names(text)))))
     return re.sub(r'\bg_flags \+ (0x[0-9A-Fa-f]+|\d+)(?=[,)])',
                   lambda m: 'g_flags + flag::' + fl[int(m.group(1), 0)] if int(m.group(1), 0) in fl
                   else m.group(0), text)
@@ -137,14 +137,26 @@ def item_names(text):
 
 def room_names(text):
     """constant room numbers -> room:: names of tools/rooms.txt: assignments to
-    and (in)equality tests of g_room and g_prevRoom"""
+    and (in)equality tests of g_room and g_prevRoom, cases of switch (room)"""
     import gen_rooms
     rm = {off: name for off, name, _ in gen_rooms.load()}
 
     def sub(m):
         v = int(m.group(2), 0)
         return m.group(1) + 'room::' + rm[v] if v in rm else m.group(0)
-    return re.sub(r'(\bg_(?:room|prevRoom)(?:, |\) [!=]= ))(0x[0-9A-Fa-f]+|\d+)\b(?![.\w])', sub, text)
+    text = re.sub(r'(\bg_(?:room|prevRoom)(?:, |\) [!=]= ))(0x[0-9A-Fa-f]+|\d+)\b(?![.\w])', sub, text)
+    lines = text.split('\n')
+    for i, l in enumerate(lines):
+        if l.strip() != 'switch (room) {':
+            continue
+        ind = len(l) - len(l.lstrip('\t'))
+        for j in range(i + 1, len(lines)):
+            lj = lines[j]
+            if len(lj) - len(lj.lstrip('\t')) == ind:
+                if lj.strip() == '}':
+                    break
+                lines[j] = re.sub(r'(\bcase )(0x[0-9A-Fa-f]+|\d+)()(?=:)', sub, lj)
+    return '\n'.join(lines)
 
 
 
@@ -180,6 +192,87 @@ def verb_names(text):
                 lines[j] = re.sub(r'(\bcase )(0x[0-9A-Fa-f]+|\d+)(:)', sub, lj)
     text = '\n'.join(lines)
     return re.sub(r'(\b(?:verb|c\.g16\(g_verb\)|c\.g8\(g_verb\)) [!=]= )(0x[0-9A-Fa-f]+|\d+)\b(?![.\w])()', sub, text)
+
+
+
+def dialog_names(text):
+    """constant dialog ids -> dlg:: names of tools/dialogs.txt: the first
+    argument of StartDialog, tests of g_dialogId and of the dialog argument
+    (argB(6)) in the DialogEvents procedures"""
+    import gen_dialogs
+    dl = {off: name for off, name, _ in gen_dialogs.load()}
+
+    def sub(m):
+        v = int(m.group(2), 0)
+        return m.group(1) + 'dlg::' + dl[v] if v in dl else m.group(0)
+    text = re.sub(r'(callFar\(19, 0x76DF, Args\(\)\.w\()(0x[0-9A-Fa-f]+|\d+)(?=\))', sub, text)
+    text = re.sub(r'(\bc\.g8\(g_dialogId\) [!=]= )(0x[0-9A-Fa-f]+|\d+)\b(?![.\w])', sub, text)
+    out, events = [], False
+    for l in text.split('\n'):
+        m = re.match(r'void (\w+)\(Ctx &c\)', l)
+        if m:
+            events = m.group(1).startswith('DialogEvents')
+        if events:
+            l = re.sub(r'(\bc\.argB\(6\) [!=]= )(0x[0-9A-Fa-f]+|\d+)\b(?![.\w])', sub, l)
+        out.append(l)
+    return '\n'.join(out)
+
+
+
+def hotspot_comments(text):
+    """'// name' after the cases of switch (act) in the room scripts: the
+    hotspot names of tools/hotspots.txt for the room of RoomNN[ab]Action, the
+    German item names for verbs on inventory items (verb::onItem: act = item,
+    verb::onItems: act = smaller item * 100 + larger item)"""
+    import gen_items
+    hs = {}
+    for l in open(os.path.join(HERE, 'hotspots.txt'), encoding='utf-8'):
+        p = l.split(None, 2)
+        if len(p) == 3 and p[0].startswith('0x'):
+            hs[(int(p[0], 16), int(p[1], 16))] = p[2].strip()
+    it = {off: com.split(';')[0].strip() for off, _, com in gen_items.load()}
+    lines = text.split('\n')
+    room = None
+    for i, l in enumerate(lines):
+        m = re.match(r'void (\w+)\(Ctx &c\)', l)
+        if m:
+            mm = re.match(r'Room([0-9A-F]{1,2})[a-c]?Action$', m.group(1))
+            room = int(mm.group(1), 16) if mm else 5 if m.group(1) == 'CaveOverviewAction' else None
+            continue
+        if l.strip() != 'switch (act) {':
+            continue
+        ind = len(l) - len(l.lstrip('\t'))
+        vlabel = ''
+        for k in range(i - 1, -1, -1):
+            lk = lines[k]
+            if re.match(r'void \w+\(Ctx &c\)', lk):
+                break
+            if len(lk) - len(lk.lstrip('\t')) < ind and lk.lstrip().startswith('case verb::'):
+                vlabel = lk
+                break
+        for j in range(i + 1, len(lines)):
+            lj = lines[j]
+            indj = len(lj) - len(lj.lstrip('\t'))
+            if indj == ind and lj.strip() == '}':
+                break
+            mm = re.match(r'^(\t*case )(0x[0-9A-Fa-f]+|\d+):$', lj)
+            if indj != ind or not mm:
+                continue
+            v = int(mm.group(2), 0)
+            if 'onItems(' in vlabel:
+                a, b = divmod(v, 100)
+                n = '%s + %s' % (it[a], it[b]) if a in it and b in it else None
+            elif v < 100:
+                n = it.get(v) if 'onItem(' in vlabel else hs.get((room, v))
+            elif room is None:
+                n = None
+            else:
+                # an item used with a hotspot: item * 100 + hotspot
+                a, b = divmod(v, 100)
+                n = '%s + %s' % (it[a], hs[(room, b)]) if a in it and (room, b) in hs else None
+            if n:
+                lines[j] = lj + ' // ' + n
+    return '\n'.join(lines)
 
 
 def addr_of(tok):
