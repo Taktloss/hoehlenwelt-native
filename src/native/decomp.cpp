@@ -556,9 +556,9 @@ L_09D2:
 									c.s8(g_cursorVisible, 0);
 									ax = 0;
 									c.intRegs(0x33, r);
-									c.callFar(24, 0x3D65, Args().p(c.ds(0x2BCE)).w(0xFF88)); // SpriteSetFree
-									c.callFar(24, 0x3D65, Args().p(c.ds(0x2F45)).w(0xFF88)); // SpriteSetFree
-									c.callFar(24, 0x3D65, Args().p(c.ds(0x32BC)).w(0xFF88)); // SpriteSetFree
+									c.callFar(24, 0x3D65, Args().p(c.ds(g_heroSprites)).w(0xFF88)); // SpriteSetFree
+									c.callFar(24, 0x3D65, Args().p(c.ds(g_heroSprites + obj::SIZE)).w(0xFF88)); // SpriteSetFree
+									c.callFar(24, 0x3D65, Args().p(c.ds(g_heroSprites + 2 * obj::SIZE)).w(0xFF88)); // SpriteSetFree
 									c.callFar(24, 0x3D65, Args().p(c.ds(g_objects)).w(0xFF88)); // SpriteSetFree
 									c.callFar(24, 0x3D65, Args().p(c.ds(g_uiObjects)).w(2)); // SpriteSetFree
 									c.callFar(24, 0x3D65, Args().p(c.ds(g_uiObjects + obj::SIZE)).w(2)); // SpriteSetFree
@@ -1789,9 +1789,9 @@ void SceneLampsKey(Ctx &c) {
 	if (t4 & 0x40) {
 		c.callFar(25, 0x0C88, Args().p(c.ds(g_hero)).p(c.ss(bp - 0x37C)).w(0x377)); // SYS_Move
 		c.s8(g_flags + flag::WEARING_BREATHING_MASK, 0);
-		c.callFar(24, 0x3D65, Args().p(c.ds(0x2BCE)).w(0xFF88)); // SpriteSetFree
-		c.callFar(24, 0x3D65, Args().p(c.ds(0x2F45)).w(0xFF88)); // SpriteSetFree
-		c.callFar(24, 0x3D65, Args().p(c.ds(0x32BC)).w(0xFF88)); // SpriteSetFree
+		c.callFar(24, 0x3D65, Args().p(c.ds(g_heroSprites)).w(0xFF88)); // SpriteSetFree
+		c.callFar(24, 0x3D65, Args().p(c.ds(g_heroSprites + obj::SIZE)).w(0xFF88)); // SpriteSetFree
+		c.callFar(24, 0x3D65, Args().p(c.ds(g_heroSprites + 2 * obj::SIZE)).w(0xFF88)); // SpriteSetFree
 		c.callFar(24, 0x3D65, Args().p(c.ds(g_objects)).w(0xFF88)); // SpriteSetFree
 		ax = (uint16_t)c.callFar(22, 0x598B, Args().w(c.g8(g_flags + flag::WEARING_BREATHING_MASK))); // RegisterHeroSprites
 		c.callFar(24, 0x3CBB, Args().p(c.ds(g_hero)).w(c.rw(c.ss(bp), -0x36)).w(c.rw(c.ss(bp), -0x34)).w(c.rw(c.ss(bp), -0x30)).w(c.rw(c.ss(bp), -0x32)).w((ax & 0xFF00) | c.rb(c.ss(bp), -0x3C)).w((ax & 0xFF00) | c.rb(c.ss(bp), -0x3A)).w(c.rw(c.ss(bp), -0x2E)).w(1).w(0)); // ObjectInit
@@ -1827,9 +1827,9 @@ void SceneLampsKey(Ctx &c) {
 	if (t6 & 0x40) {
 		c.callFar(25, 0x0C88, Args().p(c.ds(g_hero)).p(c.ss(bp - 0x37C)).w(0x377)); // SYS_Move
 		c.s8(g_flags + flag::WEARING_BREATHING_MASK, 1);
-		c.callFar(24, 0x3D65, Args().p(c.ds(0x2BCE)).w(0xFF88)); // SpriteSetFree
-		c.callFar(24, 0x3D65, Args().p(c.ds(0x2F45)).w(0xFF88)); // SpriteSetFree
-		c.callFar(24, 0x3D65, Args().p(c.ds(0x32BC)).w(0xFF88)); // SpriteSetFree
+		c.callFar(24, 0x3D65, Args().p(c.ds(g_heroSprites)).w(0xFF88)); // SpriteSetFree
+		c.callFar(24, 0x3D65, Args().p(c.ds(g_heroSprites + obj::SIZE)).w(0xFF88)); // SpriteSetFree
+		c.callFar(24, 0x3D65, Args().p(c.ds(g_heroSprites + 2 * obj::SIZE)).w(0xFF88)); // SpriteSetFree
 		c.callFar(24, 0x3D65, Args().p(c.ds(g_objects)).w(0xFF88)); // SpriteSetFree
 		ax = (uint16_t)c.callFar(22, 0x598B, Args().w(c.g8(g_flags + flag::WEARING_BREATHING_MASK))); // RegisterHeroSprites
 		c.callFar(24, 0x3CBB, Args().p(c.ds(g_hero)).w(c.rw(c.ss(bp), -0x36)).w(c.rw(c.ss(bp), -0x34)).w(c.rw(c.ss(bp), -0x30)).w(c.rw(c.ss(bp), -0x32)).w((ax & 0xFF00) | c.rb(c.ss(bp), -0x3C)).w((ax & 0xFF00) | c.rb(c.ss(bp), -0x3A)).w(c.rw(c.ss(bp), -0x2E)).w(1).w(0)); // ObjectInit
@@ -3440,9 +3440,9 @@ void MapTravelToHotspot(Ctx &c) {
 		c.s8(g_labelObj + obj::LAYER, 0xFF);
 	}
 	if (c.g8(g_lowMemory)) {
-		c.callFar(24, 0x3D65, Args().p(c.ds(0x2BCE)).w(0xFF88)); // SpriteSetFree
-		c.callFar(24, 0x3D65, Args().p(c.ds(0x2F45)).w(0xFF88)); // SpriteSetFree
-		c.callFar(24, 0x3D65, Args().p(c.ds(0x32BC)).w(0xFF88)); // SpriteSetFree
+		c.callFar(24, 0x3D65, Args().p(c.ds(g_heroSprites)).w(0xFF88)); // SpriteSetFree
+		c.callFar(24, 0x3D65, Args().p(c.ds(g_heroSprites + obj::SIZE)).w(0xFF88)); // SpriteSetFree
+		c.callFar(24, 0x3D65, Args().p(c.ds(g_heroSprites + 2 * obj::SIZE)).w(0xFF88)); // SpriteSetFree
 		c.callFar(24, 0x3D65, Args().p(c.ds(g_objects)).w(0xFF88)); // SpriteSetFree
 	}
 	c.callFar(5, 0x2DB6); // CursorHide
@@ -9286,9 +9286,9 @@ void GameMenu(Ctx &c) {
 			}
 		}
 		if (c.rb(c.ss(bp), -0x7561)) {
-			c.callFar(24, 0x3D65, Args().p(c.ds(0x2BCE)).w(0xFF88)); // SpriteSetFree
-			c.callFar(24, 0x3D65, Args().p(c.ds(0x2F45)).w(0xFF88)); // SpriteSetFree
-			c.callFar(24, 0x3D65, Args().p(c.ds(0x32BC)).w(0xFF88)); // SpriteSetFree
+			c.callFar(24, 0x3D65, Args().p(c.ds(g_heroSprites)).w(0xFF88)); // SpriteSetFree
+			c.callFar(24, 0x3D65, Args().p(c.ds(g_heroSprites + obj::SIZE)).w(0xFF88)); // SpriteSetFree
+			c.callFar(24, 0x3D65, Args().p(c.ds(g_heroSprites + 2 * obj::SIZE)).w(0xFF88)); // SpriteSetFree
 			c.callFar(24, 0x3D65, Args().p(c.ds(g_objects)).w(0xFF88)); // SpriteSetFree
 			c.callFar(22, 0x598B, Args().w(c.g8(g_flags + flag::WEARING_BREATHING_MASK))); // RegisterHeroSprites
 			ax = (uint16_t)c.cpu.r[R_AX];
@@ -11454,492 +11454,492 @@ void StartDialog(Ctx &c) {
 	}
 	ax = c.argB(18);
 	if ((ax & 0xFF) == 1) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(3)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(3)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0);
 	} else if ((ax & 0xFF) == 2) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(6)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(6)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 1);
 	} else if ((ax & 0xFF) == 3) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(2)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(2)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 2);
 	} else if ((ax & 0xFF) == 5) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(4)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(4)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 3);
 	} else if ((ax & 0xFF) == 6) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x27)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x27)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 5);
 	} else if ((ax & 0xFF) == 8) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x25)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x25)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x12);
 	} else if ((ax & 0xFF) == 0xA) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x2B)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x2C)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x2B)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0xE4)).w(0x2C)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x36);
 	} else if ((ax & 0xFF) == 0xB) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(8)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(7)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(8)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0xE4)).w(7)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 4);
 	} else if ((ax & 0xFF) == 0xC) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x2B)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x2C)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x2B)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0xE4)).w(0x2C)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x35);
 	} else if ((ax & 0xFF) == 0xD) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x2D)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x2D)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x10);
 	} else if ((ax & 0xFF) == 0xE) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x2B)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x2C)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x2B)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0xE4)).w(0x2C)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0xF);
 	} else if ((ax & 0xFF) == 0xF) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x26)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x26)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0xE);
 	} else if ((ax & 0xFF) == 0x10) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x29)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x29)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0xD);
 	} else if ((ax & 0xFF) == 0x11) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x2E)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x2F)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x2E)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0xE4)).w(0x2F)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x3A);
 	} else if ((ax & 0xFF) == 0x14) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(5)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(5)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0xA);
 	} else if ((ax & 0xFF) == 0x15) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0xD)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0xD)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 9);
 	} else if ((ax & 0xFF) == 0x16) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x14)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x14)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x13);
 	} else if ((ax & 0xFF) == 0x17) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x14)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x14)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x14);
 	} else if ((ax & 0xFF) == 0x18) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x32)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x33)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x32)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0xE4)).w(0x33)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0);
 	} else if ((ax & 0xFF) == 0x19) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x33)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x32)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x33)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0xE4)).w(0x32)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x3D);
 	} else if ((ax & 0xFF) == 0x1A) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x32)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x33)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x32)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0xE4)).w(0x33)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x3E);
 	} else if ((ax & 0xFF) == 0x1B) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x33)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x32)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x33)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0xE4)).w(0x32)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x3F);
 	} else if ((ax & 0xFF) == 0x1C) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x33)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x33)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x40);
 	} else if ((ax & 0xFF) == 0x1D) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x34)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x32)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDACC)).w(0x33)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x34)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0xE4)).w(0x32)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x156)).w(0x33)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x43);
 	} else if ((ax & 0xFF) == 0x1E) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0xC)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0xC)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x15);
 	} else if ((ax & 0xFF) == 0x1F) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0xE)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0xE)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x17);
 	} else if ((ax & 0xFF) == 0x20) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x1A)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x1A)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x29);
 	} else if ((ax & 0xFF) == 0x21) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0xE)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0xE)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x21);
 	} else if ((ax & 0xFF) == 0x23) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0xE)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0xE)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x18);
 	} else if ((ax & 0xFF) == 0x24) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x13)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x13)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x22);
 	} else if ((ax & 0xFF) == 0x25) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x13)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x13)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x25);
 	} else if ((ax & 0xFF) == 0x26) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x21)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x22)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDACC)).w(0x23)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDB3E)).w(0x24)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x21)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0xE4)).w(0x22)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x156)).w(0x23)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x1C8)).w(0x24)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x31);
 	} else if ((ax & 0xFF) == 0x27) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0xF)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0xF)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x16);
 	} else if ((ax & 0xFF) == 0x28) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x16)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x16)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x24);
 	} else if ((ax & 0xFF) == 0x29) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x10)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x11)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDACC)).w(0x12)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x10)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0xE4)).w(0x11)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x156)).w(0x12)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x1C);
 	} else if ((ax & 0xFF) == 0x2A) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x10)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x11)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDACC)).w(0x12)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x10)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0xE4)).w(0x11)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x156)).w(0x12)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x1D);
 	} else if ((ax & 0xFF) == 0x2B) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x10)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x11)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDACC)).w(0x12)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x10)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0xE4)).w(0x11)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x156)).w(0x12)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x1E);
 	} else if ((ax & 0xFF) == 0x2C) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x10)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x11)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDACC)).w(0x12)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x10)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0xE4)).w(0x11)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x156)).w(0x12)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x1F);
 	} else if ((ax & 0xFF) == 0x2D) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x10)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x11)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDACC)).w(0x12)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x10)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0xE4)).w(0x11)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x156)).w(0x12)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x20);
 	} else if ((ax & 0xFF) == 0x2E) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(9)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(9)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 8);
 	} else if ((ax & 0xFF) == 0x30) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0xB)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0xB)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 7);
 	} else if ((ax & 0xFF) == 0x32) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x2E)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x2E)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x3B);
 	} else if ((ax & 0xFF) == 0x35) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x1F)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x1F)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x2F);
 	} else if ((ax & 0xFF) == 0x38) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x1D)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x1D)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x1A);
 	} else if ((ax & 0xFF) == 0x39) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x1D)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x1D)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x19);
 	} else if ((ax & 0xFF) == 0x3B) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x19)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x19)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x1B);
 	} else if ((ax & 0xFF) == 0x3C) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x1C)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x1C)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x2C);
 	} else if ((ax & 0xFF) == 0x3D) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x19)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x19)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x27);
 	} else if ((ax & 0xFF) == 0x3E) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x1B)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x1B)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x2B);
 	} else if ((ax & 0xFF) == 0x3F) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x20)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x20)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x37);
 	} else if ((ax & 0xFF) == 0x41) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x20)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x20)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x30);
 	} else if ((ax & 0xFF) == 0x42) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x1D)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x1D)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x2D);
 	} else if ((ax & 0xFF) == 0x43) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x1D)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x1D)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x2E);
 	} else if ((ax & 0xFF) == 0x45) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0xA)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0xB)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0xA)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0xE4)).w(0xB)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 6);
 	} else if ((ax & 0xFF) == 0x46) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x17)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x1E)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x17)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0xE4)).w(0x1E)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x2A);
 	} else if ((ax & 0xFF) == 0x48) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x17)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x17)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x26);
 	} else if ((ax & 0xFF) == 0x49) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x18)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x18)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x28);
 	} else if ((ax & 0xFF) == 0x4A) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x18)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x18)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x34);
 	} else if ((ax & 0xFF) == 0x4D) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x2A)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x2A)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x33);
 	} else if ((ax & 0xFF) == 0x5A) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x33)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x33)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x39);
 	} else if ((ax & 0xFF) == 0x5D) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x30)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x30)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x38);
 	} else if ((ax & 0xFF) == 0x5E) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x31)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x31)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x3C);
 	} else if ((ax & 0xFF) == 0x5F) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x33)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x32)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x33)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0xE4)).w(0x32)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x41);
 	} else if ((ax & 0xFF) == 0x60) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x35)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDA5A)).w(0x36)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xDACC)).w(0x32)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x35)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0xE4)).w(0x36)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x156)).w(0x32)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x42);
 	} else if ((ax & 0xFF) == 0x62) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x28)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x28)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 		c.s8(g_dialogRecord, 0x32);
 	} else if ((ax & 0xFF) == 0x63) {
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD976)).w(1)); // DialogActorSetup
-		c.callFar(19, 0x5D0C, Args().p(c.ds(0xD9E8)).w(0x15)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors)).w(1)); // DialogActorSetup
+		c.callFar(19, 0x5D0C, Args().p(c.ds(g_dlgActors + 0x72)).w(0x15)); // DialogActorSetup
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
@@ -13339,7 +13339,7 @@ void DialogRun(Ctx &c) {
 		c.s8(g_labelObj + obj::LAYER, 1);
 		c.s8(g_labelObj + obj::CHANGED, 1);
 	}
-	ax = c.g8(0xD9E9);
+	ax = c.g8(g_dlgActors + 0x73);
 	c.callRegs(22, 0x9926, true, r, Args().w(ax)); // RunFrame
 	ax = (uint16_t)c.callNear(19, 0x9C38, Args().w(bp)); // DialogLoadTalkSprites
 	c.callNear(19, 0x8211, Args().w((ax & 0xFF00) | c.g8(g_dialogRecord)).w(bp)); // DialogLoadHw003
@@ -14837,7 +14837,7 @@ void DialogRun010(Ctx &c) {
 		c.s8(g_labelObj + obj::LAYER, 1);
 		c.s8(g_labelObj + obj::CHANGED, 1);
 	}
-	ax = c.g8(0xD9E9);
+	ax = c.g8(g_dlgActors + 0x73);
 	c.callRegs(22, 0x9926, true, r, Args().w(ax)); // RunFrame
 	ax = (uint16_t)c.callNear(19, 0xC87D, Args().w(bp)); // DialogLoadTalkSprites010
 	c.callNear(19, 0xAEA2, Args().w((ax & 0xFF00) | c.g8(g_dialogRecord)).w(bp)); // DialogLoadHw010
@@ -18888,7 +18888,7 @@ void RunSequence(Ctx &c) {
 										} else {
 											if (c.g16(g_seqAnimRes + 2) == 0x5A1 && c.g16(g_seqAnimRes) == 0xB5F) {
 L_861D:
-												c.callFar(24, 0x3D65, Args().p(c.ds(0x2BCE)).w(0xFF88)); // SpriteSetFree
+												c.callFar(24, 0x3D65, Args().p(c.ds(g_heroSprites)).w(0xFF88)); // SpriteSetFree
 											}
 										}
 									}
@@ -19605,90 +19605,90 @@ void LoadMainHeroSprites(Ctx &c) {
 	uint16_t ax = 0, cx = 0, di = 0;
 	uint16_t es = c.cpu.s[S_ES].sel;
 	if (!c.argB(6)) {
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 0), 0);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 14480), 4);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 29516), 8);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 44471), 0xC);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 59819), 0x10);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 63438), 0x11);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 80437), 0x15);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 97025), 0x19);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 113767), 0x1D);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 130653), 0x21);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 135256), 0x22);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 152911), 0x26);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 170585), 0x2A);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 188337), 0x2E);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 206211), 0x32);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 210879), 0x33);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 227878), 0x37);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 244466), 0x3B);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 261208), 0x3F);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 278094), 0x43);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 282697), 0x44);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 297177), 0x48);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 312213), 0x4C);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 327168), 0x50);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 342516), 0x54);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 346135), 0x55);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 361945), 0x59);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 376720), 0x5D);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 391981), 0x61);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 407475), 0x65);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 411988), 0x66);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 429721), 0x6A);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 447596), 0x6E);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 465369), 0x72);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 482787), 0x76);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 487512), 0x77);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 503322), 0x7B);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 518097), 0x7F);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 533358), 0xFF83);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 548852), 0xFF87);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 0), 0);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 14480), 4);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 29516), 8);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 44471), 0xC);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 59819), 0x10);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 63438), 0x11);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 80437), 0x15);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 97025), 0x19);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 113767), 0x1D);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 130653), 0x21);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 135256), 0x22);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 152911), 0x26);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 170585), 0x2A);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 188337), 0x2E);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 206211), 0x32);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 210879), 0x33);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 227878), 0x37);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 244466), 0x3B);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 261208), 0x3F);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 278094), 0x43);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 282697), 0x44);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 297177), 0x48);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 312213), 0x4C);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 327168), 0x50);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 342516), 0x54);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 346135), 0x55);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 361945), 0x59);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 376720), 0x5D);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 391981), 0x61);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 407475), 0x65);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 411988), 0x66);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 429721), 0x6A);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 447596), 0x6E);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 465369), 0x72);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 482787), 0x76);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 487512), 0x77);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 503322), 0x7B);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 518097), 0x7F);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 533358), 0xFF83);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 548852), 0xFF87);
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 	} else {
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 553365), 0);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 567869), 4);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 582929), 8);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 597908), 0xC);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 613280), 0x10);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 616905), 0x11);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 633901), 0x15);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 650489), 0x19);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 667231), 0x1D);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 684117), 0x21);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 688720), 0x22);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 706375), 0x26);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 724049), 0x2A);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 741801), 0x2E);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 759675), 0x32);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 764331), 0x33);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 781327), 0x37);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 797915), 0x3B);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 814657), 0x3F);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 831543), 0x43);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 836146), 0x44);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 850650), 0x48);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 865710), 0x4C);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 880689), 0x50);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 896061), 0x54);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 899686), 0x55);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 915524), 0x59);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 930327), 0x5D);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 945616), 0x61);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 961138), 0x65);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 411988), 0x66);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 429721), 0x6A);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 447596), 0x6E);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 465369), 0x72);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 482787), 0x76);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 965658), 0x77);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 981496), 0x7B);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 996299), 0x7F);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 1011588), 0xFF83);
-		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 1027110), 0xFF87);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 553365), 0);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 567869), 4);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 582929), 8);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 597908), 0xC);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 613280), 0x10);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 616905), 0x11);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 633901), 0x15);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 650489), 0x19);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 667231), 0x1D);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 684117), 0x21);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 688720), 0x22);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 706375), 0x26);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 724049), 0x2A);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 741801), 0x2E);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 759675), 0x32);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 764331), 0x33);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 781327), 0x37);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 797915), 0x3B);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 814657), 0x3F);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 831543), 0x43);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 836146), 0x44);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 850650), 0x48);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 865710), 0x4C);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 880689), 0x50);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 896061), 0x54);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 899686), 0x55);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 915524), 0x59);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 930327), 0x5D);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 945616), 0x61);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 961138), 0x65);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 411988), 0x66);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 429721), 0x6A);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 447596), 0x6E);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 465369), 0x72);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 482787), 0x76);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 965658), 0x77);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 981496), 0x7B);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 996299), 0x7F);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 1011588), 0xFF83);
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, 1027110), 0xFF87);
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
@@ -26135,86 +26135,86 @@ void ObjectSetAnimModeA(Ctx &c) {
 void ObjectSetRandomSequence(Ctx &c) {
 	uint16_t ax = 0;
 	uint16_t es = c.cpu.s[S_ES].sel;
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x24A0, c.argB(170));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x249F, c.argB(168));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x249E, c.argB(166));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x249D, c.argB(164));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x249C, c.argB(162));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x249B, c.argB(160));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x249A, c.argB(158));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2499, c.argB(156));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2498, c.argB(154));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2497, c.argB(152));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2496, c.argB(150));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2495, c.argB(148));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2494, c.argB(146));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2493, c.argB(144));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2492, c.argB(142));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2491, c.argB(140));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2490, c.argB(138));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x248F, c.argB(136));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x248E, c.argB(134));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x248D, c.argB(132));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x248C, c.argB(130));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x248B, c.argB(128));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x248A, c.argB(126));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2489, c.argB(124));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2488, c.argB(122));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2487, c.argB(120));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2486, c.argB(118));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2485, c.argB(116));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2484, c.argB(114));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2483, c.argB(112));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2482, c.argB(110));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2481, c.argB(108));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2480, c.argB(106));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x247F, c.argB(104));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x247E, c.argB(102));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x247D, c.argB(100));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x247C, c.argB(98));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x247B, c.argB(96));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x247A, c.argB(94));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2479, c.argB(92));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2478, c.argB(90));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2477, c.argB(88));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2476, c.argB(86));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2475, c.argB(84));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2474, c.argB(82));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2473, c.argB(80));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2472, c.argB(78));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2471, c.argB(76));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2470, c.argB(74));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x246F, c.argB(72));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x246E, c.argB(70));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x246D, c.argB(68));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x246C, c.argB(66));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x246B, c.argB(64));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x246A, c.argB(62));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2469, c.argB(60));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2468, c.argB(58));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2467, c.argB(56));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2466, c.argB(54));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2465, c.argB(52));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2464, c.argB(50));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2463, c.argB(48));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2462, c.argB(46));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2461, c.argB(44));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2460, c.argB(42));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x245F, c.argB(40));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x245E, c.argB(38));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x245D, c.argB(36));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x245C, c.argB(34));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x245B, c.argB(32));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x245A, c.argB(30));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2459, c.argB(28));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2458, c.argB(26));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2457, c.argB(24));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2456, c.argB(22));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2455, c.argB(20));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2454, c.argB(18));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2453, c.argB(16));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2452, c.argB(14));
-	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) - 0x2451, c.argB(12));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x1EA, c.argB(170));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x1EB, c.argB(168));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x1EC, c.argB(166));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x1ED, c.argB(164));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x1EE, c.argB(162));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x1EF, c.argB(160));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x1F0, c.argB(158));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x1F1, c.argB(156));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x1F2, c.argB(154));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x1F3, c.argB(152));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x1F4, c.argB(150));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x1F5, c.argB(148));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x1F6, c.argB(146));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x1F7, c.argB(144));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x1F8, c.argB(142));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x1F9, c.argB(140));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x1FA, c.argB(138));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x1FB, c.argB(136));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x1FC, c.argB(134));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x1FD, c.argB(132));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x1FE, c.argB(130));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x1FF, c.argB(128));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x200, c.argB(126));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x201, c.argB(124));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x202, c.argB(122));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x203, c.argB(120));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x204, c.argB(118));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x205, c.argB(116));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x206, c.argB(114));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x207, c.argB(112));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x208, c.argB(110));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x209, c.argB(108));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x20A, c.argB(106));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x20B, c.argB(104));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x20C, c.argB(102));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x20D, c.argB(100));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x20E, c.argB(98));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x20F, c.argB(96));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x210, c.argB(94));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x211, c.argB(92));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x212, c.argB(90));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x213, c.argB(88));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x214, c.argB(86));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x215, c.argB(84));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x216, c.argB(82));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x217, c.argB(80));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x218, c.argB(78));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x219, c.argB(76));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x21A, c.argB(74));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x21B, c.argB(72));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x21C, c.argB(70));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x21D, c.argB(68));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x21E, c.argB(66));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x21F, c.argB(64));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x220, c.argB(62));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x221, c.argB(60));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x222, c.argB(58));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x223, c.argB(56));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x224, c.argB(54));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x225, c.argB(52));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x226, c.argB(50));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x227, c.argB(48));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x228, c.argB(46));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x229, c.argB(44));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x22A, c.argB(42));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x22B, c.argB(40));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x22C, c.argB(38));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x22D, c.argB(36));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x22E, c.argB(34));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x22F, c.argB(32));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x230, c.argB(30));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x231, c.argB(28));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x232, c.argB(26));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x233, c.argB(24));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x234, c.argB(22));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x235, c.argB(20));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x236, c.argB(18));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x237, c.argB(16));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x238, c.argB(14));
+	c.s8((uint16_t)((unsigned)c.argB(174) * 0x50) + g_dlgActors + 0x239, c.argB(12));
 	es = c.argW(10);
 	c.wb(P(es, c.argW(8)), 3, 0x11);
 	c.ww(P(es, c.argW(8)), 0x350, c.argW(172));

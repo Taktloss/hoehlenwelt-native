@@ -7,6 +7,7 @@
 #include "globals.h"
 #include "items.h"
 #include "native.h"
+#include "game.h"
 #include "rooms.h"
 #include "verbs.h"
 
@@ -90,25 +91,25 @@ void Room0EActionUnitInit(Ctx &c) {
 void Room20aObjects(Ctx &c) {
 	constexpr int SEG = 11;
 	if (c.argB(6)) {
-		spriteSetLoad(c, c.ds(0x440F), resource(1, 3170873), 0x0);
-		spriteSetLoad(c, c.ds(0x4786), resource(1, 3171672), 0x0);
-		spriteSetLoad(c, c.ds(0x4AFD), resource(1, 3173992), 0x0);
+		spriteSetLoad(c, c.ds(g_objects + 4 * obj::SIZE), resource(1, 3170873), 0x0);
+		spriteSetLoad(c, c.ds(g_objects + 5 * obj::SIZE), resource(1, 3171672), 0x0);
+		spriteSetLoad(c, c.ds(g_objects + 6 * obj::SIZE), resource(1, 3173992), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
 			if (c.g8(g_prevRoom) == room::R20_SEKAMIDOOR) {
-				objectInit(c, c.ds(0x3D21), {0xAB, 0x165}, 0x1451F, 0x55, 0x2, 0x4, 0x1, 0x0);
+				objectInit(c, c.ds(g_hero), {0xAB, 0x165}, 0x1451F, 0x55, 0x2, 0x4, 0x1, 0x0);
 				seqSetup1(c, {0x7C, 0xA8}, resource(11, 4652467), 0x7, 0x0, 0x1, {0x9C, 0xE4}, 0x9, resource(1, 3348207), 0x0, 0x0, 0x0, 0x1);
 				seqHeroExit(c, {0x0, 0x0}, 0x0, {0xB1, 0x164}, 0x77, 0x1);
 				startDialog(c, dlg::DRAKKEN_AMBUSH, 0x3, 0x1, 0x0, 0x0, 0x0, 0x0);
 			}
 		}
-		objectInit(c, c.ds(0x440F), {0x155, 0x105}, 0x0, 0x1, 0x9, 0x4, 0x0, 0x1);
-		objectInit(c, c.ds(0x4786), {0xED, 0xFF}, 0x0, 0x1, 0x9, 0x4, 0x0, 0x0);
-		objectInit(c, c.ds(0x4AFD), {0xBE, 0xE5}, 0x0, 0x1, 0x9, 0x4, 0x0, 0x0);
-		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4786)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4AFD)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
+		objectInit(c, c.ds(g_objects + 4 * obj::SIZE), {0x155, 0x105}, 0x0, 0x1, 0x9, 0x4, 0x0, 0x1);
+		objectInit(c, c.ds(g_objects + 5 * obj::SIZE), {0xED, 0xFF}, 0x0, 0x1, 0x9, 0x4, 0x0, 0x0);
+		objectInit(c, c.ds(g_objects + 6 * obj::SIZE), {0xBE, 0xE5}, 0x0, 0x1, 0x9, 0x4, 0x0, 0x0);
+		c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
+		c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
+		c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 		c.s8(g_objects + 0xDDE, 255);
 		c.s8(g_objects + 0x1155, 255);
 		c.s8(g_objects + 0x14CC, 255);
@@ -190,20 +191,20 @@ void Room2ActionUnitInit(Ctx &c) {
 void Room3DObjects(Ctx &c) {
 	constexpr int SEG = 12;
 	if (c.argB(6)) {
-		spriteSetLoad(c, c.ds(0x440F), resource(1, 1971626), 0x0);
+		spriteSetLoad(c, c.ds(g_objects + 4 * obj::SIZE), resource(1, 1971626), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R16_BARRACKS_YARD) {
-				objectInit(c, c.ds(0x3D21), {0x27F, 0x14D}, 0x1451F, 0x55, 0x4, 0x4, 0x1, 0x0);
+				objectInit(c, c.ds(g_hero), {0x27F, 0x14D}, 0x1451F, 0x55, 0x4, 0x4, 0x1, 0x0);
 				c.callFar(22, 0x737B, Args().w(0x25A).w(0x14D).w(0x55)); // SetHeroEntryWalk
 			} else {
-				objectInit(c, c.ds(0x3D21), {0x27F, 0x14D}, 0x1451F, 0x55, 0x4, 0x4, 0x1, 0x0);
+				objectInit(c, c.ds(g_hero), {0x27F, 0x14D}, 0x1451F, 0x55, 0x4, 0x4, 0x1, 0x0);
 				c.callFar(22, 0x737B, Args().w(0x25A).w(0x14D).w(0x55)); // SetHeroEntryWalk
 			}
 		}
-		objectInit(c, c.ds(0x440F), {0x1EF, 0xB9}, 0x0, 0x1, 0x9, 0x4, 0x1, 0x1);
-		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
+		objectInit(c, c.ds(g_objects + 4 * obj::SIZE), {0x1EF, 0xB9}, 0x0, 0x1, 0x9, 0x4, 0x1, 0x1);
+		c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 		c.s8(g_firstRoom, 1);
 		if (c.g8(g_musicType) != 1) {
 			if (c.g8(g_musicType) != 3) {
@@ -246,18 +247,18 @@ void Room3DObjects(Ctx &c) {
 void Room0AbObjects(Ctx &c) {
 	constexpr int SEG = 12;
 	if (c.argB(6)) {
-		spriteSetLoad(c, c.ds(0x440F), resource(1, 1966044), 0x0);
+		spriteSetLoad(c, c.ds(g_objects + 4 * obj::SIZE), resource(1, 1966044), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R1A_WAHRINGEN_GATE) {
-				objectInit(c, c.ds(0x3D21), {0x52, 0x129}, 0x1451F, 0x33, 0x4, 0x4, 0x1, 0x0);
+				objectInit(c, c.ds(g_hero), {0x52, 0x129}, 0x1451F, 0x33, 0x4, 0x4, 0x1, 0x0);
 			} else {
-				objectInit(c, c.ds(0x3D21), {0x52, 0x131}, 0x1451F, 0x33, 0x4, 0x4, 0x1, 0x0);
+				objectInit(c, c.ds(g_hero), {0x52, 0x131}, 0x1451F, 0x33, 0x4, 0x4, 0x1, 0x0);
 			}
 		}
-		objectInit(c, c.ds(0x440F), {0x16D, 0xF8}, 0x0, 0x1, 0x9, 0x4, 0x1, 0x1);
-		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
+		objectInit(c, c.ds(g_objects + 4 * obj::SIZE), {0x16D, 0xF8}, 0x0, 0x1, 0x9, 0x4, 0x1, 0x1);
+		c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 		c.s8(g_firstRoom, 1);
 		if (c.g8(g_musicType) != 1) {
 			if (c.g8(g_musicType) != 3) {
@@ -305,28 +306,28 @@ void Room0AbObjects(Ctx &c) {
 void Room01Objects(Ctx &c) {
 	constexpr int SEG = 20;
 	if (c.argB(6)) {
-		spriteSetLoad(c, c.ds(0x440F), resource(1, 156761), 0x0);
-		spriteSetLoad(c, c.ds(0x4786), resource(1, 158349), 0x0);
-		spriteSetLoad(c, c.ds(0x4AFD), resource(1, 164977), 0x0);
-		spriteSetLoad(c, c.ds(0x4E74), resource(1, 156601), 0x0);
+		spriteSetLoad(c, c.ds(g_objects + 4 * obj::SIZE), resource(1, 156761), 0x0);
+		spriteSetLoad(c, c.ds(g_objects + 5 * obj::SIZE), resource(1, 158349), 0x0);
+		spriteSetLoad(c, c.ds(g_objects + 6 * obj::SIZE), resource(1, 164977), 0x0);
+		spriteSetLoad(c, c.ds(g_objects + 7 * obj::SIZE), resource(1, 156601), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
 			if (c.g8(g_prevRoom) != 255) {
-				objectInit(c, c.ds(0x3D21), {0x6C, 0xF4}, 0x1451F, 0x22, 0x4, 0x4, 0x1, 0x0);
+				objectInit(c, c.ds(g_hero), {0x6C, 0xF4}, 0x1451F, 0x22, 0x4, 0x4, 0x1, 0x0);
 			} else {
-				objectInit(c, c.ds(0x3D21), {0x6C, 0xF4}, 0x1451F, 0x22, 0x4, 0x4, 0x1, 0x0);
+				objectInit(c, c.ds(g_hero), {0x6C, 0xF4}, 0x1451F, 0x22, 0x4, 0x4, 0x1, 0x0);
 				c.s8(g_firstRoom, 1);
 			}
 		}
-		objectInit(c, c.ds(0x440F), {0x1BC, 0xDD}, 0x0, 0x1, 0x9, 0x4, 0x0, 0x1);
-		objectInit(c, c.ds(0x4786), {0x1FD, 0xC1}, 0x0, 0x1, 0x9, 0x4, 0x0, 0x1);
-		objectInit(c, c.ds(0x4AFD), {0x19B, 0xB8}, 0x0, 0x1, 0x9, 0x4, 0x0, 0x1);
-		objectInit(c, c.ds(0x4E74), {0x1D3, 0xCF}, 0x0, 0x1, 0x9, 0x4, 0x0, 0x1);
-		c.callFar(24, 0x4D6B, Args().p(c.ds(0x440F)).w(0x3).w(0x3)); // ObjectSetAnimMode8
-		c.callFar(24, 0x4D6B, Args().p(c.ds(0x4786)).w(0x3).w(0x3)); // ObjectSetAnimMode8
-		c.callFar(24, 0x4D6B, Args().p(c.ds(0x4AFD)).w(0x3).w(0x3)); // ObjectSetAnimMode8
-		c.callFar(24, 0x4D6B, Args().p(c.ds(0x4E74)).w(0x1).w(0x3)); // ObjectSetAnimMode8
+		objectInit(c, c.ds(g_objects + 4 * obj::SIZE), {0x1BC, 0xDD}, 0x0, 0x1, 0x9, 0x4, 0x0, 0x1);
+		objectInit(c, c.ds(g_objects + 5 * obj::SIZE), {0x1FD, 0xC1}, 0x0, 0x1, 0x9, 0x4, 0x0, 0x1);
+		objectInit(c, c.ds(g_objects + 6 * obj::SIZE), {0x19B, 0xB8}, 0x0, 0x1, 0x9, 0x4, 0x0, 0x1);
+		objectInit(c, c.ds(g_objects + 7 * obj::SIZE), {0x1D3, 0xCF}, 0x0, 0x1, 0x9, 0x4, 0x0, 0x1);
+		c.callFar(24, 0x4D6B, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x3).w(0x3)); // ObjectSetAnimMode8
+		c.callFar(24, 0x4D6B, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x3).w(0x3)); // ObjectSetAnimMode8
+		c.callFar(24, 0x4D6B, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0x3).w(0x3)); // ObjectSetAnimMode8
+		c.callFar(24, 0x4D6B, Args().p(c.ds(g_objects + 7 * obj::SIZE)).w(0x1).w(0x3)); // ObjectSetAnimMode8
 		if (c.g8(g_firstRoom)) {
 			if (c.g8(g_musicType) != 1) {
 				if (c.g8(g_musicType) != 3) {
@@ -1046,42 +1047,42 @@ void InitTables(Ctx &c) {
 	c.s16(g_walkSpeeds + 0x8A, 0x337F);
 	c.s16(g_walkSpeeds + 0x8C, 0x3333);
 	c.s16(g_walkSpeeds + 0x8E, 0x3333);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1066)).p(c.ds(0xE1CA)).w(0x14)); // SYS_StrStore "Untersuche "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1072)).p(c.ds(0xE1DF)).w(0x14)); // SYS_StrStore "Benutze "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x107B)).p(c.ds(0xE1F4)).w(0x14)); // SYS_StrStore "Sprich mit "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1087)).p(c.ds(0xE209)).w(0x14)); // SYS_StrStore "Nimm "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1072)).p(c.ds(0xE21E)).w(0x14)); // SYS_StrStore "Benutze "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x108D)).p(c.ds(0xE233)).w(0x14)); // SYS_StrStore "Drehe "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1094)).p(c.ds(0xE248)).w(0x14)); // SYS_StrStore "Drücke "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x109C)).p(c.ds(0xE25D)).w(0x14)); // SYS_StrStore "Grabe "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x10A3)).p(c.ds(0xE272)).w(0x14)); // SYS_StrStore "Klopfe "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x10AB)).p(c.ds(0xE287)).w(0x14)); // SYS_StrStore "Schlage ein "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x10B8)).p(c.ds(0xE29C)).w(0x14)); // SYS_StrStore "Schiebe "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x10C1)).p(c.ds(0xE2B1)).w(0x14)); // SYS_StrStore "Schließe "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x10CB)).p(c.ds(0xE2C6)).w(0x14)); // SYS_StrStore "Starte "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x10D3)).p(c.ds(0xE2DB)).w(0x14)); // SYS_StrStore "Stecke "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x10DB)).p(c.ds(0xE2F0)).w(0x14)); // SYS_StrStore "Steig ins "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x10E6)).p(c.ds(0xE305)).w(0x14)); // SYS_StrStore "Verschiebe "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x10F2)).p(c.ds(0xE31A)).w(0x14)); // SYS_StrStore "Wirf "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x10F8)).p(c.ds(0xE32F)).w(0x14)); // SYS_StrStore "Öffne "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x10FF)).p(c.ds(0xE344)).w(0x14)); // SYS_StrStore "Ziehe "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1106)).p(c.ds(0xE359)).w(0x14)); // SYS_StrStore "Fülle "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x109C)).p(c.ds(0xE36E)).w(0x14)); // SYS_StrStore "Grabe "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x110D)).p(c.ds(0xE383)).w(0x14)); // SYS_StrStore "Haue "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1113)).p(c.ds(0xE398)).w(0x14)); // SYS_StrStore "Ignoriere "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x111E)).p(c.ds(0xE3AD)).w(0x14)); // SYS_StrStore "Iß "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1122)).p(c.ds(0xE3C2)).w(0x14)); // SYS_StrStore "Leere "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1129)).p(c.ds(0xE3D7)).w(0x14)); // SYS_StrStore "Rieche "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1131)).p(c.ds(0xE3EC)).w(0x14)); // SYS_StrStore "Schmiere "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x113B)).p(c.ds(0xE401)).w(0x14)); // SYS_StrStore "Zerstöre "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1145)).p(c.ds(0xE416)).w(0x14)); // SYS_StrStore "Vernichte "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1150)).p(c.ds(0xE42B)).w(0x14)); // SYS_StrStore "Reiße "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x10A3)).p(c.ds(0xE440)).w(0x14)); // SYS_StrStore "Klopfe "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1157)).p(c.ds(0xE455)).w(0x14)); // SYS_StrStore "Verhaue "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1160)).p(c.ds(0xE46A)).w(0x14)); // SYS_StrStore "Steig auf "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x116B)).p(c.ds(0xE47F)).w(0x14)); // SYS_StrStore "Tauche in "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1176)).p(c.ds(0xE494)).w(0x14)); // SYS_StrStore "Zerlege "
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x117F)).p(c.ds(0xC428)).w(0x14)); // SYS_StrStore " "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1066)).p(c.ds(g_verbNames)).w(0x14)); // SYS_StrStore "Untersuche "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1072)).p(c.ds(g_verbNames + 0x15)).w(0x14)); // SYS_StrStore "Benutze "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x107B)).p(c.ds(g_verbNames + 0x2A)).w(0x14)); // SYS_StrStore "Sprich mit "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1087)).p(c.ds(g_verbNames + 0x3F)).w(0x14)); // SYS_StrStore "Nimm "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1072)).p(c.ds(g_verbNames + 0x54)).w(0x14)); // SYS_StrStore "Benutze "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x108D)).p(c.ds(g_verbNames + 0x69)).w(0x14)); // SYS_StrStore "Drehe "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1094)).p(c.ds(g_verbNames + 0x7E)).w(0x14)); // SYS_StrStore "Drücke "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x109C)).p(c.ds(g_verbNames + 0x93)).w(0x14)); // SYS_StrStore "Grabe "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x10A3)).p(c.ds(g_verbNames + 0xA8)).w(0x14)); // SYS_StrStore "Klopfe "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x10AB)).p(c.ds(g_verbNames + 0xBD)).w(0x14)); // SYS_StrStore "Schlage ein "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x10B8)).p(c.ds(g_verbNames + 0xD2)).w(0x14)); // SYS_StrStore "Schiebe "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x10C1)).p(c.ds(g_verbNames + 0xE7)).w(0x14)); // SYS_StrStore "Schließe "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x10CB)).p(c.ds(g_verbNames + 0xFC)).w(0x14)); // SYS_StrStore "Starte "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x10D3)).p(c.ds(g_verbNames + 0x111)).w(0x14)); // SYS_StrStore "Stecke "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x10DB)).p(c.ds(g_verbNames + 0x126)).w(0x14)); // SYS_StrStore "Steig ins "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x10E6)).p(c.ds(g_verbNames + 0x13B)).w(0x14)); // SYS_StrStore "Verschiebe "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x10F2)).p(c.ds(g_verbNames + 0x150)).w(0x14)); // SYS_StrStore "Wirf "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x10F8)).p(c.ds(g_verbNames + 0x165)).w(0x14)); // SYS_StrStore "Öffne "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x10FF)).p(c.ds(g_verbNames + 0x17A)).w(0x14)); // SYS_StrStore "Ziehe "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1106)).p(c.ds(g_verbNames + 0x18F)).w(0x14)); // SYS_StrStore "Fülle "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x109C)).p(c.ds(g_verbNames + 0x1A4)).w(0x14)); // SYS_StrStore "Grabe "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x110D)).p(c.ds(g_verbNames + 0x1B9)).w(0x14)); // SYS_StrStore "Haue "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1113)).p(c.ds(g_verbNames + 0x1CE)).w(0x14)); // SYS_StrStore "Ignoriere "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x111E)).p(c.ds(g_verbNames + 0x1E3)).w(0x14)); // SYS_StrStore "Iß "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1122)).p(c.ds(g_verbNames + 0x1F8)).w(0x14)); // SYS_StrStore "Leere "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1129)).p(c.ds(g_verbNames + 0x20D)).w(0x14)); // SYS_StrStore "Rieche "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1131)).p(c.ds(g_verbNames + 0x222)).w(0x14)); // SYS_StrStore "Schmiere "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x113B)).p(c.ds(g_verbNames + 0x237)).w(0x14)); // SYS_StrStore "Zerstöre "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1145)).p(c.ds(g_verbNames + 0x24C)).w(0x14)); // SYS_StrStore "Vernichte "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1150)).p(c.ds(g_verbNames + 0x261)).w(0x14)); // SYS_StrStore "Reiße "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x10A3)).p(c.ds(g_verbNames + 0x276)).w(0x14)); // SYS_StrStore "Klopfe "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1157)).p(c.ds(g_verbNames + 0x28B)).w(0x14)); // SYS_StrStore "Verhaue "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1160)).p(c.ds(g_verbNames + 0x2A0)).w(0x14)); // SYS_StrStore "Steig auf "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x116B)).p(c.ds(g_verbNames + 0x2B5)).w(0x14)); // SYS_StrStore "Tauche in "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1176)).p(c.ds(g_verbNames + 0x2CA)).w(0x14)); // SYS_StrStore "Zerlege "
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x117F)).p(c.ds(g_itemNames)).w(0x14)); // SYS_StrStore " "
 	c.s8(g_itemNames + 0x15, 1);
 	c.s8(g_itemNames + 0x16, 0);
 	c.s8(g_itemNames + 0x1B, 0);
@@ -1098,7 +1099,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x22, 0);
 	c.s8(g_itemNames + 0x23, 0);
 	c.s8(g_itemNames + 0x24, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1181)).p(c.ds(0xC451)).w(0x14)); // SYS_StrStore "Masterkey"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1181)).p(c.ds(g_itemNames + 0x29)).w(0x14)); // SYS_StrStore "Masterkey"
 	c.s8(g_itemNames + 0x3E, 1);
 	c.s8(g_itemNames + 0x3F, 1);
 	c.s8(g_itemNames + 0x44, 0);
@@ -1115,7 +1116,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x4B, 0);
 	c.s8(g_itemNames + 0x4C, 0);
 	c.s8(g_itemNames + 0x4D, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x118B)).p(c.ds(0xC47A)).w(0x14)); // SYS_StrStore "Sauerstoffpatrone"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x118B)).p(c.ds(g_itemNames + 0x52)).w(0x14)); // SYS_StrStore "Sauerstoffpatrone"
 	c.s8(g_itemNames + 0x67, 1);
 	c.s8(g_itemNames + 0x68, 1);
 	c.s8(g_itemNames + 0x6D, 0);
@@ -1132,7 +1133,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x74, 0);
 	c.s8(g_itemNames + 0x75, 0);
 	c.s8(g_itemNames + 0x76, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x119D)).p(c.ds(0xC4A3)).w(0x14)); // SYS_StrStore "Atemmaske"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x119D)).p(c.ds(g_itemNames + 0x7B)).w(0x14)); // SYS_StrStore "Atemmaske"
 	c.s8(g_itemNames + 0x90, 1);
 	c.s8(g_itemNames + 0x91, 1);
 	c.s8(g_itemNames + 0x96, 0);
@@ -1149,7 +1150,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x9D, 0);
 	c.s8(g_itemNames + 0x9E, 0);
 	c.s8(g_itemNames + 0x9F, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11A7)).p(c.ds(0xC4CC)).w(0x14)); // SYS_StrStore "Kasten"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11A7)).p(c.ds(g_itemNames + 0xA4)).w(0x14)); // SYS_StrStore "Kasten"
 	c.s8(g_itemNames + 0xB9, 1);
 	c.s8(g_itemNames + 0xBA, 1);
 	c.s8(g_itemNames + 0xBF, 0);
@@ -1166,7 +1167,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0xC6, 0);
 	c.s8(g_itemNames + 0xC7, 0);
 	c.s8(g_itemNames + 0xC8, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11AE)).p(c.ds(0xC4F5)).w(0x14)); // SYS_StrStore "Batterie"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11AE)).p(c.ds(g_itemNames + 0xCD)).w(0x14)); // SYS_StrStore "Batterie"
 	c.s8(g_itemNames + 0xE2, 1);
 	c.s8(g_itemNames + 0xE3, 1);
 	c.s8(g_itemNames + 0xE8, 0);
@@ -1183,7 +1184,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0xEF, 0);
 	c.s8(g_itemNames + 0xF0, 0);
 	c.s8(g_itemNames + 0xF1, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11B7)).p(c.ds(0xC51E)).w(0x14)); // SYS_StrStore "Klotz"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11B7)).p(c.ds(g_itemNames + 0xF6)).w(0x14)); // SYS_StrStore "Klotz"
 	c.s8(g_itemNames + 0x10B, 1);
 	c.s8(g_itemNames + 0x10C, 1);
 	c.s8(g_itemNames + 0x111, 0);
@@ -1200,7 +1201,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x118, 0);
 	c.s8(g_itemNames + 0x119, 0);
 	c.s8(g_itemNames + 0x11A, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11BD)).p(c.ds(0xC547)).w(0x14)); // SYS_StrStore "Blume"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11BD)).p(c.ds(g_itemNames + 0x11F)).w(0x14)); // SYS_StrStore "Blume"
 	c.s8(g_itemNames + 0x134, 1);
 	c.s8(g_itemNames + 0x135, 1);
 	c.s8(g_itemNames + 0x13A, 0);
@@ -1217,7 +1218,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x141, 0);
 	c.s8(g_itemNames + 0x142, 0);
 	c.s8(g_itemNames + 0x143, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11C3)).p(c.ds(0xC570)).w(0x14)); // SYS_StrStore "Latte"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11C3)).p(c.ds(g_itemNames + 0x148)).w(0x14)); // SYS_StrStore "Latte"
 	c.s8(g_itemNames + 0x15D, 1);
 	c.s8(g_itemNames + 0x15E, 1);
 	c.s8(g_itemNames + 0x163, 0);
@@ -1234,7 +1235,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x16A, 0);
 	c.s8(g_itemNames + 0x16B, 0);
 	c.s8(g_itemNames + 0x16C, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11C9)).p(c.ds(0xC599)).w(0x14)); // SYS_StrStore "Blechnapf"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11C9)).p(c.ds(g_itemNames + 0x171)).w(0x14)); // SYS_StrStore "Blechnapf"
 	c.s8(g_itemNames + 0x186, 1);
 	c.s8(g_itemNames + 0x187, 1);
 	c.s8(g_itemNames + 0x18C, 0);
@@ -1251,7 +1252,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x193, 0);
 	c.s8(g_itemNames + 0x194, 0);
 	c.s8(g_itemNames + 0x195, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11D3)).p(c.ds(0xC5C2)).w(0x14)); // SYS_StrStore "Hauptschlüssel"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11D3)).p(c.ds(g_itemNames + 0x19A)).w(0x14)); // SYS_StrStore "Hauptschlüssel"
 	c.s8(g_itemNames + 0x1AF, 1);
 	c.s8(g_itemNames + 0x1B0, 1);
 	c.s8(g_itemNames + 0x1B5, 0);
@@ -1268,7 +1269,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x1BC, 0);
 	c.s8(g_itemNames + 0x1BD, 0);
 	c.s8(g_itemNames + 0x1BE, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x119D)).p(c.ds(0xC5EB)).w(0x14)); // SYS_StrStore "Atemmaske"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x119D)).p(c.ds(g_itemNames + 0x1C3)).w(0x14)); // SYS_StrStore "Atemmaske"
 	c.s8(g_itemNames + 0x1D8, 1);
 	c.s8(g_itemNames + 0x1D9, 1);
 	c.s8(g_itemNames + 0x1DE, 0);
@@ -1285,7 +1286,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x1E5, 0);
 	c.s8(g_itemNames + 0x1E6, 0);
 	c.s8(g_itemNames + 0x1E7, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11C9)).p(c.ds(0xC614)).w(0x14)); // SYS_StrStore "Blechnapf"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11C9)).p(c.ds(g_itemNames + 0x1EC)).w(0x14)); // SYS_StrStore "Blechnapf"
 	c.s8(g_itemNames + 0x201, 1);
 	c.s8(g_itemNames + 0x202, 1);
 	c.s8(g_itemNames + 0x207, 0);
@@ -1302,7 +1303,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x20E, 0);
 	c.s8(g_itemNames + 0x20F, 0);
 	c.s8(g_itemNames + 0x210, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11E2)).p(c.ds(0xC63D)).w(0x14)); // SYS_StrStore "Brei"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11E2)).p(c.ds(g_itemNames + 0x215)).w(0x14)); // SYS_StrStore "Brei"
 	c.s8(g_itemNames + 0x22A, 1);
 	c.s8(g_itemNames + 0x22B, 1);
 	c.s8(g_itemNames + 0x230, 0);
@@ -1319,7 +1320,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x237, 0);
 	c.s8(g_itemNames + 0x238, 0);
 	c.s8(g_itemNames + 0x239, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11E7)).p(c.ds(0xC666)).w(0x14)); // SYS_StrStore "Löffel"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11E7)).p(c.ds(g_itemNames + 0x23E)).w(0x14)); // SYS_StrStore "Löffel"
 	c.s8(g_itemNames + 0x253, 1);
 	c.s8(g_itemNames + 0x254, 1);
 	c.s8(g_itemNames + 0x259, 0);
@@ -1336,7 +1337,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x260, 0);
 	c.s8(g_itemNames + 0x261, 0);
 	c.s8(g_itemNames + 0x262, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11EE)).p(c.ds(0xC68F)).w(0x14)); // SYS_StrStore "Buch"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11EE)).p(c.ds(g_itemNames + 0x267)).w(0x14)); // SYS_StrStore "Buch"
 	c.s8(g_itemNames + 0x27C, 1);
 	c.s8(g_itemNames + 0x27D, 1);
 	c.s8(g_itemNames + 0x282, 0);
@@ -1353,7 +1354,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x289, 0);
 	c.s8(g_itemNames + 0x28A, 0);
 	c.s8(g_itemNames + 0x28B, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11F3)).p(c.ds(0xC6B8)).w(0x14)); // SYS_StrStore "Breilatte"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11F3)).p(c.ds(g_itemNames + 0x290)).w(0x14)); // SYS_StrStore "Breilatte"
 	c.s8(g_itemNames + 0x2A5, 1);
 	c.s8(g_itemNames + 0x2A6, 1);
 	c.s8(g_itemNames + 0x2AB, 0);
@@ -1370,7 +1371,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x2B2, 0);
 	c.s8(g_itemNames + 0x2B3, 0);
 	c.s8(g_itemNames + 0x2B4, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11FD)).p(c.ds(0xC6E1)).w(0x14)); // SYS_StrStore "Passierschein"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x11FD)).p(c.ds(g_itemNames + 0x2B9)).w(0x14)); // SYS_StrStore "Passierschein"
 	c.s8(g_itemNames + 0x2CE, 1);
 	c.s8(g_itemNames + 0x2CF, 1);
 	c.s8(g_itemNames + 0x2D4, 0);
@@ -1387,7 +1388,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x2DB, 0);
 	c.s8(g_itemNames + 0x2DC, 0);
 	c.s8(g_itemNames + 0x2DD, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x120B)).p(c.ds(0xC70A)).w(0x14)); // SYS_StrStore "Polizeiabzeichen"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x120B)).p(c.ds(g_itemNames + 0x2E2)).w(0x14)); // SYS_StrStore "Polizeiabzeichen"
 	c.s8(g_itemNames + 0x2F7, 1);
 	c.s8(g_itemNames + 0x2F8, 1);
 	c.s8(g_itemNames + 0x2FD, 0);
@@ -1404,7 +1405,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x304, 0);
 	c.s8(g_itemNames + 0x305, 0);
 	c.s8(g_itemNames + 0x306, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x121C)).p(c.ds(0xC733)).w(0x14)); // SYS_StrStore "Golaanuß"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x121C)).p(c.ds(g_itemNames + 0x30B)).w(0x14)); // SYS_StrStore "Golaanuß"
 	c.s8(g_itemNames + 0x320, 1);
 	c.s8(g_itemNames + 0x321, 1);
 	c.s8(g_itemNames + 0x326, 0);
@@ -1421,7 +1422,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x32D, 0);
 	c.s8(g_itemNames + 0x32E, 0);
 	c.s8(g_itemNames + 0x32F, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1225)).p(c.ds(0xC75C)).w(0x14)); // SYS_StrStore "Golaanüsse"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1225)).p(c.ds(g_itemNames + 0x334)).w(0x14)); // SYS_StrStore "Golaanüsse"
 	c.s8(g_itemNames + 0x349, 1);
 	c.s8(g_itemNames + 0x34A, 1);
 	c.s8(g_itemNames + 0x34F, 0);
@@ -1438,7 +1439,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x356, 0);
 	c.s8(g_itemNames + 0x357, 0);
 	c.s8(g_itemNames + 0x358, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1230)).p(c.ds(0xC785)).w(0x14)); // SYS_StrStore "Handschuh"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1230)).p(c.ds(g_itemNames + 0x35D)).w(0x14)); // SYS_StrStore "Handschuh"
 	c.s8(g_itemNames + 0x372, 1);
 	c.s8(g_itemNames + 0x373, 1);
 	c.s8(g_itemNames + 0x378, 0);
@@ -1455,7 +1456,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x37F, 0);
 	c.s8(g_itemNames + 0x380, 0);
 	c.s8(g_itemNames + 0x381, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x123A)).p(c.ds(0xC7AE)).w(0x14)); // SYS_StrStore "Messer"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x123A)).p(c.ds(g_itemNames + 0x386)).w(0x14)); // SYS_StrStore "Messer"
 	c.s8(g_itemNames + 0x39B, 1);
 	c.s8(g_itemNames + 0x39C, 1);
 	c.s8(g_itemNames + 0x3A1, 0);
@@ -1472,7 +1473,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x3A8, 0);
 	c.s8(g_itemNames + 0x3A9, 0);
 	c.s8(g_itemNames + 0x3AA, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1241)).p(c.ds(0xC7D7)).w(0x14)); // SYS_StrStore "Dorn"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1241)).p(c.ds(g_itemNames + 0x3AF)).w(0x14)); // SYS_StrStore "Dorn"
 	c.s8(g_itemNames + 0x3C4, 1);
 	c.s8(g_itemNames + 0x3C5, 1);
 	c.s8(g_itemNames + 0x3CA, 0);
@@ -1489,7 +1490,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x3D1, 0);
 	c.s8(g_itemNames + 0x3D2, 0);
 	c.s8(g_itemNames + 0x3D3, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1246)).p(c.ds(0xC800)).w(0x14)); // SYS_StrStore "Drachenfeuer"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1246)).p(c.ds(g_itemNames + 0x3D8)).w(0x14)); // SYS_StrStore "Drachenfeuer"
 	c.s8(g_itemNames + 0x3ED, 1);
 	c.s8(g_itemNames + 0x3EE, 1);
 	c.s8(g_itemNames + 0x3F3, 0);
@@ -1506,7 +1507,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x3FA, 0);
 	c.s8(g_itemNames + 0x3FB, 0);
 	c.s8(g_itemNames + 0x3FC, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1253)).p(c.ds(0xC829)).w(0x14)); // SYS_StrStore "Stinkpilz"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1253)).p(c.ds(g_itemNames + 0x401)).w(0x14)); // SYS_StrStore "Stinkpilz"
 	c.s8(g_itemNames + 0x416, 1);
 	c.s8(g_itemNames + 0x417, 1);
 	c.s8(g_itemNames + 0x41C, 0);
@@ -1523,7 +1524,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x423, 0);
 	c.s8(g_itemNames + 0x424, 0);
 	c.s8(g_itemNames + 0x425, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x121C)).p(c.ds(0xC852)).w(0x14)); // SYS_StrStore "Golaanuß"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x121C)).p(c.ds(g_itemNames + 0x42A)).w(0x14)); // SYS_StrStore "Golaanuß"
 	c.s8(g_itemNames + 0x43F, 1);
 	c.s8(g_itemNames + 0x440, 1);
 	c.s8(g_itemNames + 0x445, 0);
@@ -1540,7 +1541,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x44C, 0);
 	c.s8(g_itemNames + 0x44D, 0);
 	c.s8(g_itemNames + 0x44E, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x125D)).p(c.ds(0xC87B)).w(0x14)); // SYS_StrStore "Ausrüstung"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x125D)).p(c.ds(g_itemNames + 0x453)).w(0x14)); // SYS_StrStore "Ausrüstung"
 	c.s8(g_itemNames + 0x468, 1);
 	c.s8(g_itemNames + 0x469, 1);
 	c.s8(g_itemNames + 0x46E, 0);
@@ -1557,7 +1558,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x475, 0);
 	c.s8(g_itemNames + 0x476, 0);
 	c.s8(g_itemNames + 0x477, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1268)).p(c.ds(0xC8A4)).w(0x14)); // SYS_StrStore "Geldbörse"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1268)).p(c.ds(g_itemNames + 0x47C)).w(0x14)); // SYS_StrStore "Geldbörse"
 	c.s8(g_itemNames + 0x491, 1);
 	c.s8(g_itemNames + 0x492, 1);
 	c.s8(g_itemNames + 0x497, 0);
@@ -1574,7 +1575,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x49E, 0);
 	c.s8(g_itemNames + 0x49F, 0);
 	c.s8(g_itemNames + 0x4A0, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1272)).p(c.ds(0xC8CD)).w(0x14)); // SYS_StrStore "Geld"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1272)).p(c.ds(g_itemNames + 0x4A5)).w(0x14)); // SYS_StrStore "Geld"
 	c.s8(g_itemNames + 0x4BA, 1);
 	c.s8(g_itemNames + 0x4BB, 0);
 	c.s8(g_itemNames + 0x4C0, 0);
@@ -1591,7 +1592,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x4C7, 0);
 	c.s8(g_itemNames + 0x4C8, 0);
 	c.s8(g_itemNames + 0x4C9, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1277)).p(c.ds(0xC8F6)).w(0x14)); // SYS_StrStore "Eintrittskarte"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1277)).p(c.ds(g_itemNames + 0x4CE)).w(0x14)); // SYS_StrStore "Eintrittskarte"
 	c.s8(g_itemNames + 0x4E3, 1);
 	c.s8(g_itemNames + 0x4E4, 1);
 	c.s8(g_itemNames + 0x4E9, 0);
@@ -1608,7 +1609,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x4F0, 0);
 	c.s8(g_itemNames + 0x4F1, 0);
 	c.s8(g_itemNames + 0x4F2, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1286)).p(c.ds(0xC91F)).w(0x14)); // SYS_StrStore "Torte"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1286)).p(c.ds(g_itemNames + 0x4F7)).w(0x14)); // SYS_StrStore "Torte"
 	c.s8(g_itemNames + 0x50C, 1);
 	c.s8(g_itemNames + 0x50D, 1);
 	c.s8(g_itemNames + 0x512, 0);
@@ -1625,7 +1626,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x519, 0);
 	c.s8(g_itemNames + 0x51A, 0);
 	c.s8(g_itemNames + 0x51B, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1286)).p(c.ds(0xC948)).w(0x14)); // SYS_StrStore "Torte"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1286)).p(c.ds(g_itemNames + 0x520)).w(0x14)); // SYS_StrStore "Torte"
 	c.s8(g_itemNames + 0x535, 1);
 	c.s8(g_itemNames + 0x536, 1);
 	c.s8(g_itemNames + 0x53B, 0);
@@ -1642,7 +1643,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x542, 0);
 	c.s8(g_itemNames + 0x543, 0);
 	c.s8(g_itemNames + 0x544, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x128C)).p(c.ds(0xC971)).w(0x14)); // SYS_StrStore "Bierdose"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x128C)).p(c.ds(g_itemNames + 0x549)).w(0x14)); // SYS_StrStore "Bierdose"
 	c.s8(g_itemNames + 0x55E, 1);
 	c.s8(g_itemNames + 0x55F, 1);
 	c.s8(g_itemNames + 0x564, 0);
@@ -1659,7 +1660,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x56B, 0);
 	c.s8(g_itemNames + 0x56C, 0);
 	c.s8(g_itemNames + 0x56D, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1295)).p(c.ds(0xC99A)).w(0x14)); // SYS_StrStore "Päckchen"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1295)).p(c.ds(g_itemNames + 0x572)).w(0x14)); // SYS_StrStore "Päckchen"
 	c.s8(g_itemNames + 0x587, 1);
 	c.s8(g_itemNames + 0x588, 1);
 	c.s8(g_itemNames + 0x58D, 0);
@@ -1676,7 +1677,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x594, 0);
 	c.s8(g_itemNames + 0x595, 0);
 	c.s8(g_itemNames + 0x596, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x129E)).p(c.ds(0xC9C3)).w(0x14)); // SYS_StrStore "Karte NO"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x129E)).p(c.ds(g_itemNames + 0x59B)).w(0x14)); // SYS_StrStore "Karte NO"
 	c.s8(g_itemNames + 0x5B0, 1);
 	c.s8(g_itemNames + 0x5B1, 1);
 	c.s8(g_itemNames + 0x5B6, 0);
@@ -1693,7 +1694,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x5BD, 0);
 	c.s8(g_itemNames + 0x5BE, 0);
 	c.s8(g_itemNames + 0x5BF, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x12A7)).p(c.ds(0xC9EC)).w(0x14)); // SYS_StrStore "Karte NW"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x12A7)).p(c.ds(g_itemNames + 0x5C4)).w(0x14)); // SYS_StrStore "Karte NW"
 	c.s8(g_itemNames + 0x5D9, 1);
 	c.s8(g_itemNames + 0x5DA, 1);
 	c.s8(g_itemNames + 0x5DF, 0);
@@ -1710,7 +1711,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x5E6, 0);
 	c.s8(g_itemNames + 0x5E7, 0);
 	c.s8(g_itemNames + 0x5E8, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x12B0)).p(c.ds(0xCA15)).w(0x14)); // SYS_StrStore "Karte SO"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x12B0)).p(c.ds(g_itemNames + 0x5ED)).w(0x14)); // SYS_StrStore "Karte SO"
 	c.s8(g_itemNames + 0x602, 1);
 	c.s8(g_itemNames + 0x603, 1);
 	c.s8(g_itemNames + 0x608, 0);
@@ -1727,7 +1728,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x60F, 0);
 	c.s8(g_itemNames + 0x610, 0);
 	c.s8(g_itemNames + 0x611, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x12B9)).p(c.ds(0xCA3E)).w(0x14)); // SYS_StrStore "Karte SW"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x12B9)).p(c.ds(g_itemNames + 0x616)).w(0x14)); // SYS_StrStore "Karte SW"
 	c.s8(g_itemNames + 0x62B, 1);
 	c.s8(g_itemNames + 0x62C, 1);
 	c.s8(g_itemNames + 0x631, 0);
@@ -1744,7 +1745,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x638, 0);
 	c.s8(g_itemNames + 0x639, 0);
 	c.s8(g_itemNames + 0x63A, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x12C2)).p(c.ds(0xCA67)).w(0x14)); // SYS_StrStore "Schale"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x12C2)).p(c.ds(g_itemNames + 0x63F)).w(0x14)); // SYS_StrStore "Schale"
 	c.s8(g_itemNames + 0x654, 1);
 	c.s8(g_itemNames + 0x655, 1);
 	c.s8(g_itemNames + 0x65A, 0);
@@ -1761,7 +1762,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x661, 0);
 	c.s8(g_itemNames + 0x662, 0);
 	c.s8(g_itemNames + 0x663, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x12C9)).p(c.ds(0xCA90)).w(0x14)); // SYS_StrStore "Schlüssel"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x12C9)).p(c.ds(g_itemNames + 0x668)).w(0x14)); // SYS_StrStore "Schlüssel"
 	c.s8(g_itemNames + 0x67D, 1);
 	c.s8(g_itemNames + 0x67E, 1);
 	c.s8(g_itemNames + 0x683, 0);
@@ -1778,7 +1779,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x68A, 0);
 	c.s8(g_itemNames + 0x68B, 0);
 	c.s8(g_itemNames + 0x68C, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x12D3)).p(c.ds(0xCAB9)).w(0x14)); // SYS_StrStore "Stein von Lakkasoor"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x12D3)).p(c.ds(g_itemNames + 0x691)).w(0x14)); // SYS_StrStore "Stein von Lakkasoor"
 	c.s8(g_itemNames + 0x6A6, 1);
 	c.s8(g_itemNames + 0x6A7, 1);
 	c.s8(g_itemNames + 0x6AC, 0);
@@ -1795,7 +1796,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x6B3, 0);
 	c.s8(g_itemNames + 0x6B4, 0);
 	c.s8(g_itemNames + 0x6B5, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x12E7)).p(c.ds(0xCAE2)).w(0x14)); // SYS_StrStore "Kiste"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x12E7)).p(c.ds(g_itemNames + 0x6BA)).w(0x14)); // SYS_StrStore "Kiste"
 	c.s8(g_itemNames + 0x6CF, 1);
 	c.s8(g_itemNames + 0x6D0, 1);
 	c.s8(g_itemNames + 0x6D5, 0);
@@ -1812,7 +1813,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x6DC, 0);
 	c.s8(g_itemNames + 0x6DD, 0);
 	c.s8(g_itemNames + 0x6DE, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x12ED)).p(c.ds(0xCB0B)).w(0x14)); // SYS_StrStore "Zertifikat"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x12ED)).p(c.ds(g_itemNames + 0x6E3)).w(0x14)); // SYS_StrStore "Zertifikat"
 	c.s8(g_itemNames + 0x6F8, 1);
 	c.s8(g_itemNames + 0x6F9, 1);
 	c.s8(g_itemNames + 0x6FE, 0);
@@ -1829,7 +1830,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x705, 0);
 	c.s8(g_itemNames + 0x706, 0);
 	c.s8(g_itemNames + 0x707, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1277)).p(c.ds(0xCB34)).w(0x14)); // SYS_StrStore "Eintrittskarte"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1277)).p(c.ds(g_itemNames + 0x70C)).w(0x14)); // SYS_StrStore "Eintrittskarte"
 	c.s8(g_itemNames + 0x721, 1);
 	c.s8(g_itemNames + 0x722, 1);
 	c.s8(g_itemNames + 0x727, 0);
@@ -1846,7 +1847,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x72E, 0);
 	c.s8(g_itemNames + 0x72F, 0);
 	c.s8(g_itemNames + 0x730, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x12F8)).p(c.ds(0xCB5D)).w(0x14)); // SYS_StrStore "Golaakiste"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x12F8)).p(c.ds(g_itemNames + 0x735)).w(0x14)); // SYS_StrStore "Golaakiste"
 	c.s8(g_itemNames + 0x74A, 1);
 	c.s8(g_itemNames + 0x74B, 1);
 	c.s8(g_itemNames + 0x750, 0);
@@ -1863,7 +1864,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x757, 0);
 	c.s8(g_itemNames + 0x758, 0);
 	c.s8(g_itemNames + 0x759, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1303)).p(c.ds(0xCB86)).w(0x14)); // SYS_StrStore "weißer Schlüssel"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1303)).p(c.ds(g_itemNames + 0x75E)).w(0x14)); // SYS_StrStore "weißer Schlüssel"
 	c.s8(g_itemNames + 0x773, 1);
 	c.s8(g_itemNames + 0x774, 1);
 	c.s8(g_itemNames + 0x779, 0);
@@ -1880,7 +1881,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x780, 0);
 	c.s8(g_itemNames + 0x781, 0);
 	c.s8(g_itemNames + 0x782, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1314)).p(c.ds(0xCBAF)).w(0x14)); // SYS_StrStore "grüner Schlüssel"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1314)).p(c.ds(g_itemNames + 0x787)).w(0x14)); // SYS_StrStore "grüner Schlüssel"
 	c.s8(g_itemNames + 0x79C, 1);
 	c.s8(g_itemNames + 0x79D, 1);
 	c.s8(g_itemNames + 0x7A2, 0);
@@ -1897,7 +1898,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x7A9, 0);
 	c.s8(g_itemNames + 0x7AA, 0);
 	c.s8(g_itemNames + 0x7AB, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1325)).p(c.ds(0xCBD8)).w(0x14)); // SYS_StrStore "roter Schlüssel"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1325)).p(c.ds(g_itemNames + 0x7B0)).w(0x14)); // SYS_StrStore "roter Schlüssel"
 	c.s8(g_itemNames + 0x7C5, 1);
 	c.s8(g_itemNames + 0x7C6, 1);
 	c.s8(g_itemNames + 0x7CB, 0);
@@ -1914,7 +1915,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x7D2, 0);
 	c.s8(g_itemNames + 0x7D3, 0);
 	c.s8(g_itemNames + 0x7D4, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1335)).p(c.ds(0xCC01)).w(0x14)); // SYS_StrStore "gelber Schlüssel"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1335)).p(c.ds(g_itemNames + 0x7D9)).w(0x14)); // SYS_StrStore "gelber Schlüssel"
 	c.s8(g_itemNames + 0x7EE, 1);
 	c.s8(g_itemNames + 0x7EF, 1);
 	c.s8(g_itemNames + 0x7F4, 0);
@@ -1931,7 +1932,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x7FB, 0);
 	c.s8(g_itemNames + 0x7FC, 0);
 	c.s8(g_itemNames + 0x7FD, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1346)).p(c.ds(0xCC2A)).w(0x14)); // SYS_StrStore "schwarzer Schlüssel"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1346)).p(c.ds(g_itemNames + 0x802)).w(0x14)); // SYS_StrStore "schwarzer Schlüssel"
 	c.s8(g_itemNames + 0x817, 1);
 	c.s8(g_itemNames + 0x818, 1);
 	c.s8(g_itemNames + 0x81D, 0);
@@ -1948,7 +1949,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x824, 0);
 	c.s8(g_itemNames + 0x825, 0);
 	c.s8(g_itemNames + 0x826, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x135A)).p(c.ds(0xCC53)).w(0x14)); // SYS_StrStore "oranger Schlüssel"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x135A)).p(c.ds(g_itemNames + 0x82B)).w(0x14)); // SYS_StrStore "oranger Schlüssel"
 	c.s8(g_itemNames + 0x840, 1);
 	c.s8(g_itemNames + 0x841, 1);
 	c.s8(g_itemNames + 0x846, 0);
@@ -1965,7 +1966,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x84D, 0);
 	c.s8(g_itemNames + 0x84E, 0);
 	c.s8(g_itemNames + 0x84F, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x136C)).p(c.ds(0xCC7C)).w(0x14)); // SYS_StrStore "brauner Schlüssel"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x136C)).p(c.ds(g_itemNames + 0x854)).w(0x14)); // SYS_StrStore "brauner Schlüssel"
 	c.s8(g_itemNames + 0x869, 1);
 	c.s8(g_itemNames + 0x86A, 1);
 	c.s8(g_itemNames + 0x86F, 0);
@@ -1982,7 +1983,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x876, 0);
 	c.s8(g_itemNames + 0x877, 0);
 	c.s8(g_itemNames + 0x878, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x137E)).p(c.ds(0xCCA5)).w(0x14)); // SYS_StrStore "blauer Schlüssel"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x137E)).p(c.ds(g_itemNames + 0x87D)).w(0x14)); // SYS_StrStore "blauer Schlüssel"
 	c.s8(g_itemNames + 0x892, 1);
 	c.s8(g_itemNames + 0x893, 1);
 	c.s8(g_itemNames + 0x898, 0);
@@ -1999,7 +2000,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x89F, 0);
 	c.s8(g_itemNames + 0x8A0, 0);
 	c.s8(g_itemNames + 0x8A1, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x138F)).p(c.ds(0xCCCE)).w(0x14)); // SYS_StrStore "grauer Schlüssel"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x138F)).p(c.ds(g_itemNames + 0x8A6)).w(0x14)); // SYS_StrStore "grauer Schlüssel"
 	c.s8(g_itemNames + 0x8BB, 1);
 	c.s8(g_itemNames + 0x8BC, 1);
 	c.s8(g_itemNames + 0x8C1, 0);
@@ -2016,7 +2017,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x8C8, 0);
 	c.s8(g_itemNames + 0x8C9, 0);
 	c.s8(g_itemNames + 0x8CA, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x13A0)).p(c.ds(0xCCF7)).w(0x14)); // SYS_StrStore "Quel-Than"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x13A0)).p(c.ds(g_itemNames + 0x8CF)).w(0x14)); // SYS_StrStore "Quel-Than"
 	c.s8(g_itemNames + 0x8E4, 1);
 	c.s8(g_itemNames + 0x8E5, 1);
 	c.s8(g_itemNames + 0x8EA, 0);
@@ -2033,7 +2034,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x8F1, 0);
 	c.s8(g_itemNames + 0x8F2, 0);
 	c.s8(g_itemNames + 0x8F3, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x13AA)).p(c.ds(0xCD20)).w(0x14)); // SYS_StrStore "Urlaubsschein"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x13AA)).p(c.ds(g_itemNames + 0x8F8)).w(0x14)); // SYS_StrStore "Urlaubsschein"
 	c.s8(g_itemNames + 0x90D, 1);
 	c.s8(g_itemNames + 0x90E, 1);
 	c.s8(g_itemNames + 0x913, 0);
@@ -2050,7 +2051,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x91A, 0);
 	c.s8(g_itemNames + 0x91B, 0);
 	c.s8(g_itemNames + 0x91C, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x13B8)).p(c.ds(0xCD49)).w(0x14)); // SYS_StrStore "Kügelchen"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x13B8)).p(c.ds(g_itemNames + 0x921)).w(0x14)); // SYS_StrStore "Kügelchen"
 	c.s8(g_itemNames + 0x936, 1);
 	c.s8(g_itemNames + 0x937, 1);
 	c.s8(g_itemNames + 0x93C, 0);
@@ -2067,7 +2068,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x943, 0);
 	c.s8(g_itemNames + 0x944, 0);
 	c.s8(g_itemNames + 0x945, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x13C2)).p(c.ds(0xCD72)).w(0x14)); // SYS_StrStore "Wurzel"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x13C2)).p(c.ds(g_itemNames + 0x94A)).w(0x14)); // SYS_StrStore "Wurzel"
 	c.s8(g_itemNames + 0x95F, 1);
 	c.s8(g_itemNames + 0x960, 1);
 	c.s8(g_itemNames + 0x965, 0);
@@ -2084,7 +2085,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x96C, 0);
 	c.s8(g_itemNames + 0x96D, 0);
 	c.s8(g_itemNames + 0x96E, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x13C9)).p(c.ds(0xCD9B)).w(0x14)); // SYS_StrStore "Blüte"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x13C9)).p(c.ds(g_itemNames + 0x973)).w(0x14)); // SYS_StrStore "Blüte"
 	c.s8(g_itemNames + 0x988, 1);
 	c.s8(g_itemNames + 0x989, 1);
 	c.s8(g_itemNames + 0x98E, 0);
@@ -2101,7 +2102,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x995, 0);
 	c.s8(g_itemNames + 0x996, 0);
 	c.s8(g_itemNames + 0x997, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x13CF)).p(c.ds(0xCDC4)).w(0x14)); // SYS_StrStore "Stock"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x13CF)).p(c.ds(g_itemNames + 0x99C)).w(0x14)); // SYS_StrStore "Stock"
 	c.s8(g_itemNames + 0x9B1, 1);
 	c.s8(g_itemNames + 0x9B2, 1);
 	c.s8(g_itemNames + 0x9B7, 0);
@@ -2118,7 +2119,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x9BE, 0);
 	c.s8(g_itemNames + 0x9BF, 0);
 	c.s8(g_itemNames + 0x9C0, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x13D5)).p(c.ds(0xCDED)).w(0x14)); // SYS_StrStore "Edelstein"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x13D5)).p(c.ds(g_itemNames + 0x9C5)).w(0x14)); // SYS_StrStore "Edelstein"
 	c.s8(g_itemNames + 0x9DA, 1);
 	c.s8(g_itemNames + 0x9DB, 1);
 	c.s8(g_itemNames + 0x9E0, 0);
@@ -2135,7 +2136,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0x9E7, 0);
 	c.s8(g_itemNames + 0x9E8, 0);
 	c.s8(g_itemNames + 0x9E9, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x13D5)).p(c.ds(0xCE16)).w(0x14)); // SYS_StrStore "Edelstein"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x13D5)).p(c.ds(g_itemNames + 0x9EE)).w(0x14)); // SYS_StrStore "Edelstein"
 	c.s8(g_itemNames + 0xA03, 1);
 	c.s8(g_itemNames + 0xA04, 1);
 	c.s8(g_itemNames + 0xA09, 0);
@@ -2152,7 +2153,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0xA10, 0);
 	c.s8(g_itemNames + 0xA11, 0);
 	c.s8(g_itemNames + 0xA12, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x13DF)).p(c.ds(0xCE3F)).w(0x14)); // SYS_StrStore "grauweißer Pilz"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x13DF)).p(c.ds(g_itemNames + 0xA17)).w(0x14)); // SYS_StrStore "grauweißer Pilz"
 	c.s8(g_itemNames + 0xA2C, 1);
 	c.s8(g_itemNames + 0xA2D, 1);
 	c.s8(g_itemNames + 0xA32, 0);
@@ -2169,7 +2170,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0xA39, 0);
 	c.s8(g_itemNames + 0xA3A, 0);
 	c.s8(g_itemNames + 0xA3B, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x13EF)).p(c.ds(0xCE68)).w(0x14)); // SYS_StrStore "Pokal"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x13EF)).p(c.ds(g_itemNames + 0xA40)).w(0x14)); // SYS_StrStore "Pokal"
 	c.s8(g_itemNames + 0xA55, 1);
 	c.s8(g_itemNames + 0xA56, 1);
 	c.s8(g_itemNames + 0xA5B, 0);
@@ -2186,7 +2187,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0xA62, 0);
 	c.s8(g_itemNames + 0xA63, 0);
 	c.s8(g_itemNames + 0xA64, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x13F5)).p(c.ds(0xCE91)).w(0x14)); // SYS_StrStore "Spiegel"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x13F5)).p(c.ds(g_itemNames + 0xA69)).w(0x14)); // SYS_StrStore "Spiegel"
 	c.s8(g_itemNames + 0xA7E, 1);
 	c.s8(g_itemNames + 0xA7F, 1);
 	c.s8(g_itemNames + 0xA84, 0);
@@ -2203,7 +2204,7 @@ void InitTables(Ctx &c) {
 	c.s8(g_itemNames + 0xA8B, 0);
 	c.s8(g_itemNames + 0xA8C, 0);
 	c.s8(g_itemNames + 0xA8D, 0);
-	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x13FD)).p(c.ds(0xCEBA)).w(0x14)); // SYS_StrStore "Kristall"
+	c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x13FD)).p(c.ds(g_itemNames + 0xA92)).w(0x14)); // SYS_StrStore "Kristall"
 	c.s8(g_itemNames + 0xAA7, 1);
 	c.s8(g_itemNames + 0xAA8, 1);
 	c.s8(g_itemNames + 0xAAD, 0);
@@ -6758,7 +6759,7 @@ void Room3AAction(Ctx &c) {
 			if (c.g16(g_action) == 21) {
 				if (c.g8(g_flags + flag::ROOM3A_HERO_LEDGE_POS) == 1) {
 					c.s8(g_flags + flag::ROOM3A_HERO_LEDGE_POS, 2);
-					c.callFar(24, 0x3DAB, Args().p(c.ds(0x3D21)).w(0xC1).w(0x14E)); // ObjectSetPos
+					c.callFar(24, 0x3DAB, Args().p(c.ds(g_hero)).w(0xC1).w(0x14E)); // ObjectSetPos
 					seqSetup1(c, {0x0, 0x0}, resource(9, 1766004), 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
 					seqHeroExit(c, {0x93, 0x14E}, 0x55, {0x0, 0x0}, 0x0, 0x0);
 					defineHotspot(c, {}, codeStr(c, SEG, 0x0002), 0x12, 0x2, {0xC6, 0x2F, 0x27F, 0x18F}, 0x1, {0x0, 0x0}, 0x77);
@@ -6791,7 +6792,7 @@ void Room3AAction(Ctx &c) {
 					if (c.g8(g_flags + flag::ROOM3A_HERO_LEDGE_POS) < 2) {
 						if (c.g8(g_flags + flag::ROOM3A_HERO_LEDGE_POS) == 1) {
 							c.s8(g_flags + flag::ROOM3A_HERO_LEDGE_POS, 4);
-							c.callFar(24, 0x3DAB, Args().p(c.ds(0x3D21)).w(0x272).w(0xCA)); // ObjectSetPos
+							c.callFar(24, 0x3DAB, Args().p(c.ds(g_hero)).w(0x272).w(0xCA)); // ObjectSetPos
 							seqSetup1(c, {0x0, 0x0}, resource(9, 1766004), 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
 							seqHeroExit(c, {0x251, 0xCA}, 0x55, {0x0, 0x0}, 0x0, 0x0);
 							c.callFar(22, 0x5638, Args().w(0xCA)); // HeroScaleByY
@@ -6830,7 +6831,7 @@ void Room3AAction(Ctx &c) {
 								if (c.g8(g_flags + flag::ROOM3A_HERO_LEDGE_POS) != 4) {
 									if (c.g8(g_flags + flag::ROOM3A_HERO_LEDGE_POS) == 2) {
 										c.s8(g_flags + flag::ROOM3A_HERO_LEDGE_POS, 1);
-										c.callFar(24, 0x3DAB, Args().p(c.ds(0x3D21)).w(0x29).w(0x179)); // ObjectSetPos
+										c.callFar(24, 0x3DAB, Args().p(c.ds(g_hero)).w(0x29).w(0x179)); // ObjectSetPos
 										seqSetup1(c, {0x0, 0x0}, resource(9, 1766004), 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
 										seqHeroExit(c, {0xE, 0x179}, 0x55, {0x0, 0x0}, 0x0, 0x0);
 										defineHotspot(c, {}, codeStr(c, SEG, 0x0002), 0x12, 0x2, {0x0, 0x2F, 0xCA, 0x16C}, 0x1, {0x0, 0x0}, 0x77);
@@ -6868,7 +6869,7 @@ void Room3AAction(Ctx &c) {
 									if (c.g8(g_flags + flag::ROOM3A_HERO_LEDGE_POS) != 4) {
 										if (c.g8(g_flags + flag::ROOM3A_HERO_LEDGE_POS) == 2) {
 											c.s8(g_flags + flag::ROOM3A_HERO_LEDGE_POS, 3);
-											c.callFar(24, 0x3DAB, Args().p(c.ds(0x3D21)).w(0xB5).w(0xAF)); // ObjectSetPos
+											c.callFar(24, 0x3DAB, Args().p(c.ds(g_hero)).w(0xB5).w(0xAF)); // ObjectSetPos
 											seqSetup1(c, {0x0, 0x0}, resource(9, 1766004), 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
 											seqHeroExit(c, {0x90, 0xAF}, 0x55, {0x0, 0x0}, 0x0, 0x0);
 											defineHotspot(c, {}, codeStr(c, SEG, 0x0002), 0x12, 0x2, {0x0, 0x2F, 0x88, 0x18F}, 0x1, {0x0, 0x0}, 0x77);
@@ -6906,7 +6907,7 @@ void Room3AAction(Ctx &c) {
 										if (c.g8(g_flags + flag::ROOM3A_HERO_LEDGE_POS) != 4) {
 											if (c.g8(g_flags + flag::ROOM3A_HERO_LEDGE_POS) == 3) {
 												c.s8(g_flags + flag::ROOM3A_HERO_LEDGE_POS, 2);
-												c.callFar(24, 0x3DAB, Args().p(c.ds(0x3D21)).w(0x2D).w(0xF2)); // ObjectSetPos
+												c.callFar(24, 0x3DAB, Args().p(c.ds(g_hero)).w(0x2D).w(0xF2)); // ObjectSetPos
 												seqSetup1(c, {0x0, 0x0}, resource(9, 1766004), 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
 												seqHeroExit(c, {0x19, 0xF2}, 0x55, {0x0, 0x0}, 0x0, 0x0);
 												defineHotspot(c, {}, codeStr(c, SEG, 0x0002), 0x12, 0x2, {0xC6, 0x2F, 0x27F, 0x18F}, 0x1, {0x0, 0x0}, 0x77);
@@ -6939,7 +6940,7 @@ void Room3AAction(Ctx &c) {
 										if (c.g8(g_flags + flag::ROOM3A_HERO_LEDGE_POS) > 3) {
 											if (c.g8(g_flags + flag::ROOM3A_HERO_LEDGE_POS) == 4) {
 												c.s8(g_flags + flag::ROOM3A_HERO_LEDGE_POS, 1);
-												c.callFar(24, 0x3DAB, Args().p(c.ds(0x3D21)).w(0x22E).w(0x12D)); // ObjectSetPos
+												c.callFar(24, 0x3DAB, Args().p(c.ds(g_hero)).w(0x22E).w(0x12D)); // ObjectSetPos
 												seqSetup1(c, {0x0, 0x0}, resource(9, 1766004), 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
 												seqHeroExit(c, {0x25A, 0x12D}, 0x11, {0x0, 0x0}, 0x0, 0x0);
 												defineHotspot(c, {}, codeStr(c, SEG, 0x0002), 0x12, 0x2, {0x0, 0x2F, 0xCA, 0x16C}, 0x1, {0x0, 0x0}, 0x33);
@@ -7187,7 +7188,7 @@ void Room28bAction(Ctx &c) {
 									say({0x1176, 0x1184}); // "Das ist ja..."
 									c.s8(g_flags + flag::ROOM28_DRAGON_IDENTIFIED_YOUNG, 1);
 									c.s8(g_flags + flag::ROOM28_DRAGON_FIRST_LOOK_PENDING, 0);
-									c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1065)).p(c.ds(0xD4B0)).w(0x1E)); // SYS_StrStore "Flugdrache"
+									c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1065)).p(c.ds(g_hotspotInfo + 0x3BC)).w(0x1E)); // SYS_StrStore "Flugdrache"
 								} else {
 									if (c.g8(g_flags + flag::ROOM28_DRAGON_IDENTIFIED_YOUNG)) {
 										say({0x11B1, 0x11C0, 0x11F9}); // "Ein Jungtier !"

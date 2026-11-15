@@ -6,6 +6,7 @@
 #include "globals.h"
 #include "items.h"
 #include "native.h"
+#include "game.h"
 #include "rooms.h"
 #include "verbs.h"
 
@@ -9505,21 +9506,21 @@ void OverviewSetupA(Ctx &c) {
 		if (c.g8(g_overviewFrom) != 1) {
 			if (c.g8(g_overviewFrom) != 2) {
 				if (c.g8(g_overviewFrom) == 10) {
-					objectInit(c, c.ds(0x3D21), {0x15, 0x23}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+					objectInit(c, c.ds(g_hero), {0x15, 0x23}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 					c.s8(g_autoWalkPending, 1);
 					c.s16(g_autoWalkX, 0x48);
 					c.s16(g_autoWalkY, 0x23);
 					placeBackgroundObject(c, 0x2, {0x10, 0x31}, 0x0, resource(1, 1059537), 0x0);
 				}
 			} else {
-				objectInit(c, c.ds(0x3D21), {0xC8, 0x2C}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+				objectInit(c, c.ds(g_hero), {0xC8, 0x2C}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 				c.s8(g_autoWalkPending, 1);
 				c.s16(g_autoWalkX, 0x84);
 				c.s16(g_autoWalkY, 0x2C);
 				placeBackgroundObject(c, 0x2, {0xD6, 0x11}, 0x0, resource(1, 1020409), 0x0);
 			}
 		} else {
-			objectInit(c, c.ds(0x3D21), {0x69, 0x22}, 0x2F86, 0x33, 0x2, 0x4, 0x1, 0x0);
+			objectInit(c, c.ds(g_hero), {0x69, 0x22}, 0x2F86, 0x33, 0x2, 0x4, 0x1, 0x0);
 		}
 		c.s8(g_numWaypoints, 5);
 		c.s16(g_waypoints, 0x7D);
@@ -9546,14 +9547,14 @@ void OverviewSetupA(Ctx &c) {
 			c.callFar(5, 0x20CE, Args().w(0x860).w(0xC804)); // LoadMask
 			if (c.g8(g_overviewFrom) != 1) {
 				if (c.g8(g_overviewFrom) == 3) {
-					objectInit(c, c.ds(0x3D21), {0x13A, 0x2C}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+					objectInit(c, c.ds(g_hero), {0x13A, 0x2C}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 					c.s8(g_autoWalkPending, 1);
 					c.s16(g_autoWalkX, 0x11C);
 					c.s16(g_autoWalkY, 0x2C);
 					placeBackgroundObject(c, 0x2, {0x14A, 0x8}, 0x0, resource(1, 1024175), 0x0);
 				}
 			} else {
-				objectInit(c, c.ds(0x3D21), {0xC9, 0x2C}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+				objectInit(c, c.ds(g_hero), {0xC9, 0x2C}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 				c.s8(g_autoWalkPending, 1);
 				c.s16(g_autoWalkX, 0xE6);
 				c.s16(g_autoWalkY, 0x2C);
@@ -9580,28 +9581,28 @@ void OverviewSetupA(Ctx &c) {
 					if (c.g8(g_overviewFrom) != 11) {
 						if (c.g8(g_overviewFrom) != 8) {
 							if (c.g8(g_overviewFrom) == 4) {
-								objectInit(c, c.ds(0x3D21), {0x1AA, 0x32}, 0x2F86, 0x55, 0x4, 0x4, 0x1, 0x0);
+								objectInit(c, c.ds(g_hero), {0x1AA, 0x32}, 0x2F86, 0x55, 0x4, 0x4, 0x1, 0x0);
 								c.s8(g_autoWalkPending, 1);
 								c.s16(g_autoWalkX, 0x192);
 								c.s16(g_autoWalkY, 0x32);
 								placeBackgroundObject(c, 0x2, {0x1B4, 0x1F}, 0x0, resource(1, 1035539), 0x0);
 							}
 						} else {
-							objectInit(c, c.ds(0x3D21), {0x1AA, 0x55}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+							objectInit(c, c.ds(g_hero), {0x1AA, 0x55}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 							c.s8(g_autoWalkPending, 1);
 							c.s16(g_autoWalkX, 0x18B);
 							c.s16(g_autoWalkY, 0x55);
 							placeBackgroundObject(c, 0x2, {0x1BE, 0x49}, 0x0, resource(1, 1049961), 0x0);
 						}
 					} else {
-						objectInit(c, c.ds(0x3D21), {0x141, 0x54}, 0x2F86, 0x11, 0x4, 0x4, 0x1, 0x0);
+						objectInit(c, c.ds(g_hero), {0x141, 0x54}, 0x2F86, 0x11, 0x4, 0x4, 0x1, 0x0);
 						c.s8(g_autoWalkPending, 1);
 						c.s16(g_autoWalkX, 0x159);
 						c.s16(g_autoWalkY, 0x54);
 						placeBackgroundObject(c, 0x2, {0x27, 0x67}, 0x0, resource(1, 1061669), 0x0);
 					}
 				} else {
-					objectInit(c, c.ds(0x3D21), {0x141, 0x32}, 0x2F86, 0x11, 0x4, 0x4, 0x1, 0x0);
+					objectInit(c, c.ds(g_hero), {0x141, 0x32}, 0x2F86, 0x11, 0x4, 0x4, 0x1, 0x0);
 					c.s8(g_autoWalkPending, 1);
 					c.s16(g_autoWalkX, 0x163);
 					c.s16(g_autoWalkY, 0x32);
@@ -9643,14 +9644,14 @@ void OverviewSetupA(Ctx &c) {
 					c.callFar(5, 0x20CE, Args().w(0x861).w(0x816)); // LoadMask
 					if (c.g8(g_overviewFrom) != 3) {
 						if (c.g8(g_overviewFrom) == 5) {
-							objectInit(c, c.ds(0x3D21), {0x1DF, 0x31}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+							objectInit(c, c.ds(g_hero), {0x1DF, 0x31}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 							c.s8(g_autoWalkPending, 1);
 							c.s16(g_autoWalkX, 0x1D0);
 							c.s16(g_autoWalkY, 0x31);
 							placeBackgroundObject(c, 0x2, {0x1E2, 0x1B}, 0x0, resource(1, 1037283), 0x0);
 						}
 					} else {
-						objectInit(c, c.ds(0x3D21), {0x1AF, 0x31}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+						objectInit(c, c.ds(g_hero), {0x1AF, 0x31}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 						c.s8(g_autoWalkPending, 1);
 						c.s16(g_autoWalkX, 0x1BB);
 						c.s16(g_autoWalkY, 0x31);
@@ -9677,14 +9678,14 @@ void OverviewSetupA(Ctx &c) {
 						c.callFar(5, 0x20CE, Args().w(0x861).w(0x26E8)); // LoadMask
 						if (c.g8(g_overviewFrom) != 4) {
 							if (c.g8(g_overviewFrom) == 6) {
-								objectInit(c, c.ds(0x3D21), {0x238, 0x31}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+								objectInit(c, c.ds(g_hero), {0x238, 0x31}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 								c.s8(g_autoWalkPending, 1);
 								c.s16(g_autoWalkX, 0x226);
 								c.s16(g_autoWalkY, 0x31);
 								placeBackgroundObject(c, 0x2, {0x23E, 0x1B}, 0x0, resource(1, 1040965), 0x0);
 							}
 						} else {
-							objectInit(c, c.ds(0x3D21), {0x1E0, 0x31}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+							objectInit(c, c.ds(g_hero), {0x1E0, 0x31}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 							c.s8(g_autoWalkPending, 1);
 							c.s16(g_autoWalkX, 0x1F1);
 							c.s16(g_autoWalkY, 0x31);
@@ -9709,14 +9710,14 @@ void OverviewSetupA(Ctx &c) {
 							c.callFar(5, 0x20CE, Args().w(0x861).w(0x4614)); // LoadMask
 							if (c.g8(g_overviewFrom) != 5) {
 								if (c.g8(g_overviewFrom) == 14) {
-									objectInit(c, c.ds(0x3D21), {0x252, 0x7C}, 0x2F86, 0x77, 0x2, 0x4, 0x1, 0x0);
+									objectInit(c, c.ds(g_hero), {0x252, 0x7C}, 0x2F86, 0x77, 0x2, 0x4, 0x1, 0x0);
 									c.s8(g_autoWalkPending, 1);
 									c.s16(g_autoWalkX, 0x252);
 									c.s16(g_autoWalkY, 0x60);
 									placeBackgroundObject(c, 0x2, {0x1AC, 0x75}, 0x0, resource(1, 1083921), 0x0);
 								}
 							} else {
-								objectInit(c, c.ds(0x3D21), {0x248, 0x40}, 0x2F86, 0x77, 0x4, 0x4, 0x1, 0x0);
+								objectInit(c, c.ds(g_hero), {0x248, 0x40}, 0x2F86, 0x77, 0x4, 0x4, 0x1, 0x0);
 								c.s8(g_autoWalkPending, 1);
 								c.s16(g_autoWalkX, 0x258);
 								c.s16(g_autoWalkY, 0x40);
@@ -9752,14 +9753,14 @@ void OverviewSetupA(Ctx &c) {
 								c.callFar(5, 0x20CE, Args().w(0x861).w(0x65E0)); // LoadMask
 								if (c.g8(g_overviewFrom) != 8) {
 									if (c.g8(g_overviewFrom) == 20) {
-										objectInit(c, c.ds(0x3D21), {0x232, 0x57}, 0x2F86, 0x44, 0x4, 0x4, 0x1, 0x0);
+										objectInit(c, c.ds(g_hero), {0x232, 0x57}, 0x2F86, 0x44, 0x4, 0x4, 0x1, 0x0);
 										c.s8(g_autoWalkPending, 1);
 										c.s16(g_autoWalkX, 0x21A);
 										c.s16(g_autoWalkY, 0x66);
 										placeBackgroundObject(c, 0x2, {0x1F9, 0xB2}, 0x0, resource(1, 1130769), 0x0);
 									}
 								} else {
-									objectInit(c, c.ds(0x3D21), {0x1F8, 0x66}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+									objectInit(c, c.ds(g_hero), {0x1F8, 0x66}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 									c.s8(g_autoWalkPending, 1);
 									c.s16(g_autoWalkX, 0x20D);
 									c.s16(g_autoWalkY, 0x67);
@@ -9789,14 +9790,14 @@ void OverviewSetupA(Ctx &c) {
 									c.callFar(5, 0x20CE, Args().w(0x861).w(0x8512)); // LoadMask
 									if (c.g8(g_overviewFrom) != 3) {
 										if (c.g8(g_overviewFrom) == 7) {
-											objectInit(c, c.ds(0x3D21), {0x203, 0x61}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+											objectInit(c, c.ds(g_hero), {0x203, 0x61}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 											c.s8(g_autoWalkPending, 1);
 											c.s16(g_autoWalkX, 0x1F2);
 											c.s16(g_autoWalkY, 0x61);
 											placeBackgroundObject(c, 0x2, {0x1FF, 0x49}, 0x0, resource(1, 1046875), 0x0);
 										}
 									} else {
-										objectInit(c, c.ds(0x3D21), {0x1B6, 0x5E}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+										objectInit(c, c.ds(g_hero), {0x1B6, 0x5E}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 										c.s8(g_autoWalkPending, 1);
 										c.s16(g_autoWalkX, 0x1CC);
 										c.s16(g_autoWalkY, 0x5E);
@@ -9824,21 +9825,21 @@ void OverviewSetupA(Ctx &c) {
 										if (c.g8(g_overviewFrom) != 10) {
 											if (c.g8(g_overviewFrom) != 12) {
 												if (c.g8(g_overviewFrom) == 15) {
-													objectInit(c, c.ds(0x3D21), {0x8A, 0x46}, 0x2F86, 0x44, 0x4, 0x4, 0x1, 0x0);
+													objectInit(c, c.ds(g_hero), {0x8A, 0x46}, 0x2F86, 0x44, 0x4, 0x4, 0x1, 0x0);
 													c.s8(g_autoWalkPending, 1);
 													c.s16(g_autoWalkX, 0x6D);
 													c.s16(g_autoWalkY, 0x60);
 													placeBackgroundObject(c, 0x2, {0x238, 0x8F}, 0x0, resource(1, 1091953), 0x0);
 												}
 											} else {
-												objectInit(c, c.ds(0x3D21), {0xBC, 0x65}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+												objectInit(c, c.ds(g_hero), {0xBC, 0x65}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 												c.s8(g_autoWalkPending, 1);
 												c.s16(g_autoWalkX, 0x98);
 												c.s16(g_autoWalkY, 0x65);
 												placeBackgroundObject(c, 0x2, {0xBF, 0x5A}, 0x0, resource(1, 1071229), 0x0);
 											}
 										} else {
-											objectInit(c, c.ds(0x3D21), {0x36, 0x5A}, 0x2F86, 0x11, 0x4, 0x4, 0x1, 0x0);
+											objectInit(c, c.ds(g_hero), {0x36, 0x5A}, 0x2F86, 0x11, 0x4, 0x4, 0x1, 0x0);
 											c.s8(g_autoWalkPending, 1);
 											c.s16(g_autoWalkX, 0x4A);
 											c.s16(g_autoWalkY, 0x5A);
@@ -9883,14 +9884,14 @@ void OverviewSetupA(Ctx &c) {
 											c.callFar(5, 0x20CE, Args().w(0x861).w(0xC4CC)); // LoadMask
 											if (c.g8(g_overviewFrom) != 1) {
 												if (c.g8(g_overviewFrom) == 9) {
-													objectInit(c, c.ds(0x3D21), {0x4A, 0x44}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+													objectInit(c, c.ds(g_hero), {0x4A, 0x44}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 													c.s8(g_autoWalkPending, 1);
 													c.s16(g_autoWalkX, 0x32);
 													c.s16(g_autoWalkY, 0x44);
 													placeBackgroundObject(c, 0x2, {0x3B, 0x3E}, 0x0, resource(1, 1053023), 0x0);
 												}
 											} else {
-												objectInit(c, c.ds(0x3D21), {0x3, 0x44}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+												objectInit(c, c.ds(g_hero), {0x3, 0x44}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 												c.s8(g_autoWalkPending, 1);
 												c.s16(g_autoWalkX, 0x1C);
 												c.s16(g_autoWalkY, 0x44);
@@ -9914,7 +9915,7 @@ void OverviewSetupA(Ctx &c) {
 											if (c.g8(g_overviewPos) == 11) {
 												c.callFar(5, 0x20CE, Args().w(0x861).w(0xE416)); // LoadMask
 												if (c.g8(g_overviewFrom) == 3) {
-													objectInit(c, c.ds(0x3D21), {0x74, 0x8C}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+													objectInit(c, c.ds(g_hero), {0x74, 0x8C}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 													c.s8(g_autoWalkPending, 1);
 													c.s16(g_autoWalkX, 0x5A);
 													c.s16(g_autoWalkY, 0x8C);
@@ -9939,21 +9940,21 @@ void OverviewSetupA(Ctx &c) {
 													if (c.g8(g_overviewFrom) != 9) {
 														if (c.g8(g_overviewFrom) != 192) {
 															if (c.g8(g_overviewFrom) == 13) {
-																objectInit(c, c.ds(0x3D21), {0x105, 0x79}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+																objectInit(c, c.ds(g_hero), {0x105, 0x79}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 																c.s8(g_autoWalkPending, 1);
 																c.s16(g_autoWalkX, 0xF3);
 																c.s16(g_autoWalkY, 0x79);
 																placeBackgroundObject(c, 0x2, {0x115, 0x5C}, 0x0, resource(1, 1078443), 0x0);
 															}
 														} else {
-															objectInit(c, c.ds(0x3D21), {0xC8, 0xB0}, 0x2F86, 0xFF88, 0x2, 0x4, 0x1, 0x0);
+															objectInit(c, c.ds(g_hero), {0xC8, 0xB0}, 0x2F86, 0xFF88, 0x2, 0x4, 0x1, 0x0);
 															c.s8(g_autoWalkPending, 1);
 															c.s16(g_autoWalkX, 0xDB);
 															c.s16(g_autoWalkY, 0x9D);
 															placeBackgroundObject(c, 0x2, {0x4D, 0xB2}, 0x0, resource(1, 1119001), 0x0);
 														}
 													} else {
-														objectInit(c, c.ds(0x3D21), {0xC5, 0x79}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+														objectInit(c, c.ds(g_hero), {0xC5, 0x79}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 														c.s8(g_autoWalkPending, 1);
 														c.s16(g_autoWalkX, 0xD5);
 														c.s16(g_autoWalkY, 0x79);
@@ -9989,14 +9990,14 @@ void OverviewSetupA(Ctx &c) {
 														c.callFar(5, 0x20CE, Args().w(0x862).w(0x23CE)); // LoadMask
 														if (c.g8(g_overviewFrom) != 12) {
 															if (c.g8(g_overviewFrom) == 222) {
-																objectInit(c, c.ds(0x3D21), {0x17C, 0x81}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+																objectInit(c, c.ds(g_hero), {0x17C, 0x81}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 																c.s8(g_autoWalkPending, 1);
 																c.s16(g_autoWalkX, 0x169);
 																c.s16(g_autoWalkY, 0x81);
 																placeBackgroundObject(c, 0x2, {0x1A0, 0xF2}, 0x0, resource(1, 1139987), 0x0);
 															}
 														} else {
-															objectInit(c, c.ds(0x3D21), {0x110, 0x7C}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+															objectInit(c, c.ds(g_hero), {0x110, 0x7C}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 															c.s8(g_autoWalkPending, 1);
 															c.s16(g_autoWalkX, 0x132);
 															c.s16(g_autoWalkY, 0x7C);
@@ -10029,14 +10030,14 @@ void OverviewSetupA(Ctx &c) {
 															c.callFar(5, 0x20CE, Args().w(0x862).w(0x4310)); // LoadMask
 															if (c.g8(g_overviewFrom) != 6) {
 																if (c.g8(g_overviewFrom) == 161) {
-																	objectInit(c, c.ds(0x3D21), {0x19E, 0x9F}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+																	objectInit(c, c.ds(g_hero), {0x19E, 0x9F}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 																	c.s8(g_autoWalkPending, 1);
 																	c.s16(g_autoWalkX, 0x1BD);
 																	c.s16(g_autoWalkY, 0x9F);
 																	placeBackgroundObject(c, 0x2, {0x12B, 0x89}, 0x0, resource(1, 1095291), 0x0);
 																}
 															} else {
-																objectInit(c, c.ds(0x3D21), {0x222, 0x77}, 0x2F86, 0x44, 0x2, 0x4, 0x1, 0x0);
+																objectInit(c, c.ds(g_hero), {0x222, 0x77}, 0x2F86, 0x44, 0x2, 0x4, 0x1, 0x0);
 																c.s8(g_autoWalkPending, 1);
 																c.s16(g_autoWalkX, 0x20B);
 																c.s16(g_autoWalkY, 0x8E);
@@ -10063,14 +10064,14 @@ void OverviewSetupA(Ctx &c) {
 																c.callFar(5, 0x20CE, Args().w(0x862).w(0x62DD)); // LoadMask
 																if (c.g8(g_overviewFrom) != 9) {
 																	if (c.g8(g_overviewFrom) == 162) {
-																		objectInit(c, c.ds(0x3D21), {0x235, 0xB4}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+																		objectInit(c, c.ds(g_hero), {0x235, 0xB4}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 																		c.s8(g_autoWalkPending, 1);
 																		c.s16(g_autoWalkX, 0x248);
 																		c.s16(g_autoWalkY, 0xB4);
 																		placeBackgroundObject(c, 0x2, {0x12B, 0x89}, 0x0, resource(1, 1095291), 0x0);
 																	}
 																} else {
-																	objectInit(c, c.ds(0x3D21), {0x262, 0xA6}, 0x2F86, 0x44, 0x4, 0x4, 0x1, 0x0);
+																	objectInit(c, c.ds(g_hero), {0x262, 0xA6}, 0x2F86, 0x44, 0x4, 0x4, 0x1, 0x0);
 																	c.s8(g_autoWalkPending, 1);
 																	c.s16(g_autoWalkX, 0x256);
 																	c.s16(g_autoWalkY, 0xB2);
@@ -10116,7 +10117,7 @@ void OverviewSetupB(Ctx &c) {
 	if (c.g8(g_overviewPos) == 161) {
 		c.callFar(5, 0x20CE, Args().w(0x862).w(0x82EC)); // LoadMask
 		if (c.g8(g_overviewFrom) == 14) {
-			objectInit(c, c.ds(0x3D21), {0x19C, 0xA1}, 0x2F86, 0x44, 0x2, 0x4, 0x1, 0x0);
+			objectInit(c, c.ds(g_hero), {0x19C, 0xA1}, 0x2F86, 0x44, 0x2, 0x4, 0x1, 0x0);
 			c.s8(g_autoWalkPending, 1);
 			c.s16(g_autoWalkX, 0x188);
 			c.s16(g_autoWalkY, 0xA1);
@@ -10140,14 +10141,14 @@ void OverviewSetupB(Ctx &c) {
 			c.callFar(5, 0x20CE, Args().w(0x862).w(0xA204)); // LoadMask
 			if (c.g8(g_overviewFrom) != 15) {
 				if (c.g8(g_overviewFrom) == 17) {
-					objectInit(c, c.ds(0x3D21), {0x122, 0xBF}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+					objectInit(c, c.ds(g_hero), {0x122, 0xBF}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 					c.s8(g_autoWalkPending, 1);
 					c.s16(g_autoWalkX, 0x13F);
 					c.s16(g_autoWalkY, 0xBF);
 					placeBackgroundObject(c, 0x2, {0x90, 0x95}, 0x0, resource(1, 1112435), 0x0);
 				}
 			} else {
-				objectInit(c, c.ds(0x3D21), {0x18D, 0xBF}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+				objectInit(c, c.ds(g_hero), {0x18D, 0xBF}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 				c.s8(g_autoWalkPending, 1);
 				c.s16(g_autoWalkX, 0x16E);
 				c.s16(g_autoWalkY, 0xBF);
@@ -10172,14 +10173,14 @@ void OverviewSetupB(Ctx &c) {
 				c.callFar(5, 0x20CE, Args().w(0x862).w(0xC116)); // LoadMask
 				if (c.g8(g_overviewFrom) != 191) {
 					if (c.g8(g_overviewFrom) == 21) {
-						objectInit(c, c.ds(0x3D21), {0x194, 0xC6}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+						objectInit(c, c.ds(g_hero), {0x194, 0xC6}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 						c.s8(g_autoWalkPending, 1);
 						c.s16(g_autoWalkX, 0x184);
 						c.s16(g_autoWalkY, 0xD8);
 						placeBackgroundObject(c, 0x2, {0x226, 0xD6}, 0x0, resource(1, 1135839), 0x0);
 					}
 				} else {
-					objectInit(c, c.ds(0x3D21), {0x120, 0xD8}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+					objectInit(c, c.ds(g_hero), {0x120, 0xD8}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 					c.s8(g_autoWalkPending, 1);
 					c.s16(g_autoWalkX, 0x13B);
 					c.s16(g_autoWalkY, 0xD8);
@@ -10206,14 +10207,14 @@ void OverviewSetupB(Ctx &c) {
 					c.callFar(5, 0x20CE, Args().w(0x862).w(0xE10C)); // LoadMask
 					if (c.g8(g_overviewFrom) != 26) {
 						if (c.g8(g_overviewFrom) == 29) {
-							objectInit(c, c.ds(0x3D21), {0x1BE, 0xEB}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+							objectInit(c, c.ds(g_hero), {0x1BE, 0xEB}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 							c.s8(g_autoWalkPending, 1);
 							c.s16(g_autoWalkX, 0x17F);
 							c.s16(g_autoWalkY, 0xEB);
 							placeBackgroundObject(c, 0x2, {0x22D, 0x106}, 0x0, resource(1, 1175395), 0x0);
 						}
 					} else {
-						objectInit(c, c.ds(0x3D21), {0x125, 0xEB}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+						objectInit(c, c.ds(g_hero), {0x125, 0xEB}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 						c.s8(g_autoWalkPending, 1);
 						c.s16(g_autoWalkX, 0x14C);
 						c.s16(g_autoWalkY, 0xEB);
@@ -10238,14 +10239,14 @@ void OverviewSetupB(Ctx &c) {
 						c.callFar(5, 0x20CE, Args().w(0x863).w(0x88)); // LoadMask
 						if (c.g8(g_overviewFrom) != 162) {
 							if (c.g8(g_overviewFrom) == 18) {
-								objectInit(c, c.ds(0x3D21), {0x8A, 0xAF}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+								objectInit(c, c.ds(g_hero), {0x8A, 0xAF}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 								c.s8(g_autoWalkPending, 1);
 								c.s16(g_autoWalkX, 0x99);
 								c.s16(g_autoWalkY, 0xAF);
 								placeBackgroundObject(c, 0x2, {0xC, 0x9F}, 0x0, resource(1, 1114905), 0x0);
 							}
 						} else {
-							objectInit(c, c.ds(0x3D21), {0xC4, 0xAF}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+							objectInit(c, c.ds(g_hero), {0xC4, 0xAF}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 							c.s8(g_autoWalkPending, 1);
 							c.s16(g_autoWalkX, 0xB6);
 							c.s16(g_autoWalkY, 0xAF);
@@ -10269,14 +10270,14 @@ void OverviewSetupB(Ctx &c) {
 							c.callFar(5, 0x20CE, Args().w(0x863).w(0x1FAE)); // LoadMask
 							if (c.g8(g_overviewFrom) != 17) {
 								if (c.g8(g_overviewFrom) == 191) {
-									objectInit(c, c.ds(0x3D21), {0x9, 0xB7}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+									objectInit(c, c.ds(g_hero), {0x9, 0xB7}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 									c.s8(g_autoWalkPending, 1);
 									c.s16(g_autoWalkX, 0x16);
 									c.s16(g_autoWalkY, 0xB7);
 									placeBackgroundObject(c, 0x2, {0x4D, 0xB2}, 0x0, resource(1, 1119001), 0x0);
 								}
 							} else {
-								objectInit(c, c.ds(0x3D21), {0x4D, 0xB7}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+								objectInit(c, c.ds(g_hero), {0x4D, 0xB7}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 								c.s8(g_autoWalkPending, 1);
 								c.s16(g_autoWalkX, 0x3A);
 								c.s16(g_autoWalkY, 0xB7);
@@ -10300,14 +10301,14 @@ void OverviewSetupB(Ctx &c) {
 								c.callFar(5, 0x20CE, Args().w(0x863).w(0x3F22)); // LoadMask
 								if (c.g8(g_overviewFrom) != 18) {
 									if (c.g8(g_overviewFrom) == 163) {
-										objectInit(c, c.ds(0x3D21), {0xB1, 0xD4}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+										objectInit(c, c.ds(g_hero), {0xB1, 0xD4}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 										c.s8(g_autoWalkPending, 1);
 										c.s16(g_autoWalkX, 0xA6);
 										c.s16(g_autoWalkY, 0xD4);
 										placeBackgroundObject(c, 0x2, {0x12B, 0x89}, 0x0, resource(1, 1095291), 0x0);
 									}
 								} else {
-									objectInit(c, c.ds(0x3D21), {0x5A, 0xCD}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+									objectInit(c, c.ds(g_hero), {0x5A, 0xCD}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 									c.s8(g_autoWalkPending, 1);
 									c.s16(g_autoWalkX, 0x76);
 									c.s16(g_autoWalkY, 0xCD);
@@ -10345,21 +10346,21 @@ void OverviewSetupB(Ctx &c) {
 									if (c.g8(g_overviewFrom) != 12) {
 										if (c.g8(g_overviewFrom) != 24) {
 											if (c.g8(g_overviewFrom) == 25) {
-												objectInit(c, c.ds(0x3D21), {0x4A, 0xF4}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+												objectInit(c, c.ds(g_hero), {0x4A, 0xF4}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 												c.s8(g_autoWalkPending, 1);
 												c.s16(g_autoWalkX, 0x63);
 												c.s16(g_autoWalkY, 0xF4);
 												placeBackgroundObject(c, 0x2, {0x11, 0xEB}, 0x0, resource(1, 1151047), 0x0);
 											}
 										} else {
-											objectInit(c, c.ds(0x3D21), {0xC0, 0xF9}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+											objectInit(c, c.ds(g_hero), {0xC0, 0xF9}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 											c.s8(g_autoWalkPending, 1);
 											c.s16(g_autoWalkX, 0xAA);
 											c.s16(g_autoWalkY, 0xF9);
 											placeBackgroundObject(c, 0x2, {0xBC, 0xE9}, 0x0, resource(1, 1148861), 0x0);
 										}
 									} else {
-										objectInit(c, c.ds(0x3D21), {0xB5, 0xDE}, 0x2F86, 0x44, 0x4, 0x4, 0x1, 0x0);
+										objectInit(c, c.ds(g_hero), {0xB5, 0xDE}, 0x2F86, 0x44, 0x4, 0x4, 0x1, 0x0);
 										c.s8(g_autoWalkPending, 1);
 										c.s16(g_autoWalkX, 0x9A);
 										c.s16(g_autoWalkY, 0xF9);
@@ -10392,14 +10393,14 @@ void OverviewSetupB(Ctx &c) {
 										c.callFar(5, 0x20CE, Args().w(0x863).w(0x7F2B)); // LoadMask
 										if (c.g8(g_overviewFrom) != 7) {
 											if (c.g8(g_overviewFrom) == 221) {
-												objectInit(c, c.ds(0x3D21), {0x1F6, 0xED}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+												objectInit(c, c.ds(g_hero), {0x1F6, 0xED}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 												c.s8(g_autoWalkPending, 1);
 												c.s16(g_autoWalkX, 0x201);
 												c.s16(g_autoWalkY, 0xED);
 												placeBackgroundObject(c, 0x2, {0x1A0, 0xF2}, 0x0, resource(1, 1139987), 0x0);
 											}
 										} else {
-											objectInit(c, c.ds(0x3D21), {0x23D, 0xBD}, 0x2F86, 0x44, 0x2, 0x4, 0x1, 0x0);
+											objectInit(c, c.ds(g_hero), {0x23D, 0xBD}, 0x2F86, 0x44, 0x2, 0x4, 0x1, 0x0);
 											c.s8(g_autoWalkPending, 1);
 											c.s16(g_autoWalkX, 0x232);
 											c.s16(g_autoWalkY, 0xC8);
@@ -10438,14 +10439,14 @@ void OverviewSetupB(Ctx &c) {
 											c.callFar(5, 0x20CE, Args().w(0x863).w(0x9EAB)); // LoadMask
 											if (c.g8(g_overviewFrom) != 163) {
 												if (c.g8(g_overviewFrom) == 28) {
-													objectInit(c, c.ds(0x3D21), {0x223, 0x100}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+													objectInit(c, c.ds(g_hero), {0x223, 0x100}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 													c.s8(g_autoWalkPending, 1);
 													c.s16(g_autoWalkX, 0x237);
 													c.s16(g_autoWalkY, 0x100);
 													placeBackgroundObject(c, 0x2, {0x16A, 0x11C}, 0x0, resource(1, 1161639), 0x0);
 												}
 											} else {
-												objectInit(c, c.ds(0x3D21), {0x225, 0xDC}, 0x2F86, 0x22, 0x2, 0x4, 0x1, 0x0);
+												objectInit(c, c.ds(g_hero), {0x225, 0xDC}, 0x2F86, 0x22, 0x2, 0x4, 0x1, 0x0);
 												c.s8(g_autoWalkPending, 1);
 												c.s16(g_autoWalkX, 0x233);
 												c.s16(g_autoWalkY, 0xEA);
@@ -10474,14 +10475,14 @@ void OverviewSetupB(Ctx &c) {
 												c.callFar(5, 0x20CE, Args().w(0x863).w(0xBEFE)); // LoadMask
 												if (c.g8(g_overviewFrom) != 20) {
 													if (c.g8(g_overviewFrom) == 23) {
-														objectInit(c, c.ds(0x3D21), {0x19F, 0x10C}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+														objectInit(c, c.ds(g_hero), {0x19F, 0x10C}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 														c.s8(g_autoWalkPending, 1);
 														c.s16(g_autoWalkX, 0x1AD);
 														c.s16(g_autoWalkY, 0x10C);
 														placeBackgroundObject(c, 0x2, {0x111, 0xF2}, 0x0, resource(1, 1143015), 0x0);
 													}
 												} else {
-													objectInit(c, c.ds(0x3D21), {0x1D1, 0x10C}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+													objectInit(c, c.ds(g_hero), {0x1D1, 0x10C}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 													c.s8(g_autoWalkPending, 1);
 													c.s16(g_autoWalkX, 0x1BE);
 													c.s16(g_autoWalkY, 0x10C);
@@ -10505,7 +10506,7 @@ void OverviewSetupB(Ctx &c) {
 												if (c.g8(g_overviewPos) == 222) {
 													c.callFar(5, 0x20CE, Args().w(0x863).w(0xDE7A)); // LoadMask
 													if (c.g8(g_overviewFrom) == 13) {
-														objectInit(c, c.ds(0x3D21), {0x1C9, 0x120}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+														objectInit(c, c.ds(g_hero), {0x1C9, 0x120}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 														c.s8(g_autoWalkPending, 1);
 														c.s16(g_autoWalkX, 0x1BE);
 														c.s16(g_autoWalkY, 0x120);
@@ -10529,14 +10530,14 @@ void OverviewSetupB(Ctx &c) {
 														c.callFar(5, 0x20CE, Args().w(0x863).w(0xFE2C)); // LoadMask
 														if (c.g8(g_overviewFrom) != 221) {
 															if (c.g8(g_overviewFrom) == 24) {
-																objectInit(c, c.ds(0x3D21), {0x10B, 0x108}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+																objectInit(c, c.ds(g_hero), {0x10B, 0x108}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 																c.s8(g_autoWalkPending, 1);
 																c.s16(g_autoWalkX, 0x11D);
 																c.s16(g_autoWalkY, 0x108);
 																placeBackgroundObject(c, 0x2, {0xBC, 0xE9}, 0x0, resource(1, 1148861), 0x0);
 															}
 														} else {
-															objectInit(c, c.ds(0x3D21), {0x187, 0x115}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+															objectInit(c, c.ds(g_hero), {0x187, 0x115}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 															c.s8(g_autoWalkPending, 1);
 															c.s16(g_autoWalkX, 0x17B);
 															c.s16(g_autoWalkY, 0x115);
@@ -10581,14 +10582,14 @@ void OverviewSetupB(Ctx &c) {
 															c.callFar(5, 0x20CE, Args().w(0x864).w(0x1DE4)); // LoadMask
 															if (c.g8(g_overviewFrom) != 23) {
 																if (c.g8(g_overviewFrom) == 192) {
-																	objectInit(c, c.ds(0x3D21), {0xBA, 0xFF}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+																	objectInit(c, c.ds(g_hero), {0xBA, 0xFF}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 																	c.s8(g_autoWalkPending, 1);
 																	c.s16(g_autoWalkX, 0xC8);
 																	c.s16(g_autoWalkY, 0xFF);
 																	placeBackgroundObject(c, 0x2, {0x4D, 0xB2}, 0x0, resource(1, 1119001), 0x0);
 																}
 															} else {
-																objectInit(c, c.ds(0x3D21), {0xF9, 0x100}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+																objectInit(c, c.ds(g_hero), {0xF9, 0x100}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 																c.s8(g_autoWalkPending, 1);
 																c.s16(g_autoWalkX, 0xED);
 																c.s16(g_autoWalkY, 0x100);
@@ -10617,14 +10618,14 @@ void OverviewSetupB(Ctx &c) {
 																c.callFar(5, 0x20CE, Args().w(0x864).w(0x3D7A)); // LoadMask
 																if (c.g8(g_overviewFrom) != 192) {
 																	if (c.g8(g_overviewFrom) == 26) {
-																		objectInit(c, c.ds(0x3D21), {0x5D, 0x115}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+																		objectInit(c, c.ds(g_hero), {0x5D, 0x115}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 																		c.s8(g_autoWalkPending, 1);
 																		c.s16(g_autoWalkX, 0x4D);
 																		c.s16(g_autoWalkY, 0x115);
 																		placeBackgroundObject(c, 0x2, {0xAB, 0x105}, 0x0, resource(1, 1155433), 0x0);
 																	}
 																} else {
-																	objectInit(c, c.ds(0x3D21), {0xE, 0x100}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+																	objectInit(c, c.ds(g_hero), {0xE, 0x100}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 																	c.s8(g_autoWalkPending, 1);
 																	c.s16(g_autoWalkX, 0x1B);
 																	c.s16(g_autoWalkY, 0x100);
@@ -10654,21 +10655,21 @@ void OverviewSetupB(Ctx &c) {
 																	if (c.g8(g_overviewFrom) != 25) {
 																		if (c.g8(g_overviewFrom) != 27) {
 																			if (c.g8(g_overviewFrom) == 164) {
-																				objectInit(c, c.ds(0x3D21), {0xE5, 0x108}, 0x2F86, 0x44, 0x4, 0x4, 0x1, 0x0);
+																				objectInit(c, c.ds(g_hero), {0xE5, 0x108}, 0x2F86, 0x44, 0x4, 0x4, 0x1, 0x0);
 																				c.s8(g_autoWalkPending, 1);
 																				c.s16(g_autoWalkX, 0xCD);
 																				c.s16(g_autoWalkY, 0x120);
 																				placeBackgroundObject(c, 0x2, {0x12B, 0x89}, 0x0, resource(1, 1095291), 0x0);
 																			}
 																		} else {
-																			objectInit(c, c.ds(0x3D21), {0xFB, 0x123}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+																			objectInit(c, c.ds(g_hero), {0xFB, 0x123}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 																			c.s8(g_autoWalkPending, 1);
 																			c.s16(g_autoWalkX, 0xE8);
 																			c.s16(g_autoWalkY, 0x123);
 																			placeBackgroundObject(c, 0x2, {0x13C, 0x114}, 0x0, resource(1, 1159221), 0x0);
 																		}
 																	} else {
-																		objectInit(c, c.ds(0x3D21), {0xA7, 0x122}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+																		objectInit(c, c.ds(g_hero), {0xA7, 0x122}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 																		c.s8(g_autoWalkPending, 1);
 																		c.s16(g_autoWalkX, 0xB6);
 																		c.s16(g_autoWalkY, 0x122);
@@ -10699,14 +10700,14 @@ void OverviewSetupB(Ctx &c) {
 																		c.callFar(5, 0x20CE, Args().w(0x864).w(0x7CDE)); // LoadMask
 																		if (c.g8(g_overviewFrom) != 26) {
 																			if (c.g8(g_overviewFrom) == 28) {
-																				objectInit(c, c.ds(0x3D21), {0x16C, 0x12A}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+																				objectInit(c, c.ds(g_hero), {0x16C, 0x12A}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 																				c.s8(g_autoWalkPending, 1);
 																				c.s16(g_autoWalkX, 0x161);
 																				c.s16(g_autoWalkY, 0x12A);
 																				placeBackgroundObject(c, 0x2, {0x16A, 0x11C}, 0x0, resource(1, 1161639), 0x0);
 																			}
 																		} else {
-																			objectInit(c, c.ds(0x3D21), {0x137, 0x12A}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+																			objectInit(c, c.ds(g_hero), {0x137, 0x12A}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 																			c.s8(g_autoWalkPending, 1);
 																			c.s16(g_autoWalkX, 0x147);
 																			c.s16(g_autoWalkY, 0x12A);
@@ -10735,42 +10736,42 @@ void OverviewSetupB(Ctx &c) {
 																						if (c.g8(g_overviewFrom) != 30) {
 																							if (c.g8(g_overviewFrom) != 29) {
 																								if (c.g8(g_overviewFrom) == 21) {
-																									objectInit(c, c.ds(0x3D21), {0x203, 0x11A}, 0x2F86, 0x44, 0x6, 0x4, 0x1, 0x0);
+																									objectInit(c, c.ds(g_hero), {0x203, 0x11A}, 0x2F86, 0x44, 0x6, 0x4, 0x1, 0x0);
 																									c.s8(g_autoWalkPending, 1);
 																									c.s16(g_autoWalkX, 0x1E7);
 																									c.s16(g_autoWalkY, 0x136);
 																									placeBackgroundObject(c, 0x2, {0x226, 0xD6}, 0x0, resource(1, 1135839), 0x0);
 																								}
 																							} else {
-																								objectInit(c, c.ds(0x3D21), {0x215, 0x13D}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+																								objectInit(c, c.ds(g_hero), {0x215, 0x13D}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 																								c.s8(g_autoWalkPending, 1);
 																								c.s16(g_autoWalkX, 0x200);
 																								c.s16(g_autoWalkY, 0x13D);
 																								placeBackgroundObject(c, 0x2, {0x22D, 0x106}, 0x0, resource(1, 1175395), 0x0);
 																							}
 																						} else {
-																							objectInit(c, c.ds(0x3D21), {0x219, 0x157}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+																							objectInit(c, c.ds(g_hero), {0x219, 0x157}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 																							c.s8(g_autoWalkPending, 1);
 																							c.s16(g_autoWalkX, 0x202);
 																							c.s16(g_autoWalkY, 0x157);
 																							placeBackgroundObject(c, 0x2, {0x22B, 0x14A}, 0x0, resource(1, 1179633), 0x0);
 																						}
 																					} else {
-																						objectInit(c, c.ds(0x3D21), {0x1B2, 0x13D}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+																						objectInit(c, c.ds(g_hero), {0x1B2, 0x13D}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 																						c.s8(g_autoWalkPending, 1);
 																						c.s16(g_autoWalkX, 0x1C4);
 																						c.s16(g_autoWalkY, 0x13D);
 																						placeBackgroundObject(c, 0x2, {0x13C, 0x114}, 0x0, resource(1, 1159221), 0x0);
 																					}
 																				} else {
-																					objectInit(c, c.ds(0x3D21), {0x169, 0x155}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+																					objectInit(c, c.ds(g_hero), {0x169, 0x155}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 																					c.s8(g_autoWalkPending, 1);
 																					c.s16(g_autoWalkX, 0x178);
 																					c.s16(g_autoWalkY, 0x155);
 																					placeBackgroundObject(c, 0x2, {0xCF, 0x148}, 0x0, resource(1, 1192275), 0x0);
 																				}
 																			} else {
-																				objectInit(c, c.ds(0x3D21), {0x19D, 0x138}, 0x2F86, 0x55, 0x4, 0x4, 0x1, 0x0);
+																				objectInit(c, c.ds(g_hero), {0x19D, 0x138}, 0x2F86, 0x55, 0x4, 0x4, 0x1, 0x0);
 																				c.s8(g_autoWalkPending, 1);
 																				c.s16(g_autoWalkX, 0x189);
 																				c.s16(g_autoWalkY, 0x14C);
@@ -10818,14 +10819,14 @@ void OverviewSetupB(Ctx &c) {
 																				c.callFar(5, 0x20CE, Args().w(0x864).w(0xBE28)); // LoadMask
 																				if (c.g8(g_overviewFrom) != 28) {
 																					if (c.g8(g_overviewFrom) == 164) {
-																						objectInit(c, c.ds(0x3D21), {0x272, 0x10A}, 0x2F86, 0x22, 0x4, 0x4, 0x1, 0x0);
+																						objectInit(c, c.ds(g_hero), {0x272, 0x10A}, 0x2F86, 0x22, 0x4, 0x4, 0x1, 0x0);
 																						c.s8(g_autoWalkPending, 1);
 																						c.s16(g_autoWalkX, 0x255);
 																						c.s16(g_autoWalkY, 0x127);
 																						placeBackgroundObject(c, 0x2, {0x12B, 0x89}, 0x0, resource(1, 1095291), 0x0);
 																					}
 																				} else {
-																					objectInit(c, c.ds(0x3D21), {0x228, 0x12E}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+																					objectInit(c, c.ds(g_hero), {0x228, 0x12E}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 																					c.s8(g_autoWalkPending, 1);
 																					c.s16(g_autoWalkX, 0x237);
 																					c.s16(g_autoWalkY, 0x12E);
@@ -10853,14 +10854,14 @@ void OverviewSetupB(Ctx &c) {
 																					c.callFar(5, 0x20CE, Args().w(0x864).w(0xDDFE)); // LoadMask
 																					if (c.g8(g_overviewFrom) != 28) {
 																						if (c.g8(g_overviewFrom) == 31) {
-																							objectInit(c, c.ds(0x3D21), {0x226, 0x171}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+																							objectInit(c, c.ds(g_hero), {0x226, 0x171}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 																							c.s8(g_autoWalkPending, 1);
 																							c.s16(g_autoWalkX, 0x23B);
 																							c.s16(g_autoWalkY, 0x171);
 																							placeBackgroundObject(c, 0x2, {0x1AC, 0x160}, 0x0, resource(1, 1184093), 0x0);
 																						}
 																					} else {
-																						objectInit(c, c.ds(0x3D21), {0x231, 0x159}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+																						objectInit(c, c.ds(g_hero), {0x231, 0x159}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 																						c.s8(g_autoWalkPending, 1);
 																						c.s16(g_autoWalkX, 0x241);
 																						c.s16(g_autoWalkY, 0x159);
@@ -10895,14 +10896,14 @@ void OverviewSetupB(Ctx &c) {
 																						c.callFar(5, 0x20CE, Args().w(0x864).w(0xFE33)); // LoadMask
 																						if (c.g8(g_overviewFrom) != 30) {
 																							if (c.g8(g_overviewFrom) == 33) {
-																								objectInit(c, c.ds(0x3D21), {0x1AA, 0x176}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+																								objectInit(c, c.ds(g_hero), {0x1AA, 0x176}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 																								c.s8(g_autoWalkPending, 1);
 																								c.s16(g_autoWalkX, 0x1BD);
 																								c.s16(g_autoWalkY, 0x176);
 																								placeBackgroundObject(c, 0x2, {0x130, 0x136}, 0x0, resource(1, 1189197), 0x0);
 																							}
 																						} else {
-																							objectInit(c, c.ds(0x3D21), {0x209, 0x176}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+																							objectInit(c, c.ds(g_hero), {0x209, 0x176}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 																							c.s8(g_autoWalkPending, 1);
 																							c.s16(g_autoWalkX, 0x1F8);
 																							c.s16(g_autoWalkY, 0x176);
@@ -10927,13 +10928,13 @@ void OverviewSetupB(Ctx &c) {
 																							c.callFar(5, 0x20CE, Args().w(0x865).w(0x1DE5)); // LoadMask
 																							if (c.g8(g_overviewFrom) != 31) {
 																								if (c.g8(g_overviewFrom) == 34) {
-																									objectInit(c, c.ds(0x3D21), {0x12E, 0x153}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+																									objectInit(c, c.ds(g_hero), {0x12E, 0x153}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 																									c.s8(g_autoWalkPending, 1);
 																									c.s16(g_autoWalkX, 0x13E);
 																									c.s16(g_autoWalkY, 0x153);
 																								}
 																							} else {
-																								objectInit(c, c.ds(0x3D21), {0x169, 0x161}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+																								objectInit(c, c.ds(g_hero), {0x169, 0x161}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 																								c.s8(g_autoWalkPending, 1);
 																								c.s16(g_autoWalkX, 0x15B);
 																								c.s16(g_autoWalkY, 0x153);
@@ -10960,14 +10961,14 @@ void OverviewSetupB(Ctx &c) {
 																								c.callFar(5, 0x20CE, Args().w(0x865).w(0x3DC0)); // LoadMask
 																								if (c.g8(g_overviewFrom) != 28) {
 																									if (c.g8(g_overviewFrom) == 36) {
-																										objectInit(c, c.ds(0x3D21), {0xD6, 0x162}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
+																										objectInit(c, c.ds(g_hero), {0xD6, 0x162}, 0x2F86, 0x11, 0x2, 0x4, 0x1, 0x0);
 																										c.s8(g_autoWalkPending, 1);
 																										c.s16(g_autoWalkX, 0xE8);
 																										c.s16(g_autoWalkY, 0x162);
 																										placeBackgroundObject(c, 0x2, {0x53, 0x158}, 0x0, resource(1, 1198163), 0x0);
 																									}
 																								} else {
-																									objectInit(c, c.ds(0x3D21), {0x119, 0x162}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+																									objectInit(c, c.ds(g_hero), {0x119, 0x162}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 																									c.s8(g_autoWalkPending, 1);
 																									c.s16(g_autoWalkX, 0x10A);
 																									c.s16(g_autoWalkY, 0x161);
@@ -10991,7 +10992,7 @@ void OverviewSetupB(Ctx &c) {
 																								if (c.g8(g_overviewPos) == 235) {
 																									c.callFar(5, 0x20CE, Args().w(0x865).w(0x5D56)); // LoadMask
 																									if (c.g8(g_overviewFrom) == 28) {
-																										objectInit(c, c.ds(0x3D21), {0x120, 0x17A}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+																										objectInit(c, c.ds(g_hero), {0x120, 0x17A}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 																										c.s8(g_autoWalkPending, 1);
 																										c.s16(g_autoWalkX, 0x115);
 																										c.s16(g_autoWalkY, 0x17A);
@@ -11017,7 +11018,7 @@ void OverviewSetupB(Ctx &c) {
 																									if (c.g8(g_overviewPos) == 36) {
 																										c.callFar(5, 0x20CE, Args().w(0x865).w(0x7CFA)); // LoadMask
 																										if (c.g8(g_overviewFrom) == 135) {
-																											objectInit(c, c.ds(0x3D21), {0xBF, 0x158}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
+																											objectInit(c, c.ds(g_hero), {0xBF, 0x158}, 0x2F86, 0x55, 0x2, 0x4, 0x1, 0x0);
 																											c.s8(g_autoWalkPending, 1);
 																											c.s16(g_autoWalkX, 0xA4);
 																											c.s16(g_autoWalkY, 0x173);
@@ -11097,10 +11098,10 @@ void Room01Enter(Ctx &c) {
 	c.callFar(23, 0x2BE7, Args().w(0x5)); // SampleFree
 	c.callFar(23, 0x2BE7, Args().w(0x6)); // SampleFree
 	c.callFar(23, 0x2BE7, Args().w(0x7)); // SampleFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x3)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x3)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x3)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x3)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x3)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0x3)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 7 * obj::SIZE)).w(0x1)); // SpriteSetFree
 }
 
 // procedure Room02Enter   (2:00F0), derived by tools/derive_setup.py
@@ -11177,9 +11178,9 @@ void Room03Enter(Ctx &c) {
 	c.callFar(23, 0x2BE7, Args().w(0x4)); // SampleFree
 	c.callFar(23, 0x2BE7, Args().w(0x5)); // SampleFree
 	c.callFar(23, 0x2BE7, Args().w(0x6)); // SampleFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x2)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x2)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x2)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x2)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x2)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0x2)); // SpriteSetFree
 }
 
 // procedure Room04Enter   (2:0309), derived by tools/derive_setup.py
@@ -11249,7 +11250,7 @@ void Room07Enter(Ctx &c) {
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
 	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
 	c.callFar(23, 0x2BE7, Args().w(0x3)); // SampleFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1)); // SpriteSetFree
 }
 
 // procedure Room08Enter   (2:081F), derived by tools/derive_setup.py
@@ -11261,8 +11262,8 @@ void Room08Enter(Ctx &c) {
 	c.callFar(4, 0x1F4A, Args().w(0x6)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x3)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x6)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x3)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x6)); // SpriteSetFree
 }
 
 // procedure Room09Enter   (2:0877), derived by tools/derive_setup.py
@@ -11273,13 +11274,13 @@ void Room09Enter(Ctx &c) {
 	loadRoom(c, room::R09_DRAGON_FLIGHT, resource(4, 1633936), resource(14, 0), resource(15, 8224));
 	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x10)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x8)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0x2)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x51EB)).w(0x7)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x5562)).w(0x3)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x58D9)).w(0x3)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x10)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0x8)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 7 * obj::SIZE)).w(0x2)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 8 * obj::SIZE)).w(0x7)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 9 * obj::SIZE)).w(0x3)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 10 * obj::SIZE)).w(0x3)); // SpriteSetFree
 }
 
 // procedure Room0AaEnter   (2:0904), derived by tools/derive_setup.py
@@ -11290,8 +11291,8 @@ void Room0AaEnter(Ctx &c) {
 	loadRoom(c, room::R0A_GUARD_CAPTAIN, resource(4, 1842876), resource(14, 0), resource(15, 9252));
 	c.callFar(4, 0x1F4A, Args().w(0x0)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x1)); // SpriteSetFree
 }
 
 // procedure Room0AbEnter   (2:0955), derived by tools/derive_setup.py
@@ -11307,7 +11308,7 @@ void Room0AbEnter(Ctx &c) {
 	c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1)); // SpriteSetFree
 }
 
 // procedure Room0BEnter   (2:09B9), derived by tools/derive_setup.py
@@ -11320,11 +11321,11 @@ void Room0BEnter(Ctx &c) {
 	loadRoom(c, room::R0B_PRISON_CORRIDOR_FRONT, resource(4, 2051565), resource(14, 438530), resource(15, 10280));
 	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x4)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x4)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x4)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0x4)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x51EB)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 7 * obj::SIZE)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 8 * obj::SIZE)).w(0x4)); // SpriteSetFree
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
 	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
 }
@@ -11421,11 +11422,11 @@ void Room0FaEnter(Ctx &c) {
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
 	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x4)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x4)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x4)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0x4)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x51EB)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 7 * obj::SIZE)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 8 * obj::SIZE)).w(0x4)); // SpriteSetFree
 }
 
 // procedure Room0FbEnter   (2:0C35), derived by tools/derive_setup.py
@@ -11438,12 +11439,12 @@ void Room0FbEnter(Ctx &c) {
 	loadRoom(c, room::R0F_PRISON_CORRIDOR_GUARD, resource(4, 2963252), resource(14, 398382), resource(15, 10280));
 	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x4)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x4)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x4)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0x4)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x51EB)).w(0x4)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x5562)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 7 * obj::SIZE)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 8 * obj::SIZE)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 9 * obj::SIZE)).w(0x1)); // SpriteSetFree
 }
 
 // procedure Room10Enter   (2:0D51), derived by tools/derive_setup.py
@@ -11486,7 +11487,7 @@ void Room12Enter(Ctx &c) {
 	loadRoom(c, room::R12_CELL_202, resource(4, 3484576), resource(14, 422546), resource(15, 11308));
 	c.callFar(4, 0x1F4A, Args().w(0x6)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1)); // SpriteSetFree
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
 	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
 	c.callFar(23, 0x2BE7, Args().w(0x3)); // SampleFree
@@ -11510,7 +11511,7 @@ void Room13Enter(Ctx &c) {
 	c.callFar(23, 0x2BE7, Args().w(0x3)); // SampleFree
 	c.callFar(23, 0x2BE7, Args().w(0x4)); // SampleFree
 	c.callFar(23, 0x2BE7, Args().w(0x5)); // SampleFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1)); // SpriteSetFree
 }
 
 // procedure Room14Enter   (2:0EF0), derived by tools/derive_setup.py
@@ -11521,12 +11522,12 @@ void Room14Enter(Ctx &c) {
 	loadRoom(c, room::R14_PRISON_CORRIDOR_REAR, resource(4, 3939432), resource(14, 382316), resource(15, 10280));
 	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x4)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x4)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x4)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0x4)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x51EB)).w(0x4)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x5562)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 7 * obj::SIZE)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 8 * obj::SIZE)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 9 * obj::SIZE)).w(0x4)); // SpriteSetFree
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
 	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
 }
@@ -11539,7 +11540,7 @@ void Room15Enter(Ctx &c) {
 	loadRoom(c, room::R15_GUARD_ROOM, resource(4, 4169475), resource(14, 0), resource(15, 13364));
 	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x2)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x2)); // SpriteSetFree
 }
 
 // procedure Room16Enter   (2:0FC4), derived by tools/derive_setup.py
@@ -11566,8 +11567,8 @@ void Room16Enter(Ctx &c) {
 	loadRoom(c, room::R16_BARRACKS_YARD, resource(4, 4361010), resource(14, 253500), resource(15, 14392));
 	c.callFar(4, 0x1F4A, Args().w(0x9)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x14)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x14)); // SpriteSetFree
 }
 
 // procedure Room17Enter   (2:1075), derived by tools/derive_setup.py
@@ -11578,12 +11579,12 @@ void Room17Enter(Ctx &c) {
 	loadRoom(c, room::R17_SOLDIERS_DEPARTURE, resource(4, 4546591), resource(14, 0), resource(15, 15420));
 	c.callFar(4, 0x1F4A, Args().w(0x2)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x4)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x8)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x7)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0x2)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x51EB)).w(0x1)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x5562)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x8)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0x7)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 7 * obj::SIZE)).w(0x2)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 8 * obj::SIZE)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 9 * obj::SIZE)).w(0x1)); // SpriteSetFree
 }
 
 // procedure Room18Enter   (2:10F6), derived by tools/derive_setup.py
@@ -11612,10 +11613,10 @@ void Room18Enter(Ctx &c) {
 	loadRoom(c, room::R18_STABLES, resource(8, 208329), resource(14, 244250), resource(15, 16448));
 	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x4)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x5)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0xE)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x5)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0xE)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 7 * obj::SIZE)).w(0x1)); // SpriteSetFree
 }
 
 // procedure Room19Enter   (2:11CB), derived by tools/derive_setup.py
@@ -11643,7 +11644,7 @@ void Room19Enter(Ctx &c) {
 	c.callFar(4, 0x1F4A, Args().w(0xB)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1)); // SpriteSetFree
 }
 
 // procedure Room1AEnter   (2:1277), derived by tools/derive_setup.py
@@ -11658,7 +11659,7 @@ void Room1AEnter(Ctx &c) {
 	loadRoom(c, room::R1A_WAHRINGEN_GATE, resource(8, 626603), resource(14, 225834), resource(15, 18504));
 	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1)); // SpriteSetFree
 }
 
 // procedure Room1BEnter   (2:12D4), derived by tools/derive_setup.py
@@ -11696,8 +11697,8 @@ void Room1BEnter(Ctx &c) {
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R1B_MOUNTAIN_LAKE, resource(4, 4750777), resource(14, 371520), resource(15, 19532));
 	c.callFar(4, 0x1F4A, Args().w(0xA)); // RoomLoop
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x4)); // SpriteSetFree
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
 	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
@@ -11819,9 +11820,9 @@ void Room20aEnter(Ctx &c) {
 	loadRoom(c, room::R20_SEKAMIDOOR, resource(4, 8819105), resource(14, 0), resource(15, 24672));
 	c.callFar(4, 0x1F4A, Args().w(0x0)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x1)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0x1)); // SpriteSetFree
 }
 
 // procedure Room20bEnter   (2:1659), derived by tools/derive_setup.py
@@ -11870,9 +11871,9 @@ void Room20bEnter(Ctx &c) {
 	}
 	c.callFar(4, 0x1F4A, Args().w(0x11)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x1)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0x1)); // SpriteSetFree
 }
 
 // procedure Room21Enter   (2:1801), derived by tools/derive_setup.py
@@ -11936,9 +11937,9 @@ void Room23Enter(Ctx &c) {
 	loadRoom(c, room::R23_GROCERY_STREET, resource(4, 5652827), resource(14, 334071), resource(15, 27756));
 	c.callFar(4, 0x1F4A, Args().w(0x8)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x2)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x1)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x7)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x2)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0x7)); // SpriteSetFree
 }
 
 // procedure Room24Enter   (2:19A1), derived by tools/derive_setup.py
@@ -11958,12 +11959,12 @@ void Room24Enter(Ctx &c) {
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
 	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
 	c.callFar(23, 0x2BE7, Args().w(0x3)); // SampleFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x6)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x2)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x2)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0x2)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x51EB)).w(0x1)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x5562)).w(0xD)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x6)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x2)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0x2)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 7 * obj::SIZE)).w(0x2)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 8 * obj::SIZE)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 9 * obj::SIZE)).w(0xD)); // SpriteSetFree
 }
 
 // procedure Room25aEnter   (2:1B5D), derived by tools/derive_setup.py
@@ -11998,13 +11999,13 @@ void Room25aEnter(Ctx &c) {
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
 	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x9)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x2)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0x1)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x51EB)).w(0x1)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x5562)).w(0xB)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x58D9)).w(0x6)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x9)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0x2)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 7 * obj::SIZE)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 8 * obj::SIZE)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 9 * obj::SIZE)).w(0xB)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 10 * obj::SIZE)).w(0x6)); // SpriteSetFree
 }
 
 // procedure Room25bEnter   (2:1C7C), derived by tools/derive_setup.py
@@ -12039,12 +12040,12 @@ void Room25bEnter(Ctx &c) {
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
 	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x9)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x1)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x2)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0xB)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x51EB)).w(0x6)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x5562)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x9)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0x2)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 7 * obj::SIZE)).w(0xB)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 8 * obj::SIZE)).w(0x6)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 9 * obj::SIZE)).w(0x1)); // SpriteSetFree
 }
 
 // procedure Room25cEnter   (2:1A5B), derived by tools/derive_setup.py
@@ -12080,10 +12081,10 @@ void Room25cEnter(Ctx &c) {
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
 	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
 	c.callFar(23, 0x2BE7, Args().w(0x3)); // SampleFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x9)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x2)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x9)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0x2)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 7 * obj::SIZE)).w(0x1)); // SpriteSetFree
 }
 
 // procedure Room26Enter   (2:1D8F), derived by tools/derive_setup.py
@@ -12109,7 +12110,7 @@ void Room26Enter(Ctx &c) {
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R26_OSTHOR_SHOP, resource(4, 6469253), resource(14, 305382), resource(15, 30840));
 	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1)); // SpriteSetFree
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 }
 
@@ -12164,7 +12165,7 @@ void Room28Enter(Ctx &c) {
 	c.callFar(4, 0x1F4A, Args().w(0x9)); // RoomLoop
 	c.s8(g_itemNames + 0x323, 0);
 	c.s8(g_itemNames + 0x328, 0);
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1)); // SpriteSetFree
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
 	c.callFar(23, 0x2BE7, Args().w(0x2)); // SampleFree
 	c.callFar(23, 0x2BE7, Args().w(0x3)); // SampleFree
@@ -12201,8 +12202,8 @@ void Room29Enter(Ctx &c) {
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R29_JUNGLE_PLATEAU, resource(4, 7202963), resource(14, 179636), resource(15, 33924));
 	c.callFar(4, 0x1F4A, Args().w(0x9)); // RoomLoop
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x12)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x12)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x1)); // SpriteSetFree
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 }
 
@@ -12225,7 +12226,7 @@ void Room2AEnter(Ctx &c) {
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R2A_TEMPLE_PORTAL, resource(4, 7424238), resource(14, 72454), resource(15, 34952));
 	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1)); // SpriteSetFree
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 }
 
@@ -12310,11 +12311,11 @@ void Room2CEnter(Ctx &c) {
 	c.s16(g_walkSpeeds + 0x8A, 0x337F);
 	c.s16(g_walkSpeeds + 0x8C, 0x3333);
 	c.s16(g_walkSpeeds + 0x8E, 0x3333);
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0xE)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x5)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x1)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0x1)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x51EB)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0xE)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x5)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 7 * obj::SIZE)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 8 * obj::SIZE)).w(0x1)); // SpriteSetFree
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 }
 
@@ -12339,9 +12340,9 @@ void Room2DEnter(Ctx &c) {
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R2D_WOLKENHEIM_INN, resource(4, 7971724), resource(14, 206013), resource(15, 38036));
 	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x6)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x10)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x6)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x10)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0x1)); // SpriteSetFree
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 }
 
@@ -12362,7 +12363,7 @@ void Room2EEnter(Ctx &c) {
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R2E_INN_BACK_ROOM, resource(4, 8178621), resource(14, 216319), resource(15, 39064));
 	c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1)); // SpriteSetFree
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 }
 
@@ -12376,8 +12377,8 @@ void Room2FEnter(Ctx &c) {
 	loadRoom(c, room::R2F_SHADY_MEN, resource(8, 1502301), resource(14, 171084), resource(15, 40092));
 	c.callFar(4, 0x1F4A, Args().w(0x3)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x1)); // SpriteSetFree
 }
 
 // procedure Room30Enter   (2:2952), derived by tools/derive_setup.py
@@ -12409,12 +12410,12 @@ void Room30Enter(Ctx &c) {
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R30_MULLOOH_RENTAL, resource(4, 8340500), resource(14, 270192), resource(15, 41120));
 	c.callFar(4, 0x1F4A, Args().w(0x7)); // RoomLoop
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0xD)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x1)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x8)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4E74)).w(0xD)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x51EB)).w(0x4)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x5562)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0xD)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0x8)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 7 * obj::SIZE)).w(0xD)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 8 * obj::SIZE)).w(0x4)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 9 * obj::SIZE)).w(0x1)); // SpriteSetFree
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 }
 
@@ -12435,8 +12436,8 @@ void Room31Enter(Ctx &c) {
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R31_SOUTH_SEA_HARBOUR, resource(8, 1734616), resource(14, 162290), resource(15, 42148));
 	c.callFar(4, 0x1F4A, Args().w(0x6)); // RoomLoop
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x5)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x5)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x1)); // SpriteSetFree
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 }
 
@@ -12467,8 +12468,8 @@ void Room32Enter(Ctx &c) {
 	c.callFar(4, 0x1F4A, Args().w(0x5)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x5)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x5)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x5)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x5)); // SpriteSetFree
 }
 
 // procedure Room33Enter   (2:2BA8), derived by tools/derive_setup.py
@@ -12524,9 +12525,9 @@ void Room35Enter(Ctx &c) {
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R35_WATERFALL, resource(8, 2546782), resource(14, 135102), resource(15, 46260));
 	c.callFar(4, 0x1F4A, Args().w(0x8)); // RoomLoop
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x7)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0xD)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x5)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x7)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0xD)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0x5)); // SpriteSetFree
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
 }
@@ -12548,7 +12549,7 @@ void Room36Enter(Ctx &c) {
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R36_LAKE_SHORE, resource(8, 2727437), resource(14, 126614), resource(15, 47288));
 	c.callFar(4, 0x1F4A, Args().w(0xC)); // RoomLoop
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0xC)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0xC)); // SpriteSetFree
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 }
 
@@ -12559,9 +12560,9 @@ void Room37Enter(Ctx &c) {
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R37_UNDERWATER_TUNNEL, resource(8, 2930579), resource(14, 0), resource(15, 48316));
 	c.callFar(4, 0x1F4A, Args().w(0x6)); // RoomLoop
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0xE)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0xE)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4AFD)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0xE)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0xE)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0x1)); // SpriteSetFree
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 }
 
@@ -12666,8 +12667,8 @@ void Room3CaEnter(Ctx &c) {
 	c.callFar(4, 0x1F4A, Args().w(0x17)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 	c.callFar(23, 0x2BE7, Args().w(0x1)); // SampleFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x4786)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x1)); // SpriteSetFree
 }
 
 // procedure Room3CbEnter   (2:2FF8), derived by tools/derive_setup.py
@@ -12698,7 +12699,7 @@ void Room3DEnter(Ctx &c) {
 	c.callFar(22, 0x0C11, Args()); // DefineGlobalHotspots
 	loadRoom(c, room::R3D_NUT_STORE, resource(8, 8320157), resource(14, 8026), resource(15, 52428));
 	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x1)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x1)); // SpriteSetFree
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 }
 
@@ -12710,20 +12711,20 @@ void Room3EEnter(Ctx &c) {
 	loadRoom(c, room::R3E_SHIP_HOLD, resource(4, 6650425), resource(14, 0), resource(15, 53456));
 	c.callFar(4, 0x1F4A, Args().w(0x4)); // RoomLoop
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x440F)).w(0x3)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x3)); // SpriteSetFree
 }
 
 // procedure Room27Enter   (2:1E34), derived by tools/derive_setup.py
 void Room27Enter(Ctx &c) {
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x3633)).w(0xFF88)); // SpriteSetFree
-	spriteSetLoad(c, c.ds(0x3633), resource(1, 1403653), 0x0);
-	spriteSetLoad(c, c.ds(0x3633), resource(1, 1409929), 0x11);
-	spriteSetLoad(c, c.ds(0x3633), resource(1, 1416478), 0x22);
-	spriteSetLoad(c, c.ds(0x3633), resource(1, 1400515), 0x33);
-	spriteSetLoad(c, c.ds(0x3633), resource(1, 1394239), 0x44);
-	spriteSetLoad(c, c.ds(0x3633), resource(1, 1397377), 0x55);
-	spriteSetLoad(c, c.ds(0x3633), resource(1, 1413067), 0x66);
-	spriteSetLoad(c, c.ds(0x3633), resource(1, 1406791), 0x77);
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects)).w(0xFF88)); // SpriteSetFree
+	spriteSetLoad(c, c.ds(g_objects), resource(1, 1403653), 0x0);
+	spriteSetLoad(c, c.ds(g_objects), resource(1, 1409929), 0x11);
+	spriteSetLoad(c, c.ds(g_objects), resource(1, 1416478), 0x22);
+	spriteSetLoad(c, c.ds(g_objects), resource(1, 1400515), 0x33);
+	spriteSetLoad(c, c.ds(g_objects), resource(1, 1394239), 0x44);
+	spriteSetLoad(c, c.ds(g_objects), resource(1, 1397377), 0x55);
+	spriteSetLoad(c, c.ds(g_objects), resource(1, 1413067), 0x66);
+	spriteSetLoad(c, c.ds(g_objects), resource(1, 1406791), 0x77);
 	for (int i = 0x1; i <= 0x88; i++) // far pointers
 		c.s32(0x3D2D + 4 * i, c.g32(0x363F + 4 * i));
 	c.s16(g_heroWidth, c.g16(g_objects + 0x343));
@@ -12761,47 +12762,47 @@ void Room27Enter(Ctx &c) {
 	c.s16(g_walkSpeeds + 0x84, 0x337F);
 	c.s16(g_walkSpeeds + 0x86, 0x3333);
 	c.s16(g_walkSpeeds + 0x88, 0x3333);
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x3633)).w(0xFF88)); // SpriteSetFree
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 545074), 0x0);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 547694), 0x4);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 550390), 0x8);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 553036), 0xC);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 555767), 0x10);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 556419), 0x11);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 559295), 0x15);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 562124), 0x19);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 564908), 0x1D);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 567721), 0x21);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 568499), 0x22);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 571309), 0x26);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 574194), 0x2A);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 577097), 0x2E);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 579923), 0x32);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 580711), 0x33);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 583587), 0x37);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 586416), 0x3B);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 589200), 0x3F);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 592013), 0x43);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 592791), 0x44);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 595411), 0x48);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 598107), 0x4C);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 600753), 0x50);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 603484), 0x54);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 604136), 0x55);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 606881), 0x59);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 609491), 0x5D);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 612165), 0x61);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 614872), 0x65);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 615628), 0x66);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 618474), 0x6A);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 621412), 0x6E);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 624319), 0x72);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 627166), 0x76);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 627954), 0x77);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 630699), 0x7B);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 633309), 0x7F);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 635983), 0xFF83);
-	spriteSetLoad(c, c.ds(0x3633), resource(7, 638690), 0xFF87);
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects)).w(0xFF88)); // SpriteSetFree
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 545074), 0x0);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 547694), 0x4);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 550390), 0x8);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 553036), 0xC);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 555767), 0x10);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 556419), 0x11);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 559295), 0x15);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 562124), 0x19);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 564908), 0x1D);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 567721), 0x21);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 568499), 0x22);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 571309), 0x26);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 574194), 0x2A);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 577097), 0x2E);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 579923), 0x32);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 580711), 0x33);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 583587), 0x37);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 586416), 0x3B);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 589200), 0x3F);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 592013), 0x43);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 592791), 0x44);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 595411), 0x48);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 598107), 0x4C);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 600753), 0x50);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 603484), 0x54);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 604136), 0x55);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 606881), 0x59);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 609491), 0x5D);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 612165), 0x61);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 614872), 0x65);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 615628), 0x66);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 618474), 0x6A);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 621412), 0x6E);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 624319), 0x72);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 627166), 0x76);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 627954), 0x77);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 630699), 0x7B);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 633309), 0x7F);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 635983), 0xFF83);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 638690), 0xFF87);
 	for (int i = 0x1; i <= 0x88; i++) // far pointers
 		c.s32(0x3D2D + 4 * i, c.g32(0x363F + 4 * i));
 	c.s16(g_heroWidth, c.g16(g_objects + 0x343));
