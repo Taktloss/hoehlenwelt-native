@@ -936,7 +936,7 @@ void LoadRoom(Ctx &c) {
 	c.s8(g_seqNoCursor, 0);
 	c.s8(g_entrySayPending, 0);
 	c.s8(g_shadeZonesOn, 0);
-	c.s8(g_hotspotStateIdx, 0);
+	c.s8(g_numSoundCues, 0);
 	c.s16(g_acc, 0);
 	c.s16(g_roomBgRes - 4, 0);
 	c.s16(g_roomBgRes - 2, 0);
@@ -1678,19 +1678,19 @@ void SceneLampsKey(Ctx &c) {
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
 		c.callRegs(22, 0x33DA, true, r); // AnimateObjects
-		if (c.g8(g_hotspotStateIdx) > 0) {
-			c.wb(c.ss(bp), -0x37D, c.g8(g_hotspotStateIdx));
+		if (c.g8(g_numSoundCues) > 0) {
+			c.wb(c.ss(bp), -0x37D, c.g8(g_numSoundCues));
 			if (1 <= c.rb(c.ss(bp), -0x37D)) {
 				c.wb(c.ss(bp), -5, 1);
 				for (;;) {
-					if (c.g16((uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -5) << 1) << 1) + c.rb(c.ss(bp), -5)) + 0x7EF1) == c.g16(g_frameCount)) {
+					if (c.g16((uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -5) << 1) << 1) + c.rb(c.ss(bp), -5)) + g_soundCues - 5) == c.g16(g_frameCount)) {
 						ax = c.rb(c.ss(bp), -5);
 						si = ax;
 						di = (uint16_t)((uint16_t)(ax << 1) << 1) + si;
-						ax = (ax & 0xFF00) | c.g8(di + 0x7EF4);
-						c.callRegs(23, 0x2789, true, r, Args().w(c.g8((uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -5) << 1) << 1) + c.rb(c.ss(bp), -5)) + 0x7EF3)).w(ax)); // SamplePlay
+						ax = (ax & 0xFF00) | c.g8(di + g_soundCues - 2);
+						c.callRegs(23, 0x2789, true, r, Args().w(c.g8((uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -5) << 1) << 1) + c.rb(c.ss(bp), -5)) + g_soundCues - 3)).w(ax)); // SamplePlay
 					}
-					if (c.g8((uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -5) << 1) << 1) + c.rb(c.ss(bp), -5)) + 0x7EF5) && c.g8((uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -5) << 1) << 1) + c.rb(c.ss(bp), -5)) + 0x7EF5) == c.g16(g_frameCount)) {
+					if (c.g8((uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -5) << 1) << 1) + c.rb(c.ss(bp), -5)) + g_soundCues - 1) && c.g8((uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -5) << 1) << 1) + c.rb(c.ss(bp), -5)) + g_soundCues - 1) == c.g16(g_frameCount)) {
 						c.callFar(23, 0x2516); // SbHaltDma
 					}
 					if (c.rb(c.ss(bp), -5) == c.rb(c.ss(bp), -0x37D)) break;
@@ -1804,7 +1804,7 @@ void SceneLampsKey(Ctx &c) {
 	c.s8(g_hero + obj::LAYER, 3);
 	c.callFar(24, 0x384E); // RenderFrame
 	c.s8(g_useAnimPending, 0);
-	c.s8(g_hotspotStateIdx, 0);
+	c.s8(g_numSoundCues, 0);
 	c.callFar(25, 0x0EA6, Args().p(c.ds(0xF6CE)).p(P(c.m.segSel[SEG], 0x10C5)) /* "Essenbringen" */); // SYS_StrCmp
 	t5 = (uint16_t)c.cpu.flags;
 	if (t5 & 0x40) {
@@ -1812,9 +1812,9 @@ void SceneLampsKey(Ctx &c) {
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		c.callRegs(22, 0x31DB, true, r, Args().w(0x18F).w(0x78).p(P(c.m.segSel[SEG], 0x10D2)) /* "Na Kumpel ! " */.p(P(c.m.segSel[SEG], 0x10DF)) /* "Hier gibts einen kleinen Vorgeschmack" */.p(P(c.m.segSel[SEG], 0x1105)) /* "auf die Minen... Haha !" */.p(P(c.m.segSel[SEG], 0x10C4)) /* "" */.p(P(c.m.segSel[SEG], 0x10C4)) /* "" */.w(0x2E).w(0x6B).w(0x1E)); // SetTalkTarget
-		c.callFar(22, 0x941C, Args().w(1).w(3).w(0x73).w(0).w(0)); // SetHotspotState
-		c.callFar(22, 0x941C, Args().w(2).w(2).w(4).w(0).w(0)); // SetHotspotState
-		c.callFar(22, 0x941C, Args().w(3).w(8).w(0x26).w(0).w(0)); // SetHotspotState
+		setSoundCue(c, 1, 3, 0x73, 0, 0);
+		setSoundCue(c, 2, 2, 4, 0, 0);
+		setSoundCue(c, 3, 8, 0x26, 0, 0);
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		c.callRegs(22, 0x0A4F, true, r, Args().w(1).w(0).w(4).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x111D)) /* "Blechnapf" */.w(0x19).w(1).w(0x15A).w(0x121).w(0x16E).w(0x130).w(1).w(0x14A).w(0x131).w(0x11)); // DefineHotspot
@@ -1907,19 +1907,19 @@ void SceneSpecial2(Ctx &c) {
 			c.s8((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + 0x352, 1);
 		}
 		c.s16(g_useAnimDelay, c.g16(g_useAnimDelay) - 1);
-		if (c.g8(g_hotspotStateIdx) > 0) {
-			c.wb(c.ss(bp), -6, c.g8(g_hotspotStateIdx));
+		if (c.g8(g_numSoundCues) > 0) {
+			c.wb(c.ss(bp), -6, c.g8(g_numSoundCues));
 			if (1 <= c.rb(c.ss(bp), -6)) {
 				c.wb(c.ss(bp), -4, 1);
 				for (;;) {
-					if (c.g16((uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -4) << 1) << 1) + c.rb(c.ss(bp), -4)) + 0x7EF1) == c.g16(g_frameCount)) {
+					if (c.g16((uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -4) << 1) << 1) + c.rb(c.ss(bp), -4)) + g_soundCues - 5) == c.g16(g_frameCount)) {
 						ax = c.rb(c.ss(bp), -4);
 						si = ax;
 						di = (uint16_t)((uint16_t)(ax << 1) << 1) + si;
-						ax = (ax & 0xFF00) | c.g8(di + 0x7EF4);
-						c.callRegs(23, 0x2789, true, r, Args().w(c.g8((uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -4) << 1) << 1) + c.rb(c.ss(bp), -4)) + 0x7EF3)).w(ax)); // SamplePlay
+						ax = (ax & 0xFF00) | c.g8(di + g_soundCues - 2);
+						c.callRegs(23, 0x2789, true, r, Args().w(c.g8((uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -4) << 1) << 1) + c.rb(c.ss(bp), -4)) + g_soundCues - 3)).w(ax)); // SamplePlay
 					}
-					if (c.g8((uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -4) << 1) << 1) + c.rb(c.ss(bp), -4)) + 0x7EF5) && c.g8((uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -4) << 1) << 1) + c.rb(c.ss(bp), -4)) + 0x7EF5) == c.g16(g_frameCount)) {
+					if (c.g8((uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -4) << 1) << 1) + c.rb(c.ss(bp), -4)) + g_soundCues - 1) && c.g8((uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -4) << 1) << 1) + c.rb(c.ss(bp), -4)) + g_soundCues - 1) == c.g16(g_frameCount)) {
 						c.callFar(23, 0x2516); // SbHaltDma
 					}
 					if (c.rb(c.ss(bp), -4) == c.rb(c.ss(bp), -6)) break;
@@ -1969,7 +1969,7 @@ void SceneSpecial2(Ctx &c) {
 	ax = (uint16_t)c.cpu.r[R_AX];
 	cx = (uint16_t)c.cpu.r[R_CX];
 	c.s8(g_useAnimWithObj, 0);
-	c.s8(g_hotspotStateIdx, 0);
+	c.s8(g_numSoundCues, 0);
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_CX, cx); c.cpu.loadSeg(S_ES, es);
 }
 
@@ -9721,7 +9721,7 @@ void Room12Action(Ctx &c) {
 				c.s8(g_flags + flag::ROOM12_BUNK_FOLDED_UP, 1);
 				c.callRegs(22, 0x72B4, true, r, Args().w(6).w(1).w(4).p(P(c.m.segSel[SEG], 0x1D)) /* "" */.w(4).w(0xA0).w(0xD0D4).w(0).w(0).w(0x3A).w(0x107).w(9).w(0).w(0).w(0)); // HeroUseAnimWithObject
 				c.callRegs(22, 0x0A4F, true, r, Args().w(1).w(0).w(5).w(0).w(0x13).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x119)) /* "Pritsche" */.w(0x17).w(1).w(0x3C).w(0x108).w(0x9C).w(0x149).w(1).w(0xA3).w(0x158).w(0x55)); // DefineHotspot
-				c.callFar(22, 0x941C, Args().w(1).w(3).w(0xC).w(0).w(0)); // SetHotspotState
+				setSoundCue(c, 1, 3, 0xC, 0, 0);
 				cx = (uint16_t)c.cpu.r[R_CX];
 			}
 		} else if (ax == 0xC) {
@@ -9730,7 +9730,7 @@ void Room12Action(Ctx &c) {
 				c.callRegs(22, 0x72B4, true, r, Args().w(6).w(2).w(4).p(P(c.m.segSel[SEG], 0x1D)) /* "" */.w(5).w(0xA3).w(0x5DDA).w(0).w(0).w(0x120).w(0xAA).w(9).w(0).w(0).w(0)); // HeroUseAnimWithObject
 				c.s8(g_flags + flag::CELL202_DOOR_CLOSED, 1);
 				c.callRegs(22, 0x0A4F, true, r, Args().w(1).w(0).w(0x12).w(5).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x122)) /* "Zellentür" */.w(0x13).w(1).w(0x122).w(0xAC).w(0x15E).w(0x12B).w(1).w(0x13D).w(0x12E).w(0x77)); // DefineHotspot
-				c.callFar(22, 0x941C, Args().w(1).w(2).w(6).w(0).w(0)); // SetHotspotState
+				setSoundCue(c, 1, 2, 6, 0, 0);
 				cx = (uint16_t)c.cpu.r[R_CX];
 			}
 		} else if (ax == 0x13) {
@@ -9742,22 +9742,22 @@ void Room12Action(Ctx &c) {
 				c.callRegs(22, 0x72B4, true, r, Args().w(6).w(2).w(3).p(P(c.m.segSel[SEG], 0x1D)) /* "" */.w(5).w(0xA0).w(0xD0D4).w(0).w(0).w(0x3A).w(0x107).w(9).w(0).w(0).w(0)); // HeroUseAnimWithObject
 				c.callRegs(22, 0x0A4F, true, r, Args().w(1).w(0).w(5).w(0).w(7).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x119)) /* "Pritsche" */.w(0x17).w(1).w(0x3E).w(0x129).w(0xAB).w(0x14B).w(1).w(0xA3).w(0x158).w(0x55)); // DefineHotspot
 				c.s8(g_flags + flag::ROOM0E_SECRET_PASSAGE_VISIBLE, 0);
-				c.callFar(22, 0x941C, Args().w(1).w(3).w(0xA).w(0).w(0)); // SetHotspotState
+				setSoundCue(c, 1, 3, 0xA, 0, 0);
 				cx = (uint16_t)c.cpu.r[R_CX];
 			}
 		} else if (ax == 0x1F) {
 			ax = c.g16(g_action);
 			if (ax == 0x14) {
 				c.callRegs(22, 0x720B, true, r, Args().p(P(c.m.segSel[SEG], 0x1D)) /* "" */.w(8).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0)); // HeroUseAnim
-				c.callFar(22, 0x941C, Args().w(1).w(4).w(4).w(0).w(0)); // SetHotspotState
-				c.callFar(22, 0x941C, Args().w(2).w(4).w(0xB).w(0).w(0)); // SetHotspotState
+				setSoundCue(c, 1, 4, 4, 0, 0);
+				setSoundCue(c, 2, 4, 0xB, 0, 0);
 				ax = (uint16_t)c.cpu.r[R_AX];
 				cx = (uint16_t)c.cpu.r[R_CX];
 				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x12C)) /* "Klingt wie Fels." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
 			} else if (ax == 0x15) {
 				c.callRegs(22, 0x720B, true, r, Args().p(P(c.m.segSel[SEG], 0x1D)) /* "" */.w(8).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0)); // HeroUseAnim
-				c.callFar(22, 0x941C, Args().w(1).w(4).w(4).w(0).w(0)); // SetHotspotState
-				c.callFar(22, 0x941C, Args().w(2).w(4).w(0xB).w(0).w(0)); // SetHotspotState
+				setSoundCue(c, 1, 4, 4, 0, 0);
+				setSoundCue(c, 2, 4, 0xB, 0, 0);
 				ax = (uint16_t)c.cpu.r[R_AX];
 				cx = (uint16_t)c.cpu.r[R_CX];
 				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x13D)) /* "Hier führt auch kein Geheimgang weiter." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
@@ -9765,8 +9765,8 @@ void Room12Action(Ctx &c) {
 				c.callRegs(22, 0x4773, true, r); // DefaultResponse
 			} else {
 				c.callRegs(22, 0x720B, true, r, Args().p(P(c.m.segSel[SEG], 0x1D)) /* "" */.w(9).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0)); // HeroUseAnim
-				c.callFar(22, 0x941C, Args().w(1).w(4).w(1).w(0).w(0)); // SetHotspotState
-				c.callFar(22, 0x941C, Args().w(2).w(4).w(6).w(0).w(0)); // SetHotspotState
+				setSoundCue(c, 1, 4, 1, 0, 0);
+				setSoundCue(c, 2, 4, 6, 0, 0);
 				ax = (uint16_t)c.cpu.r[R_AX];
 				cx = (uint16_t)c.cpu.r[R_CX];
 				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x165)) /* "Nein. Alles kompakt." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
@@ -9786,7 +9786,7 @@ void Room12Action(Ctx &c) {
 				c.callRegs(22, 0x72B4, true, r, Args().w(6).w(1).w(5).p(P(c.m.segSel[SEG], 0x1D)) /* "" */.w(5).w(0xA3).w(0x5DDA).w(0).w(0).w(0x120).w(0xAA).w(9).w(0).w(0).w(0)); // HeroUseAnimWithObject
 				c.s8(g_flags + flag::CELL202_DOOR_CLOSED, 0);
 				c.callRegs(22, 0x0A4F, true, r, Args().w(1).w(0).w(0xC).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x122)) /* "Zellentür" */.w(0x13).w(1).w(0x122).w(0xAC).w(0x15E).w(0x12B).w(1).w(0x13D).w(0x12E).w(0x77)); // DefineHotspot
-				c.callFar(22, 0x941C, Args().w(1).w(1).w(7).w(0).w(0)); // SetHotspotState
+				setSoundCue(c, 1, 1, 7, 0, 0);
 				cx = (uint16_t)c.cpu.r[R_CX];
 			}
 		} else {
@@ -18937,24 +18937,24 @@ L_861D:
 		dx = ax;
 		ax = t2;
 		if (!ax) {
-			if (c.g8(g_hotspotStateIdx) > 0) {
-				ax = (ax & 0xFF00) | c.g8(g_hotspotStateIdx);
+			if (c.g8(g_numSoundCues) > 0) {
+				ax = (ax & 0xFF00) | c.g8(g_numSoundCues);
 				l381 = ax & 0xFF;
 				ax = (ax & 0xFF00) | 1;
 				if ((ax & 0xFF) <= l381) {
 					l2 = ax & 0xFF;
 					for (;;) {
-						if (c.g16((uint16_t)((uint16_t)((uint16_t)(l2 << 1) << 1) + l2) + 0x7EF1) == c.g16(g_frameCount)) {
+						if (c.g16((uint16_t)((uint16_t)((uint16_t)(l2 << 1) << 1) + l2) + g_soundCues - 5) == c.g16(g_frameCount)) {
 							si = l2;
 							di = (uint16_t)((uint16_t)(l2 << 1) << 1) + si;
-							ax = c.g8(di + 0x7EF4);
-							c.callRegs(23, 0x2789, true, r, Args().w(c.g8((uint16_t)((uint16_t)((uint16_t)(l2 << 1) << 1) + l2) + 0x7EF3)).w(ax)); // SamplePlay
+							ax = c.g8(di + g_soundCues - 2);
+							c.callRegs(23, 0x2789, true, r, Args().w(c.g8((uint16_t)((uint16_t)((uint16_t)(l2 << 1) << 1) + l2) + g_soundCues - 3)).w(ax)); // SamplePlay
 						}
 						ax = l2;
 						si = ax;
-						if (c.g8((uint16_t)((uint16_t)((uint16_t)(ax << 1) << 1) + si) + 0x7EF5)) {
+						if (c.g8((uint16_t)((uint16_t)((uint16_t)(ax << 1) << 1) + si) + g_soundCues - 1)) {
 							si = l2;
-							ax = c.g8((uint16_t)((uint16_t)((uint16_t)(l2 << 1) << 1) + si) + 0x7EF5);
+							ax = c.g8((uint16_t)((uint16_t)((uint16_t)(l2 << 1) << 1) + si) + g_soundCues - 1);
 							if (ax == c.g16(g_frameCount)) {
 								c.callFar(23, 0x2516); // SbHaltDma
 								ax = (uint16_t)c.cpu.r[R_AX];
@@ -19057,24 +19057,24 @@ L_861D:
 			dx = ax;
 			ax = t4;
 			if (!ax) {
-				if (c.g8(g_hotspotStateIdx) > 0) {
-					ax = (ax & 0xFF00) | c.g8(g_hotspotStateIdx);
+				if (c.g8(g_numSoundCues) > 0) {
+					ax = (ax & 0xFF00) | c.g8(g_numSoundCues);
 					l381 = ax & 0xFF;
 					ax = (ax & 0xFF00) | 1;
 					if ((ax & 0xFF) <= l381) {
 						l2 = ax & 0xFF;
 						for (;;) {
-							if (c.g16((uint16_t)((uint16_t)((uint16_t)(l2 << 1) << 1) + l2) + 0x7EF1) == c.g16(g_frameCount)) {
+							if (c.g16((uint16_t)((uint16_t)((uint16_t)(l2 << 1) << 1) + l2) + g_soundCues - 5) == c.g16(g_frameCount)) {
 								si = l2;
 								di = (uint16_t)((uint16_t)(l2 << 1) << 1) + si;
-								ax = c.g8(di + 0x7EF4);
-								c.callRegs(23, 0x2789, true, r, Args().w(c.g8((uint16_t)((uint16_t)((uint16_t)(l2 << 1) << 1) + l2) + 0x7EF3)).w(ax)); // SamplePlay
+								ax = c.g8(di + g_soundCues - 2);
+								c.callRegs(23, 0x2789, true, r, Args().w(c.g8((uint16_t)((uint16_t)((uint16_t)(l2 << 1) << 1) + l2) + g_soundCues - 3)).w(ax)); // SamplePlay
 							}
 							ax = l2;
 							si = ax;
-							if (c.g8((uint16_t)((uint16_t)((uint16_t)(ax << 1) << 1) + si) + 0x7EF5)) {
+							if (c.g8((uint16_t)((uint16_t)((uint16_t)(ax << 1) << 1) + si) + g_soundCues - 1)) {
 								si = l2;
-								ax = c.g8((uint16_t)((uint16_t)((uint16_t)(l2 << 1) << 1) + si) + 0x7EF5);
+								ax = c.g8((uint16_t)((uint16_t)((uint16_t)(l2 << 1) << 1) + si) + g_soundCues - 1);
 								if (ax == c.g16(g_frameCount)) {
 									c.callFar(23, 0x2516); // SbHaltDma
 									ax = (uint16_t)c.cpu.r[R_AX];
@@ -19530,7 +19530,7 @@ L_9017:
 			cx = (uint16_t)c.cpu.r[R_CX];
 		}
 	}
-	c.s8(g_hotspotStateIdx, 0);
+	c.s8(g_numSoundCues, 0);
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_CX, cx); c.cpu.loadSeg(S_ES, es);
 }
 

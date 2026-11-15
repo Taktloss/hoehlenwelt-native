@@ -1197,7 +1197,7 @@ def gname(v, indexed=False):
             best = (off, name)
     if indexed and (best is None or v != best[0]):
         for off, name, size in GLOBALS:
-            if size and 0 < off - v <= 4:
+            if size and 0 < off - v <= 8:
                 return '%s - %s' % (name, hexs(off - v))
     if best is not None and OBJ_NAMES and best[1] in OBJ_BASES and v != best[0]:
         return obj_field(best[1], v - best[0])

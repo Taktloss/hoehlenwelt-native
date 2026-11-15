@@ -104,7 +104,7 @@ kommt zuerst.
 | Wegfindung (22) | WalkTo, LineOfSight, BuildWaypointGraph, LinkStartEnd, FindPath, PathSearch (rekursive Tiefensuche, Inline-Assembler) |
 | Eingabe (4, 22) | HandleInput, InventoryRefresh (22:0508, in functions.tsv „HotspotsEnable“), VerbIconClass |
 | Cursor (22) | SetDirectionCursor (22:7546, in functions.tsv „ScrollInventory“), OverviewCursor (22:7769) |
-| Aktionen (22) | HeroUseAnim, SetHotspotState, DefaultResponse (22:4773, Standardantwort je Verb und Art des Ziels; mit derive_room erzeugt) |
+| Aktionen (22) | HeroUseAnim, SetSoundCue, DefaultResponse (22:4773, Standardantwort je Verb und Art des Ziels; mit derive_room erzeugt) |
 | Raum-Setups (3) | OverviewSetupA (3:0458), OverviewSetupB (3:23E8); RoomLoop (4:1F4A) nur als Prüfgrenze |
 | Raumskripte (2, 12, 13) | DispatchRoomAction (2:34B2, Verteiler nach Raum), GlobalItemActions (13:34B0, Untersuchen von Gegenständen u. a.), Room1Action (12:30FE, Raumschiff), Room2Action (12:28F1), Room3Action (13:0730), Room4Action (12:258B, Höhle mit Mondauto), Room6Action (12:1EF4), Room7Action (12:1938), Room8Action (11:3B04), Room09Action … Room3EAction (alle Räume mit eigenem Skript außer 0x12 und 0x2E, die sich per Sprung nicht betreten lassen, und den vier unten genannten), CaveOverviewAction (13:1A32, Höhlenübersicht Raum 5) |
 
