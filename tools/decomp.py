@@ -1186,13 +1186,19 @@ def obj_field(name, d):
     return ' + '.join(parts)
 
 
-def gname(v):
-    """a DS offset as a named global (+/- a constant), or None"""
+def gname(v, indexed=False):
+    """a DS offset as a named global (+/- a constant), or None; indexed: the
+    base of an indexed access, which just below an array is element 0 of a
+    Pascal array indexed from 1 even inside the array before it"""
     v &= 0xFFFF
     best = None
     for off, name, size in GLOBALS:
         if off <= v < off + max(size, 2) and (best is None or off > best[0]):
             best = (off, name)
+    if indexed and (best is None or v != best[0]):
+        for off, name, size in GLOBALS:
+            if size and 0 < off - v <= 4:
+                return '%s - %s' % (name, hexs(off - v))
     if best is not None and OBJ_NAMES and best[1] in OBJ_BASES and v != best[0]:
         return obj_field(best[1], v - best[0])
     if best is not None and best[1] == 'g_flags' and v - best[0] in FLAG_NAMES:
@@ -1218,7 +1224,7 @@ class Render:
         if off[0] == 'c':
             return gname(off[1]) or hexs(off[1])
         if off[0] == 'op' and off[1] in ('+', '-') and off[3][0] == 'c' and off[4] == 16:
-            n = gname(off[3][1] if off[1] == '+' else -off[3][1])
+            n = gname(off[3][1] if off[1] == '+' else -off[3][1], indexed=True)
             if n:
                 return '%s + %s' % (self.e(off[2]), n)
         return self.sink(off)

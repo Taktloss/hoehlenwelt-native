@@ -330,7 +330,7 @@ void HeroLoadScale(Ctx &c) { heroLoadScale(c, c.argB(6)); }
 // matching sprite set when it changes, and for the even (intermediate)
 // scales sets up the drop counters used by DrawObjectScaled.
 void HeroScaleByY(Ctx &c) {
-	constexpr uint16_t G_SCALE = 0xFBFD, G_LOADED_SCALE = 0xFBFE, G_SCALE_Y = 0xE176;
+	constexpr uint16_t G_SCALE = 0xFBFD, G_LOADED_SCALE = 0xFBFE, G_SCALE_Y = g_scaleBands - 2; // index from 1
 	int32_t y = (int16_t)c.argW(6);
 	uint8_t scale = 8;
 	for (uint8_t k = 1; k <= 7; k++)
@@ -398,7 +398,7 @@ void StepTowards(Ctx &c) { stepTowards(c, c.argP(4)); }
 // carried in the accumulator at DS:FAEE), keeps the depth band in step with
 // y and advances the walk animation every period frames.
 void heroStep(Ctx &c, uint8_t period, Real48 speed) {
-	constexpr uint16_t G_ACC = 0xFAEE, G_DEPTH = 0x4063, G_DEPTH_TABLE = 0xE15E;
+	constexpr uint16_t G_ACC = 0xFAEE, G_DEPTH = 0x4063, G_DEPTH_TABLE = g_depthBands - 2; // index from 1
 	Ptr hero = c.ds(HERO);
 	auto acc = [&]() { return Real48{c.g16(G_ACC), c.g16(G_ACC + 2), c.g16(G_ACC + 4)}; };
 	auto bound = [&](int d) { return (int32_t)c.g16((uint16_t)(G_DEPTH_TABLE + (uint16_t)((c.g8(G_DEPTH) + d) * 2))); };
@@ -1164,7 +1164,7 @@ void WalkTo(Ctx &c) {
 	if (mb == 1)
 		c.s8(G_MOUSE_BUTTON, 0xFF);
 	int16_t x, y;
-	if (c.g8(g_exitWalkPending + 1)) {
+	if (c.g8(g_autoWalkPending)) {
 		x = (int16_t)c.g16(G_MOUSE_X);
 		y = (int16_t)c.g16(G_MOUSE_Y);
 	} else {
