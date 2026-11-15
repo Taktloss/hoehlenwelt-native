@@ -539,9 +539,9 @@ void DefineHotspot(Ctx &c) {
 void HeroUseAnim(Ctx &c) {
 	Ptr name = c.argP(0x18);
 	uint8_t n = std::min<uint8_t>(c.rb(name), 0x14);
-	c.wb(c.ds(0xF6CE), 0, n);
+	c.wb(c.ds(g_heroAnimName), 0, n);
 	for (int i = 1; i <= n; i++)
-		c.wb(c.ds(0xF6CE), i, c.rb(name, i));
+		c.wb(c.ds(g_heroAnimName), i, c.rb(name, i));
 	c.s8(g_useAnimPending, 1);
 	c.s8(g_useAnimKind, c.argB(0x16));
 	c.s16(g_seqSpriteRes, c.argW(0x12));
@@ -1353,11 +1353,11 @@ void RegisterHeroSprites(Ctx &c) {
 	const auto &tab = c.argB(6) ? kHeroSpritesMask : kHeroSpritesPlain;
 	for (const auto &e : tab)
 		c.callFar(24, 0x401D, Args().p(c.ds(e[0])).w(e[1]).w(e[2]).w(e[3])); // SpriteSetLoad
-	c.s16(g_heroWidth, c.g16(0x2F11));
-	c.s8(g_hero + 0x345, c.g8(0x2F13));
+	c.s16(g_heroWidth, c.g16(g_heroSprites + obj::WIDTH));
+	c.s8(g_hero + 0x345, c.g8(g_heroSprites + obj::HEIGHT));
 	c.s8(g_hero + 0x35C, 1);
 	c.s8(g_hero + 3, 255);
-	c.s8(g_heroNumFrames, c.g8(0x2F0F));
+	c.s8(g_heroNumFrames, c.g8(g_heroSprites + obj::NUM_FRAMES));
 	c.s8(g_hero + 2, 3);
 }
 

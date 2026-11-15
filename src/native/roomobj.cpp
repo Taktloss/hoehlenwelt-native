@@ -375,9 +375,9 @@ void Room04Objects(Ctx &c) {
 	}
 	c.s8(g_drawMode, 3);
 	c.s8(g_shadeZonesOn, 1);
-	c.callFar(22, 0x73B7, Args().p(c.ds(0x0C1C)).w(0x32)); // BuildShadeTable
-	c.callFar(22, 0x73B7, Args().p(c.ds(0x0D1C)).w(0x23)); // BuildShadeTable
-	c.callFar(22, 0x73B7, Args().p(c.ds(0x0E1C)).w(0x14)); // BuildShadeTable
+	c.callFar(22, 0x73B7, Args().p(c.ds(g_shadeZone4)).w(0x32)); // BuildShadeTable
+	c.callFar(22, 0x73B7, Args().p(c.ds(g_shadeZone3)).w(0x23)); // BuildShadeTable
+	c.callFar(22, 0x73B7, Args().p(c.ds(g_shadeZone5)).w(0x14)); // BuildShadeTable
 	c.callFar(24, 0x53FA, Args().w(0x1).w(0x0).w(0x9F).w(0x42).w(0xDC).w(0x5)); // DefineShadeZone
 	c.callFar(24, 0x53FA, Args().w(0x2).w(0x0).w(0xDD).w(0x42).w(0x130).w(0x3)); // DefineShadeZone
 	c.callFar(24, 0x53FA, Args().w(0x3).w(0x209).w(0xE3).w(0x266).w(0x118).w(0x5)); // DefineShadeZone
@@ -4313,9 +4313,9 @@ void Room28aObjects(Ctx &c) {
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 3);
 	c.s8(g_shadeZonesOn, 1);
-	c.callFar(22, 0x73B7, Args().p(c.ds(0x0C1C)).w(0x2A)); // BuildShadeTable
-	c.callFar(22, 0x73B7, Args().p(c.ds(0x0D1C)).w(0x1E)); // BuildShadeTable
-	c.callFar(22, 0x73B7, Args().p(c.ds(0x0E1C)).w(0x17)); // BuildShadeTable
+	c.callFar(22, 0x73B7, Args().p(c.ds(g_shadeZone4)).w(0x2A)); // BuildShadeTable
+	c.callFar(22, 0x73B7, Args().p(c.ds(g_shadeZone3)).w(0x1E)); // BuildShadeTable
+	c.callFar(22, 0x73B7, Args().p(c.ds(g_shadeZone5)).w(0x17)); // BuildShadeTable
 	c.callFar(24, 0x53FA, Args().w(0x1).w(0x0).w(0x123).w(0x280).w(0x13B).w(0x4)); // DefineShadeZone
 	c.callFar(24, 0x53FA, Args().w(0x2).w(0x0).w(0x13B).w(0x280).w(0x163).w(0x3)); // DefineShadeZone
 	c.callFar(24, 0x53FA, Args().w(0x3).w(0x0).w(0x163).w(0x280).w(0x18F).w(0x5)); // DefineShadeZone
@@ -4439,9 +4439,9 @@ void Room28bObjects(Ctx &c) {
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 3);
 	c.s8(g_shadeZonesOn, 1);
-	c.callFar(22, 0x73B7, Args().p(c.ds(0x0C1C)).w(0x2A)); // BuildShadeTable
-	c.callFar(22, 0x73B7, Args().p(c.ds(0x0D1C)).w(0x1E)); // BuildShadeTable
-	c.callFar(22, 0x73B7, Args().p(c.ds(0x0E1C)).w(0x17)); // BuildShadeTable
+	c.callFar(22, 0x73B7, Args().p(c.ds(g_shadeZone4)).w(0x2A)); // BuildShadeTable
+	c.callFar(22, 0x73B7, Args().p(c.ds(g_shadeZone3)).w(0x1E)); // BuildShadeTable
+	c.callFar(22, 0x73B7, Args().p(c.ds(g_shadeZone5)).w(0x17)); // BuildShadeTable
 	c.callFar(24, 0x53FA, Args().w(0x1).w(0x0).w(0x123).w(0x280).w(0x13B).w(0x4)); // DefineShadeZone
 	c.callFar(24, 0x53FA, Args().w(0x2).w(0x0).w(0x13B).w(0x280).w(0x163).w(0x3)); // DefineShadeZone
 	c.callFar(24, 0x53FA, Args().w(0x3).w(0x0).w(0x163).w(0x280).w(0x18F).w(0x5)); // DefineShadeZone

@@ -369,15 +369,15 @@ L_0780:
 L_0841:
 						c.callFar(20, 0x0A17, Args().w(0x3E8)); // Delay
 L_0850:
-						c.callFar(25, 0x0ACA, Args().p(c.ds(0x27D6)).p(P(c.m.segSel[SEG], 0x342)) /* "HW.WSA" */); // SYS_Assign
+						c.callFar(25, 0x0ACA, Args().p(c.ds(g_wsaFile)).p(P(c.m.segSel[SEG], 0x342)) /* "HW.WSA" */); // SYS_Assign
 						bx = (uint16_t)c.cpu.r[R_BX];
 						si = (uint16_t)c.cpu.r[R_SI];
-						c.callRegs(25, 0x0B05, true, r, Args().p(c.ds(0x27D6)).w(2)); // SYS_Reset
+						c.callRegs(25, 0x0B05, true, r, Args().p(c.ds(g_wsaFile)).w(2)); // SYS_Reset
 						ax = (uint16_t)c.callFar(25, 0x058A); // SYS_IOResult
 						if (!ax) {
-							c.callFar(25, 0x0BBA, Args().p(c.ds(0x27D6)).p(c.ds(g_vesaWinSizeM1))); // SYS_ReadRec
-							c.callFar(25, 0x0BBA, Args().p(c.ds(0x27D6)).p(c.ds(g_vesaReadWin))); // SYS_ReadRec
-							c.callFar(25, 0x0BBA, Args().p(c.ds(0x27D6)).p(c.ds(g_vesaWriteWin))); // SYS_ReadRec
+							c.callFar(25, 0x0BBA, Args().p(c.ds(g_wsaFile)).p(c.ds(g_vesaWinSizeM1))); // SYS_ReadRec
+							c.callFar(25, 0x0BBA, Args().p(c.ds(g_wsaFile)).p(c.ds(g_vesaReadWin))); // SYS_ReadRec
+							c.callFar(25, 0x0BBA, Args().p(c.ds(g_wsaFile)).p(c.ds(g_vesaWriteWin))); // SYS_ReadRec
 							ax = c.g16(g_vesaWinSizeM1);
 							c.s16(g_winSize32M1, ax);
 							c.s16(g_winSize32M1 + 2, 0);
@@ -395,11 +395,11 @@ L_0850:
 								c.s16(g_vesaReadWin, 0);
 								c.s16(g_vesaWriteWin, 0);
 							}
-							c.callFar(25, 0x0B86, Args().p(c.ds(0x27D6))); // SYS_Close
-							c.callFar(25, 0x0ACA, Args().p(c.ds(0x27D6)).p(P(c.m.segSel[SEG], 0x36C)) /* "hw.001" */); // SYS_Assign
+							c.callFar(25, 0x0B86, Args().p(c.ds(g_wsaFile))); // SYS_Close
+							c.callFar(25, 0x0ACA, Args().p(c.ds(g_wsaFile)).p(P(c.m.segSel[SEG], 0x36C)) /* "hw.001" */); // SYS_Assign
 							bx = (uint16_t)c.cpu.r[R_BX];
 							si = (uint16_t)c.cpu.r[R_SI];
-							c.callRegs(25, 0x0B05, true, r, Args().p(c.ds(0x27D6)).w(2)); // SYS_Reset
+							c.callRegs(25, 0x0B05, true, r, Args().p(c.ds(g_wsaFile)).w(2)); // SYS_Reset
 							ax = (uint16_t)c.callFar(25, 0x058A); // SYS_IOResult
 							if (ax) {
 								ax = (uint16_t)c.callFar(23, 0x2E4A); // MscdexPresent
@@ -424,7 +424,7 @@ L_09D2:
 									c.callFar(21, 0x0B4C); // ReadConfigAndCheckHw
 									spriteSetLoad(c, c.ds(g_cursorObj), resource(1, 139713), 0);
 									spriteSetLoad(c, c.ds(g_cursorObj), resource(1, 323244), 5);
-									spriteSetLoad(c, c.ds(0x82A0), resource(1, 38982), 0);
+									spriteSetLoad(c, c.ds(g_fontSet), resource(1, 38982), 0);
 									bx = (uint16_t)c.cpu.r[R_BX];
 									cx = (uint16_t)c.cpu.r[R_CX];
 									si = (uint16_t)c.cpu.r[R_SI];
@@ -462,86 +462,86 @@ L_09D2:
 										c.s16(g_frameCounter, c.g16(g_frameCounter) + 1);
 									}
 									c.callFar(22, 0x598B, Args().w(c.g8(g_flags + flag::WEARING_BREATHING_MASK))); // RegisterHeroSprites
-									spriteSetLoad(c, c.ds(0x2856), resource(1, 30734), 0);
-									spriteSetLoad(c, c.ds(0x2856), resource(1, 31765), 1);
-									spriteSetLoad(c, c.ds(0x2856), resource(1, 32796), 2);
-									spriteSetLoad(c, c.ds(0x2856), resource(1, 33827), 3);
-									spriteSetLoad(c, c.ds(0x2856), resource(1, 34858), 4);
-									spriteSetLoad(c, c.ds(0x2856), resource(1, 35889), 5);
-									spriteSetLoad(c, c.ds(0x2856), resource(1, 36920), 6);
-									spriteSetLoad(c, c.ds(0x2856), resource(1, 37951), 7);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 139922), 0);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 140953), 1);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 141361), 2);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 141951), 3);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 142366), 4);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 142898), 5);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 143416), 6);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 143811), 7);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 144166), 8);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 144489), 9);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 144921), 0xA);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 145329), 0xB);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 145746), 0xC);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 146143), 0xD);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 146580), 0xE);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 146802), 0xF);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 147366), 0x10);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 147699), 0x11);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 148361), 0x12);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 148669), 0x13);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 149050), 0x14);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 149322), 0x15);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 149747), 0x16);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 150017), 0x17);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 150234), 0x18);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 150511), 0x19);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 150954), 0x1A);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 151195), 0x1B);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 151809), 0x1C);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 152289), 0x1D);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 152624), 0x1E);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 153049), 0x1F);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 153398), 0x20);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 153737), 0x21);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 154101), 0x22);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 1817841), 0x23);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 1818432), 0x24);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 1819021), 0x25);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 1819612), 0x26);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 1820201), 0x27);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 1820620), 0x28);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 1820976), 0x29);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 1821672), 0x2A);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 1822204), 0x2B);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 1822585), 0x2C);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 1823015), 0x2D);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 1823593), 0x2E);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 1824023), 0x2F);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 1824452), 0x30);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 1824882), 0x31);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 1825313), 0x32);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 1825744), 0x33);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 1826175), 0x34);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 1826604), 0x35);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 1827034), 0x36);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 1827464), 0x37);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 147699), 0x38);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 2364370), 0x39);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 2364595), 0x3A);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 2365014), 0x3B);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 2365414), 0x3C);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 2365625), 0x3D);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 2366277), 0x3E);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 2366996), 0x3F);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 2367438), 0x40);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 2367833), 0x41);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 2368234), 0x42);
-									spriteSetLoad(c, c.ds(0x8990), resource(1, 2368927), 0x43);
+									spriteSetLoad(c, c.ds(g_verbIconSet), resource(1, 30734), 0);
+									spriteSetLoad(c, c.ds(g_verbIconSet), resource(1, 31765), 1);
+									spriteSetLoad(c, c.ds(g_verbIconSet), resource(1, 32796), 2);
+									spriteSetLoad(c, c.ds(g_verbIconSet), resource(1, 33827), 3);
+									spriteSetLoad(c, c.ds(g_verbIconSet), resource(1, 34858), 4);
+									spriteSetLoad(c, c.ds(g_verbIconSet), resource(1, 35889), 5);
+									spriteSetLoad(c, c.ds(g_verbIconSet), resource(1, 36920), 6);
+									spriteSetLoad(c, c.ds(g_verbIconSet), resource(1, 37951), 7);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 139922), 0);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 140953), 1);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 141361), 2);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 141951), 3);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 142366), 4);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 142898), 5);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 143416), 6);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 143811), 7);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 144166), 8);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 144489), 9);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 144921), 0xA);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 145329), 0xB);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 145746), 0xC);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 146143), 0xD);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 146580), 0xE);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 146802), 0xF);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 147366), 0x10);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 147699), 0x11);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 148361), 0x12);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 148669), 0x13);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 149050), 0x14);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 149322), 0x15);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 149747), 0x16);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 150017), 0x17);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 150234), 0x18);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 150511), 0x19);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 150954), 0x1A);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 151195), 0x1B);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 151809), 0x1C);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 152289), 0x1D);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 152624), 0x1E);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 153049), 0x1F);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 153398), 0x20);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 153737), 0x21);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 154101), 0x22);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 1817841), 0x23);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 1818432), 0x24);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 1819021), 0x25);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 1819612), 0x26);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 1820201), 0x27);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 1820620), 0x28);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 1820976), 0x29);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 1821672), 0x2A);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 1822204), 0x2B);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 1822585), 0x2C);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 1823015), 0x2D);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 1823593), 0x2E);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 1824023), 0x2F);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 1824452), 0x30);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 1824882), 0x31);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 1825313), 0x32);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 1825744), 0x33);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 1826175), 0x34);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 1826604), 0x35);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 1827034), 0x36);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 1827464), 0x37);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 147699), 0x38);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 2364370), 0x39);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 2364595), 0x3A);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 2365014), 0x3B);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 2365414), 0x3C);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 2365625), 0x3D);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 2366277), 0x3E);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 2366996), 0x3F);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 2367438), 0x40);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 2367833), 0x41);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 2368234), 0x42);
+									spriteSetLoad(c, c.ds(g_itemSet), resource(1, 2368927), 0x43);
 									spriteSetLoad(c, c.ds(g_uiObjects), resource(1, 223642), 0);
 									spriteSetLoad(c, c.ds(g_uiObjects + obj::SIZE), resource(1, 221776), 0);
-									spriteSetLoad(c, c.ds(0x8618), resource(1, 0), 0);
-									spriteSetLoad(c, c.ds(0x8618), resource(1, 15367), 1);
+									spriteSetLoad(c, c.ds(g_invBarSet), resource(1, 0), 0);
+									spriteSetLoad(c, c.ds(g_invBarSet), resource(1, 15367), 1);
 									ax = (uint16_t)c.cpu.r[R_AX];
 									dx = (uint16_t)c.cpu.r[R_DX];
 									bx = (uint16_t)c.cpu.r[R_BX];
@@ -564,10 +564,10 @@ L_09D2:
 									c.callFar(24, 0x3D65, Args().p(c.ds(g_uiObjects + obj::SIZE)).w(2)); // SpriteSetFree
 									c.callFar(24, 0x3D65, Args().p(c.ds(g_cursorObj)).w(1)); // SpriteSetFree
 									c.callFar(9, 0x3EF6, Args().w(c.g16(g_cursorObj + obj::FRAMES + 0x1A)).w(c.g16(g_cursorObj + obj::FRAMES + 0x18))); // MemFree
-									c.callFar(24, 0x3D65, Args().p(c.ds(0x82A0)).w(0x5C)); // SpriteSetFree
-									c.callFar(24, 0x3D65, Args().p(c.ds(0x2856)).w(8)); // SpriteSetFree
-									c.callFar(24, 0x3D65, Args().p(c.ds(0x8990)).w(0x44)); // SpriteSetFree
-									c.callFar(24, 0x3D65, Args().p(c.ds(0x8618)).w(2)); // SpriteSetFree
+									c.callFar(24, 0x3D65, Args().p(c.ds(g_fontSet)).w(0x5C)); // SpriteSetFree
+									c.callFar(24, 0x3D65, Args().p(c.ds(g_verbIconSet)).w(8)); // SpriteSetFree
+									c.callFar(24, 0x3D65, Args().p(c.ds(g_itemSet)).w(0x44)); // SpriteSetFree
+									c.callFar(24, 0x3D65, Args().p(c.ds(g_invBarSet)).w(2)); // SpriteSetFree
 									c.s16(g_frameCounter, 1);
 									for (;;) {
 										c.callFar(9, 0x3EF6, Args().w(c.g16((uint16_t)(c.g16(g_frameCounter) << 2) + g_backBands - 2)).w(c.g16((uint16_t)(c.g16(g_frameCounter) << 2) + g_backBands - 4))); // MemFree
@@ -645,7 +645,7 @@ L_09D2:
 								}
 							} else {
 								c.callFar(25, 0x0DCF, Args().p(P(c.m.segSel[SEG], 0x373)) /* ".\" */.p(c.ds(g_cdPath)).w(3)); // SYS_StrStore
-								c.callFar(25, 0x0B86, Args().p(c.ds(0x27D6))); // SYS_Close
+								c.callFar(25, 0x0B86, Args().p(c.ds(g_wsaFile))); // SYS_Close
 								goto L_09D2;
 							}
 						} else {
@@ -1382,21 +1382,21 @@ void VerbMenu(Ctx &c) {
 			c.ww(c.ss(bp), -0x10, (uint16_t)((unsigned)ax * 0x377) + 0x3633);
 			c.ww(c.ss(bp), -0xE, c.m.segSel[26]);
 			di = c.rb(c.ss(bp), -1) << 2;
-			ax = c.g16(di + 0x2862);
-			dx = c.g16(di + 0x2864);
+			ax = c.g16(di + g_verbIconSet + obj::FRAMES);
+			dx = c.g16(di + g_verbIconSet + obj::FRAMES + 2);
 			di = c.rw(c.ss(bp), -0x10);
 			es = c.rw(c.ss(bp), -0xE);
 			c.ww(P(es, di), 0x10, ax);
 			c.ww(P(es, di), 0x12, dx);
-			ax = c.g16(0x2B99);
+			ax = c.g16(g_verbIconSet + obj::WIDTH);
 			c.ww(P(es, di), 0x343, ax);
-			ax = c.g8(0x2B9B);
+			ax = c.g8(g_verbIconSet + obj::HEIGHT);
 			c.wb(P(es, di), 0x345, ax & 0xFF);
 			c.wb(P(es, di), 0x340, 1);
 			c.wb(P(es, di), 0, 1);
-			ax = c.g8(0x2BB2);
+			ax = c.g8(g_verbIconSet + obj::MASKED);
 			c.wb(P(es, di), 0x35C, ax & 0xFF);
-			ax = c.g16((uint16_t)(c.rb(c.ss(bp), -1) << 1) + 0x2A84);
+			ax = c.g16((uint16_t)(c.rb(c.ss(bp), -1) << 1) + g_verbIconSet + 0x22E);
 			di = c.rw(c.ss(bp), -0x10);
 			es = c.rw(c.ss(bp), -0xE);
 			c.ww(P(es, di), 0x230, ax);
@@ -1711,7 +1711,7 @@ void SceneLampsKey(Ctx &c) {
 				c.callFar(24, 0x1A46, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // DrawObjectToBackground
 				c.s8((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + obj::CHANGED, 1);
 			}
-			c.callFar(25, 0x0EA6, Args().p(c.ds(0xF6CE)).p(P(c.m.segSel[SEG], 0x1064)) /* "R1LampenAus" */); // SYS_StrCmp
+			c.callFar(25, 0x0EA6, Args().p(c.ds(g_heroAnimName)).p(P(c.m.segSel[SEG], 0x1064)) /* "R1LampenAus" */); // SYS_StrCmp
 			t1 = (uint16_t)c.cpu.flags;
 			if (t1 & 0x40) {
 				c.s8(g_objects + 4 * obj::SIZE + obj::FRAME, 1);
@@ -1719,7 +1719,7 @@ void SceneLampsKey(Ctx &c) {
 				c.s8(g_objects + 6 * obj::SIZE + obj::FRAME, 1);
 			}
 			c.callFar(24, 0x384E); // RenderFrame
-			c.callFar(25, 0x0EA6, Args().p(c.ds(0xF6CE)).p(P(c.m.segSel[SEG], 0x1070)) /* "R1LampenAn" */); // SYS_StrCmp
+			c.callFar(25, 0x0EA6, Args().p(c.ds(g_heroAnimName)).p(P(c.m.segSel[SEG], 0x1070)) /* "R1LampenAn" */); // SYS_StrCmp
 			ax = (uint16_t)c.cpu.r[R_AX];
 			cx = (uint16_t)c.cpu.r[R_CX];
 			t2 = (uint16_t)c.cpu.flags;
@@ -1731,7 +1731,7 @@ void SceneLampsKey(Ctx &c) {
 				c.callRegs(22, 0x0A4F, true, r, Args().w(1).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x107B)) /* "Sicherheitsschloß" */.w(0x1B).w(1).w(0x1CA).w(0xEF).w(0x1D5).w(0xFB).w(0).w(0x1CF).w(0x11A).w(0x77)); // DefineHotspot
 				c.callRegs(22, 0x0A4F, true, r, Args().w(1).w(0).w(4).w(0).w(6).w(1).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x108D)) /* "Masterkey" */.w(0x1D).w(1).w(0x1CA).w(0xEF).w(0x1D5).w(0xFB).w(1).w(0x1CF).w(0x11A).w(0x77)); // DefineHotspot
 			}
-			c.callFar(25, 0x0EA6, Args().p(c.ds(0xF6CE)).p(P(c.m.segSel[SEG], 0x1064)) /* "R1LampenAus" */); // SYS_StrCmp
+			c.callFar(25, 0x0EA6, Args().p(c.ds(g_heroAnimName)).p(P(c.m.segSel[SEG], 0x1064)) /* "R1LampenAus" */); // SYS_StrCmp
 			ax = (uint16_t)c.cpu.r[R_AX];
 			cx = (uint16_t)c.cpu.r[R_CX];
 			t3 = (uint16_t)c.cpu.flags;
@@ -1784,7 +1784,7 @@ void SceneLampsKey(Ctx &c) {
 		c.callFar(24, 0x3D65, Args().p(c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -3) * 0x377) + g_objects)).w(2)); // SpriteSetFree
 	}
 	c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) - 1));
-	c.callFar(25, 0x0EA6, Args().p(c.ds(0xF6CE)).p(P(c.m.segSel[SEG], 0x1097)) /* "MaskeAb" */); // SYS_StrCmp
+	c.callFar(25, 0x0EA6, Args().p(c.ds(g_heroAnimName)).p(P(c.m.segSel[SEG], 0x1097)) /* "MaskeAb" */); // SYS_StrCmp
 	t4 = (uint16_t)c.cpu.flags;
 	if (t4 & 0x40) {
 		c.callFar(25, 0x0C88, Args().p(c.ds(g_hero)).p(c.ss(bp - 0x37C)).w(0x377)); // SYS_Move
@@ -1805,7 +1805,7 @@ void SceneLampsKey(Ctx &c) {
 	c.callFar(24, 0x384E); // RenderFrame
 	c.s8(g_useAnimPending, 0);
 	c.s8(g_numSoundCues, 0);
-	c.callFar(25, 0x0EA6, Args().p(c.ds(0xF6CE)).p(P(c.m.segSel[SEG], 0x10C5)) /* "Essenbringen" */); // SYS_StrCmp
+	c.callFar(25, 0x0EA6, Args().p(c.ds(g_heroAnimName)).p(P(c.m.segSel[SEG], 0x10C5)) /* "Essenbringen" */); // SYS_StrCmp
 	t5 = (uint16_t)c.cpu.flags;
 	if (t5 & 0x40) {
 		seqSetup1(c, {0x107, 0x8A}, resource(6, 250555), 6, 0, 1, {0x15A, 0x121}, 9, resource(1, 169894), 0, 0, 0, 1);
@@ -1820,7 +1820,7 @@ void SceneLampsKey(Ctx &c) {
 		c.callRegs(22, 0x0A4F, true, r, Args().w(1).w(0).w(4).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x111D)) /* "Blechnapf" */.w(0x19).w(1).w(0x15A).w(0x121).w(0x16E).w(0x130).w(1).w(0x14A).w(0x131).w(0x11)); // DefineHotspot
 		c.s8(g_flags + flag::ROOM0C_FOOD_BOWL_DELIVERED, 1);
 	}
-	c.callFar(25, 0x0EA6, Args().p(c.ds(0xF6CE)).p(P(c.m.segSel[SEG], 0x1127)) /* "MaskeAuf" */); // SYS_StrCmp
+	c.callFar(25, 0x0EA6, Args().p(c.ds(g_heroAnimName)).p(P(c.m.segSel[SEG], 0x1127)) /* "MaskeAuf" */); // SYS_StrCmp
 	ax = (uint16_t)c.cpu.r[R_AX];
 	cx = (uint16_t)c.cpu.r[R_CX];
 	t6 = (uint16_t)c.cpu.flags;
@@ -2059,17 +2059,17 @@ void AnimLoad(Ctx &c) {
 		c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x20E)).p(c.ss(bp - 0x10E))); // SYS_StrConcat
 		c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x20E)).p(c.ss(bp - 0x10E)).w(0xFF)); // SYS_StrStore
 	}
-	c.callFar(25, 0x0ACA, Args().p(c.ds(0x198)).p(c.ss(bp - 0x10E))); // SYS_Assign
+	c.callFar(25, 0x0ACA, Args().p(c.ds(g_resFile)).p(c.ss(bp - 0x10E))); // SYS_Assign
 	bx = (uint16_t)c.cpu.r[R_BX];
 	si = (uint16_t)c.cpu.r[R_SI];
-	c.callRegs(25, 0x0B05, true, r, Args().p(c.ds(0x198)).w(1)); // SYS_Reset
+	c.callRegs(25, 0x0B05, true, r, Args().p(c.ds(g_resFile)).w(1)); // SYS_Reset
 	ax = c.argW(6);
 	dx = c.argW(8);
 	cx = 0x9680;
 	bx = 0x98;
-	c.callRegs(25, 0x0CDD, true, r, Args().p(c.ds(0x198))); // SYS_LongDivMod
-	c.callFar(25, 0x0C58, Args().p(c.ds(0x198)).w(bx).w(cx)); // SYS_Seek
-	c.callFar(25, 0x0BF0, Args().p(c.ds(0x198)).p(c.ss(bp - 8)).w(4).w(0).w(0)); // SYS_BlockRead
+	c.callRegs(25, 0x0CDD, true, r, Args().p(c.ds(g_resFile))); // SYS_LongDivMod
+	c.callFar(25, 0x0C58, Args().p(c.ds(g_resFile)).w(bx).w(cx)); // SYS_Seek
+	c.callFar(25, 0x0BF0, Args().p(c.ds(g_resFile)).p(c.ss(bp - 8)).w(4).w(0).w(0)); // SYS_BlockRead
 	ax = c.rw(c.ss(bp), -8);
 	dx = c.rw(c.ss(bp), -6);
 	cx = 0xF618;
@@ -2087,8 +2087,8 @@ void AnimLoad(Ctx &c) {
 					dx = (uint16_t)(res >> 16);
 					di = (uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)(c.rb(c.ss(bp), -0xA) << 2);
 					c.s16(di + g_animBuffers, ax);
-					c.s16(di + 0x1C6, dx);
-					c.callFar(25, 0x0BF0, Args().p(c.ds(0x198)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)(c.rb(c.ss(bp), -0xA) << 2)) + 0x1C6)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)(c.rb(c.ss(bp), -0xA) << 2)) + g_animBuffers)).w(0xF618).w(0).w(0)); // SYS_BlockRead
+					c.s16(di + g_resFile + 0x2E, dx);
+					c.callFar(25, 0x0BF0, Args().p(c.ds(g_resFile)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)(c.rb(c.ss(bp), -0xA) << 2)) + g_resFile + 0x2E)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)(c.rb(c.ss(bp), -0xA) << 2)) + g_animBuffers)).w(0xF618).w(0).w(0)); // SYS_BlockRead
 					if (c.rb(c.ss(bp), -0xA) == c.rb(c.ss(bp), -0x10F)) break;
 					c.wb(c.ss(bp), -0xA, (uint8_t)(c.rb(c.ss(bp), -0xA) + 1));
 				}
@@ -2112,16 +2112,16 @@ void AnimLoad(Ctx &c) {
 			dx = (uint16_t)(res >> 16);
 			di = (uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -0xB) + 1) << 2);
 			c.s16(di + g_animBuffers, ax);
-			c.s16(di + 0x1C6, dx);
-			c.callFar(25, 0x0BF0, Args().p(c.ds(0x198)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -0xB) + 1) << 2)) + 0x1C6)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -0xB) + 1) << 2)) + g_animBuffers)).w(c.rw(c.ss(bp), -0xE)).w(0).w(0)); // SYS_BlockRead
+			c.s16(di + g_resFile + 0x2E, dx);
+			c.callFar(25, 0x0BF0, Args().p(c.ds(g_resFile)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -0xB) + 1) << 2)) + g_resFile + 0x2E)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -0xB) + 1) << 2)) + g_animBuffers)).w(c.rw(c.ss(bp), -0xE)).w(0).w(0)); // SYS_BlockRead
 			c.s8(c.argB(10) + g_animLast, (uint8_t)(c.rb(c.ss(bp), -0xB) + 1));
 		} else {
 			res = c.callFar(9, 0x3E99, Args().w(c.g8(g_allocFlag)).w(c.rw(c.ss(bp), -6)).w(c.rw(c.ss(bp), -8))); // MemAlloc
 			ax = (uint16_t)res;
 			dx = (uint16_t)(res >> 16);
-			c.s16((uint16_t)((unsigned)c.argB(10) * 0x50) + 0x1C8, ax);
-			c.s16((uint16_t)((unsigned)c.argB(10) * 0x50) + 0x1CA, dx);
-			c.callFar(25, 0x0BF0, Args().p(c.ds(0x198)).w(c.g16((uint16_t)((unsigned)c.argB(10) * 0x50) + 0x1CA)).w(c.g16((uint16_t)((unsigned)c.argB(10) * 0x50) + 0x1C8)).w(c.rw(c.ss(bp), -8)).w(0).w(0)); // SYS_BlockRead
+			c.s16((uint16_t)((unsigned)c.argB(10) * 0x50) + g_resFile + 0x30, ax);
+			c.s16((uint16_t)((unsigned)c.argB(10) * 0x50) + g_resFile + 0x32, dx);
+			c.callFar(25, 0x0BF0, Args().p(c.ds(g_resFile)).w(c.g16((uint16_t)((unsigned)c.argB(10) * 0x50) + g_resFile + 0x32)).w(c.g16((uint16_t)((unsigned)c.argB(10) * 0x50) + g_resFile + 0x30)).w(c.rw(c.ss(bp), -8)).w(0).w(0)); // SYS_BlockRead
 			c.s8(c.argB(10) + g_animLast, 1);
 		}
 	} else if (c.rb(c.ss(bp), -0xB) >= 1) {
@@ -2134,8 +2134,8 @@ void AnimLoad(Ctx &c) {
 				dx = (uint16_t)(res >> 16);
 				di = (uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -0xA) + c.g8(c.argB(10) + g_animLast)) << 2);
 				c.s16(di + g_animBuffers, ax);
-				c.s16(di + 0x1C6, dx);
-				c.callFar(25, 0x0BF0, Args().p(c.ds(0x198)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -0xA) + c.g8(c.argB(10) + g_animLast)) << 2)) + 0x1C6)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -0xA) + c.g8(c.argB(10) + g_animLast)) << 2)) + g_animBuffers)).w(0xF618).w(0).w(0)); // SYS_BlockRead
+				c.s16(di + g_resFile + 0x2E, dx);
+				c.callFar(25, 0x0BF0, Args().p(c.ds(g_resFile)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -0xA) + c.g8(c.argB(10) + g_animLast)) << 2)) + g_resFile + 0x2E)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -0xA) + c.g8(c.argB(10) + g_animLast)) << 2)) + g_animBuffers)).w(0xF618).w(0).w(0)); // SYS_BlockRead
 				if (c.rb(c.ss(bp), -0xA) == c.rb(c.ss(bp), -0x10F)) break;
 				c.wb(c.ss(bp), -0xA, (uint8_t)(c.rb(c.ss(bp), -0xA) + 1));
 			}
@@ -2159,18 +2159,18 @@ void AnimLoad(Ctx &c) {
 		dx = (uint16_t)(res >> 16);
 		di = (uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -0xB) + 1) + c.g8(c.argB(10) + g_animLast)) << 2);
 		c.s16(di + g_animBuffers, ax);
-		c.s16(di + 0x1C6, dx);
-		c.callFar(25, 0x0BF0, Args().p(c.ds(0x198)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -0xB) + 1) + c.g8(c.argB(10) + g_animLast)) << 2)) + 0x1C6)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -0xB) + 1) + c.g8(c.argB(10) + g_animLast)) << 2)) + g_animBuffers)).w(c.rw(c.ss(bp), -0xE)).w(0).w(0)); // SYS_BlockRead
+		c.s16(di + g_resFile + 0x2E, dx);
+		c.callFar(25, 0x0BF0, Args().p(c.ds(g_resFile)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -0xB) + 1) + c.g8(c.argB(10) + g_animLast)) << 2)) + g_resFile + 0x2E)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)((uint16_t)(c.rb(c.ss(bp), -0xB) + 1) + c.g8(c.argB(10) + g_animLast)) << 2)) + g_animBuffers)).w(c.rw(c.ss(bp), -0xE)).w(0).w(0)); // SYS_BlockRead
 	} else {
 		res = c.callFar(9, 0x3E99, Args().w(c.g8(g_allocFlag)).w(c.rw(c.ss(bp), -6)).w(c.rw(c.ss(bp), -8))); // MemAlloc
 		ax = (uint16_t)res;
 		dx = (uint16_t)(res >> 16);
 		di = (uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)(c.g8(c.argB(10) + g_animLast) + 1) << 2);
 		c.s16(di + g_animBuffers, ax);
-		c.s16(di + 0x1C6, dx);
-		c.callFar(25, 0x0BF0, Args().p(c.ds(0x198)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)(c.g8(c.argB(10) + g_animLast) + 1) << 2)) + 0x1C6)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)(c.g8(c.argB(10) + g_animLast) + 1) << 2)) + g_animBuffers)).w(c.rw(c.ss(bp), -8)).w(0).w(0)); // SYS_BlockRead
+		c.s16(di + g_resFile + 0x2E, dx);
+		c.callFar(25, 0x0BF0, Args().p(c.ds(g_resFile)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)(c.g8(c.argB(10) + g_animLast) + 1) << 2)) + g_resFile + 0x2E)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.argB(10) * 0x50) + (uint16_t)((uint16_t)(c.g8(c.argB(10) + g_animLast) + 1) << 2)) + g_animBuffers)).w(c.rw(c.ss(bp), -8)).w(0).w(0)); // SYS_BlockRead
 	}
-	c.callFar(25, 0x0B86, Args().p(c.ds(0x198))); // SYS_Close
+	c.callFar(25, 0x0B86, Args().p(c.ds(g_resFile))); // SYS_Close
 	cx = (uint16_t)c.cpu.r[R_CX];
 	c.s16((uint16_t)(c.argB(10) << 1) + g_animPos, 0);
 	ax = c.argB(10);
@@ -2220,7 +2220,7 @@ void AnimPlayFrames(Ctx &c) {
 	rangeCheck(c, SEG, r);
 	di = (uint16_t)((unsigned)ax * 0x50) + cx;
 	ax = c.g16(di + g_animBuffers);
-	dx = c.g16(di + 0x1C6);
+	dx = c.g16(di + g_resFile + 0x2E);
 	c.ww(c.ss(bp), -6, ax);
 	c.ww(c.ss(bp), -4, dx);
 	ax = c.argB(14);
@@ -2228,8 +2228,8 @@ void AnimPlayFrames(Ctx &c) {
 	di = 0x2FE9;
 	rangeCheck(c, SEG, r);
 	di = (uint16_t)((unsigned)ax * 0x50);
-	ax = c.g16(di + 0x1CC);
-	dx = c.g16(di + 0x1CE);
+	ax = c.g16(di + g_resFile + 0x34);
+	dx = c.g16(di + g_resFile + 0x36);
 	c.ww(c.ss(bp), -0xA, ax);
 	c.ww(c.ss(bp), -8, dx);
 	ax = c.argB(14);
@@ -2237,8 +2237,8 @@ void AnimPlayFrames(Ctx &c) {
 	di = 0x2FE9;
 	rangeCheck(c, SEG, r);
 	di = (uint16_t)((unsigned)ax * 0x50);
-	ax = c.g16(di + 0x1D0);
-	dx = c.g16(di + 0x1D2);
+	ax = c.g16(di + g_resFile + 0x38);
+	dx = c.g16(di + g_resFile + 0x3A);
 	c.ww(c.ss(bp), -0xE, ax);
 	c.ww(c.ss(bp), -0xC, dx);
 	ax = c.argB(14);
@@ -2246,8 +2246,8 @@ void AnimPlayFrames(Ctx &c) {
 	di = 0x2FE9;
 	rangeCheck(c, SEG, r);
 	di = (uint16_t)((unsigned)ax * 0x50);
-	ax = c.g16(di + 0x1D4);
-	dx = c.g16(di + 0x1D6);
+	ax = c.g16(di + g_resFile + 0x3C);
+	dx = c.g16(di + g_resFile + 0x3E);
 	c.ww(c.ss(bp), -0x12, ax);
 	c.ww(c.ss(bp), -0x10, dx);
 	ax = c.argB(14);
@@ -2255,8 +2255,8 @@ void AnimPlayFrames(Ctx &c) {
 	di = 0x2FE9;
 	rangeCheck(c, SEG, r);
 	di = (uint16_t)((unsigned)ax * 0x50);
-	ax = c.g16(di + 0x1D8);
-	dx = c.g16(di + 0x1DA);
+	ax = c.g16(di + g_resFile + 0x40);
+	dx = c.g16(di + g_resFile + 0x42);
 	c.ww(c.ss(bp), -0x16, ax);
 	c.ww(c.ss(bp), -0x14, dx);
 	ax = c.argB(14);
@@ -2264,8 +2264,8 @@ void AnimPlayFrames(Ctx &c) {
 	di = 0x2FE9;
 	rangeCheck(c, SEG, r);
 	di = (uint16_t)((unsigned)ax * 0x50);
-	ax = c.g16(di + 0x1DC);
-	dx = c.g16(di + 0x1DE);
+	ax = c.g16(di + g_resFile + 0x44);
+	dx = c.g16(di + g_resFile + 0x46);
 	c.ww(c.ss(bp), -0x1A, ax);
 	c.ww(c.ss(bp), -0x18, dx);
 	ax = c.argB(14);
@@ -2273,8 +2273,8 @@ void AnimPlayFrames(Ctx &c) {
 	di = 0x2FE9;
 	rangeCheck(c, SEG, r);
 	di = (uint16_t)((unsigned)ax * 0x50);
-	ax = c.g16(di + 0x1E0);
-	dx = c.g16(di + 0x1E2);
+	ax = c.g16(di + g_resFile + 0x48);
+	dx = c.g16(di + g_resFile + 0x4A);
 	c.ww(c.ss(bp), -0x1E, ax);
 	c.ww(c.ss(bp), -0x1C, dx);
 	ax = c.argB(14);
@@ -2282,8 +2282,8 @@ void AnimPlayFrames(Ctx &c) {
 	di = 0x2FE9;
 	rangeCheck(c, SEG, r);
 	di = (uint16_t)((unsigned)ax * 0x50);
-	ax = c.g16(di + 0x1E4);
-	dx = c.g16(di + 0x1E6);
+	ax = c.g16(di + g_resFile + 0x4C);
+	dx = c.g16(di + g_resFile + 0x4E);
 	c.ww(c.ss(bp), -0x22, ax);
 	c.ww(c.ss(bp), -0x20, dx);
 	ax = c.argB(14);
@@ -2291,8 +2291,8 @@ void AnimPlayFrames(Ctx &c) {
 	di = 0x2FE9;
 	rangeCheck(c, SEG, r);
 	di = (uint16_t)((unsigned)ax * 0x50);
-	ax = c.g16(di + 0x1E8);
-	dx = c.g16(di + 0x1EA);
+	ax = c.g16(di + g_resFile + 0x50);
+	dx = c.g16(di + g_resFile + 0x52);
 	c.ww(c.ss(bp), -0x26, ax);
 	c.ww(c.ss(bp), -0x24, dx);
 	ax = c.argB(14);
@@ -2300,8 +2300,8 @@ void AnimPlayFrames(Ctx &c) {
 	di = 0x2FE9;
 	rangeCheck(c, SEG, r);
 	di = (uint16_t)((unsigned)ax * 0x50);
-	ax = c.g16(di + 0x1EC);
-	dx = c.g16(di + 0x1EE);
+	ax = c.g16(di + g_resFile + 0x54);
+	dx = c.g16(di + g_resFile + 0x56);
 	c.ww(c.ss(bp), -0x2A, ax);
 	c.ww(c.ss(bp), -0x28, dx);
 	ax = c.argB(14);
@@ -2309,8 +2309,8 @@ void AnimPlayFrames(Ctx &c) {
 	di = 0x2FE9;
 	rangeCheck(c, SEG, r);
 	di = (uint16_t)((unsigned)ax * 0x50);
-	ax = c.g16(di + 0x1F0);
-	dx = c.g16(di + 0x1F2);
+	ax = c.g16(di + g_resFile + 0x58);
+	dx = c.g16(di + g_resFile + 0x5A);
 	c.ww(c.ss(bp), -0x2E, ax);
 	c.ww(c.ss(bp), -0x2C, dx);
 	ax = c.argB(14);
@@ -2318,8 +2318,8 @@ void AnimPlayFrames(Ctx &c) {
 	di = 0x2FE9;
 	rangeCheck(c, SEG, r);
 	di = (uint16_t)((unsigned)ax * 0x50);
-	ax = c.g16(di + 0x1F4);
-	dx = c.g16(di + 0x1F6);
+	ax = c.g16(di + g_resFile + 0x5C);
+	dx = c.g16(di + g_resFile + 0x5E);
 	c.ww(c.ss(bp), -0x32, ax);
 	c.ww(c.ss(bp), -0x30, dx);
 	ax = c.argB(14);
@@ -2327,8 +2327,8 @@ void AnimPlayFrames(Ctx &c) {
 	di = 0x2FE9;
 	rangeCheck(c, SEG, r);
 	di = (uint16_t)((unsigned)ax * 0x50);
-	ax = c.g16(di + 0x1F8);
-	dx = c.g16(di + 0x1FA);
+	ax = c.g16(di + g_resFile + 0x60);
+	dx = c.g16(di + g_resFile + 0x62);
 	c.ww(c.ss(bp), -0x36, ax);
 	c.ww(c.ss(bp), -0x34, dx);
 	ax = c.argB(14);
@@ -2336,8 +2336,8 @@ void AnimPlayFrames(Ctx &c) {
 	di = 0x2FE9;
 	rangeCheck(c, SEG, r);
 	di = (uint16_t)((unsigned)ax * 0x50);
-	ax = c.g16(di + 0x1FC);
-	dx = c.g16(di + 0x1FE);
+	ax = c.g16(di + g_resFile + 0x64);
+	dx = c.g16(di + g_resFile + 0x66);
 	c.ww(c.ss(bp), -0x3A, ax);
 	c.ww(c.ss(bp), -0x38, dx);
 	ax = c.argB(14);
@@ -2345,8 +2345,8 @@ void AnimPlayFrames(Ctx &c) {
 	di = 0x2FE9;
 	rangeCheck(c, SEG, r);
 	di = (uint16_t)((unsigned)ax * 0x50);
-	ax = c.g16(di + 0x200);
-	dx = c.g16(di + 0x202);
+	ax = c.g16(di + g_resFile + 0x68);
+	dx = c.g16(di + g_resFile + 0x6A);
 	c.ww(c.ss(bp), -0x3E, ax);
 	c.ww(c.ss(bp), -0x3C, dx);
 	ax = c.argB(14);
@@ -2354,8 +2354,8 @@ void AnimPlayFrames(Ctx &c) {
 	di = 0x2FE9;
 	rangeCheck(c, SEG, r);
 	di = (uint16_t)((unsigned)ax * 0x50);
-	ax = c.g16(di + 0x204);
-	dx = c.g16(di + 0x206);
+	ax = c.g16(di + g_resFile + 0x6C);
+	dx = c.g16(di + g_resFile + 0x6E);
 	c.ww(c.ss(bp), -0x42, ax);
 	c.ww(c.ss(bp), -0x40, dx);
 	ax = c.argB(14);
@@ -2363,8 +2363,8 @@ void AnimPlayFrames(Ctx &c) {
 	di = 0x2FE9;
 	rangeCheck(c, SEG, r);
 	di = (uint16_t)((unsigned)ax * 0x50);
-	ax = c.g16(di + 0x208);
-	dx = c.g16(di + 0x20A);
+	ax = c.g16(di + g_resFile + 0x70);
+	dx = c.g16(di + g_resFile + 0x72);
 	c.ww(c.ss(bp), -0x46, ax);
 	c.ww(c.ss(bp), -0x44, dx);
 	ax = c.argB(14);
@@ -2372,8 +2372,8 @@ void AnimPlayFrames(Ctx &c) {
 	di = 0x2FE9;
 	rangeCheck(c, SEG, r);
 	di = (uint16_t)((unsigned)ax * 0x50);
-	ax = c.g16(di + 0x20C);
-	dx = c.g16(di + 0x20E);
+	ax = c.g16(di + g_resFile + 0x74);
+	dx = c.g16(di + g_resFile + 0x76);
 	c.ww(c.ss(bp), -0x4A, ax);
 	c.ww(c.ss(bp), -0x48, dx);
 	ax = c.argB(14);
@@ -2381,8 +2381,8 @@ void AnimPlayFrames(Ctx &c) {
 	di = 0x2FE9;
 	rangeCheck(c, SEG, r);
 	di = (uint16_t)((unsigned)ax * 0x50);
-	ax = c.g16(di + 0x210);
-	dx = c.g16(di + 0x212);
+	ax = c.g16(di + g_resFile + 0x78);
+	dx = c.g16(di + g_resFile + 0x7A);
 	c.ww(c.ss(bp), -0x4E, ax);
 	c.ww(c.ss(bp), -0x4C, dx);
 	ax = c.argB(14);
@@ -2390,8 +2390,8 @@ void AnimPlayFrames(Ctx &c) {
 	di = 0x2FE9;
 	rangeCheck(c, SEG, r);
 	di = (uint16_t)((unsigned)ax * 0x50);
-	ax = c.g16(di + 0x214);
-	dx = c.g16(di + 0x216);
+	ax = c.g16(di + g_resFile + 0x7C);
+	dx = c.g16(di + g_resFile + 0x7E);
 	c.ww(c.ss(bp), -0x52, ax);
 	c.ww(c.ss(bp), -0x50, dx);
 	c.wb(c.ss(bp), -0x58, 0);
@@ -2630,7 +2630,7 @@ L_3689:
 	c.s8(ax + g_animBuf, cx & 0xFF);
 	if (c.rb(c.ss(bp), -0x57) != 0xDE) {
 		di = (uint16_t)((unsigned)c.argB(14) * 0x50) + (uint16_t)(c.g8(c.argB(14) + g_animBuf) << 2);
-		es = c.g16(di + 0x1C6);
+		es = c.g16(di + g_resFile + 0x2E);
 		ax = c.argB(14);
 		c.s16((uint16_t)(ax << 1) + g_animPos, c.g16((uint16_t)(ax << 1) + g_animPos) - c.g16(di + g_animBuffers));
 	} else {
@@ -3061,17 +3061,17 @@ void AnimFree(Ctx &c) {
 		c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x206)).p(c.ss(bp - 0x106))); // SYS_StrConcat
 		c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x206)).p(c.ss(bp - 0x106)).w(0xFF)); // SYS_StrStore
 	}
-	c.callFar(25, 0x0ACA, Args().p(c.ds(0x198)).p(c.ss(bp - 0x106))); // SYS_Assign
+	c.callFar(25, 0x0ACA, Args().p(c.ds(g_resFile)).p(c.ss(bp - 0x106))); // SYS_Assign
 	bx = (uint16_t)c.cpu.r[R_BX];
 	si = (uint16_t)c.cpu.r[R_SI];
-	c.callRegs(25, 0x0B05, true, r, Args().p(c.ds(0x198)).w(1)); // SYS_Reset
+	c.callRegs(25, 0x0B05, true, r, Args().p(c.ds(g_resFile)).w(1)); // SYS_Reset
 	ax = c.argW(6);
 	dx = c.argW(8);
 	cx = 0x9680;
 	bx = 0x98;
-	c.callRegs(25, 0x0CDD, true, r, Args().p(c.ds(0x198))); // SYS_LongDivMod
-	c.callFar(25, 0x0C58, Args().p(c.ds(0x198)).w(bx).w(cx)); // SYS_Seek
-	c.callFar(25, 0x0BF0, Args().p(c.ds(0x198)).p(c.ss(bp - 4)).w(4).w(0).w(0)); // SYS_BlockRead
+	c.callRegs(25, 0x0CDD, true, r, Args().p(c.ds(g_resFile))); // SYS_LongDivMod
+	c.callFar(25, 0x0C58, Args().p(c.ds(g_resFile)).w(bx).w(cx)); // SYS_Seek
+	c.callFar(25, 0x0BF0, Args().p(c.ds(g_resFile)).p(c.ss(bp - 4)).w(4).w(0).w(0)); // SYS_BlockRead
 	ax = c.rw(c.ss(bp), -4);
 	dx = c.rw(c.ss(bp), -2);
 	cx = 0xF618;
@@ -3094,7 +3094,7 @@ void AnimFree(Ctx &c) {
 				dx = 0;
 				di = 0x378B;
 				rangeCheck(c, SEG, r);
-				c.callFar(9, 0x3EF6, Args().w(c.g16((uint16_t)((uint16_t)((unsigned)ax * 0x50) + cx) + 0x1C6)).w(c.g16((uint16_t)((uint16_t)((unsigned)ax * 0x50) + cx) + g_animBuffers))); // MemFree
+				c.callFar(9, 0x3EF6, Args().w(c.g16((uint16_t)((uint16_t)((unsigned)ax * 0x50) + cx) + g_resFile + 0x2E)).w(c.g16((uint16_t)((uint16_t)((unsigned)ax * 0x50) + cx) + g_animBuffers))); // MemFree
 				if (c.rb(c.ss(bp), -5) == c.rb(c.ss(bp), -0x107)) break;
 				c.wb(c.ss(bp), -5, (uint8_t)(c.rb(c.ss(bp), -5) + 1));
 			}
@@ -3108,15 +3108,15 @@ void AnimFree(Ctx &c) {
 		dx = 0;
 		di = 0x378B;
 		rangeCheck(c, SEG, r);
-		c.callFar(9, 0x3EF6, Args().w(c.g16((uint16_t)((uint16_t)((unsigned)ax * 0x50) + cx) + 0x1C6)).w(c.g16((uint16_t)((uint16_t)((unsigned)ax * 0x50) + cx) + g_animBuffers))); // MemFree
+		c.callFar(9, 0x3EF6, Args().w(c.g16((uint16_t)((uint16_t)((unsigned)ax * 0x50) + cx) + g_resFile + 0x2E)).w(c.g16((uint16_t)((uint16_t)((unsigned)ax * 0x50) + cx) + g_animBuffers))); // MemFree
 	} else {
 		ax = c.argB(10);
 		dx = 0;
 		di = 0x378B;
 		rangeCheck(c, SEG, r);
-		c.callFar(9, 0x3EF6, Args().w(c.g16((uint16_t)((unsigned)ax * 0x50) + 0x1CA)).w(c.g16((uint16_t)((unsigned)ax * 0x50) + 0x1C8))); // MemFree
+		c.callFar(9, 0x3EF6, Args().w(c.g16((uint16_t)((unsigned)ax * 0x50) + g_resFile + 0x32)).w(c.g16((uint16_t)((unsigned)ax * 0x50) + g_resFile + 0x30))); // MemFree
 	}
-	c.callFar(25, 0x0B86, Args().p(c.ds(0x198))); // SYS_Close
+	c.callFar(25, 0x0B86, Args().p(c.ds(g_resFile))); // SYS_Close
 	ax = (uint16_t)c.cpu.r[R_AX];
 	cx = (uint16_t)c.cpu.r[R_CX];
 	di = (uint16_t)c.cpu.r[R_DI];
@@ -17259,7 +17259,7 @@ void Intro(Ctx &c) {
 	for (;;) {
 		c.s8(g_subtitleColor, 1);
 		for (;;) {
-			c.callFar(9, 0x3EF6, Args().w(c.g16((uint16_t)((uint16_t)((unsigned)c.g16(g_frameCounter) * 0x50) + (uint16_t)(c.g8(g_subtitleColor) << 2)) + 0x1C6)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.g16(g_frameCounter) * 0x50) + (uint16_t)(c.g8(g_subtitleColor) << 2)) + g_animBuffers))); // MemFree
+			c.callFar(9, 0x3EF6, Args().w(c.g16((uint16_t)((uint16_t)((unsigned)c.g16(g_frameCounter) * 0x50) + (uint16_t)(c.g8(g_subtitleColor) << 2)) + g_resFile + 0x2E)).w(c.g16((uint16_t)((uint16_t)((unsigned)c.g16(g_frameCounter) * 0x50) + (uint16_t)(c.g8(g_subtitleColor) << 2)) + g_animBuffers))); // MemFree
 			if (c.g8(g_subtitleColor) == 0x14) break;
 			c.s8(g_subtitleColor, (uint8_t)(c.g8(g_subtitleColor) + 1));
 		}
@@ -17465,11 +17465,11 @@ void InventoryBarPaintBackdrop(Ctx &c) {
 	uint16_t ds = c.cpu.s[S_DS].sel;
 	uint16_t fs = c.cpu.s[S_FS].sel;
 	c.callFar(9, 0x3F19, Args().w(c.g16(g_backBands + 2)).w(c.g16(g_backBands)).w(c.g16(g_barSave + 2)).w(c.g16(g_barSave)).w(0x7800)); // MemMove
-	fs = c.g16(0x862E);
+	fs = c.g16(g_invBarSet + obj::FRAMES + 0xA);
 	di = c.g16(g_backBands);
 	es = c.g16(g_backBands + 2);
-	si = c.g16(0x8628);
-	ds = c.g16(0x862A);
+	si = c.g16(g_invBarSet + obj::FRAMES + 4);
+	ds = c.g16(g_invBarSet + obj::FRAMES + 6);
 	bx = 0x30;
 	do {
 		cx = 0x50;
@@ -18317,7 +18317,7 @@ void HeroUseAnimWithObject(Ctx &c) {
 	cx = ax & 0xFF;
 	for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
 	c.s8(g_useAnimMode, c.argB(32));
-	c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x100)).p(c.ds(0xF6CE)).w(0x14)); // SYS_StrStore
+	c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x100)).p(c.ds(g_heroAnimName)).w(0x14)); // SYS_StrStore
 	cx = (uint16_t)c.cpu.r[R_CX];
 	c.s8(g_useAnimWithObj, 1);
 	c.s16(g_useAnimDelay, c.argW(36));
@@ -22436,20 +22436,20 @@ void CdReadToc(Ctx &c) {
 	uint16_t es = c.cpu.s[S_ES].sel;
 	uint32_t res; // result of a call (dx:ax)
 	uint16_t l2 = 0, l4 = 0;
-	ax = c.g16(0x2199);
-	dx = c.g16(g_cdRequest - 3);
+	ax = c.g16(g_cdDiskInfo + 3);
+	dx = c.g16(g_cdDiskInfo + 5);
 	c.s16(0x2366, ax);
 	c.s16(0x2368, dx);
-	l4 = c.g8(0x2198);
-	ax = c.g8(0x2197);
+	l4 = c.g8(g_cdDiskInfo + 2);
+	ax = c.g8(g_cdDiskInfo + 1);
 	if ((int16_t)ax <= (int16_t)l4) {
 		l2 = ax;
 		for (;;) {
-			c.s8((uint16_t)((unsigned)l2 * 7) + 0x21B9, 0xB);
-			c.s8((uint16_t)((unsigned)l2 * 7) + 0x21BA, l2 & 0xFF);
-			c.callNear(23, 0x2D14, Args().w(3).p(c.ds((uint16_t)((unsigned)l2 * 7) + 0x21B9)).w(0).w(0xF5)); // MscdexRequest
+			c.s8((uint16_t)((unsigned)l2 * 7) + g_cdDevStatus + 1, 0xB);
+			c.s8((uint16_t)((unsigned)l2 * 7) + g_cdDevStatus + 2, l2 & 0xFF);
+			c.callNear(23, 0x2D14, Args().w(3).p(c.ds((uint16_t)((unsigned)l2 * 7) + g_cdDevStatus + 1)).w(0).w(0xF5)); // MscdexRequest
 			c.s8(l2 + 0x22B5, c.g8((uint16_t)((unsigned)l2 * 7) + 0x21BF));
-			res = c.callNear(23, 0x2EC1, Args().w(c.g16((uint16_t)((unsigned)l2 * 7) + 0x21BD)).w(c.g16((uint16_t)((unsigned)l2 * 7) + 0x21BB))); // CdMsfToSector
+			res = c.callNear(23, 0x2EC1, Args().w(c.g16((uint16_t)((unsigned)l2 * 7) + 0x21BD)).w(c.g16((uint16_t)((unsigned)l2 * 7) + g_cdDevStatus + 3))); // CdMsfToSector
 			ax = (uint16_t)res;
 			dx = (uint16_t)(res >> 16);
 			c.s16((uint16_t)(l2 << 2) + 0x22D6, ax);
@@ -22461,7 +22461,7 @@ void CdReadToc(Ctx &c) {
 	res = c.callNear(23, 0x2EC1, Args().w(c.g16(0x2368)).w(c.g16(0x2366))); // CdMsfToSector
 	ax = (uint16_t)res;
 	dx = (uint16_t)(res >> 16);
-	di = (uint16_t)(c.g8(0x2198) + 1) << 2;
+	di = (uint16_t)(c.g8(g_cdDiskInfo + 2) + 1) << 2;
 	c.s16(di + 0x22D6, ax);
 	c.s16(di + 0x22D8, dx);
 	c.cpu.loadSeg(S_ES, es);
@@ -22470,8 +22470,8 @@ void CdReadToc(Ctx &c) {
 // procedure CdGetAudioDiskInfo   (23:2FFA), derived by tools/decomp.py
 void CdGetAudioDiskInfo(Ctx &c) {
 	uint16_t es = c.cpu.s[S_ES].sel;
-	c.s8(0x2196, 0xA);
-	c.callNear(23, 0x2D14, Args().w(3).p(c.ds(0x2196)).w(0).w(7)); // MscdexRequest
+	c.s8(g_cdDiskInfo, 0xA);
+	c.callNear(23, 0x2D14, Args().w(3).p(c.ds(g_cdDiskInfo)).w(0).w(7)); // MscdexRequest
 	c.cpu.loadSeg(S_ES, es);
 }
 
@@ -22479,8 +22479,8 @@ void CdGetAudioDiskInfo(Ctx &c) {
 void CdStatus(Ctx &c) {
 	uint16_t ax = 0, cx = 0;
 	uint16_t es = c.cpu.s[S_ES].sel;
-	c.s8(0x21B8, 6);
-	c.callNear(23, 0x2D14, Args().w(3).p(c.ds(0x21B8)).w(0).w(7)); // MscdexRequest
+	c.s8(g_cdDevStatus, 6);
+	c.callNear(23, 0x2D14, Args().w(3).p(c.ds(g_cdDevStatus)).w(0).w(7)); // MscdexRequest
 	ax = (uint16_t)c.cpu.r[R_AX];
 	cx = (uint16_t)c.cpu.r[R_CX];
 	ax = ax;

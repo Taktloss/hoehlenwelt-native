@@ -1160,7 +1160,7 @@ def shown_name(seg, off, name):
 # object records (0x377 bytes, src/native/game.h): the globals that are
 # object arrays or single object slots, and the named fields
 OBJ_SIZE = 0x377
-OBJ_BASES = {'g_objects', 'g_heroSprites', 'g_uiObjects', 'g_hero', 'g_cursorObj', 'g_labelObj', 'g_tempObj'}
+OBJ_BASES = {'g_objects', 'g_heroSprites', 'g_verbIconSet', 'g_invBarSet', 'g_uiObjects', 'g_hero', 'g_cursorObj', 'g_labelObj', 'g_tempObj'}
 OBJ_FIELDS = [(0x000, 1, 'ACTIVE'), (0x001, 1, 'CHANGED'), (0x002, 1, 'LAYER'), (0x003, 1, 'MODE'),
               (0x008, 4, 'POS'), (0x00C, 0x220, 'FRAMES'), (0x230, 2, 'HOTSPOT_ID'), (0x340, 1, 'FRAME'),
               (0x341, 1, 'NUM_FRAMES'), (0x342, 1, 'DEPTH'), (0x343, 2, 'WIDTH'), (0x345, 1, 'HEIGHT'),
