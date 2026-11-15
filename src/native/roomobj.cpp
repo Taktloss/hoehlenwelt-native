@@ -372,7 +372,7 @@ void Room04Objects(Ctx &c) {
 		}
 	}
 	c.s8(g_drawMode, 3);
-	c.s8(g_justLoaded + 1, 1);
+	c.s8(g_shadeZonesOn, 1);
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0C1C)).w(0x32)); // BuildShadeTable
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0D1C)).w(0x23)); // BuildShadeTable
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0E1C)).w(0x14)); // BuildShadeTable
@@ -492,13 +492,13 @@ void Room07Objects(Ctx &c) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x27F).w(0x168).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					c.callFar(22, 0x737B, Args().w(0x130).w(0x14B).w(0x33)); // SetHeroEntryWalk
 					say({0x26A6}); // "Wau ! Das sind ja vielleicht Höhlen...!"
-					c.s8(g_entryWalkPending + 1, 1);
+					c.s8(g_entrySayPending, 1);
 					c.s8(g_firstRoom, 1);
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x27F).w(0x168).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					c.callFar(22, 0x737B, Args().w(0x130).w(0x14B).w(0x33)); // SetHeroEntryWalk
 					say({0x26A6}); // "Wau ! Das sind ja vielleicht Höhlen...!"
-					c.s8(g_entryWalkPending + 1, 1);
+					c.s8(g_entrySayPending, 1);
 					c.s8(g_firstRoom, 1);
 				}
 			} else {
@@ -752,7 +752,7 @@ void Room09Objects(Ctx &c) {
 			c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
 		}
 		c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
-		c.s8(g_hotspotStateIdx + 1, 3);
+		c.s8(g_actionCountdown, 3);
 	}
 	c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x1B9E)).w(0x12).w(0x1).w(0x0).w(0x63).w(0x24C).w(0x178).w(0x1).w(0x13C).w(0xBE).w(0x11)); // DefineHotspot "Flugdrache"
 	c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x1BA9)).w(0x13).w(0x1).w(0x57).w(0x21).w(0x105).w(0xEB).w(0x1).w(0x13C).w(0xBE).w(0x11)); // DefineHotspot "Aufbau"
@@ -1298,7 +1298,7 @@ void Room0DObjects(Ctx &c) {
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x2).w(0x40).w(0x0).w(0x0)); // SetHotspotState
 			c.s8(g_flags + flag::HERO_ARRESTED_PENDING_CELL, 0);
 			if (!c.g8(g_flags + flag::CELL102_TIMER_DISABLED)) {
-				c.s8(g_hotspotStateIdx + 1, 4);
+				c.s8(g_actionCountdown, 4);
 				c.s8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN, 1);
 			}
 		}
@@ -1745,7 +1745,7 @@ void Room11Objects(Ctx &c) {
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1A3).w(0x160).w(0x1).w(0x451F).w(0x44).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					say({0x3231, 0x3263, 0x3286}); // "Verdammt. Entweder hat den Gang jemand gebuddelt,"
-					c.s8(g_entryWalkPending + 1, 1);
+					c.s8(g_entrySayPending, 1);
 				}
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1A3).w(0x160).w(0x1).w(0x451F).w(0xFF88).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
@@ -4310,7 +4310,7 @@ void Room28aObjects(Ctx &c) {
 	}
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 3);
-	c.s8(g_justLoaded + 1, 1);
+	c.s8(g_shadeZonesOn, 1);
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0C1C)).w(0x2A)); // BuildShadeTable
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0D1C)).w(0x1E)); // BuildShadeTable
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0E1C)).w(0x17)); // BuildShadeTable
@@ -4436,7 +4436,7 @@ void Room28bObjects(Ctx &c) {
 	c.s16(g_scaleBands, 0x1C7);
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 3);
-	c.s8(g_justLoaded + 1, 1);
+	c.s8(g_shadeZonesOn, 1);
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0C1C)).w(0x2A)); // BuildShadeTable
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0D1C)).w(0x1E)); // BuildShadeTable
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0E1C)).w(0x17)); // BuildShadeTable
@@ -4559,7 +4559,7 @@ void Room29Objects(Ctx &c) {
 	c.s16(g_scaleBands + 0xC, 0x0);
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 3);
-	c.s8(g_justLoaded + 1, 0);
+	c.s8(g_shadeZonesOn, 0);
 }
 
 // procedure Room2AObjects   (15:1AC2), derived by tools/derive_setup.py
@@ -4678,7 +4678,7 @@ void Room2AObjects(Ctx &c) {
 	c.s16(g_scaleBands, 0x3E7);
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 3);
-	c.s8(g_justLoaded + 1, 0);
+	c.s8(g_shadeZonesOn, 0);
 }
 
 // procedure Room2BObjects   (16:1639), derived by tools/derive_setup.py
@@ -4769,7 +4769,7 @@ void Room2BObjects(Ctx &c) {
 	}
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 3);
-	c.s8(g_justLoaded + 1, 0);
+	c.s8(g_shadeZonesOn, 0);
 	if (c.g8(g_flags + flag::KNOWS_NAME_HALANTOOR)) {
 		if (!c.g8(g_flags + flag::HAS_MAGIC_MIRRORS)) {
 			c.callFar(22, 0x7040, Args().w(0x140).w(0x6A).w(0x9).w(0xC3).w(0xA086).w(0x0)); // PlaceAnim
@@ -4876,7 +4876,7 @@ void Room2CObjects(Ctx &c) {
 	c.s16(g_scaleBands + 0xC, 0x156);
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 3);
-	c.s8(g_justLoaded + 1, 0);
+	c.s8(g_shadeZonesOn, 0);
 }
 
 // procedure Room2DObjects   (15:20FD), derived by tools/derive_setup.py
@@ -4960,7 +4960,7 @@ void Room2DObjects(Ctx &c) {
 	c.s16(g_scaleBands, 0x118);
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 3);
-	c.s8(g_justLoaded + 1, 0);
+	c.s8(g_shadeZonesOn, 0);
 }
 
 // procedure Room2EObjects   (15:1E68), derived by tools/derive_setup.py
@@ -5026,7 +5026,7 @@ void Room2EObjects(Ctx &c) {
 	c.s16(g_scaleBands, 0x0);
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 3);
-	c.s8(g_justLoaded + 1, 0);
+	c.s8(g_shadeZonesOn, 0);
 }
 
 // procedure Room2FObjects   (15:2596), derived by tools/derive_setup.py
@@ -5622,7 +5622,7 @@ void Room35Objects(Ctx &c) {
 	c.s16(g_scaleBands, 0x3E7);
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 0);
-	c.s8(g_justLoaded + 1, 0);
+	c.s8(g_shadeZonesOn, 0);
 }
 
 // procedure Room36Objects   (15:0033), derived by tools/derive_setup.py
@@ -5799,7 +5799,7 @@ void Room36Objects(Ctx &c) {
 	c.s16(g_scaleBands, 0x3E7);
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 0);
-	c.s8(g_justLoaded + 1, 0);
+	c.s8(g_shadeZonesOn, 0);
 }
 
 // procedure Room37Objects   (14:34AA), derived by tools/derive_setup.py
@@ -5934,7 +5934,7 @@ void Room37Objects(Ctx &c) {
 	c.s16(g_scaleBands, 0x0);
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 0);
-	c.s8(g_justLoaded + 1, 0);
+	c.s8(g_shadeZonesOn, 0);
 }
 
 // procedure Room39Objects   (14:2FF8), derived by tools/derive_setup.py
@@ -6057,7 +6057,7 @@ void Room39Objects(Ctx &c) {
 	}
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 0);
-	c.s8(g_justLoaded + 1, 0);
+	c.s8(g_shadeZonesOn, 0);
 }
 
 // procedure Room3AObjects   (14:2080), derived by tools/derive_setup.py
@@ -6250,7 +6250,7 @@ void Room3AObjects(Ctx &c) {
 	c.s16(g_scaleBands + 0xC, 0x0);
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 0);
-	c.s8(g_justLoaded + 1, 0);
+	c.s8(g_shadeZonesOn, 0);
 }
 
 // procedure Room3CaObjects   (14:0132), derived by tools/derive_setup.py

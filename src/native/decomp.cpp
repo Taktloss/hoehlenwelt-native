@@ -419,7 +419,7 @@ L_09D2:
 									c.callFar(25, 0x0A95, Args().p(c.ds(g_output)).w(dx).w(ax).w(0)); // SYS_WriteLong
 									c.callFar(25, 0x08E9, Args().p(c.ds(g_output))); // SYS_WriteLn
 									c.callFar(20, 0x0A17, Args().w(0x3E8)); // Delay
-									c.s8(g_timerBusy + 1, 0);
+									c.s8(g_gameStarted, 0);
 									c.callFar(21, 0x0B4C); // ReadConfigAndCheckHw
 									c.callFar(24, 0x401D, Args().p(c.ds(g_cursorObj)).w(0x9A).w(0xB841).w(0)); // SpriteSetLoad
 									c.callFar(24, 0x401D, Args().p(c.ds(g_cursorObj)).w(0x9D).w(0x852C).w(5)); // SpriteSetLoad
@@ -434,7 +434,7 @@ L_09D2:
 									c.s16(g_crosshairSprite + 2, dx);
 									c.callRegs(21, 0x0F64, true, r); // AllocBuffers
 									c.callRegs(21, 0x1406, true, r); // InitTables
-									c.s8(g_timerBusy + 1, 0);
+									c.s8(g_gameStarted, 0);
 									cx = 0x1F;
 									ax = c.m.segSel[5];
 									es = ax;
@@ -912,10 +912,10 @@ void LoadRoom(Ctx &c) {
 	c.s16(g_object1, 0);
 	c.s16(g_object2, 0);
 	c.s16(g_action, 0);
-	c.s8(0xFC07, 0);
-	c.s8(g_escPressed + 1, 0);
+	c.s8(g_unusedFC06 + 1, 0);
+	c.s8(g_unusedFBC7, 0);
 	c.s8(g_sequenceActive, 0);
-	c.s8(g_drawCount + 1, 0);
+	c.s8(g_unusedFC06, 0);
 	c.s8(g_barOpen, 0);
 	c.s8(g_statusDrawn, 0);
 	c.s8(g_leaveRoom, 0);
@@ -931,10 +931,10 @@ void LoadRoom(Ctx &c) {
 	c.s8(g_sequenceActive, 0);
 	c.s8(g_seqHeroWalk, 0);
 	c.s8(g_seqHeroPlace, 0);
-	c.s8(g_hotspotStateIdx + 1, 0);
+	c.s8(g_actionCountdown, 0);
 	c.s8(g_seqNoCursor, 0);
-	c.s8(g_entryWalkPending + 1, 0);
-	c.s8(g_justLoaded + 1, 0);
+	c.s8(g_entrySayPending, 0);
+	c.s8(g_shadeZonesOn, 0);
 	c.s8(g_hotspotStateIdx, 0);
 	c.s16(g_acc, 0);
 	c.s16(g_roomBgRes - 4, 0);
@@ -970,7 +970,7 @@ void LoadRoom(Ctx &c) {
 		l1++;
 	}
 	c.s8(g_drawMode, 0);
-	c.s8(g_autoWalkPending + 1, 0);
+	c.s8(g_objMaskVisible, 0);
 	c.callFar(5, 0x20CE, Args().w(c.argW(12)).w(c.argW(10))); // LoadMask
 	ax = (uint16_t)c.cpu.r[R_AX];
 	cx = (uint16_t)c.cpu.r[R_CX];
@@ -1174,8 +1174,8 @@ void OverviewInit(Ctx &c) {
 	uint8_t l1 = 0, l2 = 0;
 	c.s8(g_cursorVisible, 0);
 	c.s8(g_numObjects, 3);
-	c.s8(g_walkTargetDir + 1, 0);
-	c.s8(0xFC2C, 0);
+	c.s8(g_unusedFC2B, 0);
+	c.s8(g_unusedFC2B + 1, 0);
 	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects)).w(0xFF88)); // SpriteSetFree
 	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x43F).w(0x65B).w(0)); // SpriteSetLoad
 	c.callFar(24, 0x401D, Args().p(c.ds(g_cursorObj)).w(0x9D).w(0x7FFC).w(1)); // SpriteSetLoad
@@ -1250,10 +1250,10 @@ void OverviewInit(Ctx &c) {
 	c.s16(g_object1, 0);
 	c.s16(g_object2, 0);
 	c.s16(g_action, 0);
-	c.s8(0xFC07, 0);
-	c.s8(g_escPressed + 1, 0);
+	c.s8(g_unusedFC06 + 1, 0);
+	c.s8(g_unusedFBC7, 0);
 	c.s8(g_sequenceActive, 0);
-	c.s8(g_drawCount + 1, 0);
+	c.s8(g_unusedFC06, 0);
 	c.s8(g_firstRoom, 0);
 	c.s8(g_barOpen, 0);
 	c.s8(g_statusDrawn, 0);
@@ -1442,8 +1442,8 @@ void VerbMenu(Ctx &c) {
 					bx = (uint16_t)c.cpu.r[R_BX];
 					cx = (uint16_t)c.cpu.r[R_CX];
 					si = (uint16_t)c.cpu.r[R_SI];
-					if (!c.g8(g_heroWalking) && !c.g8(g_freePending + 1)) {
-						c.s8(g_freePending + 1, 1);
+					if (!c.g8(g_heroWalking) && !c.g8(g_statusTimerOn)) {
+						c.s8(g_statusTimerOn, 1);
 						c.s16(g_sayTimer, c.g8(g_sayFrames));
 					}
 				}
@@ -1495,8 +1495,8 @@ void VerbMenu(Ctx &c) {
 					c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x10C)).p(c.ds(g_statusLine)).w(0x46)); // SYS_StrStore
 					cx = (uint16_t)c.cpu.r[R_CX];
 					ax = (uint16_t)(c.rb(c.ss(bp), -3) - c.rb(c.ss(bp), -0xA)) + 1;
-					c.s8(g_dialogMode + 1, ax & 0xFF);
-					c.s8(0xFC21, c.argB(8));
+					c.s8(g_menuVerbSlot, ax & 0xFF);
+					c.s8(g_menuHotspotIdx, c.argB(8));
 					ax = c.g8((uint16_t)((uint16_t)((unsigned)c.argB(8) * 0x2F) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -3) - c.rb(c.ss(bp), -0xA)) + 1)) + g_hotspotInfo - 1);
 					if ((ax & 0xFF) == 2 || (ax & 0xFF) == 0xE || (ax & 0xFF) == 0x11) {
 						ax = c.g8((uint16_t)((uint16_t)((unsigned)c.argB(8) * 0x2F) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -3) - c.rb(c.ss(bp), -0xA)) + 1)) + g_hotspotInfo - 1);
@@ -1516,7 +1516,7 @@ void VerbMenu(Ctx &c) {
 						c.s8(g_useState, 1);
 						c.callFar(25, 0x0DCF, Args().p(c.ds(g_statusLine)).p(c.ds(g_sentence)).w(0x46)); // SYS_StrStore
 						cx = (uint16_t)c.cpu.r[R_CX];
-						c.s8(g_freePending + 1, 0);
+						c.s8(g_statusTimerOn, 0);
 						c.s8(g_selectedHotspot, c.argB(8));
 						if (c.argB(8) <= 0x11) {
 							ax = (uint16_t)((unsigned)c.g8((uint16_t)((uint16_t)((unsigned)c.argB(8) * 0x2F) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -3) - c.rb(c.ss(bp), -0xA)) + 1)) + g_hotspotInfo - 1) * 0x64);
@@ -1535,7 +1535,7 @@ void VerbMenu(Ctx &c) {
 						c.setArgB(8, 0);
 						c.s8(g_mouseButton, 0xFF);
 					} else {
-						c.s8(g_freePending + 1, 0);
+						c.s8(g_statusTimerOn, 0);
 						c.s8(g_actionPending, 1);
 						if (c.argB(8) > 0x11) {
 							ax = c.g8((uint16_t)((uint16_t)((unsigned)c.argB(8) * 0x2F) + (uint16_t)((uint16_t)(c.rb(c.ss(bp), -3) - c.rb(c.ss(bp), -0xA)) + 1)) + g_hotspotInfo - 1);
@@ -1892,7 +1892,7 @@ void SceneSpecial2(Ctx &c) {
 	c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(c.g16(g_seqObjX)).w(c.g16(g_seqObjY)).w(0).w(0).w(1).w(c.g8(g_seqObjDepth)).w(1).w(0).w(0)); // ObjectInit
 	c.s16((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + 6, c.g16((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + 4));
 	c.s8((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + obj::CHANGED, 1);
-	if (c.g8(g_seqHeroPlaceFrame + 1) != 1) {
+	if (c.g8(g_useAnimOnce) != 1) {
 		c.callFar(24, 0x4DCD, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(c.g8((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + obj::NUM_FRAMES)).w(c.g8(g_useAnimMode))); // ObjectSetAnimModeA
 	} else {
 		c.callFar(24, 0x4D9F, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(c.g8((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + obj::NUM_FRAMES)).w(c.g8(g_useAnimMode))); // ObjectSetAnimMode5
@@ -10103,7 +10103,7 @@ L_0034:
 			for (; cx; cx--) { c.wd(P(es, di), 0, c.rd(P(ds, si))); si += 4; di += 4; }
 			c.callRegs(5, 0x2D83, true, r); // CursorShow
 			c.s8(g_barOpen, 1);
-			c.s8(g_sayLines + 1, 0x1E);
+			c.s8(g_barCloseDelay, 0x1E);
 			l1 = 2;
 			for (;;) {
 				ax = l1;
@@ -15058,10 +15058,10 @@ void CrtInit(Ctx &c) {
 	ax = (ax >> 8) & 0x7F;
 	c.s8(g_input - 4, ax & 0xFF);
 	c.s8(0xFC50, ax & 0xFF);
-	c.s8(0xFC4B, 0);
+	c.s8(g_crtCheckBreak + 1, 0);
 	c.s8(g_input - 3, 0);
 	c.s8(g_input - 2, 0);
-	c.s8(g_savedHeroLayer + 1, 1);
+	c.s8(g_crtCheckBreak, 1);
 	es = c.g16(0x12C);
 	di = 0x6C;
 	bx = (bx & 0xFF00) | c.rb(P(es, 0x6C));
@@ -15395,7 +15395,7 @@ void NewGame(Ctx &c) {
 	c.s8(g_inventoryScroll, 1);
 	c.s8(g_itemCursor, 0);
 	c.s8(g_cursorVisible, 0);
-	c.s8(g_timerBusy + 1, 1);
+	c.s8(g_gameStarted, 1);
 	c.s8(g_errorMsg, 0);
 	c.s8(g_subtitleEnded, 1);
 	c.s8(g_inventory, 0x1D);
@@ -18320,7 +18320,7 @@ void HeroUseAnimWithObject(Ctx &c) {
 	cx = (uint16_t)c.cpu.r[R_CX];
 	c.s8(g_useAnimWithObj, 1);
 	c.s16(g_useAnimDelay, c.argW(36));
-	c.s8(g_seqHeroPlaceFrame + 1, c.argB(34));
+	c.s8(g_useAnimOnce, c.argB(34));
 	c.s8(g_useAnimKind, c.argB(26));
 	c.s16(g_seqSpriteRes, c.argW(22));
 	c.s16(g_seqSpriteRes + 2, c.argW(24));
@@ -18821,8 +18821,8 @@ void RunSequence(Ctx &c) {
 			c.s8((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects + obj::LAYER, 0xFF);
 		}
 	}
-	if (!c.g8(g_drawMode + 1)) {
-		c.s8(g_drawMode + 1, 1);
+	if (!c.g8(g_seqFrameDivisor)) {
+		c.s8(g_seqFrameDivisor, 1);
 	}
 	if (c.g8(g_subtitlePending)) {
 		c.s8(g_subtitleEnded, 0);
@@ -18914,7 +18914,7 @@ L_861D:
 	c.s8(g_sequenceActive, 0);
 	for (;;) {
 		c.s8(g_hero + obj::CHANGED, 0);
-		if (c.g8(0xFBE3)) {
+		if (c.g8(g_seqAnimateObjects)) {
 			c.callRegs(22, 0x33DA, true, r); // AnimateObjects
 			c.callFar(24, 0x354D); // RestoreObjects
 			c.callFar(24, 0x2832); // SaveUnderObjects
@@ -18927,7 +18927,7 @@ L_861D:
 		if (c.g16(g_frameCounter) == 0xFF9A) {
 			c.s16(g_frameCounter, 2);
 		}
-		cx = c.g8(g_drawMode + 1);
+		cx = c.g8(g_seqFrameDivisor);
 		ax = c.g16(g_frameCounter);
 		dx = 0;
 		t1 = cx;
@@ -19034,7 +19034,7 @@ L_861D:
 		c.s8(g_sequenceActive, 0);
 		for (;;) {
 			c.s8(g_hero + obj::CHANGED, 0);
-			if (c.g8(0xFBE3)) {
+			if (c.g8(g_seqAnimateObjects)) {
 				c.callRegs(22, 0x33DA, true, r); // AnimateObjects
 				c.callFar(24, 0x354D); // RestoreObjects
 				c.callFar(24, 0x2832); // SaveUnderObjects
@@ -19047,7 +19047,7 @@ L_861D:
 			if (c.g16(g_frameCounter) == 0xFF9A) {
 				c.s16(g_frameCounter, 2);
 			}
-			cx = c.g8(g_drawMode + 1);
+			cx = c.g8(g_seqFrameDivisor);
 			ax = c.g16(g_frameCounter);
 			dx = 0;
 			t3 = cx;
@@ -19491,7 +19491,7 @@ L_9017:
 		c.s8(g_objects + 5 * obj::SIZE + obj::LAYER, 0xFF);
 		c.s8(g_objects + 4 * obj::SIZE + obj::CHANGED, 1);
 	}
-	if (c.g8(0xFBE2)) {
+	if (c.g8(g_seqRenderAtEnd)) {
 		c.callFar(24, 0x384E); // RenderFrame
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
@@ -20049,7 +20049,7 @@ void MidiHandleMetaEvent(Ctx &c) {
 				ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 				c.s8(g_midiStatus, ax & 0xFF);
 				c.s8(g_musicEnded, 0);
-				c.s8(g_sampleSplit + 1, 0);
+				c.s8(g_midiVolumeSent, 0);
 			}
 		}
 	} else if ((ax & 0xFF) == 0x51) {
@@ -20115,11 +20115,11 @@ void MidiHandleMetaEvent(Ctx &c) {
 			c.callRegs(25, 0x154A, true, r); // SYS_RealCmp
 			t1 = (uint16_t)c.cpu.flags;
 			if (t1 & 1) {
-				c.s8(g_adlibVibDepth + 1, 0x12);
+				c.s8(g_midiTickStep, 0x12);
 			} else {
-				c.s8(g_adlibVibDepth + 1, 1);
+				c.s8(g_midiTickStep, 1);
 			}
-			c.s16(0x1218, c.g8(g_adlibVibDepth + 1));
+			c.s16(0x1218, c.g8(g_midiTickStep));
 			c.s8(g_musicPlaying, 1);
 			ax = c.g16(g_musicTimerRate);
 			bx = c.g16(g_musicTimerRate + 2);
@@ -20227,11 +20227,11 @@ void MidiSendOneDataByte(Ctx &c) {
 // procedure MidiSendTwoDataBytes   (23:063E), derived by tools/decomp.py
 void MidiSendTwoDataBytes(Ctx &c) {
 	uint16_t ax = (uint16_t)c.entryR[R_AX];
-	if (!c.g8(g_sampleSplit + 1) && c.g8(g_midiStatus) >= 0x90 && c.g8(g_midiStatus) <= 0x9F) {
+	if (!c.g8(g_midiVolumeSent) && c.g8(g_midiStatus) >= 0x90 && c.g8(g_midiStatus) <= 0x9F) {
 		c.callFar(23, 0x22F0, Args().w((ax & 0xFF00) | c.g8(g_musicVolume))); // MusicSetVolume
-		c.s8(g_sampleSplit + 1, 1);
+		c.s8(g_midiVolumeSent, 1);
 	}
-	c.s8(g_musicVolumeDirty + 1, c.g8(g_midiStatus));
+	c.s8(g_midiRunningStatus, c.g8(g_midiStatus));
 	c.callFar(23, 0x0050, Args().w(c.g8(g_midiStatus))); // MidiOut
 	ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 	c.s8(g_midiStatus, ax & 0xFF);
@@ -20301,7 +20301,7 @@ void MidiSendEvent(Ctx &c) {
 			if (l1 == 0xF) break;
 			l1++;
 		}
-		c.callFar(23, 0x0050, Args().w(c.g8(g_musicVolumeDirty + 1))); // MidiOut
+		c.callFar(23, 0x0050, Args().w(c.g8(g_midiRunningStatus))); // MidiOut
 		c.s8(g_musicVolumeDirty, 0);
 	}
 }
@@ -20913,8 +20913,8 @@ void AdlibSetPitchBendRange(Ctx &c) {
 		if (c.argB(6) < 1) {
 			c.setArgB(6, 1);
 		}
-		c.s8(g_adlibNoteSel + 1, c.argB(6));
-		c.s16(0x121A, (uint16_t)((unsigned)c.g8(g_adlibNoteSel + 1) * 0x19));
+		c.s8(g_adlibBendRange, c.argB(6));
+		c.s16(0x121A, (uint16_t)((unsigned)c.g8(g_adlibBendRange) * 0x19));
 	}
 }
 
@@ -21105,9 +21105,9 @@ void MidiTick(Ctx &c) {
 	uint8_t l1 = 0, l2 = 0;
 	ax = c.g8(g_musicType);
 	if ((ax & 0xFF) == 1) {
-		c.s16(0x1218, c.g8(g_adlibVibDepth + 1));
-		if (c.g8(g_introFadeLevel + 1)) {
-			c.s8(g_introFadeLevel + 1, 0);
+		c.s16(0x1218, c.g8(g_midiTickStep));
+		if (c.g8(g_midiTickToggle)) {
+			c.s8(g_midiTickToggle, 0);
 			ax = c.g16(g_adlibSongLen) - 4;
 			dx = 0;
 			if ((int16_t)0 >= (int16_t)c.g16(g_musicTick + 2)) {
@@ -21245,7 +21245,7 @@ L_18F0:
 								if (c.g16(g_songPercussive) == 1) {
 L_1898:
 									s0 = (ax & 0xFF00) | c.g8(g_adlibEvVoice);
-									ax = c.g8(g_adlibEvVoice + 1);
+									ax = c.g8(g_adlibEvValue);
 									dx = 0;
 									c.callRegs(25, 0x154E, true, r, Args().w(s0)); // SYS_LongToReal
 									cx = 0x7187;
@@ -21269,13 +21269,13 @@ L_183B:
 									dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
 									t5 = 3;
 									{ int32_t n = (int32_t)(((uint32_t)dx << 16) | ax); ax = (uint16_t)(n / (int16_t)t5); dx = (uint16_t)(n % (int16_t)t5); }
-									ax = c.g8(g_adlibEvVoice + 1) - ax;
+									ax = c.g8(g_adlibEvValue) - ax;
 									l8 = ax;
 									if ((int16_t)l8 >= 0) {
 										c.callFar(23, 0x135E, Args().w((ax & 0xFF00) | c.g8(g_adlibEvVoice)).w((ax & 0xFF00) | (l8 & 0xFF))); // AdlibSetChannelVolume
 										bx = (uint16_t)c.cpu.r[R_BX];
 									}
-									c.s8(c.g8(g_adlibEvVoice) + g_adlibVoiceVolume, c.g8(g_adlibEvVoice + 1));
+									c.s8(c.g8(g_adlibEvVoice) + g_adlibVoiceVolume, c.g8(g_adlibEvValue));
 								}
 							}
 						}
@@ -21292,11 +21292,11 @@ L_183B:
 				c.s16(g_musicTick + 2, c.g16(g_musicTick + 2) + cf);
 			}
 		} else {
-			c.s8(g_introFadeLevel + 1, 1);
+			c.s8(g_midiTickToggle, 1);
 		}
 	} else {
 		if ((ax & 0xFF) == 2 || (ax & 0xFF) == 3 || (ax & 0xFF) == 5) {
-			c.s16(0x1218, c.g8(g_adlibVibDepth + 1));
+			c.s16(0x1218, c.g8(g_midiTickStep));
 			if (c.g8(g_musicEnded)) {
 				c.s16(g_musicTimerOn, 0);
 			} else {
@@ -21555,7 +21555,7 @@ void MusicPlay(Ctx &c) {
 			c.s16(g_adlibPtr + 2, dx);
 			c.s16(g_adlibPtr, c.g16(g_adlibPtr) + 0xA);
 			c.s16(g_musicTicksPerBeat, c.rw(P(l2, l4)));
-			c.s16(0x1212, c.rw(P(l2, l4), 2));
+			c.s16(g_adlibEvValue + 1, c.rw(P(l2, l4), 2));
 			c.s16(g_songPercussive, c.rw(P(l2, l4), 4));
 			c.s16(g_musicTempo, c.rw(P(l2, l4), 6));
 			di = l4 + 8;
@@ -21595,16 +21595,16 @@ void MusicPlay(Ctx &c) {
 			c.callRegs(25, 0x154A, true, r); // SYS_RealCmp
 			t7 = (uint16_t)c.cpu.flags;
 			if (t7 & 1) {
-				c.s8(g_adlibVibDepth + 1, 0x12);
+				c.s8(g_midiTickStep, 0x12);
 			} else {
-				c.s8(g_adlibVibDepth + 1, 1);
+				c.s8(g_midiTickStep, 1);
 			}
-			ax = c.g8(g_adlibVibDepth + 1);
+			ax = c.g8(g_midiTickStep);
 			c.s16(0x1218, ax);
 			c.s8(g_musicPlaying, 1);
 			ax = (ax & 0xFF00) | c.g8(g_musicVolumeCfg);
 			c.s8(g_musicVolume, ax & 0xFF);
-			c.s8(g_sampleSplit + 1, 0);
+			c.s8(g_midiVolumeSent, 0);
 			c.callFar(23, 0x22F0, Args().w((ax & 0xFF00) | c.g8(g_musicVolume))); // MusicSetVolume
 			ax = c.g16(g_musicTimerRate);
 			bx = c.g16(g_musicTimerRate + 2);
@@ -21613,7 +21613,7 @@ void MusicPlay(Ctx &c) {
 			c.callFar(23, 0x2276, Args().w(dx).w(ax)); // SetTimerRate
 			ax = (uint16_t)c.cpu.r[R_AX];
 			cx = (uint16_t)c.cpu.r[R_CX];
-			c.s8(g_introFadeLevel + 1, 1);
+			c.s8(g_midiTickToggle, 1);
 			c.s16(g_musicTimerOn, 1);
 		} else if ((ax & 0xFF) == 2 || (ax & 0xFF) == 3 || (ax & 0xFF) == 5) {
 			if (c.g8(g_musicPlaying)) {
@@ -21674,16 +21674,16 @@ void MusicPlay(Ctx &c) {
 			c.callRegs(25, 0x154A, true, r); // SYS_RealCmp
 			t4 = (uint16_t)c.cpu.flags;
 			if (t4 & 1) {
-				c.s8(g_adlibVibDepth + 1, 0x12);
+				c.s8(g_midiTickStep, 0x12);
 			} else {
-				c.s8(g_adlibVibDepth + 1, 1);
+				c.s8(g_midiTickStep, 1);
 			}
-			ax = c.g8(g_adlibVibDepth + 1);
+			ax = c.g8(g_midiTickStep);
 			c.s16(0x1218, ax);
 			c.s8(g_musicPlaying, 1);
 			ax = (ax & 0xFF00) | c.g8(g_musicVolumeCfg);
 			c.s8(g_musicVolume, ax & 0xFF);
-			c.s8(g_sampleSplit + 1, 0);
+			c.s8(g_midiVolumeSent, 0);
 			c.callFar(23, 0x22F0, Args().w((ax & 0xFF00) | c.g8(g_musicVolume))); // MusicSetVolume
 			ax = c.g16(g_musicTimerRate);
 			bx = c.g16(g_musicTimerRate + 2);
@@ -21763,7 +21763,7 @@ void MusicInit(Ctx &c) {
 		c.s16(g_musicTick - 4, 0xFFFF);
 		c.s16(g_musicTick - 2, 0x7FFF);
 		c.s16(0x121A, 0);
-		c.s8(g_adlibNoteSel + 1, 0);
+		c.s8(g_adlibBendRange, 0);
 		c.s8(g_adlibWaveSel, 0);
 		c.s8(g_adlibAmDepth, 0);
 		c.s8(g_adlibVibDepth, 0);
@@ -26230,7 +26230,7 @@ void ObjectSetRandomSequence(Ctx &c) {
 void DefineShadeZone(Ctx &c) {
 	uint16_t di = 0;
 	uint16_t es = c.cpu.s[S_ES].sel;
-	c.s8(g_numHotspots + 1, c.argB(16));
+	c.s8(g_numShadeZones, c.argB(16));
 	di = (uint16_t)((unsigned)c.argB(16) * 9) - 0x3C3F;
 	es = c.m.segSel[26];
 	c.ww(P(es, di), 0, c.argW(14));
@@ -26329,9 +26329,9 @@ void SelectShadeTable(Ctx &c) {
 	uint16_t es = c.cpu.s[S_ES].sel;
 	uint16_t ds = c.cpu.s[S_DS].sel;
 	uint16_t l2 = 0, l4 = 0;
-	ax = (ax & 0xFF00) | c.g8(g_useAnimMode + 1);
+	ax = (ax & 0xFF00) | c.g8(g_currentShade);
 	if ((ax & 0xFF) != c.argB(6)) {
-		c.s8(g_useAnimMode + 1, c.argB(6));
+		c.s8(g_currentShade, c.argB(6));
 		ax = c.argB(6);
 		if ((ax & 0xFF) == 4) {
 			l4 = 0xC1C;

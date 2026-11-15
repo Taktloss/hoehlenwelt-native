@@ -335,3 +335,33 @@ DS:FC45 g_mapLineObj
 DS:FC47 g_introFadeLevel
 DS:FC49 g_savedHeroLayer
 DS:FEE4 g_heapRequest
+# the bytes after unsized globals that were shown as name + 1
+DS:FBC3 g_gameStarted  # low: write-only. Main clears it twice (before ReadConfigAndCheckHw, after InitTables) and NewGame sets it to 1.
+DS:FBC7 g_unusedFBC7  # high that it is a separate byte, no meaning: write-only.
+DS:FC06 g_unusedFC06  # high that it is a separate byte, no meaning: write-only.
+DS:FC37 g_actionCountdown  # high: a countdown of player actions until a room event fires. LoadRoom sets 0.
+DS:FBDE g_entrySayPending  # high: Room07Objects and Room11Objects call Say(...) and then set it to 1.
+DS:FBE8 g_shadeZonesOn  # high: room setups set it to 1 in rooms 28a, 28b and 04, the same rooms that call DefineShadeZone;
+DS:FBE1 g_objMaskVisible  # high, but only a temporary: used only in DrawObjects (24:2A33..2A3F).
+DS:FC2B g_unusedFC2B  # medium: write-only. Only OverviewInit (3:0023) clears it, together with FC2C (which 22:755D also writes). Never read.
+DS:FBCF g_statusTimerOn  # high: the countdown that clears the status line is running.
+DS:FC20 g_menuVerbSlot  # high: the verb slot (1..5) chosen in VerbMenu (4:08ED, = clicked entry - first entry + 1).
+DS:FC33 g_useAnimOnce  # high: HeroUseAnimWithObject (22:72F5) stores argument bp+0x22 here.
+DS:FC15 g_barCloseDelay  # low: write-only. HandleInput (4:0D7F) and DialogInventoryBarInput (19:00CC) set it to 0x1E right after the inventory ...
+DS:FC4A g_crtCheckBreak  # high: this is the Borland CRT unit's interface variable block.
+DS:FC30 g_seqFrameDivisor  # high: the sequence animation step rate. SeqSetup1/SeqSetup2 store their arg 0x1A here;
+DS:0F1F g_midiVolumeSent  # high: MidiSendTwoDataBytes calls MusicSetVolume(g_musicVolume) on the first note-on (status 0x90..0x9F) while this is...
+DS:1201 g_midiTickStep  # medium: MusicPlay and MidiHandleMetaEvent set it to 1 when the timer-rate real g_musicTimerRate (11E6) is >= about 19...
+DS:11E5 g_midiRunningStatus  # high: MidiSendTwoDataBytes stores the status byte it sends (0x3C0F) here.
+DS:11FF g_adlibBendRange  # high: AdlibSetPitchBendRange clamps its argument to 1..12, stores it here, and stores range*0x19 in word 121A.
+DS:1211 g_adlibEvValue  # high: MidiTick reads each song event as three words: 120C code, 120E time, 1210 arg.
+DS:FC48 g_midiTickToggle  # high: MidiTick (AdLib only) runs the sequencer every other tick. When this is 0 it sets it to 1 and returns;
+DS:FC0B g_numShadeZones  # high: DefineShadeZone (24:53FA) stores its zone index here and the rect plus shade into a 9-byte table at C3C1+i*9 (r...
+DS:FC35 g_currentShade  # high: the shade table now applied. SelectShadeTable returns early when its argument equals FC35;
+DS:4093 g_heroDepthBias 4  # medium: the byte at 4093 is not g_heroDir+1.
+DS:FBCB g_walkingToHotspot  # high: WalkTo clears it for a walk to a plain point (no hotspot, 22:2149) and sets it to 1 for a walk to a hotspot's w...
+DS:015D g_startNode  # high: FindPath sets g_target=2 (the destination waypoint node) and 015D=1 (the start node;
+DS:FC02 g_walkHotspot  # medium: write-only. WalkTo (22:21CA) stores g_hotspot here when walking to a hotspot, right after g_arriveFrame.
+DS:FBE2 g_seqRenderAtEnd  # SeqSetup1/2 arg: RunSequence renders a frame at its end
+DS:FBE3 g_seqAnimateObjects  # SeqSetup1/2 arg: RunSequence keeps animating the room objects (AnimateObjects) during the sequence
+DS:FC21 g_menuHotspotIdx  # VerbMenu: index of the hotspot record the verb was chosen on (with g_menuVerbSlot; read by DefaultResponse)
