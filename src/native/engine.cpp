@@ -1653,6 +1653,65 @@ void SelectShadeTable(Ctx &c) {
 	c.cpu.loadSeg(S_ES, c.m.segSel[26]);
 }
 
+// procedure DefineShadeZone(n: Byte; x1, y1, x2, y2: Word; shade: Byte)
+//   (24:53FA): zone n of g_shadeZones; the zones 1..n count
+void DefineShadeZone(Ctx &c) {
+	uint8_t n = c.argB(16);
+	c.s8(g_numShadeZones, n);
+	uint16_t zone = (uint16_t)(g_shadeZones - 9 + n * 9);
+	c.s16(zone, c.argW(14));
+	c.s16((uint16_t)(zone + 2), c.argW(12));
+	c.s16((uint16_t)(zone + 4), c.argW(10));
+	c.s16((uint16_t)(zone + 6), c.argW(8));
+	c.s8((uint16_t)(zone + 8), c.argB(6));
+	c.cpu.loadSeg(S_ES, c.m.segSel[26]);
+}
+
+// procedure BuildShadeTable(var table; percent: Byte)   (22:73B7)
+// For each of the colours 0..63: the lowest palette index whose colour is
+// nearest to the colour darkened to percent/63 (all three components
+// within the smallest tolerance that finds one).
+void BuildShadeTable(Ctx &c) {
+	Ptr table = c.argP(8);
+	uint8_t percent = c.argB(6);
+	auto pal = [&](int colour, int k) { return c.g8((uint16_t)(g_palette + colour * 3 + k)); };
+	uint16_t ax = 0;
+	for (int colour = 0; colour <= 0x3F; colour++) {
+		int16_t target[3];
+		for (int k = 0; k < 3; k++)
+			target[k] = (int16_t)((int16_t)(uint16_t)(pal(colour, k) * percent) / 0x3F);
+		uint8_t best = 0;
+		uint16_t tolerance = 0;
+		for (bool found = false; !found; tolerance++)
+			for (int i = 0xFF; i >= 0; i--) {
+				bool near = true;
+				for (int k = 2; k >= 0 && near; k--)
+					near = (int16_t)(uint16_t)(pal(i, k) - tolerance) <= (uint8_t)target[k] &&
+					       (int16_t)(uint16_t)(pal(i, k) + tolerance) >= (uint8_t)target[k];
+				if (near) {
+					best = (uint8_t)i;
+					found = true;
+				}
+			}
+		c.wb(table, colour, best);
+		ax = (uint16_t)((int16_t)(tolerance + 6) / 0xC + 1); // computed and unused by the original
+	}
+	c.cpu.set16(R_AX, ax);
+	c.cpu.set16(R_CX, 0xC);
+	c.cpu.set16(R_DI, (uint16_t)(table.off + 0x3F));
+	c.cpu.loadSeg(S_ES, table.sel);
+}
+
+// procedure SetHeroEntryWalk(x, y: Word; dir: Byte)   (22:737B): after the
+// room setup the hero walks to (x, y) and faces dir
+void SetHeroEntryWalk(Ctx &c) {
+	c.s16(g_walkTargetX, c.argW(10));
+	c.s16(g_walkTargetY, c.argW(8));
+	c.s8(g_walkTargetDir, c.argB(6));
+	c.s8(g_entryWalkPending, 1);
+	c.cpu.set16(R_AX, (uint16_t)((c.argW(8) & 0xFF00) | c.argB(6)));
+}
+
 // function ShadeZoneAtObject(obj: TObject; zones: Byte): Byte   (24:5438)
 // The shade of the last of the zones 1..zones that contains the object's
 // position (obj::X, obj::Y), 4 if none does. The object is a value
@@ -1819,6 +1878,9 @@ void MinNonZero(Ctx &c) {
 }
 
 Register reg({
+	{"DefineShadeZone", 24, 0x53FA, 12, FAR, DefineShadeZone},
+	{"BuildShadeTable", 22, 0x73B7, 6, FAR, BuildShadeTable},
+	{"SetHeroEntryWalk", 22, 0x737B, 6, FAR, SetHeroEntryWalk},
 	{"MinNonZero", 24, 0x0070, 8, NEAR | RET_DXAX, MinNonZero},
 	{"ObjectSetAnimModeE", 24, 0x4C84, 4, FAR, ObjectSetAnimModeE},
 	{"ObjectSetRandomAnim", 24, 0x4C9F, 10, FAR, ObjectSetRandomAnim},
