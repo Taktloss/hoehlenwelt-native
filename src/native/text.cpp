@@ -359,25 +359,25 @@ void UpdateStatusLine(Ctx &c) {
 	if (c.g8(g_hotspotNameShown) == 0) {
 		if (h > 0x11) {
 			c.setPstr(c.ds(g_hotspotName), c.pstr(name), 0x14);
-			c.s8(g_labelObj + 2, 3);
+			c.s8(g_labelObj + obj::LAYER, 3);
 			c.callFar(24, 0x42A9, Args().p(c.ds(g_hotspotName)).b(0x3F)); // DrawHotspotName
 			c.s8(g_hotspotNameShown, 1);
 			c.s8(g_prevHotspot, h);
 		} else {
-			c.s8(g_labelObj + 2, 0xFF);
+			c.s8(g_labelObj + obj::LAYER, 0xFF);
 		}
 		return;
 	}
 	if (h == c.g8(g_prevHotspot) || c.pstr(name) == c.pstr(c.ds(g_hotspotName))) {
 		if (h > 0x11) {
-			c.s8(g_labelObj + 2, 3);
+			c.s8(g_labelObj + obj::LAYER, 3);
 			placeHotspotName(c);
 		}
 	} else {
 		c.s8(g_hotspotNameShown, 0);
 		c.s8(g_freePending, 1);
-		c.s8(g_labelObj + 2, 1);
-		c.s8(g_labelObj + 1, 1);
+		c.s8(g_labelObj + obj::LAYER, 1);
+		c.s8(g_labelObj + obj::CHANGED, 1);
 	}
 }
 

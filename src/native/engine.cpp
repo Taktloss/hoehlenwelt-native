@@ -405,7 +405,7 @@ void heroStep(Ctx &c, uint8_t period, Real48 speed) {
 			if (y > bound(-1))
 				c.s8(g_heroDepth, (uint8_t)(c.g8(g_heroDepth) - 2));
 		} else {
-			int32_t v = y + (int32_t)((c.g16(g_heroDepthBias) | (uint32_t)c.g16(g_hero + 0x374) << 16)) / 640;
+			int32_t v = y + (int32_t)((c.g16(g_heroDepthBias) | (uint32_t)c.g16(g_heroDepthBias + 2) << 16)) / 640;
 			if (bound(1) > v)
 				c.s8(g_heroDepth, (uint8_t)(c.g8(g_heroDepth) + 2));
 			if (bound(-1) < v)
@@ -686,7 +686,7 @@ void SetDirectionCursor(Ctx &c) {
 		return;
 	uint8_t dir = c.argB(8);
 	if (c.argB(6))
-		c.s8(g_unusedFC2B + 1, dir);
+		c.s8(g_unusedFC2C, dir);
 	uint8_t buf[0x400];
 	c.s8(g_cursorVisible, 0);
 	uint32_t lin = (uint32_t)c.g16(g_mouseY) * 640u + c.g16(g_mouseX); // g_mouseY, g_mouseX
@@ -823,7 +823,7 @@ void HandleInput(Ctx &c) {
 	if (c.g8(g_barOpen) == 0 && c.g8(g_hotspot) == inv::HOTSPOT_BAR) {
 		// the mouse is in the top strip: open the bar unless the hero or a
 		// speech text is up there
-		int32_t heroTop = (int32_t)(int16_t)c.g16(g_heroY) - (int32_t)c.g32(g_heroY + 2) / 640;
+		int32_t heroTop = (int32_t)(int16_t)c.g16(g_heroY) - (int32_t)c.g32(g_hero + obj::ORIGIN) / 640;
 		if (heroTop <= 0x32)
 			return;
 		if (c.g8(g_sayTextShown) && textY() < 0x32)
@@ -1356,9 +1356,9 @@ void RegisterHeroSprites(Ctx &c) {
 	c.s16(g_heroWidth, c.g16(g_heroSprites + obj::WIDTH));
 	c.s8(g_hero + obj::HEIGHT, c.g8(g_heroSprites + obj::HEIGHT));
 	c.s8(g_hero + obj::MASKED, 1);
-	c.s8(g_hero + 3, 255);
+	c.s8(g_hero + obj::MODE, 255);
 	c.s8(g_heroNumFrames, c.g8(g_heroSprites + obj::NUM_FRAMES));
-	c.s8(g_hero + 2, 3);
+	c.s8(g_hero + obj::LAYER, 3);
 }
 
 

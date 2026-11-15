@@ -913,7 +913,7 @@ void LoadRoom(Ctx &c) {
 	c.s16(g_object1, 0);
 	c.s16(g_object2, 0);
 	c.s16(g_action, 0);
-	c.s8(g_unusedFC06 + 1, 0);
+	c.s8(g_unusedFC07, 0);
 	c.s8(g_unusedFBC7, 0);
 	c.s8(g_sequenceActive, 0);
 	c.s8(g_unusedFC06, 0);
@@ -938,8 +938,8 @@ void LoadRoom(Ctx &c) {
 	c.s8(g_shadeZonesOn, 0);
 	c.s8(g_numSoundCues, 0);
 	c.s16(g_acc, 0);
-	c.s16(g_roomBgRes - 4, 0);
-	c.s16(g_roomBgRes - 2, 0);
+	c.s16(g_acc + 2, 0);
+	c.s16(g_acc + 4, 0);
 	c.s8(g_sayActive, 0);
 	c.s8(g_subtitlePending, 0);
 	c.s8(g_seqAfterPending, 0);
@@ -1176,7 +1176,7 @@ void OverviewInit(Ctx &c) {
 	c.s8(g_cursorVisible, 0);
 	c.s8(g_numObjects, 3);
 	c.s8(g_unusedFC2B, 0);
-	c.s8(g_unusedFC2B + 1, 0);
+	c.s8(g_unusedFC2C, 0);
 	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects)).w(0xFF88)); // SpriteSetFree
 	spriteSetLoad(c, c.ds(g_objects), resource(7, 1239259), 0);
 	spriteSetLoad(c, c.ds(g_cursorObj), resource(1, 321916), 1);
@@ -1251,7 +1251,7 @@ void OverviewInit(Ctx &c) {
 	c.s16(g_object1, 0);
 	c.s16(g_object2, 0);
 	c.s16(g_action, 0);
-	c.s8(g_unusedFC06 + 1, 0);
+	c.s8(g_unusedFC07, 0);
 	c.s8(g_unusedFBC7, 0);
 	c.s8(g_sequenceActive, 0);
 	c.s8(g_unusedFC06, 0);
@@ -1292,7 +1292,7 @@ void OverviewInit(Ctx &c) {
 	}
 	ax = 0;
 	c.s16(g_scaleBands + 0xC, 0);
-	c.s8(0xFC2D, 1);
+	c.s8(g_unusedFC2C + 1, 1);
 	c.callRegs(22, 0x0A4F, true, r, Args().w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 4)).w(1).w(1).w(0).w(0).w(0x280).w(0x10).w(1).w(0).w(0).w(0)); // DefineHotspot
 	c.callRegs(24, 0x470A, true, r, Args().p(c.ds(g_statusLine)).w(2)); // TextToObjects
 	c.callRegs(24, 0x44FD, true, r, Args().p(c.ds(g_statusLine)).w(2)); // DrawStatusLine
@@ -15057,11 +15057,11 @@ void CrtInit(Ctx &c) {
 	bx &= 0xFF;
 	c.callRegs(20, 0x0D83, false, r); // CrtVideoInt
 	ax = (ax >> 8) & 0x7F;
-	c.s8(g_input - 4, ax & 0xFF);
+	c.s8(g_crtNormAttr, ax & 0xFF);
 	c.s8(0xFC50, ax & 0xFF);
-	c.s8(g_crtCheckBreak + 1, 0);
-	c.s8(g_input - 3, 0);
-	c.s8(g_input - 2, 0);
+	c.s8(g_crtCheckEOF, 0);
+	c.s8(g_crtScanCode, 0);
+	c.s8(g_crtBreakFlag, 0);
 	c.s8(g_crtCheckBreak, 1);
 	es = c.g16(g_seg0000);
 	di = 0x6C;
@@ -15154,7 +15154,7 @@ void CrtGetVideoState(Ctx &c) {
 	c.s16(0xFC4E, ax);
 	c.s16(0xFC58, dx);
 	c.s8(0xFC4D, cx & 0xFF);
-	c.s8(0xFC4C, 1);
+	c.s8(g_crtCheckEOF + 1, 1);
 	ax = 0;
 	c.s16(0xFC52, 0);
 	c.s16(0xFC54, dx);
@@ -15169,7 +15169,7 @@ void CrtTextMode(Ctx &c) {
 	ax = c.argW(6);
 	c.callRegs(20, 0x0804, false, r); // CrtSetMode
 	c.callRegs(20, 0x0851, false, r); // CrtGetVideoState
-	c.s8(0xFC50, c.g8(g_input - 4));
+	c.s8(0xFC50, c.g8(g_crtNormAttr));
 	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx);
 }
 
@@ -19843,7 +19843,7 @@ void MusicSkipSmfHeader(Ctx &c) {
 	ax = (uint16_t)c.callNear(23, 0x0066, Args().w(s0).w(6)); // MusicByteAt
 	c.s16(g_musicPos, c.g16(g_musicPos) + (uint16_t)((uint16_t)(((uint16_t)((ax & 0xFF) << 8) | ((ax & 0xFF) >> 8)) + s0) + 8));
 	c.s16(g_musicPos, c.g16(g_musicPos) + 8);
-	c.s16(g_midiTempo - 2, c.g16(g_musicPos));
+	c.s16(g_musicTrackStart, c.g16(g_musicPos));
 	c.cpu.loadSeg(S_ES, es);
 }
 
@@ -20046,7 +20046,7 @@ void MidiHandleMetaEvent(Ctx &c) {
 			} else if (c.g8(g_musicTracks + 0x10D)) {
 				c.callRegs(23, 0x1D97, true, r, Args().w(2).w(1)); // MusicPlay
 			} else {
-				c.s16(g_musicPos, c.g16(g_midiTempo - 2));
+				c.s16(g_musicPos, c.g16(g_musicTrackStart));
 				ax = (uint16_t)c.callNear(23, 0x0139); // MusicNextByte
 				c.s8(g_midiStatus, ax & 0xFF);
 				c.s8(g_musicEnded, 0);
@@ -20805,8 +20805,8 @@ void AdlibCalcPitchBend(Ctx &c) {
 	c.callRegs(25, 0x0CA0, true, r); // SYS_LongMul
 	lC = ax;
 	lA = dx;
-	ax = c.g16(g_musicTick - 4);
-	if (c.g16(g_musicTick - 2) != lA || ax != lC) {
+	ax = c.g16(g_adlibBendCache);
+	if (c.g16(g_adlibBendCache + 2) != lA || ax != lC) {
 		ax = lC;
 		dx = lA;
 		cx = 0x2000;
@@ -20875,8 +20875,8 @@ L_109E:
 		c.ww(P(es, di), 0, ax);
 		c.ww(P(es, di), 2, dx);
 		ax = lC;
-		c.s16(g_musicTick - 4, ax);
-		c.s16(g_musicTick - 2, lA);
+		c.s16(g_adlibBendCache, ax);
+		c.s16(g_adlibBendCache + 2, lA);
 	} else {
 		di = c.g16((uint16_t)(c.argW(6) << 2) + 0x1EE2);
 		es = c.g16((uint16_t)(c.argW(6) << 2) + 0x1EE4);
@@ -21761,8 +21761,8 @@ void MusicInit(Ctx &c) {
 		c.s8(g_musicPlaying, 0);
 		c.s8(g_musicLoop, 0);
 		c.s8(g_musicEnded, 0);
-		c.s16(g_musicTick - 4, 0xFFFF);
-		c.s16(g_musicTick - 2, 0x7FFF);
+		c.s16(g_adlibBendCache, 0xFFFF);
+		c.s16(g_adlibBendCache + 2, 0x7FFF);
 		c.s16(0x121A, 0);
 		c.s8(g_adlibBendRange, 0);
 		c.s8(g_adlibWaveSel, 0);
@@ -25826,11 +25826,11 @@ void SaveScreen(Ctx &c) {
 
 // procedure InitGlyphOfCharTable   (24:571E), derived by tools/decomp.py
 void InitGlyphOfCharTable(Ctx &c) {
-	c.s8(g_palette - 2, 0);
+	c.s8(g_charLoop, 0);
 	for (;;) {
-		c.s8(c.g8(g_palette - 2) + g_glyphOfChar, 0x20);
-		if (c.g8(g_palette - 2) == 0x1F) break;
-		c.s8(g_palette - 2, (uint8_t)(c.g8(g_palette - 2) + 1));
+		c.s8(c.g8(g_charLoop) + g_glyphOfChar, 0x20);
+		if (c.g8(g_charLoop) == 0x1F) break;
+		c.s8(g_charLoop, (uint8_t)(c.g8(g_charLoop) + 1));
 	}
 	c.s8(0x338, 0x5A);
 	c.s8(0x339, 0x3E);
@@ -25933,11 +25933,11 @@ void InitGlyphOfCharTable(Ctx &c) {
 	c.s8(0x39A, 0x20);
 	c.s8(0x39B, 0x20);
 	c.s8(0x39C, 0x39);
-	c.s8(g_palette - 2, 0x85);
+	c.s8(g_charLoop, 0x85);
 	for (;;) {
-		c.s8(c.g8(g_palette - 2) + g_glyphOfChar, 0x20);
-		if (c.g8(g_palette - 2) == 0x8D) break;
-		c.s8(g_palette - 2, (uint8_t)(c.g8(g_palette - 2) + 1));
+		c.s8(c.g8(g_charLoop) + g_glyphOfChar, 0x20);
+		if (c.g8(g_charLoop) == 0x8D) break;
+		c.s8(g_charLoop, (uint8_t)(c.g8(g_charLoop) + 1));
 	}
 	c.s8(0x3A6, 0x1C);
 	c.s8(0x3A7, 0x20);
@@ -25952,18 +25952,18 @@ void InitGlyphOfCharTable(Ctx &c) {
 	c.s8(0x3B0, 0x20);
 	c.s8(0x3B1, 0x1B);
 	c.s8(0x3B2, 0x1D);
-	c.s8(g_palette - 2, 0x9B);
+	c.s8(g_charLoop, 0x9B);
 	for (;;) {
-		c.s8(c.g8(g_palette - 2) + g_glyphOfChar, 0x20);
-		if (c.g8(g_palette - 2) == 0xE0) break;
-		c.s8(g_palette - 2, (uint8_t)(c.g8(g_palette - 2) + 1));
+		c.s8(c.g8(g_charLoop) + g_glyphOfChar, 0x20);
+		if (c.g8(g_charLoop) == 0xE0) break;
+		c.s8(g_charLoop, (uint8_t)(c.g8(g_charLoop) + 1));
 	}
 	c.s8(0x3F9, 0x3B);
-	c.s8(g_palette - 2, 0xE2);
+	c.s8(g_charLoop, 0xE2);
 	for (;;) {
-		c.s8(c.g8(g_palette - 2) + g_glyphOfChar, 0x20);
-		if (c.g8(g_palette - 2) == 0xFF) break;
-		c.s8(g_palette - 2, (uint8_t)(c.g8(g_palette - 2) + 1));
+		c.s8(c.g8(g_charLoop) + g_glyphOfChar, 0x20);
+		if (c.g8(g_charLoop) == 0xFF) break;
+		c.s8(g_charLoop, (uint8_t)(c.g8(g_charLoop) + 1));
 	}
 }
 

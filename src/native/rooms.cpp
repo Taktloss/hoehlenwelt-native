@@ -162,7 +162,7 @@ void GlobalItemActions(Ctx &c) {
 			if (!c.g8(g_flags + flag::WEARING_BREATHING_MASK)) {
 				heroUseAnim(c, codeStr(c, 13, 0x3400), 0x0D, 0x0, {0, 0}, 0, 0, 0, 0); // "MaskeAuf"
 				c.s8(g_heroFrame, 0x22); // hero frame
-				c.s8(g_hero + 1, 1);
+				c.s8(g_hero + obj::CHANGED, 1);
 				c.s8(g_heroFacing, 0x22);
 				c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY(heroY)
 				c.callFar(24, 0x384E); // RenderFrame
@@ -1385,7 +1385,7 @@ void Room6Action(Ctx &c) {
 				if (c.g8(g_flags + flag::WEARING_BREATHING_MASK)) {
 					heroUseAnim(c, codeStr(c, SEG, 0x1D2A), 0xF, 0x0, {0x0, 0x0}, 0x0, 0x0, 0xFFFF, item::BREATHING_MASK_WORN); // "MaskeAb"
 					c.s8(g_heroFrame, 34);
-					c.s8(g_hero + 1, 1);
+					c.s8(g_hero + obj::CHANGED, 1);
 					c.s8(g_heroFacing, 34);
 					c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 					c.callFar(24, 0x384E, Args()); // RenderFrame
@@ -12730,9 +12730,9 @@ void Room27Enter(Ctx &c) {
 	c.s16(g_heroWidth, c.g16(g_objects + obj::WIDTH));
 	c.s8(g_hero + obj::HEIGHT, c.g8(g_objects + obj::HEIGHT));
 	c.s8(g_hero + obj::MASKED, 1);
-	c.s8(g_hero + 3, 255);
+	c.s8(g_hero + obj::MODE, 255);
 	c.s8(g_heroNumFrames, c.g8(g_objects + obj::NUM_FRAMES));
-	c.s8(g_hero + 2, 3);
+	c.s8(g_hero + obj::LAYER, 3);
 	c.s8(g_numWaypoints, 5);
 	c.s16(g_roomWaypoints, 0x1B0);
 	c.s16(g_roomWaypoints + 2, 0xDE);
@@ -12808,9 +12808,9 @@ void Room27Enter(Ctx &c) {
 	c.s16(g_heroWidth, c.g16(g_objects + obj::WIDTH));
 	c.s8(g_hero + obj::HEIGHT, c.g8(g_objects + obj::HEIGHT));
 	c.s8(g_hero + obj::MASKED, 1);
-	c.s8(g_hero + 3, 255);
+	c.s8(g_hero + obj::MODE, 255);
 	c.s8(g_heroNumFrames, c.g8(g_objects + obj::NUM_FRAMES));
-	c.s8(g_hero + 2, 3);
+	c.s8(g_hero + obj::LAYER, 3);
 	c.callFar(22, 0x17C2, Args()); // FreeRoom
 }
 
