@@ -277,8 +277,8 @@ def hotspot_comments(text):
 
 
 # calls written with the wrappers of src/native/calls.h: (seg, off) ->
-# (wrapper, argument shape): w word, p pointer, d resource from two words
-# (high, low), P point and R rectangle from 2/4 words, V the 5 verb/argument
+# (wrapper, argument shape): w word, p pointer, d resource and l longint
+# from two words (high, low), P point and R rectangle from 2/4 words, V the 5 verb/argument
 # pairs of DefineHotspot
 WRAPPERS = {
     (22, 0x0A4F): ('defineHotspot', 'VpwwRwPw'),
@@ -287,9 +287,12 @@ WRAPPERS = {
     (22, 0x0003): ('seqSetup1', 'PdwwwPwdwwww'),
     (22, 0x00BD): ('seqSetup2', 'PPddwwwPwdwwww'),
     (19, 0x76DF): ('startDialog', 'wwwwwww'),
-    (24, 0x3CBB): ('objectInit', 'pPdwwwww'),
+    (24, 0x3CBB): ('objectInit', 'pPlwwwww'),
     (22, 0x7040): ('placeAnim', 'Pwdw'),
     (22, 0x9482): ('placeBackgroundObject', 'wPwdw'),
+    (23, 0x1AE2): ('musicLoad', 'wd'),
+    (23, 0x2527): ('sampleLoad', 'wdw'),
+    (24, 0x401D): ('spriteSetLoad', 'pdw'),
 }
 _IMPURE = re.compile(r'call(?:Far|Regs|Import)|\+\+|--|[^=!<>]=[^=]')
 
@@ -331,17 +334,23 @@ def call_wrappers(text):
             return m.group(0)
         out, k = [], 0
         for s in w[1]:
-            need = {'w': 1, 'p': 1, 'd': 2, 'P': 2, 'R': 4, 'V': 10}[s]
+            need = {'w': 1, 'p': 1, 'd': 2, 'l': 2, 'P': 2, 'R': 4, 'V': 10}[s]
             part = args[k:k + need]
             k += need
             if len(part) < need or any(a[0] != ('p' if s == 'p' else 'w') for a in part):
                 return m.group(0)
             vals = [a[1] for a in part]
-            if s == 'd':
+            if s in 'dl':
                 hi, lo = const(vals[0]), const(vals[1])
                 if hi is None or lo is None:
                     return m.group(0)
-                out.append('0x%X' % (hi << 16 | lo))
+                v = hi << 16 | lo
+                if s == 'l' or v == 0:
+                    out.append('0x%X' % v)
+                elif v == 99999999:
+                    out.append('RES_NONE')
+                else:
+                    out.append('resource(%d, %d)' % divmod(v, 10000000))
             elif s in 'PR':
                 out.append('{%s}' % ', '.join(vals))
             elif s == 'V':

@@ -53,25 +53,25 @@ void Room02Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FA).w(0xF080)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 0));
+							musicLoad(c, 0x2, resource(5, 290861));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FA).w(0xF080)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 0));
+								musicLoad(c, 0x2, resource(5, 290861));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FA).w(0xF080)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 0));
+						musicLoad(c, 0x2, resource(5, 290861));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x9156)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 303318));
+					musicLoad(c, 0x2, resource(5, 576824));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 895732));
+				musicLoad(c, 0x2, resource(5, 1162684));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -80,31 +80,31 @@ void Room02Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FA).w(0xF080)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 0));
+								musicLoad(c, 0x2, resource(5, 290861));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FA).w(0xF080)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 0));
+									musicLoad(c, 0x2, resource(5, 290861));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FA).w(0xF080)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 0));
+							musicLoad(c, 0x2, resource(5, 290861));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x9156)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 303318));
+						musicLoad(c, 0x2, resource(5, 576824));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 895732));
+					musicLoad(c, 0x2, resource(5, 1162684));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x30F).w(0x6C59).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x2).w(0x30F).w(0x5556).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1342425), 0x2B67);
+		sampleLoad(c, 0x2, resource(5, 1336534), 0x2B67);
 	}
 	if (c.g8(g_flags + flag::ROOM2_CARGO_HATCH_CLOSED)) {
 		defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x3B1A), 0x12, 0x1, {0x1BD, 0xFF, 0x206, 0x121}, 0x1, {0x209, 0x148}, 0x66); // "Luke"
@@ -122,10 +122,10 @@ void Room02Objects(Ctx &c) {
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 0);
 	if (c.g8(g_flags + flag::ROOM2_CARGO_HATCH_CLOSED)) {
-		placeAnim(c, {0x1C2, 0xF8}, 0x9, 0x9BB689, 0x0);
+		placeAnim(c, {0x1C2, 0xF8}, 0x9, resource(1, 204809), 0x0);
 	}
 	if (!c.g8(g_flags + flag::MOONCAR_IN_CARGO_HOLD)) {
-		placeAnim(c, {0x21D, 0x108}, 0x0, 0x9EDBB1, 0x0);
+		placeAnim(c, {0x21D, 0x108}, 0x0, resource(1, 410929), 0x0);
 	}
 }
 
@@ -133,9 +133,9 @@ void Room02Objects(Ctx &c) {
 void Room03Objects(Ctx &c) {
 	constexpr int SEG = 18;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0x9A).w(0xF47E).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0x9A).w(0xF614).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0x9A).w(0xF63E).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 155134), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 155540), 0x0);
+		spriteSetLoad(c, c.ds(0x4AFD), resource(1, 155582), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -152,25 +152,25 @@ void Room03Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FA).w(0xF080)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 0));
+							musicLoad(c, 0x2, resource(5, 290861));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FA).w(0xF080)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 0));
+								musicLoad(c, 0x2, resource(5, 290861));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FA).w(0xF080)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 0));
+						musicLoad(c, 0x2, resource(5, 290861));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x9156)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 303318));
+					musicLoad(c, 0x2, resource(5, 576824));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 895732));
+				musicLoad(c, 0x2, resource(5, 1162684));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -179,35 +179,35 @@ void Room03Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FA).w(0xF080)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 0));
+								musicLoad(c, 0x2, resource(5, 290861));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FA).w(0xF080)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 0));
+									musicLoad(c, 0x2, resource(5, 290861));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FA).w(0xF080)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 0));
+							musicLoad(c, 0x2, resource(5, 290861));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x9156)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 303318));
+						musicLoad(c, 0x2, resource(5, 576824));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 895732));
+					musicLoad(c, 0x2, resource(5, 1162684));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x30D).w(0x3FA2).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x2).w(0x311).w(0x695F).w(0x1388)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x3).w(0x311).w(0x6D91).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x4).w(0x30D).w(0x4F07).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x5).w(0x30F).w(0x51F2).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x6).w(0x310).w(0x6ADC).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1199906), 0x2B67);
+		sampleLoad(c, 0x2, resource(5, 1472735), 0x1388);
+		sampleLoad(c, 0x3, resource(5, 1473809), 0x2B67);
+		sampleLoad(c, 0x4, resource(5, 1203847), 0x2B67);
+		sampleLoad(c, 0x5, resource(5, 1335666), 0x2B67);
+		sampleLoad(c, 0x6, resource(5, 1407580), 0x2B67);
 	}
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x3298), 0x12, 0x1, {0xEC, 0x57, 0x175, 0xAD}, 0x1, {0x141, 0xF2}, 0x77); // "Regal"
 	defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::PULL, 0x0}}, codeStr(c, SEG, 0x329E), 0x13, 0x1, {0x151, 0x7F, 0x16F, 0x97}, 0x1, {0x13F, 0xFD}, 0xFF88); // "Hebel"
@@ -247,34 +247,34 @@ void Room03Objects(Ctx &c) {
 	c.s16(g_scaleBands, 0x0);
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	if (!c.g8(g_flags + flag::MOONCAR_IN_CARGO_HOLD)) {
-		placeAnim(c, {0xCA, 0x94}, 0x9, 0x9DEB3C, 0x0);
+		placeAnim(c, {0xCA, 0x94}, 0x9, resource(1, 349372), 0x0);
 		c.callFar(5, 0x20CE, Args().w(0x85F).w(0xA8B1)); // LoadMask
 	}
 	if (c.g8(g_flags + flag::ROOM3_LEVER_PULLED)) {
-		placeAnim(c, {0x151, 0x80}, 0x9, 0x9BE22E, 0x0);
+		placeAnim(c, {0x151, 0x80}, 0x9, resource(1, 215982), 0x0);
 	}
 	if (!c.g8(g_flags + flag::ROOM3_EMPTY_BATTERY_ON_BENCH)) {
-		placeAnim(c, {0x8F, 0x97}, 0x9, 0x9B2696, 0x15);
+		placeAnim(c, {0x8F, 0x97}, 0x9, resource(1, 167958), 0x15);
 	}
 	if (c.g8(g_flags + flag::ROOM3_EMPTY_BATTERY_IN_CHARGER)) {
-		placeAnim(c, {0x5B, 0x9C}, 0x9, 0x9BE5B7, 0x0);
+		placeAnim(c, {0x5B, 0x9C}, 0x9, resource(1, 216887), 0x0);
 	}
 	if (c.g8(g_flags + flag::ROOM3_CHARGED_BATTERY_IN_CHARGER)) {
-		placeAnim(c, {0x5B, 0x9C}, 0x9, 0x9BE69E, 0x0);
+		placeAnim(c, {0x5B, 0x9C}, 0x9, resource(1, 217118), 0x0);
 	}
 	if (!c.g8(g_flags + flag::ROOM3_MOONCAR_BLOCKED)) {
 		if (c.g8(g_flags + flag::MOONCAR_IN_CARGO_HOLD)) {
-			placeAnim(c, {0x132, 0x111}, 0x3, 0x9B2841, 0x21);
+			placeAnim(c, {0x132, 0x111}, 0x3, resource(1, 168385), 0x21);
 		}
 	}
 	if (c.g8(g_flags + flag::ROOM3_MOONCAR_HOOD_OPEN)) {
 		if (c.g8(g_flags + flag::ROOM3_SHAFT_HAS_CHARGED_BATTERY)) {
-			placeAnim(c, {0x174, 0xA1}, 0x3, 0x9EA95F, 0x0);
+			placeAnim(c, {0x174, 0xA1}, 0x3, resource(1, 398047), 0x0);
 		} else {
 			if (c.g8(g_flags + flag::ROOM3_SHAFT_HAS_EMPTY_BATTERY)) {
-				placeAnim(c, {0x174, 0xA1}, 0x3, 0x9EBD9D, 0x0);
+				placeAnim(c, {0x174, 0xA1}, 0x3, resource(1, 403229), 0x0);
 			} else {
-				placeAnim(c, {0x174, 0xA1}, 0x3, 0x9E9521, 0x0);
+				placeAnim(c, {0x174, 0xA1}, 0x3, resource(1, 392865), 0x0);
 			}
 		}
 	}
@@ -300,25 +300,25 @@ void Room04Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FE).w(0xD4AF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 136957));
+							musicLoad(c, 0x2, resource(5, 255023));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FE).w(0xD4AF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 136957));
+								musicLoad(c, 0x2, resource(5, 255023));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FE).w(0xD4AF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 136957));
+						musicLoad(c, 0x2, resource(5, 255023));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x301).w(0x79B5)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0x31B6)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 428341));
+					musicLoad(c, 0x2, resource(5, 540982));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30A).w(0x9FDA)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30B).w(0xA048)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1027930));
+				musicLoad(c, 0x2, resource(5, 1093576));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -327,25 +327,25 @@ void Room04Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FE).w(0xD4AF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 136957));
+								musicLoad(c, 0x2, resource(5, 255023));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FE).w(0xD4AF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 136957));
+									musicLoad(c, 0x2, resource(5, 255023));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FE).w(0xD4AF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 136957));
+							musicLoad(c, 0x2, resource(5, 255023));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x301).w(0x79B5)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0x31B6)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 428341));
+						musicLoad(c, 0x2, resource(5, 540982));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30A).w(0x9FDA)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30B).w(0xA048)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1027930));
+					musicLoad(c, 0x2, resource(5, 1093576));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
@@ -398,25 +398,25 @@ void Room06Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FE).w(0xD4AF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 136957));
+							musicLoad(c, 0x2, resource(5, 255023));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FE).w(0xD4AF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 136957));
+								musicLoad(c, 0x2, resource(5, 255023));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FE).w(0xD4AF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 136957));
+						musicLoad(c, 0x2, resource(5, 255023));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x301).w(0x79B5)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0x31B6)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 428341));
+					musicLoad(c, 0x2, resource(5, 540982));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30A).w(0x9FDA)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30B).w(0xA048)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1027930));
+				musicLoad(c, 0x2, resource(5, 1093576));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -425,33 +425,33 @@ void Room06Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FE).w(0xD4AF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 136957));
+								musicLoad(c, 0x2, resource(5, 255023));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FE).w(0xD4AF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 136957));
+									musicLoad(c, 0x2, resource(5, 255023));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FE).w(0xD4AF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 136957));
+							musicLoad(c, 0x2, resource(5, 255023));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x301).w(0x79B5)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0x31B6)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 428341));
+						musicLoad(c, 0x2, resource(5, 540982));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30A).w(0x9FDA)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30B).w(0xA048)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1027930));
+					musicLoad(c, 0x2, resource(5, 1093576));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x311).w(0x7BE2).w(0x3B07)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x2).w(0x312).w(0x7038).w(0x1770)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x3).w(0x311).w(0xF5B3).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x4).w(0x30D).w(0x6045).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1477474), 0x3B07);
+		sampleLoad(c, 0x2, resource(5, 1540024), 0x1770);
+		sampleLoad(c, 0x3, resource(5, 1508659), 0x2B67);
+		sampleLoad(c, 0x4, resource(5, 1208261), 0x2B67);
 	}
 	if (c.g8(g_flags + flag::ROOM6_INNER_AIRLOCK_DOOR_OPEN)) {
 		defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::CLOSE, 0x2}}, codeStr(c, SEG, 0x2C59), 0x12, 0x1, {0x4C, 0x9B, 0x7B, 0xF4}, 0x1, {0x74, 0xFB}, 0x66); // "Innentür"
@@ -482,7 +482,7 @@ void Room07Objects(Ctx &c) {
 	constexpr int SEG = 18;
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x26CE, l); };
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0x9E).w(0xD9D6).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 410454), 0x0);
 		objectInit(c, c.ds(0x440F), {0x2A, 0x8D}, 0x0, 0x1, 0x5, 0x4, 0x1, 0x1);
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 		if (c.g8(g_justLoaded)) {
@@ -511,25 +511,25 @@ void Room07Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 92671));
+							musicLoad(c, 0x2, RES_NONE);
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 92671));
+								musicLoad(c, 0x2, RES_NONE);
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 92671));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0xCC90)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 384016));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30C).w(0x5F02)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1142402));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -538,32 +538,32 @@ void Room07Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 92671));
+								musicLoad(c, 0x2, RES_NONE);
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 92671));
+									musicLoad(c, 0x2, RES_NONE);
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 92671));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0xCC90)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 384016));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30C).w(0x5F02)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1142402));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x30D).w(0x18DD).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x2).w(0x312).w(0x79A6).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x3).w(0x30D).w(0x3FA2).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1189981), 0x2B67);
+		sampleLoad(c, 0x2, resource(5, 1542438), 0x2B67);
+		sampleLoad(c, 0x3, resource(5, 1199906), 0x2B67);
 	}
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x26CF), 0x12, 0x1, {0x0, 0x5C, 0x38, 0xEA}, 0x1, {0x58, 0x100}, 0x66); // "Gang"
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x26D4), 0x13, 0x1, {0x1B6, 0x6B, 0x27F, 0x138}, 0x1, {0x1D8, 0x14E}, 0xFF88); // "Häuschen"
@@ -591,16 +591,16 @@ void Room07Objects(Ctx &c) {
 	c.s8(g_drawMode, 3);
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0B1C)).w(0x34)); // BuildShadeTable
 	if (c.g8(g_flags + flag::ROOM7_FLOWER_PICKED)) {
-		placeAnim(c, {0x169, 0x109}, 0x9, 0x9B2AA0, 0x17);
+		placeAnim(c, {0x169, 0x109}, 0x9, resource(1, 168992), 0x17);
 	}
 	if (c.g8(g_flags + flag::ROOM7_DOOR_OPEN)) {
 		c.callFar(22, 0x70E4, Args().w(0x4).w(0x1FD).w(0xD9).w(0x9).w(0x9F).w(0x4174).w(0x0)); // PlaceAnimObject
 	}
 	if (c.g8(g_flags + flag::DRAGON_AT_PLATFORM)) {
 		if (c.g8(g_flags + flag::ROOM7_DRAGON_LANDING_SEQ_SHOWN)) {
-			placeAnim(c, {0x106, 0xA4}, 0x9, 0xACE7DB, 0x0);
+			placeAnim(c, {0x106, 0xA4}, 0x9, resource(1, 1331547), 0x0);
 		} else {
-			seqSetup1(c, {0x7E, 0x1E}, 0x3B0E136, 0x0, 0x1, 0x1, {0x106, 0xA4}, 0x9, 0xACE7DB, 0x0, 0x0, 0x0, 0x1);
+			seqSetup1(c, {0x7E, 0x1E}, resource(6, 1923638), 0x0, 0x1, 0x1, {0x106, 0xA4}, 0x9, resource(1, 1331547), 0x0, 0x0, 0x0, 0x1);
 			c.s8(g_flags + flag::ROOM7_DRAGON_LANDING_SEQ_SHOWN, 1);
 		}
 	}
@@ -610,9 +610,9 @@ void Room07Objects(Ctx &c) {
 void Room08Objects(Ctx &c) {
 	constexpr int SEG = 18;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0x9B).w(0xEB15).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0x9C).w(0x2486).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0x9C).w(0x9858).w(0x3)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 218261), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 232966), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 262616), 0x3);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -628,25 +628,25 @@ void Room08Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 92671));
+							musicLoad(c, 0x2, RES_NONE);
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 92671));
+								musicLoad(c, 0x2, RES_NONE);
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 92671));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0xCC90)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 384016));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30C).w(0x5F02)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1142402));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -655,30 +655,30 @@ void Room08Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 92671));
+								musicLoad(c, 0x2, RES_NONE);
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 92671));
+									musicLoad(c, 0x2, RES_NONE);
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 92671));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0xCC90)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 384016));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30C).w(0x5F02)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1142402));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x316).w(0x4C0D).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1792909), 0x2B67);
 	}
 	defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::TALK_TO, 0x0}}, codeStr(c, SEG, 0x2380), 0x12, 0x1, {0x1C3, 0xCF, 0x208, 0x158}, 0x1, {0x85, 0x12F}, 0x22); // "Drakken"
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x2388), 0x13, 0x1, {0x229, 0x3C, 0x279, 0xB5}, 0x1, {0x85, 0x12F}, 0x22); // "Portrait"
@@ -697,13 +697,13 @@ void Room08Objects(Ctx &c) {
 void Room09Objects(Ctx &c) {
 	constexpr int SEG = 18;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0x9F).w(0x1CB8).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xAB).w(0x1D0F).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xAB).w(0x8CD3).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4E74)).w(0x9B).w(0x4055).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x51EB)).w(0xAB).w(0xCF6F).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x5562)).w(0x9C).w(0x764).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x58D9)).w(0xAB).w(0xE060).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 427576), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 1214095), 0x0);
+		spriteSetLoad(c, c.ds(0x4AFD), resource(1, 1242707), 0x0);
+		spriteSetLoad(c, c.ds(0x4E74), resource(1, 174549), 0x0);
+		spriteSetLoad(c, c.ds(0x51EB), resource(1, 1259759), 0x0);
+		spriteSetLoad(c, c.ds(0x5562), resource(1, 225508), 0x0);
+		spriteSetLoad(c, c.ds(0x58D9), resource(1, 1264096), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -732,25 +732,25 @@ void Room09Objects(Ctx &c) {
 			if (c.g8(g_musicType) != 3) {
 				if (c.g8(g_musicType) != 5) {
 					if (c.g8(g_musicType) == 2) {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 268316));
+						musicLoad(c, 0x2, RES_NONE);
 					} else {
 						if (c.g8(g_musicType) == 4) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 268316));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 268316));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x6573)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 554227));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 		} else {
-			c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xE366)); // MusicLoad
-			c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+			musicLoad(c, 0x1, resource(5, 1110758));
+			musicLoad(c, 0x2, RES_NONE);
 		}
 		c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		c.s8(g_actionCountdown, 3);
@@ -766,7 +766,7 @@ void Room09Objects(Ctx &c) {
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 0);
 	if (c.g8(g_flags + flag::ROOM9_DRAGON_PILOT_APPEARED)) {
-		placeAnim(c, {0xB6, 0x0}, 0x9, 0x9F0622, 0x15);
+		placeAnim(c, {0xB6, 0x0}, 0x9, resource(1, 421794), 0x15);
 	}
 }
 
@@ -774,8 +774,8 @@ void Room09Objects(Ctx &c) {
 void Room0AObjects(Ctx &c) {
 	constexpr int SEG = 17;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xAB).w(0xE42D).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xAB).w(0xEC80).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 1265069), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 1267200), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -795,25 +795,25 @@ void Room0AObjects(Ctx &c) {
 			if (c.g8(g_musicType) != 3) {
 				if (c.g8(g_musicType) != 5) {
 					if (c.g8(g_musicType) == 2) {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x136B)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 74475));
+						musicLoad(c, 0x2, RES_NONE);
 					} else {
 						if (c.g8(g_musicType) == 4) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x136B)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 74475));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x136B)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 74475));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0x88FB)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 366715));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 		} else {
-			c.callFar(23, 0x1AE2, Args().w(0x1).w(0x309).w(0xE714)); // MusicLoad
-			c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+			musicLoad(c, 0x1, resource(5, 980628));
+			musicLoad(c, 0x2, RES_NONE);
 		}
 		c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 	}
@@ -832,11 +832,11 @@ void Room0AObjects(Ctx &c) {
 void Room0BObjects(Ctx &c) {
 	constexpr int SEG = 18;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xA4).w(0xC355).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xA5).w(0x38A5).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xA5).w(0x40F9).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4E74)).w(0xA5).w(0x4379).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x51EB)).w(0xA5).w(0xB88D).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 797909), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 827941), 0x0);
+		spriteSetLoad(c, c.ds(0x4AFD), resource(1, 830073), 0x0);
+		spriteSetLoad(c, c.ds(0x4E74), resource(1, 830713), 0x0);
+		spriteSetLoad(c, c.ds(0x51EB), resource(1, 860685), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -884,25 +884,25 @@ void Room0BObjects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 227148));
+							musicLoad(c, 0x2, RES_NONE);
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 227148));
+								musicLoad(c, 0x2, RES_NONE);
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 227148));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xC4B5)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 513077));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 895732));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -911,31 +911,31 @@ void Room0BObjects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 227148));
+								musicLoad(c, 0x2, RES_NONE);
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 227148));
+									musicLoad(c, 0x2, RES_NONE);
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 227148));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xC4B5)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 513077));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 895732));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x30D).w(0x18DD).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x2).w(0x312).w(0x79A6).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1189981), 0x2B67);
+		sampleLoad(c, 0x2, resource(5, 1542438), 0x2B67);
 	}
 	if (c.g8(g_flags + flag::CELL101_DOOR_CLOSED)) {
 		defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x1603), 0x12, 0x1, {0x193, 0x94, 0x1BA, 0x131}, 0x1, {0x190, 0x133}, 0xFF88); // "Zellentür"
@@ -1011,25 +1011,25 @@ void Room0CObjects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 227148));
+							musicLoad(c, 0x2, RES_NONE);
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 227148));
+								musicLoad(c, 0x2, RES_NONE);
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 227148));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xC4B5)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 513077));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 895732));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -1038,25 +1038,25 @@ void Room0CObjects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 227148));
+								musicLoad(c, 0x2, RES_NONE);
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 227148));
+									musicLoad(c, 0x2, RES_NONE);
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 227148));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xC4B5)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 513077));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 895732));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
@@ -1119,51 +1119,51 @@ void Room0CObjects(Ctx &c) {
 		c.callFar(22, 0x70E4, Args().w(0x3).w(0x3A).w(0x107).w(0x9).w(0xA0).w(0xD0D4).w(0x0)); // PlaceAnimObject
 	}
 	if (c.g8(g_flags + flag::ROOM0C_FOOD_BOWL_DELIVERED)) {
-		placeAnim(c, {0x15A, 0x121}, 0x9, 0x9B2E26, 0x0);
+		placeAnim(c, {0x15A, 0x121}, 0x9, resource(1, 169894), 0x0);
 	}
 	if (!c.g8(g_flags + flag::CELL101_DOOR_CLOSED)) {
 		c.callFar(22, 0x70E4, Args().w(0x4).w(0x16F).w(0xAA).w(0x9).w(0xA2).w(0xBEFA).w(0x0)); // PlaceAnimObject
 	}
 	if (c.g8(g_flags + flag::ROOM0C_BOWL_ON_FLOOR)) {
-		placeAnim(c, {0x1B0, 0x139}, 0x9, 0x9B37ED, 0x0);
+		placeAnim(c, {0x1B0, 0x139}, 0x9, resource(1, 172397), 0x0);
 		if (!c.g8(g_flags + flag::ROOM0C_BOWL_ON_FLOOR)) {
-			placeAnim(c, {0x1B0, 0x14D}, 0x9, 0x9F02AB, 0x1B);
+			placeAnim(c, {0x1B0, 0x14D}, 0x9, resource(1, 420907), 0x1B);
 		}
 		if (!c.g8(g_flags + flag::ROOM0C_PORRIDGE_ON_FLOOR)) {
-			placeAnim(c, {0x1DA, 0x140}, 0x9, 0x9F04C2, 0x1C);
+			placeAnim(c, {0x1DA, 0x140}, 0x9, resource(1, 421442), 0x1C);
 		}
 		if (!c.g8(g_flags + flag::ROOM0C_SPOON_ON_FLOOR)) {
-			placeAnim(c, {0x1B3, 0x139}, 0x9, 0x9F03F7, 0x1A);
+			placeAnim(c, {0x1B3, 0x139}, 0x9, resource(1, 421239), 0x1A);
 		}
 	} else {
 		if (c.g8(g_flags + flag::ROOM0C_PORRIDGE_ON_FLOOR)) {
-			placeAnim(c, {0x1B0, 0x139}, 0x9, 0x9B37ED, 0x0);
+			placeAnim(c, {0x1B0, 0x139}, 0x9, resource(1, 172397), 0x0);
 			if (!c.g8(g_flags + flag::ROOM0C_BOWL_ON_FLOOR)) {
-				placeAnim(c, {0x1B0, 0x14D}, 0x9, 0x9F02AB, 0x1B);
+				placeAnim(c, {0x1B0, 0x14D}, 0x9, resource(1, 420907), 0x1B);
 			}
 			if (!c.g8(g_flags + flag::ROOM0C_PORRIDGE_ON_FLOOR)) {
-				placeAnim(c, {0x1DA, 0x140}, 0x9, 0x9F04C2, 0x1C);
+				placeAnim(c, {0x1DA, 0x140}, 0x9, resource(1, 421442), 0x1C);
 			}
 			if (!c.g8(g_flags + flag::ROOM0C_SPOON_ON_FLOOR)) {
-				placeAnim(c, {0x1B3, 0x139}, 0x9, 0x9F03F7, 0x1A);
+				placeAnim(c, {0x1B3, 0x139}, 0x9, resource(1, 421239), 0x1A);
 			}
 		} else {
 			if (c.g8(g_flags + flag::ROOM0C_SPOON_ON_FLOOR)) {
-				placeAnim(c, {0x1B0, 0x139}, 0x9, 0x9B37ED, 0x0);
+				placeAnim(c, {0x1B0, 0x139}, 0x9, resource(1, 172397), 0x0);
 				if (!c.g8(g_flags + flag::ROOM0C_BOWL_ON_FLOOR)) {
-					placeAnim(c, {0x1B0, 0x14D}, 0x9, 0x9F02AB, 0x1B);
+					placeAnim(c, {0x1B0, 0x14D}, 0x9, resource(1, 420907), 0x1B);
 				}
 				if (!c.g8(g_flags + flag::ROOM0C_PORRIDGE_ON_FLOOR)) {
-					placeAnim(c, {0x1DA, 0x140}, 0x9, 0x9F04C2, 0x1C);
+					placeAnim(c, {0x1DA, 0x140}, 0x9, resource(1, 421442), 0x1C);
 				}
 				if (!c.g8(g_flags + flag::ROOM0C_SPOON_ON_FLOOR)) {
-					placeAnim(c, {0x1B3, 0x139}, 0x9, 0x9F03F7, 0x1A);
+					placeAnim(c, {0x1B3, 0x139}, 0x9, resource(1, 421239), 0x1A);
 				}
 			}
 		}
 	}
 	if (c.g8(g_flags + flag::ROOM0C_HOLE_BROKEN_GFX)) {
-		placeAnim(c, {0x1DC, 0x11E}, 0x1, 0xAC81A6, 0x0);
+		placeAnim(c, {0x1DC, 0x11E}, 0x1, resource(1, 1305382), 0x0);
 		c.callFar(5, 0x20CE, Args().w(0x85E).w(0xCCA0)); // LoadMask
 	}
 }
@@ -1198,25 +1198,25 @@ void Room0DObjects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 227148));
+							musicLoad(c, 0x2, RES_NONE);
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 227148));
+								musicLoad(c, 0x2, RES_NONE);
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 227148));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xC4B5)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 513077));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 895732));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -1225,34 +1225,34 @@ void Room0DObjects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 227148));
+								musicLoad(c, 0x2, RES_NONE);
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 227148));
+									musicLoad(c, 0x2, RES_NONE);
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 227148));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xC4B5)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 513077));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 895732));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x30D).w(0x18DD).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x2).w(0x312).w(0x79A6).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x3).w(0x313).w(0x4A84).w(0x2775)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x4).w(0x312).w(0xA80A).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x5).w(0x312).w(0xB766).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1189981), 0x2B67);
+		sampleLoad(c, 0x2, resource(5, 1542438), 0x2B67);
+		sampleLoad(c, 0x3, resource(5, 1595908), 0x2775);
+		sampleLoad(c, 0x4, resource(5, 1554314), 0x2B67);
+		sampleLoad(c, 0x5, resource(5, 1558246), 0x2B67);
 	}
 	if (c.g8(g_flags + flag::HERO_ARRESTED_PENDING_CELL)) {
 		if (!c.g8(g_justLoaded)) {
@@ -1293,8 +1293,8 @@ void Room0DObjects(Ctx &c) {
 	}
 	if (c.g8(g_flags + flag::HERO_ARRESTED_PENDING_CELL)) {
 		if (!c.g8(g_justLoaded)) {
-			placeAnim(c, {0x127, 0xBC}, 0x9, 0xB42C8B, 0x0);
-			seqSetup1(c, {0xB8, 0x8A}, 0x41EABE5, 0x6, 0x0, 0x1, {0x120, 0xAA}, 0x9, 0xA3FCBA, 0x0, 0x0, 0x0, 0x1);
+			placeAnim(c, {0x127, 0xBC}, 0x9, resource(1, 1807883), 0x0);
+			seqSetup1(c, {0xB8, 0x8A}, resource(6, 9118949), 0x6, 0x0, 0x1, {0x120, 0xAA}, 0x9, resource(1, 747066), 0x0, 0x0, 0x0, 0x1);
 			c.callFar(22, 0x31DB, Args().w(0x141).w(0x78).p(codeStr(c, SEG, 0x09AB)).p(codeStr(c, SEG, 0x09D3)).p(codeStr(c, SEG, 0x09D3)).p(codeStr(c, SEG, 0x09D3)).p(codeStr(c, SEG, 0x09D3)).w(0x1).w(0x3F).w(0x1E)); // SetTalkTarget "Hier kommst Du nicht mehr raus ! Haha !"
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x2).w(0x40).w(0x0).w(0x0)); // SetHotspotState
 			c.s8(g_flags + flag::HERO_ARRESTED_PENDING_CELL, 0);
@@ -1337,25 +1337,25 @@ void Room0EObjects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 227148));
+							musicLoad(c, 0x2, RES_NONE);
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 227148));
+								musicLoad(c, 0x2, RES_NONE);
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 227148));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xC4B5)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 513077));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 895732));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -1364,36 +1364,36 @@ void Room0EObjects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 227148));
+								musicLoad(c, 0x2, RES_NONE);
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 227148));
+									musicLoad(c, 0x2, RES_NONE);
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 227148));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xC4B5)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 513077));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 895732));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x30D).w(0x18DD).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x2).w(0x312).w(0x79A6).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x3).w(0x313).w(0x4A84).w(0x2775)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x4).w(0x312).w(0xA80A).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x5).w(0x312).w(0xB766).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x6).w(0x313).w(0x7E5F).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x7).w(0x313).w(0x247F).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1189981), 0x2B67);
+		sampleLoad(c, 0x2, resource(5, 1542438), 0x2B67);
+		sampleLoad(c, 0x3, resource(5, 1595908), 0x2775);
+		sampleLoad(c, 0x4, resource(5, 1554314), 0x2B67);
+		sampleLoad(c, 0x5, resource(5, 1558246), 0x2B67);
+		sampleLoad(c, 0x6, resource(5, 1609183), 0x2B67);
+		sampleLoad(c, 0x7, resource(5, 1586175), 0x2B67);
 	}
 	defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::DIG, 0x1}}, codeStr(c, SEG, 0x0480), 0x12, 0x1, {0xF0, 0x138, 0x1D0, 0x174}, 0x1, {0x140, 0x14B}, 0x33); // "Boden"
 	if (c.g8(g_flags + flag::CELL103_DOOR_CLOSED)) {
@@ -1412,11 +1412,11 @@ void Room0EObjects(Ctx &c) {
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x049E), 0x18, 0x1, {0x77, 0x13A, 0xAC, 0x160}, c.g8(g_flags + flag::ROOM0E_FLOOR_PATCH_VISIBLE), {0xBA, 0x158}, 0x44); // "noch mehr Boden"
 	defineHotspot(c, {}, codeStr(c, SEG, 0x04AE), 0x19, 0x1, {0x9E, 0x145, 0xE1, 0x158}, c.g8(g_flags + flag::ROOM0E_SECRET_PASSAGE_VISIBLE), {0xCB, 0x158}, 0x77); // "Geheimgang"
 	if (c.g8(g_flags + flag::ROOM0E_HOLE_DUG_GFX)) {
-		placeAnim(c, {0x8B, 0x13E}, 0x9, 0x9F2F12, 0x0);
+		placeAnim(c, {0x8B, 0x13E}, 0x9, resource(1, 432274), 0x0);
 	}
 	if (c.g8(g_prevRoom) == room::R11_CELL_201) {
 		if (!c.g8(g_justLoaded)) {
-			seqSetup1(c, {0x4F, 0xAE}, 0x3E036FC, 0x0, 0x2, 0x1, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
+			seqSetup1(c, {0x4F, 0xAE}, resource(6, 5025788), 0x0, 0x2, 0x1, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
 		}
 	}
 	c.s16(g_depthBands + 4, 0x3E7);
@@ -1438,11 +1438,11 @@ void Room0EObjects(Ctx &c) {
 void Room0FaObjects(Ctx &c) {
 	constexpr int SEG = 17;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xA4).w(0xC355).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xA5).w(0x18F5).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xA5).w(0x40F9).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4E74)).w(0xA5).w(0x4379).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x51EB)).w(0xA5).w(0xB88D).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 797909), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 819829), 0x0);
+		spriteSetLoad(c, c.ds(0x4AFD), resource(1, 830073), 0x0);
+		spriteSetLoad(c, c.ds(0x4E74), resource(1, 830713), 0x0);
+		spriteSetLoad(c, c.ds(0x51EB), resource(1, 860685), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -1482,25 +1482,25 @@ void Room0FaObjects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 227148));
+							musicLoad(c, 0x2, RES_NONE);
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 227148));
+								musicLoad(c, 0x2, RES_NONE);
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 227148));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xC4B5)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 513077));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 895732));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -1509,31 +1509,31 @@ void Room0FaObjects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 227148));
+								musicLoad(c, 0x2, RES_NONE);
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 227148));
+									musicLoad(c, 0x2, RES_NONE);
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 227148));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xC4B5)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 513077));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 895732));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x30D).w(0x18DD).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x2).w(0x312).w(0x79A6).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1189981), 0x2B67);
+		sampleLoad(c, 0x2, resource(5, 1542438), 0x2B67);
 	}
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x3920), 0x12, 0x1, {0x127, 0xA0, 0x16B, 0xE1}, 0x1, {0x14C, 0xDE}, 0xFF88); // "Gang"
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x3920), 0x13, 0x1, {0xA3, 0x16F, 0x1F1, 0x18F}, 0x1, {0x148, 0x155}, 0x33); // "Gang"
@@ -1565,12 +1565,12 @@ void Room0FaObjects(Ctx &c) {
 void Room0FbObjects(Ctx &c) {
 	constexpr int SEG = 18;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xA4).w(0xC355).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xA5).w(0x18F5).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xA5).w(0x40F9).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4E74)).w(0xA5).w(0x4379).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x51EB)).w(0xA5).w(0xB88D).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x5562)).w(0xA7).w(0x61DA).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 797909), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 819829), 0x0);
+		spriteSetLoad(c, c.ds(0x4AFD), resource(1, 830073), 0x0);
+		spriteSetLoad(c, c.ds(0x4E74), resource(1, 830713), 0x0);
+		spriteSetLoad(c, c.ds(0x51EB), resource(1, 860685), 0x0);
+		spriteSetLoad(c, c.ds(0x5562), resource(1, 969562), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -1600,25 +1600,25 @@ void Room0FbObjects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 227148));
+							musicLoad(c, 0x2, RES_NONE);
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 227148));
+								musicLoad(c, 0x2, RES_NONE);
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 227148));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xC4B5)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 513077));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 895732));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -1627,25 +1627,25 @@ void Room0FbObjects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 227148));
+								musicLoad(c, 0x2, RES_NONE);
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 227148));
+									musicLoad(c, 0x2, RES_NONE);
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 227148));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xC4B5)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 513077));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 895732));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
@@ -1692,25 +1692,25 @@ void Room10Objects(Ctx &c) {
 			if (c.g8(g_musicType) != 3) {
 				if (c.g8(g_musicType) != 5) {
 					if (c.g8(g_musicType) == 2) {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x60AD)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 290861));
+						musicLoad(c, 0x2, RES_NONE);
 					} else {
 						if (c.g8(g_musicType) == 4) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x60AD)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 290861));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x60AD)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 290861));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0xBDB8)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 576824));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 		} else {
-			c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30C).w(0xAE3C)); // MusicLoad
-			c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+			musicLoad(c, 0x1, resource(5, 1162684));
+			musicLoad(c, 0x2, RES_NONE);
 		}
 		c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 	}
@@ -1766,25 +1766,25 @@ void Room11Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 227148));
+							musicLoad(c, 0x2, RES_NONE);
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 227148));
+								musicLoad(c, 0x2, RES_NONE);
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 227148));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xC4B5)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 513077));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 895732));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -1793,33 +1793,33 @@ void Room11Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 227148));
+								musicLoad(c, 0x2, RES_NONE);
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 227148));
+									musicLoad(c, 0x2, RES_NONE);
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 227148));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xC4B5)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 513077));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 895732));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x30D).w(0x18DD).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x2).w(0x312).w(0x79A6).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x3).w(0x313).w(0x4A84).w(0x2775)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x4).w(0x312).w(0xB766).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1189981), 0x2B67);
+		sampleLoad(c, 0x2, resource(5, 1542438), 0x2B67);
+		sampleLoad(c, 0x3, resource(5, 1595908), 0x2775);
+		sampleLoad(c, 0x4, resource(5, 1558246), 0x2B67);
 	}
 	defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::DIG, 0x1}}, codeStr(c, SEG, 0x32A8), 0x12, 0x1, {0xCA, 0x148, 0x1B9, 0x17C}, 0x1, {0x12E, 0x14C}, 0x33); // "Boden"
 	if (c.g8(g_flags + flag::CELL201_DOOR_CLOSED)) {
@@ -1838,7 +1838,7 @@ void Room11Objects(Ctx &c) {
 	defineHotspot(c, {}, codeStr(c, SEG, 0x32C6), 0x18, 0x1, {0x18D, 0x13D, 0x1DD, 0x15F}, c.g8(g_flags + flag::ROOM11_SECRET_PASSAGE_VISIBLE), {0x1A3, 0x160}, 0xFF88); // "Geheimgang"
 	if (c.g8(g_prevRoom) == room::R0E_CELL_103) {
 		if (!c.g8(g_justLoaded)) {
-			seqSetup1(c, {0x162, 0xC8}, 0x3E14312, 0x0, 0x2, 0x1, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
+			seqSetup1(c, {0x162, 0xC8}, resource(6, 5094418), 0x0, 0x2, 0x1, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
 		}
 	}
 	c.s16(g_depthBands + 4, 0x3E7);
@@ -1860,7 +1860,7 @@ void Room11Objects(Ctx &c) {
 void Room12Objects(Ctx &c) {
 	constexpr int SEG = 17;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0x9F).w(0x3F24).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 436388), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -1880,25 +1880,25 @@ void Room12Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 227148));
+							musicLoad(c, 0x2, RES_NONE);
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 227148));
+								musicLoad(c, 0x2, RES_NONE);
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 227148));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xC4B5)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 513077));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 895732));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -1907,33 +1907,33 @@ void Room12Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 227148));
+								musicLoad(c, 0x2, RES_NONE);
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 227148));
+									musicLoad(c, 0x2, RES_NONE);
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 227148));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xC4B5)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 513077));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 895732));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x30D).w(0x18DD).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x2).w(0x312).w(0x79A6).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x3).w(0x313).w(0x4A84).w(0x2775)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x4).w(0x312).w(0xB766).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1189981), 0x2B67);
+		sampleLoad(c, 0x2, resource(5, 1542438), 0x2B67);
+		sampleLoad(c, 0x3, resource(5, 1595908), 0x2775);
+		sampleLoad(c, 0x4, resource(5, 1558246), 0x2B67);
 	}
 	defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::DIG, 0x1}}, codeStr(c, SEG, 0x2DDE), 0x12, 0x1, {0xC2, 0x138, 0x1D0, 0x174}, 0x1, {0x140, 0x14B}, 0x33); // "Boden"
 	if (c.g8(g_flags + flag::CELL202_DOOR_CLOSED)) {
@@ -1963,7 +1963,7 @@ void Room12Objects(Ctx &c) {
 		startDialog(c, dlg::HELLAMI_CELL, 0x10, 0x1, 0x0, 0x0, 0x0, 0x0);
 	} else {
 		c.s8(g_objects + 0xDDE, 255);
-		placeAnim(c, {0x6A, 0xF4}, 0x9, 0xC8DE7C, 0x0);
+		placeAnim(c, {0x6A, 0xF4}, 0x9, resource(1, 3164156), 0x0);
 	}
 	if (!c.g8(g_flags + flag::CELL202_DOOR_CLOSED)) {
 		c.callFar(22, 0x70E4, Args().w(0x4).w(0x120).w(0xAA).w(0x9).w(0xA3).w(0x5DDA).w(0x0)); // PlaceAnimObject
@@ -1983,7 +1983,7 @@ void Room12Objects(Ctx &c) {
 void Room13Objects(Ctx &c) {
 	constexpr int SEG = 17;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xBB).w(0x3F88).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 2271496), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -2003,25 +2003,25 @@ void Room13Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 227148));
+							musicLoad(c, 0x2, RES_NONE);
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 227148));
+								musicLoad(c, 0x2, RES_NONE);
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 227148));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xC4B5)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 513077));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 895732));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -2030,34 +2030,34 @@ void Room13Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 227148));
+								musicLoad(c, 0x2, RES_NONE);
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 227148));
+									musicLoad(c, 0x2, RES_NONE);
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 227148));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xC4B5)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 513077));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 895732));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x30D).w(0x18DD).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x2).w(0x312).w(0x79A6).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x3).w(0x313).w(0x4A84).w(0x2775)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x4).w(0x30D).w(0x3FA2).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x5).w(0x312).w(0xB766).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1189981), 0x2B67);
+		sampleLoad(c, 0x2, resource(5, 1542438), 0x2B67);
+		sampleLoad(c, 0x3, resource(5, 1595908), 0x2775);
+		sampleLoad(c, 0x4, resource(5, 1199906), 0x2B67);
+		sampleLoad(c, 0x5, resource(5, 1558246), 0x2B67);
 	}
 	defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::DIG, 0x1}}, codeStr(c, SEG, 0x29E1), 0x12, 0x1, {0xC2, 0x138, 0x1D0, 0x174}, 0x1, {0x140, 0x14B}, 0x33); // "Boden"
 	if (c.g8(g_flags + flag::CELL203_DOOR_CLOSED)) {
@@ -2094,12 +2094,12 @@ void Room13Objects(Ctx &c) {
 void Room14Objects(Ctx &c) {
 	constexpr int SEG = 17;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xA4).w(0xC355).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xA5).w(0x38A5).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xA5).w(0x40F9).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4E74)).w(0xA5).w(0x4379).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x51EB)).w(0xA5).w(0x9A41).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x5562)).w(0xA5).w(0xC0E1).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 797909), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 827941), 0x0);
+		spriteSetLoad(c, c.ds(0x4AFD), resource(1, 830073), 0x0);
+		spriteSetLoad(c, c.ds(0x4E74), resource(1, 830713), 0x0);
+		spriteSetLoad(c, c.ds(0x51EB), resource(1, 852929), 0x0);
+		spriteSetLoad(c, c.ds(0x5562), resource(1, 862817), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -2151,25 +2151,25 @@ void Room14Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 227148));
+							musicLoad(c, 0x2, RES_NONE);
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 227148));
+								musicLoad(c, 0x2, RES_NONE);
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 227148));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xC4B5)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 513077));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 895732));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -2178,31 +2178,31 @@ void Room14Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 227148));
+								musicLoad(c, 0x2, RES_NONE);
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 227148));
+									musicLoad(c, 0x2, RES_NONE);
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 227148));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xC4B5)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 513077));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 895732));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x30D).w(0x18DD).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x2).w(0x312).w(0x79A6).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1189981), 0x2B67);
+		sampleLoad(c, 0x2, resource(5, 1542438), 0x2B67);
 	}
 	if (c.g8(g_flags + flag::CELL202_DOOR_CLOSED)) {
 		defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x23D4), 0x12, 0x1, {0x16B, 0xB0, 0x17D, 0xFE}, 0x1, {0x160, 0xF7}, 0x11); // "Zellentür"
@@ -2252,7 +2252,7 @@ void Room14Objects(Ctx &c) {
 void Room15Objects(Ctx &c) {
 	constexpr int SEG = 17;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0x9C).w(0x86D).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 225773), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -2266,25 +2266,25 @@ void Room15Objects(Ctx &c) {
 			if (c.g8(g_musicType) != 3) {
 				if (c.g8(g_musicType) != 5) {
 					if (c.g8(g_musicType) == 2) {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x60AD)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 290861));
+						musicLoad(c, 0x2, RES_NONE);
 					} else {
 						if (c.g8(g_musicType) == 4) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x60AD)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 290861));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x60AD)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 290861));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0xBDB8)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 576824));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 		} else {
-			c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30C).w(0xAE3C)); // MusicLoad
-			c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+			musicLoad(c, 0x1, resource(5, 1162684));
+			musicLoad(c, 0x2, RES_NONE);
 		}
 		c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 	}
@@ -2304,7 +2304,7 @@ void Room15Objects(Ctx &c) {
 	c.s16(g_depthBands + 8, 0x0);
 	c.s16(g_scaleBands, 0x0);
 	if (!c.g8(g_flags + flag::MASTER_KEY_ON_TABLE)) {
-		placeAnim(c, {0x143, 0xDF}, 0x9, 0x9C2173, 0x14);
+		placeAnim(c, {0x143, 0xDF}, 0x9, resource(1, 232179), 0x14);
 	}
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 0);
@@ -2314,12 +2314,12 @@ void Room15Objects(Ctx &c) {
 void Room16Objects(Ctx &c) {
 	constexpr int SEG = 17;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xBB).w(0x4046).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xC5).w(0x1B1E).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xC5).w(0x9E52).w(0x4)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xC6).w(0x2186).w(0x8)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xC6).w(0xA4BA).w(0xC)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xC7).w(0x27EE).w(0x10)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 2271686), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 2917534), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 2951122), 0x4);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 2984710), 0x8);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 3018298), 0xC);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 3051886), 0x10);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -2358,25 +2358,25 @@ void Room16Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 255023));
+							musicLoad(c, 0x2, resource(5, 74475));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 255023));
+								musicLoad(c, 0x2, resource(5, 74475));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 255023));
+						musicLoad(c, 0x2, resource(5, 74475));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x31B6)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x300).w(0x88FB)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 540982));
+					musicLoad(c, 0x2, resource(5, 366715));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xA048)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x309).w(0xE714)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1093576));
+				musicLoad(c, 0x2, resource(5, 980628));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -2385,25 +2385,25 @@ void Room16Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 255023));
+								musicLoad(c, 0x2, resource(5, 74475));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 255023));
+									musicLoad(c, 0x2, resource(5, 74475));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 255023));
+							musicLoad(c, 0x2, resource(5, 74475));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x31B6)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x300).w(0x88FB)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 540982));
+						musicLoad(c, 0x2, resource(5, 366715));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xA048)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x309).w(0xE714)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1093576));
+					musicLoad(c, 0x2, resource(5, 980628));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
@@ -2428,7 +2428,7 @@ void Room16Objects(Ctx &c) {
 	c.s16(g_depthBands + 4, 0x3E7);
 	c.s16(g_depthBands + 8, 0x0);
 	if (c.g8(g_flags + flag::ROOM16_ESCAPE_SEQ_PENDING)) {
-		seqSetup1(c, {0x50, 0x45}, 0x3CEE6D0, 0x0, 0x1, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
+		seqSetup1(c, {0x50, 0x45}, resource(6, 3891152), 0x0, 0x1, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
 		c.s8(g_leaveRoom, 1);
 		c.s8(g_room, room::R17_SOLDIERS_DEPARTURE);
 		c.s8(g_flags + flag::ROOM16_ESCAPE_SEQ_PENDING, 0);
@@ -2438,7 +2438,7 @@ void Room16Objects(Ctx &c) {
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 0);
 	if (!c.g8(g_flags + flag::ROOM16_SHED_DOOR_LOCKED)) {
-		placeAnim(c, {0x15E, 0x103}, 0x9, 0xB6C935, 0x0);
+		placeAnim(c, {0x15E, 0x103}, 0x9, resource(1, 1979061), 0x0);
 	}
 }
 
@@ -2446,12 +2446,12 @@ void Room16Objects(Ctx &c) {
 void Room17Objects(Ctx &c) {
 	constexpr int SEG = 17;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xAE).w(0xEC59).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xAF).w(0x1441).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xAF).w(0x1B65).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4E74)).w(0xAF).w(0x27CC).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x51EB)).w(0xCC).w(0x2BA3).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x5562)).w(0xCC).w(0x39F2).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 1463769), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 1473985), 0x0);
+		spriteSetLoad(c, c.ds(0x4AFD), resource(1, 1475813), 0x0);
+		spriteSetLoad(c, c.ds(0x4E74), resource(1, 1478988), 0x0);
+		spriteSetLoad(c, c.ds(0x51EB), resource(1, 3380515), 0x0);
+		spriteSetLoad(c, c.ds(0x5562), resource(1, 3384178), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -2481,25 +2481,25 @@ void Room17Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 268316));
+							musicLoad(c, 0x2, RES_NONE);
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 268316));
+								musicLoad(c, 0x2, RES_NONE);
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 268316));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x6573)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 554227));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xE366)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1110758));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -2508,25 +2508,25 @@ void Room17Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 268316));
+								musicLoad(c, 0x2, RES_NONE);
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 268316));
+									musicLoad(c, 0x2, RES_NONE);
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 268316));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x6573)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 554227));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xE366)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1110758));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
@@ -2544,10 +2544,10 @@ void Room17Objects(Ctx &c) {
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 0);
 	if (c.g8(g_flags + flag::ROOM17_ARRESTED_SCENE_PENDING)) {
-		placeAnim(c, {0x18C, 0x2}, 0x9, 0xCC633C, 0x0);
+		placeAnim(c, {0x18C, 0x2}, 0x9, resource(1, 3394748), 0x0);
 		startDialog(c, dlg::HELLAMI_ESCAPE_TRICK, 0x12, 0x1, 0x0, 0x0, 0x0, 0x0);
 	} else {
-		placeAnim(c, {0x146, 0x85}, 0x9, 0xCC4841, 0x0);
+		placeAnim(c, {0x146, 0x85}, 0x9, resource(1, 3387841), 0x0);
 	}
 }
 
@@ -2555,7 +2555,7 @@ void Room17Objects(Ctx &c) {
 void Room19Objects(Ctx &c) {
 	constexpr int SEG = 15;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB6).w(0x9217).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 1964951), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -2591,25 +2591,25 @@ void Room19Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 39410));
+							musicLoad(c, 0x2, resource(5, 290861));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 39410));
+								musicLoad(c, 0x2, resource(5, 290861));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 39410));
+						musicLoad(c, 0x2, resource(5, 290861));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0x73)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 331763));
+					musicLoad(c, 0x2, resource(5, 576824));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x309).w(0x3856)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 935894));
+				musicLoad(c, 0x2, resource(5, 1162684));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -2618,30 +2618,30 @@ void Room19Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 39410));
+								musicLoad(c, 0x2, resource(5, 290861));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 39410));
+									musicLoad(c, 0x2, resource(5, 290861));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 39410));
+							musicLoad(c, 0x2, resource(5, 290861));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0x73)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 331763));
+						musicLoad(c, 0x2, resource(5, 576824));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x309).w(0x3856)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 935894));
+					musicLoad(c, 0x2, resource(5, 1162684));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x30D).w(0x3FA2).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1199906), 0x2B67);
 	}
 	defineHotspot(c, {}, codeStr(c, SEG, 0x2CA1), 0x12, 0x2, {0x50, 0x94, 0x82, 0x14A}, 0x1, {0x27, 0x10E}, 0x66); // "Flugplatz"
 	defineHotspot(c, {}, codeStr(c, SEG, 0x2CAB), 0x13, 0x2, {0x23A, 0x37, 0x27F, 0x18A}, 0x1, {0x27E, 0x11C}, 0x11); // "Ausgang"
@@ -2668,7 +2668,7 @@ void Room19Objects(Ctx &c) {
 	c.s8(g_drawMode, 3);
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0B1C)).w(0x37)); // BuildShadeTable
 	if (!c.g8(g_flags + flag::ROOM19_CRATE_HIDDEN)) {
-		placeAnim(c, {0x1D, 0x138}, 0x9, 0xB6E546, 0x1B);
+		placeAnim(c, {0x1D, 0x138}, 0x9, resource(1, 1986246), 0x1B);
 	}
 }
 
@@ -2676,7 +2676,7 @@ void Room19Objects(Ctx &c) {
 void Room1AObjects(Ctx &c) {
 	constexpr int SEG = 15;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB6).w(0x9447).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 1965511), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -2686,8 +2686,8 @@ void Room1AObjects(Ctx &c) {
 						objectInit(c, c.ds(0x3D21), {0x5B, 0x172}, 0x1451F, 0x11, 0x4, 0x4, 0x1, 0x0);
 					} else {
 						objectInit(c, c.ds(0x3D21), {0x17A, 0x172}, 0x1451F, 0x55, 0x4, 0x4, 0x1, 0x0);
-						placeAnim(c, {0x18F, 0xCF}, 0x9, 0xACA80D, 0x0);
-						seqSetup1(c, {0x156, 0xBE}, 0x586096A, 0xA, 0x0, 0x1, {0x18F, 0xCF}, 0x9, 0xACC7F4, 0x0, 0x0, 0x0, 0x1);
+						placeAnim(c, {0x18F, 0xCF}, 0x9, resource(1, 1315213), 0x0);
+						seqSetup1(c, {0x156, 0xBE}, resource(9, 2670314), 0xA, 0x0, 0x1, {0x18F, 0xCF}, 0x9, resource(1, 1323380), 0x0, 0x0, 0x0, 0x1);
 					}
 				} else {
 					objectInit(c, c.ds(0x3D21), {0x5B, 0x172}, 0x1451F, 0x11, 0x4, 0x4, 0x1, 0x0);
@@ -2707,25 +2707,25 @@ void Room1AObjects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 39410));
+							musicLoad(c, 0x2, resource(5, 290861));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 39410));
+								musicLoad(c, 0x2, resource(5, 290861));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 39410));
+						musicLoad(c, 0x2, resource(5, 290861));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0x73)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 331763));
+					musicLoad(c, 0x2, resource(5, 576824));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x309).w(0x3856)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 935894));
+				musicLoad(c, 0x2, resource(5, 1162684));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -2734,25 +2734,25 @@ void Room1AObjects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 39410));
+								musicLoad(c, 0x2, resource(5, 290861));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 39410));
+									musicLoad(c, 0x2, resource(5, 290861));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 39410));
+							musicLoad(c, 0x2, resource(5, 290861));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0x73)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 331763));
+						musicLoad(c, 0x2, resource(5, 576824));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x309).w(0x3856)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 935894));
+					musicLoad(c, 0x2, resource(5, 1162684));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
@@ -2780,8 +2780,8 @@ void Room1AObjects(Ctx &c) {
 void Room1BObjects(Ctx &c) {
 	constexpr int SEG = 17;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xAF).w(0x7D2B).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xB0).w(0xAED4).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 1500843), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 1579092), 0x0);
 		if (!c.g8(g_flags + flag::ROOM1B_NUT_FALL_SETUP_DONE)) {
 			if (c.g8(g_flags + flag::HELLAMI_LEFT_LAKE)) {
 				if (c.g8(g_flags + flag::BOUGHT_CLIMBING_GEAR)) {
@@ -2816,25 +2816,25 @@ void Room1BObjects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 176943));
+							musicLoad(c, 0x2, resource(5, 0));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 176943));
+								musicLoad(c, 0x2, resource(5, 0));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 176943));
+						musicLoad(c, 0x2, resource(5, 0));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xFA7)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x9156)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 466727));
+					musicLoad(c, 0x2, resource(5, 303318));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30A).w(0xE4B2)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x308).w(0x9B74)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1045554));
+				musicLoad(c, 0x2, resource(5, 895732));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -2843,31 +2843,31 @@ void Room1BObjects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 176943));
+								musicLoad(c, 0x2, resource(5, 0));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 176943));
+									musicLoad(c, 0x2, resource(5, 0));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 176943));
+							musicLoad(c, 0x2, resource(5, 0));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xFA7)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x9156)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 466727));
+						musicLoad(c, 0x2, resource(5, 303318));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30A).w(0xE4B2)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x308).w(0x9B74)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1045554));
+					musicLoad(c, 0x2, resource(5, 895732));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x30D).w(0x3FA2).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x2).w(0x314).w(0x43B5).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1199906), 0x2B67);
+		sampleLoad(c, 0x2, resource(5, 1659701), 0x2B67);
 	}
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x0F7D), 0x12, 0x2, {0x3E, 0x67, 0x8B, 0xDA}, 0x1, {0x6D, 0xBA}, 0x11); // "Pfad"
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x0F7D), 0x13, 0x2, {0x8C, 0xB6, 0xB0, 0xCE}, 0x1, {0x6D, 0xBA}, 0x11); // "Pfad"
@@ -2893,14 +2893,14 @@ void Room1BObjects(Ctx &c) {
 	c.s16(g_depthBands + 8, 0xC1);
 	c.s16(g_depthBands + 0xC, 0x0);
 	if (c.g8(g_flags + flag::ROOM1B_NUTS_ON_TREE)) {
-		placeAnim(c, {0x191, 0xD3}, 0x9, 0xAF6E7C, 0x0);
+		placeAnim(c, {0x191, 0xD3}, 0x9, resource(1, 1497084), 0x0);
 	}
 	if (!c.g8(g_flags + flag::ROOM1B_MUSHROOM_PRESENT)) {
-		placeAnim(c, {0xAE, 0x143}, 0x9, 0xB4506C, 0x1B);
+		placeAnim(c, {0xAE, 0x143}, 0x9, resource(1, 1817068), 0x1B);
 	}
 	if (c.g8(g_flags + flag::ROOM1B_ARRIVAL_SEQ_PENDING)) {
 		objectInit(c, c.ds(0x440F), {0x158, 0x105}, 0x0, 0x1, 0x9, 0x4, 0x0, 0x0);
-		seqSetup2(c, {0x0, 0x0}, {0x99, 0x93}, 0x3D162D9, 0x3D23BF3, 0x5, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
+		seqSetup2(c, {0x0, 0x0}, {0x99, 0x93}, resource(6, 4053977), resource(6, 4109555), 0x5, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
 		startDialog(c, dlg::HELLAMI_MOUNTAIN_LAKE, 0x11, 0x1, 0x0, 0x0, 0x0, 0x0);
 		c.callFar(22, 0x941C, Args().w(0x1).w(0x2).w(0xE).w(0x0).w(0x0)); // SetHotspotState
 		c.callFar(22, 0x941C, Args().w(0x2).w(0x2).w(0x16).w(0x0).w(0x0)); // SetHotspotState
@@ -2910,20 +2910,20 @@ void Room1BObjects(Ctx &c) {
 			objectInit(c, c.ds(0x440F), {0x158, 0x105}, 0x0, 0x1, 0x9, 0x4, 0x0, 0x0);
 			c.s8(g_objects + 0xDDE, 255);
 			if (c.g8(g_flags + flag::ROOM1B_SINGLE_NUT_PRESENT)) {
-				placeAnim(c, {0x1DE, 0xF5}, 0x3, 0xB4524A, 0x0);
+				placeAnim(c, {0x1DE, 0xF5}, 0x3, resource(1, 1817546), 0x0);
 			}
 			if (c.g8(g_flags + flag::ROOM1B_LAKE_SHADOW_PRESENT)) {
-				placeAnim(c, {0x153, 0xFB}, 0x3, 0xAF6FFD, 0x0);
+				placeAnim(c, {0x153, 0xFB}, 0x3, resource(1, 1497469), 0x0);
 			}
 			if (!c.g8(g_flags + flag::ROOM1B_LAKE_SHADOW_PRESENT)) {
 				if (c.g8(g_flags + flag::ROOM1B_NUTS_FLOATING_IN_LAKE)) {
-					placeAnim(c, {0x153, 0xFB}, 0x3, 0xB11A41, 0x0);
+					placeAnim(c, {0x153, 0xFB}, 0x3, resource(1, 1606593), 0x0);
 				}
 			}
 		} else {
 			objectInit(c, c.ds(0x440F), {0x158, 0x105}, 0x0, 0x1, 0x9, 0x4, 0x1, 0x1);
 			c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-			placeAnim(c, {0x144, 0x104}, 0x9, 0xAF6911, 0x0);
+			placeAnim(c, {0x144, 0x104}, 0x9, resource(1, 1495697), 0x0);
 		}
 	}
 	objectInit(c, c.ds(0x4786), {0x102, 0x10A}, 0x0, 0x1, 0x9, 0x4, 0x0, 0x0);
@@ -2958,8 +2958,8 @@ void Room1CObjects(Ctx &c) {
 				} else {
 					objectInit(c, c.ds(0x3D21), {0x181, 0x9D}, 0x1451F, 0x77, 0x4, 0x4, 0x0, 0x0);
 					c.s8(g_firstRoom, 1);
-					seqSetup1(c, {0xFF, 0x0}, 0x3EAE8C2, 0x0, 0x2, 0x1, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
-					placeAnim(c, {0x160, 0x0}, 0x9, 0xB07BD8, 0x0);
+					seqSetup1(c, {0xFF, 0x0}, resource(6, 5726658), 0x0, 0x2, 0x1, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
+					placeAnim(c, {0x160, 0x0}, 0x9, resource(1, 1566040), 0x0);
 				}
 			} else {
 				objectInit(c, c.ds(0x3D21), {0x90, 0x18D}, 0x1451F, 0xFF88, 0x4, 0x4, 0x1, 0x0);
@@ -2970,25 +2970,25 @@ void Room1CObjects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 176943));
+							musicLoad(c, 0x2, resource(5, 0));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 176943));
+								musicLoad(c, 0x2, resource(5, 0));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 176943));
+						musicLoad(c, 0x2, resource(5, 0));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xFA7)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x9156)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 466727));
+					musicLoad(c, 0x2, resource(5, 303318));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30A).w(0xE4B2)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x308).w(0x9B74)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1045554));
+				musicLoad(c, 0x2, resource(5, 895732));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -2997,30 +2997,30 @@ void Room1CObjects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 176943));
+								musicLoad(c, 0x2, resource(5, 0));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 176943));
+									musicLoad(c, 0x2, resource(5, 0));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 176943));
+							musicLoad(c, 0x2, resource(5, 0));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xFA7)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x9156)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 466727));
+						musicLoad(c, 0x2, resource(5, 303318));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30A).w(0xE4B2)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x308).w(0x9B74)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1045554));
+					musicLoad(c, 0x2, resource(5, 895732));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x30D).w(0x3FA2).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1199906), 0x2B67);
 	}
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x0C05), 0x12, 0x1, {0xF3, 0x32, 0x27F, 0x72}, 0x1, {0x181, 0x9D}, 0x77); // "Felswand"
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x0C0E), 0x13, 0x1, {0xA8, 0x16D, 0x139, 0x18F}, 0x1, {0x90, 0x18D}, 0x44); // "Pfad"
@@ -3030,10 +3030,10 @@ void Room1CObjects(Ctx &c) {
 	defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::SHOVE, 0x0}, {verb::TAKE, 0x0}}, codeStr(c, SEG, 0x0C13), 0x17, 0x1, {0x152, 0x113, 0x187, 0x149}, 0x1, {0x132, 0x12D}, 0x11); // "Stein"
 	defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::TAKE, 0x0}}, codeStr(c, SEG, 0x0C19), 0x18, 0x1, {0x46, 0x143, 0x70, 0x15C}, c.g8(g_flags + flag::ROOM1C_BADGE_REVEALED), {0x8F, 0x163}, 0x66); // "Objekt"
 	if (c.g8(g_flags + flag::ROOM1C_BADGE_REVEALED)) {
-		placeAnim(c, {0x3D, 0x139}, 0x9, 0xB47B30, 0x14);
+		placeAnim(c, {0x3D, 0x139}, 0x9, resource(1, 1828016), 0x14);
 	} else {
 		if (c.g8(g_flags + flag::ROOM1C_BADGE_TAKEN)) {
-			placeAnim(c, {0x3D, 0x139}, 0x9, 0xB48230, 0x14);
+			placeAnim(c, {0x3D, 0x139}, 0x9, resource(1, 1829808), 0x14);
 		}
 	}
 	c.s16(g_depthBands + 4, 0x3E7);
@@ -3074,25 +3074,25 @@ void Room1DObjects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 176943));
+							musicLoad(c, 0x2, resource(5, 0));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 176943));
+								musicLoad(c, 0x2, resource(5, 0));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 176943));
+						musicLoad(c, 0x2, resource(5, 0));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xFA7)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x9156)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 466727));
+					musicLoad(c, 0x2, resource(5, 303318));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30A).w(0xE4B2)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x308).w(0x9B74)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1045554));
+				musicLoad(c, 0x2, resource(5, 895732));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -3101,25 +3101,25 @@ void Room1DObjects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 176943));
+								musicLoad(c, 0x2, resource(5, 0));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 176943));
+									musicLoad(c, 0x2, resource(5, 0));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 176943));
+							musicLoad(c, 0x2, resource(5, 0));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xFA7)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x9156)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 466727));
+						musicLoad(c, 0x2, resource(5, 303318));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30A).w(0xE4B2)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x308).w(0x9B74)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1045554));
+					musicLoad(c, 0x2, resource(5, 895732));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
@@ -3171,25 +3171,25 @@ void Room1EObjects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 176943));
+							musicLoad(c, 0x2, resource(5, 0));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 176943));
+								musicLoad(c, 0x2, resource(5, 0));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 176943));
+						musicLoad(c, 0x2, resource(5, 0));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xFA7)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x9156)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 466727));
+					musicLoad(c, 0x2, resource(5, 303318));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30A).w(0xE4B2)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x308).w(0x9B74)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1045554));
+				musicLoad(c, 0x2, resource(5, 895732));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -3198,30 +3198,30 @@ void Room1EObjects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 176943));
+								musicLoad(c, 0x2, resource(5, 0));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 176943));
+									musicLoad(c, 0x2, resource(5, 0));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0xA3AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 176943));
+							musicLoad(c, 0x2, resource(5, 0));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xFA7)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x9156)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 466727));
+						musicLoad(c, 0x2, resource(5, 303318));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30A).w(0xE4B2)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x308).w(0x9B74)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1045554));
+					musicLoad(c, 0x2, resource(5, 895732));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x311).w(0x695F).w(0x1770)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1472735), 0x1770);
 	}
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x048D), 0x12, 0x1, {0x0, 0x37, 0x4C, 0xD3}, 0x1, {0x1, 0xB4}, 0x55); // "Weg"
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x0491), 0x13, 0x1, {0x0, 0xEA, 0x11, 0x18F}, 0x1, {0x1, 0x12D}, 0x55); // "Bergpfad"
@@ -3252,16 +3252,16 @@ void Room1EObjects(Ctx &c) {
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_flags + flag::ROOM1E_VISITED, 1);
 	if (c.g8(g_flags + flag::ROOM1E_GEM_IN_LEFT_EYE)) {
-		placeAnim(c, {0x97, 0xDF}, 0x9, 0xB699F7, 0x0);
+		placeAnim(c, {0x97, 0xDF}, 0x9, resource(1, 1966967), 0x0);
 	}
 	if (c.g8(g_flags + flag::ROOM1E_GEM_IN_RIGHT_EYE)) {
-		placeAnim(c, {0xA7, 0xE1}, 0x9, 0xB69A5E, 0x0);
+		placeAnim(c, {0xA7, 0xE1}, 0x9, resource(1, 1967070), 0x0);
 	}
 	if (c.g8(g_flags + flag::ROOM1E_GEM_HORN_IN_FOREHEAD)) {
-		placeAnim(c, {0x9D, 0xD6}, 0x9, 0xB69AC5, 0x0);
+		placeAnim(c, {0x9D, 0xD6}, 0x9, resource(1, 1967173), 0x0);
 	}
 	if (c.g8(g_flags + flag::ROOM1E_STATUE_COMPLETE)) {
-		placeAnim(c, {0x152, 0x7E}, 0x9, 0xCA7F97, 0x0);
+		placeAnim(c, {0x152, 0x7E}, 0x9, resource(1, 3270935), 0x0);
 	}
 }
 
@@ -3292,25 +3292,25 @@ void Room1FObjects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 92671));
+							musicLoad(c, 0x2, RES_NONE);
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 92671));
+								musicLoad(c, 0x2, RES_NONE);
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 92671));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0xCC90)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 384016));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30C).w(0x5F02)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1142402));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -3319,25 +3319,25 @@ void Room1FObjects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 92671));
+								musicLoad(c, 0x2, RES_NONE);
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 92671));
+									musicLoad(c, 0x2, RES_NONE);
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 92671));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0xCC90)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 384016));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30C).w(0x5F02)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1142402));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
@@ -3373,25 +3373,25 @@ void Room21Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 92671));
+							musicLoad(c, 0x2, RES_NONE);
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 92671));
+								musicLoad(c, 0x2, RES_NONE);
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 92671));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0xCC90)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 384016));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30C).w(0x5F02)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1142402));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -3400,25 +3400,25 @@ void Room21Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 92671));
+								musicLoad(c, 0x2, RES_NONE);
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 92671));
+									musicLoad(c, 0x2, RES_NONE);
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 92671));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0xCC90)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 384016));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30C).w(0x5F02)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1142402));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
@@ -3434,7 +3434,7 @@ void Room21Objects(Ctx &c) {
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 0);
 	if (c.g8(g_flags + flag::ROOM21_CRYSTAL_IN_STATUE_MOUTH)) {
-		placeAnim(c, {0x128, 0x50}, 0x9, 0xC90FA5, 0x0);
+		placeAnim(c, {0x128, 0x50}, 0x9, resource(1, 3176741), 0x0);
 	}
 }
 
@@ -3454,34 +3454,34 @@ void Room22Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 92671));
+							musicLoad(c, 0x2, RES_NONE);
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 92671));
+								musicLoad(c, 0x2, RES_NONE);
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 92671));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0xCC90)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 384016));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30C).w(0x5F02)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1142402));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x318).w(0xA118).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1945752), 0x2B67);
 	}
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x0B34), 0x12, 0x1, {0x186, 0x8D, 0x1D4, 0xF3}, 0x1, {0x13C, 0xE2}, 0x11); // "Mann"
 	if (c.g8(g_flags + flag::ROOM22_MIRROR_CUTSCENE_PENDING)) {
 		c.s8(g_flags + flag::ROOM22_MIRROR_CUTSCENE_PENDING, 0);
-		seqSetup1(c, {0x0, 0x0}, 0x6CAC9D4, 0x9, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
+		seqSetup1(c, {0x0, 0x0}, resource(11, 3953236), 0x9, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
 		c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x3E).w(0x0).w(0x0)); // SetHotspotState
 		c.s8(g_leaveRoom, 1);
 		c.s8(g_room, room::R20_SEKAMIDOOR);
@@ -3493,7 +3493,7 @@ void Room22Objects(Ctx &c) {
 	}
 	if (c.g8(g_flags + flag::ROOM22_ESCAPE_CUTSCENE_PENDING)) {
 		c.s8(g_flags + flag::ROOM22_ESCAPE_CUTSCENE_PENDING, 0);
-		seqSetup1(c, {0x40, 0xC8}, 0x6D6C610, 0x8, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
+		seqSetup1(c, {0x40, 0xC8}, resource(11, 4738704), 0x8, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
 		c.s8(g_chapter, 8);
 		c.s8(g_flags + flag::GAME_OVER, 1);
 	}
@@ -3508,9 +3508,9 @@ void Room22Objects(Ctx &c) {
 void Room23Objects(Ctx &c) {
 	constexpr int SEG = 17;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xAD).w(0x377F).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xAF).w(0x52ED).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xAF).w(0x5740).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 1351935), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 1490029), 0x0);
+		spriteSetLoad(c, c.ds(0x4AFD), resource(1, 1491136), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -3547,25 +3547,25 @@ void Room23Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 255023));
+							musicLoad(c, 0x2, resource(5, 290861));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 255023));
+								musicLoad(c, 0x2, resource(5, 290861));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 255023));
+						musicLoad(c, 0x2, resource(5, 290861));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x31B6)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 540982));
+					musicLoad(c, 0x2, resource(5, 576824));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xA048)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1093576));
+				musicLoad(c, 0x2, resource(5, 1162684));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -3574,25 +3574,25 @@ void Room23Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 255023));
+								musicLoad(c, 0x2, resource(5, 290861));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 255023));
+									musicLoad(c, 0x2, resource(5, 290861));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 255023));
+							musicLoad(c, 0x2, resource(5, 290861));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x31B6)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 540982));
+						musicLoad(c, 0x2, resource(5, 576824));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xA048)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1093576));
+					musicLoad(c, 0x2, resource(5, 1162684));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
@@ -3618,7 +3618,7 @@ void Room23Objects(Ctx &c) {
 	c.s16(g_scaleBands + 2, 0x168);
 	c.s16(g_scaleBands, 0x190);
 	if (!c.g8(g_flags + flag::ROOM23_NOTICE_SHOWS_LECTURE)) {
-		placeAnim(c, {0x5C, 0xF2}, 0x9, 0xAF4746, 0x0);
+		placeAnim(c, {0x5C, 0xF2}, 0x9, resource(1, 1487046), 0x0);
 	}
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 3);
@@ -3629,13 +3629,13 @@ void Room23Objects(Ctx &c) {
 void Room25aObjects(Ctx &c) {
 	constexpr int SEG = 16;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xAF).w(0x2E84).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xAF).w(0xBFB1).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xB0).w(0xBA9C).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4E74)).w(0xAD).w(0x424E).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x51EB)).w(0xB1).w(0x9F36).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x5562)).w(0xB2).w(0x3473).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x58D9)).w(0xB2).w(0xB482).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 1480708), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 1517873), 0x0);
+		spriteSetLoad(c, c.ds(0x4AFD), resource(1, 1582108), 0x0);
+		spriteSetLoad(c, c.ds(0x4E74), resource(1, 1354702), 0x0);
+		spriteSetLoad(c, c.ds(0x51EB), resource(1, 1640630), 0x0);
+		spriteSetLoad(c, c.ds(0x5562), resource(1, 1678835), 0x0);
+		spriteSetLoad(c, c.ds(0x58D9), resource(1, 1711618), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -3663,25 +3663,25 @@ void Room25aObjects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 255023));
+							musicLoad(c, 0x2, resource(5, 290861));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 255023));
+								musicLoad(c, 0x2, resource(5, 290861));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 255023));
+						musicLoad(c, 0x2, resource(5, 290861));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x31B6)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 540982));
+					musicLoad(c, 0x2, resource(5, 576824));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xA048)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1093576));
+				musicLoad(c, 0x2, resource(5, 1162684));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -3690,31 +3690,31 @@ void Room25aObjects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 255023));
+								musicLoad(c, 0x2, resource(5, 290861));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 255023));
+									musicLoad(c, 0x2, resource(5, 290861));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 255023));
+							musicLoad(c, 0x2, resource(5, 290861));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x31B6)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 540982));
+						musicLoad(c, 0x2, resource(5, 576824));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xA048)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1093576));
+					musicLoad(c, 0x2, resource(5, 1162684));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x316).w(0xD97).w(0x2710)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x2).w(0x316).w(0x23A5).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1776919), 0x2710);
+		sampleLoad(c, 0x2, resource(5, 1782565), 0x2B67);
 	}
 	if (!c.g8(g_flags + flag::QUALBERT_IN_INN)) {
 		c.s8(g_objects + 0xDDE, 255);
@@ -3734,10 +3734,10 @@ void Room25aObjects(Ctx &c) {
 	c.s16(g_scaleBands + 2, 0xF3);
 	c.s16(g_scaleBands, 0x14F);
 	if (!c.g8(g_flags + flag::QUALBERT_IN_INN)) {
-		placeAnim(c, {0x1C9, 0xE8}, 0x9, 0xB0EC82, 0x13);
+		placeAnim(c, {0x1C9, 0xE8}, 0x9, resource(1, 1594882), 0x13);
 	}
 	if (!c.g8(g_flags + flag::LECTURE_STARTS_NEXT_INN_VISIT)) {
-		placeAnim(c, {0x1C, 0x60}, 0x9, 0xB21DF1, 0x13);
+		placeAnim(c, {0x1C, 0x60}, 0x9, resource(1, 1673073), 0x13);
 	}
 	if (c.g8(g_flags + flag::LECTURE_STARTS_NEXT_INN_VISIT)) {
 		c.s8(g_flags + flag::LECTURE_STARTS_NEXT_INN_VISIT, 0);
@@ -3759,12 +3759,12 @@ void Room25aObjects(Ctx &c) {
 void Room25bObjects(Ctx &c) {
 	constexpr int SEG = 16;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xAF).w(0xBFB1).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xB6).w(0xD2B4).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xB0).w(0xBA9C).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4E74)).w(0xB2).w(0x3473).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x51EB)).w(0xB2).w(0xB482).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x5562)).w(0xB6).w(0xE29B).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 1517873), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 1981492), 0x0);
+		spriteSetLoad(c, c.ds(0x4AFD), resource(1, 1582108), 0x0);
+		spriteSetLoad(c, c.ds(0x4E74), resource(1, 1678835), 0x0);
+		spriteSetLoad(c, c.ds(0x51EB), resource(1, 1711618), 0x0);
+		spriteSetLoad(c, c.ds(0x5562), resource(1, 1985563), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -3791,25 +3791,25 @@ void Room25bObjects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 255023));
+							musicLoad(c, 0x2, resource(5, 290861));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 255023));
+								musicLoad(c, 0x2, resource(5, 290861));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 255023));
+						musicLoad(c, 0x2, resource(5, 290861));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x31B6)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 540982));
+					musicLoad(c, 0x2, resource(5, 576824));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xA048)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1093576));
+				musicLoad(c, 0x2, resource(5, 1162684));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -3818,31 +3818,31 @@ void Room25bObjects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 255023));
+								musicLoad(c, 0x2, resource(5, 290861));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 255023));
+									musicLoad(c, 0x2, resource(5, 290861));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 255023));
+							musicLoad(c, 0x2, resource(5, 290861));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x31B6)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 540982));
+						musicLoad(c, 0x2, resource(5, 576824));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xA048)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1093576));
+					musicLoad(c, 0x2, resource(5, 1162684));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x316).w(0xD97).w(0x2710)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x2).w(0x316).w(0x23A5).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1776919), 0x2710);
+		sampleLoad(c, 0x2, resource(5, 1782565), 0x2B67);
 	}
 	if (!c.g8(g_flags + flag::ROOM25B_GUILD_MEETING_PENDING)) {
 		c.s8(g_objects + 0x1155, 255);
@@ -3868,10 +3868,10 @@ void Room25bObjects(Ctx &c) {
 		c.s8(g_flags + flag::HAS_ENTRANCE_TICKET, 0);
 	}
 	if (c.g8(g_flags + flag::ROOM25B_MEETING_WARNING_SEQ_DONE)) {
-		placeAnim(c, {0x1BD, 0x94}, 0x9, 0xB6D5CD, 0x15);
+		placeAnim(c, {0x1BD, 0x94}, 0x9, resource(1, 1982285), 0x15);
 	}
 	if (c.g8(g_flags + flag::ROOM25B_MEETING_WARNING_SEQ_DONE)) {
-		placeAnim(c, {0x80, 0x61}, 0x9, 0xB1349D, 0x0);
+		placeAnim(c, {0x80, 0x61}, 0x9, resource(1, 1613341), 0x0);
 	}
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 0);
@@ -3881,10 +3881,10 @@ void Room25bObjects(Ctx &c) {
 void Room25cObjects(Ctx &c) {
 	constexpr int SEG = 16;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xAF).w(0x2E84).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xAF).w(0xBFB1).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xB0).w(0xBA9C).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4E74)).w(0xAD).w(0x424E).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 1480708), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 1517873), 0x0);
+		spriteSetLoad(c, c.ds(0x4AFD), resource(1, 1582108), 0x0);
+		spriteSetLoad(c, c.ds(0x4E74), resource(1, 1354702), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -3910,25 +3910,25 @@ void Room25cObjects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 255023));
+							musicLoad(c, 0x2, resource(5, 290861));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 255023));
+								musicLoad(c, 0x2, resource(5, 290861));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 255023));
+						musicLoad(c, 0x2, resource(5, 290861));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x31B6)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 540982));
+					musicLoad(c, 0x2, resource(5, 576824));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xA048)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1093576));
+				musicLoad(c, 0x2, resource(5, 1162684));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -3937,32 +3937,32 @@ void Room25cObjects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 255023));
+								musicLoad(c, 0x2, resource(5, 290861));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 255023));
+									musicLoad(c, 0x2, resource(5, 290861));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 255023));
+							musicLoad(c, 0x2, resource(5, 290861));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x31B6)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 540982));
+						musicLoad(c, 0x2, resource(5, 576824));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xA048)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1093576));
+					musicLoad(c, 0x2, resource(5, 1162684));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x316).w(0xD97).w(0x2710)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x2).w(0x316).w(0x23A5).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x3).w(0x316).w(0xE254).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1776919), 0x2710);
+		sampleLoad(c, 0x2, resource(5, 1782565), 0x2B67);
+		sampleLoad(c, 0x3, resource(5, 1831380), 0x2B67);
 	}
 	defineHotspot(c, {}, codeStr(c, SEG, 0x33CC), 0x12, 0x1, {0x1F3, 0x87, 0x221, 0xF3}, 0x1, {0x1EE, 0xF3}, 0xFF88); // "Ausgang"
 	defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::TALK_TO, 0x0}}, codeStr(c, SEG, 0x33D4), 0x13, 0x1, {0x1DA, 0xEA, 0x202, 0x17B}, 0x1, {0x1B1, 0x153}, 0x22); // "Gast"
@@ -3975,7 +3975,7 @@ void Room25cObjects(Ctx &c) {
 	c.s16(g_scaleBands + 2, 0xF3);
 	c.s16(g_scaleBands, 0x14F);
 	if (!c.g8(g_flags + flag::QUALBERT_IN_INN)) {
-		placeAnim(c, {0x1C9, 0xE8}, 0x9, 0xB0EC82, 0x13);
+		placeAnim(c, {0x1C9, 0xE8}, 0x9, resource(1, 1594882), 0x13);
 	}
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 3);
@@ -3986,7 +3986,7 @@ void Room25cObjects(Ctx &c) {
 void Room26Objects(Ctx &c) {
 	constexpr int SEG = 16;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB0).w(0x13F8).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 1539448), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -4002,25 +4002,25 @@ void Room26Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 255023));
+							musicLoad(c, 0x2, resource(5, 290861));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 255023));
+								musicLoad(c, 0x2, resource(5, 290861));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 255023));
+						musicLoad(c, 0x2, resource(5, 290861));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x31B6)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 540982));
+					musicLoad(c, 0x2, resource(5, 576824));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xA048)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1093576));
+				musicLoad(c, 0x2, resource(5, 1162684));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -4029,25 +4029,25 @@ void Room26Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 255023));
+								musicLoad(c, 0x2, resource(5, 290861));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 255023));
+									musicLoad(c, 0x2, resource(5, 290861));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 255023));
+							musicLoad(c, 0x2, resource(5, 290861));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x31B6)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 540982));
+						musicLoad(c, 0x2, resource(5, 576824));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xA048)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1093576));
+					musicLoad(c, 0x2, resource(5, 1162684));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
@@ -4068,19 +4068,19 @@ void Room26Objects(Ctx &c) {
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 0);
 	if (c.g8(g_flags + flag::ROOM26_BOUGHT_LECTURE_TICKET)) {
-		placeAnim(c, {0x154, 0x114}, 0x9, 0x9F407B, 0x18);
+		placeAnim(c, {0x154, 0x114}, 0x9, resource(1, 436731), 0x18);
 	}
 	if (c.g8(g_flags + flag::ROOM26_BOUGHT_CREAM_PIES)) {
-		placeAnim(c, {0x82, 0xAE}, 0x9, 0xB0D94A, 0x15);
+		placeAnim(c, {0x82, 0xAE}, 0x9, resource(1, 1589962), 0x15);
 	}
 	if (c.g8(g_flags + flag::BOUGHT_KNIFE_FROM_OSTHOR)) {
-		placeAnim(c, {0x97, 0x162}, 0x9, 0xB0DD40, 0x17);
+		placeAnim(c, {0x97, 0x162}, 0x9, resource(1, 1590976), 0x17);
 	}
 	if (c.g8(g_flags + flag::ROOM26_BOUGHT_CAN)) {
-		placeAnim(c, {0xF8, 0xD2}, 0x9, 0xB0E017, 0x16);
+		placeAnim(c, {0xF8, 0xD2}, 0x9, resource(1, 1591703), 0x16);
 	}
 	if (c.g8(g_flags + flag::BOUGHT_CLIMBING_GEAR)) {
-		placeAnim(c, {0x1DF, 0x115}, 0x9, 0xB0E186, 0x14);
+		placeAnim(c, {0x1DF, 0x115}, 0x9, resource(1, 1592070), 0x14);
 	}
 }
 
@@ -4108,25 +4108,25 @@ void Room27Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 255023));
+							musicLoad(c, 0x2, RES_NONE);
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 255023));
+								musicLoad(c, 0x2, RES_NONE);
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 255023));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x31B6)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 540982));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xA048)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1093576));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -4135,25 +4135,25 @@ void Room27Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 255023));
+								musicLoad(c, 0x2, RES_NONE);
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 255023));
+									musicLoad(c, 0x2, RES_NONE);
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 255023));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x31B6)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 540982));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xA048)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1093576));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
@@ -4177,7 +4177,7 @@ void Room27Objects(Ctx &c) {
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x1EE2), 0x1C, 0x1, {0x1BA, 0x1A, 0x1D3, 0x22}, c.g8(g_flags + flag::ROOM27_CAVE_BEHIND_BUSH_FOUND), {0x1C7, 0x35}, 0x1); // "Höhle"
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x1EE8), 0x1D, 0x1, {0x0, 0x119, 0x280, 0x190}, 0x1, {0x10D, 0x136}, 0x1); // "Boden"
 	if (c.g8(g_flags + flag::ROOM27_CAVE_BEHIND_BUSH_FOUND)) {
-		placeAnim(c, {0x1BB, 0x16}, 0x1, 0x9B41CB, 0x0);
+		placeAnim(c, {0x1BB, 0x16}, 0x1, resource(1, 174923), 0x0);
 	}
 	c.s16(g_depthBands + 4, 0x3E7);
 	c.s16(g_depthBands + 8, 0x0);
@@ -4190,7 +4190,7 @@ void Room27Objects(Ctx &c) {
 void Room28aObjects(Ctx &c) {
 	constexpr int SEG = 14;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB2).w(0xEE60).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 1726432), 0x0);
 		objectInit(c, c.ds(0x440F), {0x40, 0x10}, 0x0, 0x1, 0x9, 0x4, 0x1, 0x1);
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 		if (c.g8(g_justLoaded)) {
@@ -4199,7 +4199,7 @@ void Room28aObjects(Ctx &c) {
 			c.s8(g_firstRoom, 1);
 			if (c.g8(g_flags + flag::SUSI_JOINED_HERO)) {
 				objectInit(c, c.ds(0x3D21), {0xDE, 0xF9}, 0x1451F, 0x33, 0x4, 0x4, 0x0, 0x0);
-				seqSetup1(c, {0x55, 0x92}, 0x3E9332C, 0x5, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
+				seqSetup1(c, {0x55, 0x92}, resource(6, 5614636), 0x5, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
 			} else {
 				objectInit(c, c.ds(0x3D21), {0x111, 0xFA}, 0x1451F, 0x55, 0x4, 0x4, 0x1, 0x0);
 			}
@@ -4209,25 +4209,25 @@ void Room28aObjects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0xA3AF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 136957));
+							musicLoad(c, 0x2, resource(5, 176943));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0xA3AF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 136957));
+								musicLoad(c, 0x2, resource(5, 176943));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0xA3AF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 136957));
+						musicLoad(c, 0x2, resource(5, 176943));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x301).w(0x79B5)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x302).w(0xFA7)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 428341));
+					musicLoad(c, 0x2, resource(5, 466727));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30A).w(0x9FDA)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30A).w(0xE4B2)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1027930));
+				musicLoad(c, 0x2, resource(5, 1045554));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -4236,33 +4236,33 @@ void Room28aObjects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0xA3AF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 136957));
+								musicLoad(c, 0x2, resource(5, 176943));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0xA3AF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 136957));
+									musicLoad(c, 0x2, resource(5, 176943));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0xA3AF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 136957));
+							musicLoad(c, 0x2, resource(5, 176943));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x301).w(0x79B5)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x302).w(0xFA7)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 428341));
+						musicLoad(c, 0x2, resource(5, 466727));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30A).w(0x9FDA)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30A).w(0xE4B2)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1027930));
+					musicLoad(c, 0x2, resource(5, 1045554));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x315).w(0x1FB3).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x2).w(0x315).w(0xE564).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x3).w(0x316).w(0x4EA).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x4).w(0x30D).w(0x3FA2).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1716019), 0x2B67);
+		sampleLoad(c, 0x2, resource(5, 1766628), 0x2B67);
+		sampleLoad(c, 0x3, resource(5, 1774698), 0x2B67);
+		sampleLoad(c, 0x4, resource(5, 1199906), 0x2B67);
 	}
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x1AD9), 0x12, 0x1, {0x57, 0x2A, 0x15C, 0xEE}, c.g8(g_flags + flag::SUSI_JOINED_HERO), {0xA9, 0xF4}, 0xFF88); // "Ausgang"
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x1AE1), 0x13, 0x1, {0x1A1, 0x32, 0x27F, 0x18F}, 0x1, {0x14C, 0x16B}, 0x11); // "Höhle"
@@ -4277,17 +4277,17 @@ void Room28aObjects(Ctx &c) {
 		c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x1B12)).p(c.ds(0xD59B)).w(0x1E)); // SYS_StrStore "Drachenfeuer"
 	}
 	if (!c.g8(g_flags + flag::SUSI_JOINED_HERO)) {
-		placeAnim(c, {0x55, 0x91}, 0x9, 0xBA941E, 0x0);
+		placeAnim(c, {0x55, 0x91}, 0x9, resource(1, 2227614), 0x0);
 	}
 	if (c.g8(g_flags + flag::ROOM28_THROWN_NUT_LYING)) {
-		placeAnim(c, {0x149, 0x122}, 0x9, 0xB3CC50, 0x0);
+		placeAnim(c, {0x149, 0x122}, 0x9, resource(1, 1783248), 0x0);
 	}
 	if (c.g8(g_flags + flag::ROOM28_MUSHY_NUT_PRESENT)) {
-		placeAnim(c, {0x1ED, 0x118}, 0x9, 0xB48930, 0x0);
+		placeAnim(c, {0x1ED, 0x118}, 0x9, resource(1, 1831600), 0x0);
 	} else {
-		placeAnim(c, {0x1ED, 0x118}, 0x9, 0xB4899A, 0x0);
+		placeAnim(c, {0x1ED, 0x118}, 0x9, resource(1, 1831706), 0x0);
 	}
-	placeAnim(c, {0x1E4, 0xA4}, 0x9, 0xBAE16B, 0x0);
+	placeAnim(c, {0x1E4, 0xA4}, 0x9, resource(1, 2247403), 0x0);
 	c.s16(g_depthBands + 4, 0x3E7);
 	c.s16(g_depthBands + 8, 0x0);
 	if (c.g8(g_flags + flag::SUSI_JOINED_HERO)) {
@@ -4325,7 +4325,7 @@ void Room28aObjects(Ctx &c) {
 void Room28bObjects(Ctx &c) {
 	constexpr int SEG = 16;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB2).w(0xEE60).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 1726432), 0x0);
 		objectInit(c, c.ds(0x440F), {0x40, 0x10}, 0x0, 0x1, 0x9, 0x4, 0x1, 0x1);
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 		if (c.g8(g_justLoaded)) {
@@ -4333,32 +4333,32 @@ void Room28bObjects(Ctx &c) {
 		} else {
 			c.s8(g_firstRoom, 1);
 			objectInit(c, c.ds(0x3D21), {0xDE, 0xF9}, 0x1451F, 0x33, 0x4, 0x4, 0x0, 0x0);
-			seqSetup1(c, {0x55, 0x92}, 0x3E9332C, 0x5, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
+			seqSetup1(c, {0x55, 0x92}, resource(6, 5614636), 0x5, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
 		}
 		if (c.g8(g_firstRoom)) {
 			if (c.g8(g_musicType) != 1) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0xA3AF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 136957));
+							musicLoad(c, 0x2, resource(5, 176943));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0xA3AF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 136957));
+								musicLoad(c, 0x2, resource(5, 176943));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0xA3AF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 136957));
+						musicLoad(c, 0x2, resource(5, 176943));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x301).w(0x79B5)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x302).w(0xFA7)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 428341));
+					musicLoad(c, 0x2, resource(5, 466727));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30A).w(0x9FDA)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30A).w(0xE4B2)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1027930));
+				musicLoad(c, 0x2, resource(5, 1045554));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -4367,33 +4367,33 @@ void Room28bObjects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0xA3AF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 136957));
+								musicLoad(c, 0x2, resource(5, 176943));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0xA3AF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 136957));
+									musicLoad(c, 0x2, resource(5, 176943));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0xA3AF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 136957));
+							musicLoad(c, 0x2, resource(5, 176943));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x301).w(0x79B5)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x302).w(0xFA7)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 428341));
+						musicLoad(c, 0x2, resource(5, 466727));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30A).w(0x9FDA)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30A).w(0xE4B2)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1027930));
+					musicLoad(c, 0x2, resource(5, 1045554));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x315).w(0x1FB3).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x2).w(0x315).w(0xE564).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x3).w(0x316).w(0x4EA).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x4).w(0x30D).w(0x3FA2).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1716019), 0x2B67);
+		sampleLoad(c, 0x2, resource(5, 1766628), 0x2B67);
+		sampleLoad(c, 0x3, resource(5, 1774698), 0x2B67);
+		sampleLoad(c, 0x4, resource(5, 1199906), 0x2B67);
 	}
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x1957), 0x12, 0x1, {0x57, 0x2A, 0x15C, 0xEE}, 0x1, {0xA9, 0xF4}, 0xFF88); // "Ausgang"
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x195F), 0x13, 0x1, {0x1A1, 0x32, 0x27F, 0x18F}, 0x1, {0x14C, 0x16B}, 0x11); // "Höhle"
@@ -4415,15 +4415,15 @@ void Room28bObjects(Ctx &c) {
 		c.callFar(25, 0x0DCF, Args().p(codeStr(c, SEG, 0x19A7)).p(c.ds(0xD59B)).w(0x1E)); // SYS_StrStore "Drachenfeuer"
 	}
 	if (c.g8(g_flags + flag::DRAGON_KNOCKED_OUT)) {
-		placeAnim(c, {0x1D0, 0xA3}, 0x9, 0xB36E05, 0x0);
+		placeAnim(c, {0x1D0, 0xA3}, 0x9, resource(1, 1759109), 0x0);
 	}
 	if (c.g8(g_flags + flag::ROOM28_THROWN_NUT_LYING)) {
-		placeAnim(c, {0x149, 0x122}, 0x9, 0xB3CC50, 0x0);
+		placeAnim(c, {0x149, 0x122}, 0x9, resource(1, 1783248), 0x0);
 	}
 	if (c.g8(g_flags + flag::ROOM28_MUSHY_NUT_PRESENT)) {
-		placeAnim(c, {0x1ED, 0x118}, 0x9, 0xB48930, 0x0);
+		placeAnim(c, {0x1ED, 0x118}, 0x9, resource(1, 1831600), 0x0);
 	} else {
-		placeAnim(c, {0x1ED, 0x118}, 0x9, 0xB4899A, 0x0);
+		placeAnim(c, {0x1ED, 0x118}, 0x9, resource(1, 1831706), 0x0);
 	}
 	c.s16(g_depthBands + 4, 0x3E7);
 	c.s16(g_depthBands + 8, 0x0);
@@ -4451,16 +4451,16 @@ void Room28bObjects(Ctx &c) {
 void Room29Objects(Ctx &c) {
 	constexpr int SEG = 15;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB7).w(0x5C44).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB7).w(0x9724).w(0x9)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xB7).w(0xD1D7).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 2016708), 0x0);
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 2031780), 0x9);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 2046807), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R2A_TEMPLE_PORTAL) {
 				objectInit(c, c.ds(0x3D21), {0x25F, 0x145}, 0x1451F, 0x22, 0x2, 0x4, 0x0, 0x0);
-				placeAnim(c, {0x1ED, 0x10F}, 0x1, 0xB73B66, 0x0);
-				seqSetup1(c, {0x134, 0x80}, 0x575E1AE, 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
+				placeAnim(c, {0x1ED, 0x10F}, 0x1, resource(1, 2008294), 0x0);
+				seqSetup1(c, {0x134, 0x80}, resource(9, 1611566), 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
 				c.callFar(22, 0x02DC, Args().w(0x4).w(0x5).w(0x2).w(0x0).w(0x0).w(0x0)); // SeqAfterStates
 				c.s8(g_firstRoom, 1);
 			} else {
@@ -4474,25 +4474,25 @@ void Room29Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 136957));
+							musicLoad(c, 0x2, RES_NONE);
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 136957));
+								musicLoad(c, 0x2, RES_NONE);
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 136957));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x301).w(0x79B5)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 428341));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30A).w(0x9FDA)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1027930));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -4501,25 +4501,25 @@ void Room29Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 136957));
+								musicLoad(c, 0x2, RES_NONE);
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 136957));
+									musicLoad(c, 0x2, RES_NONE);
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 136957));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x301).w(0x79B5)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 428341));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30A).w(0x9FDA)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1027930));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
@@ -4548,9 +4548,9 @@ void Room29Objects(Ctx &c) {
 	}
 	if (!c.g8(g_flags + flag::ROOM29_BLOSSOM_PRESENT)) {
 		if (c.g8(g_flags + flag::ROOM29_STEM_LEFT_AFTER_BLOSSOM)) {
-			placeAnim(c, {0x1CE, 0x13A}, 0x5, 0xBCA960, 0x1A);
+			placeAnim(c, {0x1CE, 0x13A}, 0x5, resource(1, 2364128), 0x1A);
 		} else {
-			placeAnim(c, {0x1CE, 0x13A}, 0x5, 0xBCA9D9, 0x1A);
+			placeAnim(c, {0x1CE, 0x13A}, 0x5, resource(1, 2364249), 0x1A);
 		}
 	}
 	c.s16(g_depthBands, 0x3E7);
@@ -4567,7 +4567,7 @@ void Room29Objects(Ctx &c) {
 void Room2AObjects(Ctx &c) {
 	constexpr int SEG = 15;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB9).w(0x3F30).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 2140336), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -4586,7 +4586,7 @@ void Room2AObjects(Ctx &c) {
 				c.s16(g_roomMaskRes, 0x7B91);
 				c.s16(g_roomMaskRes + 2, 0x859);
 				if (c.g8(g_flags + flag::ROOM2A_ENTERED_FROM_TEMPLE)) {
-					seqSetup1(c, {0x0, 0xC8}, 0x56294BD, 0x4, 0x0, 0x1, {0xAE, 0x11F}, 0x3, 0xB6FD06, 0x0, 0x0, 0x0, 0x1);
+					seqSetup1(c, {0x0, 0xC8}, resource(9, 346685), 0x4, 0x0, 0x1, {0xAE, 0x11F}, 0x3, resource(1, 1992326), 0x0, 0x0, 0x0, 0x1);
 					c.s8(g_flags + flag::ROOM2A_ENTERED_FROM_TEMPLE, 0);
 					c.s8(g_flags + flag::ROOM2A_JOSBAOL_ARRIVAL_PENDING, 1);
 				}
@@ -4598,25 +4598,25 @@ void Room2AObjects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 92671));
+							musicLoad(c, 0x2, RES_NONE);
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 92671));
+								musicLoad(c, 0x2, RES_NONE);
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 92671));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0xCC90)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 384016));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30C).w(0x5F02)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1142402));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -4625,25 +4625,25 @@ void Room2AObjects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 92671));
+								musicLoad(c, 0x2, RES_NONE);
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 92671));
+									musicLoad(c, 0x2, RES_NONE);
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 92671));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0xCC90)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 384016));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30C).w(0x5F02)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1142402));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
@@ -4653,7 +4653,7 @@ void Room2AObjects(Ctx &c) {
 	c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 	c.s8(g_objects + 0xDDE, 255);
 	if (c.g8(g_flags + flag::ROOM2A_JOSBAOL_PRESENT)) {
-		placeAnim(c, {0xAE, 0x11F}, 0x9, 0xB6FD06, 0x0);
+		placeAnim(c, {0xAE, 0x11F}, 0x9, resource(1, 1992326), 0x0);
 	}
 	if (c.g8(g_flags + flag::ROOM2A_JOSBAOL_ARRIVAL_PENDING)) {
 		c.s8(g_flags + flag::ROOM2A_JOSBAOL_PRESENT, 1);
@@ -4704,25 +4704,25 @@ void Room2BObjects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 136957));
+							musicLoad(c, 0x2, RES_NONE);
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 136957));
+								musicLoad(c, 0x2, RES_NONE);
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 136957));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x301).w(0x79B5)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 428341));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30A).w(0x9FDA)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1027930));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -4731,25 +4731,25 @@ void Room2BObjects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 136957));
+								musicLoad(c, 0x2, RES_NONE);
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 136957));
+									musicLoad(c, 0x2, RES_NONE);
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 136957));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x301).w(0x79B5)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 428341));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30A).w(0x9FDA)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1027930));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
@@ -4766,14 +4766,14 @@ void Room2BObjects(Ctx &c) {
 	c.s16(g_depthBands + 8, 0x0);
 	c.s16(g_scaleBands, 0x0);
 	if (c.g8(g_flags + flag::ROOM2B_STATUE_GEM_PRESENT)) {
-		placeAnim(c, {0x15B, 0x28}, 0x7, 0xBC1B5D, 0x17);
+		placeAnim(c, {0x15B, 0x28}, 0x7, resource(1, 2327773), 0x17);
 	}
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 3);
 	c.s8(g_shadeZonesOn, 0);
 	if (c.g8(g_flags + flag::KNOWS_NAME_HALANTOOR)) {
 		if (!c.g8(g_flags + flag::HAS_MAGIC_MIRRORS)) {
-			placeAnim(c, {0x140, 0x6A}, 0x9, 0xC3A086, 0x0);
+			placeAnim(c, {0x140, 0x6A}, 0x9, resource(1, 2820614), 0x0);
 		}
 	}
 }
@@ -4782,22 +4782,22 @@ void Room2BObjects(Ctx &c) {
 void Room2CObjects(Ctx &c) {
 	constexpr int SEG = 16;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB6).w(0x22AC).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xB6).w(0x64B6).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xB8).w(0xE10E).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4E74)).w(0xB8).w(0xE39E).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x51EB)).w(0xB9).w(0x47EE).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 1936428), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 1953334), 0x0);
+		spriteSetLoad(c, c.ds(0x4AFD), resource(1, 2116238), 0x0);
+		spriteSetLoad(c, c.ds(0x4E74), resource(1, 2116894), 0x0);
+		spriteSetLoad(c, c.ds(0x51EB), resource(1, 2142574), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R2D_WOLKENHEIM_INN) {
 				objectInit(c, c.ds(0x3D21), {0x26E, 0x16A}, 0x1451F, 0x22, 0x4, 0x4, 0x0, 0x0);
-				placeAnim(c, {0x1FD, 0x134}, 0x9, 0xB5E0F0, 0x0);
-				seqSetup1(c, {0x147, 0xAC}, 0x560DBF0, 0x6, 0x0, 0x1, {0x1FD, 0x134}, 0x9, 0xB5F15F, 0x0, 0x0, 0x0, 0x1);
+				placeAnim(c, {0x1FD, 0x134}, 0x9, resource(1, 1919600), 0x0);
+				seqSetup1(c, {0x147, 0xAC}, resource(9, 233840), 0x6, 0x0, 0x1, {0x1FD, 0x134}, 0x9, resource(1, 1923807), 0x0, 0x0, 0x0, 0x1);
 				c.callFar(22, 0x02DC, Args().w(0x4).w(0x5).w(0x2).w(0x1).w(0x1).w(0x0)); // SeqAfterStates
 			} else {
 				objectInit(c, c.ds(0x3D21), {0x15F, 0x8B}, 0x1451F, 0x55, 0x4, 0x4, 0x1, 0x0);
-				placeAnim(c, {0x1FD, 0x134}, 0x9, 0xB5F15F, 0x0);
+				placeAnim(c, {0x1FD, 0x134}, 0x9, resource(1, 1923807), 0x0);
 			}
 		}
 		c.s8(g_firstRoom, 1);
@@ -4805,25 +4805,25 @@ void Room2CObjects(Ctx &c) {
 			if (c.g8(g_musicType) != 3) {
 				if (c.g8(g_musicType) != 5) {
 					if (c.g8(g_musicType) == 2) {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 268316));
+						musicLoad(c, 0x2, resource(5, 148150));
 					} else {
 						if (c.g8(g_musicType) == 4) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 268316));
+							musicLoad(c, 0x2, resource(5, 148150));
 						}
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 268316));
+					musicLoad(c, 0x2, resource(5, 148150));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x6573)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x301).w(0x9F06)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 554227));
+				musicLoad(c, 0x2, resource(5, 437894));
 			}
 		} else {
-			c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xE366)); // MusicLoad
-			c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30A).w(0x4412)); // MusicLoad
+			musicLoad(c, 0x1, resource(5, 1110758));
+			musicLoad(c, 0x2, resource(5, 1004434));
 		}
 		c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 	}
@@ -4840,7 +4840,7 @@ void Room2CObjects(Ctx &c) {
 			c.s8(g_objects + 0x1BB9, 0);
 		} else {
 			c.callFar(24, 0x4D3D, Args().p(c.ds(0x51EB)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-			placeAnim(c, {0x19C, 0x133}, 0x9, 0xB94AD1, 0x0);
+			placeAnim(c, {0x19C, 0x133}, 0x9, resource(1, 2143313), 0x0);
 		}
 	} else {
 		c.s8(g_objects + 0x1BBA, 255);
@@ -4850,7 +4850,7 @@ void Room2CObjects(Ctx &c) {
 	c.callFar(24, 0x4DFD, Args().w(0x2).w(0x96).w(0x1).w(0x2).w(0x3).w(0x4).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x4).w(0x3).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(c.ds(0x4786)).w(0x2)); // ObjectSetRandomSequence
 	c.s16(g_flags + flag::MAOMI_DLG_MOOD_SCORE_W, 0x0);
 	if (!c.g8(g_sequenceActive)) {
-		placeAnim(c, {0x1FD, 0x134}, 0x9, 0xB5F15F, 0x0);
+		placeAnim(c, {0x1FD, 0x134}, 0x9, resource(1, 1923807), 0x0);
 	}
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x0EBE), 0x12, 0x1, {0x33, 0x15C, 0x110, 0x188}, 0x1, {0x167, 0x16F}, 0x55); // "Landeplatz"
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x0EC9), 0x13, 0x1, {0x1C5, 0x122, 0x22E, 0x15D}, 0x1, {0x1FB, 0x161}, 0x77); // "Stallungen"
@@ -4884,22 +4884,22 @@ void Room2CObjects(Ctx &c) {
 void Room2DObjects(Ctx &c) {
 	constexpr int SEG = 15;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB6).w(0x7256).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xB6).w(0x7543).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xB6).w(0xCC3E).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 1956822), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 1957571), 0x0);
+		spriteSetLoad(c, c.ds(0x4AFD), resource(1, 1979838), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
 			if (c.g8(g_prevRoom) == room::R2E_INN_BACK_ROOM) {
 				if (c.g8(g_flags + flag::ROOM2D_MAOMI_ESCAPE_PENDING)) {
-					placeAnim(c, {0x109, 0x80}, 0x5, 0xBA658D, 0x0);
+					placeAnim(c, {0x109, 0x80}, 0x5, resource(1, 2215693), 0x0);
 					objectInit(c, c.ds(0x3D21), {0x108, 0x119}, 0x1451F, 0x44, 0x4, 0x4, 0x0, 0x0);
-					seqSetup1(c, {0xC4, 0x57}, 0x58C7D61, 0x3, 0x0, 0x1, {0x109, 0x80}, 0x5, 0xBA658D, 0x0, 0x0, 0x0, 0x1);
+					seqSetup1(c, {0xC4, 0x57}, resource(9, 3093217), 0x3, 0x0, 0x1, {0x109, 0x80}, 0x5, resource(1, 2215693), 0x0, 0x0, 0x0, 0x1);
 					c.s8(g_flags + flag::ROOM2D_BACKDOOR_OPEN, 1);
 				} else {
-					placeAnim(c, {0x109, 0x80}, 0x5, 0xBA658D, 0x0);
+					placeAnim(c, {0x109, 0x80}, 0x5, resource(1, 2215693), 0x0);
 					objectInit(c, c.ds(0x3D21), {0x118, 0x119}, 0x1451F, 0x11, 0x4, 0x4, 0x0, 0x0);
-					seqSetup1(c, {0xC4, 0x57}, 0x58E305F, 0x3, 0x0, 0x1, {0x109, 0x80}, 0x5, 0xBA2727, 0x0, 0x0, 0x0, 0x1);
+					seqSetup1(c, {0xC4, 0x57}, resource(9, 3204575), 0x3, 0x0, 0x1, {0x109, 0x80}, 0x5, resource(1, 2199719), 0x0, 0x0, 0x0, 0x1);
 					c.s8(g_flags + flag::ROOM2D_BACKDOOR_OPEN, 0);
 				}
 			} else {
@@ -4916,25 +4916,25 @@ void Room2DObjects(Ctx &c) {
 			if (c.g8(g_musicType) != 3) {
 				if (c.g8(g_musicType) != 5) {
 					if (c.g8(g_musicType) == 2) {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x136B)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 74475));
+						musicLoad(c, 0x2, RES_NONE);
 					} else {
 						if (c.g8(g_musicType) == 4) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x136B)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 74475));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x136B)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 74475));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0x88FB)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 366715));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 		} else {
-			c.callFar(23, 0x1AE2, Args().w(0x1).w(0x309).w(0xE714)); // MusicLoad
-			c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+			musicLoad(c, 0x1, resource(5, 980628));
+			musicLoad(c, 0x2, RES_NONE);
 		}
 		c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 	}
@@ -4943,7 +4943,7 @@ void Room2DObjects(Ctx &c) {
 	objectInit(c, c.ds(0x4AFD), {0x74, 0xC8}, 0x0, 0x1, 0x1, 0x4, 0x1, 0x0);
 	if (!c.g8(g_sequenceActive)) {
 		if (c.g8(g_flags + flag::ROOM2D_BACKDOOR_OPEN)) {
-			placeAnim(c, {0x109, 0x80}, 0x6, 0xBA658D, 0x0);
+			placeAnim(c, {0x109, 0x80}, 0x6, resource(1, 2215693), 0x0);
 		}
 	}
 	c.callFar(24, 0x4D3D, Args().p(c.ds(0x4786)).w(0x10).w(0x3)); // ObjectSetLoopAnim
@@ -4968,7 +4968,7 @@ void Room2DObjects(Ctx &c) {
 void Room2EObjects(Ctx &c) {
 	constexpr int SEG = 15;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB7).w(0xEC46).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 2053574), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -4984,25 +4984,25 @@ void Room2EObjects(Ctx &c) {
 			if (c.g8(g_musicType) != 3) {
 				if (c.g8(g_musicType) != 5) {
 					if (c.g8(g_musicType) == 2) {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 268316));
+						musicLoad(c, 0x2, resource(5, 148150));
 					} else {
 						if (c.g8(g_musicType) == 4) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 268316));
+							musicLoad(c, 0x2, resource(5, 148150));
 						}
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 268316));
+					musicLoad(c, 0x2, resource(5, 148150));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x6573)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x301).w(0x9F06)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 554227));
+				musicLoad(c, 0x2, resource(5, 437894));
 			}
 		} else {
-			c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xE366)); // MusicLoad
-			c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30A).w(0x4412)); // MusicLoad
+			musicLoad(c, 0x1, resource(5, 1110758));
+			musicLoad(c, 0x2, resource(5, 1004434));
 		}
 		c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 	}
@@ -5017,7 +5017,7 @@ void Room2EObjects(Ctx &c) {
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 	} else {
 		c.s8(g_objects + 0xDDE, 255);
-		placeAnim(c, {0x9E, 0x9F}, 0x3, 0xBA84C0, 0x0);
+		placeAnim(c, {0x9E, 0x9F}, 0x3, resource(1, 2223680), 0x0);
 	}
 	defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::TALK_TO, 0x0}}, codeStr(c, SEG, 0x1E51), 0x12, 0x1, {0x9D, 0x9F, 0xBE, 0x10A}, c.g8(g_flags + flag::MAOMI_IN_BACKROOM), {0x108, 0x122}, 0x55); // "Maomi"
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x1E57), 0x13, 0x1, {0x146, 0x63, 0x1A9, 0xED}, 0x1, {0x150, 0x114}, 0x77); // "Hinterzimmer"
@@ -5034,8 +5034,8 @@ void Room2EObjects(Ctx &c) {
 void Room2FObjects(Ctx &c) {
 	constexpr int SEG = 15;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB6).w(0xB25A).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xB6).w(0xBD28).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 1973210), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 1975976), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -5045,7 +5045,7 @@ void Room2FObjects(Ctx &c) {
 				if (c.g8(g_flags + flag::STINK_MUSHROOM_PRANK_PENDING)) {
 					c.s8(g_flags + flag::STINK_MUSHROOM_PRANK_PENDING, 0);
 					c.s8(g_flags + flag::ROOM2F_REBEL_TALK_SEQ_PLAYED, 1);
-					seqSetup1(c, {0x1A1, 0x4C}, 0x59FA834, 0x6, 0x0, 0x1, {0x1E4, 0x93}, 0x9, 0xBD3643, 0x0, 0x0, 0x0, 0x1);
+					seqSetup1(c, {0x1A1, 0x4C}, resource(9, 4349364), 0x6, 0x0, 0x1, {0x1E4, 0x93}, 0x9, resource(1, 2400195), 0x0, 0x0, 0x0, 0x1);
 					c.callFar(22, 0x737B, Args().w(0x237).w(0xE1).w(0x55)); // SetHeroEntryWalk
 					startDialog(c, dlg::REBELS_AFTER_PRANK, 0x14, 0x1, 0x0, 0x0, 0x0, 0x0);
 				}
@@ -5065,25 +5065,25 @@ void Room2FObjects(Ctx &c) {
 			if (c.g8(g_musicType) != 3) {
 				if (c.g8(g_musicType) != 5) {
 					if (c.g8(g_musicType) == 2) {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x136B)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FE).w(0x67CC)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 74475));
+						musicLoad(c, 0x2, resource(5, 227148));
 					} else {
 						if (c.g8(g_musicType) == 4) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x136B)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FE).w(0x67CC)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 74475));
+							musicLoad(c, 0x2, resource(5, 227148));
 						}
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x136B)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FE).w(0x67CC)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 74475));
+					musicLoad(c, 0x2, resource(5, 227148));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0x88FB)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x302).w(0xC4B5)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 366715));
+				musicLoad(c, 0x2, resource(5, 513077));
 			}
 		} else {
-			c.callFar(23, 0x1AE2, Args().w(0x1).w(0x309).w(0xE714)); // MusicLoad
-			c.callFar(23, 0x1AE2, Args().w(0x2).w(0x308).w(0x9B74)); // MusicLoad
+			musicLoad(c, 0x1, resource(5, 980628));
+			musicLoad(c, 0x2, resource(5, 895732));
 		}
 		c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 	}
@@ -5098,13 +5098,13 @@ void Room2FObjects(Ctx &c) {
 	if (c.g8(g_flags + flag::ROOM2F_REBELS_GONE_THIS_VISIT)) {
 		c.s8(g_objects + 0xDDE, 255);
 		c.s8(g_objects + 0x1155, 255);
-		placeAnim(c, {0x12B, 0x5C}, 0x9, 0xBD65D1, 0x12);
+		placeAnim(c, {0x12B, 0x5C}, 0x9, resource(1, 2412369), 0x12);
 	}
 	if (!c.g8(g_flags + flag::ROOM2F_REBEL_TALK_SEQ_PLAYED)) {
 		if (c.g8(g_flags + flag::ROOM2F_REBELS_GONE_THIS_VISIT)) {
-			placeAnim(c, {0x1E4, 0x5D}, 0x9, 0xC4EE06, 0x0);
+			placeAnim(c, {0x1E4, 0x5D}, 0x9, resource(1, 2905990), 0x0);
 		} else {
-			placeAnim(c, {0x1E4, 0x5D}, 0x9, 0xC4C0EE, 0x0);
+			placeAnim(c, {0x1E4, 0x5D}, 0x9, resource(1, 2894446), 0x0);
 		}
 	}
 }
@@ -5113,20 +5113,20 @@ void Room2FObjects(Ctx &c) {
 void Room30Objects(Ctx &c) {
 	constexpr int SEG = 16;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB4).w(0xAD6A).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xB4).w(0x4192).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xB5).w(0x6201).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4E74)).w(0xB5).w(0xC24D).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x51EB)).w(0xB5).w(0xBCD9).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x5562)).w(0xB4).w(0x4F4D).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 1840874), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 1813266), 0x0);
+		spriteSetLoad(c, c.ds(0x4AFD), resource(1, 1887105), 0x0);
+		spriteSetLoad(c, c.ds(0x4E74), resource(1, 1911757), 0x0);
+		spriteSetLoad(c, c.ds(0x51EB), resource(1, 1910361), 0x0);
+		spriteSetLoad(c, c.ds(0x5562), resource(1, 1816781), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R31_SOUTH_SEA_HARBOUR) {
 				objectInit(c, c.ds(0x3D21), {0x48, 0x112}, 0x1451F, 0x44, 0x4, 0x4, 0x0, 0x0);
-				seqSetup1(c, {0x2D, 0xC0}, 0x42A5BBB, 0x6, 0x0, 0x1, {0x63, 0xDB}, 0x9, 0xB49BB7, 0x0, 0x0, 0x0, 0x1);
+				seqSetup1(c, {0x2D, 0xC0}, resource(6, 9884859), 0x6, 0x0, 0x1, {0x63, 0xDB}, 0x9, resource(1, 1836343), 0x0, 0x0, 0x0, 0x1);
 				c.callFar(22, 0x02DC, Args().w(0x7).w(0x8).w(0x2).w(0x1).w(0x1).w(0x0)); // SeqAfterStates
-				placeAnim(c, {0x63, 0xDB}, 0x9, 0xB48A04, 0x0);
+				placeAnim(c, {0x63, 0xDB}, 0x9, resource(1, 1831812), 0x0);
 				c.s8(g_flags + flag::ROOM30_LANDED_BY_DRAGON_SEQ, 1);
 				c.s8(g_flags + flag::ROOM30_ARRIVED_BY_DRAGON, 1);
 			} else {
@@ -5153,25 +5153,25 @@ void Room30Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 39410));
+							musicLoad(c, 0x2, resource(5, 290861));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 39410));
+								musicLoad(c, 0x2, resource(5, 290861));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 39410));
+						musicLoad(c, 0x2, resource(5, 290861));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0x73)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 331763));
+					musicLoad(c, 0x2, resource(5, 576824));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x309).w(0x3856)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 935894));
+				musicLoad(c, 0x2, resource(5, 1162684));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -5180,25 +5180,25 @@ void Room30Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 39410));
+								musicLoad(c, 0x2, resource(5, 290861));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 39410));
+									musicLoad(c, 0x2, resource(5, 290861));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 39410));
+							musicLoad(c, 0x2, resource(5, 290861));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0x73)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 331763));
+						musicLoad(c, 0x2, resource(5, 576824));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x309).w(0x3856)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 935894));
+					musicLoad(c, 0x2, resource(5, 1162684));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
@@ -5233,8 +5233,8 @@ void Room30Objects(Ctx &c) {
 void Room31Objects(Ctx &c) {
 	constexpr int SEG = 16;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0x9E).w(0xD1DB).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xB6).w(0xCD25).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 408411), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 1980069), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -5257,25 +5257,25 @@ void Room31Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 39410));
+							musicLoad(c, 0x2, resource(5, 290861));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 39410));
+								musicLoad(c, 0x2, resource(5, 290861));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 39410));
+						musicLoad(c, 0x2, resource(5, 290861));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0x73)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 331763));
+					musicLoad(c, 0x2, resource(5, 576824));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x309).w(0x3856)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 935894));
+				musicLoad(c, 0x2, resource(5, 1162684));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -5284,25 +5284,25 @@ void Room31Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 39410));
+								musicLoad(c, 0x2, resource(5, 290861));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 39410));
+									musicLoad(c, 0x2, resource(5, 290861));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 39410));
+							musicLoad(c, 0x2, resource(5, 290861));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0x73)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 331763));
+						musicLoad(c, 0x2, resource(5, 576824));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x309).w(0x3856)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 935894));
+					musicLoad(c, 0x2, resource(5, 1162684));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
@@ -5324,7 +5324,7 @@ void Room31Objects(Ctx &c) {
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 0);
 	if (c.g8(g_flags + flag::HAENDLERIN_GAVE_BOWL)) {
-		placeAnim(c, {0x98, 0xC1}, 0x9, 0xAFB7F0, 0x0);
+		placeAnim(c, {0x98, 0xC1}, 0x9, resource(1, 1515888), 0x0);
 	}
 }
 
@@ -5332,21 +5332,21 @@ void Room31Objects(Ctx &c) {
 void Room32Objects(Ctx &c) {
 	constexpr int SEG = 16;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB0).w(0x62E4).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xB0).w(0x7391).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 1559652), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 1563921), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R30_MULLOOH_RENTAL) {
 				if (c.g8(g_flags + flag::ROOM32_ARRIVED_BY_MULLOOH)) {
 					objectInit(c, c.ds(0x3D21), {0x135, 0x141}, 0x1451F, 0x22, 0x2, 0x4, 0x0, 0x0);
-					seqSetup1(c, {0x5E, 0xB4}, 0x5874C7E, 0x6, 0x0, 0x1, {0x91, 0xE0}, 0x9, 0xBC8602, 0x0, 0x0, 0x0, 0x1);
+					seqSetup1(c, {0x5E, 0xB4}, resource(9, 2753022), 0x6, 0x0, 0x1, {0x91, 0xE0}, 0x9, resource(1, 2355074), 0x0, 0x0, 0x0, 0x1);
 					c.callFar(22, 0x02DC, Args().w(0x4).w(0x5).w(0x2).w(0x1).w(0x3).w(0x0)); // SeqAfterStates
-					placeAnim(c, {0x91, 0xE0}, 0x9, 0xBC62A4, 0x0);
+					placeAnim(c, {0x91, 0xE0}, 0x9, resource(1, 2346020), 0x0);
 				} else {
 					objectInit(c, c.ds(0x3D21), {0x211, 0xD4}, 0x1451F, 0x44, 0x4, 0x4, 0x0, 0x0);
-					seqSetup1(c, {0x11C, 0x59}, 0x5862F57, 0x6, 0x0, 0x1, {0x200, 0x9E}, 0x9, 0xB5AC6A, 0x0, 0x0, 0x0, 0x1);
-					placeAnim(c, {0x200, 0x9E}, 0x9, 0xB59BFB, 0x0);
+					seqSetup1(c, {0x11C, 0x59}, resource(9, 2680023), 0x6, 0x0, 0x1, {0x200, 0x9E}, 0x9, resource(1, 1906154), 0x0, 0x0, 0x0, 0x1);
+					placeAnim(c, {0x200, 0x9E}, 0x9, resource(1, 1901947), 0x0);
 				}
 			} else {
 				objectInit(c, c.ds(0x3D21), {0x258, 0x154}, 0x1451F, 0x55, 0x2, 0x4, 0x1, 0x0);
@@ -5365,25 +5365,25 @@ void Room32Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 227148));
+								musicLoad(c, 0x2, resource(5, 74475));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 227148));
+									musicLoad(c, 0x2, resource(5, 74475));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 227148));
+							musicLoad(c, 0x2, resource(5, 74475));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xC4B5)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x300).w(0x88FB)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 513077));
+						musicLoad(c, 0x2, resource(5, 366715));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x309).w(0xE714)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 895732));
+					musicLoad(c, 0x2, resource(5, 980628));
 				}
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
@@ -5394,31 +5394,31 @@ void Room32Objects(Ctx &c) {
 						if (c.g8(g_musicType) != 3) {
 							if (c.g8(g_musicType) != 5) {
 								if (c.g8(g_musicType) == 2) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 227148));
+									musicLoad(c, 0x2, resource(5, 74475));
 								} else {
 									if (c.g8(g_musicType) == 4) {
-										c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-										c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+										musicLoad(c, 0x1, resource(5, 227148));
+										musicLoad(c, 0x2, resource(5, 74475));
 									}
 								}
 							} else {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 227148));
+								musicLoad(c, 0x2, resource(5, 74475));
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xC4B5)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x300).w(0x88FB)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 513077));
+							musicLoad(c, 0x2, resource(5, 366715));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x309).w(0xE714)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 895732));
+						musicLoad(c, 0x2, resource(5, 980628));
 					}
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x316).w(0x81B3).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1806643), 0x2B67);
 	}
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x0002), 0x12, 0x1, {0xF9, 0x98, 0x1ED, 0x11E}, 0x1, {0x143, 0x109}, 0xFF88);
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x0009), 0x13, 0x1, {0x1FB, 0x37, 0x27F, 0x122}, 0x1, {0x227, 0x132}, 0x77);
@@ -5443,10 +5443,10 @@ void Room32Objects(Ctx &c) {
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0B1C)).w(0x32)); // BuildShadeTable
 	if (c.g8(g_sequenceActive)) {
 		if (c.g8(g_flags + flag::ROOM32_ARRIVED_BY_MULLOOH)) {
-			placeAnim(c, {0x200, 0x9E}, 0x9, 0xB5AC6A, 0x0);
+			placeAnim(c, {0x200, 0x9E}, 0x9, resource(1, 1906154), 0x0);
 		}
 	} else {
-		placeAnim(c, {0x200, 0x9E}, 0x9, 0xB5AC6A, 0x0);
+		placeAnim(c, {0x200, 0x9E}, 0x9, resource(1, 1906154), 0x0);
 	}
 	c.s8(g_flags + flag::ROOM32_ARRIVED_BY_MULLOOH, 0);
 }
@@ -5469,28 +5469,28 @@ void Room34Objects(Ctx &c) {
 			if (c.g8(g_musicType) != 3) {
 				if (c.g8(g_musicType) != 5) {
 					if (c.g8(g_musicType) == 2) {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 136957));
+						musicLoad(c, 0x2, RES_NONE);
 					} else {
 						if (c.g8(g_musicType) == 4) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 136957));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 136957));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x301).w(0x79B5)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 428341));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 		} else {
-			c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30A).w(0x9FDA)); // MusicLoad
-			c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+			musicLoad(c, 0x1, resource(5, 1027930));
+			musicLoad(c, 0x2, RES_NONE);
 		}
 		c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x30D).w(0x3FA2).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1199906), 0x2B67);
 		c.s8(g_flags + flag::FOUND_MANYANA_TEMPLE, 1);
 	}
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x398C), 0x12, 0x1, {0x106, 0x1A, 0x190, 0xE3}, 0x1, {0x116, 0xE1}, 0xFF88); // "Statue"
@@ -5504,10 +5504,10 @@ void Room34Objects(Ctx &c) {
 	c.s8(g_drawMode, 3);
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0B1C)).w(0x2D)); // BuildShadeTable
 	if (!c.g8(g_flags + flag::ROOM34_STONE_IN_PLACE)) {
-		placeAnim(c, {0x128, 0x42}, 0x9, 0xB44EB7, 0x13);
+		placeAnim(c, {0x128, 0x42}, 0x9, resource(1, 1816631), 0x13);
 	}
 	if (!c.g8(g_flags + flag::ROOM34_GOLD_CUP_PRESENT)) {
-		placeAnim(c, {0x18A, 0xC2}, 0x9, 0xB6ECD4, 0x14);
+		placeAnim(c, {0x18A, 0xC2}, 0x9, resource(1, 1988180), 0x14);
 	}
 }
 
@@ -5515,16 +5515,16 @@ void Room34Objects(Ctx &c) {
 void Room35Objects(Ctx &c) {
 	constexpr int SEG = 14;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xBB).w(0xB1EB).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xBB).w(0xF552).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xBC).w(0x1402).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 2300779), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 2318034), 0x0);
+		spriteSetLoad(c, c.ds(0x4AFD), resource(1, 2325890), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R36_LAKE_SHORE) {
 				objectInit(c, c.ds(0x3D21), {0x4B, 0x149}, 0x1451F, 0x44, 0x2, 0x2, 0x0, 0x0);
-				placeAnim(c, {0x3D, 0x113}, 0x9, 0xBBD474, 0x0);
-				seqSetup1(c, {0xF, 0xD3}, 0x585C371, 0x6, 0x0, 0x1, {0x3D, 0x113}, 0x9, 0xBBE4E3, 0x0, 0x0, 0x0, 0x0);
+				placeAnim(c, {0x3D, 0x113}, 0x9, resource(1, 2309620), 0x0);
+				seqSetup1(c, {0xF, 0xD3}, resource(9, 2652401), 0x6, 0x0, 0x1, {0x3D, 0x113}, 0x9, resource(1, 2313827), 0x0, 0x0, 0x0, 0x0);
 				c.callFar(22, 0x02DC, Args().w(0x2).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqAfterStates
 				c.s8(g_firstRoom, 1);
 			} else {
@@ -5536,25 +5536,25 @@ void Room35Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 92671));
+							musicLoad(c, 0x2, resource(5, 148150));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 92671));
+								musicLoad(c, 0x2, resource(5, 148150));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 92671));
+						musicLoad(c, 0x2, resource(5, 148150));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0xCC90)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x301).w(0x9F06)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 384016));
+					musicLoad(c, 0x2, resource(5, 437894));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30C).w(0x5F02)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30A).w(0x4412)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1142402));
+				musicLoad(c, 0x2, resource(5, 1004434));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -5563,30 +5563,30 @@ void Room35Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 92671));
+								musicLoad(c, 0x2, resource(5, 148150));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 92671));
+									musicLoad(c, 0x2, resource(5, 148150));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 92671));
+							musicLoad(c, 0x2, resource(5, 148150));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0xCC90)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x301).w(0x9F06)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 384016));
+						musicLoad(c, 0x2, resource(5, 437894));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30C).w(0x5F02)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30A).w(0x4412)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1142402));
+					musicLoad(c, 0x2, resource(5, 1004434));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x319).w(0xF0F).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1973903), 0x2B67);
 	}
 	objectInit(c, c.ds(0x440F), {0xAA, 0x129}, 0x0, 0x1, 0x9, 0x4, 0x0, 0x0);
 	objectInit(c, c.ds(0x4786), {0x3C, 0x133}, 0x0, 0x1, 0x9, 0x4, 0x0, 0x0);
@@ -5595,7 +5595,7 @@ void Room35Objects(Ctx &c) {
 	c.callFar(24, 0x4DFD, Args().w(0x2).w(0x96).w(0x1).w(0x2).w(0x3).w(0x4).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x4).w(0x3).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(c.ds(0x4AFD)).w(0x2)); // ObjectSetRandomSequence
 	c.callFar(24, 0x4C9F, Args().p(c.ds(0x440F)).w(0x7).w(0x3).w(0x2EE)); // ObjectSetRandomAnim
 	if (!c.g8(g_sequenceActive)) {
-		placeAnim(c, {0x3D, 0x113}, 0x9, 0xBBE4E3, 0x0);
+		placeAnim(c, {0x3D, 0x113}, 0x9, resource(1, 2313827), 0x0);
 	}
 	c.s8(g_itemNames + 0x938, 5);
 	c.s8(g_itemNames + 0x93D, 0);
@@ -5609,7 +5609,7 @@ void Room35Objects(Ctx &c) {
 	defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::TALK_TO, 0x0}}, codeStr(c, SEG, 0x39FE), 0x18, 0x1, {0xA5, 0x126, 0xCD, 0x163}, 0x1, {0x7F, 0x160}, 0xFF88); // "Zep"
 	defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::TAKE, 0x6}, {verb::PRESS, 0x0}}, codeStr(c, SEG, 0x3A02), 0x19, 0x1, {0x19, 0x139, 0x3B, 0x163}, c.g8(g_flags + flag::ROOM35_PYRAMID_UP), {0x3E, 0x160}, 0x55); // "Pyramide"
 	if (!c.g8(g_flags + flag::ROOM35_PYRAMID_UP)) {
-		placeAnim(c, {0x1B, 0x13C}, 0x9, 0xCB7EFA, 0x0);
+		placeAnim(c, {0x1B, 0x13C}, 0x9, resource(1, 3336314), 0x0);
 	}
 	c.s16(g_depthBands, 0x3E7);
 	c.s16(g_depthBands + 4, 0x0);
@@ -5630,7 +5630,7 @@ void Room35Objects(Ctx &c) {
 void Room36Objects(Ctx &c) {
 	constexpr int SEG = 15;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xBC).w(0xBD73).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 2369267), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -5640,7 +5640,7 @@ void Room36Objects(Ctx &c) {
 				} else {
 					objectInit(c, c.ds(0x3D21), {0x1B9, 0x16E}, 0x1451F, 0x66, 0x4, 0x4, 0x0, 0x0);
 					c.s8(g_hero + 2, 255);
-					seqSetup1(c, {0x93, 0xC3}, 0x59DF761, 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
+					seqSetup1(c, {0x93, 0xC3}, resource(9, 4238561), 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
 					c.s8(g_flags + flag::ROOM36_HERO_IN_LAKE, 1);
 				}
 			} else {
@@ -5654,25 +5654,25 @@ void Room36Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 92671));
+							musicLoad(c, 0x2, resource(5, 148150));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 92671));
+								musicLoad(c, 0x2, resource(5, 148150));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 92671));
+						musicLoad(c, 0x2, resource(5, 148150));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0xCC90)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x301).w(0x9F06)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 384016));
+					musicLoad(c, 0x2, resource(5, 437894));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30C).w(0x5F02)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30A).w(0x4412)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1142402));
+				musicLoad(c, 0x2, resource(5, 1004434));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -5681,25 +5681,25 @@ void Room36Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 92671));
+								musicLoad(c, 0x2, resource(5, 148150));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 92671));
+									musicLoad(c, 0x2, resource(5, 148150));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FD).w(0x3336)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 92671));
+							musicLoad(c, 0x2, resource(5, 148150));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0xCC90)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x301).w(0x9F06)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 384016));
+						musicLoad(c, 0x2, resource(5, 437894));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30C).w(0x5F02)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30A).w(0x4412)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1142402));
+					musicLoad(c, 0x2, resource(5, 1004434));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
@@ -5775,19 +5775,19 @@ void Room36Objects(Ctx &c) {
 		c.s8(g_objects + 0xDDD, 0);
 	}
 	if (c.g8(g_flags + flag::ROOM36_BUSHES_CLEARED)) {
-		placeAnim(c, {0xC0, 0xFB}, 0x9, 0xCB42D3, 0x0);
+		placeAnim(c, {0xC0, 0xFB}, 0x9, resource(1, 3320915), 0x0);
 	}
 	if (!c.g8(g_flags + flag::ROOM36_PYRAMID2_UP)) {
-		placeAnim(c, {0x23F, 0x13B}, 0x9, 0xCB83BA, 0x0);
+		placeAnim(c, {0x23F, 0x13B}, 0x9, resource(1, 3337530), 0x0);
 	}
 	if (c.g8(g_flags + flag::ROOM36_PYRAMID1_REVEALED)) {
-		placeAnim(c, {0xC0, 0xFB}, 0x9, 0xCB42D3, 0x0);
+		placeAnim(c, {0xC0, 0xFB}, 0x9, resource(1, 3320915), 0x0);
 	}
 	if (c.g8(g_flags + flag::ROOM36_PYRAMID1_PRESSED)) {
-		placeAnim(c, {0xC0, 0xFB}, 0x9, 0xCB4B4A, 0x0);
+		placeAnim(c, {0xC0, 0xFB}, 0x9, resource(1, 3323082), 0x0);
 	}
 	if (!c.g8(g_flags + flag::ROOM36_MUSHROOM_PRESENT)) {
-		placeAnim(c, {0x121, 0xFF}, 0x9, 0xC8DDF1, 0x0);
+		placeAnim(c, {0x121, 0xFF}, 0x9, resource(1, 3164017), 0x0);
 	}
 	c.s16(g_depthBands + 4, 0x3E7);
 	c.s16(g_depthBands + 8, 0x0);
@@ -5807,13 +5807,13 @@ void Room36Objects(Ctx &c) {
 void Room37Objects(Ctx &c) {
 	constexpr int SEG = 14;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xC3).w(0xE9D).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xC3).w(0x59D0).w(0x8)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xC7).w(0xB619).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xC8).w(0xA97).w(0x4)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xC8).w(0x5F38).w(0x8)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xC8).w(0xB3AF).w(0xC)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xC7).w(0xAB22).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 2783261), 0x0);
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 2802512), 0x8);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 3088281), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 3109911), 0x4);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 3131576), 0x8);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 3153199), 0xC);
+		spriteSetLoad(c, c.ds(0x4AFD), resource(1, 3085474), 0x0);
 		c.s8(g_flags + flag::ROOM37_AIR_TIMER, 0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
@@ -5824,13 +5824,13 @@ void Room37Objects(Ctx &c) {
 					c.s8(g_firstRoom, 1);
 				} else {
 					objectInit(c, c.ds(0x3D21), {0x140, 0x183}, 0x1451F, 0x55, 0x4, 0x4, 0x0, 0x0);
-					seqSetup1(c, {0xE5, 0xC8}, 0x6A8791C, 0x5, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
+					seqSetup1(c, {0xE5, 0xC8}, resource(11, 1704348), 0x5, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
 					c.s8(g_firstRoom, 1);
 				}
 			} else {
-				placeAnim(c, {0x10B, 0x24}, 0x0, 0xC301B9, 0x0);
+				placeAnim(c, {0x10B, 0x24}, 0x0, resource(1, 2779961), 0x0);
 				objectInit(c, c.ds(0x3D21), {0x140, 0x183}, 0x1451F, 0x55, 0x4, 0x4, 0x0, 0x0);
-				seqSetup2(c, {0x8F, 0x1E}, {0xC2, 0x8B}, 0x5B5E064, 0x5B859BD, 0x3, 0x0, 0x1, {0x10B, 0x24}, 0x0, 0xC38F63, 0x0, 0x0, 0x0, 0x1);
+				seqSetup2(c, {0x8F, 0x1E}, {0xC2, 0x8B}, resource(9, 5805540), resource(9, 5967677), 0x3, 0x0, 0x1, {0x10B, 0x24}, 0x0, resource(1, 2816227), 0x0, 0x0, 0x0, 0x1);
 				c.s8(g_firstRoom, 1);
 			}
 		}
@@ -5839,25 +5839,25 @@ void Room37Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 255023));
+							musicLoad(c, 0x2, RES_NONE);
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 255023));
+								musicLoad(c, 0x2, RES_NONE);
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 255023));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x31B6)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 540982));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xA048)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1093576));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -5866,25 +5866,25 @@ void Room37Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 255023));
+								musicLoad(c, 0x2, RES_NONE);
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 255023));
+									musicLoad(c, 0x2, RES_NONE);
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 255023));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x31B6)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 540982));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xA048)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1093576));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
@@ -5901,16 +5901,16 @@ void Room37Objects(Ctx &c) {
 	if (c.g8(g_flags + flag::SNARE_PLANT_STUNNED)) {
 		c.s8(g_objects + 0x1155, 255);
 		c.s8(g_objects + 0x14CC, 255);
-		placeAnim(c, {0x143, 0x12A}, 0x9, 0xC44440, 0x0);
+		placeAnim(c, {0x143, 0x12A}, 0x9, resource(1, 2862528), 0x0);
 	}
 	if (c.g8(g_flags + flag::ROOM37_TUNNEL_ROCK_MOVED)) {
-		placeAnim(c, {0x1B3, 0xF1}, 0x9, 0xC917B3, 0x0);
+		placeAnim(c, {0x1B3, 0xF1}, 0x9, resource(1, 3178803), 0x0);
 	}
 	if (c.g8(g_flags + flag::PICKED_SNARE_PLANT_BEAD)) {
-		placeAnim(c, {0x172, 0x12B}, 0x9, 0xCB4269, 0x0);
+		placeAnim(c, {0x172, 0x12B}, 0x9, resource(1, 3320809), 0x0);
 	} else {
 		if (c.g8(g_flags + flag::AIR_BEAN_IDENTIFIED)) {
-			placeAnim(c, {0x172, 0x12B}, 0x9, 0xCB4269, 0x0);
+			placeAnim(c, {0x172, 0x12B}, 0x9, resource(1, 3320809), 0x0);
 		}
 	}
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x3472), 0x12, 0x1, {0xCC, 0x30, 0x16A, 0x6C}, 0x1, {0x6F, 0x6F}, 0x11); // "Wasseroberfläche"
@@ -5949,9 +5949,9 @@ void Room39Objects(Ctx &c) {
 				if (c.g8(g_prevRoom) == room::R37_UNDERWATER_TUNNEL) {
 					objectInit(c, c.ds(0x3D21), {0x10A, 0x146}, 0x1451F, 0x33, 0x4, 0x4, 0x0, 0x0);
 					if (c.g8(g_flags + flag::ROOM39_PORTAL_OPEN)) {
-						seqSetup1(c, {0xA0, 0xC2}, 0x69A040C, 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
+						seqSetup1(c, {0xA0, 0xC2}, resource(11, 756876), 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
 					} else {
-						seqSetup1(c, {0xA0, 0xC2}, 0x5AD41D1, 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
+						seqSetup1(c, {0xA0, 0xC2}, resource(9, 5240657), 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
 					}
 					c.s8(g_firstRoom, 1);
 				} else {
@@ -5967,25 +5967,25 @@ void Room39Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 136957));
+							musicLoad(c, 0x2, resource(5, 0));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 136957));
+								musicLoad(c, 0x2, resource(5, 0));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 136957));
+						musicLoad(c, 0x2, resource(5, 0));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x301).w(0x79B5)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x9156)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 428341));
+					musicLoad(c, 0x2, resource(5, 303318));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30A).w(0x9FDA)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x308).w(0x9B74)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1027930));
+				musicLoad(c, 0x2, resource(5, 895732));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -5994,25 +5994,25 @@ void Room39Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 136957));
+								musicLoad(c, 0x2, resource(5, 0));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 136957));
+									musicLoad(c, 0x2, resource(5, 0));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 136957));
+							musicLoad(c, 0x2, resource(5, 0));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x301).w(0x79B5)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x9156)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 428341));
+						musicLoad(c, 0x2, resource(5, 303318));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30A).w(0x9FDA)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x308).w(0x9B74)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1027930));
+					musicLoad(c, 0x2, resource(5, 895732));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
@@ -6033,26 +6033,26 @@ void Room39Objects(Ctx &c) {
 		if (c.g8(g_flags + flag::ROOM39_PYRAMID_SEQ_STEP) > 7) {
 			if (c.g8(g_flags + flag::ROOM39_PYRAMID_SEQ_STEP) != 8) {
 				if (c.g8(g_flags + flag::ROOM39_PYRAMID_SEQ_STEP) <= 16) {
-					placeAnim(c, {0x12C, 0x5B}, 0x9, 0xCB10AF, 0x0);
+					placeAnim(c, {0x12C, 0x5B}, 0x9, resource(1, 3308079), 0x0);
 				}
 			} else {
-				placeAnim(c, {0x12C, 0x5B}, 0x9, 0xCAF7D2, 0x0);
+				placeAnim(c, {0x12C, 0x5B}, 0x9, resource(1, 3301714), 0x0);
 			}
 		} else {
-			placeAnim(c, {0x12C, 0x5B}, 0x9, 0xCADEF5, 0x0);
+			placeAnim(c, {0x12C, 0x5B}, 0x9, resource(1, 3295349), 0x0);
 		}
 	}
 	if (!c.g8(g_flags + flag::ROOM39_LEFT_PYRAMID_AT_REST)) {
-		placeAnim(c, {0x5F, 0xED}, 0x9, 0xC47522, 0x0);
+		placeAnim(c, {0x5F, 0xED}, 0x9, resource(1, 2875042), 0x0);
 		defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::PULL, 0x0}}, codeStr(c, SEG, 0x2FEF), 0x14, 0x1, {0x67, 0xEF, 0x9E, 0x141}, 0x1, {0xB6, 0x147}, 0x55); // "Pyramide"
 	}
 	if (!c.g8(g_flags + flag::ROOM39_RIGHT_PYRAMID_AT_REST)) {
-		placeAnim(c, {0x1CA, 0xEB}, 0x9, 0xC4A7AA, 0x0);
+		placeAnim(c, {0x1CA, 0xEB}, 0x9, resource(1, 2887978), 0x0);
 		defineHotspot(c, {{verb::EXAMINE, 0x0}, {verb::PULL, 0x0}}, codeStr(c, SEG, 0x2FEF), 0x15, 0x1, {0x1CF, 0xED, 0x20A, 0x141}, 0x1, {0x1B7, 0x146}, 0x11); // "Pyramide"
 	}
 	if (c.g8(g_flags + flag::ROOM39_PORTAL_OPEN)) {
-		placeAnim(c, {0xC5, 0x2A}, 0x9, 0xC98B82, 0x0);
-		placeAnim(c, {0xCF, 0xB4}, 0x9, 0xCA08F6, 0x0);
+		placeAnim(c, {0xC5, 0x2A}, 0x9, resource(1, 3208450), 0x0);
+		placeAnim(c, {0xCF, 0xB4}, 0x9, resource(1, 3240566), 0x0);
 		defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x2FEF), 0x14, 0x1, {0x67, 0xEF, 0x9E, 0x141}, 0x1, {0xB6, 0x147}, 0x55); // "Pyramide"
 		defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x2FEF), 0x15, 0x1, {0x1CF, 0xED, 0x20A, 0x141}, 0x1, {0x1B7, 0x146}, 0x11); // "Pyramide"
 	}
@@ -6094,25 +6094,25 @@ void Room3AObjects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 136957));
+							musicLoad(c, 0x2, resource(5, 0));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 136957));
+								musicLoad(c, 0x2, resource(5, 0));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 136957));
+						musicLoad(c, 0x2, resource(5, 0));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x301).w(0x79B5)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x9156)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 428341));
+					musicLoad(c, 0x2, resource(5, 303318));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30A).w(0x9FDA)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x308).w(0x9B74)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1027930));
+				musicLoad(c, 0x2, resource(5, 895732));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -6121,25 +6121,25 @@ void Room3AObjects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 136957));
+								musicLoad(c, 0x2, resource(5, 0));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 136957));
+									musicLoad(c, 0x2, resource(5, 0));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FD).w(0x77D)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FA).w(0xF080)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 136957));
+							musicLoad(c, 0x2, resource(5, 0));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x301).w(0x79B5)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x9156)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 428341));
+						musicLoad(c, 0x2, resource(5, 303318));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30A).w(0x9FDA)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x308).w(0x9B74)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1027930));
+					musicLoad(c, 0x2, resource(5, 895732));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
@@ -6234,18 +6234,18 @@ void Room3AObjects(Ctx &c) {
 	c.s16(g_depthBands + 0xC, 0xFA);
 	c.s16(g_depthBands + 0x10, 0x0);
 	if (!c.g8(g_flags + flag::ROOM3A_PYRAMID_A_UP)) {
-		placeAnim(c, {0x5F, 0x8A}, 0x9, 0xCB5BF6, 0x0);
+		placeAnim(c, {0x5F, 0x8A}, 0x9, resource(1, 3327350), 0x0);
 	}
 	if (!c.g8(g_flags + flag::ROOM3A_PYRAMID_B_UP)) {
-		placeAnim(c, {0x75, 0x15B}, 0x9, 0xCB540A, 0x0);
+		placeAnim(c, {0x75, 0x15B}, 0x9, resource(1, 3325322), 0x0);
 	}
 	if (!c.g8(g_flags + flag::ROOM3A_PYRAMID_C_UP)) {
-		placeAnim(c, {0x1A2, 0x88}, 0x9, 0xCB6155, 0x0);
+		placeAnim(c, {0x1A2, 0x88}, 0x9, resource(1, 3328725), 0x0);
 	}
 	if (c.g8(g_flags + flag::ROOM3A_GEM_REVEALED)) {
-		placeAnim(c, {0x116, 0x86}, 0x9, 0xCB53C1, 0x0);
+		placeAnim(c, {0x116, 0x86}, 0x9, resource(1, 3325249), 0x0);
 		if (!c.g8(g_flags + flag::ROOM3A_GEM_TAKEN)) {
-			placeAnim(c, {0x13E, 0x133}, 0x9, 0xCB53EF, 0x0);
+			placeAnim(c, {0x13E, 0x133}, 0x9, resource(1, 3325295), 0x0);
 		}
 	}
 	c.s16(g_scaleBands + 0xC, 0x0);
@@ -6258,8 +6258,8 @@ void Room3AObjects(Ctx &c) {
 void Room3CaObjects(Ctx &c) {
 	constexpr int SEG = 14;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB6).w(0x9B2C).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xB6).w(0xA2E6).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 1967276), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 1969254), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -6268,13 +6268,13 @@ void Room3CaObjects(Ctx &c) {
 					objectInit(c, c.ds(0x3D21), {0x88, 0x12A}, 0x1451F, 0x22, 0x4, 0x4, 0x1, 0x0);
 				} else {
 					objectInit(c, c.ds(0x3D21), {0x20A, 0x14E}, 0x1451F, 0x44, 0x4, 0x4, 0x0, 0x0);
-					seqSetup1(c, {0x108, 0x94}, 0x5AC4DA5, 0x5, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
+					seqSetup1(c, {0x108, 0x94}, resource(9, 5178149), 0x5, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
 					startDialog(c, dlg::KEY_BOX_OFFICER_CAUGHT, 0x10, 0x1, 0x0, 0x0, 0x0, 0x0);
 				}
 			} else {
 				objectInit(c, c.ds(0x3D21), {0x88, 0x12A}, 0x1451F, 0x22, 0x4, 0x4, 0x1, 0x0);
 				if (c.g8(g_flags + flag::HAS_KEY_BLUE)) {
-					seqSetup1(c, {0x0, 0x0}, 0x5783CF4, 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
+					seqSetup1(c, {0x0, 0x0}, resource(9, 1766004), 0x6, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0);
 					c.callFar(22, 0x018C, Args().w(0x88).w(0x145).w(0x22).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqHeroExit
 					startDialog(c, dlg::KEY_BOX_OFFICER_CAUGHT, 0x11, 0x1, 0x0, 0x0, 0x0, 0x0);
 				}
@@ -6292,25 +6292,25 @@ void Room3CaObjects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 255023));
+							musicLoad(c, 0x2, resource(5, 74475));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 255023));
+								musicLoad(c, 0x2, resource(5, 74475));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 255023));
+						musicLoad(c, 0x2, resource(5, 74475));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x31B6)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x300).w(0x88FB)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 540982));
+					musicLoad(c, 0x2, resource(5, 366715));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xA048)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x309).w(0xE714)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1093576));
+				musicLoad(c, 0x2, resource(5, 980628));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -6319,30 +6319,30 @@ void Room3CaObjects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 255023));
+								musicLoad(c, 0x2, resource(5, 74475));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 255023));
+									musicLoad(c, 0x2, resource(5, 74475));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 255023));
+							musicLoad(c, 0x2, resource(5, 74475));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x31B6)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x300).w(0x88FB)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 540982));
+						musicLoad(c, 0x2, resource(5, 366715));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xA048)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x309).w(0xE714)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1093576));
+					musicLoad(c, 0x2, resource(5, 980628));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x30D).w(0x3FA2).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1199906), 0x2B67);
 	}
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x0002), 0x12, 0x1, {0xC7, 0xAD, 0xE5, 0xD3}, 0x1, {0xD6, 0x12C}, 0x77);
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x0011), 0x13, 0x1, {0xD7, 0xB4, 0xE1, 0xC1}, 0x1, {0xD6, 0x12C}, 0x77); // "Dienstplan"
@@ -6387,43 +6387,43 @@ void Room3CaObjects(Ctx &c) {
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 0);
 	if (c.g8(g_flags + flag::HAS_KEY_WHITE)) {
-		placeAnim(c, {0x1B5, 0xCE}, 0x9, 0xBB3471, 0x18);
+		placeAnim(c, {0x1B5, 0xCE}, 0x9, resource(1, 2268657), 0x18);
 	}
 	if (c.g8(g_flags + flag::HAS_KEY_GREEN)) {
-		placeAnim(c, {0x1C0, 0xCD}, 0x9, 0xBB35BF, 0x19);
+		placeAnim(c, {0x1C0, 0xCD}, 0x9, resource(1, 2268991), 0x19);
 	}
 	if (c.g8(g_flags + flag::HAS_KEY_RED)) {
-		placeAnim(c, {0x1CA, 0xCD}, 0x9, 0xBB370D, 0x1A);
+		placeAnim(c, {0x1CA, 0xCD}, 0x9, resource(1, 2269325), 0x1A);
 	}
 	if (c.g8(g_flags + flag::HAS_KEY_YELLOW)) {
-		placeAnim(c, {0x1B4, 0xDD}, 0x9, 0xBB385B, 0x1B);
+		placeAnim(c, {0x1B4, 0xDD}, 0x9, resource(1, 2269659), 0x1B);
 	}
 	if (c.g8(g_flags + flag::HAS_KEY_BLACK)) {
-		placeAnim(c, {0x1BF, 0xDD}, 0x9, 0xBB39A9, 0x1C);
+		placeAnim(c, {0x1BF, 0xDD}, 0x9, resource(1, 2269993), 0x1C);
 	}
 	if (c.g8(g_flags + flag::HAS_KEY_ORANGE)) {
-		placeAnim(c, {0x1CB, 0xDD}, 0x9, 0xBB3AF7, 0x1D);
+		placeAnim(c, {0x1CB, 0xDD}, 0x9, resource(1, 2270327), 0x1D);
 	}
 	if (c.g8(g_flags + flag::HAS_KEY_BROWN)) {
-		placeAnim(c, {0x1B4, 0xEC}, 0x9, 0xBB3C45, 0x1E);
+		placeAnim(c, {0x1B4, 0xEC}, 0x9, resource(1, 2270661), 0x1E);
 	}
 	if (c.g8(g_flags + flag::HAS_KEY_BLUE)) {
-		placeAnim(c, {0x1C0, 0xEC}, 0x9, 0xBB3D93, 0x1F);
+		placeAnim(c, {0x1C0, 0xEC}, 0x9, resource(1, 2270995), 0x1F);
 	}
 	if (c.g8(g_flags + flag::HAS_KEY_GREY)) {
-		placeAnim(c, {0x1CB, 0xEC}, 0x9, 0xBB3EE1, 0x20);
+		placeAnim(c, {0x1CB, 0xEC}, 0x9, resource(1, 2271329), 0x20);
 	}
 	if (c.g8(g_flags + flag::ROOM3C_DRAWER1_OPEN)) {
-		placeAnim(c, {0x19C, 0xFC}, 0x9, 0xBB6051, 0x0);
+		placeAnim(c, {0x19C, 0xFC}, 0x9, resource(1, 2279889), 0x0);
 	}
 	if (c.g8(g_flags + flag::ROOM3C_DRAWER2_OPEN)) {
-		placeAnim(c, {0x19C, 0x10F}, 0x9, 0xBB564F, 0x0);
+		placeAnim(c, {0x19C, 0x10F}, 0x9, resource(1, 2277327), 0x0);
 	}
 	if (c.g8(g_flags + flag::ROOM3C_DRAWER3_OPEN)) {
 		if (c.g8(g_flags + flag::ROOM3C_LEAVE_PASS_IN_DRAWER)) {
-			placeAnim(c, {0x19C, 0x126}, 0x9, 0xBB45EA, 0x0);
+			placeAnim(c, {0x19C, 0x126}, 0x9, resource(1, 2273130), 0x0);
 		} else {
-			placeAnim(c, {0x19C, 0x126}, 0x9, 0xBB4B73, 0x0);
+			placeAnim(c, {0x19C, 0x126}, 0x9, resource(1, 2274547), 0x0);
 		}
 	}
 	c.s8(g_flags + flag::ROOM3C_REACHED, 1);
@@ -6451,7 +6451,7 @@ void Room3CbObjects(Ctx &c) {
 					objectInit(c, c.ds(0x3D21), {0x88, 0x12A}, 0x1451F, 0x22, 0x4, 0x4, 0x1, 0x0);
 				} else {
 					objectInit(c, c.ds(0x3D21), {0x20A, 0x14E}, 0x1451F, 0x44, 0x4, 0x4, 0x0, 0x0);
-					seqSetup1(c, {0x108, 0x94}, 0x5AC4DA5, 0x5, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
+					seqSetup1(c, {0x108, 0x94}, resource(9, 5178149), 0x5, 0x0, 0x0, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
 				}
 			} else {
 				objectInit(c, c.ds(0x3D21), {0x88, 0x12A}, 0x1451F, 0x22, 0x4, 0x4, 0x1, 0x0);
@@ -6465,25 +6465,25 @@ void Room3CbObjects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 255023));
+							musicLoad(c, 0x2, resource(5, 74475));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 255023));
+								musicLoad(c, 0x2, resource(5, 74475));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 255023));
+						musicLoad(c, 0x2, resource(5, 74475));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x31B6)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x300).w(0x88FB)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 540982));
+					musicLoad(c, 0x2, resource(5, 366715));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xA048)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x309).w(0xE714)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1093576));
+				musicLoad(c, 0x2, resource(5, 980628));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -6492,30 +6492,30 @@ void Room3CbObjects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 255023));
+								musicLoad(c, 0x2, resource(5, 74475));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 255023));
+									musicLoad(c, 0x2, resource(5, 74475));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 255023));
+							musicLoad(c, 0x2, resource(5, 74475));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x31B6)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x300).w(0x88FB)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 540982));
+						musicLoad(c, 0x2, resource(5, 366715));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xA048)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x309).w(0xE714)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1093576));
+					musicLoad(c, 0x2, resource(5, 980628));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x30D).w(0x3FA2).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1199906), 0x2B67);
 	}
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x0B55), 0x12, 0x1, {0xC7, 0xAD, 0xE5, 0xD3}, 0x1, {0xD6, 0x12C}, 0x77); // "Anschlagebrett"
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x0B64), 0x13, 0x1, {0xD7, 0xB4, 0xE1, 0xC1}, 0x1, {0xD6, 0x12C}, 0x77); // "Dienstplan"
@@ -6560,43 +6560,43 @@ void Room3CbObjects(Ctx &c) {
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 0);
 	if (c.g8(g_flags + flag::HAS_KEY_WHITE)) {
-		placeAnim(c, {0x1B5, 0xCE}, 0x9, 0xBB3471, 0x18);
+		placeAnim(c, {0x1B5, 0xCE}, 0x9, resource(1, 2268657), 0x18);
 	}
 	if (c.g8(g_flags + flag::HAS_KEY_GREEN)) {
-		placeAnim(c, {0x1C0, 0xCD}, 0x9, 0xBB35BF, 0x19);
+		placeAnim(c, {0x1C0, 0xCD}, 0x9, resource(1, 2268991), 0x19);
 	}
 	if (c.g8(g_flags + flag::HAS_KEY_RED)) {
-		placeAnim(c, {0x1CA, 0xCD}, 0x9, 0xBB370D, 0x1A);
+		placeAnim(c, {0x1CA, 0xCD}, 0x9, resource(1, 2269325), 0x1A);
 	}
 	if (c.g8(g_flags + flag::HAS_KEY_YELLOW)) {
-		placeAnim(c, {0x1B4, 0xDD}, 0x9, 0xBB385B, 0x1B);
+		placeAnim(c, {0x1B4, 0xDD}, 0x9, resource(1, 2269659), 0x1B);
 	}
 	if (c.g8(g_flags + flag::HAS_KEY_BLACK)) {
-		placeAnim(c, {0x1BF, 0xDD}, 0x9, 0xBB39A9, 0x1C);
+		placeAnim(c, {0x1BF, 0xDD}, 0x9, resource(1, 2269993), 0x1C);
 	}
 	if (c.g8(g_flags + flag::HAS_KEY_ORANGE)) {
-		placeAnim(c, {0x1CB, 0xDD}, 0x9, 0xBB3AF7, 0x1D);
+		placeAnim(c, {0x1CB, 0xDD}, 0x9, resource(1, 2270327), 0x1D);
 	}
 	if (c.g8(g_flags + flag::HAS_KEY_BROWN)) {
-		placeAnim(c, {0x1B4, 0xEC}, 0x9, 0xBB3C45, 0x1E);
+		placeAnim(c, {0x1B4, 0xEC}, 0x9, resource(1, 2270661), 0x1E);
 	}
 	if (c.g8(g_flags + flag::HAS_KEY_BLUE)) {
-		placeAnim(c, {0x1C0, 0xEC}, 0x9, 0xBB3D93, 0x1F);
+		placeAnim(c, {0x1C0, 0xEC}, 0x9, resource(1, 2270995), 0x1F);
 	}
 	if (c.g8(g_flags + flag::HAS_KEY_GREY)) {
-		placeAnim(c, {0x1CB, 0xEC}, 0x9, 0xBB3EE1, 0x20);
+		placeAnim(c, {0x1CB, 0xEC}, 0x9, resource(1, 2271329), 0x20);
 	}
 	if (c.g8(g_flags + flag::ROOM3C_DRAWER1_OPEN)) {
-		placeAnim(c, {0x19C, 0xFC}, 0x9, 0xBB6051, 0x0);
+		placeAnim(c, {0x19C, 0xFC}, 0x9, resource(1, 2279889), 0x0);
 	}
 	if (c.g8(g_flags + flag::ROOM3C_DRAWER2_OPEN)) {
-		placeAnim(c, {0x19C, 0x10F}, 0x9, 0xBB564F, 0x0);
+		placeAnim(c, {0x19C, 0x10F}, 0x9, resource(1, 2277327), 0x0);
 	}
 	if (c.g8(g_flags + flag::ROOM3C_DRAWER3_OPEN)) {
 		if (c.g8(g_flags + flag::ROOM3C_LEAVE_PASS_IN_DRAWER)) {
-			placeAnim(c, {0x19C, 0x126}, 0x9, 0xBB45EA, 0x0);
+			placeAnim(c, {0x19C, 0x126}, 0x9, resource(1, 2273130), 0x0);
 		} else {
-			placeAnim(c, {0x19C, 0x126}, 0x9, 0xBB4B73, 0x0);
+			placeAnim(c, {0x19C, 0x126}, 0x9, resource(1, 2274547), 0x0);
 		}
 	}
 	c.s8(g_flags + flag::ROOM3C_REACHED, 1);
@@ -6616,7 +6616,7 @@ void Room3CbObjects(Ctx &c) {
 void Room3EObjects(Ctx &c) {
 	constexpr int SEG = 15;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xA6).w(0x922A).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 916394), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -6630,25 +6630,25 @@ void Room3EObjects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 268316));
+							musicLoad(c, 0x2, RES_NONE);
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 268316));
+								musicLoad(c, 0x2, RES_NONE);
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 268316));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x6573)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 554227));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xE366)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1110758));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -6657,25 +6657,25 @@ void Room3EObjects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 268316));
+								musicLoad(c, 0x2, RES_NONE);
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 268316));
+									musicLoad(c, 0x2, RES_NONE);
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FF).w(0x89C)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 268316));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x6573)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 554227));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xE366)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1110758));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
@@ -6696,18 +6696,18 @@ void Room3EObjects(Ctx &c) {
 void Room18Objects(Ctx &c) {
 	constexpr int SEG = 15;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xB4).w(0x4BAF).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xB6).w(0x6B86).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xB6).w(0x43AA).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4E74)).w(0xB6).w(0x959F).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 1815855), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 1955078), 0x0);
+		spriteSetLoad(c, c.ds(0x4AFD), resource(1, 1944874), 0x0);
+		spriteSetLoad(c, c.ds(0x4E74), resource(1, 1965855), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R19_MARKET_SQUARE) {
 				objectInit(c, c.ds(0x3D21), {0x113, 0x14B}, 0x1451F, 0x22, 0x6, 0x4, 0x0, 0x0);
-				seqSetup1(c, {0x45, 0xCF}, 0x5614999, 0x6, 0x0, 0x1, {0xA2, 0x115}, 0x9, 0xB6123D, 0x0, 0x0, 0x0, 0x1);
+				seqSetup1(c, {0x45, 0xCF}, resource(9, 261913), 0x6, 0x0, 0x1, {0xA2, 0x115}, 0x9, resource(1, 1932221), 0x0, 0x0, 0x0, 0x1);
 				c.callFar(22, 0x02DC, Args().w(0x5).w(0x6).w(0x2).w(0x1).w(0x1).w(0x0)); // SeqAfterStates
-				placeAnim(c, {0xA2, 0x115}, 0x9, 0xB601CE, 0x0);
+				placeAnim(c, {0xA2, 0x115}, 0x9, resource(1, 1928014), 0x0);
 				c.s8(g_flags + flag::ROOM18_LANDED_BY_DRAGON_SEQ, 1);
 				c.s8(g_flags + flag::ROOM18_SUSI_WAITING_OUTSIDE, 1);
 			} else {
@@ -6731,25 +6731,25 @@ void Room18Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 39410));
+							musicLoad(c, 0x2, resource(5, 290861));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 39410));
+								musicLoad(c, 0x2, resource(5, 290861));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 39410));
+						musicLoad(c, 0x2, resource(5, 290861));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0x73)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 331763));
+					musicLoad(c, 0x2, resource(5, 576824));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x309).w(0x3856)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 935894));
+				musicLoad(c, 0x2, resource(5, 1162684));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -6758,25 +6758,25 @@ void Room18Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 39410));
+								musicLoad(c, 0x2, resource(5, 290861));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 39410));
+									musicLoad(c, 0x2, resource(5, 290861));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FB).w(0x8A72)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 39410));
+							musicLoad(c, 0x2, resource(5, 290861));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0x73)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 331763));
+						musicLoad(c, 0x2, resource(5, 576824));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x309).w(0x3856)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 935894));
+					musicLoad(c, 0x2, resource(5, 1162684));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
@@ -6802,7 +6802,7 @@ void Room18Objects(Ctx &c) {
 	c.s8(g_drawMode, 3);
 	c.callFar(22, 0x73B7, Args().p(c.ds(0x0B1C)).w(0x32)); // BuildShadeTable
 	if (!(c.g8(g_room) - c.g8(0xFC08))) {
-		placeAnim(c, {0xA2, 0x115}, 0x9, 0xB6123D, 0x0);
+		placeAnim(c, {0xA2, 0x115}, 0x9, resource(1, 1932221), 0x0);
 	}
 }
 
@@ -6812,9 +6812,9 @@ void Room20Objects(Ctx &c) {
 	uint8_t loc1 = 0; // [bp - 1]
 	loc1 = 0;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xC8).w(0xF8B9).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xC8).w(0xFBD8).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xC9).w(0xE4A).w(0x0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 3170873), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 3171672), 0x0);
+		spriteSetLoad(c, c.ds(0x4AFD), resource(1, 3176394), 0x0);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
@@ -6864,7 +6864,7 @@ void Room20Objects(Ctx &c) {
 						}
 					} else {
 						objectInit(c, c.ds(0x3D21), {0x1A0, 0x159}, 0x1451F, 0x77, 0x2, 0x4, 0x1, 0x0);
-						seqSetup1(c, {0x12, 0xEB}, 0x69F03E0, 0x6, 0x0, 0x1, {0xD1, 0xFE}, 0x3, 0xB717C7, 0x0, 0x0, 0x0, 0x1);
+						seqSetup1(c, {0x12, 0xEB}, resource(11, 1084512), 0x6, 0x0, 0x1, {0xD1, 0xFE}, 0x3, resource(1, 1999175), 0x0, 0x0, 0x0, 0x1);
 						c.callFar(22, 0x018C, Args().w(0x11B).w(0x166).w(0x77).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqHeroExit
 						c.s8(g_flags + flag::ARRIVED_IN_SEKAMIDOOR_WITH_MAOMI, 1);
 						loc1 = 1;
@@ -6904,25 +6904,25 @@ void Room20Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 92671));
+							musicLoad(c, 0x2, RES_NONE);
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 92671));
+								musicLoad(c, 0x2, RES_NONE);
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 92671));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0xCC90)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 384016));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30C).w(0x5F02)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1142402));
+				musicLoad(c, 0x2, RES_NONE);
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -6931,25 +6931,25 @@ void Room20Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 92671));
+								musicLoad(c, 0x2, RES_NONE);
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 92671));
+									musicLoad(c, 0x2, RES_NONE);
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FC).w(0x5A7F)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 92671));
+							musicLoad(c, 0x2, RES_NONE);
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x300).w(0xCC90)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 384016));
+						musicLoad(c, 0x2, RES_NONE);
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30C).w(0x5F02)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x5F5).w(0xE0FF)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1142402));
+					musicLoad(c, 0x2, RES_NONE);
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
@@ -6986,16 +6986,16 @@ void Room20Objects(Ctx &c) {
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	if (c.g8(g_flags + flag::ARRIVED_IN_SEKAMIDOOR_WITH_MAOMI)) {
 		if (!loc1) {
-			placeAnim(c, {0xD1, 0xFE}, 0x3, 0xB717C7, 0x0);
+			placeAnim(c, {0xD1, 0xFE}, 0x3, resource(1, 1999175), 0x0);
 		}
 	}
 	if (c.g8(g_flags + flag::GUSMAR_PRESENT)) {
-		placeAnim(c, {0x147, 0xFA}, 0x3, 0xB70C97, 0x0);
+		placeAnim(c, {0x147, 0xFA}, 0x3, resource(1, 1996311), 0x0);
 	}
 	if (c.g8(g_flags + flag::ROOM20_STONE_BLOCKS_RAISED)) {
-		placeAnim(c, {0x115, 0x113}, 0x9, 0xCB6621, 0x0);
-		placeAnim(c, {0x41, 0x128}, 0x9, 0xCB6C4A, 0x0);
-		placeAnim(c, {0x1E3, 0x127}, 0x9, 0xCB75A2, 0x0);
+		placeAnim(c, {0x115, 0x113}, 0x9, resource(1, 3329953), 0x0);
+		placeAnim(c, {0x41, 0x128}, 0x9, resource(1, 3331530), 0x0);
+		placeAnim(c, {0x1E3, 0x127}, 0x9, resource(1, 3333922), 0x0);
 	}
 	if (c.g8(g_flags + flag::ROOM20_STONE_BLOCKS_RAISED)) {
 		c.callFar(5, 0x20CE, Args().w(0x858).w(0xEA90)); // LoadMask
@@ -7018,20 +7018,20 @@ void Room20Objects(Ctx &c) {
 void Room24Objects(Ctx &c) {
 	constexpr int SEG = 16;
 	if (c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x440F)).w(0xAF).w(0x8228).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4786)).w(0xB1).w(0x3B78).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4AFD)).w(0xB1).w(0x4E28).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x4E74)).w(0xB1).w(0x5E83).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x51EB)).w(0xB2).w(0x31A8).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x5562)).w(0xB7).w(0xED1F).w(0x0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x5562)).w(0xB8).w(0x95FE).w(0x9)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x440F), resource(1, 1502120), 0x0);
+		spriteSetLoad(c, c.ds(0x4786), resource(1, 1615096), 0x0);
+		spriteSetLoad(c, c.ds(0x4AFD), resource(1, 1619880), 0x0);
+		spriteSetLoad(c, c.ds(0x4E74), resource(1, 1624067), 0x0);
+		spriteSetLoad(c, c.ds(0x51EB), resource(1, 1678120), 0x0);
+		spriteSetLoad(c, c.ds(0x5562), resource(1, 2053791), 0x0);
+		spriteSetLoad(c, c.ds(0x5562), resource(1, 2097022), 0x9);
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
 			if (c.g8(g_prevRoom) != room::R23_GROCERY_STREET) {
 				objectInit(c, c.ds(0x3D21), {0x18F, 0x116}, 0x1451F, 0x22, 0x4, 0x4, 0x0, 0x0);
-				placeAnim(c, {0x11E, 0xE0}, 0x9, 0xB57B1D, 0x0);
-				seqSetup1(c, {0xFC, 0xC2}, 0x55E6DDF, 0x6, 0x0, 0x1, {0x11E, 0xE0}, 0x9, 0xB58B8C, 0x0, 0x0, 0x0, 0x1);
+				placeAnim(c, {0x11E, 0xE0}, 0x9, resource(1, 1893533), 0x0);
+				seqSetup1(c, {0xFC, 0xC2}, resource(9, 74591), 0x6, 0x0, 0x1, {0x11E, 0xE0}, 0x9, resource(1, 1897740), 0x0, 0x0, 0x0, 0x1);
 				c.callFar(22, 0x02DC, Args().w(0x9).w(0x2).w(0x0).w(0x1).w(0x0).w(0x0)); // SeqAfterStates
 				c.s8(g_flags + flag::ROOM24_LANDED_BY_DRAGON_SEQ, 1);
 				c.s8(g_flags + flag::ROOM24_ARRIVED_BY_DRAGON, 1);
@@ -7062,25 +7062,25 @@ void Room24Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 255023));
+							musicLoad(c, 0x2, resource(5, 290861));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 255023));
+								musicLoad(c, 0x2, resource(5, 290861));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 255023));
+						musicLoad(c, 0x2, resource(5, 290861));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x31B6)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 540982));
+					musicLoad(c, 0x2, resource(5, 576824));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xA048)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 1093576));
+				musicLoad(c, 0x2, resource(5, 1162684));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -7089,32 +7089,32 @@ void Room24Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 255023));
+								musicLoad(c, 0x2, resource(5, 290861));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 255023));
+									musicLoad(c, 0x2, resource(5, 290861));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0xD4AF)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FF).w(0x60AD)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 255023));
+							musicLoad(c, 0x2, resource(5, 290861));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x303).w(0x31B6)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x303).w(0xBDB8)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 540982));
+						musicLoad(c, 0x2, resource(5, 576824));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x30B).w(0xA048)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x30C).w(0xAE3C)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 1093576));
+					musicLoad(c, 0x2, resource(5, 1162684));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x30D).w(0x3FA2).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x2).w(0x316).w(0xAF78).w(0x2B67)); // SampleLoad
-		c.callFar(23, 0x2527, Args().w(0x3).w(0x316).w(0xC9D9).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1199906), 0x2B67);
+		sampleLoad(c, 0x2, resource(5, 1818360), 0x2B67);
+		sampleLoad(c, 0x3, resource(5, 1825113), 0x2B67);
 	}
 	defineHotspot(c, {}, codeStr(c, SEG, 0x37E4), 0x12, 0x1, {0x0, 0x32, 0xBD, 0x101}, 0x1, {0x48, 0x140}, 0x55); // "Dorf"
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x37E9), 0x13, 0x2, {0x0, 0x3C, 0x27F, 0x99}, 0x1, {0x19C, 0x123}, 0x77); // "Berge"
@@ -7144,11 +7144,11 @@ void Room24Objects(Ctx &c) {
 		}
 	}
 	if (!c.g8(g_flags + flag::ROOM24_GLOVE_PRESENT)) {
-		placeAnim(c, {0x78, 0x132}, 0x9, 0xB232BC, 0x17);
+		placeAnim(c, {0x78, 0x132}, 0x9, resource(1, 1678396), 0x17);
 	}
 	if (!(c.g8(g_room) - c.g8(0xFC08))) {
 		if (c.g8(g_flags + flag::SUSI_JOINED_HERO)) {
-			placeAnim(c, {0x11E, 0xE0}, 0x9, 0xB58B8C, 0x0);
+			placeAnim(c, {0x11E, 0xE0}, 0x9, resource(1, 1897740), 0x0);
 		}
 	}
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
@@ -7166,21 +7166,21 @@ void Room33Objects(Ctx &c) {
 			if (c.g8(g_prevRoom) == room::R32_DESERT_RUIN) {
 				objectInit(c, c.ds(0x3D21), {0x11B, 0x183}, 0x1451F, 0x22, 0x4, 0x4, 0x0, 0x0);
 				c.s8(g_hero + 2, 255);
-				placeAnim(c, {0x76, 0x122}, 0x9, 0xBC1BE8, 0x0);
-				seqSetup1(c, {0x3C, 0xE8}, 0x5882ED6, 0x6, 0x0, 0x1, {0x76, 0x122}, 0x9, 0xBC3F46, 0x0, 0x0, 0x0, 0x1);
+				placeAnim(c, {0x76, 0x122}, 0x9, resource(1, 2327912), 0x0);
+				seqSetup1(c, {0x3C, 0xE8}, resource(9, 2810966), 0x6, 0x0, 0x1, {0x76, 0x122}, 0x9, resource(1, 2336966), 0x0, 0x0, 0x0, 0x1);
 			} else {
 				if (c.g8(g_prevRoom) != 99) {
 					if (c.g8(g_prevRoom) != room::R34_TEMPLE_INTERIOR) {
 						objectInit(c, c.ds(0x3D21), {0x1, 0x170}, 0x1451F, 0x11, 0x4, 0x4, 0x1, 0x0);
 					} else {
 						objectInit(c, c.ds(0x3D21), {0x121, 0x168}, 0x1451F, 0x44, 0x4, 0x4, 0x0, 0x0);
-						seqSetup1(c, {0x104, 0xA3}, 0x56C424F, 0x6, 0x0, 0x1, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
+						seqSetup1(c, {0x104, 0xA3}, resource(9, 980943), 0x6, 0x0, 0x1, {0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, 0x1);
 					}
 				} else {
 					objectInit(c, c.ds(0x3D21), {0x11B, 0x183}, 0x1451F, 0x22, 0x4, 0x4, 0x0, 0x0);
 					c.s8(g_hero + 2, 255);
-					placeAnim(c, {0x76, 0x122}, 0x9, 0xBC1BE8, 0x0);
-					seqSetup1(c, {0x3C, 0xE8}, 0x5882ED6, 0x6, 0x0, 0x1, {0x76, 0x122}, 0x9, 0xBC3F46, 0x0, 0x0, 0x0, 0x1);
+					placeAnim(c, {0x76, 0x122}, 0x9, resource(1, 2327912), 0x0);
+					seqSetup1(c, {0x3C, 0xE8}, resource(9, 2810966), 0x6, 0x0, 0x1, {0x76, 0x122}, 0x9, resource(1, 2336966), 0x0, 0x0, 0x0, 0x1);
 				}
 			}
 		}
@@ -7192,25 +7192,25 @@ void Room33Objects(Ctx &c) {
 				if (c.g8(g_musicType) != 3) {
 					if (c.g8(g_musicType) != 5) {
 						if (c.g8(g_musicType) == 2) {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 227148));
+							musicLoad(c, 0x2, resource(5, 74475));
 						} else {
 							if (c.g8(g_musicType) == 4) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 227148));
+								musicLoad(c, 0x2, resource(5, 74475));
 							}
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 227148));
+						musicLoad(c, 0x2, resource(5, 74475));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xC4B5)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x300).w(0x88FB)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 513077));
+					musicLoad(c, 0x2, resource(5, 366715));
 				}
 			} else {
-				c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-				c.callFar(23, 0x1AE2, Args().w(0x2).w(0x309).w(0xE714)); // MusicLoad
+				musicLoad(c, 0x1, resource(5, 895732));
+				musicLoad(c, 0x2, resource(5, 980628));
 			}
 			c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 		} else {
@@ -7219,30 +7219,30 @@ void Room33Objects(Ctx &c) {
 					if (c.g8(g_musicType) != 3) {
 						if (c.g8(g_musicType) != 5) {
 							if (c.g8(g_musicType) == 2) {
-								c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-								c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+								musicLoad(c, 0x1, resource(5, 227148));
+								musicLoad(c, 0x2, resource(5, 74475));
 							} else {
 								if (c.g8(g_musicType) == 4) {
-									c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-									c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+									musicLoad(c, 0x1, resource(5, 227148));
+									musicLoad(c, 0x2, resource(5, 74475));
 								}
 							}
 						} else {
-							c.callFar(23, 0x1AE2, Args().w(0x1).w(0x2FE).w(0x67CC)); // MusicLoad
-							c.callFar(23, 0x1AE2, Args().w(0x2).w(0x2FC).w(0x136B)); // MusicLoad
+							musicLoad(c, 0x1, resource(5, 227148));
+							musicLoad(c, 0x2, resource(5, 74475));
 						}
 					} else {
-						c.callFar(23, 0x1AE2, Args().w(0x1).w(0x302).w(0xC4B5)); // MusicLoad
-						c.callFar(23, 0x1AE2, Args().w(0x2).w(0x300).w(0x88FB)); // MusicLoad
+						musicLoad(c, 0x1, resource(5, 513077));
+						musicLoad(c, 0x2, resource(5, 366715));
 					}
 				} else {
-					c.callFar(23, 0x1AE2, Args().w(0x1).w(0x308).w(0x9B74)); // MusicLoad
-					c.callFar(23, 0x1AE2, Args().w(0x2).w(0x309).w(0xE714)); // MusicLoad
+					musicLoad(c, 0x1, resource(5, 895732));
+					musicLoad(c, 0x2, resource(5, 980628));
 				}
 				c.callFar(23, 0x1D97, Args().w(0x1).w(0x1)); // MusicPlay
 			}
 		}
-		c.callFar(23, 0x2527, Args().w(0x1).w(0x316).w(0x81B3).w(0x2B67)); // SampleLoad
+		sampleLoad(c, 0x1, resource(5, 1806643), 0x2B67);
 	}
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x3C14), 0x12, 0x1, {0x2E, 0x107, 0xDD, 0x153}, 0x1, {0x80, 0x176}, 0x77); // "Wüste"
 	defineHotspot(c, {{verb::EXAMINE, 0x0}}, codeStr(c, SEG, 0x3C1A), 0x13, 0x1, {0x15B, 0x45, 0x265, 0xD2}, 0x1, {0x125, 0x169}, 0xFF88); // "Tempel"
@@ -7254,10 +7254,10 @@ void Room33Objects(Ctx &c) {
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 0);
 	if (c.g8(g_prevRoom) == room::R34_TEMPLE_INTERIOR) {
-		placeAnim(c, {0x76, 0x122}, 0x9, 0xBC3F46, 0x0);
+		placeAnim(c, {0x76, 0x122}, 0x9, resource(1, 2336966), 0x0);
 	} else {
 		if (!(c.g8(g_room) - c.g8(0xFC08))) {
-			placeAnim(c, {0x76, 0x122}, 0x9, 0xBC3F46, 0x0);
+			placeAnim(c, {0x76, 0x122}, 0x9, resource(1, 2336966), 0x0);
 		}
 	}
 	if (!c.g8(g_flags + flag::ROOM2B_GEM_TAKEN_FROM_STATUE_EYE)) {

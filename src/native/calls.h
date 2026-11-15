@@ -12,6 +12,13 @@
 #include <initializer_list>
 
 namespace native {
+
+// A resource reference: file number * 10000000 + offset in HW.00<file> (the
+// loaders split it with div/mod 10000000)
+constexpr uint32_t resource(uint32_t file, uint32_t offset) { return file * 10000000u + offset; }
+// "no resource" (MusicLoad: keep the current music)
+constexpr uint32_t RES_NONE = 99999999u;
+
 namespace call {
 
 // a verb of a hotspot's popup menu and its argument (verb record, see
@@ -110,6 +117,21 @@ inline void placeAnim(Ctx &c, call::Point at, uint16_t depth, uint32_t sprites, 
 inline void placeBackgroundObject(Ctx &c, uint16_t frame, call::Point at, uint16_t depth, uint32_t sprites,
                                   uint16_t hotspot) {
 	c.callFar(22, 0x9482, Args().w(frame).w(at.x).w(at.y).w(depth).d(sprites).w(hotspot));
+}
+
+// MusicLoad(slot; song: resource)   (23:1AE2)
+inline void musicLoad(Ctx &c, uint16_t slot, uint32_t song) {
+	c.callFar(23, 0x1AE2, Args().w(slot).d(song));
+}
+
+// SampleLoad(slot; sample: resource; rate)   (23:2527)
+inline void sampleLoad(Ctx &c, uint16_t slot, uint32_t sample, uint16_t rate) {
+	c.callFar(23, 0x2527, Args().w(slot).d(sample).w(rate));
+}
+
+// SpriteSetLoad(var obj; sprites: resource; first)   (24:401D)
+inline void spriteSetLoad(Ctx &c, Ptr obj, uint32_t sprites, uint16_t first) {
+	c.callFar(24, 0x401D, Args().p(obj).d(sprites).w(first));
 }
 
 } // namespace native
