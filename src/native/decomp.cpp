@@ -26059,16 +26059,16 @@ void ObjectSetRandomAnim(Ctx &c) {
 
 // procedure ObjectSetFrameSequence   (24:4CD5), derived by tools/decomp.py
 void ObjectSetFrameSequence(Ctx &c) {
-	c.s8(0xE53A, c.argB(30));
-	c.s8(0xE53B, c.argB(28));
-	c.s8(0xE53C, c.argB(26));
-	c.s8(0xE53D, c.argB(24));
-	c.s8(0xE53E, c.argB(22));
-	c.s8(0xE53F, c.argB(20));
-	c.s8(0xE540, c.argB(18));
-	c.s8(0xE541, c.argB(16));
-	c.s8(0xE542, c.argB(14));
-	c.s8(0xE543, c.argB(12));
+	c.s8(g_frameSequence, c.argB(30));
+	c.s8(g_frameSequence + 1, c.argB(28));
+	c.s8(g_frameSequence + 2, c.argB(26));
+	c.s8(g_frameSequence + 3, c.argB(24));
+	c.s8(g_frameSequence + 4, c.argB(22));
+	c.s8(g_frameSequence + 5, c.argB(20));
+	c.s8(g_frameSequence + 6, c.argB(18));
+	c.s8(g_frameSequence + 7, c.argB(16));
+	c.s8(g_frameSequence + 8, c.argB(14));
+	c.s8(g_frameSequence + 9, c.argB(12));
 	c.wb(P(c.argW(10), c.argW(8)), 3, 0xF);
 	c.ww(P(c.argW(10), c.argW(8)), 0x34E, c.argB(6));
 	c.wb(P(c.argW(10), c.argW(8)), 0x340, 1);
