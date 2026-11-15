@@ -78,7 +78,7 @@ def catalogue_names(text):
     # story flags by the names of tools/flags.txt
     import gen_flags
     fl = {off: name for off, name, _ in gen_flags.load()}
-    text = item_names(text)
+    text = room_names(item_names(text))
     return re.sub(r'\bg_flags \+ (0x[0-9A-Fa-f]+|\d+)(?=[,)])',
                   lambda m: 'g_flags + flag::' + fl[int(m.group(1), 0)] if int(m.group(1), 0) in fl
                   else m.group(0), text)
@@ -132,6 +132,19 @@ def item_names(text):
     return re.sub(r'(g_dlgChosenItem\) [!=]= )(0x[0-9A-Fa-f]+|\d+)\b',
                   lambda m: m.group(1) + 'item::' + it[int(m.group(2), 0)] if int(m.group(2), 0) in it
                   else m.group(0), text)
+
+
+
+def room_names(text):
+    """constant room numbers -> room:: names of tools/rooms.txt: assignments to
+    and (in)equality tests of g_room and g_prevRoom"""
+    import gen_rooms
+    rm = {off: name for off, name, _ in gen_rooms.load()}
+
+    def sub(m):
+        v = int(m.group(2), 0)
+        return m.group(1) + 'room::' + rm[v] if v in rm else m.group(0)
+    return re.sub(r'(\bg_(?:room|prevRoom)(?:, |\) [!=]= ))(0x[0-9A-Fa-f]+|\d+)\b(?![.\w])', sub, text)
 
 
 def addr_of(tok):

@@ -5,6 +5,7 @@
 #include "globals.h"
 #include "items.h"
 #include "native.h"
+#include "rooms.h"
 
 #include <initializer_list>
 
@@ -92,7 +93,7 @@ void Room20aObjects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) == 32) {
+			if (c.g8(g_prevRoom) == room::R20_SEKAMIDOOR) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xAB).w(0x165).w(0x1).w(0x451F).w(0x55).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				c.callFar(22, 0x0003, Args().w(0x7C).w(0xA8).w(0x6D5).w(0x7533).w(0x7).w(0x0).w(0x1).w(0x9C).w(0xE4).w(0x9).w(0xCB).w(0xAD6F).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 				c.callFar(22, 0x018C, Args().w(0x0).w(0x0).w(0x0).w(0xB1).w(0x164).w(0x77).w(0x1)); // SeqHeroExit
@@ -190,7 +191,7 @@ void Room3DObjects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 22) {
+			if (c.g8(g_prevRoom) != room::R16_BARRACKS_YARD) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x27F).w(0x14D).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				c.callFar(22, 0x737B, Args().w(0x25A).w(0x14D).w(0x55)); // SetHeroEntryWalk
 			} else {
@@ -246,7 +247,7 @@ void Room0AbObjects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 26) {
+			if (c.g8(g_prevRoom) != room::R1A_WAHRINGEN_GATE) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x52).w(0x129).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x52).w(0x131).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -2434,7 +2435,7 @@ void DialogEvents1(Ctx &c) {
 											c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x3C9).w(0x585B).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
 											c.callFar(22, 0x01DA, Args().w(0x4).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SetObjectStates
 											c.s8(g_leaveRoom, 1);
-											c.s8(g_room, 22);
+											c.s8(g_room, room::R16_BARRACKS_YARD);
 											c.s8(g_flags + flag::ESCAPED_WITH_HELLAMI, 1);
 											c.s8(g_flags + flag::ESCAPED_WITH_HELLAMI_2, 1);
 											c.s8(g_flags + flag::ROOM16_ESCAPE_SEQ_PENDING, 1);
@@ -3996,7 +3997,7 @@ void DialogEvents1(Ctx &c) {
 																														if (c.argB(4) == 1) {
 																															c.s8(g_leaveRoom, 1);
 																															c.s8(g_flags + flag::ROOM22_ESCAPE_CUTSCENE_PENDING, 1);
-																															c.s8(g_room, 34);
+																															c.s8(g_room, room::R22_MAN_AT_TABLE);
 																														}
 																													}
 																												} else {
@@ -4015,12 +4016,12 @@ void DialogEvents1(Ctx &c) {
 																					if (c.argB(4) != 1) {
 																						if (c.argB(4) == 2) {
 																							c.s8(g_leaveRoom, 1);
-																							c.s8(g_room, 23);
+																							c.s8(g_room, room::R17_SOLDIERS_DEPARTURE);
 																							c.s8(g_flags + flag::ROOM17_ARRESTED_SCENE_PENDING, 1);
 																						}
 																					} else {
 																						c.s8(g_leaveRoom, 1);
-																						c.s8(g_room, 13);
+																						c.s8(g_room, room::R0D_CELL_102);
 																						c.s8(g_flags + flag::HERO_ARRESTED_PENDING_CELL, 1);
 																						c.s8(g_chapter, 6);
 																					}
@@ -4075,7 +4076,7 @@ void DialogEvents1(Ctx &c) {
 								} else {
 									if (c.argB(4) == 1) {
 										c.s8(g_leaveRoom, 1);
-										c.s8(g_room, 13);
+										c.s8(g_room, room::R0D_CELL_102);
 										c.s8(g_flags + flag::HERO_ARRESTED_PENDING_CELL, 1);
 										c.s8(g_chapter, 5);
 									}
@@ -4086,7 +4087,7 @@ void DialogEvents1(Ctx &c) {
 									c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x3CF).w(0x7C6E).w(0x0).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 									c.callFar(22, 0x01DA, Args().w(c.g8(g_dialogNpcObj)).w(0x8).w(0x9).w(0x1).w(0x1).w(0x1).w(0x1).w(0x1).w(0x1)); // SetObjectStates
 									c.s8(g_leaveRoom, 1);
-									c.s8(g_room, 27);
+									c.s8(g_room, room::R1B_MOUNTAIN_LAKE);
 									c.s8(g_flags + flag::ROOM1B_ARRIVAL_SEQ_PENDING, 1);
 									c.s8(g_flags + flag::ROOM17_ARRESTED_SCENE_PENDING, 0);
 								}
@@ -4149,7 +4150,7 @@ void DialogEvents2(Ctx &c) {
 										}
 									} else {
 										c.s8(g_leaveRoom, 1);
-										c.s8(g_room, 7);
+										c.s8(g_room, room::R07_GUARD_HUT_PLATFORM);
 										c.s8(g_flags + flag::DRAKKEN_OFFICER_SENT_HERO_AWAY, 1);
 										c.s8(g_flags + flag::DRAGON_AT_PLATFORM, 1);
 										c.s8(g_flags + flag::DRAKKEN_OFFICER_DIALOG_ENDED, 1);
@@ -4165,7 +4166,7 @@ void DialogEvents2(Ctx &c) {
 						}
 					} else {
 						c.s8(g_leaveRoom, 1);
-						c.s8(g_room, 7);
+						c.s8(g_room, room::R07_GUARD_HUT_PLATFORM);
 						c.s8(g_flags + flag::DRAKKEN_OFFICER_SENT_HERO_AWAY, 1);
 						c.s8(g_flags + flag::DRAGON_AT_PLATFORM, 1);
 						c.s8(g_flags + flag::DRAKKEN_OFFICER_DIALOG_ENDED, 1);
@@ -4299,13 +4300,13 @@ void DialogEvents2(Ctx &c) {
 																	c.s8(g_flags + flag::HELLAMI_SYMPATHY_COUNT, (uint8_t)(c.g8(g_flags + flag::HELLAMI_SYMPATHY_COUNT) + 1));
 																	c.s8(g_chapter, 9);
 																	c.s8(g_leaveRoom, 1);
-																	c.s8(g_room, 10);
+																	c.s8(g_room, room::R0A_GUARD_CAPTAIN);
 																}
 															} else {
 																c.s8(g_flags + flag::HELLAMI_DIALOG_FINISHED, 1);
 																c.s8(g_leaveRoom, 1);
 																c.s8(g_chapter, 9);
-																c.s8(g_room, 10);
+																c.s8(g_room, room::R0A_GUARD_CAPTAIN);
 															}
 														}
 													}
@@ -4508,7 +4509,7 @@ void DialogEvents2(Ctx &c) {
 										c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x3A5).w(0xC61E).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
 										c.callFar(22, 0x01DA, Args().w(0x4).w(0x5).w(0x0).w(0x1).w(0x1).w(0x0).w(0x1).w(0x1).w(0x0)); // SetObjectStates
 										c.s8(g_leaveRoom, 1);
-										c.s8(g_room, 12);
+										c.s8(g_room, room::R0C_CELL_101);
 									}
 								} else {
 									if (c.argB(6) == 12) {
@@ -4604,7 +4605,7 @@ void DialogEvents2(Ctx &c) {
 																}
 																c.s8(g_flags + flag::PROMISED_REBELS_RIOT_AT_KOMMANDANTUR, 0);
 																c.s8(g_leaveRoom, 1);
-																c.s8(g_room, 25);
+																c.s8(g_room, room::R19_MARKET_SQUARE);
 																c.s8(g_chapter, 13);
 															} else {
 																if (c.argB(4) != 6) {
@@ -4612,7 +4613,7 @@ void DialogEvents2(Ctx &c) {
 																		if (c.argB(4) != 9) {
 																			if (c.argB(4) == 10) {
 																				c.s8(g_leaveRoom, 1);
-																				c.s8(g_room, 13);
+																				c.s8(g_room, room::R0D_CELL_102);
 																				c.s8(g_flags + flag::HERO_ARRESTED_PENDING_CELL, 1);
 																				c.s8(g_chapter, 2);
 																			}
@@ -4685,7 +4686,7 @@ void DialogEvents2(Ctx &c) {
 													c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x578).w(0x3CF4).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
 													c.callFar(22, 0x018C, Args().w(0x52).w(0x131).w(0x77).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqHeroExit
 													c.s8(g_leaveRoom, 1);
-													c.s8(g_room, 26);
+													c.s8(g_room, room::R1A_WAHRINGEN_GATE);
 												}
 											} else {
 												c.s8(g_flags + flag::TALKED_TO_WACHLEITER, 1);
@@ -4717,7 +4718,7 @@ void DialogEvents2(Ctx &c) {
 																			if (c.argB(4) == 7) {
 																				c.callFar(22, 0x0003, Args().w(0x156).w(0xBE).w(0x57F).w(0xE609).w(0x6).w(0x0).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 																				c.s8(g_leaveRoom, 1);
-																				c.s8(g_room, 22);
+																				c.s8(g_room, room::R16_BARRACKS_YARD);
 																				c.s8(g_flags + flag::ROOM1A_GUARD_NOT_YET_PASSED, 0);
 																			}
 																		} else {
@@ -4805,11 +4806,11 @@ void DialogEvents2(Ctx &c) {
 																		}
 																	} else {
 																		c.s8(g_leaveRoom, 1);
-																		c.s8(g_room, 26);
+																		c.s8(g_room, room::R1A_WAHRINGEN_GATE);
 																	}
 																} else {
 																	c.s8(g_leaveRoom, 1);
-																	c.s8(g_room, 13);
+																	c.s8(g_room, room::R0D_CELL_102);
 																	c.s8(g_flags + flag::HERO_ARRESTED_PENDING_CELL, 1);
 																	c.s8(g_chapter, 3);
 																	c.callFar(22, 0x9AD0, Args()); // InventoryRemoveColoredKeys
@@ -5042,7 +5043,7 @@ void DialogEvents2(Ctx &c) {
 																			}
 																		} else {
 																			c.s8(g_leaveRoom, 1);
-																			c.s8(g_room, 13);
+																			c.s8(g_room, room::R0D_CELL_102);
 																			c.s8(g_flags + flag::HERO_ARRESTED_PENDING_CELL, 1);
 																			c.s8(g_chapter, 5);
 																		}
@@ -5071,7 +5072,7 @@ void DialogEvents2(Ctx &c) {
 			if (c.argB(4) == 1) {
 				c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x399).w(0x87A5).w(0x0).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 62);
+				c.s8(g_room, room::R3E_SHIP_HOLD);
 			}
 		}
 	} else {
@@ -5257,7 +5258,7 @@ void DialogEvents3(Ctx &c) {
 							c.callFar(22, 0x0003, Args().w(0x71).w(0x77).w(0x582).w(0xD676).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
 							c.s8(g_leaveRoom, 1);
 							c.s8(g_chapter, 11);
-							c.s8(g_room, 41);
+							c.s8(g_room, room::R29_JUNGLE_PLATEAU);
 							c.s8(g_flags + flag::SUSI_JOINED_HERO, 1);
 						}
 					} else {
@@ -5590,7 +5591,7 @@ void DialogEvents3(Ctx &c) {
 												if (c.argB(4) != 5) {
 													if (c.argB(4) == 6) {
 														c.s8(g_leaveRoom, 1);
-														c.s8(g_room, 34);
+														c.s8(g_room, room::R22_MAN_AT_TABLE);
 														c.s8(g_flags + flag::ROOM22_MIRROR_CUTSCENE_PENDING, 1);
 														if ((int16_t)c.g16(g_flags + flag::MAOMI_DLG_MOOD_SCORE_W) < 26) {
 															if ((int16_t)c.g16(g_flags + flag::MAOMI_DLG_MOOD_SCORE_W) < 16) {
@@ -5719,7 +5720,7 @@ void DialogEvents3(Ctx &c) {
 																}
 															} else {
 																c.s8(g_leaveRoom, 1);
-																c.s8(g_room, 13);
+																c.s8(g_room, room::R0D_CELL_102);
 																c.s8(g_flags + flag::HERO_ARRESTED_PENDING_CELL, 1);
 																c.s8(g_chapter, 6);
 															}
@@ -5742,7 +5743,7 @@ void DialogEvents3(Ctx &c) {
 												}
 											} else {
 												c.s8(g_leaveRoom, 1);
-												c.s8(g_room, 13);
+												c.s8(g_room, room::R0D_CELL_102);
 												c.s8(g_flags + flag::HERO_ARRESTED_PENDING_CELL, 1);
 												c.s8(g_chapter, 6);
 											}
@@ -6325,7 +6326,7 @@ void DialogEvents3(Ctx &c) {
 																																		} else {
 																																			c.callFar(22, 0x0003, Args().w(0x144).w(0x78).w(0x578).w(0x3CFD).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
 																																			c.s8(g_leaveRoom, 1);
-																																			c.s8(g_room, 13);
+																																			c.s8(g_room, room::R0D_CELL_102);
 																																			c.s8(g_flags + flag::HERO_ARRESTED_PENDING_CELL, 1);
 																																			c.s8(g_chapter, 6);
 																																		}
@@ -6703,7 +6704,7 @@ void DialogEvents3(Ctx &c) {
 												c.s8(g_flags + flag::CRYSTAL_DELIVERED_TO_CAL, 1);
 												c.s8(g_chapter, 7);
 												c.s8(g_leaveRoom, 1);
-												c.s8(g_room, 32);
+												c.s8(g_room, room::R20_SEKAMIDOOR);
 											}
 										} else {
 											c.callFar(22, 0x0003, Args().w(0x23).w(0xC8).w(0x6D2).w(0x565).w(0x7).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
@@ -6969,7 +6970,7 @@ void Room3AAction(Ctx &c) {
 			}
 		} else {
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 57);
+			c.s8(g_room, room::R39_PYRAMID_PORTAL);
 		}
 	} else {
 		if (c.g16(g_verb) == 1) {
@@ -7298,7 +7299,7 @@ void Room28bAction(Ctx &c) {
 			if (c.g16(g_action) == 18) {
 				c.callFar(22, 0x0003, Args().w(0x55).w(0x92).w(0x429).w(0xD1E9).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 39);
+				c.s8(g_room, room::R27_CAVE_BUSH);
 			}
 		} else {
 			if (c.g8(g_flags + flag::ROOM28_DRAGON_LOOK_INIT_PENDING)) {

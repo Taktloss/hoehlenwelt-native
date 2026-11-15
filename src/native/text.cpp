@@ -11,6 +11,7 @@
 //   word [0xD963 + slot*3]  size of the text sprite, byte [+2] object number
 #include "globals.h"
 #include "native.h"
+#include "rooms.h"
 
 namespace native {
 namespace {
@@ -280,7 +281,7 @@ void ShowSayText(Ctx &c) {
 		if (i == 1) {
 			uint16_t above = (uint16_t)((k - 1) * 15);
 			uint16_t heroY = c.g16(g_heroY);
-			if (c.g8(g_room) == 5) { // g_room
+			if (c.g8(g_room) == room::R05_CAVE_OVERVIEW) { // g_room
 				c.ww(o, 0x348, (uint16_t)(heroY - 0x36 - above));
 			} else {
 				uint16_t y = (uint16_t)(heroY - 0xA4 - above);

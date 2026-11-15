@@ -7,6 +7,7 @@
 #include "globals.h"
 #include "items.h"
 #include "native.h"
+#include "rooms.h"
 
 #include <initializer_list>
 
@@ -35,8 +36,8 @@ void Room02Objects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 1) {
-				if (c.g8(g_prevRoom) != 3) {
+			if (c.g8(g_prevRoom) != room::R01_SPACESHIP_COCKPIT) {
+				if (c.g8(g_prevRoom) != room::R03_CARGO_HOLD) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x18E).w(0x12E).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1DE).w(0x125).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -285,7 +286,7 @@ void Room04Objects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 2) {
+			if (c.g8(g_prevRoom) != room::R02_LANDING_SITE) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x3F).w(0xA3).w(0x1).w(0x451F).w(0x44).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x3F).w(0xA3).w(0x1).w(0x451F).w(0x44).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -485,8 +486,8 @@ void Room07Objects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 8) {
-				if (c.g8(g_prevRoom) != 6) {
+			if (c.g8(g_prevRoom) != room::R08_COMMANDER_OFFICE) {
+				if (c.g8(g_prevRoom) != room::R06_AIRLOCK) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x27F).w(0x168).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					c.callFar(22, 0x737B, Args().w(0x130).w(0x14B).w(0x33)); // SetHeroEntryWalk
 					say({0x26A6}); // "Wau ! Das sind ja vielleicht Höhlen...!"
@@ -776,7 +777,7 @@ void Room0AObjects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 62) {
+			if (c.g8(g_prevRoom) != room::R3E_SHIP_HOLD) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xD1).w(0x148).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xD1).w(0x148).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -837,11 +838,11 @@ void Room0BObjects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 12) {
-				if (c.g8(g_prevRoom) != 13) {
-					if (c.g8(g_prevRoom) != 14) {
-						if (c.g8(g_prevRoom) != 15) {
-							if (c.g8(g_prevRoom) != 60) {
+			if (c.g8(g_prevRoom) != room::R0C_CELL_101) {
+				if (c.g8(g_prevRoom) != room::R0D_CELL_102) {
+					if (c.g8(g_prevRoom) != room::R0E_CELL_103) {
+						if (c.g8(g_prevRoom) != room::R0F_PRISON_CORRIDOR_GUARD) {
+							if (c.g8(g_prevRoom) != room::R3C_NOTICE_BOARD) {
 								c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x192).w(0x124).w(0x1).w(0x451F).w(0x55).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 							} else {
 								c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13F).w(0x133).w(0x1).w(0x451F).w(0x77).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -990,8 +991,8 @@ void Room0CObjects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 11) {
-				if (c.g8(g_prevRoom) != 21) {
+			if (c.g8(g_prevRoom) != room::R0B_PRISON_CORRIDOR_FRONT) {
+				if (c.g8(g_prevRoom) != room::R15_GUARD_ROOM) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x153).w(0x158).w(0x1).w(0x451F).w(0x77).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1DE).w(0x158).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -1000,7 +1001,7 @@ void Room0CObjects(Ctx &c) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x18F).w(0x131).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			}
 		}
-		if (c.g8(g_prevRoom) != 11) {
+		if (c.g8(g_prevRoom) != room::R0B_PRISON_CORRIDOR_FRONT) {
 			c.s8(g_firstRoom, 1);
 		}
 		if (c.g8(g_firstRoom)) {
@@ -1172,10 +1173,10 @@ void Room0DObjects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) == 11) {
+			if (c.g8(g_prevRoom) == room::R0B_PRISON_CORRIDOR_FRONT) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13D).w(0x12E).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			} else {
-				if (c.g8(g_prevRoom) != 15) {
+				if (c.g8(g_prevRoom) != room::R0F_PRISON_CORRIDOR_GUARD) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13D).w(0x12E).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13D).w(0x12E).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -1185,8 +1186,8 @@ void Room0DObjects(Ctx &c) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xE1).w(0x15E).w(0x1).w(0x451F).w(0xFF88).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			}
 		}
-		if (c.g8(g_prevRoom) != 11) {
-			if (c.g8(g_prevRoom) != 15) {
+		if (c.g8(g_prevRoom) != room::R0B_PRISON_CORRIDOR_FRONT) {
+			if (c.g8(g_prevRoom) != room::R0F_PRISON_CORRIDOR_GUARD) {
 				c.s8(g_firstRoom, 1);
 			}
 		}
@@ -1310,9 +1311,9 @@ void Room0EObjects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 11) {
-				if (c.g8(g_prevRoom) != 16) {
-					if (c.g8(g_prevRoom) != 17) {
+			if (c.g8(g_prevRoom) != room::R0B_PRISON_CORRIDOR_FRONT) {
+				if (c.g8(g_prevRoom) != room::R10_SECRET_PASSAGE) {
+					if (c.g8(g_prevRoom) != room::R11_CELL_201) {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x153).w(0x158).w(0x1).w(0x451F).w(0x77).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					} else {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xCB).w(0x158).w(0x1).w(0x451F).w(0x77).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
@@ -1324,8 +1325,8 @@ void Room0EObjects(Ctx &c) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x18F).w(0x131).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			}
 		}
-		if (c.g8(g_prevRoom) != 11) {
-			if (c.g8(g_prevRoom) != 17) {
+		if (c.g8(g_prevRoom) != room::R0B_PRISON_CORRIDOR_FRONT) {
+			if (c.g8(g_prevRoom) != room::R11_CELL_201) {
 				c.s8(g_firstRoom, 1);
 			}
 		}
@@ -1411,7 +1412,7 @@ void Room0EObjects(Ctx &c) {
 	if (c.g8(g_flags + flag::ROOM0E_HOLE_DUG_GFX)) {
 		c.callFar(22, 0x7040, Args().w(0x8B).w(0x13E).w(0x9).w(0x9F).w(0x2F12).w(0x0)); // PlaceAnim
 	}
-	if (c.g8(g_prevRoom) == 17) {
+	if (c.g8(g_prevRoom) == room::R11_CELL_201) {
 		if (!c.g8(g_justLoaded)) {
 			c.callFar(22, 0x0003, Args().w(0x4F).w(0xAE).w(0x3E0).w(0x36FC).w(0x0).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 		}
@@ -1443,9 +1444,9 @@ void Room0FaObjects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 11) {
-				if (c.g8(g_prevRoom) != 20) {
-					if (c.g8(g_prevRoom) != 17) {
+			if (c.g8(g_prevRoom) != room::R0B_PRISON_CORRIDOR_FRONT) {
+				if (c.g8(g_prevRoom) != room::R14_PRISON_CORRIDOR_REAR) {
+					if (c.g8(g_prevRoom) != room::R11_CELL_201) {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x140).w(0x150).w(0x1).w(0x451F).w(0x77).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					} else {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x122).w(0xFD).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -1467,9 +1468,9 @@ void Room0FaObjects(Ctx &c) {
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4AFD)).w(0x4).w(0x2)); // ObjectSetLoopAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4E74)).w(0x4).w(0x2)); // ObjectSetLoopAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x51EB)).w(0x4).w(0x2)); // ObjectSetLoopAnim
-		if (c.g8(g_prevRoom) != 11) {
-			if (c.g8(g_prevRoom) != 17) {
-				if (c.g8(g_prevRoom) != 20) {
+		if (c.g8(g_prevRoom) != room::R0B_PRISON_CORRIDOR_FRONT) {
+			if (c.g8(g_prevRoom) != room::R11_CELL_201) {
+				if (c.g8(g_prevRoom) != room::R14_PRISON_CORRIDOR_REAR) {
 					c.s8(g_firstRoom, 1);
 				}
 			}
@@ -1571,7 +1572,7 @@ void Room0FbObjects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 11) {
+			if (c.g8(g_prevRoom) != room::R0B_PRISON_CORRIDOR_FRONT) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x140).w(0x150).w(0x1).w(0x451F).w(0x77).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x140).w(0x150).w(0x1).w(0x451F).w(0x77).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -1589,7 +1590,7 @@ void Room0FbObjects(Ctx &c) {
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4E74)).w(0x4).w(0x2)); // ObjectSetLoopAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x51EB)).w(0x4).w(0x2)); // ObjectSetLoopAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x5562)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		if (c.g8(g_prevRoom) != 11) {
+		if (c.g8(g_prevRoom) != room::R0B_PRISON_CORRIDOR_FRONT) {
 			c.s8(g_firstRoom, 1);
 		}
 		if (c.g8(g_firstRoom)) {
@@ -1729,12 +1730,12 @@ void Room11Objects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 14) {
-				if (c.g8(g_prevRoom) != 16) {
-					if (c.g8(g_prevRoom) == 20) {
+			if (c.g8(g_prevRoom) != room::R0E_CELL_103) {
+				if (c.g8(g_prevRoom) != room::R10_SECRET_PASSAGE) {
+					if (c.g8(g_prevRoom) == room::R14_PRISON_CORRIDOR_REAR) {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xEF).w(0x12E).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					} else {
-						if (c.g8(g_prevRoom) != 15) {
+						if (c.g8(g_prevRoom) != room::R0F_PRISON_CORRIDOR_GUARD) {
 							c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13D).w(0x12E).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 						} else {
 							c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xEF).w(0x12E).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -1753,7 +1754,7 @@ void Room11Objects(Ctx &c) {
 			c.s8(g_firstRoom, 1);
 		} else {
 			if (c.g8(g_prevRoom) > 16) {
-				if (c.g8(g_prevRoom) != 20) {
+				if (c.g8(g_prevRoom) != room::R14_PRISON_CORRIDOR_REAR) {
 					c.s8(g_firstRoom, 1);
 				}
 			}
@@ -1833,7 +1834,7 @@ void Room11Objects(Ctx &c) {
 		c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x5).w(0x0).w(0x7).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x32BD)).w(0x17).w(0x1).w(0x1C8).w(0x126).w(0x244).w(0x14E).w(0x1).w(0x1DA).w(0x15E).w(0x11)); // DefineHotspot "Pritsche"
 	}
 	c.callFar(22, 0x0A4F, Args().w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x32C6)).w(0x18).w(0x1).w(0x18D).w(0x13D).w(0x1DD).w(0x15F).w(c.g8(g_flags + flag::ROOM11_SECRET_PASSAGE_VISIBLE)).w(0x1A3).w(0x160).w(0xFF88)); // DefineHotspot "Geheimgang"
-	if (c.g8(g_prevRoom) == 14) {
+	if (c.g8(g_prevRoom) == room::R0E_CELL_103) {
 		if (!c.g8(g_justLoaded)) {
 			c.callFar(22, 0x0003, Args().w(0x162).w(0xC8).w(0x3E1).w(0x4312).w(0x0).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 		}
@@ -1861,7 +1862,7 @@ void Room12Objects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 20) {
+			if (c.g8(g_prevRoom) != room::R14_PRISON_CORRIDOR_REAR) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13F).w(0x131).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13F).w(0x131).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -1869,7 +1870,7 @@ void Room12Objects(Ctx &c) {
 		}
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x440F)).w(0x7F).w(0x106).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x1).w(0x0)); // ObjectInit
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		if (c.g8(g_prevRoom) != 20) {
+		if (c.g8(g_prevRoom) != room::R14_PRISON_CORRIDOR_REAR) {
 			c.s8(g_firstRoom, 1);
 		}
 		if (c.g8(g_firstRoom)) {
@@ -1984,7 +1985,7 @@ void Room13Objects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 20) {
+			if (c.g8(g_prevRoom) != room::R14_PRISON_CORRIDOR_REAR) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xEF).w(0x12E).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xEF).w(0x12E).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -1992,7 +1993,7 @@ void Room13Objects(Ctx &c) {
 		}
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x440F)).w(0x1C5).w(0xBA).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x1).w(0x1)); // ObjectInit
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		if (c.g8(g_prevRoom) != 20) {
+		if (c.g8(g_prevRoom) != room::R14_PRISON_CORRIDOR_REAR) {
 			c.s8(g_firstRoom, 1);
 		}
 		if (c.g8(g_firstRoom)) {
@@ -2100,13 +2101,13 @@ void Room14Objects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) == 17) {
+			if (c.g8(g_prevRoom) == room::R11_CELL_201) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13F).w(0x133).w(0x1).w(0x451F).w(0x77).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			} else {
-				if (c.g8(g_prevRoom) != 15) {
-					if (c.g8(g_prevRoom) != 18) {
-						if (c.g8(g_prevRoom) != 19) {
-							if (c.g8(g_prevRoom) != 22) {
+				if (c.g8(g_prevRoom) != room::R0F_PRISON_CORRIDOR_GUARD) {
+					if (c.g8(g_prevRoom) != room::R12_CELL_202) {
+						if (c.g8(g_prevRoom) != room::R13_CELL_203) {
+							if (c.g8(g_prevRoom) != room::R16_BARRACKS_YARD) {
 								c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13F).w(0x133).w(0x1).w(0x451F).w(0x77).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 							} else {
 								c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13D).w(0xD8).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -2134,7 +2135,7 @@ void Room14Objects(Ctx &c) {
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4E74)).w(0x4).w(0x2)); // ObjectSetLoopAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x51EB)).w(0x4).w(0x2)); // ObjectSetLoopAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x5562)).w(0x4).w(0x2)); // ObjectSetLoopAnim
-		if (c.g8(g_prevRoom) != 15) {
+		if (c.g8(g_prevRoom) != room::R0F_PRISON_CORRIDOR_GUARD) {
 			if (c.g8(g_prevRoom) < 17) {
 				c.s8(g_firstRoom, 1);
 			} else {
@@ -2323,10 +2324,10 @@ void Room16Objects(Ctx &c) {
 			if (c.g8(g_flags + flag::ROOM16_ESCAPE_SEQ_PENDING)) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x10B).w(0x15E).w(0x1).w(0x451F).w(0x77).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
 			} else {
-				if (c.g8(g_prevRoom) != 26) {
-					if (c.g8(g_prevRoom) != 60) {
-						if (c.g8(g_prevRoom) != 61) {
-							if (c.g8(g_prevRoom) == 20) {
+				if (c.g8(g_prevRoom) != room::R1A_WAHRINGEN_GATE) {
+					if (c.g8(g_prevRoom) != room::R3C_NOTICE_BOARD) {
+						if (c.g8(g_prevRoom) != room::R3D_NUT_STORE) {
+							if (c.g8(g_prevRoom) == room::R14_PRISON_CORRIDOR_REAR) {
 								c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xD0).w(0xEA).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 							}
 						} else {
@@ -2347,7 +2348,7 @@ void Room16Objects(Ctx &c) {
 		if (c.g8(g_flags + flag::ROOM16_ESCAPE_SEQ_PENDING)) {
 			c.s8(g_hero + 2, 255);
 		}
-		if (c.g8(g_prevRoom) != 60) {
+		if (c.g8(g_prevRoom) != room::R3C_NOTICE_BOARD) {
 			c.s8(g_firstRoom, 1);
 		}
 		if (c.g8(g_firstRoom)) {
@@ -2427,7 +2428,7 @@ void Room16Objects(Ctx &c) {
 	if (c.g8(g_flags + flag::ROOM16_ESCAPE_SEQ_PENDING)) {
 		c.callFar(22, 0x0003, Args().w(0x50).w(0x45).w(0x3CE).w(0xE6D0).w(0x0).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 		c.s8(g_leaveRoom, 1);
-		c.s8(g_room, 23);
+		c.s8(g_room, room::R17_SOLDIERS_DEPARTURE);
 		c.s8(g_flags + flag::ROOM16_ESCAPE_SEQ_PENDING, 0);
 	}
 	c.s16(0xE186, 0xC8);
@@ -2470,7 +2471,7 @@ void Room17Objects(Ctx &c) {
 			c.s8(g_objects + 0x1F31, 255);
 		}
 		c.s8(g_hero + 2, 255);
-		if (c.g8(g_prevRoom) != 23) {
+		if (c.g8(g_prevRoom) != room::R17_SOLDIERS_DEPARTURE) {
 			c.s8(g_firstRoom, 1);
 		}
 		if (c.g8(g_firstRoom)) {
@@ -2556,10 +2557,10 @@ void Room19Objects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 10) {
-				if (c.g8(g_prevRoom) != 24) {
-					if (c.g8(g_prevRoom) != 26) {
-						if (c.g8(g_prevRoom) != 47) {
+			if (c.g8(g_prevRoom) != room::R0A_GUARD_CAPTAIN) {
+				if (c.g8(g_prevRoom) != room::R18_STABLES) {
+					if (c.g8(g_prevRoom) != room::R1A_WAHRINGEN_GATE) {
+						if (c.g8(g_prevRoom) != room::R2F_SHADY_MEN) {
 							c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x37).w(0x178).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 						} else {
 							c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x105).w(0x13D).w(0x1).w(0x451F).w(0x33).w(0x6).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -2578,8 +2579,8 @@ void Room19Objects(Ctx &c) {
 		}
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x440F)).w(0x191).w(0xED).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x1).w(0x1)); // ObjectInit
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		if (c.g8(g_prevRoom) != 24) {
-			if (c.g8(g_prevRoom) != 26) {
+		if (c.g8(g_prevRoom) != room::R18_STABLES) {
+			if (c.g8(g_prevRoom) != room::R1A_WAHRINGEN_GATE) {
 				c.s8(g_firstRoom, 1);
 			}
 		}
@@ -2677,9 +2678,9 @@ void Room1AObjects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 10) {
-				if (c.g8(g_prevRoom) != 25) {
-					if (c.g8(g_prevRoom) != 22) {
+			if (c.g8(g_prevRoom) != room::R0A_GUARD_CAPTAIN) {
+				if (c.g8(g_prevRoom) != room::R19_MARKET_SQUARE) {
+					if (c.g8(g_prevRoom) != room::R16_BARRACKS_YARD) {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x5B).w(0x172).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					} else {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x17A).w(0x172).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -2696,7 +2697,7 @@ void Room1AObjects(Ctx &c) {
 		}
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x440F)).w(0x21A).w(0x125).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x1).w(0x1)); // ObjectInit
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		if (c.g8(g_prevRoom) != 25) {
+		if (c.g8(g_prevRoom) != room::R19_MARKET_SQUARE) {
 			c.s8(g_firstRoom, 1);
 		}
 		if (c.g8(g_firstRoom)) {
@@ -2793,8 +2794,8 @@ void Room1BObjects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 28) {
-				if (c.g8(g_prevRoom) != 29) {
+			if (c.g8(g_prevRoom) != room::R1C_CLIFF_PATH) {
+				if (c.g8(g_prevRoom) != room::R1D_FORK_IN_THE_ROAD) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xB9).w(0x142).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xA).w(0x156).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -2949,8 +2950,8 @@ void Room1CObjects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 27) {
-				if (c.g8(g_prevRoom) != 39) {
+			if (c.g8(g_prevRoom) != room::R1B_MOUNTAIN_LAKE) {
+				if (c.g8(g_prevRoom) != room::R27_CAVE_BUSH) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x90).w(0x18D).w(0x1).w(0x451F).w(0xFF88).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x181).w(0x9D).w(0x1).w(0x451F).w(0x77).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
@@ -3047,9 +3048,9 @@ void Room1DObjects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 35) {
-				if (c.g8(g_prevRoom) != 27) {
-					if (c.g8(g_prevRoom) != 30) {
+			if (c.g8(g_prevRoom) != room::R23_GROCERY_STREET) {
+				if (c.g8(g_prevRoom) != room::R1B_MOUNTAIN_LAKE) {
+					if (c.g8(g_prevRoom) != room::R1E_DRAGON_FACE_STATUE) {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x4E).w(0x163).w(0x1).w(0x451F).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					} else {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xC9).w(0xA6).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -3061,8 +3062,8 @@ void Room1DObjects(Ctx &c) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xBE).w(0xA0).w(0x1).w(0x451F).w(0x11).w(0x6).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			}
 		}
-		if (c.g8(g_prevRoom) != 27) {
-			if (c.g8(g_prevRoom) != 30) {
+		if (c.g8(g_prevRoom) != room::R1B_MOUNTAIN_LAKE) {
+			if (c.g8(g_prevRoom) != room::R1E_DRAGON_FACE_STATUE) {
 				c.s8(g_firstRoom, 1);
 			}
 		}
@@ -3150,8 +3151,8 @@ void Room1EObjects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 29) {
-				if (c.g8(g_prevRoom) != 31) {
+			if (c.g8(g_prevRoom) != room::R1D_FORK_IN_THE_ROAD) {
+				if (c.g8(g_prevRoom) != room::R1F_RUINED_CITY_VIEW) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x14).w(0x11B).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1E0).w(0x8B).w(0x1).w(0x451F).w(0x44).w(0x6).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -3160,7 +3161,7 @@ void Room1EObjects(Ctx &c) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x5F).w(0xD5).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			}
 		}
-		if (c.g8(g_prevRoom) != 29) {
+		if (c.g8(g_prevRoom) != room::R1D_FORK_IN_THE_ROAD) {
 			c.s8(g_firstRoom, 1);
 		}
 		if (c.g8(g_firstRoom)) {
@@ -3269,8 +3270,8 @@ void Room1FObjects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 30) {
-				if (c.g8(g_prevRoom) != 32) {
+			if (c.g8(g_prevRoom) != room::R1E_DRAGON_FACE_STATUE) {
+				if (c.g8(g_prevRoom) != room::R20_SEKAMIDOOR) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1).w(0x17D).w(0x1).w(0x451F).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x8).w(0x12E).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -3281,7 +3282,7 @@ void Room1FObjects(Ctx &c) {
 				c.callFar(22, 0x737B, Args().w(0x1E).w(0x17D).w(0x11)); // SetHeroEntryWalk
 			}
 		}
-		if (c.g8(g_prevRoom) != 32) {
+		if (c.g8(g_prevRoom) != room::R20_SEKAMIDOOR) {
 			c.s8(g_firstRoom, 1);
 		}
 		if (c.g8(g_firstRoom)) {
@@ -3362,7 +3363,7 @@ void Room21Objects(Ctx &c) {
 			c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x13A).w(0xDC).w(0x1).w(0x451F).w(0x11).w(0x0).w(0x4).w(0x0).w(0x0)); // ObjectInit
 		}
 		c.s8(g_hero + 2, 255);
-		if (c.g8(g_prevRoom) != 32) {
+		if (c.g8(g_prevRoom) != room::R20_SEKAMIDOOR) {
 			c.s8(g_firstRoom, 1);
 		}
 		if (c.g8(g_firstRoom)) {
@@ -3481,7 +3482,7 @@ void Room22Objects(Ctx &c) {
 		c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x6CA).w(0xC9D4).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 		c.callFar(22, 0x941C, Args().w(0x1).w(0x1).w(0x3E).w(0x0).w(0x0)); // SetHotspotState
 		c.s8(g_leaveRoom, 1);
-		c.s8(g_room, 32);
+		c.s8(g_room, room::R20_SEKAMIDOOR);
 		c.s8(g_flags + flag::ROOM20_STONE_BLOCKS_RAISED, 0);
 		c.s8(g_flags + flag::ROOM20_LIGHT_TOWERS_ACTIVE, 1);
 		c.s8(g_flags + flag::ROOM22_MIRROR_SEQ_DONE, 1);
@@ -3511,9 +3512,9 @@ void Room23Objects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 38) {
-				if (c.g8(g_prevRoom) != 37) {
-					if (c.g8(g_prevRoom) != 36) {
+			if (c.g8(g_prevRoom) != room::R26_OSTHOR_SHOP) {
+				if (c.g8(g_prevRoom) != room::R25_INN) {
+					if (c.g8(g_prevRoom) != room::R24_VILLAGE_AIRFIELD) {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1E8).w(0x101).w(0x1).w(0x451F).w(0x33).w(0x6).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					} else {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xF9).w(0x11D).w(0x1).w(0x451F).w(0x22).w(0x6).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -3652,7 +3653,7 @@ void Room25aObjects(Ctx &c) {
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x51EB)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 		c.callFar(24, 0x4DFD, Args().w(0x2).w(0x96).w(0x1).w(0x1).w(0x1).w(0x1).w(0x1).w(0x2).w(0x2).w(0x2).w(0x2).w(0x2).w(0x1).w(0x1).w(0x1).w(0x1).w(0x1).w(0x2).w(0x3).w(0x3).w(0x3).w(0x3).w(0x4).w(0x4).w(0x1).w(0x5).w(0x5).w(0x6).w(0x6).w(0x6).w(0x6).w(0x6).w(0x7).w(0x8).w(0x9).w(0x9).w(0x9).w(0x9).w(0x9).w(0xA).w(0xA).w(0xA).w(0xA).w(0xA).w(0x9).w(0x9).w(0x9).w(0x9).w(0x9).w(0xA).w(0xA).w(0xA).w(0xA).w(0xA).w(0x9).w(0x9).w(0x9).w(0x9).w(0x9).w(0xA).w(0xA).w(0xA).w(0xA).w(0xA).w(0x9).w(0x9).w(0x9).w(0x9).w(0x9).w(0x8).w(0xB).w(0xB).w(0xB).w(0xB).w(0xB).w(0xB).w(0xB).w(0x7).w(0x7).w(0x7).w(0x1).w(0x0).p(c.ds(0x5562)).w(0x2)); // ObjectSetRandomSequence
 		c.callFar(24, 0x4DFD, Args().w(0x3).w(0x96).w(0x1).w(0x2).w(0x3).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x5).w(0x5).w(0x5).w(0x5).w(0x6).w(0x6).w(0x6).w(0x6).w(0x5).w(0x5).w(0x5).w(0x5).w(0x6).w(0x6).w(0x6).w(0x6).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(c.ds(0x58D9)).w(0x2)); // ObjectSetRandomSequence
-		if (c.g8(g_prevRoom) != 35) {
+		if (c.g8(g_prevRoom) != room::R23_GROCERY_STREET) {
 			c.s8(g_firstRoom, 1);
 		}
 		if (c.g8(g_firstRoom)) {
@@ -3780,7 +3781,7 @@ void Room25bObjects(Ctx &c) {
 		c.callFar(24, 0x4DFD, Args().w(0x3).w(0x96).w(0x1).w(0x2).w(0x3).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x5).w(0x5).w(0x5).w(0x5).w(0x6).w(0x6).w(0x6).w(0x6).w(0x5).w(0x5).w(0x5).w(0x5).w(0x6).w(0x6).w(0x6).w(0x6).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(c.ds(0x51EB)).w(0x2)); // ObjectSetRandomSequence
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x5562)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 		c.s8(g_objects + 0x1F31, 255);
-		if (c.g8(g_prevRoom) != 35) {
+		if (c.g8(g_prevRoom) != room::R23_GROCERY_STREET) {
 			c.s8(g_firstRoom, 1);
 		}
 		if (c.g8(g_firstRoom)) {
@@ -3899,7 +3900,7 @@ void Room25cObjects(Ctx &c) {
 			c.s8(g_objects + 0xDDE, 255);
 			c.s8(g_objects + 0x1843, 255);
 		}
-		if (c.g8(g_prevRoom) != 35) {
+		if (c.g8(g_prevRoom) != room::R23_GROCERY_STREET) {
 			c.s8(g_firstRoom, 1);
 		}
 		if (c.g8(g_firstRoom)) {
@@ -3991,7 +3992,7 @@ void Room26Objects(Ctx &c) {
 		}
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x440F)).w(0x12A).w(0xDB).w(0x0).w(0x0).w(0x1).w(0x5).w(0x4).w(0x1).w(0x1)); // ObjectInit
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		if (c.g8(g_prevRoom) != 35) {
+		if (c.g8(g_prevRoom) != room::R23_GROCERY_STREET) {
 			c.s8(g_firstRoom, 1);
 		}
 		if (c.g8(g_firstRoom)) {
@@ -4088,8 +4089,8 @@ void Room27Objects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 28) {
-				if (c.g8(g_prevRoom) != 40) {
+			if (c.g8(g_prevRoom) != room::R1C_CLIFF_PATH) {
+				if (c.g8(g_prevRoom) != room::R28_DRAGON_CAVE) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x10D).w(0x136).w(0x0).w(0x3986).w(0x1).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1C7).w(0x35).w(0x0).w(0x3986).w(0x1).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -4454,7 +4455,7 @@ void Room29Objects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 42) {
+			if (c.g8(g_prevRoom) != room::R2A_TEMPLE_PORTAL) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x25F).w(0x145).w(0x1).w(0x451F).w(0x22).w(0x2).w(0x4).w(0x0).w(0x0)); // ObjectInit
 				c.callFar(22, 0x7040, Args().w(0x1ED).w(0x10F).w(0x1).w(0xB7).w(0x3B66).w(0x0)); // PlaceAnim
 				c.callFar(22, 0x0003, Args().w(0x134).w(0x80).w(0x575).w(0xE1AE).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
@@ -4568,8 +4569,8 @@ void Room2AObjects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 43) {
-				if (c.g8(g_prevRoom) != 41) {
+			if (c.g8(g_prevRoom) != room::R2B_DRAGON_STATUE_HALL) {
+				if (c.g8(g_prevRoom) != room::R29_JUNGLE_PLATEAU) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xB).w(0x189).w(0x1).w(0x451F).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					c.callFar(22, 0x737B, Args().w(0x60).w(0x189).w(0x11)); // SetHeroEntryWalk
 					c.s8(g_firstRoom, 1);
@@ -4686,7 +4687,7 @@ void Room2BObjects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 42) {
+			if (c.g8(g_prevRoom) != room::R2A_TEMPLE_PORTAL) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x26E).w(0x183).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				c.callFar(22, 0x737B, Args().w(0x244).w(0x183).w(0x55)); // SetHeroEntryWalk
 				c.s8(g_firstRoom, 1);
@@ -4787,7 +4788,7 @@ void Room2CObjects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 45) {
+			if (c.g8(g_prevRoom) != room::R2D_WOLKENHEIM_INN) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x26E).w(0x16A).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
 				c.callFar(22, 0x7040, Args().w(0x1FD).w(0x134).w(0x9).w(0xB5).w(0xE0F0).w(0x0)); // PlaceAnim
 				c.callFar(22, 0x0003, Args().w(0x147).w(0xAC).w(0x560).w(0xDBF0).w(0x6).w(0x0).w(0x1).w(0x1FD).w(0x134).w(0x9).w(0xB5).w(0xF15F).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
@@ -4887,7 +4888,7 @@ void Room2DObjects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) == 46) {
+			if (c.g8(g_prevRoom) == room::R2E_INN_BACK_ROOM) {
 				if (c.g8(g_flags + flag::ROOM2D_MAOMI_ESCAPE_PENDING)) {
 					c.callFar(22, 0x7040, Args().w(0x109).w(0x80).w(0x5).w(0xBA).w(0x658D).w(0x0)); // PlaceAnim
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x108).w(0x119).w(0x1).w(0x451F).w(0x44).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
@@ -4900,7 +4901,7 @@ void Room2DObjects(Ctx &c) {
 					c.s8(g_flags + flag::ROOM2D_BACKDOOR_OPEN, 0);
 				}
 			} else {
-				if (c.g8(g_prevRoom) != 44) {
+				if (c.g8(g_prevRoom) != room::R2C_BERG_WOLKENHEIM) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x15F).w(0x11B).w(0x1).w(0x451F).w(0x33).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x48).w(0xD9).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -4969,7 +4970,7 @@ void Room2EObjects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 45) {
+			if (c.g8(g_prevRoom) != room::R2D_WOLKENHEIM_INN) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x22F).w(0x11F).w(0x1).w(0x451F).w(0x55).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x22F).w(0x11F).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -5036,7 +5037,7 @@ void Room2FObjects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) == 25) {
+			if (c.g8(g_prevRoom) == room::R19_MARKET_SQUARE) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x27F).w(0xDD).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				c.callFar(22, 0x737B, Args().w(0x262).w(0xDD).w(0x55)); // SetHeroEntryWalk
 				if (c.g8(g_flags + flag::STINK_MUSHROOM_PRANK_PENDING)) {
@@ -5119,7 +5120,7 @@ void Room30Objects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 49) {
+			if (c.g8(g_prevRoom) != room::R31_SOUTH_SEA_HARBOUR) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x48).w(0x112).w(0x1).w(0x451F).w(0x44).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
 				c.callFar(22, 0x0003, Args().w(0x2D).w(0xC0).w(0x42A).w(0x5BBB).w(0x6).w(0x0).w(0x1).w(0x63).w(0xDB).w(0x9).w(0xB4).w(0x9BB7).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 				c.callFar(22, 0x02DC, Args().w(0x7).w(0x8).w(0x2).w(0x1).w(0x1).w(0x0)); // SeqAfterStates
@@ -5142,7 +5143,7 @@ void Room30Objects(Ctx &c) {
 		c.callFar(24, 0x4DFD, Args().w(0x2).w(0x96).w(0x1).w(0x1).w(0x2).w(0x2).w(0x2).w(0x3).w(0x4).w(0x5).w(0x6).w(0x7).w(0x8).w(0x9).w(0xA).w(0xB).w(0xB).w(0xB).w(0xC).w(0xD).w(0xD).w(0x9).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(c.ds(0x4E74)).w(0x2)); // ObjectSetRandomSequence
 		c.callFar(24, 0x4DFD, Args().w(0x3).w(0x96).w(0x1).w(0x2).w(0x3).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x4).w(0x3).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(c.ds(0x51EB)).w(0x2)); // ObjectSetRandomSequence
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x5562)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		if (c.g8(g_prevRoom) != 49) {
+		if (c.g8(g_prevRoom) != room::R31_SOUTH_SEA_HARBOUR) {
 			c.s8(g_firstRoom, 1);
 		}
 		if (c.g8(g_firstRoom)) {
@@ -5235,7 +5236,7 @@ void Room31Objects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 48) {
+			if (c.g8(g_prevRoom) != room::R30_MULLOOH_RENTAL) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xBA).w(0x17D).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0xBA).w(0x17D).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -5246,7 +5247,7 @@ void Room31Objects(Ctx &c) {
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x4786)).w(0x204).w(0xE4).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x1).w(0x1)); // ObjectInit
 		c.callFar(24, 0x4C9F, Args().p(c.ds(0x440F)).w(0x5).w(0x5).w(0x96)); // ObjectSetRandomAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4786)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		if (c.g8(g_prevRoom) != 48) {
+		if (c.g8(g_prevRoom) != room::R30_MULLOOH_RENTAL) {
 			c.s8(g_firstRoom, 1);
 		}
 		if (c.g8(g_firstRoom)) {
@@ -5334,7 +5335,7 @@ void Room32Objects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 48) {
+			if (c.g8(g_prevRoom) != room::R30_MULLOOH_RENTAL) {
 				if (c.g8(g_flags + flag::ROOM32_ARRIVED_BY_MULLOOH)) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x135).w(0x141).w(0x1).w(0x451F).w(0x22).w(0x2).w(0x4).w(0x0).w(0x0)); // ObjectInit
 					c.callFar(22, 0x0003, Args().w(0x5E).w(0xB4).w(0x587).w(0x4C7E).w(0x6).w(0x0).w(0x1).w(0x91).w(0xE0).w(0x9).w(0xBC).w(0x8602).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
@@ -5353,7 +5354,7 @@ void Room32Objects(Ctx &c) {
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x4786)).w(0x90).w(0x10D).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x1).w(0x1)); // ObjectInit
 		c.callFar(24, 0x4C9F, Args().p(c.ds(0x440F)).w(0x5).w(0x6).w(0x15E)); // ObjectSetRandomAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4786)).w(0x5).w(0x3)); // ObjectSetLoopAnim
-		if (c.g8(g_prevRoom) != 51) {
+		if (c.g8(g_prevRoom) != room::R33_DESERT_TEMPLE) {
 			c.s8(g_firstRoom, 1);
 		}
 		if (c.g8(g_firstRoom)) {
@@ -5455,7 +5456,7 @@ void Room34Objects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 51) {
+			if (c.g8(g_prevRoom) != room::R33_DESERT_TEMPLE) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x20).w(0x184).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			} else {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x20).w(0x184).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -5518,7 +5519,7 @@ void Room35Objects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 54) {
+			if (c.g8(g_prevRoom) != room::R36_LAKE_SHORE) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x4B).w(0x149).w(0x1).w(0x451F).w(0x44).w(0x2).w(0x2).w(0x0).w(0x0)); // ObjectInit
 				c.callFar(22, 0x7040, Args().w(0x3D).w(0x113).w(0x9).w(0xBB).w(0xD474).w(0x0)); // PlaceAnim
 				c.callFar(22, 0x0003, Args().w(0xF).w(0xD3).w(0x585).w(0xC371).w(0x6).w(0x0).w(0x1).w(0x3D).w(0x113).w(0x9).w(0xBB).w(0xE4E3).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
@@ -5631,8 +5632,8 @@ void Room36Objects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 53) {
-				if (c.g8(g_prevRoom) != 55) {
+			if (c.g8(g_prevRoom) != room::R35_WATERFALL) {
+				if (c.g8(g_prevRoom) != room::R37_UNDERWATER_TUNNEL) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1B9).w(0x16E).w(0x1).w(0x451F).w(0x66).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1B9).w(0x16E).w(0x1).w(0x451F).w(0x66).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
@@ -5709,7 +5710,7 @@ void Room36Objects(Ctx &c) {
 	} else {
 		c.s8(g_objects + 0xDDE, 255);
 	}
-	if (c.g8(g_prevRoom) == 55) {
+	if (c.g8(g_prevRoom) == room::R37_UNDERWATER_TUNNEL) {
 		c.s8(g_objects + 0xDDE, 255);
 	}
 	if (c.g8(g_flags + flag::ROOM36_HERO_IN_LAKE)) {
@@ -5815,8 +5816,8 @@ void Room37Objects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 54) {
-				if (c.g8(g_prevRoom) != 57) {
+			if (c.g8(g_prevRoom) != room::R36_LAKE_SHORE) {
+				if (c.g8(g_prevRoom) != room::R39_PYRAMID_PORTAL) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x140).w(0x183).w(0x1).w(0x451F).w(0x55).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					c.s8(g_firstRoom, 1);
 				} else {
@@ -5942,8 +5943,8 @@ void Room39Objects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 58) {
-				if (c.g8(g_prevRoom) == 55) {
+			if (c.g8(g_prevRoom) != room::R3A_PYRAMID_HALL) {
+				if (c.g8(g_prevRoom) == room::R37_UNDERWATER_TUNNEL) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x10A).w(0x146).w(0x1).w(0x451F).w(0x33).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
 					if (c.g8(g_flags + flag::ROOM39_PORTAL_OPEN)) {
 						c.callFar(22, 0x0003, Args().w(0xA0).w(0xC2).w(0x69A).w(0x40C).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
@@ -6065,7 +6066,7 @@ void Room3AObjects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) == 57) {
+			if (c.g8(g_prevRoom) == room::R39_PYRAMID_PORTAL) {
 				if (c.g8(g_flags + flag::ROOM3A_HERO_LEDGE_POS) != 1) {
 					if (c.g8(g_flags + flag::ROOM3A_HERO_LEDGE_POS) != 2) {
 						if (c.g8(g_flags + flag::ROOM3A_HERO_LEDGE_POS) != 3) {
@@ -6260,8 +6261,8 @@ void Room3CaObjects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 22) {
-				if (c.g8(g_prevRoom) != 11) {
+			if (c.g8(g_prevRoom) != room::R16_BARRACKS_YARD) {
+				if (c.g8(g_prevRoom) != room::R0B_PRISON_CORRIDOR_FRONT) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x88).w(0x12A).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x20A).w(0x14E).w(0x1).w(0x451F).w(0x44).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
@@ -6281,7 +6282,7 @@ void Room3CaObjects(Ctx &c) {
 		c.callFar(24, 0x3CBB, Args().p(c.ds(0x4786)).w(0x23).w(0xD7).w(0x0).w(0x0).w(0x1).w(0x9).w(0x4).w(0x1).w(0x1)); // ObjectInit
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x440F)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4786)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		if (c.g8(g_prevRoom) != 22) {
+		if (c.g8(g_prevRoom) != room::R16_BARRACKS_YARD) {
 			c.s8(g_firstRoom, 1);
 		}
 		if (c.g8(g_firstRoom)) {
@@ -6443,8 +6444,8 @@ void Room3CbObjects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 22) {
-				if (c.g8(g_prevRoom) != 11) {
+			if (c.g8(g_prevRoom) != room::R16_BARRACKS_YARD) {
+				if (c.g8(g_prevRoom) != room::R0B_PRISON_CORRIDOR_FRONT) {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x88).w(0x12A).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				} else {
 					c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x20A).w(0x14E).w(0x1).w(0x451F).w(0x44).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
@@ -6454,7 +6455,7 @@ void Room3CbObjects(Ctx &c) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x88).w(0x12A).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 			}
 		}
-		if (c.g8(g_prevRoom) != 22) {
+		if (c.g8(g_prevRoom) != room::R16_BARRACKS_YARD) {
 			c.s8(g_firstRoom, 1);
 		}
 		if (c.g8(g_firstRoom)) {
@@ -6700,7 +6701,7 @@ void Room18Objects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 25) {
+			if (c.g8(g_prevRoom) != room::R19_MARKET_SQUARE) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x113).w(0x14B).w(0x1).w(0x451F).w(0x22).w(0x6).w(0x4).w(0x0).w(0x0)); // ObjectInit
 				c.callFar(22, 0x0003, Args().w(0x45).w(0xCF).w(0x561).w(0x4999).w(0x6).w(0x0).w(0x1).w(0xA2).w(0x115).w(0x9).w(0xB6).w(0x123D).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 				c.callFar(22, 0x02DC, Args().w(0x5).w(0x6).w(0x2).w(0x1).w(0x1).w(0x0)); // SeqAfterStates
@@ -6720,7 +6721,7 @@ void Room18Objects(Ctx &c) {
 		c.callFar(24, 0x4DFD, Args().w(0x1).w(0x96).w(0x1).w(0x2).w(0x3).w(0x4).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x5).w(0x4).w(0x3).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(c.ds(0x4786)).w(0x2)); // ObjectSetRandomSequence
 		c.callFar(24, 0x4DFD, Args().w(0x2).w(0x96).w(0x1).w(0x2).w(0x2).w(0x3).w(0x3).w(0x3).w(0x4).w(0x5).w(0x6).w(0x7).w(0x8).w(0x9).w(0xA).w(0xB).w(0xC).w(0xC).w(0xC).w(0xD).w(0xE).w(0xE).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(c.ds(0x4AFD)).w(0x2)); // ObjectSetRandomSequence
 		c.callFar(24, 0x4D3D, Args().p(c.ds(0x4E74)).w(0x1).w(0xFFFF)); // ObjectSetLoopAnim
-		if (c.g8(g_prevRoom) != 25) {
+		if (c.g8(g_prevRoom) != room::R19_MARKET_SQUARE) {
 			c.s8(g_firstRoom, 1);
 		}
 		if (c.g8(g_firstRoom)) {
@@ -6815,7 +6816,7 @@ void Room20Objects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) == 31) {
+			if (c.g8(g_prevRoom) == room::R1F_RUINED_CITY_VIEW) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1).w(0x162).w(0x1).w(0x451F).w(0x11).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
 				if (c.g8(g_flags + flag::HAS_MAGIC_MIRRORS)) {
 					if ((int16_t)c.g16(g_flags + flag::MAOMI_AFFECTION_COUNTER_W) <= 8) {
@@ -6849,7 +6850,7 @@ void Room20Objects(Ctx &c) {
 					}
 				}
 			} else {
-				if (c.g8(g_prevRoom) == 33) {
+				if (c.g8(g_prevRoom) == room::R21_SEKAMIDOOR_STATUE) {
 					if (c.g8(g_flags + flag::ARRIVED_IN_SEKAMIDOOR_WITH_MAOMI)) {
 						if (c.g8(g_flags + flag::TOOK_CRYSTAL_FROM_STATUE)) {
 							c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1A0).w(0x159).w(0x1).w(0x451F).w(0x77).w(0x2).w(0x4).w(0x1).w(0x0)); // ObjectInit
@@ -6887,7 +6888,7 @@ void Room20Objects(Ctx &c) {
 		c.s8(g_objects + 0xDDE, 255);
 		c.s8(g_objects + 0x1155, 255);
 		c.s8(g_objects + 0x14CC, 255);
-		if (c.g8(g_prevRoom) != 31) {
+		if (c.g8(g_prevRoom) != room::R1F_RUINED_CITY_VIEW) {
 			if (c.g8(g_prevRoom) < 33) {
 				c.s8(g_firstRoom, 1);
 			} else {
@@ -7025,7 +7026,7 @@ void Room24Objects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) != 35) {
+			if (c.g8(g_prevRoom) != room::R23_GROCERY_STREET) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x18F).w(0x116).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
 				c.callFar(22, 0x7040, Args().w(0x11E).w(0xE0).w(0x9).w(0xB5).w(0x7B1D).w(0x0)); // PlaceAnim
 				c.callFar(22, 0x0003, Args().w(0xFC).w(0xC2).w(0x55E).w(0x6DDF).w(0x6).w(0x0).w(0x1).w(0x11E).w(0xE0).w(0x9).w(0xB5).w(0x8B8C).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
@@ -7051,7 +7052,7 @@ void Room24Objects(Ctx &c) {
 			c.s8(g_objects + 0x1F31, 255);
 		}
 		c.callFar(24, 0x4DFD, Args().w(0x1).w(0x96).w(0x1).w(0x2).w(0x3).w(0x4).w(0x5).w(0x6).w(0x7).w(0x8).w(0x9).w(0xA).w(0xB).w(0xC).w(0xC).w(0xD).w(0xD).w(0xC).w(0xC).w(0xD).w(0xD).w(0xB).w(0xA).w(0x9).w(0x8).w(0x7).w(0x6).w(0x5).w(0x4).w(0x3).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(c.ds(0x5562)).w(0x2)); // ObjectSetRandomSequence
-		if (c.g8(g_prevRoom) != 35) {
+		if (c.g8(g_prevRoom) != room::R23_GROCERY_STREET) {
 			c.s8(g_firstRoom, 1);
 		}
 		if (c.g8(g_firstRoom)) {
@@ -7135,7 +7136,7 @@ void Room24Objects(Ctx &c) {
 	c.s16(0xE178, 0x186);
 	if (c.argB(6)) {
 		if (!c.g8(g_justLoaded)) {
-			if (c.g8(g_prevRoom) == 35) {
+			if (c.g8(g_prevRoom) == room::R23_GROCERY_STREET) {
 				c.callFar(22, 0x737B, Args().w(0xF2).w(0x140).w(0x22)); // SetHeroEntryWalk
 			}
 		}
@@ -7160,14 +7161,14 @@ void Room33Objects(Ctx &c) {
 		if (c.g8(g_justLoaded)) {
 			c.s8(g_hero + 1, 1);
 		} else {
-			if (c.g8(g_prevRoom) == 50) {
+			if (c.g8(g_prevRoom) == room::R32_DESERT_RUIN) {
 				c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x11B).w(0x183).w(0x1).w(0x451F).w(0x22).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
 				c.s8(g_hero + 2, 255);
 				c.callFar(22, 0x7040, Args().w(0x76).w(0x122).w(0x9).w(0xBC).w(0x1BE8).w(0x0)); // PlaceAnim
 				c.callFar(22, 0x0003, Args().w(0x3C).w(0xE8).w(0x588).w(0x2ED6).w(0x6).w(0x0).w(0x1).w(0x76).w(0x122).w(0x9).w(0xBC).w(0x3F46).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			} else {
 				if (c.g8(g_prevRoom) != 99) {
-					if (c.g8(g_prevRoom) != 52) {
+					if (c.g8(g_prevRoom) != room::R34_TEMPLE_INTERIOR) {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x1).w(0x170).w(0x1).w(0x451F).w(0x11).w(0x4).w(0x4).w(0x1).w(0x0)); // ObjectInit
 					} else {
 						c.callFar(24, 0x3CBB, Args().p(c.ds(0x3D21)).w(0x121).w(0x168).w(0x1).w(0x451F).w(0x44).w(0x4).w(0x4).w(0x0).w(0x0)); // ObjectInit
@@ -7181,7 +7182,7 @@ void Room33Objects(Ctx &c) {
 				}
 			}
 		}
-		if (c.g8(g_prevRoom) != 50) {
+		if (c.g8(g_prevRoom) != room::R32_DESERT_RUIN) {
 			c.s8(g_firstRoom, 1);
 		}
 		if (c.g8(g_firstRoom)) {
@@ -7250,7 +7251,7 @@ void Room33Objects(Ctx &c) {
 	c.s16(0xE180, 0x0);
 	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
 	c.s8(g_drawMode, 0);
-	if (c.g8(g_prevRoom) == 52) {
+	if (c.g8(g_prevRoom) == room::R34_TEMPLE_INTERIOR) {
 		c.callFar(22, 0x7040, Args().w(0x76).w(0x122).w(0x9).w(0xBC).w(0x3F46).w(0x0)); // PlaceAnim
 	} else {
 		if (!(c.g8(g_room) - c.g8(0xFC08))) {
