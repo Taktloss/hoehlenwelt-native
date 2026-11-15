@@ -66,7 +66,7 @@ uint8_t Machine::in8(uint16_t port) {
 		else if ((t / 32) & 1)
 			v |= 0x01;
 		idleSpins++;
-		if ((idleSpins & 0x3FF) == 0)
+		if ((idleSpins & 0x3FF) == 0 && !nativePortRead)
 			service();
 		return v;
 	}

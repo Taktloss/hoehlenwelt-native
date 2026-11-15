@@ -1,0 +1,28 @@
+# Travel map: in room 18 (stables) with the cave map (flag HAS_CAVE_MAP)
+# and flying on Susi (FLYING_ON_SUSI), the inventory map hotspot opens
+# MapScreen in flight mode; a click on Wiesen-Sulzthal travels there
+# (MapTravelToHotspot: corner animation, the line, rolling up).
+# The moves repeat: the native run reaches the room at another time.
+3000 key 1
+6000 key 1
+9000 key 1
+11000 poke 26 0xFC0C 0x18
+11000 poke 26 0xFBD9 1
+11000 poke 26 0x241A 1
+11000 poke 26 0x24C9 1
+20000 move 320 200
+21000 move 320 10
+22000 move 321 12
+23000 move 320 10
+24000 move 600 30
+25000 move 601 31
+26000 shot tm2
+26500 click 600 30 0
+34000 shot m3
+35000 move 418 152
+36000 move 419 153
+37000 click 418 152 0
+38000 shot tm4
+50000 shot tm5
+70000 shot tm6
+71000 quit

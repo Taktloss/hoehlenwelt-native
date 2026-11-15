@@ -193,6 +193,11 @@ public:
 	void reloadWindow();
 	// IRQs and mouse callbacks are held back while native code is verified
 	bool holdInterrupts = false;
+	// set while native code reads a port: the port read must not service
+	// (an interrupt delivered there would redirect the CPU while no guest
+	// code runs; the native caller's next guest call would discard it, the
+	// handler would never send its EOI and the PIC would block that IRQ)
+	bool nativePortRead = false;
 	bool keepEs = false; // callGuest: leave ES as the callee left it
 	// entry points of the KERNEL/RTM imports (trap stubs), for native code
 	std::map<std::pair<std::string, int>, uint16_t> importStubs;
