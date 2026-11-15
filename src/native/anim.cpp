@@ -6,18 +6,12 @@
 //   byte  [0x311 + slot]            current buffer index (1-based)
 //   ptr   [0x1C4 + slot*0x50 + i*4] buffer i of the slot (i = 1..20)
 //   word  [0x316]                   frame counter
+#include "globals.h"
 #include "native.h"
 
 namespace native {
 namespace {
 
-constexpr uint16_t G_ANIM_POS = 0x306;
-constexpr uint16_t G_ANIM_LAST = 0x30D;
-constexpr uint16_t G_ANIM_BUF = 0x311;
-constexpr uint16_t G_ANIM_BUFFERS = 0x1C4;
-constexpr uint16_t G_FRAME_COUNT = 0x316;
-constexpr uint16_t G_VESA_WIN_SIZE_M1 = 0x0030;
-constexpr uint16_t G_WINDOW_SEL = 0x012E;
 
 // function AnimDecodeFrame(slot, frames, vsyncs: Byte): Boolean   (4:2C36)
 //
@@ -33,21 +27,21 @@ void AnimDecodeFrame(Ctx &c) {
 	uint8_t vsyncs = c.argB(6), frames = c.argB(8), slot = c.argB(10);
 	Machine &m = c.m;
 
-	c.s16(G_FRAME_COUNT, (uint16_t)(c.g16(G_FRAME_COUNT) + frames));
-	uint16_t pos = c.g16((uint16_t)(G_ANIM_POS + slot * 2));
-	uint8_t buf = c.g8((uint16_t)(G_ANIM_BUF + slot));
-	auto bufferPtr = [&](int i) { return c.gp((uint16_t)(G_ANIM_BUFFERS + slot * 0x50 + i * 4)); };
+	c.s16(g_frameCount, (uint16_t)(c.g16(g_frameCount) + frames));
+	uint16_t pos = c.g16((uint16_t)(g_animPos + slot * 2));
+	uint8_t buf = c.g8((uint16_t)(g_animBuf + slot));
+	auto bufferPtr = [&](int i) { return c.gp((uint16_t)(g_animBuffers + slot * 0x50 + i * 4)); };
 	// the original copies the buffer table at entry
 	Ptr table[21];
 	table[0] = bufferPtr(buf);
 	for (int i = 2; i <= 20; i++)
 		table[i - 1] = bufferPtr(i);
 
-	uint16_t bankStep = (uint16_t)(0xFFFF / c.g16(G_VESA_WIN_SIZE_M1));
+	uint16_t bankStep = (uint16_t)(0xFFFF / c.g16(g_vesaWinSizeM1));
 	uint16_t bank = 0;
 	m.setBank(bank);
 
-	Ptr dst{0, c.g16(G_WINDOW_SEL)};
+	Ptr dst{0, c.g16(g_windowSel)};
 	Ptr src = table[0] + pos;
 	bool streamEnd = false;
 	uint32_t base = m.selBase(dst.sel);
@@ -123,14 +117,14 @@ void AnimDecodeFrame(Ctx &c) {
 		result = 1;
 		buf = 0xDE;
 	}
-	c.s8((uint16_t)(G_ANIM_LAST + slot), (uint8_t)(c.g8((uint16_t)(G_ANIM_BUF + slot)) + 1));
-	c.s16((uint16_t)(G_ANIM_POS + slot * 2), src.off);
-	c.s8((uint16_t)(G_ANIM_BUF + slot), buf);
+	c.s8((uint16_t)(g_animLast + slot), (uint8_t)(c.g8((uint16_t)(g_animBuf + slot)) + 1));
+	c.s16((uint16_t)(g_animPos + slot * 2), src.off);
+	c.s8((uint16_t)(g_animBuf + slot), buf);
 	if (buf == 0xDE) {
-		c.s16((uint16_t)(G_ANIM_POS + slot * 2), 0);
-		c.s8((uint16_t)(G_ANIM_BUF + slot), 1);
+		c.s16((uint16_t)(g_animPos + slot * 2), 0);
+		c.s8((uint16_t)(g_animBuf + slot), 1);
 	} else {
-		c.s16((uint16_t)(G_ANIM_POS + slot * 2), (uint16_t)(src.off - bufferPtr(buf).off));
+		c.s16((uint16_t)(g_animPos + slot * 2), (uint16_t)(src.off - bufferPtr(buf).off));
 	}
 	c.retB(result);
 }

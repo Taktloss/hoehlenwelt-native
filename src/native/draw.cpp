@@ -21,15 +21,12 @@
 //                   drawing (BlitSpriteMasked and friends)
 //   +0x361 word     horizontal step (per 100), +0x363 word vertical step
 //   +0x365 byte     pixels dropped per line, +0x366 byte lines dropped
+#include "globals.h"
 #include "native.h"
 
 namespace native {
 namespace {
 
-constexpr uint16_t G_MASK_BANDS = 0xF686;
-constexpr uint16_t G_BACK_BANDS = 0xF696;
-constexpr uint16_t G_REMAP = 0x0A1A;
-constexpr uint16_t G_REMAP_ON = 0xFBF2;
 constexpr uint16_t BAND_SIZE = 64000;
 
 struct ObjView {
@@ -97,17 +94,17 @@ void DrawObject(Ctx &c) {
 	int32_t rel = (int32_t)(o.pos - o.origin);
 	uint16_t band = (uint16_t)((uint32_t)(rel / BAND_SIZE) << 2); // byte offset into the band tables
 	uint16_t bandOff = (uint16_t)(rel % BAND_SIZE);
-	bool remapOn = c.g8(G_REMAP_ON) != 0;
+	bool remapOn = c.g8(g_remapOn) != 0;
 
-	Ptr mask = c.gp((uint16_t)(G_MASK_BANDS + band));
-	Ptr dst = c.gp((uint16_t)(G_BACK_BANDS + band));
+	Ptr mask = c.gp((uint16_t)(g_maskBands + band));
+	Ptr dst = c.gp((uint16_t)(g_backBands + band));
 	dst.off = (uint16_t)(dst.off + bandOff);
 	mask.off = dst.off; // the original addresses both with DI
 	Ptr src = o.frame;
 	uint16_t lineSkip = (uint16_t)(640 - o.width);
 	Machine &m = c.m;
 	uint32_t dstBase = m.selBase(dst.sel), maskBase = m.selBase(mask.sel), srcBase = m.selBase(src.sel);
-	uint32_t remapBase = m.selBase(c.ds(0).sel) + G_REMAP;
+	uint32_t remapBase = m.selBase(c.ds(0).sel) + g_remap;
 	uint16_t di = dst.off, si = src.off;
 
 	auto nextLine = [&]() {
@@ -116,8 +113,8 @@ void DrawObject(Ctx &c) {
 			di = (uint16_t)(di - BAND_SIZE);
 			band += 4;
 			// only the selectors are reloaded, the offset continues
-			mask.sel = c.g16((uint16_t)(G_MASK_BANDS + band + 2));
-			dst.sel = c.g16((uint16_t)(G_BACK_BANDS + band + 2));
+			mask.sel = c.g16((uint16_t)(g_maskBands + band + 2));
+			dst.sel = c.g16((uint16_t)(g_backBands + band + 2));
 			dstBase = m.selBase(dst.sel);
 			maskBase = m.selBase(mask.sel);
 		}
@@ -169,7 +166,6 @@ void DrawObject(Ctx &c) {
 // that stays). Masked pixels behind the mask depth are left out; where the
 // mask is above 0x3F the pixel goes through the shadow table at DS:0B1C.
 void DrawObjectToBackground(Ctx &c) {
-	constexpr uint16_t G_BG_BANDS = 0xF676, G_SHADOW = 0x0B1C;
 	Ptr objPtr = c.argP(6);
 	ObjView o = readObject(c, objPtr);
 	if (o.scale != 0) {
@@ -179,9 +175,9 @@ void DrawObjectToBackground(Ctx &c) {
 	Machine &m = c.m;
 	int32_t rel = (int32_t)(o.pos - o.origin);
 	uint16_t band = (uint16_t)((uint32_t)(rel / BAND_SIZE) << 2);
-	Ptr dst = c.gp((uint16_t)(G_BG_BANDS + band)), mask = c.gp((uint16_t)(G_MASK_BANDS + band));
+	Ptr dst = c.gp((uint16_t)(g_bgBands + band)), mask = c.gp((uint16_t)(g_maskBands + band));
 	uint32_t dstBase = m.selBase(dst.sel), maskBase = m.selBase(mask.sel), srcBase = m.selBase(o.frame.sel);
-	uint32_t shadowBase = m.selBase(c.ds(0).sel) + G_SHADOW;
+	uint32_t shadowBase = m.selBase(c.ds(0).sel) + g_shadow;
 	uint16_t di = (uint16_t)(dst.off + rel % BAND_SIZE), si = o.frame.off;
 	uint16_t lineSkip = (uint16_t)(640 - o.width);
 	uint8_t rows = o.height;
@@ -213,8 +209,8 @@ void DrawObjectToBackground(Ctx &c) {
 		if (di > 0xF9FF) {
 			di = (uint16_t)(di - BAND_SIZE);
 			band += 4;
-			dstBase = m.selBase(c.g16((uint16_t)(G_BG_BANDS + band + 2)));
-			maskBase = m.selBase(c.g16((uint16_t)(G_MASK_BANDS + band + 2)));
+			dstBase = m.selBase(c.g16((uint16_t)(g_bgBands + band + 2)));
+			maskBase = m.selBase(c.g16((uint16_t)(g_maskBands + band + 2)));
 		}
 	} while (--rows != 0);
 }
@@ -249,8 +245,8 @@ void DrawObjectScaled(Ctx &c) {
 	uint16_t backStep = (uint16_t)(o.width - hdrop);
 
 	Machine &m = c.m;
-	Ptr maskP = c.gp((uint16_t)(G_MASK_BANDS + band));
-	Ptr dstP = c.gp((uint16_t)(G_BACK_BANDS + band));
+	Ptr maskP = c.gp((uint16_t)(g_maskBands + band));
+	Ptr dstP = c.gp((uint16_t)(g_backBands + band));
 	uint32_t dstBase = m.selBase(dstP.sel), maskBase = m.selBase(maskP.sel), srcBase = m.selBase(o.frame.sel);
 	uint16_t di = (uint16_t)(dstP.off + bandOff), si = o.frame.off;
 	uint16_t lineSkip = (uint16_t)(640 - o.width);
@@ -260,8 +256,8 @@ void DrawObjectScaled(Ctx &c) {
 		if (di > 0xF9FF) {
 			di = (uint16_t)(di - BAND_SIZE);
 			band += 4;
-			maskBase = m.selBase(c.g16((uint16_t)(G_MASK_BANDS + band + 2)));
-			dstBase = m.selBase(c.g16((uint16_t)(G_BACK_BANDS + band + 2)));
+			maskBase = m.selBase(c.g16((uint16_t)(g_maskBands + band + 2)));
+			dstBase = m.selBase(c.g16((uint16_t)(g_backBands + band + 2)));
 		}
 	};
 	auto src8 = [&](uint16_t o2) { return m.read8(srcBase + (uint16_t)(si + o2)); };
@@ -339,7 +335,7 @@ void DrawObjectInset(Ctx &c) {
 	uint16_t band = (uint16_t)((uint32_t)(rel / BAND_SIZE) << 2);
 	uint16_t bandOff = (uint16_t)(rel % BAND_SIZE);
 	Machine &m = c.m;
-	Ptr dstP = c.gp((uint16_t)(G_BACK_BANDS + band));
+	Ptr dstP = c.gp((uint16_t)(g_backBands + band));
 	uint32_t dstBase = m.selBase(dstP.sel), srcBase = m.selBase(o.frame.sel);
 	uint16_t di = (uint16_t)(dstP.off + bandOff), si = o.frame.off;
 	uint16_t lineSkip = (uint16_t)(640 - o.width);
@@ -367,7 +363,7 @@ void DrawObjectInset(Ctx &c) {
 		if (di > 0xF9FF) {
 			di = (uint16_t)(di - BAND_SIZE);
 			// the original always takes the band after the first one
-			dstBase = m.selBase(c.g16((uint16_t)(G_BACK_BANDS + band + 4 + 2)));
+			dstBase = m.selBase(c.g16((uint16_t)(g_backBands + band + 4 + 2)));
 		}
 	} while (--rows != 0);
 }
@@ -375,18 +371,16 @@ void DrawObjectInset(Ctx &c) {
 // procedure DrawObjects   (24:28B0)
 // draws all objects of the draw list into the back buffer
 void DrawObjects(Ctx &c) {
-	constexpr uint16_t G_DRAW_MODE = 0xFC2F;
-	constexpr uint16_t G_DRAW_COUNT = 0xFC05, G_DRAW_LIST = 0xE187;
-	uint8_t mode = c.g8(G_DRAW_MODE);
+	uint8_t mode = c.g8(g_drawMode);
 	if (mode == 3) {
 		c.callOriginal(); // colour-remapped drawing (water etc.), not ported yet
 		return;
 	}
 	if (mode != 0)
 		return;
-	uint8_t n = c.g8(G_DRAW_COUNT);
+	uint8_t n = c.g8(g_drawCount);
 	for (int k = 1; k <= n; k++) {
-		uint8_t num = c.g8((uint16_t)(G_DRAW_LIST + k));
+		uint8_t num = c.g8((uint16_t)(g_drawList + k));
 		Ptr o = c.ds((uint16_t)(0x3633 + num * 0x377));
 		if (c.rb(o, 2) == 1)
 			continue;

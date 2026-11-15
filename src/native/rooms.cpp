@@ -16,7 +16,6 @@ namespace {
 
 Ptr codeStr(Ctx &c, int seg, uint16_t off) { return {off, c.m.segSel[seg]}; }
 
-constexpr uint16_t G_OVERVIEW_POS = 0xFC29, G_OVERVIEW_FROM = 0xFC2E;
 
 void defaultResponse(Ctx &c) { c.callFar(22, 0x4773); }
 
@@ -523,7 +522,7 @@ void CaveOverviewAction(Ctx &c) {
 		{0xBF, 0x12, 0x12},	{0xBF, 0x13, 0xA3},	{0xC0, 0x12, 0x19},	{0xC0, 0x13, 0x0C},	{0xC0, 0x14, 0x18},
 		{0xDD, 0x12, 0x17},	{0xDD, 0x13, 0x14},	{0xDE, 0x12, 0x0D},	{0xEB, 0x12, 0x1C},
 	};
-	uint8_t pos = c.g8(G_OVERVIEW_POS);
+	uint8_t pos = c.g8(g_overviewPos);
 	uint16_t verb = c.g16(g_verb), act = c.g16(g_action);
 	bool known = false;
 	for (const auto &mv : moves) {
@@ -531,9 +530,9 @@ void CaveOverviewAction(Ctx &c) {
 			continue;
 		known = true;
 		if (verb == verb::WALK && act == mv[1]) {
-			c.s8(G_OVERVIEW_FROM, pos);
+			c.s8(g_overviewFrom, pos);
 			c.s8(g_leaveRoom, 1);
-			c.s8(G_OVERVIEW_POS, mv[2]);
+			c.s8(g_overviewPos, mv[2]);
 			return;
 		}
 	}
@@ -547,7 +546,7 @@ void CaveOverviewAction(Ctx &c) {
 		c.s8(g_flags + flag::BOOK_IN_CAVE, 0);
 		c.callFar(22, 0x941C, Args().w(1).w(1).w(6).w(0).w(0)); // SetHotspotState
 	} else if (pos == 0x21 && verb == verb::WALK && act == 0x12) { // way out to room 6
-		c.s8(G_OVERVIEW_FROM, pos);
+		c.s8(g_overviewFrom, pos);
 		c.s8(g_leaveRoom, 1);
 		c.s8(g_overviewExit, 1);
 		c.s8(g_room, room::R06_AIRLOCK);

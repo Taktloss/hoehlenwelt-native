@@ -4,12 +4,12 @@
 
 #include "../fileutil.h"
 #include "../vfs.h"
+#include "globals.h"
 #include "native.h"
 
 namespace native {
 
 namespace {
-constexpr uint16_t G_CD_PATH = 0xFAEA; // string[69]: drive and directory of the CD
 }
 
 std::string resourceFileName(Ctx &c, uint32_t fileNo) {
@@ -18,7 +18,7 @@ std::string resourceFileName(Ctx &c, uint32_t fileNo) {
 	// HW.012 belongs to the minimal installation in the game directory
 	if (std::string(num) == "012")
 		return std::string("HW.") + num;
-	return c.pstr(c.ds(G_CD_PATH)) + "HW." + num;
+	return c.pstr(c.ds(g_cdPath)) + "HW." + num;
 }
 
 bool readResource(Ctx &c, uint32_t ref, std::vector<uint8_t> &out) {

@@ -7,29 +7,20 @@
 namespace native {
 namespace {
 
-constexpr uint16_t G_CURSOR_VISIBLE = 0xFBC4;
-constexpr uint16_t G_STATUS_PENDING = 0xFBD0; // status line must be (re)drawn
-constexpr uint16_t G_STATUS_DRAWN = 0xFBD1;
-constexpr uint16_t G_STATUS_TEXT = 0xF6FA;    // string
-constexpr uint16_t G_FREE_PENDING = 0xFBCE;
-constexpr uint16_t G_MOUSE_X = 0xFB8A, G_MOUSE_Y = 0xFB8C;
-constexpr uint16_t G_BAND = 0xFB6C;           // current back buffer band * 4
-constexpr uint16_t G_BACK_BANDS = 0xF696;
-constexpr uint16_t G_CURSOR_SPRITE = 0x7F38;
 constexpr uint16_t BAND_SIZE = 64000;
 
 // text renderer parameters for the status line (used by the text drawing
 // functions that are still original code)
 void statusTextSetup(Ctx &c) {
 	c.s16(g_objects + 0xDA8, c.g16(0xFB58));
-	uint16_t x = (uint16_t)(0x140 - (c.g16(0xFB58) >> 1) + c.g8(G_STATUS_TEXT));
+	uint16_t x = (uint16_t)(0x140 - (c.g16(0xFB58) >> 1) + c.g8(g_statusLine));
 	c.s16(g_objects + 0xDAB, x);
 	c.s8(g_objects + 0xDAA, 0x12);
 	c.s8(g_objects + 0xA66, 1);
 	c.s8(g_objects + 0xDA5, 1);
 	c.s8(g_objects + 0xDA7, 0);
 	c.s8(g_objects + 0xA67, 0);
-	c.s16(g_objects + 0xC99, (uint16_t)(c.g8(G_STATUS_TEXT) * 0x144));
+	c.s16(g_objects + 0xC99, (uint16_t)(c.g8(g_statusLine) * 0x144));
 	c.s16(g_objects + 0xDAF, 0);
 	c.s16(g_objects + 0xDB1, 0);
 	c.s16(g_objects + 0xDB3, 1);
@@ -52,8 +43,6 @@ void statusTextPos(Ctx &c) {
 
 // ---- draw list ----------------------------------------------------------
 
-constexpr uint16_t G_NUM_OBJECTS = 0xFC04;
-constexpr uint16_t G_DRAW_COUNT = 0xFC05, G_DRAW_LIST = 0xE187;
 
 Ptr object(Ctx &c, int n) { return c.ds((uint16_t)(0x3633 + n * 0x377)); }
 
@@ -100,7 +89,7 @@ bool overlaps1(int16_t a1, int16_t a2, int16_t b1, int16_t b2) {
 // (24:2BD0, searches n+1..count first, then 1..n)
 uint8_t findOverlapping(Ctx &c, uint8_t n) {
 	Extent a = objectExtent(c, object(c, n));
-	uint8_t count = c.g8(G_NUM_OBJECTS);
+	uint8_t count = c.g8(g_numObjects);
 	auto test = [&](int p) {
 		Ptr o = object(c, p);
 		if (c.rb(o, 2) == 0xFF || c.rb(o, 1) != 0)
@@ -127,9 +116,9 @@ void addOverlapping(Ctx &c, uint8_t n) {
 		if (p == 0xFF)
 			return;
 		c.wb(object(c, p), 1, 1);
-		uint8_t k = (uint8_t)(c.g8(G_DRAW_COUNT) + 1);
-		c.s8(G_DRAW_COUNT, k);
-		c.s8((uint16_t)(G_DRAW_LIST + k), p);
+		uint8_t k = (uint8_t)(c.g8(g_drawCount) + 1);
+		c.s8(g_drawCount, k);
+		c.s8((uint16_t)(g_drawList + k), p);
 		addOverlapping(c, p);
 	}
 }
@@ -138,30 +127,30 @@ void addOverlapping(Ctx &c, uint8_t n) {
 // Lists the active objects, adds the objects they overlap (those must be
 // redrawn as well) and sorts the list by depth, farthest first.
 void BuildDrawList(Ctx &c) {
-	c.s8(G_DRAW_COUNT, 0);
-	uint8_t num = c.g8(G_NUM_OBJECTS);
+	c.s8(g_drawCount, 0);
+	uint8_t num = c.g8(g_numObjects);
 	auto listed = [&](int i) {
 		Ptr o = object(c, i);
 		return c.rb(o, 1) != 0 && c.rb(o, 2) != 0xFF;
 	};
 	for (int i = 1; i <= num; i++)
 		if (listed(i)) {
-			uint8_t k = (uint8_t)(c.g8(G_DRAW_COUNT) + 1);
-			c.s8(G_DRAW_COUNT, k);
-			c.s8((uint16_t)(G_DRAW_LIST + k), (uint8_t)i);
+			uint8_t k = (uint8_t)(c.g8(g_drawCount) + 1);
+			c.s8(g_drawCount, k);
+			c.s8((uint16_t)(g_drawList + k), (uint8_t)i);
 		}
 	for (int i = 1; i <= num; i++)
 		if (listed(i))
 			addOverlapping(c, (uint8_t)i);
-	uint8_t count = c.g8(G_DRAW_COUNT);
-	auto depth = [&](int k) { return c.rb(object(c, c.g8((uint16_t)(G_DRAW_LIST + k))), 0x342); };
+	uint8_t count = c.g8(g_drawCount);
+	auto depth = [&](int k) { return c.rb(object(c, c.g8((uint16_t)(g_drawList + k))), 0x342); };
 	for (int i = 1; i <= count; i++) {
 		uint8_t last = (uint8_t)(count - i);
 		for (int j = 1; j <= last; j++)
 			if (depth(j + 1) > depth(j)) {
-				uint8_t t = c.g8((uint16_t)(G_DRAW_LIST + j));
-				c.s8((uint16_t)(G_DRAW_LIST + j), c.g8((uint16_t)(G_DRAW_LIST + j + 1)));
-				c.s8((uint16_t)(G_DRAW_LIST + j + 1), t);
+				uint8_t t = c.g8((uint16_t)(g_drawList + j));
+				c.s8((uint16_t)(g_drawList + j), c.g8((uint16_t)(g_drawList + j + 1)));
+				c.s8((uint16_t)(g_drawList + j + 1), t);
 			}
 	}
 }
@@ -172,34 +161,34 @@ void BuildDrawList(Ctx &c) {
 // screen and take the cursor out of the back buffer again.
 void RenderFrame(Ctx &c) {
 	Machine &m = c.m;
-	c.s8(G_CURSOR_VISIBLE, 0);
-	if (c.g8(G_STATUS_PENDING)) {
-		std::string status = c.pstr(c.ds(G_STATUS_TEXT));
-		if (status != " " && c.g8(G_STATUS_DRAWN) == 0)
+	c.s8(g_cursorVisible, 0);
+	if (c.g8(g_statusPending)) {
+		std::string status = c.pstr(c.ds(g_statusLine));
+		if (status != " " && c.g8(g_statusDrawn) == 0)
 			c.callNear(24, 0x369A, Args().w(c.cpu.bp())); // nested, ignores its frame link
 		statusTextSetup(c);
 	}
 	c.callFar(24, 0x354D); // build the sorted draw list
 	c.callFar(24, 0x2832); // restore backgrounds
-	if (c.g8(G_STATUS_PENDING)) {
+	if (c.g8(g_statusPending)) {
 		statusTextPos(c);
-		c.s16(g_objects + 0xDB5, (uint16_t)(c.g8(G_STATUS_TEXT) - 1));
+		c.s16(g_objects + 0xDB5, (uint16_t)(c.g8(g_statusLine) - 1));
 	}
 	c.callFar(24, 0x28B0); // draw objects
 
 	// the cursor: 32x32 pixels at the mouse position in the back buffer
-	uint32_t cursorPos = (uint32_t)c.g16(G_MOUSE_Y) * 640 + c.g16(G_MOUSE_X);
+	uint32_t cursorPos = (uint32_t)c.g16(g_cursorY) * 640 + c.g16(g_cursorX);
 	auto bandStart = [&](uint16_t &off) {
 		uint16_t band = (uint16_t)((cursorPos / BAND_SIZE) << 2);
 		off = (uint16_t)(cursorPos % BAND_SIZE);
-		c.s16(G_BAND, band);
+		c.s16(g_vramBank, band);
 		return band;
 	};
-	auto bandPtr = [&](uint16_t band) { return c.gp((uint16_t)(G_BACK_BANDS + band)); };
+	auto bandPtr = [&](uint16_t band) { return c.gp((uint16_t)(g_backBands + band)); };
 	auto nextBand = [&](uint32_t &base, uint16_t &off) {
-		uint16_t band = (uint16_t)(c.g16(G_BAND) + 4);
-		c.s16(G_BAND, band);
-		base = m.selBase(c.g16((uint16_t)(G_BACK_BANDS + band + 2)));
+		uint16_t band = (uint16_t)(c.g16(g_vramBank) + 4);
+		c.s16(g_vramBank, band);
+		base = m.selBase(c.g16((uint16_t)(g_backBands + band + 2)));
 		off = (uint16_t)(off - BAND_SIZE);
 	};
 
@@ -218,7 +207,7 @@ void RenderFrame(Ctx &c) {
 		}
 	}
 	{
-		Ptr spr = c.gp(G_CURSOR_SPRITE);
+		Ptr spr = c.gp(g_cursorSprite);
 		uint32_t sBase = m.selBase(spr.sel);
 		uint16_t si = spr.off, off;
 		Ptr p = bandPtr(bandStart(off));
@@ -244,7 +233,7 @@ void RenderFrame(Ctx &c) {
 				nextBand(base, di);
 		}
 	}
-	if (c.g8(G_STATUS_PENDING) && c.g16(g_objects + 0xDA8) < c.g16(0xFB42)) {
+	if (c.g8(g_statusPending) && c.g16(g_objects + 0xDA8) < c.g16(0xFB42)) {
 		c.s32(g_objects + 0xA6D, c.g32(0xFB08));
 		c.s32(g_objects + 0xA71, c.g32(0xFB0C));
 		c.s16(g_objects + 0xDA8, c.g16(0xFB42));
@@ -264,18 +253,18 @@ void RenderFrame(Ctx &c) {
 				nextBand(base, di);
 		}
 	}
-	if (c.g8(G_FREE_PENDING)) {
-		c.s8(G_FREE_PENDING, 0);
+	if (c.g8(g_freePending)) {
+		c.s8(g_freePending, 0);
 		c.s8(g_labelObj + 1, 0);
 		c.s8(g_labelObj + 2, 0xFF);
 		c.callFar(9, 0x3EF6, Args().w(c.g16(g_labelObj + 0x12)).w(c.g16(g_labelObj + 0x10))); // MemFree
 	}
-	c.s8(G_CURSOR_VISIBLE, 1);
-	if (c.g8(G_STATUS_PENDING)) {
+	c.s8(g_cursorVisible, 1);
+	if (c.g8(g_statusPending)) {
 		statusTextPos(c);
 		c.s8(g_objects + 0xA66, 0);
-		c.s16(g_objects + 0xDB5, (uint16_t)(c.g8(G_STATUS_TEXT) - 1));
-		c.s8(G_STATUS_PENDING, 0);
+		c.s16(g_objects + 0xDB5, (uint16_t)(c.g8(g_statusLine) - 1));
+		c.s8(g_statusPending, 0);
 	}
 }
 

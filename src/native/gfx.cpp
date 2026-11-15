@@ -3,6 +3,7 @@
 #include <cstdio>
 
 #include "../vfs.h"
+#include "globals.h"
 #include "native.h"
 #include "resource.h"
 
@@ -10,8 +11,6 @@ namespace native {
 namespace {
 
 // globals (DS = segment 26)
-constexpr uint16_t G_VESA_WRITE_WIN = 0xFB72;
-constexpr uint16_t G_PACK_BUFFERS = 0xF676; // far pointers to 64000-byte buffers (1-based)
 
 // procedure VesaSetBank(window, bank: Word)   INT 10h AX=4F05h
 void VesaSetBank(Ctx &c) {
@@ -55,7 +54,7 @@ void LoadBackground(Ctx &c) {
 	}
 	// the original leaves the packed data in the buffers (64000 bytes each)
 	for (size_t pos = 0, i = 1; pos < packed.size(); pos += 64000, i++) {
-		Ptr buf = c.gp((uint16_t)(G_PACK_BUFFERS + (i - 1) * 4));
+		Ptr buf = c.gp((uint16_t)(g_bgBands + (i - 1) * 4));
 		size_t n = std::min<size_t>(64000, packed.size() - pos);
 		for (size_t k = 0; k < n; k++)
 			c.wb(buf, (int)k, packed[pos + k]);
@@ -84,7 +83,7 @@ void LoadBackground(Ctx &c) {
 
 	// the original switches banks at each 64 KB boundary and ends in the
 	// bank holding the last pixel
-	uint16_t win = c.g16(G_VESA_WRITE_WIN);
+	uint16_t win = c.g16(g_vesaWriteWin);
 	int lastBank = (int)(out >> 16);
 	if (win == 0) {
 		m.vesaBank = lastBank & 15;
@@ -97,19 +96,18 @@ void LoadBackground(Ctx &c) {
 // palette * level / 63 into DS:071A, sets it and waits `vsyncs` retraces per
 // step. Byte DS:0B1A remembers that the screen is faded out.
 
-constexpr uint16_t G_PALETTE = 0x041A, G_FADE_PAL = 0x071A, G_FADED_OUT = 0x0B1A;
 
 void fadeStep(Ctx &c, uint8_t level, uint8_t vsyncs) {
 	for (int i = 0; i < 0x300; i++)
-		c.s8((uint16_t)(G_FADE_PAL + i), (uint8_t)((c.g8((uint16_t)(G_PALETTE + i)) * level) / 63));
-	c.callFar(5, 0x36A9, Args().p(c.ds(G_FADE_PAL)));
+		c.s8((uint16_t)(g_fadePal + i), (uint8_t)((c.g8((uint16_t)(g_palette + i)) * level) / 63));
+	c.callFar(5, 0x36A9, Args().p(c.ds(g_fadePal)));
 	for (int i = 1; i <= vsyncs; i++)
 		c.callFar(5, 0x369B);
 }
 
 // procedure FadeOut(step, vsyncs: Byte)   (5:3744)
 void FadeOut(Ctx &c) {
-	if (c.g8(G_FADED_OUT))
+	if (c.g8(g_fadedOut))
 		return;
 	uint8_t step = c.argB(8), vsyncs = c.argB(6);
 	uint8_t level = 63;
@@ -122,7 +120,7 @@ void FadeOut(Ctx &c) {
 		}
 		fadeStep(c, level, vsyncs);
 	}
-	c.s8(G_FADED_OUT, 1);
+	c.s8(g_fadedOut, 1);
 }
 
 // procedure FadeIn(pal: TPalette; step, vsyncs: Byte)   (5:382A)
@@ -139,7 +137,7 @@ void FadeIn(Ctx &c) {
 		}
 		fadeStep(c, level, vsyncs);
 	}
-	c.s8(G_FADED_OUT, 0);
+	c.s8(g_fadedOut, 0);
 }
 
 Register reg({

@@ -15,18 +15,12 @@
 // Object fields used here (see draw.cpp): +0x008 position, +0x00C previous
 // position, +0x343 width, +0x345 height, +0x34A origin, +0x350 inset,
 // +0x35C draw mode (0x7B: inset on both sides), +0x35D scale.
+#include "globals.h"
 #include "native.h"
 
 namespace native {
 namespace {
 
-constexpr uint16_t G_WIN_SIZE_M1 = 0x0030;
-constexpr uint16_t G_WIN_SIZE32_M1 = 0x0032;
-constexpr uint16_t G_BG_BANDS = 0xF676;
-constexpr uint16_t G_BACK_BANDS = 0xF696;
-constexpr uint16_t G_WINDOW = 0xF6AE;
-constexpr uint16_t G_DRAW_COUNT = 0xFC05;
-constexpr uint16_t G_DRAW_LIST = 0xE187;
 constexpr uint16_t OBJECTS = 0x3633;
 constexpr uint16_t OBJ_SIZE = 0x377;
 constexpr int32_t BAND_SIZE = 64000;
@@ -73,7 +67,7 @@ void restoreBackground(Ctx &c, Ptr o) {
 	Rect r = objectRect(c, o);
 	uint16_t band = (uint16_t)((uint32_t)(r.rel / BAND_SIZE) << 2);
 	uint16_t bandOff = (uint16_t)(r.rel % BAND_SIZE);
-	Ptr src = c.gp((uint16_t)(G_BG_BANDS + band)), dst = c.gp((uint16_t)(G_BACK_BANDS + band));
+	Ptr src = c.gp((uint16_t)(g_bgBands + band)), dst = c.gp((uint16_t)(g_backBands + band));
 	uint32_t sBase = m.selBase(src.sel), dBase = m.selBase(dst.sel);
 	uint16_t si = (uint16_t)(src.off + bandOff), di = (uint16_t)(dst.off + bandOff);
 	uint16_t skip = (uint16_t)(640 - r.width);
@@ -86,8 +80,8 @@ void restoreBackground(Ctx &c, Ptr o) {
 		if (di > 0xF9FF) {
 			si = (uint16_t)(si - BAND_SIZE);
 			band += 4;
-			dBase = m.selBase(c.g16((uint16_t)(G_BACK_BANDS + band + 2)));
-			sBase = m.selBase(c.g16((uint16_t)(G_BG_BANDS + band + 2)));
+			dBase = m.selBase(c.g16((uint16_t)(g_backBands + band + 2)));
+			sBase = m.selBase(c.g16((uint16_t)(g_bgBands + band + 2)));
 			di = si;
 		}
 	} while (--rows != 0);
@@ -104,12 +98,12 @@ void presentRect(Ctx &c, Ptr o) {
 	Rect r = objectRect(c, o);
 	uint16_t band = (uint16_t)((uint32_t)(r.rel / BAND_SIZE) << 2);
 	uint16_t bandOff = (uint16_t)(r.rel % BAND_SIZE);
-	int32_t winSize = (int32_t)(c.g32(G_WIN_SIZE32_M1) + 1);
+	int32_t winSize = (int32_t)(c.g32(g_winSize32M1) + 1);
 	uint16_t winOff = (uint16_t)(r.rel % winSize);
 	uint16_t bank = (uint16_t)(r.rel / winSize);
-	uint16_t bankStep = (uint16_t)(0xFFFF / c.g16(G_WIN_SIZE_M1));
+	uint16_t bankStep = (uint16_t)(0xFFFF / c.g16(g_vesaWinSizeM1));
 
-	Ptr win = c.gp(G_WINDOW), src = c.gp((uint16_t)(G_BACK_BANDS + band));
+	Ptr win = c.gp(g_window), src = c.gp((uint16_t)(g_backBands + band));
 	uint32_t wBase = m.selBase(win.sel), sBase = m.selBase(src.sel);
 	m.setBank(bank);
 	uint16_t di = (uint16_t)(win.off + winOff), si = (uint16_t)(src.off + bandOff);
@@ -142,13 +136,13 @@ void presentRect(Ctx &c, Ptr o) {
 		if (si > 0xF9FF) {
 			si = (uint16_t)(si - BAND_SIZE);
 			band += 4;
-			sBase = m.selBase(c.g16((uint16_t)(G_BACK_BANDS + band + 2)));
+			sBase = m.selBase(c.g16((uint16_t)(g_backBands + band + 2)));
 		}
 	} while (--rows != 0);
 }
 
 Ptr drawListObject(Ctx &c, int k) {
-	uint8_t n = c.g8((uint16_t)(G_DRAW_LIST + k));
+	uint8_t n = c.g8((uint16_t)(g_drawList + k));
 	return c.ds((uint16_t)(OBJECTS + n * OBJ_SIZE));
 }
 
@@ -157,14 +151,14 @@ void PresentObjectRect(Ctx &c) { presentRect(c, c.argP(6)); }
 
 // restore the background under all objects of the draw list   (24:2832)
 void RestoreBackgrounds(Ctx &c) {
-	uint8_t n = c.g8(G_DRAW_COUNT);
+	uint8_t n = c.g8(g_drawCount);
 	for (int k = 1; k <= n; k++)
 		restoreBackground(c, drawListObject(c, k));
 }
 
 // copy the rectangles of all objects of the draw list to the screen   (24:2871)
 void PresentObjects(Ctx &c) {
-	uint8_t n = c.g8(G_DRAW_COUNT);
+	uint8_t n = c.g8(g_drawCount);
 	for (int k = 1; k <= n; k++)
 		presentRect(c, drawListObject(c, k));
 }
