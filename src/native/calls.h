@@ -34,6 +34,14 @@ struct Rect {
 struct Point {
 	int x, y;
 };
+// an object slot, whether its animation stops (mode 0), and its frame
+struct ObjState {
+	int obj, stop, frame;
+};
+// an object slot and its frame
+struct ObjFrame {
+	int obj, frame;
+};
 
 inline Args &verbArgs(Args &a, std::initializer_list<VerbArg> verbs) {
 	size_t n = 0;
@@ -123,6 +131,38 @@ inline void placeBackgroundObject(Ctx &c, uint16_t frame, call::Point at, uint16
 // of the next sequence (see g_soundCues)
 inline void setSoundCue(Ctx &c, uint16_t idx, uint16_t slot, uint16_t frame, uint16_t loop, uint16_t stopFrame) {
 	c.callFar(22, 0x941C, Args().w(idx).w(slot).w(frame).w(loop).w(stopFrame));
+}
+
+// LoadRoom(room; background, mask, palette: resource)   (2:3818)
+inline void loadRoom(Ctx &c, uint16_t room, uint32_t background, uint32_t mask, uint32_t palette) {
+	c.callFar(2, 0x3818, Args().w(room).d(background).d(mask).d(palette));
+}
+
+// SetObjectStates(obj1..3; stop1..3; frame1..3)   (22:01DA): sets the frame
+// of up to 3 object slots (0: unused), stopping their animation if asked
+inline void setObjectStates(Ctx &c, call::ObjState a, call::ObjState b, call::ObjState d) {
+	c.callFar(22, 0x01DA, Args().w(a.obj).w(b.obj).w(d.obj).w(a.stop).w(b.stop).w(d.stop).w(a.frame).w(b.frame)
+	                          .w(d.frame));
+}
+
+// SeqAfterStates(obj1..3; frame1..3)   (22:02DC): the frames of up to 3
+// object slots after the next sequence
+inline void seqAfterStates(Ctx &c, call::ObjFrame a, call::ObjFrame b, call::ObjFrame d) {
+	c.callFar(22, 0x02DC, Args().w(a.obj).w(b.obj).w(d.obj).w(a.frame).w(b.frame).w(d.frame));
+}
+
+// SeqHeroExit(walk; walkFrame; place; placeFrame; animateWalk)   (22:018C):
+// after the next sequence the hero walks to `walk` (0: not) or is placed at
+// `place` (0: not)
+inline void seqHeroExit(Ctx &c, call::Point walk, uint16_t walkFrame, call::Point place, uint16_t placeFrame,
+                        uint16_t animateWalk) {
+	c.callFar(22, 0x018C, Args().w(walk.x).w(walk.y).w(walkFrame).w(place.x).w(place.y).w(placeFrame).w(animateWalk));
+}
+
+// PlaceAnimObject(frame; x, y; depth; sprites: resource; hotspot)   (22:70E4)
+inline void placeAnimObject(Ctx &c, uint16_t frame, call::Point at, uint16_t depth, uint32_t sprites,
+                            uint16_t hotspot) {
+	c.callFar(22, 0x70E4, Args().w(frame).w(at.x).w(at.y).w(depth).d(sprites).w(hotspot));
 }
 
 // MusicLoad(slot; song: resource)   (23:1AE2)

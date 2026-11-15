@@ -278,8 +278,9 @@ def hotspot_comments(text):
 
 # calls written with the wrappers of src/native/calls.h: (seg, off) ->
 # (wrapper, argument shape): w word, p pointer, d resource and l longint
-# from two words (high, low), P point and R rectangle from 2/4 words, V the 5 verb/argument
-# pairs of DefineHotspot
+# from two words (high, low), r room number, P point and R rectangle from 2/4 words, V the 5 verb/argument
+# pairs of DefineHotspot, S/O the 3 {obj, stop, frame} / {obj, frame} of
+# SetObjectStates / SeqAfterStates (pushed objects first)
 WRAPPERS = {
     (22, 0x0A4F): ('defineHotspot', 'VpwwRwPw'),
     (22, 0x720B): ('heroUseAnim', 'pwdPwwww'),
@@ -291,6 +292,11 @@ WRAPPERS = {
     (22, 0x7040): ('placeAnim', 'Pwdw'),
     (22, 0x9482): ('placeBackgroundObject', 'wPwdw'),
     (22, 0x941C): ('setSoundCue', 'wwwww'),
+    (2, 0x3818): ('loadRoom', 'rddd'),
+    (22, 0x01DA): ('setObjectStates', 'S'),
+    (22, 0x02DC): ('seqAfterStates', 'O'),
+    (22, 0x018C): ('seqHeroExit', 'PwPww'),
+    (22, 0x70E4): ('placeAnimObject', 'wPwdw'),
     (23, 0x1AE2): ('musicLoad', 'wd'),
     (23, 0x2527): ('sampleLoad', 'wdw'),
     (24, 0x401D): ('spriteSetLoad', 'pdw'),
@@ -321,8 +327,10 @@ def call_wrappers(text):
     -> the named-parameter wrappers of calls.h (same words pushed). Only
     statements whose arguments have no side effects (argument evaluation
     order is unspecified in C++)"""
+    import gen_rooms
     import gen_verbs
     vb = {off: name for off, name, _ in gen_verbs.load()}
+    rm = {off: name for off, name, _ in gen_rooms.load()}
 
     def const(t):
         return int(t, 0) if re.fullmatch(r'0x[0-9A-Fa-f]+|\d+', t) else None
@@ -335,7 +343,7 @@ def call_wrappers(text):
             return m.group(0)
         out, k = [], 0
         for s in w[1]:
-            need = {'w': 1, 'p': 1, 'd': 2, 'l': 2, 'P': 2, 'R': 4, 'V': 10}[s]
+            need = {'w': 1, 'r': 1, 'p': 1, 'd': 2, 'l': 2, 'P': 2, 'R': 4, 'V': 10, 'S': 9, 'O': 6}[s]
             part = args[k:k + need]
             k += need
             if len(part) < need or any(a[0] != ('p' if s == 'p' else 'w') for a in part):
@@ -354,6 +362,12 @@ def call_wrappers(text):
                     out.append('resource(%d, %d)' % divmod(v, 10000000))
             elif s in 'PR':
                 out.append('{%s}' % ', '.join(vals))
+            elif s in 'SO':
+                g = 3 if s == 'S' else 2
+                out += ['{%s}' % ', '.join(vals[i + 3 * j] for j in range(g)) for i in range(3)]
+            elif s == 'r':
+                cv = const(vals[0])
+                out.append('room::' + rm[cv] if cv in rm else vals[0])
             elif s == 'V':
                 pairs = [(vals[2 * i], vals[2 * i + 1]) for i in range(5)]
                 while pairs and const(pairs[-1][0]) == 0 and const(pairs[-1][1]) == 0:

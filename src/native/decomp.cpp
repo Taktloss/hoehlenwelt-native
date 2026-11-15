@@ -9348,7 +9348,7 @@ void Room37Action(Ctx &c) {
 			if (ax == 0x12) {
 				seqSetup1(c, {0, 0}, resource(11, 24668), 5, 0, 0, {0, 0}, 0, 0x0, 0, 0, 0, 1);
 				c.s8(g_leaveRoom, 1);
-				c.callFar(22, 0x01DA, Args().w(4).w(0).w(0).w(1).w(0).w(0).w(1).w(0).w(0)); // SetObjectStates
+				setObjectStates(c, {4, 1, 1}, {0, 0, 0}, {0, 0, 0});
 				c.s8(g_flags + flag::SURFACED_FROM_LAKE_DIVE, 1);
 				c.s8(g_leaveRoom, 1);
 				c.s8(g_room, room::R36_LAKE_SHORE);
@@ -9359,7 +9359,7 @@ void Room37Action(Ctx &c) {
 			} else if (ax == 0x13) {
 				if (c.g8(g_flags + flag::ROOM37_TUNNEL_ROCK_MOVED) && c.g8(g_flags + flag::SNARE_PLANT_STUNNED) && c.g8(g_flags + flag::ATE_AIR_BEAN_UNDERWATER)) {
 					seqSetup1(c, {0xE4, 0xA7}, resource(9, 9023460), 6, 0, 0, {0, 0}, 0, 0x0, 0, 0, 0, 0);
-					c.callFar(22, 0x01DA, Args().w(4).w(0).w(0).w(1).w(0).w(0).w(1).w(0).w(0)); // SetObjectStates
+					setObjectStates(c, {4, 1, 1}, {0, 0, 0}, {0, 0, 0});
 					cx = (uint16_t)c.cpu.r[R_CX];
 					c.s8(g_leaveRoom, 1);
 					c.s8(g_room, room::R39_PYRAMID_PORTAL);
@@ -9398,7 +9398,7 @@ void Room37Action(Ctx &c) {
 					ax = (uint16_t)c.cpu.r[R_AX];
 					cx = (uint16_t)c.cpu.r[R_CX];
 					c.callRegs(22, 0x0A4F, true, r, Args().w(1).w(0).w(4).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x1DC9)) /* "Kügelchen" */.w(0x17).w(1).w(0x171).w(0x129).w(0x180).w(0x139).w(0).w(0x6F).w(0x6F).w(0x11)); // DefineHotspot
-					c.callFar(22, 0x02DC, Args().w(4).w(0).w(0).w(1).w(0).w(0)); // SeqAfterStates
+					seqAfterStates(c, {4, 1}, {0, 0}, {0, 0});
 					ax = (uint16_t)c.cpu.r[R_AX];
 					cx = (uint16_t)c.cpu.r[R_CX];
 					c.s8(g_flags + flag::PICKED_SNARE_PLANT_BEAD, 1);
@@ -9412,7 +9412,7 @@ void Room37Action(Ctx &c) {
 		} else if (c.g16(g_action) == 0x3A) {
 			c.s8(g_flags + flag::ATE_AIR_BEAN_UNDERWATER, 1);
 			seqSetup1(c, {0xEB, 0xC8}, resource(9, 6211570), 5, 0, 0, {0, 0}, 0, 0x0, 0, 0xFFFF, 0x3A, 0);
-			c.callFar(22, 0x02DC, Args().w(4).w(0).w(0).w(1).w(0).w(0)); // SeqAfterStates
+			seqAfterStates(c, {4, 1}, {0, 0}, {0, 0});
 			ax = (uint16_t)c.cpu.r[R_AX];
 			cx = (uint16_t)c.cpu.r[R_CX];
 			c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1DA4)) /* "Puuh... das ist echt starker Tobak !" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
@@ -9420,7 +9420,7 @@ void Room37Action(Ctx &c) {
 	} else {
 		seqSetup1(c, {0, 0}, resource(11, 24668), 5, 0, 0, {0, 0}, 0, 0x0, 0, 0, 0, 1);
 		c.s8(g_leaveRoom, 1);
-		c.callFar(22, 0x01DA, Args().w(4).w(0).w(0).w(1).w(0).w(0).w(1).w(0).w(0)); // SetObjectStates
+		setObjectStates(c, {4, 1, 1}, {0, 0, 0}, {0, 0, 0});
 		c.s8(g_flags + flag::SURFACED_FROM_LAKE_DIVE, 1);
 		c.s8(g_leaveRoom, 1);
 		c.s8(g_itemNames + 0x938, 0);
