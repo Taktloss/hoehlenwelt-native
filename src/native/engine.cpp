@@ -12,14 +12,7 @@
 namespace native {
 namespace {
 
-constexpr uint16_t G_NUM_OBJECTS = 0xFC04;
-constexpr uint16_t G_HERO_WALKING = 0xFBCA;
 constexpr uint16_t HERO = 0x3D21; // object 2
-constexpr uint16_t G_MOUSE_X = 0xFB86, G_MOUSE_Y = 0xFB88;
-constexpr uint16_t G_HOTSPOTS = 0xC118; // 15 bytes each: +0 enabled, +2 x1, +4 y1, +6 x2, +8 y2
-constexpr uint16_t G_STATUS_TEXT = 0xF6FA;
-constexpr uint16_t G_VESA_WRITE_WIN = 0xFB72, G_WIN_SIZE_M1 = 0x0030;
-constexpr uint16_t G_WINDOW_SEL = 0x012E;
 
 Ptr object(Ctx &c, int n) { return c.ds((uint16_t)(0x3633 + n * 0x377)); }
 Ptr codeStr(Ctx &c, int seg, uint16_t off) { return {off, c.m.segSel[seg]}; }
@@ -31,9 +24,9 @@ void cursorShow(Ctx &c) { c.callFar(5, 0x2D83); }
 // procedure EndFrame   (22:339D)
 // marks all objects from 3 on as unchanged, the hero too unless walking
 void EndFrame(Ctx &c) {
-	if (c.g8(G_HERO_WALKING) == 0)
+	if (c.g8(g_heroWalking) == 0)
 		c.wb(c.ds(HERO), 1, 0);
-	uint8_t n = c.g8(G_NUM_OBJECTS);
+	uint8_t n = c.g8(g_numObjects);
 	for (int i = 3; i <= n; i++)
 		c.wb(object(c, i), 1, 0);
 }
@@ -41,20 +34,20 @@ void EndFrame(Ctx &c) {
 // procedure CursorHide   (5:2DB6)
 void CursorHide(Ctx &c) {
 	c.s8(g_cursorVisible, 0); // g_cursorVisible
-	c.s16(g_mouseSaveX, (uint16_t)(c.g16(G_MOUSE_X) << 3));
-	c.s16(g_mouseSaveY, (uint16_t)(c.g16(G_MOUSE_Y) << 3));
+	c.s16(g_mouseSaveX, (uint16_t)(c.g16(g_mouseX) << 3));
+	c.s16(g_mouseSaveY, (uint16_t)(c.g16(g_mouseY) << 3));
 }
 
 // function HotspotAtCursor(count: Byte): Byte   (22:0423)
 // last enabled hotspot under the mouse, 0 if none
 void HotspotAtCursor(Ctx &c) {
-	int16_t hx = (int16_t)(c.g8(g_cursorHotX) + c.g16(G_MOUSE_X));
-	int16_t hy = (int16_t)(c.g8(g_cursorHotY) + c.g16(G_MOUSE_Y));
+	int16_t hx = (int16_t)(c.g8(g_cursorHotX) + c.g16(g_mouseX));
+	int16_t hy = (int16_t)(c.g8(g_cursorHotY) + c.g16(g_mouseY));
 	c.s16(g_pointerX, (uint16_t)hx);
 	c.s16(g_pointerY, (uint16_t)hy);
 	uint8_t n = c.argB(6), found = 0;
 	for (int i = 1; i <= n; i++) {
-		uint16_t h = (uint16_t)(G_HOTSPOTS + i * 15);
+		uint16_t h = (uint16_t)(g_hotspotGeom + i * 15);
 		if (c.g16((uint16_t)(h + 2)) <= hx && c.g16((uint16_t)(h + 6)) >= hx && c.g16((uint16_t)(h + 4)) <= hy &&
 		    c.g16((uint16_t)(h + 8)) >= hy && c.g8(h) != 0)
 			found = (uint8_t)i;
@@ -80,12 +73,12 @@ void HideHotspotName(Ctx &c) {
 	}
 	c.s8(g_leftPressed, 0);
 	c.s8(g_rightPressed, 0);
-	c.callFar(5, 0x1A82, Args().w(0).w(c.g16(G_VESA_WRITE_WIN))); // VesaSetBank
-	memMove(c, c.gp(0xF6BE), Ptr{0, c.g16(G_WINDOW_SEL)}, 0x7800);
+	c.callFar(5, 0x1A82, Args().w(0).w(c.g16(g_vesaWriteWin))); // VesaSetBank
+	memMove(c, c.gp(0xF6BE), Ptr{0, c.g16(g_windowSel)}, 0x7800);
 	cursorShow(c);
 	c.s8(g_barOpen, 0);
 	for (int i = 2; i <= 0x11; i++)
-		c.s8((uint16_t)(G_HOTSPOTS + i * 15), 0);
+		c.s8((uint16_t)(g_hotspotGeom + i * 15), 0);
 	for (int i = 4; i <= 0x10; i++)
 		c.wb(object(c, i), 2, c.g8((uint16_t)(0xDD8F + i)));
 	c.s8(g_mouseButton, 0xFF); // g_mouseButton
@@ -95,14 +88,14 @@ void HideHotspotName(Ctx &c) {
 // takes the status line text off the screen (bottom 21 lines) and resets the
 // pending action
 void ClearStatusLine(Ctx &c) {
-	if (c.pstr(c.ds(G_STATUS_TEXT)) == " ")
+	if (c.pstr(c.ds(g_statusLine)) == " ")
 		return;
 	if (c.g8(g_statusDrawn)) {
 		cursorHide(c);
 		int32_t win = (int32_t)(c.g32(g_winSize32M1) + 1);
 		uint16_t off = (uint16_t)(0x3B380 % win), bank = (uint16_t)(0x3B380 / win);
 		c.s8(g_statusDrawn, 0);
-		c.callFar(5, 0x1A82, Args().w(bank).w(c.g16(G_VESA_WRITE_WIN)));
+		c.callFar(5, 0x1A82, Args().w(bank).w(c.g16(g_vesaWriteWin)));
 		c.wb(c.ds(HERO), 1, 1);
 		auto minus = [&](uint16_t g) {
 			Ptr p = c.gp(g);
@@ -116,12 +109,12 @@ void ClearStatusLine(Ctx &c) {
 		if (!noHero)
 			c.callFar(24, 0x17EA, Args().p(c.ds(HERO))); // DrawObject
 		memMove(c, c.gp(0xF6CA), minus(0xF682), 0x3480);
-		memMove(c, minus(0xF6A2), Ptr{off, c.g16(G_WINDOW_SEL)}, 0x3480);
+		memMove(c, minus(0xF6A2), Ptr{off, c.g16(g_windowSel)}, 0x3480);
 		cursorShow(c);
 	}
-	c.setPstr(c.ds(G_STATUS_TEXT), " ", 0x46);
+	c.setPstr(c.ds(g_statusLine), " ", 0x46);
 	c.s8(g_statusPending, 0);
-	c.callFar(24, 0x44FD, Args().p(c.ds(G_STATUS_TEXT)).w(2)); // DrawStatusLine
+	c.callFar(24, 0x44FD, Args().p(c.ds(g_statusLine)).w(2)); // DrawStatusLine
 	c.s8(g_freePending + 1, 0);
 	c.s16(g_action, 0); // g_action
 	c.s8(g_actionPending, 0);  // g_actionPending
@@ -144,7 +137,7 @@ void ClearStatusLine(Ctx &c) {
 // +0x358.. frames that trigger them, +0x367 sequence position,
 // +0x376 sequence table.
 void AnimateObjects(Ctx &c) {
-	uint8_t n = c.g8(G_NUM_OBJECTS);
+	uint8_t n = c.g8(g_numObjects);
 	for (int i = n; i >= 1; i--) {
 		uint8_t mode = c.rb(object(c, i), 3);
 		if ((mode == 1 || mode == 2 || mode == 5 || mode == 8 || mode == 10 || mode == 15 || mode == 17) &&
@@ -257,7 +250,7 @@ void AnimateObjects(Ctx &c) {
 		case 4:
 			if (c.g8(g_sayTextShown) == 0)
 				break;
-			if (i == c.g8(G_NUM_OBJECTS))
+			if (i == c.g8(g_numObjects))
 				c.s16(g_sayTime, (uint16_t)(c.g16(g_sayTime) - 1));
 			if ((int16_t)c.g16(g_sayTime) <= 0) {
 				dirty();
@@ -270,16 +263,13 @@ void AnimateObjects(Ctx &c) {
 	}
 }
 
-constexpr uint16_t G_HERO_X = 0x4067, G_HERO_Y = 0x4069, G_TO_X = 0x4089, G_TO_Y = 0x408B;
-constexpr uint16_t G_FROM_X = 0x408D, G_FROM_Y = 0x408F, G_DIR = 0x4092, G_DIR_CLASS = 0x0196;
-constexpr uint16_t G_WAYPOINT = 0xFBFF, G_PATH_POS = 0xFC00, G_NUM_WAYPOINTS = 0xFBF7;
 
 // walking direction for the segment walkFrom -> walkTo: the angle in
 // degrees selects one of eight hero directions and the step table class
 // (1 sideways, 2 straight, 3 diagonal)
 void chooseDirection(Ctx &c) {
-	Real48 dy = realFromLong(c, (int16_t)(c.g16(G_FROM_Y) - c.g16(G_TO_Y)));
-	Real48 dx = realFromLong(c, (int16_t)(c.g16(G_FROM_X) - c.g16(G_TO_X)));
+	Real48 dy = realFromLong(c, (int16_t)(c.g16(g_walkFromY) - c.g16(g_walkToY)));
+	Real48 dx = realFromLong(c, (int16_t)(c.g16(g_walkFromX) - c.g16(g_walkToX)));
 	if (realCmp(c, dy, Real48{}) == 0)
 		dy = Real48{0x717A, 0x0A3D, 0xA3D7}; // tiny value instead of 0
 	bool up = realCmp(c, dy, Real48{}) > 0;
@@ -301,8 +291,8 @@ void chooseDirection(Ctx &c) {
 	    {0x12D, 0x154, 0x11, 3}, {0x155, 0x169, 0x00, 1}};
 	for (const Range &r : up ? upRanges : downRanges)
 		if (angle >= r.from && angle <= r.to) {
-			c.s8(G_DIR, r.dir);
-			c.s8(G_DIR_CLASS, r.cls);
+			c.s8(g_heroDir, r.dir);
+			c.s8(g_dirClass, r.cls);
 			break;
 		}
 }
@@ -330,7 +320,7 @@ void HeroLoadScale(Ctx &c) { heroLoadScale(c, c.argB(6)); }
 // matching sprite set when it changes, and for the even (intermediate)
 // scales sets up the drop counters used by DrawObjectScaled.
 void HeroScaleByY(Ctx &c) {
-	constexpr uint16_t G_SCALE = 0xFBFD, G_LOADED_SCALE = 0xFBFE, G_SCALE_Y = g_scaleBands - 2; // index from 1
+	constexpr uint16_t G_SCALE_Y = g_scaleBands - 2; // index from 1
 	int32_t y = (int16_t)c.argW(6);
 	uint8_t scale = 8;
 	for (uint8_t k = 1; k <= 7; k++)
@@ -338,10 +328,10 @@ void HeroScaleByY(Ctx &c) {
 			scale = k;
 			break;
 		}
-	c.s8(G_SCALE, scale);
-	if (scale != c.g8(G_LOADED_SCALE)) {
+	c.s8(g_heroScale, scale);
+	if (scale != c.g8(g_loadedScale)) {
 		heroLoadScale(c, scale);
-		c.s8(G_LOADED_SCALE, c.g8(G_SCALE));
+		c.s8(g_loadedScale, c.g8(g_heroScale));
 	}
 	if (scale & 1) {
 		c.s16(g_hero + 0x361, 0);
@@ -398,43 +388,43 @@ void StepTowards(Ctx &c) { stepTowards(c, c.argP(4)); }
 // carried in the accumulator at DS:FAEE), keeps the depth band in step with
 // y and advances the walk animation every period frames.
 void heroStep(Ctx &c, uint8_t period, Real48 speed) {
-	constexpr uint16_t G_ACC = 0xFAEE, G_DEPTH = 0x4063, G_DEPTH_TABLE = g_depthBands - 2; // index from 1
+	constexpr uint16_t G_DEPTH_TABLE = g_depthBands - 2; // index from 1
 	Ptr hero = c.ds(HERO);
-	auto acc = [&]() { return Real48{c.g16(G_ACC), c.g16(G_ACC + 2), c.g16(G_ACC + 4)}; };
-	auto bound = [&](int d) { return (int32_t)c.g16((uint16_t)(G_DEPTH_TABLE + (uint16_t)((c.g8(G_DEPTH) + d) * 2))); };
+	auto acc = [&]() { return Real48{c.g16(g_acc), c.g16(g_acc + 2), c.g16(g_acc + 4)}; };
+	auto bound = [&](int d) { return (int32_t)c.g16((uint16_t)(G_DEPTH_TABLE + (uint16_t)((c.g8(g_heroDepth) + d) * 2))); };
 	uint8_t n = (uint8_t)realTrunc(c, realAdd(c, acc(), speed));
 	do {
 		if (n >= 1)
 			stepTowards(c, hero);
-		int32_t y = (int16_t)c.g16(G_HERO_Y);
+		int32_t y = (int16_t)c.g16(g_heroY);
 		if (c.g16(g_hero + 0x34A) | c.g16(g_hero + 0x34C)) {
 			if (y < bound(1))
-				c.s8(G_DEPTH, (uint8_t)(c.g8(G_DEPTH) + 2));
+				c.s8(g_heroDepth, (uint8_t)(c.g8(g_heroDepth) + 2));
 			if (y > bound(-1))
-				c.s8(G_DEPTH, (uint8_t)(c.g8(G_DEPTH) - 2));
+				c.s8(g_heroDepth, (uint8_t)(c.g8(g_heroDepth) - 2));
 		} else {
 			int32_t v = y + (int32_t)((c.g16(g_heroDir + 1) | (uint32_t)c.g16(g_hero + 0x374) << 16)) / 640;
 			if (bound(1) > v)
-				c.s8(G_DEPTH, (uint8_t)(c.g8(G_DEPTH) + 2));
+				c.s8(g_heroDepth, (uint8_t)(c.g8(g_heroDepth) + 2));
 			if (bound(-1) < v)
-				c.s8(G_DEPTH, (uint8_t)(c.g8(G_DEPTH) - 2));
+				c.s8(g_heroDepth, (uint8_t)(c.g8(g_heroDepth) - 2));
 		}
 		if (n >= 1)
 			n--;
-	} while (n != 0 && (c.g16(G_HERO_X) != c.g16(G_TO_X) || c.g16(G_HERO_Y) != c.g16(G_TO_Y)));
+	} while (n != 0 && (c.g16(g_heroX) != c.g16(g_walkToX) || c.g16(g_heroY) != c.g16(g_walkToY)));
 	Real48 a = realAdd(c, acc(), speed);
 	if (realCmp(c, a, Real48{0x0081, 0, 0}) >= 0)
 		a = realSub(c, a, realFromLong(c, realTrunc(c, a)));
-	c.s16(G_ACC, a.lo);
-	c.s16(G_ACC + 2, a.mid);
-	c.s16(G_ACC + 4, a.hi);
-	c.callFar(22, 0x5638, Args().w(c.g16(G_HERO_Y))); // HeroScaleByY (has other callers)
-	c.callFar(24, 0x3DAB, Args().p(hero).w(c.g16(G_HERO_X)).w(c.g16(G_HERO_Y))); // ObjectSetPos
+	c.s16(g_acc, a.lo);
+	c.s16(g_acc + 2, a.mid);
+	c.s16(g_acc + 4, a.hi);
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY (has other callers)
+	c.callFar(24, 0x3DAB, Args().p(hero).w(c.g16(g_heroX)).w(c.g16(g_heroY))); // ObjectSetPos
 	if (period && c.g16(g_frameCounter) % period == 0) // g_frameCounter
 		c.s8(g_walkStep, (uint8_t)(c.g8(g_walkStep) + 1));
 	if (c.g8(g_walkStep) >= 0x11)
 		c.s8(g_walkStep, 1);
-	c.s8(g_heroFrame, (uint8_t)(c.g8(G_DIR) + c.g8(g_walkStep)));
+	c.s8(g_heroFrame, (uint8_t)(c.g8(g_heroDir) + c.g8(g_walkStep)));
 }
 
 void HeroStep(Ctx &c) { heroStep(c, c.argB(4), Real48{c.argW(6), c.argW(8), c.argW(0xA)}); }
@@ -446,40 +436,40 @@ void HeroStep(Ctx &c) { heroStep(c, c.argB(4), Real48{c.argW(6), c.argW(8), c.ar
 // (1 sideways, 2 straight, 3 diagonal) and the hero's scale.
 void HeroWalkUpdate(Ctx &c) {
 	c.s8(0xFBC9, 0);
-	if (c.g8(G_HERO_WALKING) == 0)
+	if (c.g8(g_heroWalking) == 0)
 		return;
 	c.wb(c.ds(HERO), 1, 1);
-	if (c.g16(G_HERO_X) == c.g16(G_TO_X) && c.g16(G_HERO_Y) == c.g16(G_TO_Y)) {
-		if (c.g8(G_WAYPOINT) == 2) { // arrived
-			c.s8(G_HERO_WALKING, 0);
+	if (c.g16(g_heroX) == c.g16(g_walkToX) && c.g16(g_heroY) == c.g16(g_walkToY)) {
+		if (c.g8(g_waypoint) == 2) { // arrived
+			c.s8(g_heroWalking, 0);
 			c.s8(0xFBC9, 1);
 			if (c.g8(g_heroWalking + 1)) {
 				c.s8(0xFBC8, 1);
 				if (c.g8(g_arriveFrame) == 0)
-					c.s8(g_arriveFrame, (uint8_t)(c.g8(G_DIR) + 0x11));
+					c.s8(g_arriveFrame, (uint8_t)(c.g8(g_heroDir) + 0x11));
 				c.s8(g_heroFrame, c.g8(g_arriveFrame)); // g_heroFrame
 				c.s8(g_heroFacing, c.g8(g_arriveFrame));
 			} else {
-				c.s8(g_heroFrame, (uint8_t)(c.g8(G_DIR) + 0x11));
-				c.s8(g_heroFacing, (uint8_t)(c.g8(G_DIR) + 1));
+				c.s8(g_heroFrame, (uint8_t)(c.g8(g_heroDir) + 0x11));
+				c.s8(g_heroFacing, (uint8_t)(c.g8(g_heroDir) + 1));
 			}
 		} else {
-			uint8_t pos = (uint8_t)(c.g8(G_PATH_POS) + 1);
-			c.s8(G_PATH_POS, pos);
-			c.s16(G_FROM_X, c.g16(G_TO_X));
-			c.s16(G_FROM_Y, c.g16(G_TO_Y));
+			uint8_t pos = (uint8_t)(c.g8(g_pathPos) + 1);
+			c.s8(g_pathPos, pos);
+			c.s16(g_walkFromX, c.g16(g_walkToX));
+			c.s16(g_walkFromY, c.g16(g_walkToY));
 			uint8_t wp = c.g8((uint16_t)(0xC102 + pos + 1));
-			c.s8(G_WAYPOINT, wp);
-			c.s16(G_TO_X, c.g16((uint16_t)(0xE10C + wp * 4)));
-			c.s16(G_TO_Y, c.g16((uint16_t)(0xE10E + wp * 4)));
+			c.s8(g_waypoint, wp);
+			c.s16(g_walkToX, c.g16((uint16_t)(0xE10C + wp * 4)));
+			c.s16(g_walkToY, c.g16((uint16_t)(0xE10E + wp * 4)));
 			chooseDirection(c);
 		}
 	}
-	if (c.g8(G_HERO_WALKING) == 0)
+	if (c.g8(g_heroWalking) == 0)
 		return;
 	static const uint16_t stepTables[4] = {0, 0xE4D4, 0xE4A4, 0xE504};
 	for (int cls = 1; cls <= 3; cls++)
-		if (c.g8(G_DIR_CLASS) == cls) {
+		if (c.g8(g_dirClass) == cls) {
 			uint16_t t = (uint16_t)(stepTables[cls] + c.g8(g_heroScale) * 6); // g_heroScale
 			heroStep(c, 1, Real48{c.g16(t), c.g16((uint16_t)(t + 2)), c.g16((uint16_t)(t + 4))});
 		}
@@ -514,7 +504,7 @@ void VerbIconClass(Ctx &c) { verbIconClass(c, c.argB(0xC), c.argP(8), c.argB(6))
 // five verbs with their targets and icon classes) at DS:D0F4 + i*0x2F
 void DefineHotspot(Ctx &c) {
 	uint8_t idx = c.argB(0x18);
-	uint16_t h = (uint16_t)(G_HOTSPOTS + idx * 15);
+	uint16_t h = (uint16_t)(g_hotspotGeom + idx * 15);
 	c.s8((uint16_t)(h + 1), c.argB(0x16));
 	c.s16((uint16_t)(h + 2), c.argW(0x14));
 	c.s16((uint16_t)(h + 4), c.argW(0x12));
@@ -584,14 +574,13 @@ void SetHotspotState(Ctx &c) {
 
 // Mouse cursor sprite (22:39BD, 22:7546): the 32x32 background at linear
 // screen offset lin is saved from the back buffer, the cursor sprite
-// (G_CURSOR_SPRITE, RLE, 0 + count = skip) is laid over it and the block goes
+// (g_cursorSprite, RLE, 0 + count = skip) is laid over it and the block goes
 // out to the screen through the VESA window.
-constexpr uint16_t G_CURSOR_SPRITE = 0x7F38, G_VRAM_BAND = 0xFB6C, G_BANK = 0xFB6E, G_WIN_M1 = 0xFB5A;
 
 static void cursorSaveBackground(Ctx &c, uint32_t lin, uint8_t *buf) {
 	Machine &m = c.m;
 	uint16_t band = (uint16_t)((lin / 64000) << 2);
-	c.s16(G_VRAM_BAND, band);
+	c.s16(g_vramBank, band);
 	Ptr src = c.gp((uint16_t)(0xF696 + band));
 	uint32_t sBase = m.selBase(src.sel);
 	uint16_t si = (uint16_t)(src.off + lin % 64000);
@@ -600,16 +589,16 @@ static void cursorSaveBackground(Ctx &c, uint32_t lin, uint8_t *buf) {
 			buf[di++] = m.read8(sBase + (uint16_t)(si + i));
 		si = (uint16_t)(si + 640);
 		if (si > 0xF9FF) {
-			c.s16(G_VRAM_BAND, (uint16_t)(c.g16(G_VRAM_BAND) + 4));
-			sBase = m.selBase(c.g16((uint16_t)(0xF698 + c.g16(G_VRAM_BAND))));
+			c.s16(g_vramBank, (uint16_t)(c.g16(g_vramBank) + 4));
+			sBase = m.selBase(c.g16((uint16_t)(0xF698 + c.g16(g_vramBank))));
 			si = (uint16_t)(si - 64000);
 		}
 	}
 }
 
 static void cursorSetSprite(Ctx &c, uint16_t table) {
-	c.s16(G_CURSOR_SPRITE, c.g16(table));
-	c.s16(G_CURSOR_SPRITE + 2, c.g16((uint16_t)(table + 2)));
+	c.s16(g_cursorSprite, c.g16(table));
+	c.s16(g_cursorSprite + 2, c.g16((uint16_t)(table + 2)));
 	c.s16(g_cursorWidth, 0x20);
 	c.s8(g_cursorHeight, 0x20);
 	c.s8(g_cursorHotX, 0x10);
@@ -621,7 +610,7 @@ static void cursorSetSprite(Ctx &c, uint16_t table) {
 static void cursorBlitAndShow(Ctx &c, uint32_t lin, uint8_t *buf) {
 	Machine &m = c.m;
 	// sprite onto the saved background
-	Ptr spr = c.gp(G_CURSOR_SPRITE);
+	Ptr spr = c.gp(g_cursorSprite);
 	uint32_t pBase = m.selBase(spr.sel);
 	uint16_t sp = spr.off, di = 0;
 	uint16_t width = c.g8(g_cursorWidth), skip = (uint16_t)(0x20 - c.g16(g_cursorWidth));
@@ -645,20 +634,20 @@ static void cursorBlitAndShow(Ctx &c, uint32_t lin, uint8_t *buf) {
 	} while (--rows != 0);
 
 	// out to the screen
-	uint16_t m1 = c.g16(G_WIN_SIZE_M1);
-	c.s16(G_WIN_M1, m1);
+	uint16_t m1 = c.g16(g_vesaWinSizeM1);
+	c.s16(g_winM1, m1);
 	uint16_t off;
 	if ((uint16_t)(m1 + 1) == 0) {
-		c.s16(G_BANK, (uint16_t)(lin >> 16));
+		c.s16(g_bank, (uint16_t)(lin >> 16));
 		off = (uint16_t)lin;
 	} else {
-		c.s16(G_BANK, (uint16_t)(lin / (uint32_t)(m1 + 1)));
+		c.s16(g_bank, (uint16_t)(lin / (uint32_t)(m1 + 1)));
 		off = (uint16_t)(lin % (uint32_t)(m1 + 1));
 	}
-	m.setBank(c.g16(G_BANK));
+	m.setBank(c.g16(g_bank));
 	auto nextBank = [&]() {
-		c.s16(G_BANK, (uint16_t)(c.g16(G_BANK) + 0x10000u / c.g16(G_WIN_M1)));
-		m.setBank(c.g16(G_BANK));
+		c.s16(g_bank, (uint16_t)(c.g16(g_bank) + 0x10000u / c.g16(g_winM1)));
+		m.setBank(c.g16(g_bank));
 	};
 	Ptr win = c.gp(0xF6AE);
 	uint32_t wBase = m.selBase(win.sel);
@@ -819,9 +808,6 @@ void DefineGlobalHotspots(Ctx &c) {
 // the inventory bar when the mouse reaches the top edge, handles clicks on
 // its buttons (menu, map, scroll left/right) and right clicks on items.
 void HandleInput(Ctx &c) {
-	constexpr uint16_t G_HOTSPOT = g_hotspot, G_MOUSE_BUTTON = g_mouseButton, G_SCROLL = g_inventoryScroll;
-	constexpr uint16_t G_BAR_OPEN = g_barOpen, G_LEFT_PRESSED = g_leftPressed, G_RIGHT_PRESSED = g_rightPressed;
-	constexpr uint16_t G_PRESS_TIME = g_pressTime;
 	const uint16_t BTN_LEFT = uiObjectOff(UI_ARROW_LEFT), BTN_RIGHT = uiObjectOff(UI_ARROW_RIGHT);
 	auto setArrowFrame = [&](int k, uint8_t f) { c.wb(uiObject(c, k), obj::FRAME, f); };
 	uint16_t link = c.argW(6);
@@ -829,7 +815,7 @@ void HandleInput(Ctx &c) {
 	auto uiSprite = [&](uint16_t obj) { c.callFar(24, 0x3B16, Args().p(c.ds(obj)).w(3)); };
 	auto textY = [&]() { return (int16_t)c.rw(gameObject(c, c.g8(g_textFirstObj)), obj::Y); };
 
-	if (c.g8(G_BAR_OPEN) == 0 && c.g8(G_HOTSPOT) == inv::HOTSPOT_BAR) {
+	if (c.g8(g_barOpen) == 0 && c.g8(g_hotspot) == inv::HOTSPOT_BAR) {
 		// the mouse is in the top strip: open the bar unless the hero or a
 		// speech text is up there
 		int32_t heroTop = (int32_t)(int16_t)c.g16(g_heroY) - (int32_t)c.g32(g_heroY + 2) / 640;
@@ -839,7 +825,7 @@ void HandleInput(Ctx &c) {
 			return;
 		if (c.g8(g_room) == room::R05_CAVE_OVERVIEW) { // cave overview
 			c.callFar(22, 0x7546, Args().w(0).w(1)); // ScrollInventory
-			if (c.g8(G_HERO_WALKING))
+			if (c.g8(g_heroWalking))
 				return;
 			Args a;
 			for (int i = 0; i < 10; i++)
@@ -849,8 +835,8 @@ void HandleInput(Ctx &c) {
 			c.callFar(22, 0x0A4F, a); // DefineHotspot
 		}
 		cursorHide(c);
-		c.s8(G_LEFT_PRESSED, 0);
-		c.s8(G_RIGHT_PRESSED, 0);
+		c.s8(g_leftPressed, 0);
+		c.s8(g_rightPressed, 0);
 		for (int i = 4; i <= 0x10; i++) {
 			Ptr o = gameObject(c, i);
 			c.s8((uint16_t)(g_savedState + i), c.rb(o, obj::LAYER));
@@ -860,27 +846,27 @@ void HandleInput(Ctx &c) {
 		c.callFar(22, 0x2C39);
 		c.callFar(22, 0x2E07, Args().w(0));
 		c.s8(g_cursorVisible, 0);
-		c.callFar(5, 0x1A82, Args().w(0).w(c.g16(G_VESA_WRITE_WIN))); // VesaSetBank
+		c.callFar(5, 0x1A82, Args().w(0).w(c.g16(g_vesaWriteWin))); // VesaSetBank
 		Ptr win = c.gp(g_window), back = c.gp(g_backBands);
 		for (uint16_t i = 0; i < 0x7800; i += 4)
 			c.wd(win, i, c.rd(back, i));
 		cursorShow(c);
-		c.s8(G_BAR_OPEN, 1);
+		c.s8(g_barOpen, 1);
 		c.s8(g_sayLines + 1, 0x1E);
 		for (int i = inv::HOTSPOT_SLOT1; i <= inv::HOTSPOT_RIGHT; i++)
-			c.s8((uint16_t)(G_HOTSPOTS + i * 15), 1); // enable the bar's hotspots
-		c.s8(G_MOUSE_BUTTON, 0xFF);
+			c.s8((uint16_t)(g_hotspotGeom + i * 15), 1); // enable the bar's hotspots
+		c.s8(g_mouseButton, 0xFF);
 	}
-	if (c.g8(G_BAR_OPEN) == 0)
+	if (c.g8(g_barOpen) == 0)
 		return;
 
-	uint8_t h = c.g8(G_HOTSPOT);
+	uint8_t h = c.g8(g_hotspot);
 	if (h > inv::HOTSPOT_RIGHT) { // left the bar
 		if (c.g8(g_sayActive) == 0 || textY() > 0x32)
 			c.callFar(22, 0x2CA6); // HideHotspotName
 	}
-	h = c.g8(G_HOTSPOT);
-	if (h >= inv::HOTSPOT_SLOT1 && h < inv::HOTSPOT_SLOT1 + inv::VISIBLE && c.g8(G_MOUSE_BUTTON) == 2) {
+	h = c.g8(g_hotspot);
+	if (h >= inv::HOTSPOT_SLOT1 && h < inv::HOTSPOT_SLOT1 + inv::VISIBLE && c.g8(g_mouseButton) == 2) {
 		// right click on an inventory item: name and verb menu below the slot
 		int slot = h - inv::HOTSPOT_SLOT1 + 1;
 		c.setPstr(c.ds(g_hotspotName), c.pstr(itemRec(c, slotItem(c, slot))), item::NAME_LEN);
@@ -889,9 +875,9 @@ void HandleInput(Ctx &c) {
 		c.callFar(24, 0x3DAB, Args().p(menu).w(c.rw(so, obj::X)).w((uint16_t)(c.rw(so, obj::Y) + 0x2E))); // ObjectSetPos
 		c.wd(menu, obj::FRAMES, c.rd(menu, obj::POS));
 		c.s8(g_hotspotNameShown, 1);
-		c.callFar(4, 0x0447, Args().b(c.g8(G_HOTSPOT)).w(link)); // VerbMenu
+		c.callFar(4, 0x0447, Args().b(c.g8(g_hotspot)).w(link)); // VerbMenu
 	}
-	h = c.g8(G_HOTSPOT);
+	h = c.g8(g_hotspot);
 	auto menuCursor = [&]() {
 		c.s8(g_itemCursor, 0);
 		c.s32(g_cursorSprite, c.g32(g_crosshairSprite));
@@ -904,48 +890,48 @@ void HandleInput(Ctx &c) {
 		setCursorShape(0, 0);
 		if (c.g8(g_room) == room::R05_CAVE_OVERVIEW)
 			setCursorShape(0, 0);
-		if (c.g8(G_MOUSE_BUTTON) == 1) {
+		if (c.g8(g_mouseButton) == 1) {
 			menuCursor();
 			c.callFar(6, 0x3D29); // GameMenu
 		}
 	} else if (h == inv::HOTSPOT_MAP) {
 		setCursorShape(0, 0);
-		if (c.g8(G_MOUSE_BUTTON) == 1 && c.g8(g_flags + flag::HAS_CAVE_MAP)) {
+		if (c.g8(g_mouseButton) == 1 && c.g8(g_flags + flag::HAS_CAVE_MAP)) {
 			menuCursor();
 			c.callFar(5, 0x0C3C); // MapScreen
 		}
 	} else if (h == inv::HOTSPOT_LEFT) {
 		setCursorShape(0, 0);
-		if (c.g8(G_MOUSE_BUTTON) == 1) {
+		if (c.g8(g_mouseButton) == 1) {
 			setArrowFrame(UI_ARROW_LEFT, 1); // pressed
 			uiSprite(BTN_LEFT);
-			if (c.g8(G_RIGHT_PRESSED)) {
+			if (c.g8(g_rightPressed)) {
 				setArrowFrame(UI_ARROW_RIGHT, 2);
 				uiSprite(BTN_RIGHT);
-				c.s8(G_RIGHT_PRESSED, 0);
+				c.s8(g_rightPressed, 0);
 			}
-			c.s8(G_PRESS_TIME, 4);
-			c.s8(G_LEFT_PRESSED, 1);
-			if (c.g8(G_SCROLL) > 1) {
-				c.s8(G_SCROLL, (uint8_t)(c.g8(G_SCROLL) - 1));
+			c.s8(g_pressTime, 4);
+			c.s8(g_leftPressed, 1);
+			if (c.g8(g_inventoryScroll) > 1) {
+				c.s8(g_inventoryScroll, (uint8_t)(c.g8(g_inventoryScroll) - 1));
 				InventoryRefresh(c);
 				c.callFar(22, 0x2E07, Args().w(1));
 			}
 		}
 	} else if (h == inv::HOTSPOT_RIGHT) {
 		setCursorShape(0, 0);
-		if (c.g8(G_MOUSE_BUTTON) == 1) {
+		if (c.g8(g_mouseButton) == 1) {
 			setArrowFrame(UI_ARROW_RIGHT, 1);
 			uiSprite(BTN_RIGHT);
-			if (c.g8(G_LEFT_PRESSED)) {
+			if (c.g8(g_leftPressed)) {
 				setArrowFrame(UI_ARROW_RIGHT, 2); // (sic) the original releases the right arrow here
 				uiSprite(BTN_RIGHT);
-				c.s8(G_LEFT_PRESSED, 0);
+				c.s8(g_leftPressed, 0);
 			}
-			c.s8(G_PRESS_TIME, 5);
-			c.s8(G_RIGHT_PRESSED, 1);
+			c.s8(g_pressTime, 5);
+			c.s8(g_rightPressed, 1);
 			if (slotItem(c, inv::VISIBLE + 1) != item::NONE) {
-				c.s8(G_SCROLL, (uint8_t)(c.g8(G_SCROLL) + 1));
+				c.s8(g_inventoryScroll, (uint8_t)(c.g8(g_inventoryScroll) + 1));
 				InventoryRefresh(c);
 				c.callFar(22, 0x2E07, Args().w(1));
 			}
@@ -954,17 +940,17 @@ void HandleInput(Ctx &c) {
 		setCursorShape(c.g8(g_defaultCursor), 0);
 	}
 	// release the pressed scroll button after a few frames
-	if (c.g8(G_LEFT_PRESSED) || c.g8(G_RIGHT_PRESSED))
-		c.s8(G_PRESS_TIME, (uint8_t)(c.g8(G_PRESS_TIME) - 1));
-	if (c.g8(G_LEFT_PRESSED) && c.g8(G_PRESS_TIME) == 0) {
+	if (c.g8(g_leftPressed) || c.g8(g_rightPressed))
+		c.s8(g_pressTime, (uint8_t)(c.g8(g_pressTime) - 1));
+	if (c.g8(g_leftPressed) && c.g8(g_pressTime) == 0) {
 		setArrowFrame(UI_ARROW_LEFT, 2);
 		uiSprite(BTN_LEFT);
-		c.s8(G_LEFT_PRESSED, 0);
+		c.s8(g_leftPressed, 0);
 	}
-	if (c.g8(G_RIGHT_PRESSED) && c.g8(G_PRESS_TIME) == 0) {
+	if (c.g8(g_rightPressed) && c.g8(g_pressTime) == 0) {
 		setArrowFrame(UI_ARROW_RIGHT, 2);
 		uiSprite(BTN_RIGHT);
-		c.s8(G_RIGHT_PRESSED, 0);
+		c.s8(g_rightPressed, 0);
 	}
 }
 
@@ -1035,12 +1021,11 @@ void LineOfSight(Ctx &c) {
 // path to the target waypoint. Path and visited set are value parameters;
 // path[0] is the next free index. The best path goes to DS:C102.
 void pathSearch(Ctx &c, uint8_t node, uint16_t cost, const uint8_t *pathIn, const uint8_t *visIn) {
-	constexpr uint16_t G_BEST = 0x015E, G_TARGET = 0x015C, G_SCRATCH = 0x0164, G_MATRIX = 0xDDA0;
 	uint8_t path[256] = {}, vis[256] = {};
 	memcpy(path, pathIn, 22);
 	memcpy(vis, visIn, 20);
-	c.s16(0x017E, G_SCRATCH);
-	c.s16(0x017A, G_MATRIX);
+	c.s16(0x017E, g_scratch);
+	c.s16(0x017A, g_matrix);
 	c.s16(g_palIndex, 0xC102);
 	uint8_t n = 0;
 	do {
@@ -1048,22 +1033,22 @@ void pathSearch(Ctx &c, uint8_t node, uint16_t cost, const uint8_t *pathIn, cons
 		if (n == node || vis[(uint8_t)(n - 1)])
 			continue;
 		uint16_t idx = (uint16_t)(0x28 * node - 0x28 + (uint8_t)((n - 1) << 1));
-		uint16_t d = c.g16((uint16_t)(G_MATRIX + idx));
+		uint16_t d = c.g16((uint16_t)(g_matrix + idx));
 		if (d == 0)
 			continue;
-		if (n == c.g8(G_TARGET)) {
+		if (n == c.g8(g_target)) {
 			cost = (uint16_t)(cost + d);
 			vis[(uint8_t)(n - 1)] = 1;
 			path[path[0]] = n;
-			if (cost < c.g16(G_BEST)) {
-				c.s16(G_BEST, cost);
+			if (cost < c.g16(g_best)) {
+				c.s16(g_best, cost);
 				for (int i = 0; i < 22; i++)
 					c.s8((uint16_t)(0xC102 + i), path[i]);
 			}
 			return;
 		}
 		uint16_t t = (uint16_t)(d + cost);
-		if (t >= c.g16(G_BEST))
+		if (t >= c.g16(g_best))
 			continue;
 		c.s16(0x0162, t);
 		vis[(uint8_t)(n - 1)] = 1;
@@ -1073,9 +1058,9 @@ void pathSearch(Ctx &c, uint8_t node, uint16_t cost, const uint8_t *pathIn, cons
 		scr[0] = (uint8_t)(len + 1);
 		scr[len] = n;
 		for (int i = 0; i < 22; i++)
-			c.s8((uint16_t)(G_SCRATCH + i), scr[i]);
+			c.s8((uint16_t)(g_scratch + i), scr[i]);
 		pathSearch(c, n, t, scr, vis);
-	} while (n != c.g8(G_NUM_WAYPOINTS));
+	} while (n != c.g8(g_numWaypoints));
 }
 
 void PathSearch(Ctx &c) {
@@ -1104,9 +1089,9 @@ void linkWaypoints(Ctx &c, uint8_t a, uint8_t b) {
 // procedure BuildWaypointGraph   (22:1BC6)
 // links the room's fixed waypoints (3..n) with each other
 void BuildWaypointGraph(Ctx &c) {
-	uint8_t n = c.g8(G_NUM_WAYPOINTS);
+	uint8_t n = c.g8(g_numWaypoints);
 	for (uint8_t a = 3; a <= n && a >= 3; a++) {
-		uint8_t m = c.g8(G_NUM_WAYPOINTS);
+		uint8_t m = c.g8(g_numWaypoints);
 		for (uint8_t b = a; b <= m && b >= a; b++)
 			linkWaypoints(c, a, b);
 	}
@@ -1116,7 +1101,7 @@ void BuildWaypointGraph(Ctx &c) {
 // links waypoint 1 (hero) and 2 (target) with every waypoint
 void LinkStartEnd(Ctx &c) {
 	for (uint8_t a = 1; a <= 2; a++) {
-		uint8_t n = c.g8(G_NUM_WAYPOINTS);
+		uint8_t n = c.g8(g_numWaypoints);
 		for (uint8_t b = 1; b <= n && b != 0; b++)
 			linkWaypoints(c, a, b);
 	}
@@ -1157,19 +1142,18 @@ void FindPath(Ctx &c) {
 // After a click: find a walkable target near the mouse (or the hotspot's
 // walk position), plan the path and start walking.
 void WalkTo(Ctx &c) {
-	constexpr uint16_t G_MOUSE_BUTTON = 0xFBF9, G_HOTSPOT = 0xFBF6;
-	uint8_t mb = c.g8(G_MOUSE_BUTTON);
+	uint8_t mb = c.g8(g_mouseButton);
 	if (mb != 1 && mb != 2)
 		return;
 	if (mb == 1)
-		c.s8(G_MOUSE_BUTTON, 0xFF);
+		c.s8(g_mouseButton, 0xFF);
 	int16_t x, y;
 	if (c.g8(g_autoWalkPending)) {
-		x = (int16_t)c.g16(G_MOUSE_X);
-		y = (int16_t)c.g16(G_MOUSE_Y);
+		x = (int16_t)c.g16(g_mouseX);
+		y = (int16_t)c.g16(g_mouseY);
 	} else {
-		x = (int16_t)(c.g8(g_cursorHotX) + c.g16(G_MOUSE_X));
-		y = (int16_t)(c.g8(g_cursorHotY) + c.g16(G_MOUSE_Y));
+		x = (int16_t)(c.g8(g_cursorHotX) + c.g16(g_mouseX));
+		y = (int16_t)(c.g8(g_cursorHotY) + c.g16(g_mouseY));
 	}
 	auto walk = [&](int16_t px, int16_t py) { return isWalkable(c, (uint16_t)px, (uint16_t)py); };
 	if (!walk(x, y) && y < 400 && y > 0) {
@@ -1187,42 +1171,42 @@ void WalkTo(Ctx &c) {
 		else if (okDn)
 			y = (int16_t)(y + dn);
 	}
-	uint8_t h = c.g8(G_HOTSPOT);
+	uint8_t h = c.g8(g_hotspot);
 	if (!(walk(x, y) && y > 0 && y < 400) && h == 0)
 		return;
-	c.s16(G_FROM_X, c.g16(G_HERO_X));
-	c.s16(G_FROM_Y, c.g16(G_HERO_Y));
+	c.s16(g_walkFromX, c.g16(g_heroX));
+	c.s16(g_walkFromY, c.g16(g_heroY));
 	if (h == 0) {
-		c.s16(G_TO_X, (uint16_t)x);
-		c.s16(G_TO_Y, (uint16_t)y);
+		c.s16(g_walkToX, (uint16_t)x);
+		c.s16(g_walkToY, (uint16_t)y);
 		c.s8(g_heroWalking + 1, 0);
 		c.callFar(22, 0x3068); // ClearStatusLine
 	} else {
-		uint16_t hs = (uint16_t)(G_HOTSPOTS + h * 15);
+		uint16_t hs = (uint16_t)(g_hotspotGeom + h * 15);
 		if (c.g8((uint16_t)(hs + 1)) == 2 && c.g16(g_verb) == verb::EXAMINE) { // g_verb
-			c.s8(g_arriveFrame, (uint8_t)(c.g8(G_DIR) + 0x11));
+			c.s8(g_arriveFrame, (uint8_t)(c.g8(g_heroDir) + 0x11));
 			return;
 		}
 		if (c.g16((uint16_t)(hs + 0xA)))
-			c.s16(G_TO_X, c.g16((uint16_t)(hs + 0xA)));
+			c.s16(g_walkToX, c.g16((uint16_t)(hs + 0xA)));
 		if (c.g16((uint16_t)(hs + 0xC)))
-			c.s16(G_TO_Y, c.g16((uint16_t)(hs + 0xC)));
+			c.s16(g_walkToY, c.g16((uint16_t)(hs + 0xC)));
 		c.s8(g_arriveFrame, c.g8((uint16_t)(hs + 0xE)));
 		c.s8(g_arriveFrame + 1, h);
 		c.s8(g_heroWalking + 1, 1);
 		if (h != c.g8(g_selectedHotspot) && c.g8(g_useState) == 0) // g_selectedHotspot, g_useState
 			c.callFar(22, 0x3068); // ClearStatusLine
 	}
-	if (!walk((int16_t)c.g16(G_FROM_X), (int16_t)c.g16(G_FROM_Y)) ||
-	    !walk((int16_t)c.g16(G_TO_X), (int16_t)c.g16(G_TO_Y)))
+	if (!walk((int16_t)c.g16(g_walkFromX), (int16_t)c.g16(g_walkFromY)) ||
+	    !walk((int16_t)c.g16(g_walkToX), (int16_t)c.g16(g_walkToY)))
 		return;
-	c.s16(g_pathStart, c.g16(G_FROM_X));
-	c.s16(0xE112, c.g16(G_FROM_Y));
-	c.s16(g_pathEnd, c.g16(G_TO_X));
-	c.s16(0xE116, c.g16(G_TO_Y));
+	c.s16(g_pathStart, c.g16(g_walkFromX));
+	c.s16(0xE112, c.g16(g_walkFromY));
+	c.s16(g_pathEnd, c.g16(g_walkToX));
+	c.s16(0xE116, c.g16(g_walkToY));
 	uint8_t direct = (uint8_t)c.callFar(22, 0x1838, // LineOfSight
-	                                    Args().w(c.g16(G_FROM_X)).w(c.g16(G_FROM_Y)).w(c.g16(G_TO_X))
-	                                        .w(c.g16(G_TO_Y)).p(c.ds(0x017A)));
+	                                    Args().w(c.g16(g_walkFromX)).w(c.g16(g_walkFromY)).w(c.g16(g_walkToX))
+	                                        .w(c.g16(g_walkToY)).p(c.ds(0x017A)));
 	if (direct) {
 		c.s8(g_path, 3); // path: start, end
 		c.s8(g_path + 1, 1);
@@ -1232,12 +1216,12 @@ void WalkTo(Ctx &c) {
 		FindPath(c);
 	}
 	c.wb(c.ds(HERO), 1, 1);
-	c.s8(G_HERO_WALKING, 1);
-	c.s8(G_PATH_POS, 1);
+	c.s8(g_heroWalking, 1);
+	c.s8(g_pathPos, 1);
 	uint8_t wp = c.g8(g_path + 2);
-	c.s8(G_WAYPOINT, wp);
-	c.s16(G_TO_X, c.g16((uint16_t)(0xE10C + wp * 4)));
-	c.s16(G_TO_Y, c.g16((uint16_t)(0xE10E + wp * 4)));
+	c.s8(g_waypoint, wp);
+	c.s16(g_walkToX, c.g16((uint16_t)(0xE10C + wp * 4)));
+	c.s16(g_walkToY, c.g16((uint16_t)(0xE10E + wp * 4)));
 	chooseDirection(c);
 }
 
