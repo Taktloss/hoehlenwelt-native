@@ -1624,7 +1624,74 @@ void PlaceAnimObject(Ctx &c) {
 }
 
 
+// ---- shade zones ----------------------------------------------------------
+
+// procedure SelectShadeTable(zone: Byte)   (24:552F)
+// Makes the shade table of zone 4, 3 or 5 the active one (g_shadow); does
+// nothing if it already is. Any other zone copies from a nil pointer, as
+// the original does.
+void SelectShadeTable(Ctx &c) {
+	uint8_t zone = c.argB(6);
+	if (c.g8(g_currentShade) == zone) {
+		c.cpu.set16(R_AX, (uint16_t)((c.entryR[R_AX] & 0xFF00) | zone));
+		return;
+	}
+	c.s8(g_currentShade, zone);
+	Ptr src{0, 0};
+	if (zone == 4)
+		src = c.ds(g_shadeZone4);
+	else if (zone == 3)
+		src = c.ds(g_shadeZone3);
+	else if (zone == 5)
+		src = c.ds(g_shadeZone5);
+	for (int i = 0; i < 0x100; i += 2)
+		c.ww(c.ds(g_shadow), i, c.rw(src, i));
+	// the registers of the original's rep movsw
+	c.cpu.set16(R_AX, g_shadow);
+	c.cpu.set16(R_CX, 0);
+	c.cpu.set16(R_DI, (uint16_t)(g_shadow + 0x100));
+	c.cpu.loadSeg(S_ES, c.m.segSel[26]);
+}
+
+// function ShadeZoneAtObject(obj: TObject; zones: Byte): Byte   (24:5438)
+// The shade of the last of the zones 1..zones that contains the object's
+// position (obj::X, obj::Y), 4 if none does. The object is a value
+// parameter: the original copies it into its frame, and so does this.
+void ShadeZoneAtObject(Ctx &c) {
+	uint16_t bp = c.frame(0x37C).off;
+	Ptr copy = c.ss(bp - 0x378), found = c.ss(bp - 0x37A), last = c.ss(bp - 0x37B), i = c.ss(bp - 0x379),
+	    result = c.ss(bp - 1);
+	Ptr obj = c.argP(8);
+	for (int k = 0; k < obj::SIZE; k++)
+		c.wb(copy, k, c.rb(obj, k));
+	int32_t x = (int16_t)c.rw(copy, obj::X), y = (int16_t)c.rw(copy, obj::Y);
+	uint16_t ax = (uint16_t)c.entryR[R_AX]; // its high byte ends up in AH
+	c.wb(found, 0, 0);
+	c.wb(last, 0, c.argB(6));
+	if (c.rb(last) >= 1) {
+		for (c.wb(i, 0, 1);; c.wb(i, 0, (uint8_t)(c.rb(i) + 1))) {
+			uint16_t zone = (uint16_t)(g_shadeZones - 9 + c.rb(i) * 9);
+			auto field = [&](int off) { return ax = c.g16((uint16_t)(zone + off)); };
+			if (x >= field(0) && x <= field(4) && y >= field(2) && y <= field(6))
+				c.wb(found, 0, c.rb(i));
+			ax = (uint16_t)((ax & 0xFF00) | c.rb(i));
+			if (c.rb(i) == c.rb(last))
+				break;
+		}
+	}
+	if (c.rb(found)) {
+		ax = c.g8((uint16_t)(g_shadeZones - 9 + c.rb(found) * 9 + 8));
+		c.wb(result, 0, (uint8_t)ax);
+	} else {
+		c.wb(result, 0, 4);
+	}
+	ax = (uint16_t)((ax & 0xFF00) | c.rb(result));
+	c.cpu.set16(R_AX, ax);
+}
+
 Register reg({
+	{"SelectShadeTable", 24, 0x552F, 2, FAR, SelectShadeTable},
+	{"ShadeZoneAtObject", 24, 0x5438, 6, FAR | RET_AL, ShadeZoneAtObject},
 	{"PlaceAnimObject", 22, 0x70E4, 0xE, FAR, PlaceAnimObject},
 	{"PlaceAnim", 22, 0x7040, 0xC, FAR, PlaceAnim},
 	{"PlaceBackgroundObject", 22, 0x9482, 0xE, FAR, PlaceBackgroundObject},

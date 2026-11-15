@@ -154,6 +154,7 @@ constexpr uint16_t g_tempObj = 0x8D08; // 887 bytes
 constexpr uint16_t g_uiObjects = 0x9080; // 12418 bytes
 constexpr uint16_t g_path = 0xC102; // 22 bytes
 constexpr uint16_t g_hotspotGeom = 0xC118; // 743 bytes
+constexpr uint16_t g_shadeZones = 0xC3CA; // 45 bytes
 constexpr uint16_t g_items = 0xC3FF;
 constexpr uint16_t g_itemNames = 0xC428; // 3276 bytes
 constexpr uint16_t g_hotspotInfo = 0xD0F4; // 2159 bytes

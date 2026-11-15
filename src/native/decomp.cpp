@@ -26126,119 +26126,6 @@ void DefineShadeZone(Ctx &c) {
 	c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure ShadeZoneAtObject   (24:5438), derived by tools/decomp.py
-void ShadeZoneAtObject(Ctx &c) {
-	uint16_t ax = (uint16_t)c.entryR[R_AX];
-	uint16_t bx = 0, cx = 0, dx = 0, si = 0, di = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	uint16_t ds = c.cpu.s[S_DS].sel;
-	uint16_t bp; // frame in guest memory
-	bp = c.frame(0x37C).off;
-	es = c.cpu.s[S_SS].sel;
-	di = bp - 0x378;
-	si = c.argW(8);
-	ds = c.argW(10);
-	cx = 0x377;
-	for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
-	c.wb(c.ss(bp), -0x37A, 0);
-	ax = (ax & 0xFF00) | c.argB(6);
-	c.wb(c.ss(bp), -0x37B, ax & 0xFF);
-	ax = (ax & 0xFF00) | 1;
-	if ((ax & 0xFF) <= c.rb(c.ss(bp), -0x37B)) {
-		c.wb(c.ss(bp), -0x379, ax & 0xFF);
-		for (;;) {
-			ax = c.rw(c.ss(bp), -0x32);
-			dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-			cx = ax;
-			bx = dx;
-			ax = c.g16((uint16_t)((unsigned)c.rb(c.ss(bp), -0x379) * 9) + g_hotspotGeom + 0x2A9);
-			if ((int16_t)0 < (int16_t)bx) {
-L_5493:
-				ax = c.rw(c.ss(bp), -0x32);
-				dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-				cx = ax;
-				bx = dx;
-				ax = c.g16((uint16_t)((unsigned)c.rb(c.ss(bp), -0x379) * 9) + g_hotspotGeom + 0x2AD);
-				if ((int16_t)0 > (int16_t)bx) {
-L_54B4:
-					ax = c.rw(c.ss(bp), -0x30);
-					dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-					cx = ax;
-					bx = dx;
-					ax = c.g16((uint16_t)((unsigned)c.rb(c.ss(bp), -0x379) * 9) + g_hotspotGeom + 0x2AB);
-					if ((int16_t)0 < (int16_t)bx) {
-L_54D5:
-						ax = c.rw(c.ss(bp), -0x30);
-						dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-						cx = ax;
-						bx = dx;
-						ax = c.g16((uint16_t)((unsigned)c.rb(c.ss(bp), -0x379) * 9) + g_hotspotGeom + 0x2AF);
-						if ((int16_t)0 > (int16_t)bx) {
-L_54F6:
-							ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x379);
-							c.wb(c.ss(bp), -0x37A, ax & 0xFF);
-						} else {
-							if ((int16_t)0 >= (int16_t)bx && ax >= cx) goto L_54F6;
-						}
-					} else {
-						if ((int16_t)0 <= (int16_t)bx && ax <= cx) goto L_54D5;
-					}
-				} else {
-					if ((int16_t)0 >= (int16_t)bx && ax >= cx) goto L_54B4;
-				}
-			} else {
-				if ((int16_t)0 <= (int16_t)bx && ax <= cx) goto L_5493;
-			}
-			ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x379);
-			if ((ax & 0xFF) == c.rb(c.ss(bp), -0x37B)) break;
-			c.wb(c.ss(bp), -0x379, (uint8_t)(c.rb(c.ss(bp), -0x379) + 1));
-		}
-	}
-	if (c.rb(c.ss(bp), -0x37A)) {
-		ax = c.g8((uint16_t)((unsigned)c.rb(c.ss(bp), -0x37A) * 9) + g_hotspotGeom + 0x2B1);
-		c.wb(c.ss(bp), -1, ax & 0xFF);
-	} else {
-		c.wb(c.ss(bp), -1, 4);
-	}
-	ax = (ax & 0xFF00) | c.rb(c.ss(bp), -1);
-	c.cpu.set16(R_AX, ax);
-	c.retB((uint8_t)ax);
-}
-
-// procedure SelectShadeTable   (24:552F), derived by tools/decomp.py
-void SelectShadeTable(Ctx &c) {
-	uint16_t ax = (uint16_t)c.entryR[R_AX];
-	uint16_t cx = (uint16_t)c.entryR[R_CX];
-	uint16_t di = (uint16_t)c.entryR[R_DI];
-	uint16_t si = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	uint16_t ds = c.cpu.s[S_DS].sel;
-	uint16_t l2 = 0, l4 = 0;
-	ax = (ax & 0xFF00) | c.g8(g_currentShade);
-	if ((ax & 0xFF) != c.argB(6)) {
-		c.s8(g_currentShade, c.argB(6));
-		ax = c.argB(6);
-		if ((ax & 0xFF) == 4) {
-			l4 = 0xC1C;
-			l2 = c.m.segSel[26];
-		} else if ((ax & 0xFF) == 3) {
-			l4 = 0xD1C;
-			l2 = c.m.segSel[26];
-		} else if ((ax & 0xFF) == 5) {
-			l4 = 0xE1C;
-			l2 = c.m.segSel[26];
-		}
-		ax = 0xB1C;
-		di = 0xB1C;
-		es = c.m.segSel[26];
-		si = l4;
-		ds = l2;
-		cx = 0x80;
-		for (; cx; cx--) { c.ww(P(es, di), 0, c.rw(P(ds, si))); si += 2; di += 2; }
-	}
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
-}
-
 // procedure SaveScreen   (24:5593), derived by tools/decomp.py
 void SaveScreen(Ctx &c) {
 	Regs r = c.entryRegs();
@@ -29491,8 +29378,6 @@ Register decompiled({
 	{"ObjectSetAnimModeA", 24, 0x4DCD, 8, FAR, ObjectSetAnimModeA},
 	{"ObjectSetRandomSequence", 24, 0x4DFD, 170, FAR, ObjectSetRandomSequence},
 	{"DefineShadeZone", 24, 0x53FA, 12, FAR, DefineShadeZone},
-	{"ShadeZoneAtObject", 24, 0x5438, 6, FAR | RET_AL, ShadeZoneAtObject},
-	{"SelectShadeTable", 24, 0x552F, 2, FAR, SelectShadeTable},
 	{"SaveScreen", 24, 0x5593, 0, FAR, SaveScreen},
 	{"InitGlyphOfCharTable", 24, 0x571E, 0, FAR, InitGlyphOfCharTable},
 	{"DpmiHookRealModeInt", 25, 0x0108, 0, NEAR, DpmiHookRealModeInt},
