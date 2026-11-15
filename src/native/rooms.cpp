@@ -4,6 +4,7 @@
 #include "globals.h"
 #include "items.h"
 #include "native.h"
+#include "rooms.h"
 
 #include <initializer_list>
 #include <string>
@@ -398,7 +399,7 @@ void Room1Action(Ctx &c) {
 		case 0x12:
 			if (!c.g8(g_flags)) {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 2);
+				c.s8(g_room, room::R02_LANDING_SITE);
 			}
 			break;
 		default:
@@ -479,7 +480,7 @@ void Room4Action(Ctx &c) {
 		switch (act) {
 		case 0x17:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 5);
+			c.s8(g_room, room::R05_CAVE_OVERVIEW);
 			c.s8(g_overviewFrom, 1);
 			c.s8(g_overviewPos, 1);
 			break;
@@ -655,7 +656,7 @@ void Room2Action(Ctx &c) {
 		case 0x12:
 			if (!c.g8(g_flags + flag::ROOM2_CARGO_HATCH_CLOSED)) {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 3);
+				c.s8(g_room, room::R03_CARGO_HOLD);
 			}
 			break;
 		case 0x15:
@@ -663,7 +664,7 @@ void Room2Action(Ctx &c) {
 			break;
 		case 0x16:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 1);
+			c.s8(g_room, room::R01_SPACESHIP_COCKPIT);
 			break;
 		default:
 			defaultResponse(c);
@@ -676,7 +677,7 @@ void Room2Action(Ctx &c) {
 			c.callFar(22, 0x941C, Args().w(0x1).w(0x2).w(0x11).w(0x0).w(0x0)); // SetHotspotState
 			c.callFar(22, 0x941C, Args().w(0x2).w(0x1).w(0x13).w(0x0).w(0x0)); // SetHotspotState
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 4);
+			c.s8(g_room, room::R04_GORGE_BRIDGE);
 			break;
 		default:
 			defaultResponse(c);
@@ -1193,7 +1194,7 @@ void Room3Action(Ctx &c) {
 		switch (act) {
 		case 0x18:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 2);
+			c.s8(g_room, room::R02_LANDING_SITE);
 			break;
 		default:
 			defaultResponse(c);
@@ -1378,14 +1379,14 @@ void Room6Action(Ctx &c) {
 					c.callFar(24, 0x384E, Args()); // RenderFrame
 				} else {
 					c.s8(g_leaveRoom, 1);
-					c.s8(g_room, 7);
+					c.s8(g_room, room::R07_GUARD_HUT_PLATFORM);
 				}
 			}
 			break;
 		case 0x13:
 			if (c.g8(g_flags + flag::ROOM6_OUTER_AIRLOCK_DOOR_OPEN)) {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 5);
+				c.s8(g_room, room::R05_CAVE_OVERVIEW);
 				c.s8(g_overviewPos, 33);
 				c.s8(g_overviewFrom, 34);
 			}
@@ -1503,13 +1504,13 @@ void Room7Action(Ctx &c) {
 			if (c.g8(g_flags + flag::DRAGON_AT_PLATFORM)) {
 				c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x3AC).w(0x510E).w(0x7).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 9);
+				c.s8(g_room, room::R09_DRAGON_FLIGHT);
 			}
 			break;
 		case 0x15:
 			if (c.g8(g_flags + flag::ROOM7_DOOR_OPEN)) {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 8);
+				c.s8(g_room, room::R08_COMMANDER_OFFICE);
 			}
 			break;
 		default:
@@ -1587,7 +1588,7 @@ void Room8Action(Ctx &c) {
 		switch (act) {
 		case 0x15:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 7);
+			c.s8(g_room, room::R07_GUARD_HUT_PLATFORM);
 			break;
 		default:
 			defaultResponse(c);
@@ -1760,24 +1761,24 @@ void Room0BAction(Ctx &c) {
 		case 0x12:
 			if (!c.g8(g_flags + flag::CELL101_DOOR_CLOSED)) {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 12);
+				c.s8(g_room, room::R0C_CELL_101);
 			}
 			break;
 		case 0x13:
 			if (!c.g8(g_flags + flag::CELL102_DOOR_CLOSED)) {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 13);
+				c.s8(g_room, room::R0D_CELL_102);
 			}
 			break;
 		case 0x14:
 			c.callFar(22, 0x7399, Args().w(0x172).w(0xDD).w(0x11)); // SetHeroExitWalk
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 15);
+			c.s8(g_room, room::R0F_PRISON_CORRIDOR_GUARD);
 			break;
 		case 0x15:
 			if (c.g8(g_flags + flag::ROOM3C_REACHED)) {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 60);
+				c.s8(g_room, room::R3C_NOTICE_BOARD);
 			} else {
 				say({0x2FC6}); // "Lieber nicht. Das wäre viel zu gefährlich."
 			}
@@ -1785,7 +1786,7 @@ void Room0BAction(Ctx &c) {
 		case 0x16:
 			if (!c.g8(g_flags + flag::CELL103_DOOR_CLOSED)) {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 14);
+				c.s8(g_room, room::R0E_CELL_103);
 			}
 			break;
 		}
@@ -1920,7 +1921,7 @@ void Room0CAction(Ctx &c) {
 				say({0x0310, 0x033B}); // "Sieh an ! Ein lockerer Mauerstein. Da wird"
 			} else {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 21);
+				c.s8(g_room, room::R15_GUARD_ROOM);
 			}
 			break;
 		default:
@@ -2236,7 +2237,7 @@ void Room0CAction(Ctx &c) {
 		case 0x13:
 			if (!c.g8(g_flags + flag::CELL101_DOOR_CLOSED)) {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 11);
+				c.s8(g_room, room::R0B_PRISON_CORRIDOR_FRONT);
 			}
 			break;
 		}
@@ -2860,20 +2861,20 @@ void Room0DAction(Ctx &c) {
 				if (c.g8(g_hotspotStateIdx + 1)) {
 					if (!c.g8(g_flags + flag::CELL102_DOOR_CLOSED)) {
 						c.s8(g_leaveRoom, 1);
-						c.s8(g_room, 11);
+						c.s8(g_room, room::R0B_PRISON_CORRIDOR_FRONT);
 					}
 				} else {
 					c.s8(g_flags + flag::GAME_OVER, 1);
 					c.s8(g_chapter, 4);
 					if (!c.g8(g_flags + flag::CELL102_DOOR_CLOSED)) {
 						c.s8(g_leaveRoom, 1);
-						c.s8(g_room, 11);
+						c.s8(g_room, room::R0B_PRISON_CORRIDOR_FRONT);
 					}
 				}
 			} else {
 				if (!c.g8(g_flags + flag::CELL102_DOOR_CLOSED)) {
 					c.s8(g_leaveRoom, 1);
-					c.s8(g_room, 11);
+					c.s8(g_room, room::R0B_PRISON_CORRIDOR_FRONT);
 				}
 			}
 			break;
@@ -3170,13 +3171,13 @@ void Room0EAction(Ctx &c) {
 		case 0x13:
 			if (!c.g8(g_flags + flag::CELL103_DOOR_CLOSED)) {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 11);
+				c.s8(g_room, room::R0B_PRISON_CORRIDOR_FRONT);
 			}
 			break;
 		case 0x19:
 			c.callFar(22, 0x0003, Args().w(0x4F).w(0xAE).w(0x3DF).w(0xB83F).w(0x0).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 17);
+			c.s8(g_room, room::R11_CELL_201);
 			break;
 		}
 		break;
@@ -3205,7 +3206,7 @@ void Room0EAction(Ctx &c) {
 			c.s8(g_flags + flag::ROOM0E_SECRET_PASSAGE_VISIBLE, 1);
 			c.s8(g_flags + flag::ROOM0E_HOLE_DUG_GFX, 1);
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 16);
+			c.s8(g_room, room::R10_SECRET_PASSAGE);
 			break;
 		case 0x126F:
 		case 0x12D3:
@@ -3254,12 +3255,12 @@ void Room10Action(Ctx &c) {
 		case 0x13:
 			c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x3A3).w(0x90DC).w(0x0).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 14);
+			c.s8(g_room, room::R0E_CELL_103);
 			break;
 		case 0x14:
 			c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x39E).w(0xE2B0).w(0x0).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 17);
+			c.s8(g_room, room::R11_CELL_201);
 			break;
 		default:
 			defaultResponse(c);
@@ -3380,17 +3381,17 @@ void Room11Action(Ctx &c) {
 			if (!c.g8(g_flags + flag::CELL201_DOOR_CLOSED)) {
 				if (c.g8(g_flags + flag::ROOM3C_REACHED)) {
 					c.s8(g_leaveRoom, 1);
-					c.s8(g_room, 15);
+					c.s8(g_room, room::R0F_PRISON_CORRIDOR_GUARD);
 				} else {
 					c.s8(g_leaveRoom, 1);
-					c.s8(g_room, 20);
+					c.s8(g_room, room::R14_PRISON_CORRIDOR_REAR);
 				}
 			}
 			break;
 		case 0x18:
 			c.callFar(22, 0x0003, Args().w(0x162).w(0xC8).w(0x3E0).w(0xB3E2).w(0x0).w(0x2).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 14);
+			c.s8(g_room, room::R0E_CELL_103);
 			break;
 		}
 		break;
@@ -3479,28 +3480,28 @@ void Room14Action(Ctx &c) {
 		case 0x12:
 			if (!c.g8(g_flags + flag::CELL202_DOOR_CLOSED)) {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 18);
+				c.s8(g_room, room::R12_CELL_202);
 			}
 			break;
 		case 0x13:
 			if (!c.g8(g_flags + flag::CELL203_DOOR_CLOSED)) {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 19);
+				c.s8(g_room, room::R13_CELL_203);
 			}
 			break;
 		case 0x14:
 			if (c.g8(g_flags + flag::ROOM3C_REACHED)) {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 15);
+				c.s8(g_room, room::R0F_PRISON_CORRIDOR_GUARD);
 			} else {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 17);
+				c.s8(g_room, room::R11_CELL_201);
 			}
 			break;
 		case 0x16:
 			if (!c.g8(g_flags + flag::BLOCK2_EXIT_DOOR_CLOSED)) {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 22);
+				c.s8(g_room, room::R16_BARRACKS_YARD);
 			}
 			break;
 		}
@@ -3617,7 +3618,7 @@ void Room15Action(Ctx &c) {
 		switch (act) {
 		case 0x15:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 12);
+			c.s8(g_room, room::R0C_CELL_101);
 			break;
 		default:
 			defaultResponse(c);
@@ -3712,13 +3713,13 @@ void Room16Action(Ctx &c) {
 		switch (act) {
 		case 0x13:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 60);
+			c.s8(g_room, room::R3C_NOTICE_BOARD);
 			break;
 		case 0x17:
 		case 0x19:
 			if (!c.g8(g_flags + flag::ROOM16_SHED_DOOR_LOCKED)) {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 61);
+				c.s8(g_room, room::R3D_NUT_STORE);
 			}
 			break;
 		case 0x1A:
@@ -3726,7 +3727,7 @@ void Room16Action(Ctx &c) {
 				say({0x1F50, 0x1F68}); // "Dies ist ein Gefängnis."
 			} else {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 20);
+				c.s8(g_room, room::R14_PRISON_CORRIDOR_REAR);
 			}
 			break;
 		default:
@@ -3863,7 +3864,7 @@ void Room18Action(Ctx &c) {
 				say({0x2C95, 0x2CB7}); // "Ich glaub`, ich sollte Susi nicht"
 			} else {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 25);
+				c.s8(g_room, room::R19_MARKET_SQUARE);
 			}
 			break;
 		default:
@@ -3947,15 +3948,15 @@ void Room19Action(Ctx &c) {
 		switch (act) {
 		case 0x12:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 24);
+			c.s8(g_room, room::R18_STABLES);
 			break;
 		case 0x13:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 26);
+			c.s8(g_room, room::R1A_WAHRINGEN_GATE);
 			break;
 		case 0x15:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 47);
+			c.s8(g_room, room::R2F_SHADY_MEN);
 			break;
 		default:
 			defaultResponse(c);
@@ -4012,11 +4013,11 @@ void Room1AAction(Ctx &c) {
 		switch (act) {
 		case 0x17:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 25);
+			c.s8(g_room, room::R19_MARKET_SQUARE);
 			break;
 		case 0x18:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 10);
+			c.s8(g_room, room::R0A_GUARD_CAPTAIN);
 			break;
 		default:
 			defaultResponse(c);
@@ -4254,7 +4255,7 @@ void Room13Action(Ctx &c) {
 		case 0x13:
 			if (!c.g8(g_flags + flag::CELL203_DOOR_CLOSED)) {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 20);
+				c.s8(g_room, room::R14_PRISON_CORRIDOR_REAR);
 			}
 			break;
 		}
@@ -4465,7 +4466,7 @@ void Room1BAction(Ctx &c) {
 		case 0x12:
 		case 0x13:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 28);
+			c.s8(g_room, room::R1C_CLIFF_PATH);
 			if (c.g8(g_flags + flag::HELLAMI_DIALOG_COMPLETE)) {
 				c.s8(g_flags + flag::HELLAMI_LEFT_LAKE, 1);
 			}
@@ -4473,7 +4474,7 @@ void Room1BAction(Ctx &c) {
 		case 0x14:
 			if (c.g8(g_flags + flag::ROOM1B_SWIM_STATE) != 2) {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 29);
+				c.s8(g_room, room::R1D_FORK_IN_THE_ROAD);
 				if (c.g8(g_flags + flag::HELLAMI_DIALOG_COMPLETE)) {
 					c.s8(g_flags + flag::HELLAMI_LEFT_LAKE, 1);
 				}
@@ -4825,7 +4826,7 @@ void Room1CAction(Ctx &c) {
 			break;
 		case 0x13:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 27);
+			c.s8(g_room, room::R1B_MOUNTAIN_LAKE);
 			break;
 		}
 		break;
@@ -4834,7 +4835,7 @@ void Room1CAction(Ctx &c) {
 		case 0xB02:
 			c.callFar(22, 0x0003, Args().w(0xFF).w(0x0).w(0x3E9).w(0x9F66).w(0x0).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 39);
+			c.s8(g_room, room::R27_CAVE_BUSH);
 			break;
 		default:
 			defaultResponse(c);
@@ -4854,19 +4855,19 @@ void Room1DAction(Ctx &c) {
 		case 0x12:
 			if (c.g8(g_flags + flag::ROOM1E_VISITED)) {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 35);
+				c.s8(g_room, room::R23_GROCERY_STREET);
 			} else {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 30);
+				c.s8(g_room, room::R1E_DRAGON_FACE_STATUE);
 			}
 			break;
 		case 0x13:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 30);
+			c.s8(g_room, room::R1E_DRAGON_FACE_STATUE);
 			break;
 		case 0x14:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 27);
+			c.s8(g_room, room::R1B_MOUNTAIN_LAKE);
 			break;
 		default:
 			defaultResponse(c);
@@ -4936,12 +4937,12 @@ void Room1EAction(Ctx &c) {
 		case 0x12:
 		case 0x13:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 29);
+			c.s8(g_room, room::R1D_FORK_IN_THE_ROAD);
 			break;
 		case 0x1B:
 			if (c.g8(g_flags + flag::ROOM1E_STATUE_COMPLETE)) {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 31);
+				c.s8(g_room, room::R1F_RUINED_CITY_VIEW);
 			} else {
 				say({0x0002}); // 
 			}
@@ -5150,11 +5151,11 @@ void Room1FAction(Ctx &c) {
 		switch (act) {
 		case 0x12:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 30);
+			c.s8(g_room, room::R1E_DRAGON_FACE_STATUE);
 			break;
 		case 0x13:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 32);
+			c.s8(g_room, room::R20_SEKAMIDOOR);
 			c.s8(g_flags + flag::VISITED_SEKAMIDOOR, 1);
 			break;
 		default:
@@ -5206,7 +5207,7 @@ void Room21Action(Ctx &c) {
 		switch (act) {
 		case 0x15:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 32);
+			c.s8(g_room, room::R20_SEKAMIDOOR);
 			break;
 		default:
 			defaultResponse(c);
@@ -5259,7 +5260,7 @@ void Room22Action(Ctx &c) {
 		switch (act) {
 		case 0x15:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 12);
+			c.s8(g_room, room::R0C_CELL_101);
 			break;
 		default:
 			defaultResponse(c);
@@ -5324,19 +5325,19 @@ void Room23Action(Ctx &c) {
 		switch (act) {
 		case 0x14:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 37);
+			c.s8(g_room, room::R25_INN);
 			break;
 		case 0x15:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 36);
+			c.s8(g_room, room::R24_VILLAGE_AIRFIELD);
 			break;
 		case 0x18:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 38);
+			c.s8(g_room, room::R26_OSTHOR_SHOP);
 			break;
 		case 0x19:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 29);
+			c.s8(g_room, room::R1D_FORK_IN_THE_ROAD);
 			break;
 		default:
 			defaultResponse(c);
@@ -5524,13 +5525,13 @@ void Room24Action(Ctx &c) {
 			if (c.g8(g_flags + flag::SUSI_JOINED_HERO)) {
 				if (c.g8(g_flags + flag::SUSI_IN_GREMGOR_STABLE_137)) {
 					c.s8(g_leaveRoom, 1);
-					c.s8(g_room, 35);
+					c.s8(g_room, room::R23_GROCERY_STREET);
 				} else {
 					say({0x2B8A, 0x2BAF}); // "Ich glaube, ich sollte Susi nicht so"
 				}
 			} else {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 35);
+				c.s8(g_room, room::R23_GROCERY_STREET);
 			}
 			break;
 		default:
@@ -5597,7 +5598,7 @@ void Room26Action(Ctx &c) {
 		switch (act) {
 		case 0x12:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 35);
+			c.s8(g_room, room::R23_GROCERY_STREET);
 			c.s8(g_flags + flag::OSTHOR_GREETED_THIS_VISIT, 0);
 			if (c.g8(g_flags + flag::LECTURE_PENDING)) {
 				c.s8(g_flags + flag::LECTURE_STARTS_NEXT_INN_VISIT, 1);
@@ -5684,7 +5685,7 @@ void Room29Action(Ctx &c) {
 		switch (act) {
 		case 0x17:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 42);
+			c.s8(g_room, room::R2A_TEMPLE_PORTAL);
 			break;
 		}
 		break;
@@ -5753,13 +5754,13 @@ void Room2AAction(Ctx &c) {
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_flags + flag::ROOM2A_JOSBAOL_PRESENT, 0);
 			c.s8(g_flags + flag::ROOM2A_JOSBAOL_ARRIVAL_PENDING, 0);
-			c.s8(g_room, 43);
+			c.s8(g_room, room::R2B_DRAGON_STATUE_HALL);
 			break;
 		case 0x14:
 			c.s8(g_leaveRoom, 1);
 			c.s8(g_flags + flag::ROOM2A_JOSBAOL_PRESENT, 0);
 			c.s8(g_flags + flag::ROOM2A_JOSBAOL_ARRIVAL_PENDING, 0);
-			c.s8(g_room, 41);
+			c.s8(g_room, room::R29_JUNGLE_PLATEAU);
 			break;
 		}
 		break;
@@ -5824,7 +5825,7 @@ void Room2BAction(Ctx &c) {
 		switch (act) {
 		case 0x16:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 42);
+			c.s8(g_room, room::R2A_TEMPLE_PORTAL);
 			c.s8(g_flags + flag::ROOM2A_ENTERED_FROM_TEMPLE, 1);
 			break;
 		}
@@ -6016,11 +6017,11 @@ void Room2CAction(Ctx &c) {
 		case 0x1B:
 			if (c.g8(g_flags + flag::GINBART_STABLE_FEE_SETTLED)) {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 45);
+				c.s8(g_room, room::R2D_WOLKENHEIM_INN);
 			} else {
 				if (c.g8(g_flags + flag::SUSI_IN_GINBART_STABLE)) {
 					c.s8(g_leaveRoom, 1);
-					c.s8(g_room, 45);
+					c.s8(g_room, room::R2D_WOLKENHEIM_INN);
 				} else {
 					say({0x05C5, 0x05E7}); // "Ich glaub`, ich sollte Susi nicht"
 				}
@@ -6110,13 +6111,13 @@ void Room2DAction(Ctx &c) {
 		switch (act) {
 		case 0x12:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 44);
+			c.s8(g_room, room::R2C_BERG_WOLKENHEIM);
 			break;
 		case 0x13:
 			if (c.g8(g_flags + flag::ROOM2D_BACKDOOR_OPEN)) {
 				c.callFar(22, 0x0003, Args().w(0xC4).w(0x57).w(0x58B).w(0xC9C2).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 46);
+				c.s8(g_room, room::R2E_INN_BACK_ROOM);
 			}
 			break;
 		}
@@ -6195,7 +6196,7 @@ void Room2FAction(Ctx &c) {
 		switch (act) {
 		case 0x13:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 25);
+			c.s8(g_room, room::R19_MARKET_SQUARE);
 			c.s8(g_flags + flag::ROOM2F_REBELS_GONE_THIS_VISIT, 0);
 			break;
 		default:
@@ -6316,7 +6317,7 @@ void Room30Action(Ctx &c) {
 		case 0x12:
 			if (c.g8(g_flags + flag::SUSI_LEFT_WITH_REMGUR)) {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 49);
+				c.s8(g_room, room::R31_SOUTH_SEA_HARBOUR);
 			} else {
 				say({0x0002, 0x0027}); // 
 			}
@@ -6404,7 +6405,7 @@ void Room31Action(Ctx &c) {
 		switch (act) {
 		case 0x17:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 48);
+			c.s8(g_room, room::R30_MULLOOH_RENTAL);
 			break;
 		default:
 			defaultResponse(c);
@@ -6508,7 +6509,7 @@ void Room33Action(Ctx &c) {
 		case 0x15:
 			c.callFar(22, 0x0003, Args().w(0x104).w(0xA3).w(0x567).w(0xAADF).w(0x6).w(0x0).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 52);
+			c.s8(g_room, room::R34_TEMPLE_INTERIOR);
 			break;
 		default:
 			defaultResponse(c);
@@ -6566,7 +6567,7 @@ void Room34Action(Ctx &c) {
 		switch (act) {
 		case 0x15:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 51);
+			c.s8(g_room, room::R33_DESERT_TEMPLE);
 			c.s8(g_flags + flag::FOUND_MANYANA_TEMPLE, 1);
 			if (c.g8(g_flags + flag::HAS_STONE_OF_LAKKASOOR)) {
 				if (c.g8(g_flags + flag::HAS_TEMPLE_RELIC_CHALICE)) {
@@ -6702,7 +6703,7 @@ void Room35Action(Ctx &c) {
 			c.s8(g_itemNames + 0x93D, 0);
 			c.callFar(22, 0x0508, Args()); // HotspotsEnable
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 54);
+			c.s8(g_room, room::R36_LAKE_SHORE);
 			break;
 		}
 		break;
@@ -6839,7 +6840,7 @@ void Room36Action(Ctx &c) {
 			c.callFar(22, 0x0003, Args().w(0x93).w(0xC3).w(0x59D).w(0xAE9E).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
 			c.callFar(22, 0x01DA, Args().w(0x4).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0).w(0x1).w(0x0).w(0x0)); // SetObjectStates
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 55);
+			c.s8(g_room, room::R37_UNDERWATER_TUNNEL);
 			break;
 		}
 		break;
@@ -6854,11 +6855,11 @@ void Room36Action(Ctx &c) {
 					if (c.g8(g_flags + flag::ROOM36_BUSHES_CLEARED)) {
 						c.callFar(22, 0x00BD, Args().w(0x107).w(0xCB).w(0x1).w(0xC6).w(0x6AB).w(0xF1F2).w(0x6B2).w(0xB2AF).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup2
 						c.s8(g_leaveRoom, 1);
-						c.s8(g_room, 53);
+						c.s8(g_room, room::R35_WATERFALL);
 					} else {
 						c.callFar(22, 0x00BD, Args().w(0x107).w(0xCB).w(0x1).w(0xC6).w(0x6AB).w(0xF1F2).w(0x6AE).w(0x27BB).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup2
 						c.s8(g_leaveRoom, 1);
-						c.s8(g_room, 53);
+						c.s8(g_room, room::R35_WATERFALL);
 					}
 				}
 			}
@@ -7277,17 +7278,17 @@ void Room39Action(Ctx &c) {
 			if (c.g8(g_flags + flag::ROOM39_PORTAL_OPEN)) {
 				c.callFar(22, 0x0003, Args().w(0xA0).w(0xC2).w(0x695).w(0xD4F3).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 55);
+				c.s8(g_room, room::R37_UNDERWATER_TUNNEL);
 			} else {
 				c.callFar(22, 0x0003, Args().w(0xA0).w(0xC2).w(0x5B1).w(0xA94B).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 55);
+				c.s8(g_room, room::R37_UNDERWATER_TUNNEL);
 			}
 			break;
 		case 0x13:
 			if (c.g8(g_flags + flag::ROOM39_PORTAL_OPEN)) {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 58);
+				c.s8(g_room, room::R3A_PYRAMID_HALL);
 			} else {
 				say({0x3258}); // "Das Portal ist verschlossen."
 			}
@@ -7347,7 +7348,7 @@ void Room3DAction(Ctx &c) {
 		switch (act) {
 		case 0x12:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 22);
+			c.s8(g_room, room::R16_BARRACKS_YARD);
 			break;
 		}
 		break;
@@ -7450,7 +7451,7 @@ void Room0AbAction(Ctx &c) {
 		switch (act) {
 		case 0x12:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 26);
+			c.s8(g_room, room::R1A_WAHRINGEN_GATE);
 			break;
 		}
 		break;
@@ -7497,16 +7498,16 @@ void Room0FaAction(Ctx &c) {
 		switch (act) {
 		case 0x12:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 20);
+			c.s8(g_room, room::R14_PRISON_CORRIDOR_REAR);
 			break;
 		case 0x13:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 11);
+			c.s8(g_room, room::R0B_PRISON_CORRIDOR_FRONT);
 			break;
 		case 0x16:
 			if (!c.g8(g_flags + flag::CELL201_DOOR_CLOSED)) {
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 17);
+				c.s8(g_room, room::R11_CELL_201);
 			}
 			break;
 		}
@@ -7593,7 +7594,7 @@ void Room0FbAction(Ctx &c) {
 			break;
 		case 0x13:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 11);
+			c.s8(g_room, room::R0B_PRISON_CORRIDOR_FRONT);
 			break;
 		}
 		break;
@@ -7622,7 +7623,7 @@ void Room20bAction(Ctx &c) {
 			break;
 		case 0x14:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 33);
+			c.s8(g_room, room::R21_SEKAMIDOOR_STATUE);
 			break;
 		case 0x15:
 			say({0x2702, 0x272B}); // "Das muß der Stein der Äonen sein. Er hat"
@@ -7704,7 +7705,7 @@ void Room20bAction(Ctx &c) {
 		switch (act) {
 		case 0x12:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 31);
+			c.s8(g_room, room::R1F_RUINED_CITY_VIEW);
 			break;
 		default:
 			defaultResponse(c);
@@ -7895,7 +7896,7 @@ void Room25aAction(Ctx &c) {
 		switch (act) {
 		case 0x12:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 35);
+			c.s8(g_room, room::R23_GROCERY_STREET);
 			c.s8(g_flags + flag::INN_LECTURE_VARIANT_ACTIVE, 0);
 			break;
 		default:
@@ -7978,7 +7979,7 @@ void Room25bAction(Ctx &c) {
 		switch (act) {
 		case 0x12:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 35);
+			c.s8(g_room, room::R23_GROCERY_STREET);
 			c.s8(g_flags + flag::AT_GUILD_MEETING_ROOM25B, 0);
 			break;
 		default:
@@ -8170,7 +8171,7 @@ void Room25cAction(Ctx &c) {
 		switch (act) {
 		case 0x12:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 35);
+			c.s8(g_room, room::R23_GROCERY_STREET);
 			if (c.g8(g_flags + flag::LECTURE_PENDING)) {
 				c.s8(g_flags + flag::LECTURE_STARTS_NEXT_INN_VISIT, 1);
 				c.s8(g_flags + flag::LECTURE_PENDING, 0);
@@ -8227,7 +8228,7 @@ void Room28aAction(Ctx &c) {
 		case 0x12:
 			c.callFar(22, 0x0003, Args().w(0x55).w(0x92).w(0x429).w(0xD1E9).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 39);
+			c.s8(g_room, room::R27_CAVE_BUSH);
 			break;
 		}
 		break;
@@ -8403,7 +8404,7 @@ void Room3CaAction(Ctx &c) {
 		switch (act) {
 		case 0x27:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 22);
+			c.s8(g_room, room::R16_BARRACKS_YARD);
 			break;
 		case 0x28:
 			say({0x158A, 0x15B1}); // "Das sollte ich lieber nicht versuchen,"
@@ -8714,12 +8715,12 @@ void Room3CbAction(Ctx &c) {
 		switch (act) {
 		case 0x27:
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 22);
+			c.s8(g_room, room::R16_BARRACKS_YARD);
 			break;
 		case 0x28:
 			c.callFar(22, 0x0003, Args().w(0x108).w(0x94).w(0x5AB).w(0x6FB7).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 11);
+			c.s8(g_room, room::R0B_PRISON_CORRIDOR_FRONT);
 			c.s8(g_flags + flag::FUEL_LEAK_ALARM_RAISED, 0);
 			c.s8(g_flags + flag::ROOM3C_OFFICER_AT_DESK, 1);
 			break;

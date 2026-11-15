@@ -1,0 +1,64 @@
+# Room numbers (g_room, g_prevRoom). The hex number stays in the name: the
+# room scripts are named after it (Room23Action, Room23Objects, ...).
+# Names from the hotspot names of the room's setup and the hero's comments.
+# format: number NAME  # hotspots / evidence
+0x01 R01_SPACESHIP_COCKPIT  # Pilotensessel, Konsolen, Sicherheitsschloß, Cal
+0x02 R02_LANDING_SITE  # Luke, Laderaum, Raumschiff, Bergzinken, Mondauto
+0x03 R03_CARGO_HOLD  # Regal, Werkbank, Aggregat, Mondauto, Cockpit
+0x04 R04_GORGE_BRIDGE  # Schlucht, Fahrzeug, Felsbrücke, Tunnel
+0x05 R05_CAVE_OVERVIEW  # CaveOverviewAction: the map of the cave world
+0x06 R06_AIRLOCK  # Innentür, Außentür, Rad ("Wenn das hier eine Schleuse ist")
+0x07 R07_GUARD_HUT_PLATFORM  # Häuschen ("eine Wachhütte"), Drachen, Plattform, Wachmann
+0x08 R08_COMMANDER_OFFICE  # Drakken ("der Kommandeur"), Portrait, Mädchen, Lasergewehr
+0x09 R09_DRAGON_FLIGHT  # Flugdrache, Aufbau ("eine Art Frachtraum"), Pilot
+0x0A R0A_GUARD_CAPTAIN  # Wachleiter, Drakkenoffizier, Ausgang
+0x0B R0B_PRISON_CORRIDOR_FRONT  # Zellentür, Gang, Amtsstube; "Zelle 101/102/103"
+0x0C R0C_CELL_101  # Pritsche, Latte, Blechnapf, Löffel, Brei, Mauerstein
+0x0D R0D_CELL_102  # Pritsche, Fenster
+0x0E R0E_CELL_103  # Pritsche, "noch mehr Boden", Geheimgang
+0x0F R0F_PRISON_CORRIDOR_GUARD  # Wächter, Tisch; "zum vorderen Gefängnisgang", "in die Zelle 201"
+0x10 R10_SECRET_PASSAGE  # Geheimgang, Zelle 103, Ende des Geheimgangs
+0x11 R11_CELL_201  # Pritsche, Geheimgang
+0x12 R12_CELL_202  # Pritsche (Hellami's cell)
+0x13 R13_CELL_203  # Pritsche, Quel-Than, Stift
+0x14 R14_PRISON_CORRIDOR_REAR  # Zellentür, Gang, Zelle 201, Ausgangstür
+0x15 R15_GUARD_ROOM  # Wächter ("schläft wie ein Stein"), Tisch, Hauptschlüssel
+0x16 R16_BARRACKS_YARD  # Gelände, Stabsgebäude, Unterkünfte, Ufo, Schuppen, Bunker
+0x17 R17_SOLDIERS_DEPARTURE  # Drakken, Soldaten ("fliegen ... zu ihrem nächsten Einsatz")
+0x18 R18_STABLES  # Stallungen, Frachtgut, Marktplatz, Stallmeister, Susi
+0x19 R19_MARKET_SQUARE  # Flugplatz, Wirtshaus, Warenstand, Golaanüsse, Magolia
+0x1A R1A_WAHRINGEN_GATE  # Wahringen, Mauer, Kasernentor, Wachsoldat
+0x1B R1B_MOUNTAIN_LAKE  # See, Baum, Nüsse, Schatten, Hellami, Ufer
+0x1C R1C_CLIFF_PATH  # Felswand, Pfad, Stein ("Richtung des Bergsees")
+0x1D R1D_FORK_IN_THE_ROAD  # Ortschaft, Wegabzweigung, Weg
+0x1E R1E_DRAGON_FACE_STATUE  # Statue, Drachengesicht, linkes/rechtes Auge, Maul
+0x1F R1F_RUINED_CITY_VIEW  # Weg, Ruinenstadt, Fluß
+0x20 R20_SEKAMIDOOR  # Tempelstadt, Stein ("der Stein der Äonen"), Gusmar, Maomi
+0x21 R21_SEKAMIDOOR_STATUE  # Statue, Maul, funkelndes Etwas, Sekamidoor
+0x22 R22_MAN_AT_TABLE  # Mann; "ein richtig schöner Tisch"
+0x23 R23_GROCERY_STREET  # Krämerladen, Flugplatz, Polizist, Plakat
+0x24 R24_VILLAGE_AIRFIELD  # Dorf, Stallungen, drei Brüder, Landebahn, Turm
+0x25 R25_INN  # Gast (Qualbert), Wirt, Frau, Drakken
+0x26 R26_OSTHOR_SHOP  # Osthor, Sahnetorten, Dose, Messer, Karte
+0x27 R27_CAVE_BUSH  # Busch, Höhle, Boden
+0x28 R28_DRAGON_CAVE  # Höhle, Flugdrache, Kreatur ("Ein Jungtier !"), Dorn, Flocken
+0x29 R29_JUNGLE_PLATEAU  # Urwald, Felswand, Plateau, Blüte
+0x2A R2A_TEMPLE_PORTAL  # Tempel, Tempelportal, Urwaldpfad, Josbaol
+0x2B R2B_DRAGON_STATUE_HALL  # Drachenstatue, Horn, Auge, Edelstein, Spiegel
+0x2C R2C_BERG_WOLKENHEIM  # Landeplatz, Stallungen, Wirtshaus, Graubart, Maomi
+0x2D R2D_WOLKENHEIM_INN  # Hintertür, Leute, Wirt; "zurück nach Berg-Wolkenheim"
+0x2E R2E_INN_BACK_ROOM  # Maomi, Hinterzimmer, Tür
+0x2F R2F_SHADY_MEN  # Männer ("ziemlich finstere Gesellen")
+0x30 R30_MULLOOH_RENTAL  # Südmeerfleck, Felspfeiler, Mullooh-Verleih, Baracke, Remgur
+0x31 R31_SOUTH_SEA_HARBOUR  # Südmeerfleck, Warenstand, Majulie, Hafen, Straße
+0x32 R32_DESERT_RUIN  # Stein ("Eine uralte Ruine"), Mullooh; "die Wüste von Süd-Veldoor"
+0x33 R33_DESERT_TEMPLE  # Wüste, Tempel, Mulloh, Eingang
+0x34 R34_TEMPLE_INTERIOR  # Statue, Edelstein, rätselhaftes Objekt
+0x35 R35_WATERFALL  # Wasserfall, See, Hütte, Zep, Pyramide
+0x36 R36_LAKE_SHORE  # Schwemmholz, Baum, Büsche, Pilz, Pyramide, Ufer
+0x37 R37_UNDERWATER_TUNNEL  # Wasseroberfläche, Tunnel, Schlingpflanze, Kügelchen
+0x39 R39_PYRAMID_PORTAL  # Becken, Portal, Pyramide ("zurück in die Welt der Lebenden")
+0x3A R3A_PYRAMID_HALL  # Durchgang, Pyramide, Edelstein
+0x3C R3C_NOTICE_BOARD  # Anschlagebrett, Dienstplan, Urlaubsplan, Schlüsselkasten
+0x3D R3D_NUT_STORE  # Nüssehaufen, Sprechanlage, Knopf
+0x3E R3E_SHIP_HOLD  # Laderaum, Holzkisten ("Kisten, Kästen, Tonnen"), Mädchen

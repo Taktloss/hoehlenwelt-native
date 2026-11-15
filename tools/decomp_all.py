@@ -31,6 +31,7 @@ HEADER = '''// Procedures decompiled with tools/decomp.py (loops, register flow,
 #include "globals.h"
 #include "items.h"
 #include "native.h"
+#include "rooms.h"
 
 namespace native {
 namespace {
@@ -165,7 +166,7 @@ def main():
     with open(out_path, 'w', encoding='utf-8') as f:
         f.write(HEADER)
         for b in bodies:
-            f.write('\n' + derive_room.item_names(b))
+            f.write('\n' + derive_room.room_names(derive_room.item_names(b)))
         f.write('\n} // namespace\n\nRegister decompiled({\n')
         f.write('\n'.join(regs) + '\n});\n\n} // namespace native\n')
     print('wrote', os.path.relpath(out_path, root))

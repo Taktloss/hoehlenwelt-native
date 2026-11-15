@@ -7,6 +7,7 @@
 #include "globals.h"
 #include "items.h"
 #include "native.h"
+#include "rooms.h"
 
 namespace native {
 namespace {
@@ -716,7 +717,7 @@ void Room2EAction(Ctx &c) {
 		}
 	} else if (c.g16(g_action) == 0x14) {
 		c.s8(g_leaveRoom, 1);
-		c.s8(g_room, 0x2D);
+		c.s8(g_room, room::R2D_WOLKENHEIM_INN);
 	}
 	c.cpu.set16(R_CX, cx); c.cpu.loadSeg(S_ES, es);
 }
@@ -751,7 +752,7 @@ void Room05Enter(Ctx &c) {
 	c.s8(g_overviewExit, 0);
 	for (;;) {
 		c.callRegs(3, 0x56DB, true, r); // OverviewStep
-		if (c.g8(g_justLoaded) && c.g8(g_room) != 5) break;
+		if (c.g8(g_justLoaded) && c.g8(g_room) != room::R05_CAVE_OVERVIEW) break;
 		if (c.g8(g_overviewExit) || c.g8(g_quit)) break;
 	}
 	c.callFar(22, 0x17C2); // FreeRoom
@@ -1642,7 +1643,7 @@ void SceneLampsKey(Ctx &c) {
 	c.ww(c.ss(bp), -0x380, di);
 	c.ww(c.ss(bp), -0x37E, c.m.segSel[26]);
 	c.wb(P(c.m.segSel[26], di), 0x352, 1);
-	if (c.g8(g_room) == 5) {
+	if (c.g8(g_room) == room::R05_CAVE_OVERVIEW) {
 		c.callFar(24, 0x3CBB, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(c.g16(g_heroX)).w(c.g16(g_heroY)).w(0).w(0x2F86).w(1).w(c.g8(g_heroDepth)).w(2).w(1).w(0)); // ObjectInit
 	} else {
 		ax = c.g8(g_numObjects);
@@ -1696,7 +1697,7 @@ void SceneLampsKey(Ctx &c) {
 		}
 		if (!c.rb(c.ss(bp), -4) && c.g8((uint16_t)((unsigned)c.rb(c.ss(bp), -3) * 0x377) + g_objects + 0x367) == 6) {
 			c.wb(c.ss(bp), -4, 1);
-			if (c.g8(g_room) == 5) {
+			if (c.g8(g_room) == room::R05_CAVE_OVERVIEW) {
 				c.callFar(22, 0x3068); // ClearStatusLine
 			}
 			if (c.g16(g_seqSpriteRes) | c.g16(g_seqSpriteRes + 2)) {
@@ -4010,7 +4011,7 @@ void MapScreen(Ctx &c) {
 		c.s8(g_mapLineObj, c.g8(g_numObjects));
 		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_mapLineObj) * 0x377) + g_objects)).w(0xB4).w(0x4EFD).w(0)); // SpriteSetLoad
 		c.s8((uint16_t)((unsigned)c.g8(g_mapLineObj) * 0x377) + g_objects + obj::LAYER, 0xFF);
-		if (c.g8(g_room) != 0x32) {
+		if (c.g8(g_room) != room::R32_DESERT_RUIN) {
 			c.wb(c.ss(bp), -0x24, 0x32);
 			c.s8(g_hotspot, 0x1A);
 		} else {
@@ -4207,7 +4208,7 @@ void MapScreen(Ctx &c) {
 	} else {
 		c.callRegs(17, 0x3DBD, true, r, Args().w(0)); // Room0AObjects
 	}
-	if (c.g8(g_room) == 5) {
+	if (c.g8(g_room) == room::R05_CAVE_OVERVIEW) {
 		if (!c.g8(g_flags + flag::BOOK_IN_CAVE)) {
 			c.callFar(22, 0x7040, Args().w(0x36).w(0x87).w(0).w(0xAC).w(0x7EDA).w(0x14)); // PlaceAnim
 		}
@@ -4226,7 +4227,7 @@ void MapScreen(Ctx &c) {
 		}
 		c.s8(g_hero + obj::LAYER, 3);
 	}
-	if (c.g8(g_room) != 5) {
+	if (c.g8(g_room) != room::R05_CAVE_OVERVIEW) {
 		ax = (ax & 0xFF00) | c.g8(g_numObjects);
 		c.wb(c.ss(bp), -0x2D, ax & 0xFF);
 		ax = (ax & 0xFF00) | 1;
@@ -4246,7 +4247,7 @@ void MapScreen(Ctx &c) {
 	ax = (ax & 0xFF00) | c.rb(c.ss(bp), -2);
 	c.s8(g_numHotspots, ax & 0xFF);
 	if (c.rb(c.ss(bp), -0x23)) {
-		if (c.g8(g_room) == 0x33) {
+		if (c.g8(g_room) == room::R33_DESERT_TEMPLE) {
 			c.s8(g_flags + flag::ROOM32_ARRIVED_BY_MULLOOH, 1);
 		}
 		c.s8(g_prevRoom, 0x63);
@@ -7842,7 +7843,7 @@ L_2AB0:
 	c.s8(g_overviewFrom, c.rb(P(c.rw(c.ss(c.argW(4)), -0x7FD2), di), 0x4CBE));
 	di = c.argW(4);
 	c.wb(c.ss(di), -0x7EC7, c.rb(P(c.rw(c.ss(c.argW(4)), -0x7FD2), c.rw(c.ss(c.argW(4)), -0x7FD4)), 0x4CBF));
-	if (c.g8(g_room) != 5) {
+	if (c.g8(g_room) != room::R05_CAVE_OVERVIEW) {
 		c.callFar(25, 0x0C88, Args().w(c.rw(c.ss(di), -0x7FD2)).w(c.rw(c.ss(di), -0x7FD4) + 0x490E).p(c.ds(g_hero)).w(0x377)); // SYS_Move
 		c.s16(g_heroX, c.rw(P(c.rw(c.ss(c.argW(4)), -0x7FD2), c.rw(c.ss(c.argW(4)), -0x7FD4)), 0x4C85));
 		c.s16(g_heroY, c.rw(P(c.rw(c.ss(c.argW(4)), -0x7FD2), c.rw(c.ss(c.argW(4)), -0x7FD4)), 0x4C87));
@@ -8988,7 +8989,7 @@ void GameMenu(Ctx &c) {
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
 		di = (uint16_t)c.cpu.r[R_DI];
-		if (c.g8(g_room) != 5) {
+		if (c.g8(g_room) != room::R05_CAVE_OVERVIEW) {
 			c.callFar(5, 0x20CE, Args().w(c.g16(g_roomMaskRes + 2)).w(c.g16(g_roomMaskRes))); // LoadMask
 			cx = (uint16_t)c.cpu.r[R_CX];
 			si = (uint16_t)c.cpu.r[R_SI];
@@ -9234,7 +9235,7 @@ void GameMenu(Ctx &c) {
 			ax = (ax & 0xFF00) | c.rb(c.ss(bp), -0x7B2D);
 			c.callRegs(17, 0x3DBD, true, r, Args().w(ax)); // Room0AObjects
 		}
-		if (c.g8(g_room) == 5) {
+		if (c.g8(g_room) == room::R05_CAVE_OVERVIEW) {
 			c.callRegs(22, 0x0A4F, true, r, Args().w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x3D1B)) /* "Globales Menu" */.w(1).w(1).w(0).w(0).w(0x280).w(0x10).w(1).w(0).w(0).w(0)); // DefineHotspot
 			c.callFar(22, 0x9482, Args().w(1).w(c.g16(0xFBAA)).w(c.g16(0xFBAC)).w(0).w(c.g16(g_bgObjectRes + 2)).w(c.g16(g_bgObjectRes)).w(0)); // PlaceBackgroundObject
 			si = (uint16_t)c.cpu.r[R_SI];
@@ -9267,7 +9268,7 @@ void GameMenu(Ctx &c) {
 		c.callFar(5, 0x382A, Args().p(c.ds(g_palette)).w(3).w(0)); // FadeIn
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
-	} else if (c.g8(g_room) != 5 || c.g16(g_roomBgRes + 2) != 0x271 || c.g16(g_roomBgRes) != 0x581A || c.rb(c.ss(bp), -0x7B2D)) {
+	} else if (c.g8(g_room) != room::R05_CAVE_OVERVIEW || c.g16(g_roomBgRes + 2) != 0x271 || c.g16(g_roomBgRes) != 0x581A || c.rb(c.ss(bp), -0x7B2D)) {
 		ax = c.g8(g_numObjects);
 		c.setArgW(27566, ax);
 		ax = 1;
@@ -9347,7 +9348,7 @@ void Room37Action(Ctx &c) {
 				c.callFar(22, 0x01DA, Args().w(4).w(0).w(0).w(1).w(0).w(0).w(1).w(0).w(0)); // SetObjectStates
 				c.s8(g_flags + flag::SURFACED_FROM_LAKE_DIVE, 1);
 				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, 0x36);
+				c.s8(g_room, room::R36_LAKE_SHORE);
 				c.s8(g_itemNames + 0x938, 0);
 				c.s8(g_itemNames + 0x93D, 0);
 				c.callFar(22, 0x0508); // HotspotsEnable
@@ -9358,7 +9359,7 @@ void Room37Action(Ctx &c) {
 					c.callFar(22, 0x01DA, Args().w(4).w(0).w(0).w(1).w(0).w(0).w(1).w(0).w(0)); // SetObjectStates
 					cx = (uint16_t)c.cpu.r[R_CX];
 					c.s8(g_leaveRoom, 1);
-					c.s8(g_room, 0x39);
+					c.s8(g_room, room::R39_PYRAMID_PORTAL);
 				} else if (c.g8(g_flags + flag::ROOM37_TUNNEL_ROCK_MOVED) && !c.g8(g_flags + flag::ATE_AIR_BEAN_UNDERWATER)) {
 					c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1BE1)) /* "Dazu fehlt`s mir an Atemluft..." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
 				}
@@ -9423,7 +9424,7 @@ void Room37Action(Ctx &c) {
 		c.s8(g_itemNames + 0x93D, 0);
 		c.callFar(22, 0x0508); // HotspotsEnable
 		cx = (uint16_t)c.cpu.r[R_CX];
-		c.s8(g_room, 0x36);
+		c.s8(g_room, room::R36_LAKE_SHORE);
 	}
 	c.cpu.set16(R_CX, cx); c.cpu.loadSeg(S_ES, es);
 }
@@ -9497,10 +9498,10 @@ void Room27Action(Ctx &c) {
 		ax = c.g16(g_action);
 		if (ax == 0x1C) {
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 0x28);
+			c.s8(g_room, room::R28_DRAGON_CAVE);
 		} else if (ax == 0x1D) {
 			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, 0x1C);
+			c.s8(g_room, room::R1C_CLIFF_PATH);
 		} else if (ax == 0x1E) {
 			c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1E52)) /* "Jetzt wird`s langsam lebensgefährlich." */.p(P(c.m.segSel[SEG], 0x1E79)) /* "Ich glaube, ich sollte den Versuch lieber als" */.p(P(c.m.segSel[SEG], 0x1EA7)) /* "gescheitert betrachten." */.p(P(c.m.segSel[SEG], 0x1EBF)) /* "Ich kehre besser um." */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */); // Say
 		}
@@ -9790,7 +9791,7 @@ void Room12Action(Ctx &c) {
 		}
 	} else if (c.g16(g_action) == 0x13 && !c.g8(g_flags + flag::CELL202_DOOR_CLOSED)) {
 		c.s8(g_leaveRoom, 1);
-		c.s8(g_room, 0x14);
+		c.s8(g_room, room::R14_PRISON_CORRIDOR_REAR);
 	}
 	c.cpu.set16(R_CX, cx); c.cpu.loadSeg(S_ES, es);
 }
@@ -12461,7 +12462,7 @@ L_8FBB:
 			if (c.rb(c.ss(bp), -1) != 1) {
 				c.ww(P(c.rw(c.ss(bp), -0x1E), c.rw(c.ss(bp), -0x20)), 0x348, c.g16((uint16_t)((unsigned)(uint16_t)(c.g8(g_numObjects) - (uint16_t)(c.g8(g_sayLines) - 1)) * 0x377) + g_objects + obj::Y) + (uint16_t)((unsigned)(uint16_t)(c.rb(c.ss(bp), -1) - 1) * 0xF));
 			} else {
-				if (c.g8(g_room) != 9) {
+				if (c.g8(g_room) != room::R09_DRAGON_FLIGHT) {
 					c.ww(P(c.rw(c.ss(bp), -0x1E), c.rw(c.ss(bp), -0x20)), 0x348, (uint16_t)(c.g16((uint16_t)((unsigned)c.g8((uint16_t)((unsigned)c.rb(c.ss(c.argW(4)), 0x214C) * 0x72) + g_hotspotInfo + 0x811) * 0x377) + g_objects + obj::Y) - 0x28) - (uint16_t)((unsigned)(uint16_t)(c.g8(g_sayLines) - 1) * 0xF));
 				} else {
 					c.ww(P(c.rw(c.ss(bp), -0x1E), c.rw(c.ss(bp), -0x20)), 0x348, c.g16((uint16_t)((unsigned)c.g8((uint16_t)((unsigned)c.rb(c.ss(c.argW(4)), 0x214C) * 0x72) + g_hotspotInfo + 0x811) * 0x377) + g_objects + obj::Y) + 0xF);
@@ -12767,7 +12768,7 @@ void DialogShadeOptionPanel(Ctx &c) {
 	dx = c.rw(c.ss(bp), -2);
 	c.callRegs(25, 0x0CDD, true, r); // SYS_LongDivMod
 	c.ww(c.ss(bp), -0xE, ax);
-	if (c.g8(g_room) != 0x28) {
+	if (c.g8(g_room) != room::R28_DRAGON_CAVE) {
 		c.wb(c.ss(bp), -0x1F, 2);
 		for (;;) {
 			if (c.g8((uint16_t)((unsigned)c.rb(c.ss(bp), -0x1F) * 0x72) + g_hotspotInfo + 0x811) && c.g8((uint16_t)((unsigned)c.g8((uint16_t)((unsigned)c.rb(c.ss(bp), -0x1F) * 0x72) + g_hotspotInfo + 0x811) * 0x377) + g_objects + obj::LAYER) != 0xFF && c.g8((uint16_t)((unsigned)c.g8((uint16_t)((unsigned)c.rb(c.ss(bp), -0x1F) * 0x72) + g_hotspotInfo + 0x811) * 0x377) + g_objects + obj::LAYER) != 1) {
@@ -14025,7 +14026,7 @@ L_BC4C:
 			if (c.rb(c.ss(bp), -1) != 1) {
 				c.ww(P(c.rw(c.ss(bp), -0x1E), c.rw(c.ss(bp), -0x20)), 0x348, c.g16((uint16_t)((unsigned)(uint16_t)(c.g8(g_numObjects) - (uint16_t)(c.g8(g_sayLines) - 1)) * 0x377) + g_objects + obj::Y) + (uint16_t)((unsigned)(uint16_t)(c.rb(c.ss(bp), -1) - 1) * 0xF));
 			} else {
-				if (c.g8(g_room) != 9) {
+				if (c.g8(g_room) != room::R09_DRAGON_FLIGHT) {
 					c.ww(P(c.rw(c.ss(bp), -0x1E), c.rw(c.ss(bp), -0x20)), 0x348, (uint16_t)(c.g16((uint16_t)((unsigned)c.g8((uint16_t)((unsigned)c.rb(c.ss(c.argW(4)), 0x2E06) * 0x72) + g_hotspotInfo + 0x811) * 0x377) + g_objects + obj::Y) - 0x28) - (uint16_t)((unsigned)(uint16_t)(c.g8(g_sayLines) - 1) * 0xF));
 				} else {
 					c.ww(P(c.rw(c.ss(bp), -0x1E), c.rw(c.ss(bp), -0x20)), 0x348, c.g16((uint16_t)((unsigned)c.g8((uint16_t)((unsigned)c.rb(c.ss(c.argW(4)), 0x2E06) * 0x72) + g_hotspotInfo + 0x811) * 0x377) + g_objects + obj::Y) + 0xF);
@@ -15378,7 +15379,7 @@ void NewGame(Ctx &c) {
 	c.s8(g_chapter, 0);
 	c.s8(g_escPressed, 0);
 	c.s8(g_quit, 0);
-	c.s8(g_room, 1);
+	c.s8(g_room, room::R01_SPACESHIP_COCKPIT);
 	c.s8(g_prevRoom, 0xFF);
 	c.s8(g_overviewPos, 1);
 	c.s8(g_overviewFrom, 1);
@@ -18584,7 +18585,7 @@ void HeroUseAnimLoadSprites(Ctx &c) {
 			c.wb(P(c.argW(12), c.argW(10)), 0, 0x15);
 			c.wb(P(c.argW(8), c.argW(6)), 0, 0x58);
 		} else if ((ax & 0xFF) == 0x11) {
-			if (c.g8(g_room) != 5) {
+			if (c.g8(g_room) != room::R05_CAVE_OVERVIEW) {
 				c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0xAD).w(0xD040).w(0)); // SpriteSetLoad
 				c.wb(P(c.argW(12), c.argW(10)), 0, 0);
 				c.wb(P(c.argW(8), c.argW(6)), 0, 0);
@@ -18824,7 +18825,7 @@ void RunSequence(Ctx &c) {
 	if (c.g8(g_subtitlePending)) {
 		c.s8(g_subtitleEnded, 0);
 	}
-	if (c.g8(g_room) == 0x28) {
+	if (c.g8(g_room) == room::R28_DRAGON_CAVE) {
 		if (c.g16(g_seqAnimRes + 2) != 0x3E9 || c.g16(g_seqAnimRes) != 0x332C) {
 			if (c.g16(g_seqAnimRes + 2) != 0x429 || c.g16(g_seqAnimRes) != 0xD1E9) {
 				if (c.g16(g_seqAnimRes + 2) != 0x582 || c.g16(g_seqAnimRes) != 0x7E11) {
@@ -19008,7 +19009,7 @@ L_861D:
 		}
 		if (c.g8(g_sequenceActive)) break;
 	}
-	if (c.g8(g_room) == 0x28) {
+	if (c.g8(g_room) == room::R28_DRAGON_CAVE) {
 		if (c.g16(g_seqAnimRes + 2) != 0x3E9 || c.g16(g_seqAnimRes) != 0x332C) {
 			if (c.g16(g_seqAnimRes + 2) != 0x429 || c.g16(g_seqAnimRes) != 0xD1E9) {
 				if (c.g16(g_seqAnimRes + 2) != 0x582 || c.g16(g_seqAnimRes) != 0x7E11) {
@@ -19161,7 +19162,7 @@ L_8A96:
 				}
 			}
 		}
-		if (c.g8(g_room) == 0x28) {
+		if (c.g8(g_room) == room::R28_DRAGON_CAVE) {
 			c.s8(g_drawMode, 3);
 			c.callFar(24, 0x2639, Args().p(c.ds(g_hero))); // RestoreObjectBackground
 			c.callFar(5, 0x36A9, Args().p(c.ds(g_palette))); // SetDacPalette
@@ -19271,7 +19272,7 @@ L_8D2F:
 			if ((ax & 0xFF) > 0xA && (ax & 0xFF) != 0x10 && (ax & 0xFF) != 0x15 && (ax & 0xFF) != 0x17 && (ax & 0xFF) != 0x21 && (ax & 0xFF) != 0x2F && (ax & 0xFF) != 0x37 && (ax & 0xFF) != 0x3E) goto L_8D56;
 		} else {
 L_8D56:
-			if (!c.g8(g_chapter) || c.g8(g_room) != 0x1B) {
+			if (!c.g8(g_chapter) || c.g8(g_room) != room::R1B_MOUNTAIN_LAKE) {
 				c.s8(g_hero + obj::LAYER, 3);
 				c.s8(g_hero + obj::CHANGED, 1);
 			} else {

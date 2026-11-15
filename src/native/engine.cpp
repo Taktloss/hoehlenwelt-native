@@ -5,6 +5,7 @@
 #include "flags.h"
 #include "game.h"
 #include "native.h"
+#include "rooms.h"
 #include "real.h"
 
 namespace native {
@@ -66,7 +67,7 @@ void HotspotAtCursor(Ctx &c) {
 void HideHotspotName(Ctx &c) {
 	cursorHide(c);
 	memMove(c, c.gp(0xF6BE), c.gp(0xF696), 0x7800);
-	if (c.g8(g_room) == 5) { // g_room 5: menu hotspot over the whole top bar
+	if (c.g8(g_room) == room::R05_CAVE_OVERVIEW) { // g_room 5: menu hotspot over the whole top bar
 		Args a;
 		for (int i = 0; i < 10; i++)
 			a.w(0);
@@ -835,7 +836,7 @@ void HandleInput(Ctx &c) {
 			return;
 		if (c.g8(g_sayTextShown) && textY() < 0x32)
 			return;
-		if (c.g8(g_room) == 5) { // cave overview
+		if (c.g8(g_room) == room::R05_CAVE_OVERVIEW) { // cave overview
 			c.callFar(22, 0x7546, Args().w(0).w(1)); // ScrollInventory
 			if (c.g8(G_HERO_WALKING))
 				return;
@@ -900,7 +901,7 @@ void HandleInput(Ctx &c) {
 			c.callFar(22, 0x2CA6); // HideHotspotName
 	} else if (h == inv::HOTSPOT_MENU) {
 		setCursorShape(0, 0);
-		if (c.g8(g_room) == 5)
+		if (c.g8(g_room) == room::R05_CAVE_OVERVIEW)
 			setCursorShape(0, 0);
 		if (c.g8(G_MOUSE_BUTTON) == 1) {
 			menuCursor();
