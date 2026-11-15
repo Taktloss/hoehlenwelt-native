@@ -5,6 +5,7 @@
 #include "items.h"
 #include "native.h"
 #include "rooms.h"
+#include "verbs.h"
 
 #include <initializer_list>
 #include <string>
@@ -109,7 +110,7 @@ void GlobalItemActions(Ctx &c) {
 		c.callFar(22, 0x2E07, Args().w(c.g8(g_barOpen) ? 1 : 0));
 	};
 	switch (verb) {
-	case 0x64: // look at
+	case verb::onItem(verb::EXAMINE): // look at
 		for (const ItemLook &l : itemLooks)
 			if (l.item == act) {
 				sayGI(c, l.lines);
@@ -140,7 +141,7 @@ void GlobalItemActions(Ctx &c) {
 		} else
 			unhandled();
 		return;
-	case 0x27D8:
+	case verb::onItems(verb::USE_WITH):
 		if (act == 0x392) {
 			refreshInventory(0x0E, 9, 0x11);
 			c.s8(g_flags + flag::HAS_PORRIDGE, 0);
@@ -152,7 +153,7 @@ void GlobalItemActions(Ctx &c) {
 		} else
 			unhandled();
 		return;
-	case 0x1F4: // use
+	case verb::onItem(verb::USE): // use
 		if (act == 4) {
 			if (!c.g8(g_flags + flag::MASK_HAS_OXYGEN_CARTRIDGE))
 				sayGI(c, {0x33D6, 0x33F2}); // "Das wird nicht viel nützen." "Sie ist leer."
@@ -169,11 +170,11 @@ void GlobalItemActions(Ctx &c) {
 		} else
 			unhandled();
 		return;
-	case 0xDAC:
+	case verb::onItem(verb::DISASSEMBLE):
 		if (act == 0x0A)
 			sayGI(c, {0x342F, 0x3449}); // "Puuh - dieses Klebzeug..." ...
 		return;
-	case 0xA28:
+	case verb::onItem(verb::SMELL):
 		if (act == 0x0A && c.g8(g_flags + flag::TIN_BOWL_HAS_PORRIDGE))
 			sayGI(c, {0x3473, 0x3495}); // "Ummpff... das ist kein Essen, das" ...
 		else
@@ -192,7 +193,7 @@ void Room1Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x2B10, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			if (c.g8(g_flags)) {
@@ -255,7 +256,7 @@ void Room1Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x1C:
 			say({0x2E8E, 0x2EA8}); // "Wie soll ich das machen ?"
@@ -264,7 +265,7 @@ void Room1Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x4:
+	case verb::TAKE:
 		switch (act) {
 		case 0x1D:
 			if (c.g8(g_flags + flag::ROOM1_KEY_IN_SWITCH_LOCK)) {
@@ -293,7 +294,7 @@ void Room1Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x7:
+	case verb::PRESS:
 		switch (act) {
 		case 0x13:
 			if (c.g8(g_flags + flag::ROOM1_CABIN_PRESSURIZED)) {
@@ -367,7 +368,7 @@ void Room1Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0xC:
+	case verb::CLOSE:
 		switch (act) {
 		case 0x17:
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x2B10)).w(0x5).w(0x9B).w(0x4394).w(0x12).w(0x62).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
@@ -379,7 +380,7 @@ void Room1Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x12:
+	case verb::OPEN:
 		switch (act) {
 		case 0x12:
 			say({0x304D, 0x306D, 0x308C}); // "Das ist eine hydraulische Tür !"
@@ -394,7 +395,7 @@ void Room1Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 			if (!c.g8(g_flags)) {
@@ -406,7 +407,7 @@ void Room1Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0xC8:
+	case verb::onItem(verb::USE_WITH):
 		switch (act) {
 		case 0xDF:
 			if (c.g8(g_flags + flag::ROOM1_OXYGEN_CARTRIDGE_IN_LOCKER)) {
@@ -443,7 +444,7 @@ void Room4Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x2420, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x2421}); // "Da geht`s ja ganz schön `runter..."
@@ -467,7 +468,7 @@ void Room4Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x5:
+	case verb::USE:
 		switch (act) {
 		case 0x13:
 			say({0x23C4, 0x23F1}); // "Ich schätze, ich sollte mich nicht rückwärts"
@@ -476,7 +477,7 @@ void Room4Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x17:
 			c.s8(g_leaveRoom, 1);
@@ -529,7 +530,7 @@ void CaveOverviewAction(Ctx &c) {
 		if (mv[0] != pos)
 			continue;
 		known = true;
-		if (verb == 0x63 && act == mv[1]) {
+		if (verb == verb::WALK && act == mv[1]) {
 			c.s8(G_OVERVIEW_FROM, pos);
 			c.s8(G_LEAVE_ROOM, 1);
 			c.s8(G_OVERVIEW_POS, mv[2]);
@@ -538,21 +539,21 @@ void CaveOverviewAction(Ctx &c) {
 	}
 	if (!known)
 		return;
-	if (pos == 0x0B && verb == 1 && act == 0x13) { // look at the book
+	if (pos == 0x0B && verb == verb::EXAMINE && act == 0x13) { // look at the book
 		say(c, 13, 0x19CD, 0x19F3, 0x19F3, 0x19F3, 0x19F3); // "Da liegt etwas... ein kleines Buch..."
-	} else if (pos == 0x0B && verb == 4 && act == 0x13) { // take the book
+	} else if (pos == 0x0B && verb == verb::TAKE && act == 0x13) { // take the book
 		c.callFar(22, 0x720B, Args().p(codeStr(c, 13, 0x19F3)).w(0x0E).w(0x00AC).w(0x7EDA).w(0x36).w(0x87).w(9).w(1).w(item::BOOK).w(0)); // HeroUseAnim
 		c.s8(g_flags + flag::HAS_BOOK, 1);
 		c.s8(g_flags + flag::BOOK_IN_CAVE, 0);
 		c.callFar(22, 0x941C, Args().w(1).w(1).w(6).w(0).w(0)); // SetHotspotState
-	} else if (pos == 0x21 && verb == 0x63 && act == 0x12) { // way out to room 6
+	} else if (pos == 0x21 && verb == verb::WALK && act == 0x12) { // way out to room 6
 		c.s8(G_OVERVIEW_FROM, pos);
 		c.s8(G_LEAVE_ROOM, 1);
 		c.s8(g_overviewExit, 1);
 		c.s8(G_ROOM, 6);
-	} else if (pos == 0x24 && verb == 1 && act == 0x13) {
+	} else if (pos == 0x24 && verb == verb::EXAMINE && act == 0x13) {
 		say(c, 13, 0x19F4, 0x1A18, 0x19F3, 0x19F3, 0x19F3); // "Sieh an... da hat ein netter Mensch" / "was für mich deponiert..."
-	} else if (pos == 0x24 && verb == 4 && act == 0x14) {
+	} else if (pos == 0x24 && verb == verb::TAKE && act == 0x14) {
 		c.callFar(22, 0x720B, Args().p(codeStr(c, 13, 0x19F3)).w(0x0E).w(0x00AC).w(0x7F8B).w(0x64).w(0x17B).w(5).w(1).w(item::MAP_NE).w(0)); // HeroUseAnim
 		c.s8(g_flags + flag::MAP_IN_CAVE, 0);
 		c.s8(g_flags + flag::HAS_CAVE_MAP, 1);
@@ -617,7 +618,7 @@ void Room2Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x2763, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			if (c.g8(g_flags + flag::ROOM2_CARGO_HATCH_CLOSED)) {
@@ -642,7 +643,7 @@ void Room2Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x5:
+	case verb::USE:
 		switch (act) {
 		case 0x17:
 			say({0x289E, 0x28CB}); // "Tja... da ist nicht viel los mit "benutzen"."
@@ -651,7 +652,7 @@ void Room2Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 			if (!c.g8(g_flags + flag::ROOM2_CARGO_HATCH_CLOSED)) {
@@ -670,7 +671,7 @@ void Room2Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0xC8:
+	case verb::onItem(verb::USE_WITH):
 		switch (act) {
 		case 0xDF:
 			c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x397).w(0xFEF9).w(0x0).w(0x3).w(0x0).w(0x21D).w(0x108).w(0x9).w(0x9E).w(0xEBAC).w(0x0).w(0xFFFF).w(0x2).w(0x0)); // SeqSetup1
@@ -693,7 +694,7 @@ void Room3Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x0026, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x0002}); // 
@@ -802,7 +803,7 @@ void Room3Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x4:
+	case verb::TAKE:
 		switch (act) {
 		case 0x15:
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x9B).w(0x2696).w(0x8F).w(0x97).w(0x9).w(0x1).w(item::BOX).w(0x0)); // HeroUseAnim
@@ -871,7 +872,7 @@ void Room3Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x7:
+	case verb::PRESS:
 		switch (act) {
 		case 0x19:
 			if (c.g8(g_flags + flag::ROOM3_EMPTY_BATTERY_IN_CHARGER)) {
@@ -1110,7 +1111,7 @@ void Room3Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0xB:
+	case verb::SHOVE:
 		switch (act) {
 		case 0x1A:
 			if (c.g8(g_flags + flag::ROOM3_MOONCAR_BLOCKED)) {
@@ -1141,7 +1142,7 @@ void Room3Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0xC:
+	case verb::CLOSE:
 		switch (act) {
 		case 0x1F:
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x0026)).w(0x5).w(0x9E).w(0x80E3).w(0x174).w(0xA1).w(0x3).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
@@ -1160,7 +1161,7 @@ void Room3Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0xD:
+	case verb::START:
 		switch (act) {
 		case 0x1A:
 			say({0x0675, 0x068F}); // "Hat sich was mit starten."
@@ -1169,7 +1170,7 @@ void Room3Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x13:
+	case verb::PULL:
 		switch (act) {
 		case 0x13:
 			if (c.g8(g_flags + flag::ROOM3_LEVER_NOT_PULLED)) {
@@ -1190,7 +1191,7 @@ void Room3Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x18:
 			c.s8(g_leaveRoom, 1);
@@ -1200,7 +1201,7 @@ void Room3Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0xC8:
+	case verb::onItem(verb::USE_WITH):
 		switch (act) {
 		case 0x20B:
 			c.s8(g_flags + flag::ROOM3_EMPTY_BATTERY_IN_CHARGER, 1);
@@ -1240,7 +1241,7 @@ void Room3Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x578:
+	case verb::onItem(verb::INSERT_INTO):
 		switch (act) {
 		case 0x26F:
 			say({0x06B0}); // "Das ist jetzt wohl nicht mehr nötig."
@@ -1259,7 +1260,7 @@ void Room6Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x1D79, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x1D32, 0x1D5F}); // "Das ist die Innentür - wenn man das hier als"
@@ -1274,7 +1275,7 @@ void Room6Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x6:
+	case verb::TURN:
 		switch (act) {
 		case 0x14:
 			if (c.g8(g_flags + flag::ROOM6_OUTER_AIRLOCK_DOOR_OPEN)) {
@@ -1306,7 +1307,7 @@ void Room6Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0xC:
+	case verb::CLOSE:
 		switch (act) {
 		case 0x12:
 			if (c.g8(g_flags + flag::ROOM6_INNER_AIRLOCK_DOOR_OPEN)) {
@@ -1336,7 +1337,7 @@ void Room6Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x12:
+	case verb::OPEN:
 		switch (act) {
 		case 0x12:
 			if (!c.g8(g_flags + flag::ROOM6_INNER_AIRLOCK_DOOR_OPEN)) {
@@ -1366,7 +1367,7 @@ void Room6Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 			if (c.g8(g_flags + flag::ROOM6_INNER_AIRLOCK_DOOR_OPEN)) {
@@ -1403,7 +1404,7 @@ void Room7Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x17DC, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x178E, 0x17B1}); // "Da geht`s tief in den Fels hinein."
@@ -1436,7 +1437,7 @@ void Room7Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x19:
 			if (c.g8(g_flags + flag::TALKED_TO_ROOM7_GUARD)) {
@@ -1450,7 +1451,7 @@ void Room7Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x4:
+	case verb::TAKE:
 		switch (act) {
 		case 0x17:
 			if (c.g8(g_flags + flag::ROOM7_FLOWER_HESITATED)) {
@@ -1467,7 +1468,7 @@ void Room7Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0xC:
+	case verb::CLOSE:
 		switch (act) {
 		case 0x15:
 			if (c.g8(g_flags + flag::ROOM7_DOOR_OPEN)) {
@@ -1481,7 +1482,7 @@ void Room7Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x12:
+	case verb::OPEN:
 		switch (act) {
 		case 0x15:
 			if (!c.g8(g_flags + flag::ROOM7_DOOR_OPEN)) {
@@ -1495,7 +1496,7 @@ void Room7Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 			c.callFar(19, 0x76DF, Args().w(0x1).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
@@ -1527,7 +1528,7 @@ void Room8Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x398C, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x395D}); // "Mit dem ist sicher nicht gut Kirschen essen..."
@@ -1551,7 +1552,7 @@ void Room8Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x12:
 			if (c.g8(g_flags + flag::DRAKKEN_OFFICER_INSULTED)) {
@@ -1575,7 +1576,7 @@ void Room8Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x4:
+	case verb::TAKE:
 		switch (act) {
 		case 0x16:
 			say({0x3AC8, 0x3AE7}); // "Ich bin doch nicht lebensmüde."
@@ -1584,7 +1585,7 @@ void Room8Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x15:
 			c.s8(g_leaveRoom, 1);
@@ -1605,7 +1606,7 @@ void Room09Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x37AE, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			if (c.g8(g_hotspotStateIdx + 1)) {
@@ -1684,7 +1685,7 @@ void Room09Action(Ctx &c) {
 			}
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		if (c.g8(g_hotspotStateIdx + 1)) {
 			defaultResponse(c);
 		} else {
@@ -1713,7 +1714,7 @@ void Room0BAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x2FF1, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x2FF2}); // "Zelle 101... die hat mich nicht halten können."
@@ -1734,7 +1735,7 @@ void Room0BAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0xC:
+	case verb::CLOSE:
 		switch (act) {
 		case 0x12:
 			c.callFar(22, 0x72B4, Args().w(0x6).w(0x2).w(0x5).p(codeStr(c, SEG, 0x2FF1)).w(0x5).w(0xA6).w(0xA7B).w(0x0).w(0x0).w(0x193).w(0x91).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
@@ -1756,7 +1757,7 @@ void Room0BAction(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 			if (!c.g8(g_flags + flag::CELL101_DOOR_CLOSED)) {
@@ -1791,7 +1792,7 @@ void Room0BAction(Ctx &c) {
 			break;
 		}
 		break;
-	case 0xC8:
+	case verb::onItem(verb::USE_WITH):
 		switch (act) {
 		case 0x45E:
 		case 0x1336:
@@ -1867,7 +1868,7 @@ void Room0CAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x004D, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x0002, 0x001B, 0x0035}); // 
@@ -1928,7 +1929,7 @@ void Room0CAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x4:
+	case verb::TAKE:
 		switch (act) {
 		case 0x18:
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x004D)).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1).w(item::PLANK).w(0x0)); // HeroUseAnim
@@ -1964,7 +1965,7 @@ void Room0CAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x5:
+	case verb::USE:
 		switch (act) {
 		case 0x17:
 			if (!c.g8(g_flags + flag::ROOM0C_BUNK_BROKEN)) {
@@ -1975,7 +1976,7 @@ void Room0CAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x7:
+	case verb::PRESS:
 		switch (act) {
 		case 0x17:
 			if (!c.g8(g_flags + flag::ROOM0C_BUNK_FOLDED_UP)) {
@@ -2017,7 +2018,7 @@ void Room0CAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0xA:
+	case verb::SMASH:
 		switch (act) {
 		case 0x13:
 			if (c.g8(g_flags + flag::CELL101_DOOR_CLOSED)) {
@@ -2028,7 +2029,7 @@ void Room0CAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0xC:
+	case verb::CLOSE:
 		switch (act) {
 		case 0x13:
 			c.callFar(22, 0x72B4, Args().w(0x6).w(0x2).w(0x4).p(codeStr(c, SEG, 0x004D)).w(0x5).w(0xA2).w(0xBEFA).w(0x0).w(0x0).w(0x16F).w(0xAA).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
@@ -2038,7 +2039,7 @@ void Room0CAction(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x13:
+	case verb::PULL:
 		switch (act) {
 		case 0x17:
 			if (c.g8(g_flags + flag::ROOM0C_BUNK_FOLDED_UP)) {
@@ -2090,7 +2091,7 @@ void Room0CAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x1C:
+	case verb::DESTROY:
 		switch (act) {
 		case 0x14:
 		case 0x15:
@@ -2101,7 +2102,7 @@ void Room0CAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x1D:
+	case verb::ANNIHILATE:
 		switch (act) {
 		case 0x14:
 		case 0x15:
@@ -2112,7 +2113,7 @@ void Room0CAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x1E:
+	case verb::TEAR:
 		switch (act) {
 		case 0x14:
 		case 0x15:
@@ -2123,7 +2124,7 @@ void Room0CAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x1F:
+	case verb::KNOCK_2:
 		switch (act) {
 		case 0x13:
 			if (c.g8(g_flags + flag::CELL101_DOOR_CLOSED)) {
@@ -2232,7 +2233,7 @@ void Room0CAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x13:
 			if (!c.g8(g_flags + flag::CELL101_DOOR_CLOSED)) {
@@ -2242,7 +2243,7 @@ void Room0CAction(Ctx &c) {
 			break;
 		}
 		break;
-	case 0xC8:
+	case verb::onItem(verb::USE_WITH):
 		switch (act) {
 		case 0x45F:
 		case 0x1337:
@@ -2296,7 +2297,7 @@ void Room0CAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x6A4:
+	case verb::onItem(verb::THROW_AT):
 		switch (act) {
 		case 0x3FC:
 		case 0x3FE:
@@ -2330,7 +2331,7 @@ void Room0DAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x24E6, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
@@ -2445,7 +2446,7 @@ void Room0DAction(Ctx &c) {
 			}
 		}
 		break;
-	case 0x5:
+	case verb::USE:
 		switch (act) {
 		case 0x17:
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
@@ -2476,7 +2477,7 @@ void Room0DAction(Ctx &c) {
 			}
 		}
 		break;
-	case 0x7:
+	case verb::PRESS:
 		switch (act) {
 		case 0x17:
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
@@ -2522,7 +2523,7 @@ void Room0DAction(Ctx &c) {
 			}
 		}
 		break;
-	case 0xA:
+	case verb::SMASH:
 		switch (act) {
 		case 0x13:
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
@@ -2559,7 +2560,7 @@ void Room0DAction(Ctx &c) {
 			}
 		}
 		break;
-	case 0xC:
+	case verb::CLOSE:
 		switch (act) {
 		case 0x13:
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
@@ -2594,7 +2595,7 @@ void Room0DAction(Ctx &c) {
 			}
 		}
 		break;
-	case 0x13:
+	case verb::PULL:
 		switch (act) {
 		case 0x17:
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
@@ -2640,7 +2641,7 @@ void Room0DAction(Ctx &c) {
 			}
 		}
 		break;
-	case 0x1C:
+	case verb::DESTROY:
 		switch (act) {
 		case 0x14:
 		case 0x15:
@@ -2673,7 +2674,7 @@ void Room0DAction(Ctx &c) {
 			}
 		}
 		break;
-	case 0x1D:
+	case verb::ANNIHILATE:
 		switch (act) {
 		case 0x14:
 		case 0x15:
@@ -2706,7 +2707,7 @@ void Room0DAction(Ctx &c) {
 			}
 		}
 		break;
-	case 0x1E:
+	case verb::TEAR:
 		switch (act) {
 		case 0x14:
 		case 0x15:
@@ -2739,7 +2740,7 @@ void Room0DAction(Ctx &c) {
 			}
 		}
 		break;
-	case 0x1F:
+	case verb::KNOCK_2:
 		switch (act) {
 		case 0x13:
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
@@ -2854,7 +2855,7 @@ void Room0DAction(Ctx &c) {
 			}
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x13:
 			if (c.g8(g_flags + flag::ROOM0D_EXECUTION_COUNTDOWN)) {
@@ -2887,7 +2888,7 @@ void Room0DAction(Ctx &c) {
 			}
 		}
 		break;
-	case 0xC8:
+	case verb::onItem(verb::USE_WITH):
 		switch (act) {
 		case 0x45F:
 		case 0x1337:
@@ -3002,7 +3003,7 @@ void Room0EAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x1813, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x17E2, 0x17F5}); // "Gestampfte Erde..."
@@ -3029,7 +3030,7 @@ void Room0EAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x5:
+	case verb::USE:
 		switch (act) {
 		case 0x17:
 			say({0x18FB}); // "Nein, Nein. Ich bin überhaupt nicht müde."
@@ -3038,7 +3039,7 @@ void Room0EAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x7:
+	case verb::PRESS:
 		switch (act) {
 		case 0x17:
 			if (!c.g8(g_flags + flag::ROOM0E_BUNK_FOLDED_UP)) {
@@ -3062,7 +3063,7 @@ void Room0EAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0xA:
+	case verb::SMASH:
 		switch (act) {
 		case 0x13:
 			if (c.g8(g_flags + flag::CELL103_DOOR_CLOSED)) {
@@ -3073,7 +3074,7 @@ void Room0EAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0xC:
+	case verb::CLOSE:
 		switch (act) {
 		case 0x13:
 			c.callFar(22, 0x72B4, Args().w(0x6).w(0x2).w(0x4).p(codeStr(c, SEG, 0x1813)).w(0x5).w(0xA2).w(0xBEFA).w(0x0).w(0x0).w(0x16F).w(0xAA).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
@@ -3083,7 +3084,7 @@ void Room0EAction(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x13:
+	case verb::PULL:
 		switch (act) {
 		case 0x17:
 			if (c.g8(g_flags + flag::ROOM0E_BUNK_FOLDED_UP)) {
@@ -3101,7 +3102,7 @@ void Room0EAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x1C:
+	case verb::DESTROY:
 		switch (act) {
 		case 0x14:
 		case 0x15:
@@ -3112,7 +3113,7 @@ void Room0EAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x1D:
+	case verb::ANNIHILATE:
 		switch (act) {
 		case 0x14:
 		case 0x15:
@@ -3123,7 +3124,7 @@ void Room0EAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x1E:
+	case verb::TEAR:
 		switch (act) {
 		case 0x14:
 		case 0x15:
@@ -3134,7 +3135,7 @@ void Room0EAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x1F:
+	case verb::KNOCK_2:
 		switch (act) {
 		case 0x13:
 			if (c.g8(g_flags + flag::CELL103_DOOR_CLOSED)) {
@@ -3166,7 +3167,7 @@ void Room0EAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x13:
 			if (!c.g8(g_flags + flag::CELL103_DOOR_CLOSED)) {
@@ -3181,7 +3182,7 @@ void Room0EAction(Ctx &c) {
 			break;
 		}
 		break;
-	case 0xC8:
+	case verb::onItem(verb::USE_WITH):
 		switch (act) {
 		case 0x45F:
 		case 0x1337:
@@ -3233,7 +3234,7 @@ void Room10Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x3CB6, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x3C85, 0x3CA7}); // "Ein uralter, geheimer Geheimgang."
@@ -3250,7 +3251,7 @@ void Room10Action(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x13:
 			c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x3A3).w(0x90DC).w(0x0).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
@@ -3276,7 +3277,7 @@ void Room11Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x07F0, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x07BF, 0x07D2}); // "Gestampfte Erde..."
@@ -3300,7 +3301,7 @@ void Room11Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x5:
+	case verb::USE:
 		switch (act) {
 		case 0x17:
 			say({0x08BA}); // "Für ein Nickerchen fehlt mir leider die Zeit."
@@ -3309,7 +3310,7 @@ void Room11Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x7:
+	case verb::PRESS:
 		switch (act) {
 		case 0x17:
 			if (!c.g8(g_flags + flag::ROOM11_BUNK_FOLDED_UP)) {
@@ -3325,7 +3326,7 @@ void Room11Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0xC:
+	case verb::CLOSE:
 		switch (act) {
 		case 0x13:
 			c.callFar(22, 0x72B4, Args().w(0x6).w(0x2).w(0x4).p(codeStr(c, SEG, 0x07F0)).w(0x5).w(0xA4).w(0x2475).w(0x0).w(0x0).w(0xC4).w(0xAA).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
@@ -3335,7 +3336,7 @@ void Room11Action(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x13:
+	case verb::PULL:
 		switch (act) {
 		case 0x17:
 			if (c.g8(g_flags + flag::ROOM11_BUNK_FOLDED_UP)) {
@@ -3351,7 +3352,7 @@ void Room11Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x1F:
+	case verb::KNOCK_2:
 		switch (act) {
 		case 0x14:
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x07F0)).w(0x8).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
@@ -3375,7 +3376,7 @@ void Room11Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x13:
 			if (!c.g8(g_flags + flag::CELL201_DOOR_CLOSED)) {
@@ -3395,7 +3396,7 @@ void Room11Action(Ctx &c) {
 			break;
 		}
 		break;
-	case 0xC8:
+	case verb::onItem(verb::USE_WITH):
 		switch (act) {
 		case 0x45F:
 		case 0x14C7:
@@ -3438,7 +3439,7 @@ void Room14Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x29F8, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x29CA}); // "Zelle 202... Ob da auch jemand drin schmort ?"
@@ -3453,7 +3454,7 @@ void Room14Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0xC:
+	case verb::CLOSE:
 		switch (act) {
 		case 0x12:
 			c.callFar(22, 0x72B4, Args().w(0x6).w(0x2).w(0x5).p(codeStr(c, SEG, 0x29F8)).w(0x5).w(0xA6).w(0x65D7).w(0x0).w(0x0).w(0x16A).w(0xAD).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
@@ -3475,7 +3476,7 @@ void Room14Action(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 			if (!c.g8(g_flags + flag::CELL202_DOOR_CLOSED)) {
@@ -3506,7 +3507,7 @@ void Room14Action(Ctx &c) {
 			break;
 		}
 		break;
-	case 0xC8:
+	case verb::onItem(verb::USE_WITH):
 		switch (act) {
 		case 0x45E:
 		case 0x14C6:
@@ -3587,7 +3588,7 @@ void Room15Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x2601, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			if (c.g8(g_flags + flag::ROOM15_SLEEPING_GUARD_NOTICED)) {
@@ -3614,7 +3615,7 @@ void Room15Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x15:
 			c.s8(g_leaveRoom, 1);
@@ -3624,7 +3625,7 @@ void Room15Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0xC8:
+	case verb::onItem(verb::USE_WITH):
 		switch (act) {
 		case 0x398:
 			say({0x2729}); // "Mist ! Ich krieg` ihn nicht zu fassen."
@@ -3650,7 +3651,7 @@ void Room16Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x1F8B, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x1F8C, 0x1F9E}); // "Eine Landebahn..."
@@ -3687,7 +3688,7 @@ void Room16Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x15:
 			if (c.g8(g_flags + flag::TALKED_TO_ROOM16_GUARD)) {
@@ -3700,7 +3701,7 @@ void Room16Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0xC:
+	case verb::CLOSE:
 		switch (act) {
 		case 0x19:
 			c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x578).w(0x3CF4).w(0x6).w(0x0).w(0x1).w(0x15E).w(0x103).w(0x9).w(0xB6).w(0xC7F6).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
@@ -3709,7 +3710,7 @@ void Room16Action(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x13:
 			c.s8(g_leaveRoom, 1);
@@ -3734,7 +3735,7 @@ void Room16Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0xC8:
+	case verb::onItem(verb::USE_WITH):
 		switch (act) {
 		case 0x1273:
 		case 0x1275:
@@ -3775,7 +3776,7 @@ void Room17Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x3BB9, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x3B95}); // "Den sollte ich lieber nicht reizen."
@@ -3787,7 +3788,7 @@ void Room17Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x12:
 			if (!c.g8(g_flags + flag::ROOM17_ARRESTED_SCENE_PENDING)) {
@@ -3809,7 +3810,7 @@ void Room18Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x2CD6, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x2CD7, 0x2CF1, 0x2D0E}); // "Die hieseigen Stallungen."
@@ -3830,7 +3831,7 @@ void Room18Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x15:
 			if (c.g8(g_flags + flag::ROOM18_STABLEKEEPER_MET)) {
@@ -3843,7 +3844,7 @@ void Room18Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x21:
+	case verb::CLIMB_ONTO:
 		switch (act) {
 		case 0x16:
 			if (c.g8(g_flags + flag::ROOM18_SUSI_IN_STABLE_UNPAID)) {
@@ -3857,7 +3858,7 @@ void Room18Action(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x14:
 			if (c.g8(g_flags + flag::ROOM18_SUSI_WAITING_OUTSIDE)) {
@@ -3882,7 +3883,7 @@ void Room19Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x2850, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x14:
 			say({0x281D, 0x283F}); // "Eine Institution gegen den Durst."
@@ -3908,7 +3909,7 @@ void Room19Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x1C:
 			if (c.g8(g_flags + flag::MARKET_NUTS_DEAL_DONE)) {
@@ -3929,7 +3930,7 @@ void Room19Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x4:
+	case verb::TAKE:
 		switch (act) {
 		case 0x1B:
 			if (c.g8(g_flags + flag::ROOM19_CRATE_OWNER_WARNED)) {
@@ -3944,7 +3945,7 @@ void Room19Action(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 			c.s8(g_leaveRoom, 1);
@@ -3973,7 +3974,7 @@ void Room1AAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x2583, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x253C, 0x2561}); // "Ein hübsches Städtchen. Und ohne die"
@@ -3994,7 +3995,7 @@ void Room1AAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x16:
 			if (c.g8(g_flags + flag::ROOM1A_GUARD_TALKED)) {
@@ -4009,7 +4010,7 @@ void Room1AAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x17:
 			c.s8(g_leaveRoom, 1);
@@ -4034,7 +4035,7 @@ void Room13Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x313A, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x3106, 0x3120}); // "Der Boden ist der gleiche"
@@ -4164,7 +4165,7 @@ void Room13Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x4:
+	case verb::TAKE:
 		switch (act) {
 		case 0x18:
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x313A)).w(0x3).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(item::QUEL_THAN).w(0x0)); // HeroUseAnim
@@ -4178,7 +4179,7 @@ void Room13Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x5:
+	case verb::USE:
 		switch (act) {
 		case 0x17:
 			say({0x346E}); // "Nein, Nein. Ich bin überhaupt nicht müde."
@@ -4187,7 +4188,7 @@ void Room13Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x7:
+	case verb::PRESS:
 		switch (act) {
 		case 0x17:
 			if (!c.g8(g_flags + flag::ROOM13_BUNK_FOLDED_UP)) {
@@ -4201,7 +4202,7 @@ void Room13Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0xC:
+	case verb::CLOSE:
 		switch (act) {
 		case 0x13:
 			c.callFar(22, 0x72B4, Args().w(0x6).w(0x2).w(0x4).p(codeStr(c, SEG, 0x313A)).w(0x5).w(0xA4).w(0x2475).w(0x0).w(0x0).w(0xC4).w(0xAA).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
@@ -4212,7 +4213,7 @@ void Room13Action(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x13:
+	case verb::PULL:
 		switch (act) {
 		case 0x17:
 			if (c.g8(g_flags + flag::ROOM13_BUNK_FOLDED_UP)) {
@@ -4226,7 +4227,7 @@ void Room13Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x1F:
+	case verb::KNOCK_2:
 		switch (act) {
 		case 0x14:
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x313A)).w(0x8).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
@@ -4250,7 +4251,7 @@ void Room13Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x13:
 			if (!c.g8(g_flags + flag::CELL203_DOOR_CLOSED)) {
@@ -4260,7 +4261,7 @@ void Room13Action(Ctx &c) {
 			break;
 		}
 		break;
-	case 0xC8:
+	case verb::onItem(verb::USE_WITH):
 		switch (act) {
 		case 0x45F:
 		case 0x14C7:
@@ -4303,7 +4304,7 @@ void Room1BAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x0A92, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 		case 0x13:
@@ -4340,7 +4341,7 @@ void Room1BAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x19:
 			if (c.g8(g_flags + flag::TALKED_TO_HELLAMI_AT_LAKE)) {
@@ -4353,7 +4354,7 @@ void Room1BAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x4:
+	case verb::TAKE:
 		switch (act) {
 		case 0x17:
 			if (c.g8(g_flags + flag::ROOM1B_SWIM_STATE) == 2) {
@@ -4461,7 +4462,7 @@ void Room1BAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 		case 0x13:
@@ -4747,7 +4748,7 @@ void Room1BAction(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x6A4:
+	case verb::onItem(verb::THROW_AT):
 		switch (act) {
 		case 0x9DC:
 			c.s8(g_flags + flag::ROOM1B_LAKE_SHADOW_PRESENT, 0);
@@ -4769,7 +4770,7 @@ void Room1CAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x37D9, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x3879, 0x38A6}); // "Ohne eine passende Ausrüstung kommt man dort"
@@ -4784,7 +4785,7 @@ void Room1CAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x4:
+	case verb::TAKE:
 		switch (act) {
 		case 0x14:
 		case 0x15:
@@ -4801,7 +4802,7 @@ void Room1CAction(Ctx &c) {
 			break;
 		}
 		break;
-	case 0xB:
+	case verb::SHOVE:
 		switch (act) {
 		case 0x14:
 			c.callFar(22, 0x0003, Args().w(0x2F).w(0xB2).w(0x428).w(0x72A1).w(0x5).w(0x0).w(0x1).w(0x3D).w(0x139).w(0x9).w(0xB4).w(0x7B30).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
@@ -4817,7 +4818,7 @@ void Room1CAction(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 			if (!c.g8(g_flags + flag::BOUGHT_CLIMBING_GEAR)) {
@@ -4830,7 +4831,7 @@ void Room1CAction(Ctx &c) {
 			break;
 		}
 		break;
-	case 0xC8:
+	case verb::onItem(verb::USE_WITH):
 		switch (act) {
 		case 0xB02:
 			c.callFar(22, 0x0003, Args().w(0xFF).w(0x0).w(0x3E9).w(0x9F66).w(0x0).w(0x2).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
@@ -4850,7 +4851,7 @@ void Room1CAction(Ctx &c) {
 void Room1DAction(Ctx &c) {
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 			if (c.g8(g_flags + flag::ROOM1E_VISITED)) {
@@ -4884,7 +4885,7 @@ void Room1EAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x0028, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x0029}); // "Da führt ein Weg weiter..."
@@ -4932,7 +4933,7 @@ void Room1EAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 		case 0x13:
@@ -4951,7 +4952,7 @@ void Room1EAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x578:
+	case verb::onItem(verb::INSERT_INTO):
 		switch (act) {
 		case 0x107E:
 			if (c.g8(g_flags + flag::ROOM1E_GEM_IN_RIGHT_EYE)) {
@@ -5126,7 +5127,7 @@ void Room1FAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x2C9C, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x13:
 			if (c.g8(g_flags + flag::VISITED_SEKAMIDOOR)) {
@@ -5147,7 +5148,7 @@ void Room1FAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 			c.s8(g_leaveRoom, 1);
@@ -5173,7 +5174,7 @@ void Room21Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x23D0, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x2392, 0x23A6}); // "Eine kleine Statue."
@@ -5192,7 +5193,7 @@ void Room21Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x4:
+	case verb::TAKE:
 		switch (act) {
 		case 0x14:
 			c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x578).w(0x3CF4).w(0x6).w(0x0).w(0x1).w(0x128).w(0x50).w(0x9).w(0xC9).w(0x13AC).w(0x14).w(0x43).w(0x0).w(0x0)); // SeqSetup1
@@ -5203,7 +5204,7 @@ void Room21Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x15:
 			c.s8(g_leaveRoom, 1);
@@ -5213,7 +5214,7 @@ void Room21Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0xC8:
+	case verb::onItem(verb::USE_WITH):
 		switch (act) {
 		case 0x398:
 			say({0x2412}); // "Mist ! Ich krieg` ihn nicht zu fassen."
@@ -5247,7 +5248,7 @@ void Room22Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x232B, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x13:
 			say({0x2303}); // "Das ist mal ein richtig schöner Tisch !"
@@ -5256,7 +5257,7 @@ void Room22Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x15:
 			c.s8(g_leaveRoom, 1);
@@ -5277,7 +5278,7 @@ void Room23Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x33F4, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x33B9, 0x33D9}); // "Eine Durst-Bekämpfungs-Anstalt."
@@ -5306,7 +5307,7 @@ void Room23Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x16:
 			if (c.g8(g_flags + flag::TAVERN_KOLLIE_INTIMIDATED)) {
@@ -5321,7 +5322,7 @@ void Room23Action(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x14:
 			c.s8(g_leaveRoom, 1);
@@ -5354,7 +5355,7 @@ void Room24Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x2BD0, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x13:
 			say({0x2BD1, 0x2BF5}); // "Das sind die Berge von Ost-Veldoor."
@@ -5396,7 +5397,7 @@ void Room24Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x15:
 			if (c.g8(g_flags + flag::GREMGOR_UNUSED_BB)) {
@@ -5489,7 +5490,7 @@ void Room24Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x4:
+	case verb::TAKE:
 		switch (act) {
 		case 0x17:
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x2BD0)).w(0x5).w(0xB2).w(0x32BC).w(0x78).w(0x132).w(0x9).w(0x1).w(item::GLOVE).w(0x0)); // HeroUseAnim
@@ -5501,7 +5502,7 @@ void Room24Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x21:
+	case verb::CLIMB_ONTO:
 		switch (act) {
 		case 0x19:
 			if (c.g8(g_flags + flag::SUSI_IN_GREMGOR_STABLE_137)) {
@@ -5519,7 +5520,7 @@ void Room24Action(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 			if (c.g8(g_flags + flag::SUSI_JOINED_HERO)) {
@@ -5549,7 +5550,7 @@ void Room26Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x3C75, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x13:
 			say({0x3C43}); // "Das ist Osthor, der Besitzer dieses Krämerladens."
@@ -5577,7 +5578,7 @@ void Room26Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x13:
 			if (c.g8(g_flags + flag::OSTHOR_UNUSED_87)) {
@@ -5594,7 +5595,7 @@ void Room26Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 			c.s8(g_leaveRoom, 1);
@@ -5620,7 +5621,7 @@ void Room29Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x1945, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 		case 0x13:
@@ -5651,7 +5652,7 @@ void Room29Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x4:
+	case verb::TAKE:
 		switch (act) {
 		case 0x1A:
 			if (c.g8(g_flags + flag::ROOM29_BLOSSOM_PRESENT)) {
@@ -5671,7 +5672,7 @@ void Room29Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x21:
+	case verb::CLIMB_ONTO:
 		switch (act) {
 		case 0x18:
 			c.callFar(22, 0x0003, Args().w(0x116).w(0x82).w(0x575).w(0x48E).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
@@ -5681,7 +5682,7 @@ void Room29Action(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x17:
 			c.s8(g_leaveRoom, 1);
@@ -5700,7 +5701,7 @@ void Room2AAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x1D84, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x1D85, 0x1DB2}); // "Daß es hier oben einen alten Tempel gibt...?"
@@ -5725,7 +5726,7 @@ void Room2AAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x15:
 			if (c.g8(g_flags + flag::MET_JOSBAOL)) {
@@ -5748,7 +5749,7 @@ void Room2AAction(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x13:
 			c.s8(g_leaveRoom, 1);
@@ -5775,7 +5776,7 @@ void Room2BAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x0CB2, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 		case 0x13:
@@ -5803,7 +5804,7 @@ void Room2BAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x4:
+	case verb::TAKE:
 		switch (act) {
 		case 0x17:
 			c.callFar(22, 0x0003, Args().w(0xFC).w(0x1E).w(0x590).w(0xC3CB).w(0x5).w(0x0).w(0x1).w(0x15B).w(0x28).w(0x5).w(0xBC).w(0x1AD2).w(0x17).w(0x3E).w(0x0).w(0x0)); // SeqSetup1
@@ -5821,7 +5822,7 @@ void Room2BAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x16:
 			c.s8(g_leaveRoom, 1);
@@ -5841,7 +5842,7 @@ void Room2CAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x0606, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x0607, 0x0632, 0x065D}); // "Ein Start- und Landeplatz - allerdings nur"
@@ -5873,7 +5874,7 @@ void Room2CAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x18:
 			if (c.g8(g_flags + flag::GINBART_DLG67_GREETED)) {
@@ -5990,7 +5991,7 @@ void Room2CAction(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x21:
+	case verb::CLIMB_ONTO:
 		switch (act) {
 		case 0x15:
 			if (c.g8(g_flags + flag::SUSI_IN_GINBART_STABLE)) {
@@ -6011,7 +6012,7 @@ void Room2CAction(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x14:
 		case 0x1B:
@@ -6040,7 +6041,7 @@ void Room2DAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x20BD, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x20BE}); // "Dort geht es zurück nach Berg-Wolkenheim."
@@ -6062,7 +6063,7 @@ void Room2DAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x14:
 			say({0x2094}); // "Ich glaube, die beachten mich gar nicht."
@@ -6096,7 +6097,7 @@ void Room2DAction(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x12:
+	case verb::OPEN:
 		switch (act) {
 		case 0x13:
 			if (c.g8(g_flags + flag::ROOM2D_BACKDOOR_OPEN)) {
@@ -6107,7 +6108,7 @@ void Room2DAction(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 			c.s8(g_leaveRoom, 1);
@@ -6122,7 +6123,7 @@ void Room2DAction(Ctx &c) {
 			break;
 		}
 		break;
-	case 0xC8:
+	case verb::onItem(verb::USE_WITH):
 		switch (act) {
 		case 0x1017:
 			if (c.g8(g_flags + flag::ROOM2D_BACKDOOR_OPEN)) {
@@ -6147,7 +6148,7 @@ void Room2FAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x3E11, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x3DEC}); // "Das sind ziemlich finstere Gesellen."
@@ -6156,7 +6157,7 @@ void Room2FAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x12:
 			c.s8(g_flags + flag::ROOM2F_REBEL_TALK_SEQ_PLAYED, 1);
@@ -6192,7 +6193,7 @@ void Room2FAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x13:
 			c.s8(g_leaveRoom, 1);
@@ -6214,7 +6215,7 @@ void Room30Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x0048, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x13:
 			say({0x0049}); // "In der Wüste gibt es ungezählte riesige Felspfeiler."
@@ -6242,7 +6243,7 @@ void Room30Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x17:
 			if (c.g8(g_flags + flag::SUSI_LEFT_WITH_REMGUR)) {
@@ -6298,7 +6299,7 @@ void Room30Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x21:
+	case verb::CLIMB_ONTO:
 		switch (act) {
 		case 0x16:
 			if (c.g8(g_flags + flag::SUSI_LEFT_WITH_REMGUR)) {
@@ -6312,7 +6313,7 @@ void Room30Action(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 			if (c.g8(g_flags + flag::SUSI_LEFT_WITH_REMGUR)) {
@@ -6337,7 +6338,7 @@ void Room31Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x38E6, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			if (c.g8(g_flags + flag::MET_DIKTOR)) {
@@ -6365,7 +6366,7 @@ void Room31Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x12:
 			if (c.g8(g_flags + flag::ROOM31_DIKTOR_TALK_COMPLETE)) {
@@ -6401,7 +6402,7 @@ void Room31Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x17:
 			c.s8(g_leaveRoom, 1);
@@ -6422,7 +6423,7 @@ void Room32Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x369C, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x3687}); // "Eine uralte Ruine..."
@@ -6441,7 +6442,7 @@ void Room32Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x21:
+	case verb::CLIMB_ONTO:
 		switch (act) {
 		case 0x15:
 			c.callFar(22, 0x0003, Args().w(0x4B).w(0xB7).w(0x571).w(0xD43).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
@@ -6474,7 +6475,7 @@ void Room33Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x3442, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x33EE, 0x340D}); // "Das ist die Sorte von Wüste..."
@@ -6492,7 +6493,7 @@ void Room33Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x21:
+	case verb::CLIMB_ONTO:
 		switch (act) {
 		case 0x14:
 			c.callFar(22, 0x0003, Args().w(0x58).w(0xEA).w(0x588).w(0xFEAE).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
@@ -6504,7 +6505,7 @@ void Room33Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x15:
 			c.callFar(22, 0x0003, Args().w(0x104).w(0xA3).w(0x567).w(0xAADF).w(0x6).w(0x0).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
@@ -6526,7 +6527,7 @@ void Room34Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x31E0, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x31B4}); // "Diese Drachenstatuen kehren immer wieder..."
@@ -6544,7 +6545,7 @@ void Room34Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x4:
+	case verb::TAKE:
 		switch (act) {
 		case 0x13:
 			c.callFar(22, 0x0003, Args().w(0xE6).w(0x3C).w(0x570).w(0x3EAC).w(0x6).w(0x0).w(0x1).w(0x128).w(0x42).w(0x9).w(0xB4).w(0x4EB7).w(0x13).w(0x2A).w(0x0).w(0x1)); // SeqSetup1
@@ -6563,7 +6564,7 @@ void Room34Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x15:
 			c.s8(g_leaveRoom, 1);
@@ -6590,7 +6591,7 @@ void Room35Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x37AC, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x377E, 0x3790}); // "Meine treue Susi."
@@ -6629,7 +6630,7 @@ void Room35Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x18:
 			if (c.g8(g_flags + flag::ZEP_SENT_HERO_TO_SEARCH)) {
@@ -6662,7 +6663,7 @@ void Room35Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x7:
+	case verb::PRESS:
 		switch (act) {
 		case 0x19:
 			if (c.g8(g_flags + flag::ROOM36_PYRAMID1_PRESSED)) {
@@ -6680,7 +6681,7 @@ void Room35Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x21:
+	case verb::CLIMB_ONTO:
 		switch (act) {
 		case 0x12:
 			c.callFar(22, 0x0003, Args().w(0xF).w(0xD3).w(0x584).w(0xE7EA).w(0x6).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
@@ -6695,7 +6696,7 @@ void Room35Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x14:
 			c.callFar(22, 0x00BD, Args().w(0xDB).w(0xC6).w(0x141).w(0xC8).w(0x592).w(0x5F1).w(0x593).w(0x2D6A).w(0x4).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup2
@@ -6707,7 +6708,7 @@ void Room35Action(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x1F4:
+	case verb::onItem(verb::USE):
 		switch (act) {
 		case 0x3A:
 			if (c.g8(g_flags + flag::ROOM35_ASK_ZEP_WARNING_2)) {
@@ -6752,7 +6753,7 @@ void Room36Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x230D, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x15:
 		case 0x16:
@@ -6788,7 +6789,7 @@ void Room36Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x4:
+	case verb::TAKE:
 		switch (act) {
 		case 0x1B:
 			c.s8(g_flags + flag::ROOM36_MUSHROOM_PRESENT, 0);
@@ -6799,7 +6800,7 @@ void Room36Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x7:
+	case verb::PRESS:
 		switch (act) {
 		case 0x1C:
 			c.callFar(22, 0x0003, Args().w(0x83).w(0xA6).w(0x6B2).w(0xA31D).w(0x5).w(0x0).w(0x1).w(0xC0).w(0xFB).w(0x9).w(0xCB).w(0x4B4A).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
@@ -6824,7 +6825,7 @@ void Room36Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x1E:
+	case verb::TEAR:
 		switch (act) {
 		case 0x19:
 			say({0x2575, 0x258B}); // "Das Zeug ist zu hart."
@@ -6833,7 +6834,7 @@ void Room36Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x22:
+	case verb::DIVE_INTO:
 		switch (act) {
 		case 0x15:
 		case 0x16:
@@ -6844,7 +6845,7 @@ void Room36Action(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x13:
 			if (!c.g8(g_flags + flag::ROOM36_HERO_IN_LAKE)) {
@@ -6990,7 +6991,7 @@ void Room36Action(Ctx &c) {
 			break;
 		}
 		break;
-	case 0xC8:
+	case verb::onItem(verb::USE_WITH):
 		switch (act) {
 		case 0x915:
 			if (c.g8(g_flags + flag::ROOM36_NOTICED_SOMETHING_IN_BUSHES)) {
@@ -7009,7 +7010,7 @@ void Room36Action(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x6A4:
+	case verb::onItem(verb::THROW_AT):
 		switch (act) {
 		case 0x9D9:
 		case 0x9DA:
@@ -7035,7 +7036,7 @@ void Room39Action(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x3275, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x3276}); // "Da gehts zurück in die Welt der Lebenden..."
@@ -7051,7 +7052,7 @@ void Room39Action(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x7:
+	case verb::PRESS:
 		switch (act) {
 		case 0x14:
 			if (c.g8((uint16_t)(0x256D + c.g8(g_flags + flag::ROOM39_PYRAMID_SEQ_STEP))) != 1) {
@@ -7173,7 +7174,7 @@ void Room39Action(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x12:
+	case verb::OPEN:
 		if (c.g8(g_flags + flag::ROOM39_PYRAMID_SEQ_1_OR_SOLVED) == 5) {
 			c.callFar(22, 0x0003, Args().w(0x0).w(0x0).w(0x691).w(0xD37D).w(0x4).w(0x0).w(0x1).w(0xCF).w(0xB4).w(0x9).w(0xCA).w(0x8F6).w(0x0).w(0x0).w(0x0).w(0x0)); // SeqSetup1
 			c.callFar(22, 0x0A4F, Args().w(0x1).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).p(codeStr(c, SEG, 0x332F)).w(0x13).w(0x1).w(0xD4).w(0x36).w(0x1B0).w(0x137).w(0x1).w(0x138).w(0x146).w(0x77)); // DefineHotspot "Portal"
@@ -7182,7 +7183,7 @@ void Room39Action(Ctx &c) {
 			say({0x3313}); // "Das Portal ist verriegelt !"
 		}
 		break;
-	case 0x13:
+	case verb::PULL:
 		switch (act) {
 		case 0x14:
 			if (c.g8((uint16_t)(0x256D + c.g8(g_flags + flag::ROOM39_PYRAMID_SEQ_STEP))) != 2) {
@@ -7272,7 +7273,7 @@ void Room39Action(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 			if (c.g8(g_flags + flag::ROOM39_PORTAL_OPEN)) {
@@ -7306,7 +7307,7 @@ void Room3DAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x1306, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x13:
 			say({0x12AB, 0x12C2, 0x12E1}); // "Jede Menge Golaanüsse."
@@ -7321,7 +7322,7 @@ void Room3DAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x4:
+	case verb::TAKE:
 		switch (act) {
 		case 0x13:
 			say({0x134D}); // "Ich glaube, die laß` ich lieber hier."
@@ -7330,7 +7331,7 @@ void Room3DAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x7:
+	case verb::PRESS:
 		switch (act) {
 		case 0x15:
 			if (c.g8(g_flags + flag::FUEL_LEAK_ALARM_RAISED)) {
@@ -7344,7 +7345,7 @@ void Room3DAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 			c.s8(g_leaveRoom, 1);
@@ -7352,7 +7353,7 @@ void Room3DAction(Ctx &c) {
 			break;
 		}
 		break;
-	case 0xC8:
+	case verb::onItem(verb::USE_WITH):
 		switch (act) {
 		case 0x120B:
 			say({0x13BE}); // "Ich bin doch nicht blöd. Die Nüsse werd` ich einfach behalten."
@@ -7372,7 +7373,7 @@ void Room3EAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x301D, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x300A}); // "Ziemlich eng hier."
@@ -7390,7 +7391,7 @@ void Room3EAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x15:
 			if (c.g8(g_flags + flag::HELLAMI_SNUBBED_HERO)) {
@@ -7414,7 +7415,7 @@ void Room0AbAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x21A6, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x13:
 			say({0x2171}); // "Ein Höhlenweltler... offenbar im Dienst der Drakken."
@@ -7426,7 +7427,7 @@ void Room0AbAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x13:
 			if (c.g8(g_flags + flag::REBELS_SUMMONED_TO_HALANTOOR)) {
@@ -7447,7 +7448,7 @@ void Room0AbAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 			c.s8(g_leaveRoom, 1);
@@ -7466,7 +7467,7 @@ void Room0FaAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x10F4, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x10BD, 0x10D4}); // "Das ist der Zugang zum"
@@ -7484,7 +7485,7 @@ void Room0FaAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0xC:
+	case verb::CLOSE:
 		switch (act) {
 		case 0x16:
 			c.callFar(22, 0x72B4, Args().w(0x6).w(0x2).w(0x5).p(codeStr(c, SEG, 0x10F4)).w(0x5).w(0xA6).w(0x5225).w(0x0).w(0x0).w(0x100).w(0xAD).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnimWithObject
@@ -7494,7 +7495,7 @@ void Room0FaAction(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 			c.s8(g_leaveRoom, 1);
@@ -7512,7 +7513,7 @@ void Room0FaAction(Ctx &c) {
 			break;
 		}
 		break;
-	case 0xC8:
+	case verb::onItem(verb::USE_WITH):
 		switch (act) {
 		case 0x462:
 		case 0x14CA:
@@ -7551,7 +7552,7 @@ void Room0FbAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x14AD, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x14BD, 0x14D4}); // "Das ist der Zugang zum"
@@ -7572,14 +7573,14 @@ void Room0FbAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x20:
+	case verb::BEAT_UP:
 		switch (act) {
 		case 0x15:
 			say({0x159D, 0x15CE}); // "Ich weiß nicht, ob ich dem Kerl gewachsen bin..."
 			break;
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 		case 0x16:
@@ -7616,7 +7617,7 @@ void Room20bAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x2701, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x13:
 			say({0x26C0, 0x26DE}); // "Das sagenumwobene Sekamidoor."
@@ -7660,7 +7661,7 @@ void Room20bAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x1F:
 		case 0x22:
@@ -7701,7 +7702,7 @@ void Room20bAction(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 			c.s8(g_leaveRoom, 1);
@@ -7722,7 +7723,7 @@ void Room25aAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x247F, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x13:
 			if (c.g8(g_flags + flag::QUALBERT_MET_OFFER_DECLINED)) {
@@ -7741,7 +7742,7 @@ void Room25aAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x13:
 			if (c.g8(g_flags + flag::BROTHERS_HIRED_HERO_VS_QUALBERT)) {
@@ -7892,7 +7893,7 @@ void Room25aAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 			c.s8(g_leaveRoom, 1);
@@ -7914,7 +7915,7 @@ void Room25bAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x22DC, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x14:
 			say({0x22AC}); // "Das scheint der Wirt dieses Gasthauses zu sein."
@@ -7926,7 +7927,7 @@ void Room25bAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x14:
 			if (c.g8(g_flags + flag::WIRT_BOUGHT_BEER_RECIPE)) {
@@ -7975,7 +7976,7 @@ void Room25bAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 			c.s8(g_leaveRoom, 1);
@@ -7997,7 +7998,7 @@ void Room25cAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x281F, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x13:
 			if (c.g8(g_flags + flag::QUALBERT_MET_OFFER_DECLINED)) {
@@ -8016,7 +8017,7 @@ void Room25cAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x13:
 			if (c.g8(g_flags + flag::PACKAGE_DELIVERED_TO_BROTHERS)) {
@@ -8167,7 +8168,7 @@ void Room25cAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 			c.s8(g_leaveRoom, 1);
@@ -8192,7 +8193,7 @@ void Room28aAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x2EB8, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x2F00, 0x2F26}); // "Freier, höhlenweltlerischer Luftraum."
@@ -8214,7 +8215,7 @@ void Room28aAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x14:
 			c.callFar(19, 0x76DF, Args().w(0x17).w(0x2).w(0x0).w(0x1).w(0x0).w(0x0).w(0x0)); // StartDialog
@@ -8223,7 +8224,7 @@ void Room28aAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x12:
 			c.callFar(22, 0x0003, Args().w(0x55).w(0x92).w(0x429).w(0xD1E9).w(0x5).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x0).w(0x1)); // SeqSetup1
@@ -8232,7 +8233,7 @@ void Room28aAction(Ctx &c) {
 			break;
 		}
 		break;
-	case 0xC8:
+	case verb::onItem(verb::USE_WITH):
 		switch (act) {
 		case 0x8B1:
 			if (c.g8(g_flags + flag::KNOWS_ABOUT_DRAGONFIRE)) {
@@ -8268,7 +8269,7 @@ void Room3CaAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x15CA, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x15CB, 0x15F6, 0x1634, 0x165D}); // "Da sind alle möglichen Papiere ausgehängt:"
@@ -8353,7 +8354,7 @@ void Room3CaAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		switch (act) {
 		case 0x25:
 			if (c.g8(g_flags + flag::RETURNED_KEY_TO_OFFICER)) {
@@ -8372,7 +8373,7 @@ void Room3CaAction(Ctx &c) {
 			break;
 		}
 		break;
-	case 0x4:
+	case verb::TAKE:
 		switch (act) {
 		case 0x18:
 		case 0x19:
@@ -8389,7 +8390,7 @@ void Room3CaAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x12:
+	case verb::OPEN:
 		switch (act) {
 		case 0x21:
 		case 0x22:
@@ -8400,7 +8401,7 @@ void Room3CaAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x27:
 			c.s8(g_leaveRoom, 1);
@@ -8413,7 +8414,7 @@ void Room3CaAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0xC8:
+	case verb::onItem(verb::USE_WITH):
 		switch (act) {
 		case 0x127D:
 		case 0x127E:
@@ -8459,7 +8460,7 @@ void Room3CbAction(Ctx &c) {
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x00B2, l); };
 	uint16_t verb = c.g16(G_VERB), act = c.g16(G_ACTION);
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		switch (act) {
 		case 0x12:
 			say({0x0002, 0x002D, 0x006B, 0x0094}); // 
@@ -8544,7 +8545,7 @@ void Room3CbAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x4:
+	case verb::TAKE:
 		switch (act) {
 		case 0x18:
 			if (c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) < 2) {
@@ -8656,7 +8657,7 @@ void Room3CbAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0xC:
+	case verb::CLOSE:
 		switch (act) {
 		case 0x21:
 			c.callFar(22, 0x720B, Args().p(codeStr(c, SEG, 0x00B2)).w(0x4).w(0xBB).w(0x5B7D).w(0x19C).w(0xFC).w(0x9).w(0x0).w(0x0).w(0x0)); // HeroUseAnim
@@ -8681,7 +8682,7 @@ void Room3CbAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x12:
+	case verb::OPEN:
 		switch (act) {
 		case 0x21:
 			if (c.g8(g_flags + flag::ROOM3C_DRAWER1_OPEN)) {
@@ -8711,7 +8712,7 @@ void Room3CbAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0x63:
+	case verb::WALK:
 		switch (act) {
 		case 0x27:
 			c.s8(g_leaveRoom, 1);
@@ -8728,7 +8729,7 @@ void Room3CbAction(Ctx &c) {
 			defaultResponse(c);
 		}
 		break;
-	case 0xC8:
+	case verb::onItem(verb::USE_WITH):
 		switch (act) {
 		case 0x1272:
 			c.s8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT, (uint8_t)(c.g8(g_flags + flag::ROOM3C_KEYS_CARRIED_COUNT) - 1));
@@ -8894,11 +8895,11 @@ void DefaultResponseNative(Ctx &c) {
 	// changes it before it is used
 	const uint8_t kind = c.g8((uint16_t)(0xD0F8 + c.g8(0xFC21) * 0x2F + c.g8(g_dialogMode + 1)));
 	switch (verb) {
-	case 0x1:
+	case verb::EXAMINE:
 		c.s8(0xFBD8, 1);
 		say({0x3E33}); // "Ich erkenne nichts Besonderes daran."
 		break;
-	case 0x2:
+	case verb::USE_WITH:
 		c.s8(0xFBD8, 1);
 		if (kind != 1) {
 			if (kind != 2) {
@@ -8918,7 +8919,7 @@ void DefaultResponseNative(Ctx &c) {
 			say({0x3E59}); // "Hm. Diese Sachen passen wohl nicht zueinander."
 		}
 		break;
-	case 0x3:
+	case verb::TALK_TO:
 		c.s8(0xFBD8, 1);
 		if (kind != 1) {
 			if (kind != 2) {
@@ -8934,7 +8935,7 @@ void DefaultResponseNative(Ctx &c) {
 			say({0x3F3B}); // "Niemand interessiert sich für mich..."
 		}
 		break;
-	case 0x4:
+	case verb::TAKE:
 		c.s8(0xFBD8, 1);
 		if (kind != 1) {
 			if (kind != 2) {
@@ -8962,7 +8963,7 @@ void DefaultResponseNative(Ctx &c) {
 			say({0x3FDD}); // "Nein, nein. Das ist nichts zum nehmen."
 		}
 		break;
-	case 0x5:
+	case verb::USE:
 		c.s8(0xFBD8, 1);
 		if (kind != 1) {
 			if (kind != 2) {
@@ -8982,13 +8983,13 @@ void DefaultResponseNative(Ctx &c) {
 			say({0x4115}); // "Dafür hab ich jetzt nun wirklich keine Zeit !"
 		}
 		break;
-	case 0x6:
+	case verb::TURN:
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x419E}); // "Hm. Geht nicht."
 		}
 		break;
-	case 0x7:
+	case verb::PRESS:
 		c.s8(0xFBD8, 1);
 		if (kind != 1) {
 			if (kind == 2) {
@@ -8998,13 +8999,13 @@ void DefaultResponseNative(Ctx &c) {
 			say({0x41AE}); // "Uff! Das verdammte Ding rührt sich kein Stück !"
 		}
 		break;
-	case 0x8:
+	case verb::DIG:
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x4207}); // "Mit bloßen Händen ? Was würde da meine Maniküre sagen ?"
 		}
 		break;
-	case 0x9:
+	case verb::KNOCK:
 		c.s8(0xFBD8, 1);
 		if (kind != 1) {
 			if (kind == 2) {
@@ -9014,13 +9015,13 @@ void DefaultResponseNative(Ctx &c) {
 			say({0x423F}); // "Keine Antwort."
 		}
 		break;
-	case 0xA:
+	case verb::SMASH:
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x4293}); // "Ist doch offen ! Was soll ich da um mich hauen ?"
 		}
 		break;
-	case 0xB:
+	case verb::SHOVE:
 		c.s8(0xFBD8, 1);
 		if (kind != 1) {
 			if (kind == 2) {
@@ -9030,7 +9031,7 @@ void DefaultResponseNative(Ctx &c) {
 			say({0x42C4}); // "Ziemlich mühselig. Und auch ziemlich fruchtlos."
 		}
 		break;
-	case 0xC:
+	case verb::CLOSE:
 		c.s8(0xFBD8, 1);
 		if (kind != 1) {
 			if (kind == 2) {
@@ -9040,37 +9041,37 @@ void DefaultResponseNative(Ctx &c) {
 			say({0x4318}); // "Sieht so aus, als gäbe es da nichts zum schließen..."
 		}
 		break;
-	case 0xD:
+	case verb::START:
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x4374}); // "Da rührt sich rein gar nichts."
 		}
 		break;
-	case 0xE:
+	case verb::INSERT_INTO:
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x4393}); // "Na - das hat wohl nicht allzuviel Sinn."
 		}
 		break;
-	case 0xF:
+	case verb::CLIMB_INTO:
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x43BB}); // "Das wird mein Problem leider auch nicht lösen."
 		}
 		break;
-	case 0x10:
+	case verb::MOVE:
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x43EA}); // "Lohnt sich nicht. Was soll da schon sein ?"
 		}
 		break;
-	case 0x11:
+	case verb::THROW_AT:
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x4415}); // "Lieber nicht. Zielloses Kaputtmachen ist doof."
 		}
 		break;
-	case 0x12:
+	case verb::OPEN:
 		c.s8(0xFBD8, 1);
 		if (kind != 1) {
 			if (kind != 2) {
@@ -9092,7 +9093,7 @@ void DefaultResponseNative(Ctx &c) {
 			say({0x4444}); // "Hm. So leicht wird das nicht gehen..."
 		}
 		break;
-	case 0x13:
+	case verb::PULL:
 		c.s8(0xFBD8, 1);
 		if (kind != 1) {
 			if (kind == 2) {
@@ -9102,43 +9103,43 @@ void DefaultResponseNative(Ctx &c) {
 			say({0x451F}); // "Ich glaub, ich laß` das Ding lieber hier."
 		}
 		break;
-	case 0x14:
+	case verb::FILL:
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x457C}); // "Hm. Das wird mir wohl kaum weiterhelfen."
 		}
 		break;
-	case 0x15:
+	case verb::DIG_2:
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x3EEB}); // "Nein, nein - das wäre nun wirklich albern, nicht wahr ?"
 		}
 		break;
-	case 0x16:
+	case verb::HIT:
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x45A5, 0x45D9}); // "Ein grandiose Idee. Ich verpasse dem Kerl eins, und"
 		}
 		break;
-	case 0x17:
+	case verb::IGNORE:
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x460B, 0x4640}); // "Au ja ! Ich bleibe am besten hier sitzen bis zum Tag"
 		}
 		break;
-	case 0x18:
+	case verb::EAT:
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x4658}); // "Um Himmels Willen... ich bin doch nicht lebensmüde !"
 		}
 		break;
-	case 0x19:
+	case verb::EMPTY:
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x468D}); // "Ist doch schon leer. Noch leerer geht nicht."
 		}
 		break;
-	case 0x1A:
+	case verb::SMELL:
 		c.s8(0xFBD8, 1);
 		if (kind != 1) {
 			if (kind == 2) {
@@ -9148,23 +9149,23 @@ void DefaultResponseNative(Ctx &c) {
 			say({0x46BA}); // "Puuh - das riecht nach dem, was vorher mal drin war..."
 		}
 		break;
-	case 0x1B:
+	case verb::SMEAR:
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x4725}); // "Nein - das würde mir wohl nicht viel nützen..."
 		}
 		break;
-	case 0x1F:
+	case verb::KNOCK_2:
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x4754}); // "Das hat sowieso keinen Sinn..."
 		}
 		break;
-	case 0x64:
+	case verb::onItem(verb::EXAMINE):
 		c.s8(0xFBD8, 1);
 		say({0x3E33}); // "Ich erkenne nichts Besonderes daran."
 		break;
-	case 0xC8:
+	case verb::onItem(verb::USE_WITH):
 		c.s8(0xFBD8, 1);
 		if (kind != 1) {
 			if (kind != 2) {
@@ -9184,7 +9185,7 @@ void DefaultResponseNative(Ctx &c) {
 			say({0x3E59}); // "Hm. Diese Sachen passen wohl nicht zueinander."
 		}
 		break;
-	case 0x12C:
+	case verb::onItem(verb::TALK_TO):
 		c.s8(0xFBD8, 1);
 		if (kind != 1) {
 			if (kind != 2) {
@@ -9200,7 +9201,7 @@ void DefaultResponseNative(Ctx &c) {
 			say({0x3F3B}); // "Niemand interessiert sich für mich..."
 		}
 		break;
-	case 0x190:
+	case verb::onItem(verb::TAKE):
 		c.s8(0xFBD8, 1);
 		if (kind != 1) {
 			if (kind != 2) {
@@ -9228,7 +9229,7 @@ void DefaultResponseNative(Ctx &c) {
 			say({0x3FDD}); // "Nein, nein. Das ist nichts zum nehmen."
 		}
 		break;
-	case 0x1F4:
+	case verb::onItem(verb::USE):
 		c.s8(0xFBD8, 1);
 		if (kind != 1) {
 			if (kind != 2) {
@@ -9248,13 +9249,13 @@ void DefaultResponseNative(Ctx &c) {
 			say({0x4115}); // "Dafür hab ich jetzt nun wirklich keine Zeit !"
 		}
 		break;
-	case 0x258:
+	case verb::onItem(verb::TURN):
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x419E}); // "Hm. Geht nicht."
 		}
 		break;
-	case 0x2BC:
+	case verb::onItem(verb::PRESS):
 		c.s8(0xFBD8, 1);
 		if (kind != 1) {
 			if (kind == 2) {
@@ -9264,13 +9265,13 @@ void DefaultResponseNative(Ctx &c) {
 			say({0x41AE}); // "Uff! Das verdammte Ding rührt sich kein Stück !"
 		}
 		break;
-	case 0x320:
+	case verb::onItem(verb::DIG):
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x4207}); // "Mit bloßen Händen ? Was würde da meine Maniküre sagen ?"
 		}
 		break;
-	case 0x384:
+	case verb::onItem(verb::KNOCK):
 		c.s8(0xFBD8, 1);
 		if (kind != 1) {
 			if (kind == 2) {
@@ -9280,13 +9281,13 @@ void DefaultResponseNative(Ctx &c) {
 			say({0x423F}); // "Keine Antwort."
 		}
 		break;
-	case 0x3E8:
+	case verb::onItem(verb::SMASH):
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x4293}); // "Ist doch offen ! Was soll ich da um mich hauen ?"
 		}
 		break;
-	case 0x44C:
+	case verb::onItem(verb::SHOVE):
 		c.s8(0xFBD8, 1);
 		if (kind != 1) {
 			if (kind == 2) {
@@ -9296,7 +9297,7 @@ void DefaultResponseNative(Ctx &c) {
 			say({0x42C4}); // "Ziemlich mühselig. Und auch ziemlich fruchtlos."
 		}
 		break;
-	case 0x4B0:
+	case verb::onItem(verb::CLOSE):
 		c.s8(0xFBD8, 1);
 		if (kind != 1) {
 			if (kind == 2) {
@@ -9306,37 +9307,37 @@ void DefaultResponseNative(Ctx &c) {
 			say({0x4318}); // "Sieht so aus, als gäbe es da nichts zum schließen..."
 		}
 		break;
-	case 0x514:
+	case verb::onItem(verb::START):
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x4374}); // "Da rührt sich rein gar nichts."
 		}
 		break;
-	case 0x578:
+	case verb::onItem(verb::INSERT_INTO):
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x4393}); // "Na - das hat wohl nicht allzuviel Sinn."
 		}
 		break;
-	case 0x5DC:
+	case verb::onItem(verb::CLIMB_INTO):
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x43BB}); // "Das wird mein Problem leider auch nicht lösen."
 		}
 		break;
-	case 0x640:
+	case verb::onItem(verb::MOVE):
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x43EA}); // "Lohnt sich nicht. Was soll da schon sein ?"
 		}
 		break;
-	case 0x6A4:
+	case verb::onItem(verb::THROW_AT):
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x4415}); // "Lieber nicht. Zielloses Kaputtmachen ist doof."
 		}
 		break;
-	case 0x708:
+	case verb::onItem(verb::OPEN):
 		c.s8(0xFBD8, 1);
 		if (kind != 1) {
 			if (kind != 2) {
@@ -9358,7 +9359,7 @@ void DefaultResponseNative(Ctx &c) {
 			say({0x4444}); // "Hm. So leicht wird das nicht gehen..."
 		}
 		break;
-	case 0x76C:
+	case verb::onItem(verb::PULL):
 		c.s8(0xFBD8, 1);
 		if (kind != 1) {
 			if (kind == 2) {
@@ -9368,43 +9369,43 @@ void DefaultResponseNative(Ctx &c) {
 			say({0x451F}); // "Ich glaub, ich laß` das Ding lieber hier."
 		}
 		break;
-	case 0x7D0:
+	case verb::onItem(verb::FILL):
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x457C}); // "Hm. Das wird mir wohl kaum weiterhelfen."
 		}
 		break;
-	case 0x834:
+	case verb::onItem(verb::DIG_2):
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x3EEB}); // "Nein, nein - das wäre nun wirklich albern, nicht wahr ?"
 		}
 		break;
-	case 0x898:
+	case verb::onItem(verb::HIT):
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x45A5, 0x45D9}); // "Ein grandiose Idee. Ich verpasse dem Kerl eins, und"
 		}
 		break;
-	case 0x8FC:
+	case verb::onItem(verb::IGNORE):
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x460B, 0x4640}); // "Au ja ! Ich bleibe am besten hier sitzen bis zum Tag"
 		}
 		break;
-	case 0x960:
+	case verb::onItem(verb::EAT):
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x4658}); // "Um Himmels Willen... ich bin doch nicht lebensmüde !"
 		}
 		break;
-	case 0x9C4:
+	case verb::onItem(verb::EMPTY):
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x468D}); // "Ist doch schon leer. Noch leerer geht nicht."
 		}
 		break;
-	case 0xA28:
+	case verb::onItem(verb::SMELL):
 		c.s8(0xFBD8, 1);
 		if (kind != 1) {
 			if (kind == 2) {
@@ -9414,19 +9415,19 @@ void DefaultResponseNative(Ctx &c) {
 			say({0x46BA}); // "Puuh - das riecht nach dem, was vorher mal drin war..."
 		}
 		break;
-	case 0xA8C:
+	case verb::onItem(verb::SMEAR):
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x4725}); // "Nein - das würde mir wohl nicht viel nützen..."
 		}
 		break;
-	case 0xC1C:
+	case verb::onItem(verb::KNOCK_2):
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x4754}); // "Das hat sowieso keinen Sinn..."
 		}
 		break;
-	case 0x27D8:
+	case verb::onItems(verb::USE_WITH):
 		c.s8(0xFBD8, 1);
 		if (kind != 1) {
 			if (kind != 2) {
@@ -9446,31 +9447,31 @@ void DefaultResponseNative(Ctx &c) {
 			say({0x3E59}); // "Hm. Diese Sachen passen wohl nicht zueinander."
 		}
 		break;
-	case 0x2DB4:
+	case verb::onItems(verb::THROW_AT):
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x4415}); // "Lieber nicht. Zielloses Kaputtmachen ist doof."
 		}
 		break;
-	case 0x2F44:
+	case verb::onItems(verb::DIG_2):
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x3EEB}); // "Nein, nein - das wäre nun wirklich albern, nicht wahr ?"
 		}
 		break;
-	case 0x2FA8:
+	case verb::onItems(verb::HIT):
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x45A5, 0x45D9}); // "Ein grandiose Idee. Ich verpasse dem Kerl eins, und"
 		}
 		break;
-	case 0x319C:
+	case verb::onItems(verb::SMEAR):
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x4725}); // "Nein - das würde mir wohl nicht viel nützen..."
 		}
 		break;
-	case 0x332C:
+	case verb::onItems(verb::KNOCK_2):
 		c.s8(0xFBD8, 1);
 		if (kind == 1) {
 			say({0x4754}); // "Das hat sowieso keinen Sinn..."
