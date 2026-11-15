@@ -6,6 +6,7 @@
 #include "items.h"
 #include "native.h"
 #include "rooms.h"
+#include "verbs.h"
 
 #include <initializer_list>
 
@@ -6750,7 +6751,7 @@ void OverviewStep(Ctx &c) {
 void Room3AAction(Ctx &c) {
 	constexpr int SEG = 7;
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x004A, l); };
-	if (c.g16(g_verb) == 99) {
+	if (c.g16(g_verb) == verb::WALK) {
 		if (c.g16(g_action) != 31) {
 			if (c.g16(g_action) == 21) {
 				if (c.g8(g_flags + flag::ROOM3A_HERO_LEDGE_POS) == 1) {
@@ -6973,7 +6974,7 @@ void Room3AAction(Ctx &c) {
 			c.s8(g_room, room::R39_PYRAMID_PORTAL);
 		}
 	} else {
-		if (c.g16(g_verb) == 1) {
+		if (c.g16(g_verb) == verb::EXAMINE) {
 			if (c.g16(g_action) < 26) {
 				if (c.g16(g_action) < 21) {
 					defaultResponse(c);
@@ -6996,7 +6997,7 @@ void Room3AAction(Ctx &c) {
 				}
 			}
 		} else {
-			if (c.g16(g_verb) == 7) {
+			if (c.g16(g_verb) == verb::PRESS) {
 				if (c.g16(g_action) != 26) {
 					if (c.g16(g_action) == 27) {
 						if (c.g8(g_flags + flag::ROOM3A_PYRAMID_C_PUSHED)) {
@@ -7030,7 +7031,7 @@ void Room3AAction(Ctx &c) {
 					c.s8(g_flags + flag::ROOM3A_PYRAMID_A_UP, 0);
 				}
 			} else {
-				if (c.g16(g_verb) == 4) {
+				if (c.g16(g_verb) == verb::TAKE) {
 					if (c.g16(g_action) == 30) {
 						if (c.g8(g_flags + flag::ROOM3A_HERO_LEDGE_POS) == 1) {
 							if (c.g8(g_flags + flag::ROOM3A_GEM_REVEALED)) {
@@ -7091,8 +7092,8 @@ void Room2CActionUnitInit(Ctx &c) {
 void Room28bAction(Ctx &c) {
 	constexpr int SEG = 9;
 	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x1050, l); };
-	if (c.g16(g_verb) != 99) {
-		if (c.g16(g_verb) == 1700) {
+	if (c.g16(g_verb) != verb::WALK) {
+		if (c.g16(g_verb) == verb::onItem(verb::THROW_AT)) {
 			if (c.g16(g_action) == 2020) {
 				if (c.g8(g_flags + flag::ROOM28_DRAGON_PRESENT)) {
 					if (c.g8(g_flags + flag::ROOM28_DRAGON_NOTICED)) {
@@ -7125,7 +7126,7 @@ void Room28bAction(Ctx &c) {
 				defaultResponse(c);
 			}
 		} else {
-			if (c.g16(g_verb) == 200) {
+			if (c.g16(g_verb) == verb::onItem(verb::USE_WITH)) {
 				if (c.g16(g_action) == 2225) {
 					if (c.g8(g_flags + flag::KNOWS_ABOUT_DRAGONFIRE)) {
 						if (c.g8(g_flags + flag::ROOM28_FLAKES_USED_COUNT) < 2) {
@@ -7170,7 +7171,7 @@ void Room28bAction(Ctx &c) {
 					}
 				}
 			} else {
-				if (c.g16(g_verb) == 1) {
+				if (c.g16(g_verb) == verb::EXAMINE) {
 					if (c.g16(g_action) != 18) {
 						if (c.g16(g_action) == 20) {
 							if (c.g8(g_flags + flag::ROOM28_DRAGON_LOOK_INIT_PENDING)) {
@@ -7229,7 +7230,7 @@ void Room28bAction(Ctx &c) {
 						say({0x112C, 0x1152}); // "Freier, höhlenweltlerischer Luftraum."
 					}
 				} else {
-					if (c.g16(g_verb) == 3) {
+					if (c.g16(g_verb) == verb::TALK_TO) {
 						if (c.g16(g_action) == 20) {
 							if (c.g8(g_flags + flag::DRAGON_FIRST_TALK_PENDING)) {
 								c.s8(g_flags + flag::DRAGON_FIRST_TALK_PENDING, 0);
@@ -7261,7 +7262,7 @@ void Room28bAction(Ctx &c) {
 							defaultResponse(c);
 						}
 					} else {
-						if (c.g16(g_verb) == 4) {
+						if (c.g16(g_verb) == verb::TAKE) {
 							if (c.g16(g_action) != 22) {
 								if (c.g16(g_action) != 25) {
 									if (c.g16(g_action) != 23) {

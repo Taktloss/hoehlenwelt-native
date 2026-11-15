@@ -78,7 +78,7 @@ def catalogue_names(text):
     # story flags by the names of tools/flags.txt
     import gen_flags
     fl = {off: name for off, name, _ in gen_flags.load()}
-    text = room_names(item_names(text))
+    text = verb_names(room_names(item_names(text)))
     return re.sub(r'\bg_flags \+ (0x[0-9A-Fa-f]+|\d+)(?=[,)])',
                   lambda m: 'g_flags + flag::' + fl[int(m.group(1), 0)] if int(m.group(1), 0) in fl
                   else m.group(0), text)
@@ -145,6 +145,41 @@ def room_names(text):
         v = int(m.group(2), 0)
         return m.group(1) + 'room::' + rm[v] if v in rm else m.group(0)
     return re.sub(r'(\bg_(?:room|prevRoom)(?:, |\) [!=]= ))(0x[0-9A-Fa-f]+|\d+)\b(?![.\w])', sub, text)
+
+
+
+def verb_names(text):
+    """constant verb ids -> verb:: names of tools/verbs.txt: the case labels of
+    switch (verb) and (in)equality tests of verb and g_verb; inventory verbs
+    (verb * 100, + 10000 with a second item) as verb::onItem / verb::onItems"""
+    import gen_verbs
+    vb = {off: name for off, name, _ in gen_verbs.load()}
+
+    def name(v):
+        if v in vb:
+            return 'verb::' + vb[v]
+        if v and v % 100 == 0 and v < 10000 and v // 100 in vb:
+            return 'verb::onItem(verb::%s)' % vb[v // 100]
+        if v > 10000 and v % 100 == 0 and (v - 10000) // 100 in vb:
+            return 'verb::onItems(verb::%s)' % vb[(v - 10000) // 100]
+        return None
+
+    def sub(m):
+        n = name(int(m.group(2), 0))
+        return m.group(1) + n + m.group(3) if n else m.group(0)
+    lines = text.split('\n')
+    for i, l in enumerate(lines):
+        if l.strip() != 'switch (verb) {':
+            continue
+        ind = len(l) - len(l.lstrip('\t'))
+        for j in range(i + 1, len(lines)):
+            lj = lines[j]
+            if len(lj) - len(lj.lstrip('\t')) == ind and lj.strip() == '}':
+                break
+            if len(lj) - len(lj.lstrip('\t')) == ind:
+                lines[j] = re.sub(r'(\bcase )(0x[0-9A-Fa-f]+|\d+)(:)', sub, lj)
+    text = '\n'.join(lines)
+    return re.sub(r'(\b(?:verb|c\.g16\(g_verb\)|c\.g8\(g_verb\)) [!=]= )(0x[0-9A-Fa-f]+|\d+)\b(?![.\w])()', sub, text)
 
 
 def addr_of(tok):

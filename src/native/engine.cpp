@@ -6,6 +6,7 @@
 #include "game.h"
 #include "native.h"
 #include "rooms.h"
+#include "verbs.h"
 #include "real.h"
 
 namespace native {
@@ -490,15 +491,15 @@ void verbIconClass(Ctx &c, uint8_t slot, Ptr rec, uint8_t verb) {
 	int cls;
 	switch (verb) {
 	case 0: cls = 0; break;
-	case 0x0C: case 0x12: cls = 1; break;
-	case 0x02: case 0x05: case 0x08: case 0x09: case 0x0D: case 0x0E: case 0x0F:
-	case 0x18: case 0x1F: case 0x17: case 0x21: case 0x22: case 0x1A: cls = 2; break;
-	case 0x03: cls = 3; break;
-	case 0x1C: case 0x15: case 0x23: cls = 4; break;
-	case 0x04: cls = 5; break;
-	case 0x01: cls = 6; break;
-	case 0x06: case 0x07: case 0x0B: case 0x10: case 0x13: case 0x1E: cls = 7; break;
-	case 0x0A: case 0x16: case 0x1D: case 0x11: case 0x20: cls = 8; break;
+	case verb::CLOSE: case verb::OPEN: cls = 1; break;
+	case verb::USE_WITH: case verb::USE: case verb::DIG: case verb::KNOCK: case verb::START: case verb::INSERT_INTO: case verb::CLIMB_INTO:
+	case verb::EAT: case verb::KNOCK_2: case verb::IGNORE: case verb::CLIMB_ONTO: case verb::DIVE_INTO: case verb::SMELL: cls = 2; break;
+	case verb::TALK_TO: cls = 3; break;
+	case verb::DESTROY: case verb::DIG_2: case verb::DISASSEMBLE: cls = 4; break;
+	case verb::TAKE: cls = 5; break;
+	case verb::EXAMINE: cls = 6; break;
+	case verb::TURN: case verb::PRESS: case verb::SHOVE: case verb::MOVE: case verb::PULL: case verb::TEAR: cls = 7; break;
+	case verb::SMASH: case verb::HIT: case verb::ANNIHILATE: case verb::THROW_AT: case verb::BEAT_UP: cls = 8; break;
 	default: return;
 	}
 	c.wb(rec, 9 + slot, (uint8_t)cls);
@@ -1198,7 +1199,7 @@ void WalkTo(Ctx &c) {
 		c.callFar(22, 0x3068); // ClearStatusLine
 	} else {
 		uint16_t hs = (uint16_t)(G_HOTSPOTS + h * 15);
-		if (c.g8((uint16_t)(hs + 1)) == 2 && c.g16(g_verb) == 1) { // g_verb
+		if (c.g8((uint16_t)(hs + 1)) == 2 && c.g16(g_verb) == verb::EXAMINE) { // g_verb
 			c.s8(g_arriveFrame, (uint8_t)(c.g8(G_DIR) + 0x11));
 			return;
 		}

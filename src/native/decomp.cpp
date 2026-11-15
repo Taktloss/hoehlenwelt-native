@@ -8,6 +8,7 @@
 #include "items.h"
 #include "native.h"
 #include "rooms.h"
+#include "verbs.h"
 
 namespace native {
 namespace {

@@ -1,0 +1,40 @@
+# Verb ids (g_verb). Verb k is record k - 1 of g_verbNames, the names InitTables
+# (21:1406) stores. On an inventory item g_verb is verb * 100 (verb::onItem),
+# with a second inventory item verb * 100 + 10000 (verb::onItems).
+# format: id NAME  # German name
+0x01 EXAMINE  # Untersuche
+0x02 USE_WITH  # Benutze ... mit (second object)
+0x03 TALK_TO  # Sprich mit
+0x04 TAKE  # Nimm
+0x05 USE  # Benutze
+0x06 TURN  # Drehe
+0x07 PRESS  # Drücke
+0x08 DIG  # Grabe
+0x09 KNOCK  # Klopfe
+0x0A SMASH  # Schlage ein
+0x0B SHOVE  # Schiebe
+0x0C CLOSE  # Schließe
+0x0D START  # Starte
+0x0E INSERT_INTO  # Stecke ... in (second object)
+0x0F CLIMB_INTO  # Steig ins
+0x10 MOVE  # Verschiebe
+0x11 THROW_AT  # Wirf ... auf (second object)
+0x12 OPEN  # Öffne
+0x13 PULL  # Ziehe
+0x14 FILL  # Fülle
+0x15 DIG_2  # Grabe (second record of the same name)
+0x16 HIT  # Haue
+0x17 IGNORE  # Ignoriere
+0x18 EAT  # Iß
+0x19 EMPTY  # Leere
+0x1A SMELL  # Rieche
+0x1B SMEAR  # Schmiere
+0x1C DESTROY  # Zerstöre
+0x1D ANNIHILATE  # Vernichte
+0x1E TEAR  # Reiße
+0x1F KNOCK_2  # Klopfe (second record of the same name)
+0x20 BEAT_UP  # Verhaue
+0x21 CLIMB_ONTO  # Steig auf
+0x22 DIVE_INTO  # Tauche in
+0x23 DISASSEMBLE  # Zerlege
+0x63 WALK  # left click: walk there, default action
