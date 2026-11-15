@@ -1164,7 +1164,11 @@ OBJ_BASES = {'g_objects', 'g_heroSprites', 'g_verbIconSet', 'g_invBarSet', 'g_ui
 OBJ_FIELDS = [(0x000, 1, 'ACTIVE'), (0x001, 1, 'CHANGED'), (0x002, 1, 'LAYER'), (0x003, 1, 'MODE'),
               (0x008, 4, 'POS'), (0x00C, 0x220, 'FRAMES'), (0x230, 2, 'HOTSPOT_ID'), (0x340, 1, 'FRAME'),
               (0x341, 1, 'NUM_FRAMES'), (0x342, 1, 'DEPTH'), (0x343, 2, 'WIDTH'), (0x345, 1, 'HEIGHT'),
-              (0x346, 2, 'X'), (0x348, 2, 'Y'), (0x34A, 4, 'ORIGIN'), (0x35C, 1, 'MASKED')]
+              (0x346, 2, 'X'), (0x348, 2, 'Y'), (0x34A, 4, 'ORIGIN'), (0x34E, 2, 'PERIOD'),
+              (0x350, 2, 'CHANCE'), (0x352, 1, 'RUNNING'), (0x353, 1, 'EXTRA'), (0x354, 4, 'SOUNDS'),
+              (0x358, 4, 'SOUND_FRAMES'), (0x35C, 1, 'MASKED'), (0x35D, 2, 'CLIP_LEFT'), (0x35F, 2, 'CLIP_RIGHT'),
+              (0x361, 2, 'HSTEP'), (0x363, 2, 'VSTEP'), (0x365, 1, 'HDROP'), (0x366, 1, 'VDROP'),
+              (0x367, 1, 'SEQ_POS'), (0x376, 1, 'SEQ_TABLE')]
 OBJ_NAMES = not os.environ.get('DECOMP_NO_OBJ_FIELDS')
 
 
