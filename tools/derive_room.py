@@ -58,23 +58,15 @@ def catalogue_names(text):
             by_addr[(int(sg), int(o, 16))] = f[1]
     text = re.sub(r'\bsub_(\d+)_([0-9A-F]+)\b',
                   lambda m: by_addr.get((int(m.group(1)), int(m.group(2), 16)), m.group(0)), text)
-    # globals by the names of tools/globals.txt: the named range with the
-    # highest start that contains the address (as tools/decomp.py gname)
-    import gen_globals
-    g = gen_globals.load()
+    # globals by the names of tools/globals.txt, as tools/decomp.py gname
+    # renders them (object record fields, story flags, element 0 below an
+    # array): direct accesses and DS pointers
+    import decomp
 
     def gn(m):
-        v = int(m.group(2), 16)
-        best = None
-        for off, name, size in g:
-            if off <= v < off + max(size, 2) and (best is None or off > best[0]):
-                best = (off, name)
-        if best is None:
-            return m.group(0)
-        d = v - best[0]
-        nm = best[1] if not d else '%s + %s' % (best[1], '%d' % d if d < 10 else '0x%X' % d)
-        return m.group(1) + nm + m.group(3)
-    text = re.sub(r'(\bc\.[gs](?:8|16|32)\()0x([0-9A-Fa-f]{2,4})([,)])', gn, text)
+        n = decomp.gname(int(m.group(2), 16))
+        return m.group(1) + n + m.group(3) if n else m.group(0)
+    text = re.sub(r'(\bc\.(?:[gs](?:8|16|32)|ds)\()0x([0-9A-Fa-f]{2,4})([,)])', gn, text)
     # story flags by the names of tools/flags.txt
     import gen_flags
     fl = {off: name for off, name, _ in gen_flags.load()}

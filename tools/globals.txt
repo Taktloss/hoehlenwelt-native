@@ -366,3 +366,5 @@ DS:FC02 g_walkHotspot  # medium: write-only. WalkTo (22:21CA) stores g_hotspot h
 DS:FBE2 g_seqRenderAtEnd  # SeqSetup1/2 arg: RunSequence renders a frame at its end
 DS:FBE3 g_seqAnimateObjects  # SeqSetup1/2 arg: RunSequence keeps animating the room objects (AnimateObjects) during the sequence
 DS:FC21 g_menuHotspotIdx  # VerbMenu: index of the hotspot record the verb was chosen on (with g_menuVerbSlot; read by DefaultResponse)
+DS:2BCE g_heroSprites 2661  # 3 object records (obj::SIZE) right before g_objects: the hero's sprite sets that RegisterHeroSprites loads (2BCE, 2F45, 32BC)
+DS:D976 g_dlgActors 570  # array[1..5] of 0x72-byte records: the dialog participants (sprites, positions, talk animation), DialogActorSetup

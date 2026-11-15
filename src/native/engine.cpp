@@ -6,6 +6,7 @@
 #include "flags.h"
 #include "game.h"
 #include "native.h"
+#include "globals.h"
 #include "rooms.h"
 #include "verbs.h"
 #include "real.h"
@@ -1415,7 +1416,7 @@ static void placeStatic(Ctx &c, Ptr o, bool present) {
 // procedure PlaceAnim(x, y: Integer; depth: Byte; name: PChar; hotspot: Byte)   (22:7040)
 // the same through the fixed slot at DS:8D08, copied to the screen at once
 void PlaceAnim(Ctx &c) {
-	placeStatic(c, c.ds(0x8D08), true);
+	placeStatic(c, c.ds(g_tempObj), true);
 	if (c.argB(6))
 		defineEmptyHotspot(c, 0x703F, c.argB(6));
 }
@@ -1551,13 +1552,13 @@ void PlaceBackgroundObject(Ctx &c) {
 		c.setArgW(8, 0xDC51);
 	if (c.argD(8) == 0xAADED3 && !c.g8(g_flags + flag::MAP_IN_CAVE))
 		c.setArgW(8, 0xFDF1);
-	c.callFar(24, 0x401D, Args().p(c.ds(0x8D08)).w(c.argW(0xA)).w(c.argW(8)).w(0)); // SpriteSetLoad
-	c.callFar(24, 0x3CBB, Args().p(c.ds(0x8D08)).w(c.argW(0x10)).w(c.argW(0xE)).w(0).w(0)
+	c.callFar(24, 0x401D, Args().p(c.ds(g_tempObj)).w(c.argW(0xA)).w(c.argW(8)).w(0)); // SpriteSetLoad
+	c.callFar(24, 0x3CBB, Args().p(c.ds(g_tempObj)).w(c.argW(0x10)).w(c.argW(0xE)).w(0).w(0)
 	                          .w(c.argB(0x12)).w(c.argB(0xC)).w(1).w(0).w(0)); // ObjectInit
 	c.s16(g_tempObj + 6, c.g16(g_tempObj + 4));
 	c.s8(g_cursorVisible, 0); // g_cursorVisible
-	c.callFar(24, 0x1A46, Args().p(c.ds(0x8D08))); // DrawObjectToBackground
-	c.callFar(24, 0x17EA, Args().p(c.ds(0x8D08))); // DrawObject
+	c.callFar(24, 0x1A46, Args().p(c.ds(g_tempObj))); // DrawObjectToBackground
+	c.callFar(24, 0x17EA, Args().p(c.ds(g_tempObj))); // DrawObject
 
 	uint32_t lin = (uint32_t)c.g16(g_cursorY) * 640 + c.g16(g_cursorX);
 	std::vector<uint8_t> saved((size_t)c.g8(g_cursorWidth) * (c.g8(g_cursorHeight) ? c.g8(g_cursorHeight) : 256));
@@ -1597,10 +1598,10 @@ void PlaceBackgroundObject(Ctx &c) {
 		}
 	} while (--rows != 0);
 
-	c.callFar(24, 0x041E, Args().p(c.ds(0x8D08))); // PresentObjectRect
+	c.callFar(24, 0x041E, Args().p(c.ds(g_tempObj))); // PresentObjectRect
 	backBlock(c, lin, saved.data(), true);
 	c.s8(g_cursorVisible, 1); // g_cursorVisible
-	c.callFar(24, 0x3D65, Args().p(c.ds(0x8D08)).w(c.g8(g_tempObj + 0x341))); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_tempObj)).w(c.g8(g_tempObj + 0x341))); // SpriteSetFree
 	if (c.argB(6))
 		defineEmptyHotspot(c, 0x9481, c.argB(6));
 }
@@ -1609,7 +1610,7 @@ void PlaceBackgroundObject(Ctx &c) {
 // hotspot: Byte)   (22:70E4): PlaceAnim with ObjectInit's a and b given and
 // the sprite set freed with the count at 9049
 void PlaceAnimObject(Ctx &c) {
-	Ptr o = c.ds(0x8D08);
+	Ptr o = c.ds(g_tempObj);
 	c.callFar(24, 0x401D, Args().p(o).w(c.argW(0xA)).w(c.argW(8)).w(0)); // SpriteSetLoad
 	c.callFar(24, 0x3CBB, Args().p(o).w(c.argW(0x10)).w(c.argW(0xE)).w(0).w(0)
 	                          .w(c.argB(0x12)).w(c.argB(0xC)).w(1).w(0).w(0)); // ObjectInit
