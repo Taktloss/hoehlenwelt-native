@@ -460,10 +460,10 @@ void HeroWalkUpdate(Ctx &c) {
 			c.s8(g_pathPos, pos);
 			c.s16(g_walkFromX, c.g16(g_walkToX));
 			c.s16(g_walkFromY, c.g16(g_walkToY));
-			uint8_t wp = c.g8((uint16_t)(0xC102 + pos + 1));
+			uint8_t wp = c.g8((uint16_t)(g_path + pos + 1));
 			c.s8(g_waypoint, wp);
-			c.s16(g_walkToX, c.g16((uint16_t)(0xE10C + wp * 4)));
-			c.s16(g_walkToY, c.g16((uint16_t)(0xE10E + wp * 4)));
+			c.s16(g_walkToX, c.g16((uint16_t)(g_pathStartX - 4 + wp * 4)));
+			c.s16(g_walkToY, c.g16((uint16_t)(g_pathStartY - 4 + wp * 4)));
 			chooseDirection(c);
 		}
 	}
@@ -1031,7 +1031,7 @@ void pathSearch(Ctx &c, uint8_t node, uint16_t cost, const uint8_t *pathIn, cons
 	memcpy(vis, visIn, 20);
 	c.s16(g_pathScratchPtr, g_scratch);
 	c.s16(g_pathMatrixPtr, g_matrix);
-	c.s16(g_palIndex, 0xC102);
+	c.s16(g_palIndex, g_path); // 017C: the address of the best path (shared with a palette loop variable)
 	uint8_t n = 0;
 	do {
 		n++;
@@ -1048,7 +1048,7 @@ void pathSearch(Ctx &c, uint8_t node, uint16_t cost, const uint8_t *pathIn, cons
 			if (cost < c.g16(g_best)) {
 				c.s16(g_best, cost);
 				for (int i = 0; i < 22; i++)
-					c.s8((uint16_t)(0xC102 + i), path[i]);
+					c.s8((uint16_t)(g_path + i), path[i]);
 			}
 			return;
 		}
@@ -1078,13 +1078,13 @@ void PathSearch(Ctx &c) {
 	pathSearch(c, c.argB(0x10), c.argW(0xE), path, vis);
 }
 
-// distance between waypoints a and b into the matrix at DS:DD76 (20x20
+// distance between waypoints a and b into the matrix g_matrix (20x20
 // words, 0 = no line of sight), mirrored to [b][a]
 void linkWaypoints(Ctx &c, uint8_t a, uint8_t b) {
-	uint16_t ab = (uint16_t)(0xDD76 + a * 0x28 + b * 2), ba = (uint16_t)(0xDD76 + b * 0x28 + a * 2);
+	uint16_t ab = (uint16_t)(g_matrix - 0x2A + a * 0x28 + b * 2), ba = (uint16_t)(g_matrix - 0x2A + b * 0x28 + a * 2);
 	uint8_t ok = (uint8_t)c.callFar(22, 0x1838, // LineOfSight
-	                                Args().w(c.g16((uint16_t)(0xE10C + a * 4))).w(c.g16((uint16_t)(0xE10E + a * 4)))
-	                                    .w(c.g16((uint16_t)(0xE10C + b * 4))).w(c.g16((uint16_t)(0xE10E + b * 4)))
+	                                Args().w(c.g16((uint16_t)(g_pathStartX - 4 + a * 4))).w(c.g16((uint16_t)(g_pathStartY - 4 + a * 4)))
+	                                    .w(c.g16((uint16_t)(g_pathStartX - 4 + b * 4))).w(c.g16((uint16_t)(g_pathStartY - 4 + b * 4)))
 	                                    .p(c.ds(ab)));
 	if (!ok)
 		c.s16(ab, 0);
@@ -1121,7 +1121,7 @@ void FindPath(Ctx &c) {
 	c.s8(g_path, 2);
 	c.s8(g_path + 1, 1);
 	for (int i = 2; i <= 0x15; i++)
-		c.s8((uint16_t)(0xC102 + i), 0);
+		c.s8((uint16_t)(g_path + i), 0);
 	c.s16(g_pathCost, 0);
 	c.s16(g_unused0194, 0);
 	for (int i = 1; i <= 0x14; i++)
@@ -1137,7 +1137,7 @@ void FindPath(Ctx &c) {
 	}
 	uint8_t path[22], vis[20];
 	for (int i = 0; i < 22; i++)
-		path[i] = c.g8((uint16_t)(0xC102 + i));
+		path[i] = c.g8((uint16_t)(g_path + i));
 	for (int i = 0; i < 20; i++)
 		vis[i] = c.g8((uint16_t)(g_pathVisited + i));
 	pathSearch(c, c.g8(g_startNode), c.g16(g_pathCost), path, vis);
@@ -1225,8 +1225,8 @@ void WalkTo(Ctx &c) {
 	c.s8(g_pathPos, 1);
 	uint8_t wp = c.g8(g_path + 2);
 	c.s8(g_waypoint, wp);
-	c.s16(g_walkToX, c.g16((uint16_t)(0xE10C + wp * 4)));
-	c.s16(g_walkToY, c.g16((uint16_t)(0xE10E + wp * 4)));
+	c.s16(g_walkToX, c.g16((uint16_t)(g_pathStartX - 4 + wp * 4)));
+	c.s16(g_walkToY, c.g16((uint16_t)(g_pathStartY - 4 + wp * 4)));
 	chooseDirection(c);
 }
 
