@@ -115,7 +115,7 @@ void ClearStatusLine(Ctx &c) {
 	c.setPstr(c.ds(g_statusLine), " ", 0x46);
 	c.s8(g_statusPending, 0);
 	c.callFar(24, 0x44FD, Args().p(c.ds(g_statusLine)).w(2)); // DrawStatusLine
-	c.s8(g_freePending + 1, 0);
+	c.s8(g_statusTimerOn, 0);
 	c.s16(g_action, 0); // g_action
 	c.s8(g_actionPending, 0);  // g_actionPending
 	c.s16(g_object1, 0); // g_object1
@@ -403,7 +403,7 @@ void heroStep(Ctx &c, uint8_t period, Real48 speed) {
 			if (y > bound(-1))
 				c.s8(g_heroDepth, (uint8_t)(c.g8(g_heroDepth) - 2));
 		} else {
-			int32_t v = y + (int32_t)((c.g16(g_heroDir + 1) | (uint32_t)c.g16(g_hero + 0x374) << 16)) / 640;
+			int32_t v = y + (int32_t)((c.g16(g_heroDepthBias) | (uint32_t)c.g16(g_hero + 0x374) << 16)) / 640;
 			if (bound(1) > v)
 				c.s8(g_heroDepth, (uint8_t)(c.g8(g_heroDepth) + 2));
 			if (bound(-1) < v)
@@ -443,8 +443,8 @@ void HeroWalkUpdate(Ctx &c) {
 		if (c.g8(g_waypoint) == 2) { // arrived
 			c.s8(g_heroWalking, 0);
 			c.s8(0xFBC9, 1);
-			if (c.g8(g_heroWalking + 1)) {
-				c.s8(0xFBC8, 1);
+			if (c.g8(g_walkingToHotspot)) {
+				c.s8(g_unusedFBC7 + 1, 1);
 				if (c.g8(g_arriveFrame) == 0)
 					c.s8(g_arriveFrame, (uint8_t)(c.g8(g_heroDir) + 0x11));
 				c.s8(g_heroFrame, c.g8(g_arriveFrame)); // g_heroFrame
@@ -683,7 +683,7 @@ void SetDirectionCursor(Ctx &c) {
 		return;
 	uint8_t dir = c.argB(8);
 	if (c.argB(6))
-		c.s8(0xFC2C, dir);
+		c.s8(g_unusedFC2B + 1, dir);
 	uint8_t buf[0x400];
 	c.s8(g_cursorVisible, 0);
 	uint32_t lin = (uint32_t)c.g16(g_mouseY) * 640u + c.g16(g_mouseX); // g_mouseY, g_mouseX
@@ -854,7 +854,7 @@ void HandleInput(Ctx &c) {
 			c.wd(win, i, c.rd(back, i));
 		cursorShow(c);
 		c.s8(g_barOpen, 1);
-		c.s8(g_sayLines + 1, 0x1E);
+		c.s8(g_barCloseDelay, 0x1E);
 		for (int i = inv::HOTSPOT_SLOT1; i <= inv::HOTSPOT_RIGHT; i++)
 			c.s8((uint16_t)(g_hotspotGeom + i * 15), 1); // enable the bar's hotspots
 		c.s8(g_mouseButton, 0xFF);
@@ -1113,7 +1113,7 @@ void LinkStartEnd(Ctx &c) {
 // cheapest route from waypoint 1 (start) to waypoint 2 (target)
 void FindPath(Ctx &c) {
 	c.s8(g_target, 2);
-	c.s8(g_target + 1, 1);
+	c.s8(g_startNode, 1);
 	c.s16(g_best, 0xFFFF);
 	c.s8(g_path, 2);
 	c.s8(g_path + 1, 1);
@@ -1137,7 +1137,7 @@ void FindPath(Ctx &c) {
 		path[i] = c.g8((uint16_t)(0xC102 + i));
 	for (int i = 0; i < 20; i++)
 		vis[i] = c.g8((uint16_t)(0x0180 + i));
-	pathSearch(c, c.g8(g_target + 1), c.g16(0x0160), path, vis);
+	pathSearch(c, c.g8(g_startNode), c.g16(0x0160), path, vis);
 }
 
 // procedure WalkTo   (22:1FCE)
@@ -1181,7 +1181,7 @@ void WalkTo(Ctx &c) {
 	if (h == 0) {
 		c.s16(g_walkToX, (uint16_t)x);
 		c.s16(g_walkToY, (uint16_t)y);
-		c.s8(g_heroWalking + 1, 0);
+		c.s8(g_walkingToHotspot, 0);
 		c.callFar(22, 0x3068); // ClearStatusLine
 	} else {
 		uint16_t hs = (uint16_t)(g_hotspotGeom + h * 15);
@@ -1194,8 +1194,8 @@ void WalkTo(Ctx &c) {
 		if (c.g16((uint16_t)(hs + 0xC)))
 			c.s16(g_walkToY, c.g16((uint16_t)(hs + 0xC)));
 		c.s8(g_arriveFrame, c.g8((uint16_t)(hs + 0xE)));
-		c.s8(g_arriveFrame + 1, h);
-		c.s8(g_heroWalking + 1, 1);
+		c.s8(g_walkHotspot, h);
+		c.s8(g_walkingToHotspot, 1);
 		if (h != c.g8(g_selectedHotspot) && c.g8(g_useState) == 0) // g_selectedHotspot, g_useState
 			c.callFar(22, 0x3068); // ClearStatusLine
 	}
@@ -1430,9 +1430,9 @@ void SeqSetup1(Ctx &c) {
 	c.s32(g_seqAnimRes2, 0);
 	c.s8(g_animBuf + 1, 0);
 	c.s8(g_seqFrameDelay, c.argB(0x1C));
-	c.s8(g_drawMode + 1, c.argB(0x1A));
-	c.s8(0xFBE2, c.argB(0x18));
-	c.s8(0xFBE3, c.argB(6));
+	c.s8(g_seqFrameDivisor, c.argB(0x1A));
+	c.s8(g_seqRenderAtEnd, c.argB(0x18));
+	c.s8(g_seqAnimateObjects, c.argB(6));
 	c.s32(g_seqSpriteRes, c.argD(0xE));
 	c.s16(g_seqObjX, c.argW(0x16));
 	c.s16(g_seqObjY, c.argW(0x14));
@@ -1457,10 +1457,10 @@ void SeqSetup2(Ctx &c) {
 	c.s32(g_seqAnimRes2, c.argD(0x1E));
 	c.s8(g_animBuf + 1, 0);
 	c.s8(g_animBuf + 2, 0);
-	c.s8(g_drawMode + 1, c.argB(0x1A));
+	c.s8(g_seqFrameDivisor, c.argB(0x1A));
 	c.s8(g_seqFrameDelay, c.argB(0x1C));
-	c.s8(0xFBE2, c.argB(0x18));
-	c.s8(0xFBE3, c.argB(6));
+	c.s8(g_seqRenderAtEnd, c.argB(0x18));
+	c.s8(g_seqAnimateObjects, c.argB(6));
 	c.s32(g_seqSpriteRes, c.argD(0xE));
 	c.s16(g_seqObjX, c.argW(0x16));
 	c.s16(g_seqObjY, c.argW(0x14));
