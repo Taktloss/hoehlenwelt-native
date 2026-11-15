@@ -562,17 +562,18 @@ void HeroUseAnim(Ctx &c) {
 	}
 }
 
-// procedure SetHotspotState(idx: Byte; b1: Byte; w: Word; b2, b3: Byte)   (22:941C)
-// fills entry idx of the 5-byte table at 7EEF (+2 word, +4/+5/+6 bytes)
-// and remembers idx in FC36
-void SetHotspotState(Ctx &c) {
+// procedure SetSoundCue(idx, slot: Byte; frame: Word; loop, stopFrame: Byte)   (22:941C)
+// Sound cue idx of the next sequence: at sequence frame `frame` the sample
+// in `slot` plays (SamplePlay(slot, loop)), at `stopFrame` (0: never) the DMA
+// is halted. The cues 1..idx are active (g_numSoundCues).
+void SetSoundCue(Ctx &c) {
 	uint8_t idx = c.argB(0xE);
-	c.s8(g_hotspotStateIdx, idx);
-	uint16_t e = (uint16_t)(0x7EEF + idx * 5);
-	c.s16((uint16_t)(e + 2), c.argW(0xA));
-	c.s8((uint16_t)(e + 4), c.argB(0xC));
-	c.s8((uint16_t)(e + 5), c.argB(8));
-	c.s8((uint16_t)(e + 6), c.argB(6));
+	c.s8(g_numSoundCues, idx);
+	uint16_t e = (uint16_t)(g_soundCues + (idx - 1) * 5); // index from 1
+	c.s16(e, c.argW(0xA));
+	c.s8((uint16_t)(e + 2), c.argB(0xC));
+	c.s8((uint16_t)(e + 3), c.argB(8));
+	c.s8((uint16_t)(e + 4), c.argB(6));
 }
 
 // Mouse cursor sprite (22:39BD, 22:7546): the 32x32 background at linear
@@ -1648,7 +1649,7 @@ Register reg({
 	{"DefineHotspot", 22, 0x0A4F, 0x2C, FAR, DefineHotspot},
 	{"DefineGlobalHotspots", 22, 0x0C11, 0, FAR, DefineGlobalHotspots},
 	{"HeroUseAnim", 22, 0x720B, 0x16, FAR, HeroUseAnim},
-	{"SetHotspotState", 22, 0x941C, 0xA, FAR, SetHotspotState},
+	{"SetSoundCue", 22, 0x941C, 0xA, FAR, SetSoundCue},
 	{"OverviewCursor", 22, 0x7769, 0, FAR, OverviewCursor},
 	{"SetDirectionCursor", 22, 0x7546, 4, FAR, SetDirectionCursor},
 	{"HeroWalkUpdate", 22, 0x28BB, 0, FAR, HeroWalkUpdate},

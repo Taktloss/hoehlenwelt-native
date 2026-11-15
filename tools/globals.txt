@@ -318,7 +318,8 @@ DS:FC2A g_walkTargetDir
 DS:FC31 g_seqHeroWalkFrame
 DS:FC32 g_seqHeroPlaceFrame
 DS:FC34 g_useAnimMode
-DS:FC36 g_hotspotStateIdx
+DS:FC36 g_numSoundCues  # the sound cues 1..n of g_soundCues the sequence code checks every frame (SetSoundCue sets it to the index it fills)
+DS:7EF6 g_soundCues 20  # array[1..4] of (frame: Word; slot, loop, stopFrame: Byte): sequence frame g_frameCount == frame -> SamplePlay(slot, loop); == stopFrame -> SbHaltDma
 DS:FC38 g_dialogNpcObj
 DS:FC39 g_dialogNpcFrames
 DS:FC3A g_subtitleColor

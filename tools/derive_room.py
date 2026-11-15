@@ -290,6 +290,7 @@ WRAPPERS = {
     (24, 0x3CBB): ('objectInit', 'pPlwwwww'),
     (22, 0x7040): ('placeAnim', 'Pwdw'),
     (22, 0x9482): ('placeBackgroundObject', 'wPwdw'),
+    (22, 0x941C): ('setSoundCue', 'wwwww'),
     (23, 0x1AE2): ('musicLoad', 'wd'),
     (23, 0x2527): ('sampleLoad', 'wdw'),
     (24, 0x401D): ('spriteSetLoad', 'pdw'),

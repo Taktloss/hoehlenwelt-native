@@ -119,6 +119,12 @@ inline void placeBackgroundObject(Ctx &c, uint16_t frame, call::Point at, uint16
 	c.callFar(22, 0x9482, Args().w(frame).w(at.x).w(at.y).w(depth).d(sprites).w(hotspot));
 }
 
+// SetSoundCue(idx, slot; frame; loop, stopFrame)   (22:941C): sound cue idx
+// of the next sequence (see g_soundCues)
+inline void setSoundCue(Ctx &c, uint16_t idx, uint16_t slot, uint16_t frame, uint16_t loop, uint16_t stopFrame) {
+	c.callFar(22, 0x941C, Args().w(idx).w(slot).w(frame).w(loop).w(stopFrame));
+}
+
 // MusicLoad(slot; song: resource)   (23:1AE2)
 inline void musicLoad(Ctx &c, uint16_t slot, uint32_t song) {
 	c.callFar(23, 0x1AE2, Args().w(slot).d(song));
