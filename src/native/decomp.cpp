@@ -422,9 +422,9 @@ L_09D2:
 									c.callFar(20, 0x0A17, Args().w(0x3E8)); // Delay
 									c.s8(g_gameStarted, 0);
 									c.callFar(21, 0x0B4C); // ReadConfigAndCheckHw
-									c.callFar(24, 0x401D, Args().p(c.ds(g_cursorObj)).w(0x9A).w(0xB841).w(0)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(g_cursorObj)).w(0x9D).w(0x852C).w(5)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x82A0)).w(0x99).w(0x2EC6).w(0)); // SpriteSetLoad
+									spriteSetLoad(c, c.ds(g_cursorObj), resource(1, 139713), 0);
+									spriteSetLoad(c, c.ds(g_cursorObj), resource(1, 323244), 5);
+									spriteSetLoad(c, c.ds(0x82A0), resource(1, 38982), 0);
 									bx = (uint16_t)c.cpu.r[R_BX];
 									cx = (uint16_t)c.cpu.r[R_CX];
 									si = (uint16_t)c.cpu.r[R_SI];
@@ -462,86 +462,86 @@ L_09D2:
 										c.s16(g_frameCounter, c.g16(g_frameCounter) + 1);
 									}
 									c.callFar(22, 0x598B, Args().w(c.g8(g_flags + flag::WEARING_BREATHING_MASK))); // RegisterHeroSprites
-									c.callFar(24, 0x401D, Args().p(c.ds(0x2856)).w(0x99).w(0xE8E).w(0)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x2856)).w(0x99).w(0x1295).w(1)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x2856)).w(0x99).w(0x169C).w(2)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x2856)).w(0x99).w(0x1AA3).w(3)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x2856)).w(0x99).w(0x1EAA).w(4)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x2856)).w(0x99).w(0x22B1).w(5)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x2856)).w(0x99).w(0x26B8).w(6)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x2856)).w(0x99).w(0x2ABF).w(7)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xB912).w(0)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xBD19).w(1)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xBEB1).w(2)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xC0FF).w(3)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xC29E).w(4)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xC4B2).w(5)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xC6B8).w(6)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xC843).w(7)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xC9A6).w(8)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xCAE9).w(9)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xCC99).w(0xA)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xCE31).w(0xB)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xCFD2).w(0xC)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xD15F).w(0xD)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xD314).w(0xE)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xD3F2).w(0xF)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xD626).w(0x10)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xD773).w(0x11)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xDA09).w(0x12)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xDB3D).w(0x13)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xDCBA).w(0x14)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xDDCA).w(0x15)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xDF73).w(0x16)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xE081).w(0x17)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xE15A).w(0x18)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xE26F).w(0x19)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xE42A).w(0x1A)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xE51B).w(0x1B)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xE781).w(0x1C)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xE961).w(0x1D)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xEAB0).w(0x1E)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xEC59).w(0x1F)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xEDB6).w(0x20)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xEF09).w(0x21)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xF075).w(0x22)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xB4).w(0x5371).w(0x23)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xB4).w(0x55C0).w(0x24)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xB4).w(0x580D).w(0x25)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xB4).w(0x5A5C).w(0x26)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xB4).w(0x5CA9).w(0x27)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xB4).w(0x5E4C).w(0x28)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xB4).w(0x5FB0).w(0x29)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xB4).w(0x6268).w(0x2A)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xB4).w(0x647C).w(0x2B)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xB4).w(0x65F9).w(0x2C)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xB4).w(0x67A7).w(0x2D)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xB4).w(0x69E9).w(0x2E)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xB4).w(0x6B97).w(0x2F)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xB4).w(0x6D44).w(0x30)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xB4).w(0x6EF2).w(0x31)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xB4).w(0x70A1).w(0x32)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xB4).w(0x7250).w(0x33)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xB4).w(0x73FF).w(0x34)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xB4).w(0x75AC).w(0x35)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xB4).w(0x775A).w(0x36)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xB4).w(0x7908).w(0x37)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0x9A).w(0xD773).w(0x38)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xBC).w(0xAA52).w(0x39)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xBC).w(0xAB33).w(0x3A)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xBC).w(0xACD6).w(0x3B)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xBC).w(0xAE66).w(0x3C)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xBC).w(0xAF39).w(0x3D)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xBC).w(0xB1C5).w(0x3E)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xBC).w(0xB494).w(0x3F)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xBC).w(0xB64E).w(0x40)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xBC).w(0xB7D9).w(0x41)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xBC).w(0xB96A).w(0x42)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8990)).w(0xBC).w(0xBC1F).w(0x43)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(g_uiObjects)).w(0x9C).w(0x1A).w(0)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(g_uiObjects + obj::SIZE)).w(0x9B).w(0xF8D0).w(0)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8618)).w(0x98).w(0x9680).w(0)); // SpriteSetLoad
-									c.callFar(24, 0x401D, Args().p(c.ds(0x8618)).w(0x98).w(0xD287).w(1)); // SpriteSetLoad
+									spriteSetLoad(c, c.ds(0x2856), resource(1, 30734), 0);
+									spriteSetLoad(c, c.ds(0x2856), resource(1, 31765), 1);
+									spriteSetLoad(c, c.ds(0x2856), resource(1, 32796), 2);
+									spriteSetLoad(c, c.ds(0x2856), resource(1, 33827), 3);
+									spriteSetLoad(c, c.ds(0x2856), resource(1, 34858), 4);
+									spriteSetLoad(c, c.ds(0x2856), resource(1, 35889), 5);
+									spriteSetLoad(c, c.ds(0x2856), resource(1, 36920), 6);
+									spriteSetLoad(c, c.ds(0x2856), resource(1, 37951), 7);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 139922), 0);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 140953), 1);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 141361), 2);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 141951), 3);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 142366), 4);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 142898), 5);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 143416), 6);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 143811), 7);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 144166), 8);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 144489), 9);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 144921), 0xA);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 145329), 0xB);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 145746), 0xC);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 146143), 0xD);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 146580), 0xE);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 146802), 0xF);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 147366), 0x10);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 147699), 0x11);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 148361), 0x12);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 148669), 0x13);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 149050), 0x14);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 149322), 0x15);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 149747), 0x16);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 150017), 0x17);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 150234), 0x18);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 150511), 0x19);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 150954), 0x1A);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 151195), 0x1B);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 151809), 0x1C);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 152289), 0x1D);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 152624), 0x1E);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 153049), 0x1F);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 153398), 0x20);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 153737), 0x21);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 154101), 0x22);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 1817841), 0x23);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 1818432), 0x24);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 1819021), 0x25);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 1819612), 0x26);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 1820201), 0x27);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 1820620), 0x28);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 1820976), 0x29);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 1821672), 0x2A);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 1822204), 0x2B);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 1822585), 0x2C);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 1823015), 0x2D);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 1823593), 0x2E);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 1824023), 0x2F);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 1824452), 0x30);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 1824882), 0x31);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 1825313), 0x32);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 1825744), 0x33);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 1826175), 0x34);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 1826604), 0x35);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 1827034), 0x36);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 1827464), 0x37);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 147699), 0x38);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 2364370), 0x39);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 2364595), 0x3A);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 2365014), 0x3B);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 2365414), 0x3C);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 2365625), 0x3D);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 2366277), 0x3E);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 2366996), 0x3F);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 2367438), 0x40);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 2367833), 0x41);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 2368234), 0x42);
+									spriteSetLoad(c, c.ds(0x8990), resource(1, 2368927), 0x43);
+									spriteSetLoad(c, c.ds(g_uiObjects), resource(1, 223642), 0);
+									spriteSetLoad(c, c.ds(g_uiObjects + obj::SIZE), resource(1, 221776), 0);
+									spriteSetLoad(c, c.ds(0x8618), resource(1, 0), 0);
+									spriteSetLoad(c, c.ds(0x8618), resource(1, 15367), 1);
 									ax = (uint16_t)c.cpu.r[R_AX];
 									dx = (uint16_t)c.cpu.r[R_DX];
 									bx = (uint16_t)c.cpu.r[R_BX];
@@ -768,46 +768,46 @@ void Room05Enter(Ctx &c) {
 		if (l1 == 5) break;
 		l1++;
 	}
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x434).w(0x6EB2).w(0)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x434).w(0x78EE).w(4)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x434).w(0x8376).w(8)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x434).w(0x8DCC).w(0xC)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x434).w(0x9877).w(0x10)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x434).w(0x9B03).w(0x11)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x434).w(0xA63F).w(0x15)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x434).w(0xB14C).w(0x19)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x434).w(0xBC2C).w(0x1D)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x434).w(0xC729).w(0x21)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x434).w(0xCA33).w(0x22)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x434).w(0xD52D).w(0x26)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x434).w(0xE072).w(0x2A)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x434).w(0xEBC9).w(0x2E)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x434).w(0xF6D3).w(0x32)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x434).w(0xF9E7).w(0x33)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0x523).w(0x37)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0x1030).w(0x3B)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0x1B10).w(0x3F)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0x260D).w(0x43)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0x2917).w(0x44)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0x3353).w(0x48)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0x3DDB).w(0x4C)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0x4831).w(0x50)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0x52DC).w(0x54)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0x5568).w(0x55)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0x6021).w(0x59)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0x6A53).w(0x5D)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0x74C5).w(0x61)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0x7F58).w(0x65)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0x824C).w(0x66)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0x8D6A).w(0x6A)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0x98E4).w(0x6E)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0xA43F).w(0x72)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0xAF5E).w(0x76)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0xB272).w(0x77)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0xBD2B).w(0x7B)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0xC75D).w(0x7F)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0xD1CF).w(0xFF83)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x435).w(0xDC62).w(0xFF87)); // SpriteSetLoad
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 545074), 0);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 547694), 4);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 550390), 8);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 553036), 0xC);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 555767), 0x10);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 556419), 0x11);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 559295), 0x15);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 562124), 0x19);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 564908), 0x1D);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 567721), 0x21);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 568499), 0x22);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 571309), 0x26);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 574194), 0x2A);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 577097), 0x2E);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 579923), 0x32);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 580711), 0x33);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 583587), 0x37);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 586416), 0x3B);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 589200), 0x3F);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 592013), 0x43);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 592791), 0x44);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 595411), 0x48);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 598107), 0x4C);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 600753), 0x50);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 603484), 0x54);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 604136), 0x55);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 606881), 0x59);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 609491), 0x5D);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 612165), 0x61);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 614872), 0x65);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 615628), 0x66);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 618474), 0x6A);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 621412), 0x6E);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 624319), 0x72);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 627166), 0x76);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 627954), 0x77);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 630699), 0x7B);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 633309), 0x7F);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 635983), 0xFF83);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 638690), 0xFF87);
 	ax = c.g16(g_objects + obj::WIDTH);
 	c.s16(g_heroWidth, ax);
 	ax = (ax & 0xFF00) | c.g8(g_objects + obj::HEIGHT);
@@ -1178,18 +1178,18 @@ void OverviewInit(Ctx &c) {
 	c.s8(g_unusedFC2B, 0);
 	c.s8(g_unusedFC2B + 1, 0);
 	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects)).w(0xFF88)); // SpriteSetFree
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x43F).w(0x65B).w(0)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_cursorObj)).w(0x9D).w(0x7FFC).w(1)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_cursorObj)).w(0x9D).w(0x8142).w(2)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_cursorObj)).w(0x9D).w(0x8294).w(3)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_cursorObj)).w(0x9D).w(0x83DA).w(4)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x43F).w(0x1C8F).w(0x11)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x43F).w(0x344F).w(0x22)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x43E).w(0xFA6C).w(0x33)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x43E).w(0xE419).w(0x44)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x43E).w(0xEF2F).w(0x55)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x43F).w(0x2881).w(0x66)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ds(g_objects)).w(0x43F).w(0x1168).w(0x77)); // SpriteSetLoad
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 1239259), 0);
+	spriteSetLoad(c, c.ds(g_cursorObj), resource(1, 321916), 1);
+	spriteSetLoad(c, c.ds(g_cursorObj), resource(1, 322242), 2);
+	spriteSetLoad(c, c.ds(g_cursorObj), resource(1, 322580), 3);
+	spriteSetLoad(c, c.ds(g_cursorObj), resource(1, 322906), 4);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 1244943), 0x11);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 1251023), 0x22);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 1236204), 0x33);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 1230489), 0x44);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 1233327), 0x55);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 1248001), 0x66);
+	spriteSetLoad(c, c.ds(g_objects), resource(7, 1242088), 0x77);
 	ax = (uint16_t)c.cpu.r[R_AX];
 	dx = (uint16_t)c.cpu.r[R_DX];
 	bx = (uint16_t)c.cpu.r[R_BX];
@@ -1213,7 +1213,7 @@ void OverviewInit(Ctx &c) {
 		}
 		c.callRegs(23, 0x1D97, true, r, Args().w(1).w(1)); // MusicPlay
 	}
-	c.callFar(23, 0x2527, Args().w(1).w(0x30D).w(0x3FA2).w(0x2B67)); // SampleLoad
+	sampleLoad(c, 1, resource(5, 1199906), 0x2B67);
 	l1 = 1;
 	for (;;) {
 		bx = c.g16((uint16_t)(l1 << 2) + g_objects + obj::FRAMES + 2);
@@ -1302,10 +1302,10 @@ void OverviewInit(Ctx &c) {
 	cx = (uint16_t)c.cpu.r[R_CX];
 	c.callRegs(5, 0x2ED0, true, r, Args().p(P(c.m.segSel[SEG], 0x12)) /* "HW" */.w(0x8F0).w(0xE190)); // LoadPalette
 	if (!c.g8(g_flags + flag::BOOK_IN_CAVE)) {
-		placeAnim(c, {0x36, 0x87}, 0, 0xAC7EDA, 0x14);
+		placeAnim(c, {0x36, 0x87}, 0, resource(1, 1304666), 0x14);
 	}
 	if (!c.g8(g_flags + flag::MAP_IN_CAVE)) {
-		placeAnim(c, {0x64, 0x17B}, 0, 0xAC7F8B, 0x15);
+		placeAnim(c, {0x64, 0x17B}, 0, resource(1, 1304843), 0x15);
 	}
 	c.callFar(5, 0x382A, Args().p(c.ds(g_palette)).w(3).w(0)); // FadeIn
 	c.cpu.loadSeg(S_ES, es);
@@ -1808,7 +1808,7 @@ void SceneLampsKey(Ctx &c) {
 	c.callFar(25, 0x0EA6, Args().p(c.ds(0xF6CE)).p(P(c.m.segSel[SEG], 0x10C5)) /* "Essenbringen" */); // SYS_StrCmp
 	t5 = (uint16_t)c.cpu.flags;
 	if (t5 & 0x40) {
-		seqSetup1(c, {0x107, 0x8A}, 0x39759BB, 6, 0, 1, {0x15A, 0x121}, 9, 0x9B2E26, 0, 0, 0, 1);
+		seqSetup1(c, {0x107, 0x8A}, resource(6, 250555), 6, 0, 1, {0x15A, 0x121}, 9, resource(1, 169894), 0, 0, 0, 1);
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		c.callRegs(22, 0x31DB, true, r, Args().w(0x18F).w(0x78).p(P(c.m.segSel[SEG], 0x10D2)) /* "Na Kumpel ! " */.p(P(c.m.segSel[SEG], 0x10DF)) /* "Hier gibts einen kleinen Vorgeschmack" */.p(P(c.m.segSel[SEG], 0x1105)) /* "auf die Minen... Haha !" */.p(P(c.m.segSel[SEG], 0x10C4)) /* "" */.p(P(c.m.segSel[SEG], 0x10C4)) /* "" */.w(0x2E).w(0x6B).w(0x1E)); // SetTalkTarget
@@ -3375,22 +3375,22 @@ void MapInitObjects(Ctx &c) {
 void MapPlaceStoryAnims(Ctx &c) {
 	uint16_t es = c.cpu.s[S_ES].sel;
 	if (c.g8(g_flags + flag::TALKED_TO_HELLAMI_AT_LAKE)) {
-		placeAnim(c, {0x171, 0xB9}, 0, 0xB73A78, 0);
+		placeAnim(c, {0x171, 0xB9}, 0, resource(1, 2008056), 0);
 	}
 	if (c.g8(g_flags + flag::SUSI_JOINED_HERO)) {
-		placeAnim(c, {0x14B, 0xAD}, 0, 0xB738C0, 0);
+		placeAnim(c, {0x14B, 0xAD}, 0, resource(1, 2007616), 0);
 	}
 	if (c.g8(g_flags + flag::KNOWS_DRAKKEN_ENCLAVE_RUINS) && c.g8(g_flags + flag::GOT_MAP_SUEDMEERFLECK)) {
-		placeAnim(c, {0xA7, 0x115}, 0, 0xB72557, 0);
+		placeAnim(c, {0xA7, 0x115}, 0, resource(1, 2002647), 0);
 	}
 	if (c.g8(g_flags + flag::MAP_DESERT_TEMPLE_KNOWN) && c.g8(g_flags + flag::GOT_MAP_SUEDMEERFLECK)) {
-		placeAnim(c, {0x9B, 0xEC}, 0, 0xB734BF, 0);
+		placeAnim(c, {0x9B, 0xEC}, 0, resource(1, 2006591), 0);
 	}
 	if (c.g8(g_flags + flag::VISITED_SEKAMIDOOR) && c.g8(g_flags + flag::GOT_MAP_BERG_WOLKENHEIM)) {
-		placeAnim(c, {0x16D, 0xC9}, 0, 0xB72B6C, 0);
+		placeAnim(c, {0x16D, 0xC9}, 0, resource(1, 2004204), 0);
 	}
 	if (c.g8(g_flags + flag::MINDHOOR_LOCATION_KNOWN) && c.g8(g_flags + flag::TOOK_DEPOSITED_ITEM_CAVE)) {
-		placeAnim(c, {0x38, 0x93}, 0, 0xB73121, 0);
+		placeAnim(c, {0x38, 0x93}, 0, resource(1, 2005665), 0);
 	}
 	c.cpu.loadSeg(S_ES, es);
 }
@@ -3450,15 +3450,15 @@ void MapTravelToHotspot(Ctx &c) {
 	if (!c.g8(g_lowMemory)) {
 		ax = l3;
 		if ((ax & 0xFF) == 1) {
-			placeAnim(c, {0x23, 0x16}, 0, 0xC3A4C5, 0);
+			placeAnim(c, {0x23, 0x16}, 0, resource(1, 2821701), 0);
 			l6 = 0;
 			l8 = 0;
 		} else if ((ax & 0xFF) == 2) {
-			placeAnim(c, {0x161, 0x16}, 0, 0xC3A4C5, 0);
+			placeAnim(c, {0x161, 0x16}, 0, resource(1, 2821701), 0);
 			l6 = 0x13E;
 			l8 = 0;
 		} else if ((ax & 0xFF) == 4) {
-			placeAnim(c, {0x161, 0xDE}, 0, 0xC3A4C5, 0);
+			placeAnim(c, {0x161, 0xDE}, 0, resource(1, 2821701), 0);
 			l6 = 0x13E;
 			l8 = 0xC8;
 		}
@@ -3761,17 +3761,17 @@ void MapScreen(Ctx &c) {
 		c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) + 1));
 		ax = c.g8(g_numObjects);
 		c.wb(c.ss(bp), -0x25, ax & 0xFF);
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -0x25) * 0x377) + g_objects)).w(0xBE).w(0x85CB).w(0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -0x25) * 0x377) + g_objects)).w(0xBE).w(0xF896).w(1)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -0x25) * 0x377) + g_objects)).w(0xBF).w(0x6B61).w(2)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -0x25) * 0x377) + g_objects)).w(0xBF).w(0xDE2C).w(3)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -0x25) * 0x377) + g_objects)).w(0xC0).w(0x50F7).w(4)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -0x25) * 0x377) + g_objects)).w(0xC0).w(0xC3C2).w(5)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -0x25) * 0x377) + g_objects)).w(0xC1).w(0x368D).w(6)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -0x25) * 0x377) + g_objects)).w(0xC1).w(0xA958).w(7)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -0x25) * 0x377) + g_objects)).w(0xC2).w(0x1C23).w(8)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -0x25) * 0x377) + g_objects)).w(0xC2).w(0x8EEE).w(9)); // SpriteSetLoad
-		placeAnim(c, {0x15F, 0xB}, 0, 0xBDCEF4, 0);
+		spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -0x25) * 0x377) + g_objects), resource(1, 2486091), 0);
+		spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -0x25) * 0x377) + g_objects), resource(1, 2515478), 1);
+		spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -0x25) * 0x377) + g_objects), resource(1, 2544865), 2);
+		spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -0x25) * 0x377) + g_objects), resource(1, 2574252), 3);
+		spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -0x25) * 0x377) + g_objects), resource(1, 2603639), 4);
+		spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -0x25) * 0x377) + g_objects), resource(1, 2633026), 5);
+		spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -0x25) * 0x377) + g_objects), resource(1, 2662413), 6);
+		spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -0x25) * 0x377) + g_objects), resource(1, 2691800), 7);
+		spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -0x25) * 0x377) + g_objects), resource(1, 2721187), 8);
+		spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -0x25) * 0x377) + g_objects), resource(1, 2750574), 9);
+		placeAnim(c, {0x15F, 0xB}, 0, resource(1, 2439284), 0);
 		objectInit(c, c.ds((uint16_t)((unsigned)c.rb(c.ss(bp), -0x25) * 0x377) + g_objects), {0x15F, 0x4E}, 0x0, 1, 1, 4, 1, 1);
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
@@ -3947,7 +3947,7 @@ void MapScreen(Ctx &c) {
 	if (c.g8(g_flags + flag::FLYING_ON_SUSI)) {
 		c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) + 1));
 		c.s8(g_mapLineObj, c.g8(g_numObjects));
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_mapLineObj) * 0x377) + g_objects)).w(0xB4).w(0x4EFD).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_mapLineObj) * 0x377) + g_objects), resource(1, 1816701), 0);
 		c.s8((uint16_t)((unsigned)c.g8(g_mapLineObj) * 0x377) + g_objects + obj::LAYER, 0xFF);
 		for (;;) {
 			ax = (uint16_t)c.callFar(22, 0x0423, Args().w(c.g8(g_numHotspots) + 0x11)); // HotspotAtCursor
@@ -4012,7 +4012,7 @@ void MapScreen(Ctx &c) {
 	if (c.g8(g_flags + flag::MULLOOH_RIDE_IN_PROGRESS)) {
 		c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) + 1));
 		c.s8(g_mapLineObj, c.g8(g_numObjects));
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_mapLineObj) * 0x377) + g_objects)).w(0xB4).w(0x4EFD).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_mapLineObj) * 0x377) + g_objects), resource(1, 1816701), 0);
 		c.s8((uint16_t)((unsigned)c.g8(g_mapLineObj) * 0x377) + g_objects + obj::LAYER, 0xFF);
 		if (c.g8(g_room) != room::R32_DESERT_RUIN) {
 			c.wb(c.ss(bp), -0x24, 0x32);
@@ -4213,10 +4213,10 @@ void MapScreen(Ctx &c) {
 	}
 	if (c.g8(g_room) == room::R05_CAVE_OVERVIEW) {
 		if (!c.g8(g_flags + flag::BOOK_IN_CAVE)) {
-			placeAnim(c, {0x36, 0x87}, 0, 0xAC7EDA, 0x14);
+			placeAnim(c, {0x36, 0x87}, 0, resource(1, 1304666), 0x14);
 		}
 		if (!c.g8(g_flags + flag::MAP_IN_CAVE)) {
-			placeAnim(c, {0x64, 0x17B}, 0, 0xAC7F8B, 0x15);
+			placeAnim(c, {0x64, 0x17B}, 0, resource(1, 1304843), 0x15);
 		}
 		c.callFar(22, 0x9482, Args().w(1).w(c.g16(0xFBAA)).w(c.g16(0xFBAC)).w(0).w(c.g16(g_bgObjectRes + 2)).w(c.g16(g_bgObjectRes)).w(0)); // PlaceBackgroundObject
 		c.wb(c.ss(bp), -1, 0x12);
@@ -8762,22 +8762,22 @@ void GameMenu(Ctx &c) {
 	c.wb(c.ss(bp), -0x7ECA, c.g8(g_musicVolume));
 	c.ww(c.ss(bp), -2, 1);
 	for (;;) {
-		c.callFar(24, 0x401D, Args().p(c.ss((uint16_t)(bp + (uint16_t)((unsigned)c.rw(c.ss(bp), -2) * 0x377)) - 0xDE1)).w(0xA6).w(0x91A1).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ss((uint16_t)(bp + (uint16_t)((unsigned)c.rw(c.ss(bp), -2) * 0x377)) - 0xDE1), resource(1, 916257), 0);
 		if (c.rw(c.ss(bp), -2) == 3) break;
 		c.ww(c.ss(bp), -2, c.rw(c.ss(bp), -2) + 1);
 	}
-	c.callFar(24, 0x401D, Args().p(c.ss(bp - 0x7560)).w(0x99).w(0xD19D).w(0)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ss(bp - 0x71E9)).w(0x99).w(0xB041).w(0)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ss(bp - 0x6E72)).w(0x99).w(0xFC7F).w(0)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ss(bp - 0x6AFB)).w(0x99).w(0x9F93).w(0)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ss(bp - 0x6784)).w(0x99).w(0xC0EF).w(0)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ss(bp - 0x640D)).w(0x99).w(0x8EE5).w(0)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ss(bp - 0x6096)).w(0x9A).w(0x2761).w(0)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ss(bp - 0x5D1F)).w(0x9A).w(0x56CC).w(0)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ss(bp - 0x59A8)).w(0x9A).w(0x8637).w(0)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ss(bp - 0x5631)).w(0x9A).w(0xA793).w(0)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ss(bp - 0x52BA)).w(0x9A).w(0x96E5).w(0)); // SpriteSetLoad
-	c.callFar(24, 0x401D, Args().p(c.ss(bp - 0x4F42)).w(0x9A).w(0xF447).w(0)); // SpriteSetLoad
+	spriteSetLoad(c, c.ss(bp - 0x7560), resource(1, 80669), 0);
+	spriteSetLoad(c, c.ss(bp - 0x71E9), resource(1, 72129), 0);
+	spriteSetLoad(c, c.ss(bp - 0x6E72), resource(1, 91647), 0);
+	spriteSetLoad(c, c.ss(bp - 0x6AFB), resource(1, 67859), 0);
+	spriteSetLoad(c, c.ss(bp - 0x6784), resource(1, 76399), 0);
+	spriteSetLoad(c, c.ss(bp - 0x640D), resource(1, 63589), 0);
+	spriteSetLoad(c, c.ss(bp - 0x6096), resource(1, 102625), 0);
+	spriteSetLoad(c, c.ss(bp - 0x5D1F), resource(1, 114764), 0);
+	spriteSetLoad(c, c.ss(bp - 0x59A8), resource(1, 126903), 0);
+	spriteSetLoad(c, c.ss(bp - 0x5631), resource(1, 135443), 0);
+	spriteSetLoad(c, c.ss(bp - 0x52BA), resource(1, 131173), 0);
+	spriteSetLoad(c, c.ss(bp - 0x4F42), resource(1, 155079), 0);
 	objectInit(c, c.ss(bp - 0xDE2), {0x5D, 0x7B}, 0x0, 1, 0, 0, 1, 1);
 	bx = (uint16_t)c.cpu.r[R_BX];
 	c.s8(g_musicVolume, c.g8(g_musicVolumeCfg));
@@ -9244,12 +9244,12 @@ void GameMenu(Ctx &c) {
 			si = (uint16_t)c.cpu.r[R_SI];
 			di = (uint16_t)c.cpu.r[R_DI];
 			if (!c.g8(g_flags + flag::BOOK_IN_CAVE)) {
-				placeAnim(c, {0x36, 0x87}, 0, 0xAC7EDA, 0x10);
+				placeAnim(c, {0x36, 0x87}, 0, resource(1, 1304666), 0x10);
 				si = (uint16_t)c.cpu.r[R_SI];
 				di = (uint16_t)c.cpu.r[R_DI];
 			}
 			if (!c.g8(g_flags + flag::MAP_IN_CAVE)) {
-				placeAnim(c, {0x64, 0x17B}, 0, 0xAC7F8B, 0x11);
+				placeAnim(c, {0x64, 0x17B}, 0, resource(1, 1304843), 0x11);
 				si = (uint16_t)c.cpu.r[R_SI];
 				di = (uint16_t)c.cpu.r[R_DI];
 			}
@@ -9346,7 +9346,7 @@ void Room37Action(Ctx &c) {
 		if (ax == 0x63) {
 			ax = c.g16(g_action);
 			if (ax == 0x12) {
-				seqSetup1(c, {0, 0}, 0x68ED7DC, 5, 0, 0, {0, 0}, 0, 0x0, 0, 0, 0, 1);
+				seqSetup1(c, {0, 0}, resource(11, 24668), 5, 0, 0, {0, 0}, 0, 0x0, 0, 0, 0, 1);
 				c.s8(g_leaveRoom, 1);
 				c.callFar(22, 0x01DA, Args().w(4).w(0).w(0).w(1).w(0).w(0).w(1).w(0).w(0)); // SetObjectStates
 				c.s8(g_flags + flag::SURFACED_FROM_LAKE_DIVE, 1);
@@ -9358,7 +9358,7 @@ void Room37Action(Ctx &c) {
 				cx = (uint16_t)c.cpu.r[R_CX];
 			} else if (ax == 0x13) {
 				if (c.g8(g_flags + flag::ROOM37_TUNNEL_ROCK_MOVED) && c.g8(g_flags + flag::SNARE_PLANT_STUNNED) && c.g8(g_flags + flag::ATE_AIR_BEAN_UNDERWATER)) {
-					seqSetup1(c, {0xE4, 0xA7}, 0x5E6FA64, 6, 0, 0, {0, 0}, 0, 0x0, 0, 0, 0, 0);
+					seqSetup1(c, {0xE4, 0xA7}, resource(9, 9023460), 6, 0, 0, {0, 0}, 0, 0x0, 0, 0, 0, 0);
 					c.callFar(22, 0x01DA, Args().w(4).w(0).w(0).w(1).w(0).w(0).w(1).w(0).w(0)); // SetObjectStates
 					cx = (uint16_t)c.cpu.r[R_CX];
 					c.s8(g_leaveRoom, 1);
@@ -9394,7 +9394,7 @@ void Room37Action(Ctx &c) {
 				if (ax < 0x15 || ax > 0x17) {
 					c.callRegs(22, 0x4773, true, r); // DefaultResponse
 				} else if (!c.g8(g_flags + flag::PICKED_SNARE_PLANT_BEAD)) {
-					seqSetup1(c, {0xEB, 0xC8}, 0x5BB152A, 5, 0, 1, {0x172, 0x12B}, 9, 0xCB4269, 0, 0x3A, 0, 0);
+					seqSetup1(c, {0xEB, 0xC8}, resource(9, 6146730), 5, 0, 1, {0x172, 0x12B}, 9, resource(1, 3320809), 0, 0x3A, 0, 0);
 					ax = (uint16_t)c.cpu.r[R_AX];
 					cx = (uint16_t)c.cpu.r[R_CX];
 					c.callRegs(22, 0x0A4F, true, r, Args().w(1).w(0).w(4).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x1DC9)) /* "Kügelchen" */.w(0x17).w(1).w(0x171).w(0x129).w(0x180).w(0x139).w(0).w(0x6F).w(0x6F).w(0x11)); // DefineHotspot
@@ -9411,14 +9411,14 @@ void Room37Action(Ctx &c) {
 			}
 		} else if (c.g16(g_action) == 0x3A) {
 			c.s8(g_flags + flag::ATE_AIR_BEAN_UNDERWATER, 1);
-			seqSetup1(c, {0xEB, 0xC8}, 0x5BC1272, 5, 0, 0, {0, 0}, 0, 0x0, 0, 0xFFFF, 0x3A, 0);
+			seqSetup1(c, {0xEB, 0xC8}, resource(9, 6211570), 5, 0, 0, {0, 0}, 0, 0x0, 0, 0xFFFF, 0x3A, 0);
 			c.callFar(22, 0x02DC, Args().w(4).w(0).w(0).w(1).w(0).w(0)); // SeqAfterStates
 			ax = (uint16_t)c.cpu.r[R_AX];
 			cx = (uint16_t)c.cpu.r[R_CX];
 			c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1DA4)) /* "Puuh... das ist echt starker Tobak !" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
 		}
 	} else {
-		seqSetup1(c, {0, 0}, 0x68ED7DC, 5, 0, 0, {0, 0}, 0, 0x0, 0, 0, 0, 1);
+		seqSetup1(c, {0, 0}, resource(11, 24668), 5, 0, 0, {0, 0}, 0, 0x0, 0, 0, 0, 1);
 		c.s8(g_leaveRoom, 1);
 		c.callFar(22, 0x01DA, Args().w(4).w(0).w(0).w(1).w(0).w(0).w(1).w(0).w(0)); // SetObjectStates
 		c.s8(g_flags + flag::SURFACED_FROM_LAKE_DIVE, 1);
@@ -9523,7 +9523,7 @@ void Room27Action(Ctx &c) {
 			c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1F5C)) /* "He !" */.p(P(c.m.segSel[SEG], 0x1F61)) /* "Was ist denn da ?" */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */); // Say
 			c.s8(g_flags + flag::ROOM27_CAVE_BEHIND_BUSH_FOUND, 1);
 			c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) + 1));
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x9B).w(0x41CB).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(1, 174923), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), {0x1BB, 0x16}, 0x0, 1, 1, 1, 0, 0);
 			c.s16((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + 6, c.g16((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + 4));
 			c.callFar(24, 0x1A46, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // DrawObjectToBackground
@@ -12988,119 +12988,119 @@ void DialogLoadTalkSprites(Ctx &c) {
 	c.s8(g_dialogNpcFrames, 0);
 	ax = c.g8(g_dialogMode);
 	if ((ax & 0xFF) == 0x14) {
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xB6).w(0x961D).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 1965981), 0);
 		objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {0x1ED, 0x9E}, 0x0, 1, 9, 4, 1, 1);
 		c.s8(g_dialogNpcFrames, 1);
 	} else if ((ax & 0xFF) == 6) {
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0x9B).w(0xF6B0).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 221232), 0);
 		objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {0x83, 0xAB}, 0x0, 1, 9, 4, 1, 1);
 		c.s8(g_dialogNpcFrames, 4);
 	} else if ((ax & 0xFF) == 0x13) {
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xBB).w(0x402B).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 2271659), 0);
 		objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {0x111, 0x152}, 0x0, 1, 9, 4, 1, 1);
 		c.s8(g_dialogNpcFrames, 1);
 	} else if ((ax & 0xFF) == 0xA) {
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xA7).w(0x1542).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 949954), 0);
 		objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {0xA6, 0xA2}, 0x0, 1, 9, 4, 1, 1);
 		c.s8(g_dialogNpcFrames, 3);
 	} else if ((ax & 0xFF) == 0xC) {
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0x9F).w(0x2218).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 428952), 0);
 		objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {0x12F, 0x32}, 0x0, 1, 9, 4, 1, 1);
 		c.s8(g_dialogNpcFrames, 5);
 	} else if ((ax & 0xFF) == 0x12) {
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xCC).w(0x2033).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 3377587), 0);
 		objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {0xE9, 0x85}, 0x0, 1, 9, 4, 1, 1);
 		c.s8(g_dialogNpcFrames, 4);
 	} else if ((ax & 0xFF) == 1) {
 		ax = c.g8(g_heroScale);
 		if ((ax & 0xFF) == 1 || (ax & 0xFF) == 2) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xB3).w(0x3588).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 1744648), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 4);
 		} else if ((ax & 0xFF) == 3 || (ax & 0xFF) == 4) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xB2).w(0xEE8E).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 1726478), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 4);
 		}
 	} else if ((ax & 0xFF) == 2) {
 		ax = c.g8(g_heroScale);
 		if ((ax & 0xFF) == 1 || (ax & 0xFF) == 2) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xBB).w(0x6525).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 2281125), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 4);
 		} else if ((ax & 0xFF) == 3 || (ax & 0xFF) == 4) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xB3).w(0x120B).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 1735563), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 4);
 		} else if ((ax & 0xFF) == 7 || (ax & 0xFF) == 8) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xB8).w(0xE536).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 2117302), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 2);
 		} else if ((ax & 0xFF) == 5 || (ax & 0xFF) == 6) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xBB).w(0x9DA5).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 2295589), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 4);
 		}
 	} else if ((ax & 0xFF) == 7) {
 		ax = c.g8(g_heroScale);
 		if ((ax & 0xFF) == 1 || (ax & 0xFF) == 2) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0x137).w(0x64B3).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(2, 407475), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 1);
 		} else if ((ax & 0xFF) == 3 || (ax & 0xFF) == 4) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0x430).w(0x990).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(7, 257040), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 1);
 		} else if ((ax & 0xFF) == 7 || (ax & 0xFF) == 8) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0x435).w(0x7F58).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(7, 614872), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 1);
 		}
 	} else if ((ax & 0xFF) == 0xB) {
 		ax = c.g8(g_heroScale);
 		if ((ax & 0xFF) == 1 || (ax & 0xFF) == 2) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0x139).w(0x8CF4).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(2, 548852), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 1);
 		} else if ((ax & 0xFF) == 3 || (ax & 0xFF) == 4) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0x431).w(0x6435).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(7, 345781), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 1);
 		} else if ((ax & 0xFF) == 5 || (ax & 0xFF) == 6) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0x434).w(0x687F).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(7, 543487), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 1);
 		} else if ((ax & 0xFF) == 7 || (ax & 0xFF) == 8) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xB8).w(0xEA49).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 2118601), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 1);
 		}
 	} else if ((ax & 0xFF) == 3) {
 		ax = c.g8(g_heroScale);
 		if ((ax & 0xFF) == 1 || (ax & 0xFF) == 2) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0x138).w(0x8AE3).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(2, 482787), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 1);
 		} else if ((ax & 0xFF) == 3 || (ax & 0xFF) == 4) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0x430).w(0xC1A9).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(7, 304169), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 1);
 		}
 	} else if ((ax & 0xFF) == 0x11) {
 		ax = c.g8(g_heroScale);
 		if ((ax & 0xFF) == 1 || (ax & 0xFF) == 2) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xAD).w(0x78F6).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 1368694), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 3);
 		} else if ((ax & 0xFF) == 3 || (ax & 0xFF) == 4) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xAD).w(0xAEDF).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 1382495), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 3);
 		}
 	} else if ((ax & 0xFF) == 0x10) {
 		ax = c.g8(g_heroScale);
 		if ((ax & 0xFF) == 1 || (ax & 0xFF) == 2) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xAD).w(0x430D).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 1354893), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 3);
 		}
@@ -14547,115 +14547,115 @@ void DialogLoadTalkSprites010(Ctx &c) {
 	c.s8(g_dialogNpcFrames, 0);
 	ax = c.g8(g_dialogMode);
 	if ((ax & 0xFF) == 0x14) {
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xB6).w(0x961D).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 1965981), 0);
 		objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {0x1ED, 0x9E}, 0x0, 1, 9, 4, 1, 1);
 		c.s8(g_dialogNpcFrames, 1);
 	} else if ((ax & 0xFF) == 6) {
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0x9B).w(0xF6B0).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 221232), 0);
 		objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {0x83, 0xAB}, 0x0, 1, 9, 4, 1, 1);
 		c.s8(g_dialogNpcFrames, 4);
 	} else if ((ax & 0xFF) == 0x13) {
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xBB).w(0x402B).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 2271659), 0);
 		objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {0x111, 0x152}, 0x0, 1, 9, 4, 1, 1);
 		c.s8(g_dialogNpcFrames, 1);
 	} else if ((ax & 0xFF) == 0xA) {
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xA7).w(0x1542).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 949954), 0);
 		objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {0xA6, 0xA2}, 0x0, 1, 9, 4, 1, 1);
 		c.s8(g_dialogNpcFrames, 3);
 	} else if ((ax & 0xFF) == 0xC) {
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0x9F).w(0x2218).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 428952), 0);
 		objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {0x12F, 0x32}, 0x0, 1, 9, 4, 1, 1);
 		c.s8(g_dialogNpcFrames, 5);
 	} else if ((ax & 0xFF) == 0x12) {
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xCC).w(0x2033).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 3377587), 0);
 		objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {0xE9, 0x85}, 0x0, 1, 9, 4, 1, 1);
 		c.s8(g_dialogNpcFrames, 2);
 	} else if ((ax & 0xFF) == 1) {
 		ax = c.g8(g_heroScale);
 		if ((ax & 0xFF) == 1 || (ax & 0xFF) == 2) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xB3).w(0x3588).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 1744648), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 4);
 		} else if ((ax & 0xFF) == 3 || (ax & 0xFF) == 4) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xB2).w(0xEE8E).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 1726478), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 4);
 		}
 	} else if ((ax & 0xFF) == 2) {
 		ax = c.g8(g_heroScale);
 		if ((ax & 0xFF) == 1 || (ax & 0xFF) == 2) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xBB).w(0x6525).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 2281125), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 4);
 		} else if ((ax & 0xFF) == 7 || (ax & 0xFF) == 8) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xB8).w(0xE536).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 2117302), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 2);
 		} else if ((ax & 0xFF) == 5 || (ax & 0xFF) == 6) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xBB).w(0x9DA5).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 2295589), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 4);
 		}
 	} else if ((ax & 0xFF) == 7) {
 		ax = c.g8(g_heroScale);
 		if ((ax & 0xFF) == 1 || (ax & 0xFF) == 2) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0x137).w(0x64B3).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(2, 407475), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 1);
 		} else if ((ax & 0xFF) == 3 || (ax & 0xFF) == 4) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0x430).w(0x990).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(7, 257040), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 1);
 		} else if ((ax & 0xFF) == 7 || (ax & 0xFF) == 8) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0x435).w(0x7F58).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(7, 614872), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 1);
 		}
 	} else if ((ax & 0xFF) == 0xB) {
 		ax = c.g8(g_heroScale);
 		if ((ax & 0xFF) == 1 || (ax & 0xFF) == 2) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0x139).w(0x8CF4).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(2, 548852), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 1);
 		} else if ((ax & 0xFF) == 3 || (ax & 0xFF) == 4) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0x431).w(0x6435).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(7, 345781), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 1);
 		} else if ((ax & 0xFF) == 5 || (ax & 0xFF) == 6) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0x434).w(0x687F).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(7, 543487), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 1);
 		} else if ((ax & 0xFF) == 7 || (ax & 0xFF) == 8) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xB8).w(0xEA49).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 2118601), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 1);
 		}
 	} else if ((ax & 0xFF) == 3) {
 		ax = c.g8(g_heroScale);
 		if ((ax & 0xFF) == 1 || (ax & 0xFF) == 2) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0x138).w(0x8AE3).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(2, 482787), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 1);
 		} else if ((ax & 0xFF) == 3 || (ax & 0xFF) == 4) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0x430).w(0xC1A9).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(7, 304169), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 1);
 		}
 	} else if ((ax & 0xFF) == 0x11) {
 		ax = c.g8(g_heroScale);
 		if ((ax & 0xFF) == 1 || (ax & 0xFF) == 2) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xAD).w(0x78F6).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 1368694), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 3);
 		} else if ((ax & 0xFF) == 3 || (ax & 0xFF) == 4) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xAD).w(0xAEDF).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 1382495), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 3);
 		}
 	} else if ((ax & 0xFF) == 0x10) {
 		ax = c.g8(g_heroScale);
 		if ((ax & 0xFF) == 1 || (ax & 0xFF) == 2) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0xAD).w(0x430D).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(1, 1354893), 0);
 			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {c.g16(g_heroX), c.g16(g_heroY)}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 			c.s8(g_dialogNpcFrames, 3);
 		}
@@ -15474,92 +15474,92 @@ void IntroAnimPhase1(Ctx &c) {
 	uint16_t es = c.cpu.s[S_ES].sel;
 	ax = c.g8(g_introStep);
 	if ((ax & 0xFF) == 1) {
-		c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x14F).w(0x5A50).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(g_labelObj), resource(2, 1977680), 0);
 		cx = (uint16_t)c.cpu.r[R_CX];
 		goto L_338F;
 	} else {
 		if ((ax & 0xFF) == 2) {
-			c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x14F).w(0xC34E).w(1)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2004558), 1);
 			cx = (uint16_t)c.cpu.r[R_CX];
 			goto L_338F;
 		} else {
 			if ((ax & 0xFF) == 3) {
-				c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x150).w(0x2C4C).w(2)); // SpriteSetLoad
+				spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2031436), 2);
 				cx = (uint16_t)c.cpu.r[R_CX];
 				goto L_338F;
 			} else {
 				if ((ax & 0xFF) == 4) {
-					c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x150).w(0x954A).w(3)); // SpriteSetLoad
+					spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2058314), 3);
 					cx = (uint16_t)c.cpu.r[R_CX];
 					goto L_338F;
 				} else {
 					if ((ax & 0xFF) == 5) {
-						c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x150).w(0xFE48).w(4)); // SpriteSetLoad
+						spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2085192), 4);
 						cx = (uint16_t)c.cpu.r[R_CX];
 						goto L_338F;
 					} else {
 						if ((ax & 0xFF) == 6) {
-							c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x151).w(0x6746).w(5)); // SpriteSetLoad
+							spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2112070), 5);
 							cx = (uint16_t)c.cpu.r[R_CX];
 							goto L_338F;
 						} else {
 							if ((ax & 0xFF) == 7) {
-								c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x151).w(0xD044).w(6)); // SpriteSetLoad
+								spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2138948), 6);
 								cx = (uint16_t)c.cpu.r[R_CX];
 								goto L_338F;
 							} else {
 								if ((ax & 0xFF) == 8) {
-									c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x152).w(0x3942).w(7)); // SpriteSetLoad
+									spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2165826), 7);
 									cx = (uint16_t)c.cpu.r[R_CX];
 									goto L_338F;
 								} else {
 									if ((ax & 0xFF) == 9) {
-										c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x152).w(0xA240).w(8)); // SpriteSetLoad
+										spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2192704), 8);
 										cx = (uint16_t)c.cpu.r[R_CX];
 										goto L_338F;
 									} else {
 										if ((ax & 0xFF) == 0xA) {
-											c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x153).w(0xB3E).w(9)); // SpriteSetLoad
+											spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2219582), 9);
 											cx = (uint16_t)c.cpu.r[R_CX];
 											goto L_338F;
 										} else {
 											if ((ax & 0xFF) == 0xB) {
-												c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x153).w(0x743C).w(0xA)); // SpriteSetLoad
+												spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2246460), 0xA);
 												cx = (uint16_t)c.cpu.r[R_CX];
 												goto L_338F;
 											} else {
 												if ((ax & 0xFF) == 0xC) {
-													c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x153).w(0xDD3A).w(0xB)); // SpriteSetLoad
+													spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2273338), 0xB);
 													cx = (uint16_t)c.cpu.r[R_CX];
 													goto L_338F;
 												} else {
 													if ((ax & 0xFF) == 0xD) {
-														c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x154).w(0x4638).w(0xC)); // SpriteSetLoad
+														spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2300216), 0xC);
 														cx = (uint16_t)c.cpu.r[R_CX];
 														goto L_338F;
 													} else {
 														if ((ax & 0xFF) == 0xE) {
-															c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x154).w(0xAF36).w(0xD)); // SpriteSetLoad
+															spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2327094), 0xD);
 															cx = (uint16_t)c.cpu.r[R_CX];
 															goto L_338F;
 														} else {
 															if ((ax & 0xFF) == 0xF) {
-																c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x155).w(0x1834).w(0xE)); // SpriteSetLoad
+																spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2353972), 0xE);
 																cx = (uint16_t)c.cpu.r[R_CX];
 																goto L_338F;
 															} else {
 																if ((ax & 0xFF) == 0x10) {
-																	c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x155).w(0x8132).w(0xF)); // SpriteSetLoad
+																	spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2380850), 0xF);
 																	cx = (uint16_t)c.cpu.r[R_CX];
 																	goto L_338F;
 																} else {
 																	if ((ax & 0xFF) == 0x11) {
-																		c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x155).w(0xEA30).w(0x10)); // SpriteSetLoad
+																		spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2407728), 0x10);
 																		cx = (uint16_t)c.cpu.r[R_CX];
 																		goto L_338F;
 																	} else {
 																		if ((ax & 0xFF) == 0x12) {
-																			c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x156).w(0x532E).w(0x11)); // SpriteSetLoad
+																			spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2434606), 0x11);
 																			cx = (uint16_t)c.cpu.r[R_CX];
 																			goto L_338F;
 																		} else {
@@ -15628,92 +15628,92 @@ void IntroAnimPhase2(Ctx &c) {
 	uint16_t es = c.cpu.s[S_ES].sel;
 	ax = c.g8(g_introStep);
 	if ((ax & 0xFF) == 1) {
-		c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x156).w(0xBC2C).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2461484), 0);
 		cx = (uint16_t)c.cpu.r[R_CX];
 		goto L_3602;
 	} else {
 		if ((ax & 0xFF) == 2) {
-			c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x157).w(0x2740).w(1)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2488896), 1);
 			cx = (uint16_t)c.cpu.r[R_CX];
 			goto L_3602;
 		} else {
 			if ((ax & 0xFF) == 3) {
-				c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x157).w(0x9254).w(2)); // SpriteSetLoad
+				spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2516308), 2);
 				cx = (uint16_t)c.cpu.r[R_CX];
 				goto L_3602;
 			} else {
 				if ((ax & 0xFF) == 4) {
-					c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x157).w(0xFD68).w(3)); // SpriteSetLoad
+					spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2543720), 3);
 					cx = (uint16_t)c.cpu.r[R_CX];
 					goto L_3602;
 				} else {
 					if ((ax & 0xFF) == 5) {
-						c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x158).w(0x687C).w(4)); // SpriteSetLoad
+						spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2571132), 4);
 						cx = (uint16_t)c.cpu.r[R_CX];
 						goto L_3602;
 					} else {
 						if ((ax & 0xFF) == 6) {
-							c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x158).w(0xD390).w(5)); // SpriteSetLoad
+							spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2598544), 5);
 							cx = (uint16_t)c.cpu.r[R_CX];
 							goto L_3602;
 						} else {
 							if ((ax & 0xFF) == 7) {
-								c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x159).w(0x3EA4).w(6)); // SpriteSetLoad
+								spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2625956), 6);
 								cx = (uint16_t)c.cpu.r[R_CX];
 								goto L_3602;
 							} else {
 								if ((ax & 0xFF) == 8) {
-									c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x159).w(0xA9B8).w(7)); // SpriteSetLoad
+									spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2653368), 7);
 									cx = (uint16_t)c.cpu.r[R_CX];
 									goto L_3602;
 								} else {
 									if ((ax & 0xFF) == 9) {
-										c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x15A).w(0x14CC).w(8)); // SpriteSetLoad
+										spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2680780), 8);
 										cx = (uint16_t)c.cpu.r[R_CX];
 										goto L_3602;
 									} else {
 										if ((ax & 0xFF) == 0xA) {
-											c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x15A).w(0x7FE0).w(9)); // SpriteSetLoad
+											spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2708192), 9);
 											cx = (uint16_t)c.cpu.r[R_CX];
 											goto L_3602;
 										} else {
 											if ((ax & 0xFF) == 0xB) {
-												c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x15A).w(0xEAF4).w(0xA)); // SpriteSetLoad
+												spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2735604), 0xA);
 												cx = (uint16_t)c.cpu.r[R_CX];
 												goto L_3602;
 											} else {
 												if ((ax & 0xFF) == 0xC) {
-													c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x15B).w(0x5608).w(0xB)); // SpriteSetLoad
+													spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2763016), 0xB);
 													cx = (uint16_t)c.cpu.r[R_CX];
 													goto L_3602;
 												} else {
 													if ((ax & 0xFF) == 0xD) {
-														c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x15B).w(0xC11C).w(0xC)); // SpriteSetLoad
+														spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2790428), 0xC);
 														cx = (uint16_t)c.cpu.r[R_CX];
 														goto L_3602;
 													} else {
 														if ((ax & 0xFF) == 0xE) {
-															c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x15C).w(0x2C30).w(0xD)); // SpriteSetLoad
+															spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2817840), 0xD);
 															cx = (uint16_t)c.cpu.r[R_CX];
 															goto L_3602;
 														} else {
 															if ((ax & 0xFF) == 0xF) {
-																c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x15C).w(0x9744).w(0xE)); // SpriteSetLoad
+																spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2845252), 0xE);
 																cx = (uint16_t)c.cpu.r[R_CX];
 																goto L_3602;
 															} else {
 																if ((ax & 0xFF) == 0x10) {
-																	c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x15D).w(0x258).w(0xF)); // SpriteSetLoad
+																	spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2872664), 0xF);
 																	cx = (uint16_t)c.cpu.r[R_CX];
 																	goto L_3602;
 																} else {
 																	if ((ax & 0xFF) == 0x11) {
-																		c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x15D).w(0x6D6C).w(0x10)); // SpriteSetLoad
+																		spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2900076), 0x10);
 																		cx = (uint16_t)c.cpu.r[R_CX];
 																		goto L_3602;
 																	} else {
 																		if ((ax & 0xFF) == 0x12) {
-																			c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x15D).w(0xD880).w(0x11)); // SpriteSetLoad
+																			spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2927488), 0x11);
 																			cx = (uint16_t)c.cpu.r[R_CX];
 																			goto L_3602;
 																		} else {
@@ -15782,92 +15782,92 @@ void IntroAnimPhase3(Ctx &c) {
 	uint16_t es = c.cpu.s[S_ES].sel;
 	ax = c.g8(g_introStep);
 	if ((ax & 0xFF) == 1) {
-		c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x15E).w(0x4394).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2954900), 0);
 		cx = (uint16_t)c.cpu.r[R_CX];
 		goto L_3875;
 	} else {
 		if ((ax & 0xFF) == 2) {
-			c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x15E).w(0xB33B).w(1)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds(g_labelObj), resource(2, 2983483), 1);
 			cx = (uint16_t)c.cpu.r[R_CX];
 			goto L_3875;
 		} else {
 			if ((ax & 0xFF) == 3) {
-				c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x15F).w(0x22E2).w(2)); // SpriteSetLoad
+				spriteSetLoad(c, c.ds(g_labelObj), resource(2, 3012066), 2);
 				cx = (uint16_t)c.cpu.r[R_CX];
 				goto L_3875;
 			} else {
 				if ((ax & 0xFF) == 4) {
-					c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x15F).w(0x9289).w(3)); // SpriteSetLoad
+					spriteSetLoad(c, c.ds(g_labelObj), resource(2, 3040649), 3);
 					cx = (uint16_t)c.cpu.r[R_CX];
 					goto L_3875;
 				} else {
 					if ((ax & 0xFF) == 5) {
-						c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x160).w(0x230).w(4)); // SpriteSetLoad
+						spriteSetLoad(c, c.ds(g_labelObj), resource(2, 3069232), 4);
 						cx = (uint16_t)c.cpu.r[R_CX];
 						goto L_3875;
 					} else {
 						if ((ax & 0xFF) == 6) {
-							c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x160).w(0x71D7).w(5)); // SpriteSetLoad
+							spriteSetLoad(c, c.ds(g_labelObj), resource(2, 3097815), 5);
 							cx = (uint16_t)c.cpu.r[R_CX];
 							goto L_3875;
 						} else {
 							if ((ax & 0xFF) == 7) {
-								c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x160).w(0xE17E).w(6)); // SpriteSetLoad
+								spriteSetLoad(c, c.ds(g_labelObj), resource(2, 3126398), 6);
 								cx = (uint16_t)c.cpu.r[R_CX];
 								goto L_3875;
 							} else {
 								if ((ax & 0xFF) == 8) {
-									c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x161).w(0x5125).w(7)); // SpriteSetLoad
+									spriteSetLoad(c, c.ds(g_labelObj), resource(2, 3154981), 7);
 									cx = (uint16_t)c.cpu.r[R_CX];
 									goto L_3875;
 								} else {
 									if ((ax & 0xFF) == 9) {
-										c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x161).w(0xC0CC).w(8)); // SpriteSetLoad
+										spriteSetLoad(c, c.ds(g_labelObj), resource(2, 3183564), 8);
 										cx = (uint16_t)c.cpu.r[R_CX];
 										goto L_3875;
 									} else {
 										if ((ax & 0xFF) == 0xA) {
-											c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x162).w(0x3073).w(9)); // SpriteSetLoad
+											spriteSetLoad(c, c.ds(g_labelObj), resource(2, 3212147), 9);
 											cx = (uint16_t)c.cpu.r[R_CX];
 											goto L_3875;
 										} else {
 											if ((ax & 0xFF) == 0xB) {
-												c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x162).w(0xA01A).w(0xA)); // SpriteSetLoad
+												spriteSetLoad(c, c.ds(g_labelObj), resource(2, 3240730), 0xA);
 												cx = (uint16_t)c.cpu.r[R_CX];
 												goto L_3875;
 											} else {
 												if ((ax & 0xFF) == 0xC) {
-													c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x163).w(0xFC1).w(0xB)); // SpriteSetLoad
+													spriteSetLoad(c, c.ds(g_labelObj), resource(2, 3269313), 0xB);
 													cx = (uint16_t)c.cpu.r[R_CX];
 													goto L_3875;
 												} else {
 													if ((ax & 0xFF) == 0xD) {
-														c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x163).w(0x7F68).w(0xC)); // SpriteSetLoad
+														spriteSetLoad(c, c.ds(g_labelObj), resource(2, 3297896), 0xC);
 														cx = (uint16_t)c.cpu.r[R_CX];
 														goto L_3875;
 													} else {
 														if ((ax & 0xFF) == 0xE) {
-															c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x163).w(0xEF0F).w(0xD)); // SpriteSetLoad
+															spriteSetLoad(c, c.ds(g_labelObj), resource(2, 3326479), 0xD);
 															cx = (uint16_t)c.cpu.r[R_CX];
 															goto L_3875;
 														} else {
 															if ((ax & 0xFF) == 0xF) {
-																c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x164).w(0x5EB6).w(0xE)); // SpriteSetLoad
+																spriteSetLoad(c, c.ds(g_labelObj), resource(2, 3355062), 0xE);
 																cx = (uint16_t)c.cpu.r[R_CX];
 																goto L_3875;
 															} else {
 																if ((ax & 0xFF) == 0x10) {
-																	c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x164).w(0xCE5D).w(0xF)); // SpriteSetLoad
+																	spriteSetLoad(c, c.ds(g_labelObj), resource(2, 3383645), 0xF);
 																	cx = (uint16_t)c.cpu.r[R_CX];
 																	goto L_3875;
 																} else {
 																	if ((ax & 0xFF) == 0x11) {
-																		c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x165).w(0x3E04).w(0x10)); // SpriteSetLoad
+																		spriteSetLoad(c, c.ds(g_labelObj), resource(2, 3412228), 0x10);
 																		cx = (uint16_t)c.cpu.r[R_CX];
 																		goto L_3875;
 																	} else {
 																		if ((ax & 0xFF) == 0x12) {
-																			c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x165).w(0xADAB).w(0x11)); // SpriteSetLoad
+																			spriteSetLoad(c, c.ds(g_labelObj), resource(2, 3440811), 0x11);
 																			cx = (uint16_t)c.cpu.r[R_CX];
 																			goto L_3875;
 																		} else {
@@ -15936,92 +15936,92 @@ void IntroAnimPhase5(Ctx &c) {
 	uint16_t es = c.cpu.s[S_ES].sel;
 	ax = c.g8(g_introStep);
 	if ((ax & 0xFF) == 1) {
-		c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x147).w(0x2E3C).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(g_labelObj), resource(2, 1442108), 0);
 		cx = (uint16_t)c.cpu.r[R_CX];
 		goto L_3AE8;
 	} else {
 		if ((ax & 0xFF) == 2) {
-			c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x147).w(0xA276).w(1)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds(g_labelObj), resource(2, 1471862), 1);
 			cx = (uint16_t)c.cpu.r[R_CX];
 			goto L_3AE8;
 		} else {
 			if ((ax & 0xFF) == 3) {
-				c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x148).w(0x16B0).w(2)); // SpriteSetLoad
+				spriteSetLoad(c, c.ds(g_labelObj), resource(2, 1501616), 2);
 				cx = (uint16_t)c.cpu.r[R_CX];
 				goto L_3AE8;
 			} else {
 				if ((ax & 0xFF) == 4) {
-					c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x148).w(0x8AEA).w(3)); // SpriteSetLoad
+					spriteSetLoad(c, c.ds(g_labelObj), resource(2, 1531370), 3);
 					cx = (uint16_t)c.cpu.r[R_CX];
 					goto L_3AE8;
 				} else {
 					if ((ax & 0xFF) == 5) {
-						c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x148).w(0xFF24).w(4)); // SpriteSetLoad
+						spriteSetLoad(c, c.ds(g_labelObj), resource(2, 1561124), 4);
 						cx = (uint16_t)c.cpu.r[R_CX];
 						goto L_3AE8;
 					} else {
 						if ((ax & 0xFF) == 6) {
-							c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x149).w(0x735E).w(5)); // SpriteSetLoad
+							spriteSetLoad(c, c.ds(g_labelObj), resource(2, 1590878), 5);
 							cx = (uint16_t)c.cpu.r[R_CX];
 							goto L_3AE8;
 						} else {
 							if ((ax & 0xFF) == 7) {
-								c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x149).w(0xE798).w(6)); // SpriteSetLoad
+								spriteSetLoad(c, c.ds(g_labelObj), resource(2, 1620632), 6);
 								cx = (uint16_t)c.cpu.r[R_CX];
 								goto L_3AE8;
 							} else {
 								if ((ax & 0xFF) == 8) {
-									c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x14A).w(0x5BD2).w(7)); // SpriteSetLoad
+									spriteSetLoad(c, c.ds(g_labelObj), resource(2, 1650386), 7);
 									cx = (uint16_t)c.cpu.r[R_CX];
 									goto L_3AE8;
 								} else {
 									if ((ax & 0xFF) == 9) {
-										c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x14A).w(0xD00C).w(8)); // SpriteSetLoad
+										spriteSetLoad(c, c.ds(g_labelObj), resource(2, 1680140), 8);
 										cx = (uint16_t)c.cpu.r[R_CX];
 										goto L_3AE8;
 									} else {
 										if ((ax & 0xFF) == 0xA) {
-											c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x14B).w(0x4446).w(9)); // SpriteSetLoad
+											spriteSetLoad(c, c.ds(g_labelObj), resource(2, 1709894), 9);
 											cx = (uint16_t)c.cpu.r[R_CX];
 											goto L_3AE8;
 										} else {
 											if ((ax & 0xFF) == 0xB) {
-												c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x14B).w(0xB880).w(0xA)); // SpriteSetLoad
+												spriteSetLoad(c, c.ds(g_labelObj), resource(2, 1739648), 0xA);
 												cx = (uint16_t)c.cpu.r[R_CX];
 												goto L_3AE8;
 											} else {
 												if ((ax & 0xFF) == 0xC) {
-													c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x14C).w(0x2CBA).w(0xB)); // SpriteSetLoad
+													spriteSetLoad(c, c.ds(g_labelObj), resource(2, 1769402), 0xB);
 													cx = (uint16_t)c.cpu.r[R_CX];
 													goto L_3AE8;
 												} else {
 													if ((ax & 0xFF) == 0xD) {
-														c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x14C).w(0xA0F4).w(0xC)); // SpriteSetLoad
+														spriteSetLoad(c, c.ds(g_labelObj), resource(2, 1799156), 0xC);
 														cx = (uint16_t)c.cpu.r[R_CX];
 														goto L_3AE8;
 													} else {
 														if ((ax & 0xFF) == 0xE) {
-															c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x14D).w(0x152E).w(0xD)); // SpriteSetLoad
+															spriteSetLoad(c, c.ds(g_labelObj), resource(2, 1828910), 0xD);
 															cx = (uint16_t)c.cpu.r[R_CX];
 															goto L_3AE8;
 														} else {
 															if ((ax & 0xFF) == 0xF) {
-																c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x14D).w(0x8968).w(0xE)); // SpriteSetLoad
+																spriteSetLoad(c, c.ds(g_labelObj), resource(2, 1858664), 0xE);
 																cx = (uint16_t)c.cpu.r[R_CX];
 																goto L_3AE8;
 															} else {
 																if ((ax & 0xFF) == 0x10) {
-																	c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x14D).w(0xFDA2).w(0xF)); // SpriteSetLoad
+																	spriteSetLoad(c, c.ds(g_labelObj), resource(2, 1888418), 0xF);
 																	cx = (uint16_t)c.cpu.r[R_CX];
 																	goto L_3AE8;
 																} else {
 																	if ((ax & 0xFF) == 0x11) {
-																		c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x14E).w(0x71DC).w(0x10)); // SpriteSetLoad
+																		spriteSetLoad(c, c.ds(g_labelObj), resource(2, 1918172), 0x10);
 																		cx = (uint16_t)c.cpu.r[R_CX];
 																		goto L_3AE8;
 																	} else {
 																		if ((ax & 0xFF) == 0x12) {
-																			c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x14E).w(0xE616).w(0x11)); // SpriteSetLoad
+																			spriteSetLoad(c, c.ds(g_labelObj), resource(2, 1947926), 0x11);
 																			cx = (uint16_t)c.cpu.r[R_CX];
 																			goto L_3AE8;
 																		} else {
@@ -16377,7 +16377,7 @@ void Intro(Ctx &c) {
 	if (!c.g8(g_escPressed)) {
 		c.callRegs(5, 0x1AEC, true, r, Args().w(0x73C).w(0xB69B)); // LoadBackground
 		c.callRegs(5, 0x34CD, true, r, Args().p(P(c.m.segSel[SEG], 0x3FBA)) /* "HW" */.w(0x8F0).w(0xD180)); // LoadFullscreenImage
-		c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x141).w(0x11AE).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(g_labelObj), resource(2, 1041582), 0);
 		objectInit(c, c.ds(g_labelObj), {0x10E, 0xBE}, 0x0, 1, 4, 4, 1, 0);
 		c.callFar(24, 0x16D0, Args().p(c.ds(g_labelObj))); // DrawObjectToScreen
 		c.callFar(5, 0x393E, Args().p(c.ds(g_palette)).w(1).w(1).w(0x12)); // FadeTo
@@ -16391,7 +16391,7 @@ void Intro(Ctx &c) {
 		di = (uint16_t)c.cpu.r[R_DI];
 	}
 	if (!c.g8(g_escPressed)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(g_hero)).w(0x140).w(0xEACE).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(g_hero), resource(2, 1031630), 0);
 		objectInit(c, c.ds(g_hero), {0xF3, 0xA7}, 0x0, 1, 4, 4, 1, 0);
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
@@ -16430,8 +16430,8 @@ void Intro(Ctx &c) {
 		c.s8(g_animBuf + 2, 0);
 		c.s8(g_animBuf + 3, 0);
 		c.callFar(4, 0x2765, Args().w(3).w(0x7D9).w(0xA766)); // AnimLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x141).w(0x5357).w(0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x141).w(0x8460).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(g_objects + 4 * obj::SIZE), resource(2, 1058391), 0);
+		spriteSetLoad(c, c.ds(g_objects + 5 * obj::SIZE), resource(2, 1070944), 0);
 		objectInit(c, c.ds(g_objects + 4 * obj::SIZE), {1, 0x13D}, 0x0, 1, 4, 4, 1, 0);
 		objectInit(c, c.ds(g_objects + 5 * obj::SIZE), {0x1B8, 0x116}, 0x0, 1, 4, 4, 1, 0);
 		ax = (uint16_t)c.cpu.r[R_AX];
@@ -16650,8 +16650,8 @@ void Intro(Ctx &c) {
 		c.callFar(4, 0x2765, Args().w(1).w(0x7E5).w(0x5A83)); // AnimLoad
 		c.callFar(4, 0x2765, Args().w(2).w(0x7E8).w(0x5234)); // AnimLoad
 		c.callFar(4, 0x2765, Args().w(3).w(0x7F3).w(0x30D0)); // AnimLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x144).w(0x21E9).w(0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x144).w(0x9ADB).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(g_objects + 4 * obj::SIZE), resource(2, 1242345), 0);
+		spriteSetLoad(c, c.ds(g_objects + 5 * obj::SIZE), resource(2, 1273307), 0);
 		objectInit(c, c.ds(g_objects + 4 * obj::SIZE), {9, 0xF7}, 0x0, 1, 4, 4, 1, 0);
 		objectInit(c, c.ds(g_objects + 5 * obj::SIZE), {0xB, 0xD8}, 0x0, 1, 4, 4, 1, 0);
 		ax = (uint16_t)c.cpu.r[R_AX];
@@ -16949,19 +16949,19 @@ void Intro(Ctx &c) {
 		c.callFar(23, 0x3165, Args().w(0xE)); // CdPlayTrack
 		c.s8(g_animBuf + 1, 0);
 		c.callFar(4, 0x2765, Args().w(1).w(0x80A).w(0x70AF)); // AnimLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x144).w(0xC4BA).w(0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(g_hero)).w(0x145).w(0x1D91).w(0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(g_objects + 3 * obj::SIZE)).w(0x145).w(0x73FC).w(0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(0x145).w(0xCC0F).w(0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(g_objects + 5 * obj::SIZE)).w(0x146).w(0x2495).w(0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0x166).w(0x1D52).w(0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(g_objects + 7 * obj::SIZE)).w(0x166).w(0x7565).w(0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(g_objects + 8 * obj::SIZE)).w(0x166).w(0xCC42).w(0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(g_objects + 9 * obj::SIZE)).w(0x167).w(0x2199).w(0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(g_objects + 10 * obj::SIZE)).w(0x167).w(0x762D).w(0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(g_objects + 11 * obj::SIZE)).w(0x167).w(0xCC47).w(0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(g_objects + 12 * obj::SIZE)).w(0x146).w(0x864E).w(0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(g_objects + 13 * obj::SIZE)).w(0x146).w(0xDA45).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(g_labelObj), resource(2, 1284026), 0);
+		spriteSetLoad(c, c.ds(g_hero), resource(2, 1306769), 0);
+		spriteSetLoad(c, c.ds(g_objects + 3 * obj::SIZE), resource(2, 1328892), 0);
+		spriteSetLoad(c, c.ds(g_objects + 4 * obj::SIZE), resource(2, 1351439), 0);
+		spriteSetLoad(c, c.ds(g_objects + 5 * obj::SIZE), resource(2, 1374101), 0);
+		spriteSetLoad(c, c.ds(g_objects + 6 * obj::SIZE), resource(2, 3469394), 0);
+		spriteSetLoad(c, c.ds(g_objects + 7 * obj::SIZE), resource(2, 3491941), 0);
+		spriteSetLoad(c, c.ds(g_objects + 8 * obj::SIZE), resource(2, 3514178), 0);
+		spriteSetLoad(c, c.ds(g_objects + 9 * obj::SIZE), resource(2, 3536025), 0);
+		spriteSetLoad(c, c.ds(g_objects + 10 * obj::SIZE), resource(2, 3557677), 0);
+		spriteSetLoad(c, c.ds(g_objects + 11 * obj::SIZE), resource(2, 3579719), 0);
+		spriteSetLoad(c, c.ds(g_objects + 12 * obj::SIZE), resource(2, 1399118), 0);
+		spriteSetLoad(c, c.ds(g_objects + 13 * obj::SIZE), resource(2, 1420613), 0);
 		objectInit(c, c.ds(g_labelObj), {0x161, 0x1B}, 0x0, 1, 4, 4, 1, 0);
 		objectInit(c, c.ds(g_hero), {0x163, 0x1D}, 0x0, 1, 4, 4, 1, 0);
 		objectInit(c, c.ds(g_objects + 3 * obj::SIZE), {0x163, 0x1D}, 0x0, 1, 4, 4, 1, 0);
@@ -17235,8 +17235,8 @@ void Intro(Ctx &c) {
 		c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 13 * obj::SIZE)).w(1)); // SpriteSetFree
 	}
 	if (!c.g8(g_escPressed)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(g_labelObj)).w(0x168).w(0x2261).w(0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(g_hero)).w(0x168).w(0x7658).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(g_labelObj), resource(2, 3601761), 0);
+		spriteSetLoad(c, c.ds(g_hero), resource(2, 3623256), 0);
 		objectInit(c, c.ds(g_labelObj), {5, 0x12}, 0x0, 1, 4, 4, 1, 0);
 		objectInit(c, c.ds(g_hero), {0x1F4, 0xD5}, 0x0, 1, 4, 4, 1, 0);
 		c.callFar(24, 0x16D0, Args().p(c.ds(g_labelObj))); // DrawObjectToScreen
@@ -18470,113 +18470,113 @@ void HeroUseAnimLoadSprites(Ctx &c) {
 			if ((ax & 0xFF) == 0x22) {
 				ax = c.g8(g_useAnimKind);
 				if ((ax & 0xFF) == 0xD || (ax & 0xFF) == 0xF) {
-					c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0xAC).w(0xE44).w(0)); // SpriteSetLoad
+					spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(1, 1275844), 0);
 					c.wb(P(c.argW(12), c.argW(10)), 0, 0);
 					c.wb(P(c.argW(8), c.argW(6)), 0, 0);
 				}
 			} else if ((ax & 0xFF) == 0x55) {
 				if (c.g8(g_useAnimKind) != 8) {
 					if (!c.g8(g_flags + flag::WEARING_BREATHING_MASK)) {
-						c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x43B).w(0x5819).w(0)); // SpriteSetLoad
-						c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x43B).w(0x2B47).w(1)); // SpriteSetLoad
+						spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 998041), 0);
+						spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 986567), 1);
 					} else {
-						c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x43D).w(0x9A81).w(0)); // SpriteSetLoad
-						c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x43D).w(0x6DA1).w(1)); // SpriteSetLoad
+						spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1146113), 0);
+						spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1134625), 1);
 					}
 					c.wb(P(c.argW(12), c.argW(10)), 0, 0xF6);
 					c.wb(P(c.argW(8), c.argW(6)), 0, 0xFE);
 				} else {
-					c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x436).w(0xC10).w(0)); // SpriteSetLoad
+					spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 650896), 0);
 					c.wb(P(c.argW(12), c.argW(10)), 0, 0);
 					c.wb(P(c.argW(8), c.argW(6)), 0, 0);
 				}
 			} else if ((ax & 0xFF) == 0x44) {
 				if (!c.g8(g_flags + flag::WEARING_BREATHING_MASK)) {
-					c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x43B).w(0xF68B).w(0)); // SpriteSetLoad
+					spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1038603), 0);
 				} else {
-					c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x43E).w(0x7B45).w(0)); // SpriteSetLoad
+					spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1203653), 0);
 				}
 				c.wb(P(c.argW(12), c.argW(10)), 0, 0xFC);
 				c.wb(P(c.argW(8), c.argW(6)), 0, 0);
 			} else if ((ax & 0xFF) == 0x66) {
 				if (!c.g8(g_flags + flag::WEARING_BREATHING_MASK)) {
-					c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x43B).w(0x7467).w(0)); // SpriteSetLoad
+					spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1005287), 0);
 				} else {
-					c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x43D).w(0xA8AE).w(0)); // SpriteSetLoad
+					spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1149742), 0);
 				}
 				c.wb(P(c.argW(12), c.argW(10)), 0, 6);
 				c.wb(P(c.argW(8), c.argW(6)), 0, 0xFD);
 			} else if ((ax & 0xFF) == 0x77) {
-				c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x43C).w(0x37A6).w(0)); // SpriteSetLoad
+				spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1055270), 0);
 				c.wb(P(c.argW(12), c.argW(10)), 0, 4);
 				c.wb(P(c.argW(8), c.argW(6)), 0, 0xFE);
 			} else if ((ax & 0xFF) == 0x88) {
 				if (c.g8(g_flags + flag::WEARING_BREATHING_MASK)) {
-					c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x43D).w(0xE9D2).w(0)); // SpriteSetLoad
+					spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1166418), 0);
 					c.wb(P(c.argW(12), c.argW(10)), 0, 0xFF);
 					c.wb(P(c.argW(8), c.argW(6)), 0, 0xFD);
 				} else if (c.g8(g_useAnimKind) != 8) {
-					c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x43B).w(0xB579).w(0)); // SpriteSetLoad
+					spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1021945), 0);
 					c.wb(P(c.argW(12), c.argW(10)), 0, 0xFF);
 					c.wb(P(c.argW(8), c.argW(6)), 0, 0xFD);
 				} else {
-					c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x436).w(0x38CA).w(0)); // SpriteSetLoad
+					spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 662346), 0);
 					c.wb(P(c.argW(12), c.argW(10)), 0, 0xFF);
 					c.wb(P(c.argW(8), c.argW(6)), 0, 0);
 				}
 			}
 		} else if (c.g8(g_useAnimKind) != 8) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x43B).w(0x6640).w(0)); // SpriteSetLoad
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x43A).w(0xFE75).w(1)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1001664), 0);
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 975093), 1);
 			c.wb(P(c.argW(12), c.argW(10)), 0, 0xF1);
 			c.wb(P(c.argW(8), c.argW(6)), 0, 0xFE);
 		} else {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x435).w(0xDF56).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 639446), 0);
 			c.wb(P(c.argW(12), c.argW(10)), 0, 0);
 			c.wb(P(c.argW(8), c.argW(6)), 0, 0);
 		}
 	} else if ((ax & 0xFF) == 3 || (ax & 0xFF) == 4) {
 		ax = c.argB(14);
 		if ((ax & 0xFF) == 0x11) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x43D).w(0x1720).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1112480), 0);
 			c.wb(P(c.argW(12), c.argW(10)), 0, 0xFA);
 			c.wb(P(c.argW(8), c.argW(6)), 0, 0x1D);
 		} else if ((ax & 0xFF) == 0x22) {
 			ax = c.g8(g_useAnimKind);
 			if ((ax & 0xFF) == 0xD || (ax & 0xFF) == 0xF) {
-				c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0xAC).w(0x53C0).w(0)); // SpriteSetLoad
+				spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(1, 1293632), 0);
 				c.wb(P(c.argW(12), c.argW(10)), 0, 0);
 				c.wb(P(c.argW(8), c.argW(6)), 0, 0);
 			}
 		} else if ((ax & 0xFF) == 0x44) {
 			if (!c.g8(g_flags + flag::WEARING_BREATHING_MASK)) {
-				c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x43C).w(0xCAEB).w(0)); // SpriteSetLoad
+				spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1092971), 0);
 			} else {
-				c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x43E).w(0xBC60).w(0)); // SpriteSetLoad
+				spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1220320), 0);
 			}
 			c.wb(P(c.argW(12), c.argW(10)), 0, 0xA);
 			c.wb(P(c.argW(8), c.argW(6)), 0, 0x1E);
 		} else if ((ax & 0xFF) == 0x55) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x43C).w(0xF2A5).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1103141), 0);
 			c.wb(P(c.argW(12), c.argW(10)), 0, 0);
 			c.wb(P(c.argW(8), c.argW(6)), 0, 0x1D);
 		} else if ((ax & 0xFF) == 0x66) {
 			if (!c.g8(g_flags + flag::WEARING_BREATHING_MASK)) {
-				c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x43C).w(0x7AA5).w(0)); // SpriteSetLoad
+				spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1072421), 0);
 			} else {
-				c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x43E).w(0x2AF7).w(0)); // SpriteSetLoad
+				spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1183095), 0);
 			}
 			c.wb(P(c.argW(12), c.argW(10)), 0, 0xB);
 			c.wb(P(c.argW(8), c.argW(6)), 0, 0x1C);
 		} else if ((ax & 0xFF) == 0x77) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x43D).w(0x3B9B).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1121819), 0);
 			c.wb(P(c.argW(12), c.argW(10)), 0, 0xA);
 			c.wb(P(c.argW(8), c.argW(6)), 0, 0x1C);
 		} else if ((ax & 0xFF) == 0x88) {
 			if (!c.g8(g_flags + flag::WEARING_BREATHING_MASK)) {
-				c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x43C).w(0xA2C6).w(0)); // SpriteSetLoad
+				spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1082694), 0);
 			} else {
-				c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x43E).w(0x531B).w(0)); // SpriteSetLoad
+				spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1193371), 0);
 			}
 			c.wb(P(c.argW(12), c.argW(10)), 0, 6);
 			c.wb(P(c.argW(8), c.argW(6)), 0, 0x1C);
@@ -18584,16 +18584,16 @@ void HeroUseAnimLoadSprites(Ctx &c) {
 	} else if ((ax & 0xFF) == 6 || (ax & 0xFF) == 7) {
 		ax = c.argB(14);
 		if ((ax & 0xFF) == 0x77) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0x43D).w(0x64E9).w(0)); // SpriteSetLoad
+			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1132393), 0);
 			c.wb(P(c.argW(12), c.argW(10)), 0, 0x15);
 			c.wb(P(c.argW(8), c.argW(6)), 0, 0x58);
 		} else if ((ax & 0xFF) == 0x11) {
 			if (c.g8(g_room) != room::R05_CAVE_OVERVIEW) {
-				c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0xAD).w(0xD040).w(0)); // SpriteSetLoad
+				spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(1, 1391040), 0);
 				c.wb(P(c.argW(12), c.argW(10)), 0, 0);
 				c.wb(P(c.argW(8), c.argW(6)), 0, 0);
 			} else {
-				c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(0xAC).w(0x8077).w(0)); // SpriteSetLoad
+				spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(1, 1305079), 0);
 				c.wb(P(c.argW(12), c.argW(10)), 0, 0);
 				c.wb(P(c.argW(8), c.argW(6)), 0, 0);
 			}
@@ -19177,15 +19177,15 @@ L_8A96:
 			di = (uint16_t)c.cpu.r[R_DI];
 		}
 		if (c.g16(g_seqAnimRes2 + 2) == 0x40A && c.g16(g_seqAnimRes2) == 0xDFC8) {
-			placeAnim(c, {0x1D0, 0xA3}, 9, 0xB3CE2E, 0);
-			placeAnim(c, {0x1ED, 0x118}, 9, 0xB48930, 0);
+			placeAnim(c, {0x1D0, 0xA3}, 9, resource(1, 1783726), 0);
+			placeAnim(c, {0x1ED, 0x118}, 9, resource(1, 1831600), 0);
 			ax = (uint16_t)c.cpu.r[R_AX];
 			cx = (uint16_t)c.cpu.r[R_CX];
 			si = (uint16_t)c.cpu.r[R_SI];
 			di = (uint16_t)c.cpu.r[R_DI];
 		}
 		if (c.g16(g_seqAnimRes2 + 2) == 0x3D2 && c.g16(g_seqAnimRes2) == 0x3BF3) {
-			placeAnim(c, {0x144, 0x104}, 9, 0xAF6911, 0);
+			placeAnim(c, {0x144, 0x104}, 9, resource(1, 1495697), 0);
 			objectInit(c, c.ds(g_objects + 4 * obj::SIZE), {0x158, 0x105}, 0x0, 1, 9, 4, 1, 1);
 			c.callFar(24, 0x4D3D, Args().p(c.ds(g_objects + 4 * obj::SIZE)).w(1).w(0xFFFF)); // ObjectSetLoopAnim
 			ax = (uint16_t)c.cpu.r[R_AX];
@@ -19194,7 +19194,7 @@ L_8A96:
 			di = (uint16_t)c.cpu.r[R_DI];
 		}
 		if (c.g16(g_seqAnimRes2 + 2) == 0x6B7 && c.g16(g_seqAnimRes2) == 0x1C22) {
-			placeAnim(c, {0x13E, 0x133}, 9, 0xCB53EF, 0);
+			placeAnim(c, {0x13E, 0x133}, 9, resource(1, 3325295), 0);
 			ax = (uint16_t)c.cpu.r[R_AX];
 			cx = (uint16_t)c.cpu.r[R_CX];
 			si = (uint16_t)c.cpu.r[R_SI];
@@ -19255,7 +19255,7 @@ L_8C45:
 	}
 	if (c.g16(g_seqAnimRes + 2) == 0x3C4 && c.g16(g_seqAnimRes) == 0xE6B1) {
 		c.callFar(24, 0x3D65, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(c.g8((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects + obj::NUM_FRAMES))); // SpriteSetFree
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(0x138).w(0x8AE3).w(0)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), resource(2, 482787), 0);
 		objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects), {0x128, 0x155}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
 		c.s8(g_dialogNpcFrames, 1);
 		c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_dialogNpcObj) * 0x377) + g_objects)).w(c.g8(g_dialogNpcFrames)).w(2)); // ObjectSetAnimMode8
@@ -19437,7 +19437,7 @@ L_9017:
 		di = (uint16_t)c.cpu.r[R_DI];
 	}
 	if (c.g16(g_seqAnimRes2 + 2) == 0x69E && c.g16(g_seqAnimRes2) == 0x3730) {
-		placeAnim(c, {0x152, 0x7E}, 9, 0xCA7F97, 0);
+		placeAnim(c, {0x152, 0x7E}, 9, resource(1, 3270935), 0);
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
 		di = (uint16_t)c.cpu.r[R_DI];
@@ -19450,7 +19450,7 @@ L_9017:
 		c.s8(g_seqPlaceAnimObj, 0);
 	}
 	if (c.g16(g_seqAnimRes + 2) == 0x691 && c.g16(g_seqAnimRes) == 0xD37D) {
-		placeAnim(c, {0xC5, 0x2A}, 9, 0xC98B82, 0);
+		placeAnim(c, {0xC5, 0x2A}, 9, resource(1, 3208450), 0);
 		cx = (uint16_t)c.cpu.r[R_CX];
 		si = (uint16_t)c.cpu.r[R_SI];
 		di = (uint16_t)c.cpu.r[R_DI];
@@ -19605,90 +19605,90 @@ void LoadMainHeroSprites(Ctx &c) {
 	uint16_t ax = 0, cx = 0, di = 0;
 	uint16_t es = c.cpu.s[S_ES].sel;
 	if (!c.argB(6)) {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x131).w(0x2D00).w(0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x131).w(0x6590).w(4)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x131).w(0xA04C).w(8)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x131).w(0xDAB7).w(0xC)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x132).w(0x16AB).w(0x10)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x132).w(0x24CE).w(0x11)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x132).w(0x6735).w(0x15)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x132).w(0xA801).w(0x19)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x132).w(0xE967).w(0x1D)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x133).w(0x2B5D).w(0x21)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x133).w(0x3D58).w(0x22)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x133).w(0x824F).w(0x26)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x133).w(0xC759).w(0x2A)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x134).w(0xCB1).w(0x2E)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x134).w(0x5283).w(0x32)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x134).w(0x64BF).w(0x33)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x134).w(0xA726).w(0x37)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x134).w(0xE7F2).w(0x3B)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x135).w(0x2958).w(0x3F)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x135).w(0x6B4E).w(0x43)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x135).w(0x7D49).w(0x44)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x135).w(0xB5D9).w(0x48)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x135).w(0xF095).w(0x4C)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x136).w(0x2B00).w(0x50)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x136).w(0x66F4).w(0x54)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x136).w(0x7517).w(0x55)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x136).w(0xB2D9).w(0x59)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x136).w(0xEC90).w(0x5D)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x137).w(0x282D).w(0x61)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x137).w(0x64B3).w(0x65)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x137).w(0x7654).w(0x66)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x137).w(0xBB99).w(0x6A)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x138).w(0x16C).w(0x6E)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x138).w(0x46D9).w(0x72)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x138).w(0x8AE3).w(0x76)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x138).w(0x9D58).w(0x77)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x138).w(0xDB1A).w(0x7B)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x139).w(0x14D1).w(0x7F)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x139).w(0x506E).w(0xFF83)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x139).w(0x8CF4).w(0xFF87)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 0), 0);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 14480), 4);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 29516), 8);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 44471), 0xC);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 59819), 0x10);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 63438), 0x11);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 80437), 0x15);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 97025), 0x19);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 113767), 0x1D);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 130653), 0x21);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 135256), 0x22);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 152911), 0x26);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 170585), 0x2A);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 188337), 0x2E);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 206211), 0x32);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 210879), 0x33);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 227878), 0x37);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 244466), 0x3B);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 261208), 0x3F);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 278094), 0x43);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 282697), 0x44);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 297177), 0x48);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 312213), 0x4C);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 327168), 0x50);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 342516), 0x54);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 346135), 0x55);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 361945), 0x59);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 376720), 0x5D);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 391981), 0x61);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 407475), 0x65);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 411988), 0x66);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 429721), 0x6A);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 447596), 0x6E);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 465369), 0x72);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 482787), 0x76);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 487512), 0x77);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 503322), 0x7B);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 518097), 0x7F);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 533358), 0xFF83);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 548852), 0xFF87);
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
 	} else {
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x139).w(0x9E95).w(0)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x139).w(0xD73D).w(4)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13A).w(0x1211).w(8)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13A).w(0x4C94).w(0xC)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13A).w(0x88A0).w(0x10)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13A).w(0x96C9).w(0x11)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13A).w(0xD92D).w(0x15)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13B).w(0x19F9).w(0x19)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13B).w(0x5B5F).w(0x1D)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13B).w(0x9D55).w(0x21)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13B).w(0xAF50).w(0x22)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13B).w(0xF447).w(0x26)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13C).w(0x3951).w(0x2A)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13C).w(0x7EA9).w(0x2E)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13C).w(0xC47B).w(0x32)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13C).w(0xD6AB).w(0x33)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13D).w(0x190F).w(0x37)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13D).w(0x59DB).w(0x3B)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13D).w(0x9B41).w(0x3F)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13D).w(0xDD37).w(0x43)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13D).w(0xEF32).w(0x44)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13E).w(0x27DA).w(0x48)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13E).w(0x62AE).w(0x4C)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13E).w(0x9D31).w(0x50)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13E).w(0xD93D).w(0x54)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13E).w(0xE766).w(0x55)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13F).w(0x2544).w(0x59)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13F).w(0x5F17).w(0x5D)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13F).w(0x9AD0).w(0x61)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13F).w(0xD772).w(0x65)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x137).w(0x7654).w(0x66)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x137).w(0xBB99).w(0x6A)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x138).w(0x16C).w(0x6E)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x138).w(0x46D9).w(0x72)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x138).w(0x8AE3).w(0x76)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x13F).w(0xE91A).w(0x77)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x140).w(0x26F8).w(0x7B)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x140).w(0x60CB).w(0x7F)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x140).w(0x9C84).w(0xFF83)); // SpriteSetLoad
-		c.callFar(24, 0x401D, Args().p(c.ds(0x2BCE)).w(0x140).w(0xD926).w(0xFF87)); // SpriteSetLoad
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 553365), 0);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 567869), 4);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 582929), 8);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 597908), 0xC);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 613280), 0x10);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 616905), 0x11);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 633901), 0x15);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 650489), 0x19);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 667231), 0x1D);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 684117), 0x21);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 688720), 0x22);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 706375), 0x26);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 724049), 0x2A);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 741801), 0x2E);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 759675), 0x32);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 764331), 0x33);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 781327), 0x37);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 797915), 0x3B);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 814657), 0x3F);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 831543), 0x43);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 836146), 0x44);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 850650), 0x48);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 865710), 0x4C);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 880689), 0x50);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 896061), 0x54);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 899686), 0x55);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 915524), 0x59);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 930327), 0x5D);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 945616), 0x61);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 961138), 0x65);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 411988), 0x66);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 429721), 0x6A);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 447596), 0x6E);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 465369), 0x72);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 482787), 0x76);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 965658), 0x77);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 981496), 0x7B);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 996299), 0x7F);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 1011588), 0xFF83);
+		spriteSetLoad(c, c.ds(0x2BCE), resource(2, 1027110), 0xFF87);
 		ax = (uint16_t)c.cpu.r[R_AX];
 		cx = (uint16_t)c.cpu.r[R_CX];
 		di = (uint16_t)c.cpu.r[R_DI];
