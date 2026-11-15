@@ -5,6 +5,7 @@
 // number is the one LoadRoom dispatches on.
 #include "flags.h"
 #include "globals.h"
+#include "items.h"
 #include "native.h"
 
 #include <initializer_list>
@@ -3743,7 +3744,7 @@ void Room25aObjects(Ctx &c) {
 		c.s8(g_flags + flag::ROOM23_NOTICE_SHOWS_LECTURE, 0);
 		c.callFar(22, 0x737B, Args().w(0xD2).w(0x153).w(0x66)); // SetHeroEntryWalk
 		c.callFar(19, 0x76DF, Args().w(0x63).w(0x7).w(0x1).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
-		c.callFar(22, 0x0849, Args().w(0x1F)); // InventoryRemove
+		c.callFar(22, 0x0849, Args().w(item::ADMISSION_TICKET)); // InventoryRemove
 		c.callFar(22, 0x0508, Args()); // HotspotsEnable
 		c.s8(g_flags + flag::LECTURE_TICKET_BOUGHT, 0);
 	}
@@ -3859,7 +3860,7 @@ void Room25bObjects(Ctx &c) {
 		c.s8(g_flags + flag::AT_GUILD_MEETING_ROOM25B, 1);
 		c.callFar(22, 0x737B, Args().w(0xD2).w(0x153).w(0x66)); // SetHeroEntryWalk
 		c.callFar(19, 0x76DF, Args().w(0x26).w(0x7).w(0x21).w(0x0).w(0x0).w(0x0).w(0x0)); // StartDialog
-		c.callFar(22, 0x0849, Args().w(0x2D)); // InventoryRemove
+		c.callFar(22, 0x0849, Args().w(item::ADMISSION_TICKET_2)); // InventoryRemove
 		c.callFar(22, 0x0508, Args()); // HotspotsEnable
 		c.s8(g_flags + flag::HAS_ENTRANCE_TICKET, 0);
 	}

@@ -78,8 +78,59 @@ def catalogue_names(text):
     # story flags by the names of tools/flags.txt
     import gen_flags
     fl = {off: name for off, name, _ in gen_flags.load()}
+    text = item_names(text)
     return re.sub(r'\bg_flags \+ (0x[0-9A-Fa-f]+|\d+)(?=[,)])',
                   lambda m: 'g_flags + flag::' + fl[int(m.group(1), 0)] if int(m.group(1), 0) in fl
+                  else m.group(0), text)
+
+
+
+# functions with item id arguments: (seg, off) -> indices of the .w() arguments
+# (in Args() order; negative from the end) that are item ids
+ITEM_ARGS = {(22, 0x081C): (-1,), (22, 0x0849): (-1,), (22, 0x08C5): (-2, -1),
+             (22, 0x720B): (-2, -1), (22, 0x72B4): (-2, -1), (19, 0x7503): (0,),
+             (22, 0x3BFC): (0,)}
+
+
+def item_names(text):
+    """constant item ids -> item:: names of tools/items.txt: the item arguments
+    of the inventory functions and comparisons with g_dlgChosenItem"""
+    import gen_items
+    it = {off: name for off, name, _ in gen_items.load() if off > 1}
+
+    def args(m):
+        idx = ITEM_ARGS.get((int(m.group(2)), int(m.group(3), 16)))
+        if idx is None:
+            return m.group(0)
+        body = m.group(4)
+        # top-level argument starts; only plain constants are rewritten
+        tops, depth = [], 0
+        for k, ch in enumerate(body):
+            if ch == '(':
+                if depth == 0 and body[k - 2:k] in ('.w', '.p'):
+                    tops.append(k + 1)
+                depth += 1
+            elif ch == ')':
+                depth -= 1
+        consts = []
+        for st in tops:
+            mm = re.match(r'(0x[0-9A-Fa-f]+|\d+)\)', body[st:])
+            consts.append((st, mm))
+        out = body
+        for j in sorted({(x if x >= 0 else len(consts) + x) for x in idx}, reverse=True):
+            if not 0 <= j < len(consts):
+                continue
+            st, mm = consts[j]
+            if body[st - 2] != 'w' or mm is None:
+                continue
+            v = int(mm.group(1), 0)
+            if v in it:
+                out = out[:st] + 'item::' + it[v] + out[st + len(mm.group(1)):]
+        return m.group(1) + out + m.group(5)
+    text = re.sub(r'(c\.call(?:Far|Regs)\((\d+), 0x([0-9A-F]+), (?:true, r, )?Args\(\))(.*?)(\); // )',
+                  args, text)
+    return re.sub(r'(g_dlgChosenItem\) [!=]= )(0x[0-9A-Fa-f]+|\d+)\b',
+                  lambda m: m.group(1) + 'item::' + it[int(m.group(2), 0)] if int(m.group(2), 0) in it
                   else m.group(0), text)
 
 
