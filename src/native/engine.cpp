@@ -1689,7 +1689,145 @@ void ShadeZoneAtObject(Ctx &c) {
 	c.cpu.set16(R_AX, ax);
 }
 
+// ---- object animation modes (see AnimateObjects) ----------------------------
+// Each leaves the registers the original does (the object's selector in ES,
+// the last argument in AX).
+
+// procedure ObjectSetAnimModeE(var obj)   (24:4C84)
+void ObjectSetAnimModeE(Ctx &c) {
+	Ptr o = c.argP(6);
+	c.wb(o, obj::LAYER, 0);
+	c.wb(o, obj::MODE, 0xE);
+	c.wb(o, obj::RUNNING, 1);
+}
+
+// procedure ObjectSetRandomAnim(var obj; frames, period: Byte;
+//   chance: Word)   (24:4C9F): mode 2, loop started at random
+void ObjectSetRandomAnim(Ctx &c) {
+	Ptr o = c.argP(12);
+	c.wb(o, obj::FRAME, 1);
+	c.wb(o, obj::MODE, 2);
+	c.wb(o, obj::NUM_FRAMES, c.argB(10));
+	c.ww(o, obj::PERIOD, c.argB(8));
+	c.ww(o, obj::CHANCE, c.argW(6));
+	c.wb(o, obj::RUNNING, 0);
+	c.cpu.set16(R_AX, c.argW(6));
+	c.cpu.loadSeg(S_ES, o.sel);
+}
+
+// procedure ObjectSetFrameSequence(f1..f10: Byte; var obj; period: Byte)
+//   (24:4CD5): mode 15, the frames f1..f10 in g_frameSequence
+void ObjectSetFrameSequence(Ctx &c) {
+	for (int k = 0; k < 10; k++)
+		c.s8((uint16_t)(g_frameSequence + k), c.argB(30 - 2 * k));
+	Ptr o = c.argP(8);
+	c.wb(o, obj::MODE, 0xF);
+	c.ww(o, obj::PERIOD, c.argB(6));
+	c.wb(o, obj::FRAME, 1);
+	c.wb(o, obj::SEQ_POS, 1);
+	c.wb(o, obj::RUNNING, 0);
+}
+
+// procedure ObjectSetLoopAnim(var obj; frames, period: Byte)   (24:4D3D):
+// mode 1, running
+void ObjectSetLoopAnim(Ctx &c) {
+	Ptr o = c.argP(10);
+	c.wb(o, obj::FRAME, 1);
+	c.wb(o, obj::MODE, 1);
+	c.wb(o, obj::NUM_FRAMES, c.argB(8));
+	c.ww(o, obj::PERIOD, c.argB(6));
+	c.wb(o, obj::RUNNING, 1);
+	c.cpu.set16(R_AX, c.argB(6));
+	c.cpu.set16(R_DI, o.off);
+	c.cpu.loadSeg(S_ES, o.sel);
+}
+
+// procedure ObjectSetAnimMode8(var obj; frames, period: Byte)   (24:4D6B):
+// random frames, running
+void ObjectSetAnimMode8(Ctx &c) {
+	Ptr o = c.argP(10);
+	c.wb(o, obj::FRAME, 1);
+	c.wb(o, obj::MODE, 8);
+	c.wb(o, obj::NUM_FRAMES, c.argB(8));
+	c.ww(o, obj::PERIOD, c.argB(6));
+	c.wb(o, obj::RUNNING, 1);
+	c.wb(o, obj::FRAME, 1);
+	c.cpu.set16(R_AX, c.argB(6));
+	c.cpu.loadSeg(S_ES, o.sel);
+}
+
+// procedure ObjectSetAnimMode5(var obj; frames, period: Byte)   (24:4D9F):
+// play forward once from frame 1 (not running yet)
+void ObjectSetAnimMode5(Ctx &c) {
+	Ptr o = c.argP(10);
+	c.wb(o, obj::MODE, 5);
+	c.wb(o, obj::NUM_FRAMES, c.argB(8));
+	c.ww(o, obj::PERIOD, c.argB(6));
+	c.wb(o, obj::FRAME, 1);
+	c.wb(o, obj::RUNNING, 0);
+	c.cpu.loadSeg(S_ES, o.sel);
+}
+
+// procedure ObjectSetAnimModeA(var obj; frames, period: Byte)   (24:4DCD):
+// play backward once from the last frame (not running yet)
+void ObjectSetAnimModeA(Ctx &c) {
+	Ptr o = c.argP(10);
+	c.wb(o, obj::MODE, 0xA);
+	c.wb(o, obj::NUM_FRAMES, c.argB(8));
+	c.ww(o, obj::PERIOD, c.argB(6));
+	c.wb(o, obj::FRAME, c.argB(8));
+	c.wb(o, obj::RUNNING, 0);
+	c.cpu.loadSeg(S_ES, o.sel);
+}
+
+// procedure ObjectSetRandomSequence(n: Byte; chance: Word; s1..s80: Byte;
+//   var obj; period: Byte)   (24:4DFD): mode 17, the frame sequence
+// s1..s80 in g_randomSeqs[n], started at random
+void ObjectSetRandomSequence(Ctx &c) {
+	uint8_t n = c.argB(174);
+	uint16_t table = (uint16_t)(g_randomSeqs - 0x50 + n * 0x50); // element k at table + k
+	for (int k = 1; k <= 80; k++)
+		c.s8((uint16_t)(table + k), c.argB(172 - 2 * k));
+	Ptr o = c.argP(8);
+	c.wb(o, obj::MODE, 0x11);
+	c.ww(o, obj::CHANCE, c.argW(172));
+	c.ww(o, obj::PERIOD, c.argB(6));
+	c.wb(o, obj::FRAME, 1);
+	c.wb(o, obj::SEQ_POS, 1);
+	c.wb(o, obj::RUNNING, 0);
+	c.wb(o, obj::SEQ_TABLE, n);
+	c.cpu.set16(R_AX, n);
+	c.cpu.loadSeg(S_ES, o.sel);
+}
+
+// function MinNonZero(a, b: Longint): Longint   (24:0070, near)
+// the smaller of a and b (b if equal) ignoring a zero one
+void MinNonZero(Ctx &c) {
+	int32_t a = (int32_t)c.argD(8), b = (int32_t)c.argD(4);
+	int32_t v = 0;
+	if (a == 0 || b == 0) {
+		if (a == 0)
+			v = b;
+		if (b == 0)
+			v = a;
+	} else {
+		v = a >= b ? b : a;
+	}
+	c.cpu.set16(R_AX, (uint16_t)v);
+	c.cpu.set16(R_DX, (uint16_t)((uint32_t)v >> 16));
+	c.retD((uint32_t)v);
+}
+
 Register reg({
+	{"MinNonZero", 24, 0x0070, 8, NEAR | RET_DXAX, MinNonZero},
+	{"ObjectSetAnimModeE", 24, 0x4C84, 4, FAR, ObjectSetAnimModeE},
+	{"ObjectSetRandomAnim", 24, 0x4C9F, 10, FAR, ObjectSetRandomAnim},
+	{"ObjectSetFrameSequence", 24, 0x4CD5, 26, FAR, ObjectSetFrameSequence},
+	{"ObjectSetLoopAnim", 24, 0x4D3D, 8, FAR, ObjectSetLoopAnim},
+	{"ObjectSetAnimMode8", 24, 0x4D6B, 8, FAR, ObjectSetAnimMode8},
+	{"ObjectSetAnimMode5", 24, 0x4D9F, 8, FAR, ObjectSetAnimMode5},
+	{"ObjectSetAnimModeA", 24, 0x4DCD, 8, FAR, ObjectSetAnimModeA},
+	{"ObjectSetRandomSequence", 24, 0x4DFD, 170, FAR, ObjectSetRandomSequence},
 	{"SelectShadeTable", 24, 0x552F, 2, FAR, SelectShadeTable},
 	{"ShadeZoneAtObject", 24, 0x5438, 6, FAR | RET_AL, ShadeZoneAtObject},
 	{"PlaceAnimObject", 22, 0x70E4, 0xE, FAR, PlaceAnimObject},
