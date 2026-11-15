@@ -4,7 +4,7 @@
 //   word  [0x306 + slot*2]          read position in the current buffer
 //   byte  [0x30D + slot]            buffer index + 1 after the last frame
 //   byte  [0x311 + slot]            current buffer index (1-based)
-//   ptr   [0x1C4 + slot*0x50 + i*4] buffer i of the slot (i = 1..20)
+//   ptr   g_animBuffers[slot, i]           buffer i of the slot (i = 1..20)
 //   word  [0x316]                   frame counter
 #include "globals.h"
 #include "native.h"
@@ -30,7 +30,7 @@ void AnimDecodeFrame(Ctx &c) {
 	c.s16(g_frameCount, (uint16_t)(c.g16(g_frameCount) + frames));
 	uint16_t pos = c.g16((uint16_t)(g_animPos + slot * 2));
 	uint8_t buf = c.g8((uint16_t)(g_animBuf + slot));
-	auto bufferPtr = [&](int i) { return c.gp((uint16_t)(g_animBuffers + slot * 0x50 + i * 4)); };
+	auto bufferPtr = [&](int i) { return c.gp((uint16_t)(g_animBuffers - 0x54 + slot * 0x50 + i * 4)); };
 	// the original copies the buffer table at entry
 	Ptr table[21];
 	table[0] = bufferPtr(buf);
