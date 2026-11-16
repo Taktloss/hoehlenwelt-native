@@ -723,6 +723,98 @@ void DialogSpeakNpc(Ctx &c) {
 	c.cpu.loadSeg(S_ES, c.m.segSel[26]);
 }
 
+// procedure DialogLoadTalkSprites   (19:9C38)
+// Before a dialogue: a new object for the dialogue's talk animation (by
+// g_dialogMode: at a fixed place, or the hero's talk sprites for his scale
+// at his position; the hero hidden, except in mode 0x13), and every other
+// participant (2..5) gets its talk sprites (actor slot 1), its object saved
+// in object slot 15 + participant first.
+// Exit: AX from the last ObjectSetPos (5 if participant 5 has no object),
+// ES = DS.
+struct TalkSprites {
+	uint8_t mode;
+	uint8_t scale;     // hero talk sprites: the scale pair (1: 1/2, 3: 3/4, ...); 0: fixed place
+	uint32_t sprites;
+	uint8_t frames;
+	uint16_t x = 0, y = 0; // the fixed place
+};
+// clang-format off
+const TalkSprites kTalkSprites[] = {
+	{0x14, 0, resource(1, 1965981), 1, 0x1ED, 0x9E},
+	{0x06, 0, resource(1, 221232), 4, 0x83, 0xAB},
+	{0x13, 0, resource(1, 2271659), 1, 0x111, 0x152},
+	{0x0A, 0, resource(1, 949954), 3, 0xA6, 0xA2},
+	{0x0C, 0, resource(1, 428952), 5, 0x12F, 0x32},
+	{0x12, 0, resource(1, 3377587), 4, 0xE9, 0x85},
+	{0x01, 1, resource(1, 1744648), 4}, {0x01, 3, resource(1, 1726478), 4},
+	{0x02, 1, resource(1, 2281125), 4}, {0x02, 3, resource(1, 1735563), 4},
+	{0x02, 7, resource(1, 2117302), 2}, {0x02, 5, resource(1, 2295589), 4},
+	{0x07, 1, resource(2, 407475), 1}, {0x07, 3, resource(7, 257040), 1}, {0x07, 7, resource(7, 614872), 1},
+	{0x0B, 1, resource(2, 548852), 1}, {0x0B, 3, resource(7, 345781), 1},
+	{0x0B, 5, resource(7, 543487), 1}, {0x0B, 7, resource(1, 2118601), 1},
+	{0x03, 1, resource(2, 482787), 1}, {0x03, 3, resource(7, 304169), 1},
+	{0x11, 1, resource(1, 1368694), 3}, {0x11, 3, resource(1, 1382495), 3},
+	{0x10, 1, resource(1, 1354893), 3},
+};
+// clang-format on
+constexpr uint32_t HERO_TALK_ORIGIN = 0x1451F;
+
+void DialogLoadTalkSprites(Ctx &c) {
+	uint8_t mode = c.g8(g_dialogMode);
+	c.s8(g_hero + obj::LAYER, mode == 0x13 ? 3 : 0xFF);
+	c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) + 1));
+	c.s8(g_textFirstObj, (uint8_t)(c.g8(g_textFirstObj) + 1));
+	c.s8(g_dialogNpcObj, c.g8(g_numObjects));
+	c.s8(g_dialogNpcFrames, 0);
+	Ptr npc = gameObject(c, c.g8(g_dialogNpcObj));
+	uint8_t pair = (uint8_t)((c.g8(g_heroScale) - 1) | 1); // 1, 2 -> 1; 3, 4 -> 3; ...
+	for (const TalkSprites &t : kTalkSprites) {
+		if (t.mode != mode || (t.scale && (c.g8(g_heroScale) < 1 || t.scale != pair)))
+			continue;
+		spriteSetLoad(c, npc, t.sprites, 0);
+		if (t.scale)
+			objectInit(c, npc, {c.g16(g_heroX), c.g16(g_heroY)}, HERO_TALK_ORIGIN, 1, c.g8(g_heroDepth), 4, 1, 0);
+		else
+			objectInit(c, npc, {t.x, t.y}, 0, 1, 9, 4, 1, 1);
+		c.s8(g_dialogNpcFrames, t.frames);
+		break;
+	}
+	if (c.g8(g_dialogNpcFrames)) {
+		c.callFar(24, 0x4D6B, Args().p(npc).w(c.g8(g_dialogNpcFrames)).w(2)); // ObjectSetAnimMode8
+		c.wb(npc, obj::RUNNING, 0);
+		c.wb(npc, obj::LAYER, 3);
+	}
+
+	uint16_t ax = 0;
+	for (int i = 2; i <= 5; i++) {
+		Ptr a = c.ds((uint16_t)(g_dlgActors + (i - 1) * 0x72));
+		ax = (uint16_t)i;
+		if (!c.rb(a, actor::OBJ))
+			continue;
+		auto o = [&]() { return gameObject(c, c.rb(a, actor::OBJ)); };
+		Ptr talk = a + actor::ANIMS + actor::ANIM_SIZE; // slot 1: sprites, res2, res3
+		c.callFar(25, 0x0C88, Args().p(o()).p(c.ds(g_tempObj)).w(obj::SIZE));         // SYS_Move
+		c.callFar(25, 0x0C88, Args().p(o()).p(gameObject(c, 15 + i)).w(obj::SIZE));   // SYS_Move
+		c.callFar(24, 0x3D65, Args().p(o()).w(c.rb(o(), obj::NUM_FRAMES)));           // SpriteSetFree
+		c.callFar(24, 0x401D, Args().p(o()).d(c.rd(talk)).w(0));                     // SpriteSetLoad
+		c.s8(g_dialogNpcFrames, c.rb(o(), obj::NUM_FRAMES));
+		for (int k = 1; k <= 2; k++)
+			if (c.rd(talk, 4 * k)) {
+				c.callFar(24, 0x401D, Args().p(o()).d(c.rd(talk, 4 * k)).w(c.g8(g_dialogNpcFrames))); // SpriteSetLoad
+				c.s8(g_dialogNpcFrames, (uint8_t)(c.g8(g_dialogNpcFrames) + c.rb(o(), obj::NUM_FRAMES)));
+			}
+		c.wb(o(), obj::NUM_FRAMES, c.g8(g_dialogNpcFrames));
+		c.wb(o(), obj::FRAME, 1);
+		c.callFar(24, 0x4D6B, Args().p(o()).w(c.g8(g_dialogNpcFrames)).w(2)); // ObjectSetAnimMode8
+		c.wb(o(), obj::RUNNING, 0);
+		ax = (uint16_t)c.callFar(24, 0x3DAB, Args().p(o()).w(c.g16(g_tempObj + obj::X)).w(c.g16(g_tempObj + obj::Y))); // ObjectSetPos
+	}
+	if (c.g8(g_dialogId) == dlg::DOLMONAR_LECTURE_QUESTIONS)
+		c.s8(g_objects + 9 * obj::SIZE + obj::LAYER, 0xFF);
+	c.cpu.set16(R_AX, ax);
+	c.cpu.loadSeg(S_ES, c.m.segSel[26]);
+}
+
 Register reg({
 	{"DialogActorSetup", 19, 0x5D0C, 6, FAR, DialogActorSetup},
 	{"DialogAfterHeroLine", 19, 0x8579, 4, NEAR, DialogAfterHeroLine},
@@ -736,6 +828,7 @@ Register reg({
 	{"DialogShadeOptionPanel", 19, 0x9601, 2, NEAR, DialogShadeOptionPanel},
 	{"DialogSpeakHero", 19, 0x864B, 8, NEAR, DialogSpeakHero},
 	{"DialogSpeakNpc", 19, 0x8BC3, 8, NEAR, DialogSpeakNpc},
+	{"DialogLoadTalkSprites", 19, 0x9C38, 2, NEAR, DialogLoadTalkSprites},
 });
 
 } // namespace
