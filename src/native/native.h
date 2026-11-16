@@ -102,14 +102,19 @@ public:
 
 	// ---- arguments, addressed like the original after "push bp; mov bp,sp":
 	// the first word above the return address is [bp+4] (near) or [bp+6] (far)
-	uint16_t argW(int bp) const { return m.read16(frame_ + (uint16_t)(bp - 2)); }
+	// [bp + off] wraps within SS as in the original: a frame bigger than 32K
+	// (DialogRun's) reaches its deepest locals as [bp + positive offset]
+	uint32_t argAddr(int bp) const {
+		return cpu.s[S_SS].base + (uint16_t)(frame_ - cpu.s[S_SS].base + bp - 2);
+	}
+	uint16_t argW(int bp) const { return m.read16(argAddr(bp)); }
 	int16_t argI(int bp) const { return (int16_t)argW(bp); }
 	uint8_t argB(int bp) const { return (uint8_t)argW(bp); }
 	uint32_t argD(int bp) const { return argW(bp) | ((uint32_t)argW(bp + 2) << 16); }
 	Ptr argP(int bp) const { return {argW(bp), argW(bp + 2)}; }
 	// some originals modify their (by-value) arguments on the stack
-	void setArgW(int bp, uint16_t v) { m.write16(frame_ + (uint16_t)(bp - 2), v); }
-	void setArgB(int bp, uint8_t v) { m.write8(frame_ + (uint16_t)(bp - 2), v); }
+	void setArgW(int bp, uint16_t v) { m.write16(argAddr(bp), v); }
+	void setArgB(int bp, uint8_t v) { m.write8(argAddr(bp), v); }
 
 	// ---- guest memory (offsets wrap at 64 KB like the original)
 	uint32_t lin(Ptr p) const { return m.selBase(p.sel) + p.off; }

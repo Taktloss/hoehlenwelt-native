@@ -1,22 +1,42 @@
 #!/bin/sh
 # Full check of hand rewrites: every tests/*.txt three times through
-# tools/bisect_run.sh (VERIFY=all MAX=50, plain, VERIFY=the new functions
-# MAX=1000), then tests/regress.sh. Prints calls/verified per function.
+# tools/bisect_run.sh (VERIFY=all MAX=50 = the regress check, plain, and
+# VERIFY=the new functions MAX=1000). The scenarios run in parallel (JOBS,
+# default: number of CPUs); prints calls/verified per function.
 #   tools/fullver.sh FN1,FN2,...     (TMPDIR: where the runs go)
-# Run only one at a time and do not rebuild meanwhile.
+# Do not rebuild build/hwsaga while it runs.
 cd "$(dirname "$0")/.." || exit 1
 B=${TMPDIR:-/tmp}
 FNS=$1
-rm -rf "$B"/hwsaga-bisect.*
-for t in tests/*.txt; do
-	a=$(tools/bisect_run.sh "$t" all HWSAGA_VERIFY=all HWSAGA_VERIFY_MAX=50 2>&1)
-	ma=$(grep -c "mismatches [1-9]" "$(echo "$a" | tail -1 | cut -d' ' -f2)")
-	b=$(tools/bisect_run.sh "$t" all 2>&1 | tail -2 | head -1)
-	c=$(tools/bisect_run.sh "$t" all HWSAGA_VERIFY="$FNS" HWSAGA_VERIFY_MAX=1000 2>&1)
-	lc=$(echo "$c" | tail -1 | cut -d' ' -f2)
+export FNS B
+if [ "${2:-}" = "--one" ]; then # one scenario (called through xargs)
+	t=$3
+	run() { # VAR=VALUE...: result line, log path
+		o=$(tools/bisect_run.sh "$t" all "$@" 2>&1)
+		log=$(echo "$o" | tail -1 | cut -d' ' -f2)
+		echo "$o" | tail -2 | head -1
+		echo "$log"
+	}
+	a=$(run HWSAGA_VERIFY=all HWSAGA_VERIFY_MAX=50)
+	b=$(run X=1)
+	c=$(run HWSAGA_VERIFY="$FNS" HWSAGA_VERIFY_MAX=1000)
+	la=$(echo "$a" | tail -1)
+	lc=$(echo "$c" | tail -1)
+	ma=$(grep -c "mismatches [1-9]" "$la")
 	mc=$(grep -c "mismatches [1-9]" "$lc")
 	calls=$(grep -E "^\[hw\]   ($(echo "$FNS" | tr ',' '|')) " "$lc" | awk '{printf "%s:%s/%s ", $2, $4, $6}')
-	echo "$t: $(echo "$a" | tail -2 | head -1) / $b / $(echo "$c" | tail -2 | head -1)  mism $ma $mc  $calls"
-	rm -rf "$B"/hwsaga-bisect.*
-done
-tests/regress.sh build/hwsaga ../HW.CUE 2>&1 | tail -1
+	echo "$t: $(echo "$a" | head -1) / $(echo "$b" | head -1) / $(echo "$c" | head -1)  mism $ma $mc  $calls"
+	for l in "$la" "$(echo "$b" | tail -1)" "$lc"; do
+		rm -rf "$(dirname "$l")"
+	done
+	exit 0
+fi
+# the reference runs first (bisect_run.sh makes them once per scenario)
+ls tests/*.txt | xargs -P "${JOBS:-$(nproc)}" -I{} "$0" "$FNS" --one {} >"$B/fullver.$$" 2>&1
+sort "$B/fullver.$$"
+if grep -v "same / same / same  mism 0 0" "$B/fullver.$$" >/dev/null; then
+	echo FAILED
+else
+	echo OK
+fi
+rm -f "$B/fullver.$$"
