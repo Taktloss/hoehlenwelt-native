@@ -137,9 +137,10 @@ struct DialogLayout {
 	uint16_t line;               // byte: the line to speak next, 0xFF: done
 	uint16_t speaker;            // byte: the dialog actor that speaks (0: none)
 	uint16_t event;              // byte: the line's "#NN" (DialogEvents1/2/3)
+	uint16_t anim;               // byte: the NPC line's talk animation ("#N")
 };
-constexpr DialogLayout HW003 = {0xFE, 0x214A, 0x274, 0x73A2, 0x214F, 0x214C, 0x214D};
-// HW010: {0x116, 0x2E04, 0x15C, 0x9EF2, 0x2E09, 0x2E06, 0x2E07}; its copies
+constexpr DialogLayout HW003 = {0xFE, 0x214A, 0x274, 0x73A2, 0x214F, 0x214C, 0x214D, 0x214B};
+// HW010: {0x116, 0x2E04, 0x15C, 0x9EF2, 0x2E09, 0x2E06, 0x2E07, ?}; its copies
 // (19:B20A, 19:B25E, 19:B0CF DialogStripMarkers) stay generated until a
 // scenario reaches an HW010 dialog
 
@@ -564,6 +565,164 @@ void DialogShadeOptionPanel(Ctx &c) {
 	c.cpu.loadSeg(S_ES, cursorShow(c, (uint16_t)c.cpu.r[R_SI], (uint16_t)c.cpu.r[R_DI], bg.sel));
 }
 
+// ---- speaking a line: the text objects of the say lines are the last
+// objects, line i (1..g_sayLines) is object numObjects - (sayLines - i)
+Ptr sayLineObj(Ctx &c, int i) { return gameObject(c, c.g8(g_numObjects) - (c.g8(g_sayLines) - i)); }
+
+// Renders the hero's or NPC's lines starting at *line while the next one
+// starts with '+' (up to `last`); then *line = 0xFF when the dialogue
+// part ends (past `last`, or the next line starts with '~'). Returns the
+// text length of every screen line (lens[1..]).
+struct SpeakLines {
+	Ptr speaker;   // the object the text is placed at
+	uint8_t colour;
+	uint16_t base; // offset of the record's line 0 from the parent's BP
+	int last;      // the record's last line
+};
+void speakLines(Ctx &c, const SpeakLines &s, Ptr buf, uint16_t *lens) {
+	Ptr line = c.argP(6);
+	auto src = [&]() { return parentVar(c, (uint16_t)(s.base + c.rb(line) * LINE_SIZE)); };
+	int i = 1;
+	for (;;) {
+		Args parse = Args().p(buf).p(src()).w(c.argW(4)); // DialogParseLine(src) into buf
+		c.callNear(19, 0x843E, parse);
+		c.callFar(22, 0x52C2, Args().w(i).p(s.speaker).p(buf).w(s.colour)); // RenderTextLine
+		c.callNear(19, 0x843E, parse);
+		lens[i] = c.rb(buf);
+		c.wb(line, 0, (uint8_t)(c.rb(line) + 1));
+		if (c.rb(line) > s.last || c.rb(src(), 1) != '+')
+			break;
+		i++;
+	}
+}
+void endSpeakLines(Ctx &c, const SpeakLines &s) {
+	Ptr line = c.argP(6);
+	if (c.rb(line) > s.last || c.rb(parentVar(c, (uint16_t)(s.base + c.rb(line) * LINE_SIZE)), 1) == '~')
+		c.wb(line, 0, 0xFF);
+}
+
+// text cut at the screen edge (RenderTextLine): flush left, or flush right
+// by its length
+void clipSayLines(Ctx &c, const uint16_t *lens) {
+	int n = c.g8(g_sayLines);
+	if (c.g8(g_clippedLeft))
+		for (int i = 1; i <= n; i++)
+			c.ww(sayLineObj(c, i), obj::X, 0);
+	if (c.g8(g_clippedRight))
+		for (int i = 1; i <= n; i++) {
+			Ptr o = sayLineObj(c, i);
+			uint16_t w = (uint16_t)(c.rw(o, obj::WIDTH) - (uint16_t)((lens[i] - 1) << 1));
+			c.ww(o, obj::X, (uint16_t)(0x27F - w));
+		}
+}
+
+// the object at (X, Y): POS and frame 1 (the text bitmap's screen position)
+// Exit as the original: AX = the position's low word, CX from SYS_LongMul.
+uint16_t placeSayLine(Ctx &c, Ptr o) {
+	int32_t pos = (int32_t)(int16_t)c.rw(o, obj::Y) * 640 + (int16_t)c.rw(o, obj::X);
+	c.wd(o, obj::POS, (uint32_t)pos);
+	c.wd(o, obj::FRAMES, (uint32_t)pos);
+	return (uint16_t)pos;
+}
+
+// procedure DialogSpeakHero(option: Byte; var line: Byte)   (19:864B)
+// The hero says the option's line(s) (lines 1..4), the text above the hero:
+// 0xA4 above his feet, 15 pixels per line, lower for the smaller scales.
+// Exit: AX = the first line's position (low word), CX = 0x280, ES = DS.
+void DialogSpeakHero(Ctx &c) {
+	Ptr buf = c.ss((uint16_t)(c.frame(0x10C).off - 0x10C));
+	c.s8(g_sayLines, 1);
+	c.s8(g_clippedRight, 0);
+	c.s8(g_clippedLeft, 0);
+	SpeakLines s{c.ds(g_hero), 0x3F, (uint16_t)(c.argB(10) * HW003.heroSize + 0x2014), 4};
+	uint16_t lens[6] = {};
+	speakLines(c, s, buf, lens);
+	c.wb(gameObject(c, c.g8(g_dialogNpcObj)), obj::RUNNING, 1);
+	endSpeakLines(c, s);
+	clipSayLines(c, lens);
+	int n = c.g8(g_sayLines);
+	uint16_t ax = (uint16_t)n;
+	uint8_t scale = c.g8(g_heroScale);
+	uint16_t drop = scale == 3 || scale == 4 ? 0x1E : scale == 5 || scale == 6 ? 0x3C : scale == 7 || scale == 8 ? 0x5A : 0;
+	for (int i = n; i >= 1; i--) {
+		Ptr o = sayLineObj(c, i);
+		c.ww(o, obj::Y, (uint16_t)(c.g16(g_heroY) - 0xA4 - (n - i) * 0xF + drop));
+		ax = placeSayLine(c, o);
+	}
+	c.cpu.set16(R_AX, ax);
+	if (n >= 1)
+		c.cpu.set16(R_CX, 0x280);
+	c.cpu.loadSeg(S_ES, c.m.segSel[26]);
+}
+
+// procedure DialogSpeakNpc(node: Byte; var line: Byte)   (19:8BC3)
+// The NPC says the node's line(s) (lines 1..10). Markers: "=N" first: the
+// speaker is participant N + 1 (the previous one stops talking; without it
+// participant 2, or the one before); then "#N": its talk animation N
+// (DialogNpcSetTalkAnim). The text is 40 pixels above the speaker (in the
+// dragon flight 15 below), 15 pixels per line.
+// Exit: AX = the last line's position (low word), CX = 0x280, ES = DS.
+void DialogSpeakNpc(Ctx &c) {
+	uint16_t bp = c.frame(0x11A).off;
+	Ptr buf = c.ss(bp - 0x11A), code = c.ss(bp - 4);
+	c.s8(g_sayLines, 1);
+	uint16_t base = (uint16_t)(c.argB(10) * HW003.npcSize + 0x70F8);
+	Ptr spk = parentVar(c, HW003.speaker), anim = parentVar(c, HW003.anim);
+	auto lineStr = [&]() { return parentVar(c, (uint16_t)(base + c.rb(c.argP(6)) * LINE_SIZE)); };
+	auto actorObj = [&]() { return gameObject(c, c.g8((uint16_t)(g_dlgActors + (c.rb(spk) - 1) * 0x72 + actor::OBJ))); };
+	auto digit = [&](uint16_t at) { // Val(Copy(line, at, 1))
+		sysCopy(c, buf, lineStr(), at, 1);
+		return (uint8_t)c.callFar(25, 0x1BB7, Args().p(buf).p(code)); // SYS_Val
+	};
+	bool newSpeaker = c.rb(lineStr(), 1) == '=';
+	if (newSpeaker) {
+		if (c.rb(spk)) {
+			Ptr o = actorObj();
+			c.wb(o, obj::RUNNING, 0);
+			c.wb(o, obj::FRAME, 1);
+			c.wb(o, obj::CHANGED, 1);
+		}
+		c.wb(spk, 0, (uint8_t)(digit(2) + 1));
+	} else if (!c.rb(spk)) {
+		c.wb(spk, 0, 2);
+	}
+	c.wb(anim, 0, 0);
+	if (c.rb(lineStr(), newSpeaker ? 3 : 1) == '#')
+		c.wb(anim, 0, digit(newSpeaker ? 5 : 3));
+	if (c.rb(anim))
+		c.callNear(19, 0x8995, Args().w(c.rb(anim)).w(c.rb(spk)).w(c.argW(4))); // DialogNpcSetTalkAnim
+	c.s8(g_clippedRight, 0);
+	c.s8(g_clippedLeft, 0);
+
+	Ptr a = c.ds((uint16_t)(g_dlgActors + (c.rb(spk) - 1) * 0x72));
+	SpeakLines s{actorObj(), c.rb(a, actor::COLOUR), base, 10};
+	uint16_t lens[12] = {};
+	speakLines(c, s, buf, lens);
+	c.wb(actorObj(), obj::RUNNING, 1);
+	endSpeakLines(c, s);
+	clipSayLines(c, lens);
+	int n = c.g8(g_sayLines);
+	uint16_t ax = (uint16_t)n;
+	for (int i = 1; i <= n; i++) {
+		Ptr o = sayLineObj(c, i);
+		uint16_t y;
+		if (i != 1)
+			y = (uint16_t)(c.rw(sayLineObj(c, 1), obj::Y) + (i - 1) * 0xF);
+		else {
+			uint16_t sy = c.rw(actorObj(), obj::Y);
+			y = c.g8(g_room) != room::R09_DRAGON_FLIGHT ? (uint16_t)(sy - 0x28 - (n - 1) * 0xF) : (uint16_t)(sy + 0xF);
+			if ((int16_t)y < 0)
+				y = 0;
+		}
+		c.ww(o, obj::Y, y);
+		ax = placeSayLine(c, o);
+	}
+	c.cpu.set16(R_AX, ax);
+	if (n >= 1)
+		c.cpu.set16(R_CX, 0x280);
+	c.cpu.loadSeg(S_ES, c.m.segSel[26]);
+}
+
 Register reg({
 	{"DialogActorSetup", 19, 0x5D0C, 6, FAR, DialogActorSetup},
 	{"DialogAfterHeroLine", 19, 0x8579, 4, NEAR, DialogAfterHeroLine},
@@ -575,6 +734,8 @@ Register reg({
 	{"DialogOptionsSetup", 19, 0x9371, 2, NEAR, DialogOptionsSetup},
 	{"DialogOptionHighlight", 19, 0x9520, 12, NEAR, DialogOptionHighlight},
 	{"DialogShadeOptionPanel", 19, 0x9601, 2, NEAR, DialogShadeOptionPanel},
+	{"DialogSpeakHero", 19, 0x864B, 8, NEAR, DialogSpeakHero},
+	{"DialogSpeakNpc", 19, 0x8BC3, 8, NEAR, DialogSpeakNpc},
 });
 
 } // namespace
