@@ -1,0 +1,3 @@
+# Decompiled callees that hand-written code enters with DS other than DGROUP
+# (tools/decomp_all.py translates them with --any-ds). "SEG:OFF  caller"
+22:2D91  MakeSaveThumbnail (gfx.cpp, DS:SI = a back band)

@@ -135,6 +135,12 @@ def main():
                 body.append(line)
         bodies.append((addr, name, size, '\n'.join(body).rstrip() + '\n'))
         regs.append((addr, '\t' + reg))
+    # hand-written callers that enter a decompiled callee with another DS
+    # (tools/decomp_anyds.txt: "SEG:OFF  caller")
+    for line in open(os.path.join(root, 'tools', 'decomp_anyds.txt')):
+        f = line.split('#')[0].split()
+        if f:
+            dscalls.setdefault(f[0], []).append(' '.join(f[1:]) or 'hand-written code')
     # a callee that runs with another DS than DGROUP cannot be a decompiled
     # procedure (they assume DGROUP at entry): leave it original
     done = registered_elsewhere()

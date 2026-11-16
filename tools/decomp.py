@@ -3708,6 +3708,10 @@ class Emitter:
                 if isinstance(nx, tuple) and nx[3] == 'break;' and nx[1] == ind + '\t':
                     res[k] = ind + 'while (%s) {' % self.R.cond(negate(nx[2]), top=True)
                     del res[k + 1]
+                    if isinstance(res[k + 1], str) and res[k + 1] == ind + '}':
+                        # an empty loop (a condition over several blocks):
+                        # busy-wait on memory an interrupt handler changes
+                        res.insert(k + 1, ind + '\tc.poll();')
                     continue
                 if end - k >= 3 and isinstance(res[end - 2], tuple) and res[end - 2][3] == 'continue;' \
                         and res[end - 2][1] == ind + '\t' and res[end - 1] == ind + '\tbreak;' \
