@@ -1,0 +1,18 @@
+# Mullooh ride: in room 32 (desert ruin), climbing onto the Mullooh starts
+# MapScreen's ride mode, which travels to the desert temple by itself
+# (MapAutoTravel; MapPlaceRoomMarker and MapPlaceStoryAnims set up the map).
+# FIRST_MULLOOH_RIDE_DONE is set: no chapter screen. Verifier only (the room
+# entry timing differs with native code).
+3000 key 1
+6000 key 1
+9000 key 1
+11000 poke 26 0xFC0C 0x32
+11000 poke 26 0xFBD9 1
+11000 poke 26 0x25CB 1
+18000 shot tr1
+19000 action 0x21 0x15
+32000 shot tm1
+35000 shot tm2
+40000 shot tr2
+60000 shot tr3
+62000 quit
