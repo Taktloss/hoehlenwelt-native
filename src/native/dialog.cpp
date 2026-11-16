@@ -1,5 +1,6 @@
 // The dialog participants (g_dlgActors): DialogActorSetup's table.
 #include "calls.h"
+#include "game.h"
 #include "globals.h"
 #include "native.h"
 
@@ -123,8 +124,89 @@ void DialogActorSetup(Ctx &c) {
 	c.cpu.loadSeg(S_ES, rec.sel);
 }
 
+// ---- the two copies of the dialog engine in segment 19 (dialogs of
+// HW003 and HW010) differ only in the layout of DialogRun's frame, which
+// their nested procedures reach through the parent's BP. Offsets are from
+// that BP (16-bit, the frames are bigger than 32K).
+struct DialogLayout {
+	uint16_t heroSize, heroNext; // hero option records: the NPC node after it
+	uint16_t npcSize, npcOptions; // NPC node records: the four hero options
+	uint16_t line;               // byte: the line to speak next, 0xFF: done
+	uint16_t speaker;            // byte: the dialog actor that speaks (0: none)
+};
+constexpr DialogLayout HW003 = {0xFE, 0x214A, 0x274, 0x73A2, 0x214F, 0x214C};
+// HW010: {0x116, 0x2E04, 0x15C, 0x9EF2, 0x2E09, 0x2E06}; its copies (19:B20A,
+// 19:B25E) stay generated until a scenario reaches an HW010 dialog
+
+Ptr parentVar(Ctx &c, uint16_t off) { return c.ss((uint16_t)(c.argW(4) + off)); }
+
+// procedure DialogAfterHeroLine(option: Byte)   (19:8579, HW010 19:B20A)
+// After the hero's line: the NPC answers with the option's node next (none:
+// the dialog ends); the line counter starts again.
+// Exit: AX = high byte of option * record size | the node.
+void dialogAfterHeroLine(Ctx &c, const DialogLayout &l) {
+	uint16_t rec = (uint16_t)(c.argB(6) * l.heroSize);
+	uint8_t node = c.rb(parentVar(c, rec), l.heroNext);
+	c.s8(g_dlgNpcNode, node);
+	c.s8(g_dlgOption1, 0);
+	c.s8(g_dlgOption2, 0);
+	c.s8(g_dlgOption3, 0);
+	c.s8(g_dlgOption4, 0);
+	c.wb(parentVar(c, l.line), 0, 1);
+	c.s8(g_dialogHeroTurn, 0);
+	if (!c.g8(g_dlgNpcNode))
+		c.s8(g_dialogActive, 0);
+	c.wb(parentVar(c, l.speaker), 0, 0);
+	c.cpu.set16(R_AX, (uint16_t)((rec & 0xFF00) | node));
+}
+void DialogAfterHeroLine(Ctx &c) { dialogAfterHeroLine(c, HW003); }
+
+// procedure DialogAfterNpcLine(node: Byte)   (19:85CD, HW010 19:B25E)
+// After the NPC's line: the hero chooses from the node's options (none:
+// the dialog ends).
+// Exit: AX = high byte of node * record size | option 4.
+void dialogAfterNpcLine(Ctx &c, const DialogLayout &l) {
+	uint16_t rec = (uint16_t)(c.argB(6) * l.npcSize);
+	Ptr opts = parentVar(c, rec);
+	c.s8(g_dlgNpcNode, 0);
+	c.s8(g_dlgOption1, c.rb(opts, l.npcOptions));
+	c.s8(g_dlgOption2, c.rb(opts, l.npcOptions + 1));
+	c.s8(g_dlgOption3, c.rb(opts, l.npcOptions + 2));
+	uint8_t opt4 = c.rb(opts, l.npcOptions + 3);
+	c.s8(g_dlgOption4, opt4);
+	c.wb(parentVar(c, l.line), 0, 1);
+	c.s8(g_dialogHeroTurn, 1);
+	if (!c.g8(g_dlgOption1))
+		c.s8(g_dialogActive, 0);
+	c.cpu.set16(R_AX, (uint16_t)((rec & 0xFF00) | opt4));
+}
+void DialogAfterNpcLine(Ctx &c) { dialogAfterNpcLine(c, HW003); }
+
+// function DialogLineSkipsChoice(line: String): Boolean   (19:8402, HW010
+// 19:B093, identical)
+// True when the hero says the line without a choice: it starts with '&' or
+// there is only one option. The string is a value parameter: copied into
+// the frame first, as in the original.
+// Exit: AL = the result, AH from the CX at entry, CX = 0, ES = SS.
+void DialogLineSkipsChoice(Ctx &c) {
+	uint16_t bp = c.frame(0x102).off;
+	Ptr line = c.ss(bp - 0x102), result = c.ss(bp - 1), src = c.argP(6);
+	uint8_t n = c.rb(src);
+	for (int i = 0; i <= n; i++)
+		c.wb(line, i, c.rb(src, i));
+	c.wb(result, 0, c.rb(line, 1) == '&' || !c.g8(g_dlgOption2));
+	uint8_t r = c.rb(result);
+	c.cpu.set16(R_AX, (uint16_t)((c.entryR[R_CX] & 0xFF00) | r));
+	c.cpu.set16(R_CX, 0);
+	c.cpu.loadSeg(S_ES, line.sel);
+	c.retB(r);
+}
+
 Register reg({
 	{"DialogActorSetup", 19, 0x5D0C, 6, FAR, DialogActorSetup},
+	{"DialogAfterHeroLine", 19, 0x8579, 4, NEAR, DialogAfterHeroLine},
+	{"DialogAfterNpcLine", 19, 0x85CD, 4, NEAR, DialogAfterNpcLine},
+	{"DialogLineSkipsChoice", 19, 0x8402, 6, NEAR | RET_AL, DialogLineSkipsChoice},
 });
 
 } // namespace
