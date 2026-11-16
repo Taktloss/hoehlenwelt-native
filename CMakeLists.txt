@@ -66,6 +66,7 @@ set(HWSAGA_SOURCES
 	src/native/dialog.cpp
 	src/native/map.cpp
 	src/native/menu.cpp
+	src/native/intro.cpp
 	src/native/derived.cpp
 	src/native/decomp.cpp
 )

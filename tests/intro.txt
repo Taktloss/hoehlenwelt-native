@@ -1,0 +1,10 @@
+# The intro without any key: logos, title, then the cockpit scene with the
+# credits faded in and out (IntroFadeInObject, IntroFadeOutObjects). The
+# cockpit animation runs at another phase with native code: t-shots.
+2000 shot tn1
+8000 shot n2
+24000 shot n3
+40000 shot tn4
+50000 shot tn5
+60000 shot tn6
+61000 quit

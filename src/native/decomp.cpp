@@ -14000,93 +14000,6 @@ L_3AE8:
 	c.cpu.set16(R_CX, cx); c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure IntroFadeInObject   (21:3B6D), derived by tools/decomp.py
-void IntroFadeInObject(Ctx &c) {
-	uint16_t cx = (uint16_t)c.entryR[R_CX];
-	uint16_t ax = 0, dx = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	uint16_t t1 = 0, t2 = 0;
-	uint8_t l1 = 0;
-	if (c.g8(g_introFading)) {
-		if ((int16_t)(uint16_t)(c.g8(g_introFadeLevel) + 6) >= 0x3F) {
-			c.s8(g_introFading, 0);
-			c.s8(g_introFadeLevel, 0x3F);
-		} else {
-			c.s8(g_introFadeLevel, (uint8_t)(c.g8(g_introFadeLevel) + 6));
-		}
-		l1 = 1;
-		for (;;) {
-			dx = l1;
-			ax = c.g8((uint16_t)((uint16_t)((uint16_t)(c.argB(6) << 1) + c.argB(6)) + dx) + g_palette - 1);
-			t1 = c.g8(g_introFadeLevel);
-			{ uint32_t p = (uint32_t)ax * t1; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
-			dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-			t2 = 0x3F;
-			{ int32_t n = (int32_t)(((uint32_t)dx << 16) | ax); ax = (uint16_t)(n / (int16_t)t2); dx = (uint16_t)(n % (int16_t)t2); }
-			c.s8((uint16_t)((uint16_t)((uint16_t)(c.argB(6) << 1) + c.argB(6)) + l1) + g_palette + 0x2FF, ax & 0xFF);
-			if (l1 == 3) break;
-			l1++;
-		}
-		c.callFar(5, 0x36A9, Args().p(c.ds(g_fadePal))); // SetDacPalette
-		c.callFar(24, 0x16D0, Args().p(c.ds((uint16_t)((unsigned)(uint16_t)(c.argB(6) - 0xF7) * 0x377) + g_objects))); // DrawObjectToScreen
-		cx = (uint16_t)c.cpu.r[R_CX];
-	} else {
-		c.s16(g_frameCounter, c.g16(g_frameCounter) + 1);
-		if (c.g8(g_introStep) == 6) {
-			c.s8(g_introStep, 7);
-		}
-		if (c.g16(g_frameCounter) == 0xB) {
-			c.s8(g_introStep, 9);
-			c.s16(g_frameCounter, 0);
-		}
-	}
-	c.cpu.set16(R_CX, cx); c.cpu.loadSeg(S_ES, es);
-}
-
-// procedure IntroFadeOutObjects   (21:3C37), derived by tools/decomp.py
-void IntroFadeOutObjects(Ctx &c) {
-	uint16_t cx = (uint16_t)c.entryR[R_CX];
-	uint16_t ax = 0, dx = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	uint16_t t1 = 0, t2 = 0, t3 = 0, t4 = 0;
-	uint8_t l1 = 0;
-	if (c.g8(g_introFading)) {
-		if (c.g8(g_introFadeLevel) < 6) {
-			c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 4 * obj::SIZE))); // DrawObjectToScreen
-			c.callFar(24, 0x16D0, Args().p(c.ds(g_objects + 5 * obj::SIZE))); // DrawObjectToScreen
-			c.s8(g_introFading, 0);
-			c.s8(g_introFadeLevel, 0);
-			c.s8(g_introStep, 0xA);
-		} else {
-			c.s8(g_introFadeLevel, (uint8_t)(c.g8(g_introFadeLevel) - 6));
-		}
-		l1 = 1;
-		for (;;) {
-			dx = c.g8(g_introFadeLevel);
-			ax = c.g8(l1 + g_palette + 0x2E7);
-			t1 = dx;
-			{ uint32_t p = (uint32_t)ax * t1; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
-			dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-			t2 = 0x3F;
-			{ int32_t n = (int32_t)(((uint32_t)dx << 16) | ax); ax = (uint16_t)(n / (int16_t)t2); dx = (uint16_t)(n % (int16_t)t2); }
-			c.s8(l1 + 0xA01, ax & 0xFF);
-			dx = c.g8(g_introFadeLevel);
-			ax = c.g8(l1 + g_palette + 0x2EA);
-			t3 = dx;
-			{ uint32_t p = (uint32_t)ax * t3; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
-			dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-			t4 = 0x3F;
-			{ int32_t n = (int32_t)(((uint32_t)dx << 16) | ax); ax = (uint16_t)(n / (int16_t)t4); dx = (uint16_t)(n % (int16_t)t4); }
-			c.s8(l1 + 0xA04, ax & 0xFF);
-			if (l1 == 3) break;
-			l1++;
-		}
-		c.callFar(5, 0x36A9, Args().p(c.ds(g_fadePal))); // SetDacPalette
-		cx = (uint16_t)c.cpu.r[R_CX];
-	}
-	c.cpu.set16(R_CX, cx); c.cpu.loadSeg(S_ES, es);
-}
-
 // procedure IntroScene   (21:3CE3), derived by tools/decomp.py
 void IntroScene(Ctx &c) {
 	uint16_t cx = (uint16_t)c.entryR[R_CX];
@@ -14285,6 +14198,7 @@ void Intro(Ctx &c) {
 	c.callFar(4, 0x379B, Args().w(1).w(0x7C5).w(0x5039)); // AnimFree
 	c.callFar(4, 0x379B, Args().w(2).w(0x7D0).w(0xDEF7)); // AnimFree
 	while (c.g16(g_timerTicks) <= 0x92 && !c.g8(g_escPressed)) {
+		c.poll();
 	}
 	c.callFar(5, 0x3744, Args().w(3).w(0)); // FadeOut
 	ax = (uint16_t)c.cpu.r[R_AX];
@@ -14299,6 +14213,7 @@ void Intro(Ctx &c) {
 		c.callFar(24, 0x16D0, Args().p(c.ds(g_labelObj))); // DrawObjectToScreen
 		c.callFar(5, 0x393E, Args().p(c.ds(g_palette)).w(1).w(1).w(0x12)); // FadeTo
 		while (c.g16(g_timerTicks) <= 0xED && !c.g8(g_escPressed)) {
+			c.poll();
 		}
 		c.callFar(24, 0x3D65, Args().p(c.ds(g_labelObj)).w(1)); // SpriteSetFree
 		c.callFar(5, 0x3744, Args().w(3).w(0)); // FadeOut
@@ -14319,6 +14234,7 @@ void Intro(Ctx &c) {
 		c.callFar(24, 0x16D0, Args().p(c.ds(g_hero))); // DrawObjectToScreen
 		c.callFar(5, 0x393E, Args().p(c.ds(g_palette)).w(1).w(1).w(0x12)); // FadeTo
 		while (c.g16(g_timerTicks) <= 0x147 && !c.g8(g_escPressed)) {
+			c.poll();
 		}
 		c.callFar(24, 0x3D65, Args().p(c.ds(g_hero)).w(1)); // SpriteSetFree
 		c.callFar(5, 0x3744, Args().w(3).w(0)); // FadeOut
@@ -14334,6 +14250,7 @@ void Intro(Ctx &c) {
 		l8 = c.g16(g_timerTicks);
 		c.s16(g_timerTicks, 0);
 		while (c.g16(g_timerTicks) <= 0x49 && !c.g8(g_escPressed)) {
+			c.poll();
 		}
 		c.callFar(5, 0x3744, Args().w(3).w(0)); // FadeOut
 		cx = (uint16_t)c.cpu.r[R_CX];
@@ -14557,6 +14474,7 @@ void Intro(Ctx &c) {
 		c.callFar(5, 0x382A, Args().p(c.ds(g_palette)).w(3).w(0)); // FadeIn
 		c.s16(g_timerTicks, 0);
 		while (c.g16(g_timerTicks) <= 0x37 && !c.g8(g_escPressed)) {
+			c.poll();
 		}
 		c.callFar(5, 0x3744, Args().w(3).w(0)); // FadeOut
 	}
@@ -16017,48 +15935,6 @@ void PlaceSayText(Ctx &c) {
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_CX, cx); c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure HeroUseAnimWithObject   (22:72B4), derived by tools/decomp.py
-void HeroUseAnimWithObject(Ctx &c) {
-	constexpr int SEG = 22;
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &cx = r.cx, &si = r.si, &di = r.di, &es = r.es;
-	uint16_t ds = c.cpu.s[S_DS].sel;
-	uint16_t bp; // frame in guest memory
-	bp = c.frame(0x100).off;
-	es = c.cpu.s[S_SS].sel;
-	di = bp - 0x100;
-	si = c.argW(28);
-	ds = c.argW(30);
-	ax = (uint16_t)((ax & 0xFF00) | c.rb(P(ds, si))); si += 1;
-	c.wb(P(es, di), 0, (uint8_t)ax); di += 1;
-	cx = ax & 0xFF;
-	for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
-	c.s8(g_useAnimMode, c.argB(32));
-	c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x100)).p(c.ds(g_heroAnimName)).w(0x14)); // SYS_StrStore
-	cx = (uint16_t)c.cpu.r[R_CX];
-	c.s8(g_useAnimWithObj, 1);
-	c.s16(g_useAnimDelay, c.argW(36));
-	c.s8(g_useAnimOnce, c.argB(34));
-	c.s8(g_useAnimKind, c.argB(26));
-	c.s16(g_seqSpriteRes, c.argW(22));
-	c.s16(g_seqSpriteRes + 2, c.argW(24));
-	c.s16(g_seqSpriteRes2, c.argW(18));
-	c.s16(g_seqSpriteRes2 + 2, c.argW(20));
-	c.s16(g_seqObjX, c.argW(16));
-	c.s16(g_seqObjY, c.argW(14));
-	ax = (c.argW(14) & 0xFF00) | c.argB(12);
-	c.s8(g_seqObjDepth, ax & 0xFF);
-	ax = (ax & 0xFF00) | c.argB(8);
-	c.s8(g_seqGiveItem, ax & 0xFF);
-	ax = (ax & 0xFF00) | c.argB(6);
-	c.s8(g_seqTakeItem, ax & 0xFF);
-	if (c.argB(10) && c.g16(g_action) <= 0x2D) {
-		ax = (ax & 0xFF00) | c.g8(g_action);
-		c.callRegs(22, 0x0A4F, true, r, Args().w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x72B3)) /* "" */.w(ax).w(1).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0)); // DefineHotspot
-	}
-	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
-}
-
 // procedure SetHeroExitWalk   (22:7399), derived by tools/decomp.py
 void SetHeroExitWalk(Ctx &c) {
 	c.s16(g_walkTargetX, c.argW(10));
@@ -17176,30 +17052,6 @@ L_9017:
 	}
 	c.s8(g_numSoundCues, 0);
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_CX, cx); c.cpu.loadSeg(S_ES, es);
-}
-
-// procedure RunFrame   (22:9926), derived by tools/decomp.py
-void RunFrame(Ctx &c) {
-	Regs r = c.entryRegs();
-	uint16_t &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &es = r.es;
-	if (c.g8((uint16_t)((unsigned)c.argB(6) * 0x377) + g_objects + obj::MODE) != 1 && c.g8((uint16_t)((unsigned)c.argB(6) * 0x377) + g_objects + obj::MODE) != 8 && c.g8((uint16_t)((unsigned)c.argB(6) * 0x377) + g_objects + obj::MODE) != 2 && c.g8((uint16_t)((unsigned)c.argB(6) * 0x377) + g_objects + obj::RUNNING) && c.g16((uint16_t)((unsigned)c.argB(6) * 0x377) + g_objects + obj::PERIOD) != 0xFF) {
-		do {
-			c.callRegs(22, 0x33DA, true, r); // AnimateObjects
-			c.callFar(24, 0x384E); // RenderFrame
-			c.s16(g_frameCounter, c.g16(g_frameCounter) + 1);
-			c.callFar(22, 0x339D); // EndFrame
-			dx = (uint16_t)c.cpu.r[R_DX];
-			bx = (uint16_t)c.cpu.r[R_BX];
-			cx = (uint16_t)c.cpu.r[R_CX];
-			si = (uint16_t)c.cpu.r[R_SI];
-			c.s8(g_frameDone, 1);
-			while (!c.g8(g_frameFlag))
-				c.poll();
-			c.s8(g_frameDone, 0);
-			c.s8(g_frameFlag, 0);
-		} while (c.g8((uint16_t)((unsigned)c.argB(6) * 0x377) + g_objects + obj::RUNNING));
-	}
-	c.cpu.loadSeg(S_ES, es);
 }
 
 // procedure InventoryRemoveColoredKeys   (22:9AD0), derived by tools/decomp.py
@@ -26306,8 +26158,6 @@ Register decompiled({
 	{"IntroAnimPhase2", 21, 0x3414, 0, FAR, IntroAnimPhase2},
 	{"IntroAnimPhase3", 21, 0x3687, 0, FAR, IntroAnimPhase3},
 	{"IntroAnimPhase5", 21, 0x38FA, 0, FAR, IntroAnimPhase5},
-	{"IntroFadeInObject", 21, 0x3B6D, 2, FAR, IntroFadeInObject},
-	{"IntroFadeOutObjects", 21, 0x3C37, 0, FAR, IntroFadeOutObjects},
 	{"IntroScene", 21, 0x3CE3, 16, FAR, IntroScene},
 	{"IntroFrame", 21, 0x3E4D, 16, FAR, IntroFrame},
 	{"Intro", 21, 0x3FBD, 0, FAR, Intro},
@@ -26328,14 +26178,12 @@ Register decompiled({
 	{"SetItemCursorNextSrcBand", 22, 0x3CAA, 0, NEAR, SetItemCursorNextSrcBand},
 	{"CursorVesaNextBank", 22, 0x3DFD, 0, NEAR, CursorVesaNextBank},
 	{"PlaceSayText", 22, 0x54BE, 12, FAR, PlaceSayText},
-	{"HeroUseAnimWithObject", 22, 0x72B4, 32, FAR, HeroUseAnimWithObject},
 	{"SetHeroExitWalk", 22, 0x7399, 6, FAR, SetHeroExitWalk},
 	{"ScrollInventoryNextSrcBand", 22, 0x75E5, 0, NEAR, ScrollInventoryNextSrcBand},
 	{"ScrollInventoryNextBank", 22, 0x7733, 0, NEAR, ScrollInventoryNextBank},
 	{"HeroUseAnimLoadSprites", 22, 0x7A51, 12, FAR, HeroUseAnimLoadSprites},
 	{"SequenceShowSubtitle", 22, 0x7FDE, 0, FAR, SequenceShowSubtitle},
 	{"RunSequence", 22, 0x8174, 0, FAR, RunSequence},
-	{"RunFrame", 22, 0x9926, 2, FAR, RunFrame},
 	{"InventoryRemoveColoredKeys", 22, 0x9AD0, 0, FAR, InventoryRemoveColoredKeys},
 	{"LoadMainHeroSprites", 22, 0x9B80, 2, FAR, LoadMainHeroSprites},
 	{"LoadMainHeroSpritesUnitInit", 22, 0xA133, 0, FAR, LoadMainHeroSpritesUnitInit},

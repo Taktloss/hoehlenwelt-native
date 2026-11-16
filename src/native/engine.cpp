@@ -687,6 +687,85 @@ void HeroUseAnim(Ctx &c) {
 	}
 }
 
+// procedure RunFrame(obj: Byte)   (22:9926)
+// Runs whole frames (animate, render, end of frame, wait for the timer)
+// until the object's animation has ended. Nothing happens for the
+// animation modes 1, 2 and 8, a stopped animation or PERIOD 0xFF.
+void RunFrame(Ctx &c) {
+	Regs r = c.entryRegs();
+	Ptr o = object(c, c.argB(6));
+	uint8_t mode = c.rb(o, obj::MODE);
+	if (mode != 1 && mode != 8 && mode != 2 && c.rb(o, obj::RUNNING) && c.rw(o, obj::PERIOD) != 0xFF) {
+		do {
+			c.callRegs(22, 0x33DA, true, r); // AnimateObjects
+			c.callFar(24, 0x384E);           // RenderFrame
+			c.s16(g_frameCounter, (uint16_t)(c.g16(g_frameCounter) + 1));
+			c.callFar(22, 0x339D); // EndFrame
+			r.dx = (uint16_t)c.cpu.r[R_DX];
+			r.bx = (uint16_t)c.cpu.r[R_BX];
+			r.cx = (uint16_t)c.cpu.r[R_CX];
+			r.si = (uint16_t)c.cpu.r[R_SI];
+			c.s8(g_frameDone, 1);
+			while (!c.g8(g_frameFlag))
+				c.poll();
+			c.s8(g_frameDone, 0);
+			c.s8(g_frameFlag, 0);
+		} while (c.rb(o, obj::RUNNING));
+	}
+	c.cpu.loadSeg(S_ES, r.es);
+}
+
+// procedure HeroUseAnimWithObject(name: String; mode: Byte; delay: Word;
+//   once: Byte; kind: Byte; spr, spr2: Pointer; x, y: Integer; depth: Byte;
+//   hotspot: Boolean; give, take: Byte)   (22:72B4)
+// HeroUseAnim with a second sprite set (an object the hero handles) and
+// timing: the name is copied to a local string first (Pascal value
+// parameter) and stored with SYS_StrStore, as in the original.
+// Exit: AX = high byte of y | take (or from DefineHotspot), ES = SS (or
+// from DefineHotspot).
+void HeroUseAnimWithObject(Ctx &c) {
+	Regs r = c.entryRegs();
+	uint16_t bp = c.frame(0x100).off;
+	Ptr local = c.ss(bp - 0x100), name = c.argP(28);
+	uint8_t n = c.rb(name);
+	for (int i = 0; i <= n; i++) // length byte and characters
+		c.wb(local, i, c.rb(name, i));
+	r.si = (uint16_t)(name.off + n + 1);
+	r.di = (uint16_t)(local.off + n + 1);
+	r.ax = (uint16_t)((r.ax & 0xFF00) | n);
+	r.cx = 0;
+	r.es = local.sel;
+	c.s8(g_useAnimMode, c.argB(32));
+	c.callFar(25, 0x0DCF, Args().p(local).p(c.ds(g_heroAnimName)).w(0x14)); // SYS_StrStore
+	r.cx = (uint16_t)c.cpu.r[R_CX];
+	c.s8(g_useAnimWithObj, 1);
+	c.s16(g_useAnimDelay, c.argW(36));
+	c.s8(g_useAnimOnce, c.argB(34));
+	c.s8(g_useAnimKind, c.argB(26));
+	c.s16(g_seqSpriteRes, c.argW(22));
+	c.s16(g_seqSpriteRes + 2, c.argW(24));
+	c.s16(g_seqSpriteRes2, c.argW(18));
+	c.s16(g_seqSpriteRes2 + 2, c.argW(20));
+	c.s16(g_seqObjX, c.argW(16));
+	c.s16(g_seqObjY, c.argW(14));
+	c.s8(g_seqObjDepth, c.argB(12));
+	c.s8(g_seqGiveItem, c.argB(8));
+	c.s8(g_seqTakeItem, c.argB(6));
+	r.ax = (uint16_t)((c.argW(14) & 0xFF00) | c.argB(6));
+	if (c.argB(10) && c.g16(g_action) <= 0x2D) { // an empty hotspot for the action
+		r.ax = (uint16_t)((r.ax & 0xFF00) | c.g8(g_action));
+		Args a;
+		for (int i = 0; i < 10; i++)
+			a.w(0);
+		a.p(codeStr(c, 22, 0x72B3)).w(r.ax).w(1); // ""
+		for (int i = 0; i < 8; i++)
+			a.w(0);
+		c.callRegs(22, 0x0A4F, true, r, a); // DefineHotspot
+	}
+	c.cpu.set16(R_AX, r.ax);
+	c.cpu.loadSeg(S_ES, r.es);
+}
+
 // procedure SetSoundCue(idx, slot: Byte; frame: Word; loop, stopFrame: Byte)   (22:941C)
 // Sound cue idx of the next sequence: at sequence frame `frame` the sample
 // in `slot` plays (SamplePlay(slot, loop)), at `stopFrame` (0: never) the DMA
@@ -2041,6 +2120,8 @@ void MinNonZero(Ctx &c) {
 }
 
 Register reg({
+	{"RunFrame", 22, 0x9926, 2, FAR, RunFrame},
+	{"HeroUseAnimWithObject", 22, 0x72B4, 32, FAR, HeroUseAnimWithObject},
 	{"SetObjectStates", 22, 0x01DA, 18, FAR, SetObjectStates},
 	{"IsWalkable", 22, 0x1F97, 6, NEAR | RET_AL, IsWalkable},
 	{"IsWalkable2", 22, 0x1801, 6, NEAR | RET_AL, IsWalkable},
