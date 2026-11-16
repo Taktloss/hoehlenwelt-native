@@ -3,6 +3,8 @@
 # original run (made once into $REF): prints "same" or the differing shots.
 #   tools/bisect_run.sh SCENARIO NATIVE_SPEC [extra VAR=VALUE...]
 # REF (default $TMPDIR/hwsaga-ref-<scenario>) caches the original run.
+# Timing-tolerant shots (t*) are skipped unless STRICT=1 (for a single
+# native function the timing is the original's: all shots must match).
 set -u
 scen=$1
 spec=$2
@@ -23,7 +25,7 @@ one "$out/run" "$spec" "$@"
 res=""
 for f in "$ref"/*.bmp; do
 	s=$(basename "$f")
-	case $s in t*) continue ;; esac
+	[ "${STRICT:-0}" = 1 ] || case $s in t*) continue ;; esac
 	cmp -s "$f" "$out/run/$s" || res="$res $s"
 done
 grep -m3 "CPU:\|VERIFY" "$out/run.log"

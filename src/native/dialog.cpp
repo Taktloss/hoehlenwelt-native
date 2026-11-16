@@ -523,9 +523,11 @@ void DialogRestoreActors(Ctx &c) {
 
 // ---- the option panel (procedures nested in DialogChooseOption, whose
 // frame holds: [+6..+0xC] options 4..1, [-6..-3] the screen lines of
-// options 1..4, [-7], [-0x13] the first text object, [-0x14] the objects)
+// options 1..4, [-7], [-0x13] the hotspot of option 1's first line,
+// [-0x14] the last option's hotspot)
 constexpr int16_t OPT_ARGS = 0xC;  // option 1; option k at 0xC - 2k
 constexpr int16_t OPT_LINES = -6;  // option 1's line count; option k at -6 + k
+constexpr int16_t OPT_FIRST_HOTSPOT = -0x13, OPT_LAST_HOTSPOT = -0x14;
 constexpr uint16_t PANEL_TOP = 0x136, PANEL_LEFT = 5, PANEL_RIGHT = 0x27B, PANEL_BOTTOM = 0x18C;
 constexpr uint16_t BAND_SIZE = 0xFA00, SCREEN_W = 640;
 
@@ -542,8 +544,8 @@ void DialogOptionsSetup(Ctx &c) {
 	c.wb(parentVar(c, -7), 0, 0);
 	c.s8(g_sayLines, 0);
 	uint16_t first = (uint16_t)(c.g8(g_numHotspots) + 0x12);
-	c.wb(parentVar(c, -0x13), 0, (uint8_t)first);
-	c.wb(parentVar(c, -0x14), 0, (uint8_t)first);
+	c.wb(parentVar(c, OPT_FIRST_HOTSPOT), 0, (uint8_t)first);
+	c.wb(parentVar(c, OPT_LAST_HOTSPOT), 0, (uint8_t)first);
 	uint16_t lines = 0, hi = first & 0xFF00; // AH of the option argument
 	for (int k = 0; k < 4; k++) {
 		uint8_t opt = c.rb(parentVar(c, OPT_ARGS - 2 * k));
@@ -554,7 +556,7 @@ void DialogOptionsSetup(Ctx &c) {
 			hi = y & 0xFF00;
 		if (opt) {
 			c.callNear(19, 0x91CB, Args().w(y).w(hi | opt).p(parentVar(c, OPT_LINES + k)).w(c.argW(4))); // DialogShowOptions2
-			c.wb(parentVar(c, -0x14), 0, (uint8_t)(c.rb(parentVar(c, -0x14)) + 1));
+			c.wb(parentVar(c, OPT_LAST_HOTSPOT), 0, (uint8_t)(c.rb(parentVar(c, OPT_LAST_HOTSPOT)) + 1));
 		}
 	}
 	c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) + 1));
@@ -572,7 +574,7 @@ void DialogOptionsSetup(Ctx &c) {
 	c.ww(o, obj::CHANCE, 0);
 	c.wb(o, obj::MODE, 0xFF);
 	c.wb(o, obj::DEPTH, 9);
-	c.wb(parentVar(c, -0x14), 0, (uint8_t)(c.rb(parentVar(c, -0x14)) - 1));
+	c.wb(parentVar(c, OPT_LAST_HOTSPOT), 0, (uint8_t)(c.rb(parentVar(c, OPT_LAST_HOTSPOT)) - 1));
 	c.cpu.loadSeg(S_ES, o.sel);
 }
 
@@ -934,9 +936,102 @@ void DialogLoadTalkSprites(Ctx &c) {
 	c.cpu.loadSeg(S_ES, c.m.segSel[26]);
 }
 
+// function DialogChooseOption(opt1, opt2, opt3, opt4: Byte): Byte   (19:9857)
+// The hero's choice: shows the options in the panel (the text drawn into
+// the background, band 3 of the background and the mask saved meanwhile),
+// highlights the one under the pointer (colour 0x3F -> 0x10) and waits for
+// a left click on one. Returns its option id.
+void DialogChooseOption(Ctx &c) {
+	Ptr loc = c.ss(c.frame(0x1E).off); // the nested procedures' variables
+	uint32_t mask = c.callFar(9, 0x3E99, Args().w(c.g8(g_allocFlag)).w(0).w(BAND_SIZE)); // MemAlloc
+	uint32_t bg = c.callFar(9, 0x3E99, Args().w(c.g8(g_allocFlag)).w(0).w(BAND_SIZE));   // MemAlloc
+	auto memMove = [&](uint32_t src, uint32_t dst) {
+		c.callFar(9, 0x3F19, Args().d(src).d(dst).w(BAND_SIZE)); // MemMove
+	};
+	memMove(c.g32(g_maskBands + 0xC), mask); // band 3: y 300..399
+	memMove(c.g32(g_bgBands + 0xC), bg);
+	Args self = Args().w(loc.off);
+	c.callNear(19, 0x9371, self); // DialogOptionsSetup
+	c.wb(parentVar(c, HW003.event), 0, 0);
+	c.s8(g_remapOn, 1);
+	c.callNear(19, 0x9601, self); // DialogShadeOptionPanel
+
+	auto first = [&]() { return c.rb(loc, OPT_FIRST_HOTSPOT); };
+	auto last = [&]() { return c.rb(loc, OPT_LAST_HOTSPOT); };
+	auto optLines = [&](uint8_t h) { return c.rb(loc, OPT_LINES + (h - first())); };
+	auto highlight = [&](uint8_t h, uint8_t from, uint8_t to) { // the option of hotspot h
+		uint32_t pos = (uint32_t)c.g16((uint16_t)(g_hotspotGeom + h * 0xF + 4)) * SCREEN_W; // its top
+		c.callNear(19, 0x9520, Args().d(pos).w(optLines(h)).w(from).w(to).w(loc.off)); // DialogOptionHighlight
+	};
+	auto isOption = [&](uint8_t h) { return h >= first() && h <= last(); };
+	uint8_t prev = 0, cur = first();
+	bool textDrawn = false, chosen = false;
+	while (!chosen) {
+		c.callFar(22, 0x33DA); // AnimateObjects
+		c.callFar(24, 0x384E); // RenderFrame
+		if (!textDrawn) { // the option texts (the last objects) into the background
+			textDrawn = true;
+			uint8_t lastObj = (uint8_t)(c.g8(g_numObjects) - 1), firstObj = (uint8_t)(lastObj + 1);
+			for (int k = 0; k < 4; k++)
+				firstObj -= c.rb(loc, OPT_LINES + k);
+			if (firstObj <= lastObj)
+				for (int k = firstObj; k <= lastObj; k++) {
+					c.s8((uint16_t)(g_objects + k * obj::SIZE + obj::LAYER), 0xFF);
+					c.callFar(24, 0x21B1, Args().p(gameObject(c, k))); // ClearMaskUnderObject
+					c.callFar(24, 0x22BB, Args().p(gameObject(c, k))); // DrawObjectToBackgroundRaw
+				}
+		}
+		cur = (uint8_t)c.callFar(22, 0x0423, Args().w(last())); // HotspotAtCursor
+		if (cur && cur >= first() && cur != prev) {
+			if (isOption(prev))
+				highlight(prev, 0x10, 0x3F);
+			highlight(cur, 0x3F, 0x10);
+			prev = cur;
+		}
+		if (prev != cur && cur < first()) { // the pointer left the options
+			if (isOption(prev))
+				highlight(prev, 0x10, 0x3F);
+			prev = cur;
+		}
+		c.s16(g_frameCounter, c.g16(g_frameCounter) + 1);
+		c.callFar(22, 0x339D); // EndFrame
+		c.s8(g_frameDone, 1);
+		while (!c.g8(g_frameFlag))
+			c.poll();
+		c.s8(g_frameDone, 0);
+		c.s8(g_frameFlag, 0);
+		uint8_t k = (uint8_t)(cur - first() + 1);
+		if (cur && first() <= cur && c.g8(g_mouseButton) == 1 && k >= 1 && k <= 4)
+			chosen = true;
+	}
+
+	c.s8(g_remapOn, 0);
+	memMove(mask, c.g32(g_maskBands + 0xC));
+	memMove(bg, c.g32(g_bgBands + 0xC));
+	c.callFar(9, 0x3EF6, Args().d(mask)); // MemFree
+	c.callFar(9, 0x3EF6, Args().d(bg));   // MemFree
+	Ptr panel = gameObject(c, c.g8(g_numObjects));
+	c.wb(panel, obj::LAYER, 1);
+	c.wb(panel, obj::CHANGED, 1);
+	c.callFar(24, 0x384E); // RenderFrame
+	c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) - 1));
+	for (int i = c.g8(g_sayLines); i >= 1; i--) { // the text lines' bitmaps (frame 1)
+		Ptr o = gameObject(c, c.g8((uint16_t)(g_textSlots + i * 3 + 2)));
+		c.callFar(9, 0x3EF6, Args().d(c.rd(o, obj::FRAMES + 4))); // MemFree
+	}
+	c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) - c.g8(g_sayLines)));
+	c.s8(g_sayTextShown, 0);
+	c.s8(g_sayActive, 0);
+	c.s8(g_lastSay, 0);
+	uint8_t opt = c.argB(OPT_ARGS - 2 * (cur - first())); // option k: [bp + 0xC - 2(k-1)]
+	c.cpu.set16(R_AX, opt);
+	c.retB(opt);
+}
+
 Register reg({
 	{"DialogActorSetup", 19, 0x5D0C, 6, FAR, DialogActorSetup},
 	{"StartDialog", 19, 0x76DF, 14, FAR, StartDialog},
+	{"DialogChooseOption", 19, 0x9857, 10, NEAR | RET_AL, DialogChooseOption},
 	{"DialogAfterHeroLine", 19, 0x8579, 4, NEAR, DialogAfterHeroLine},
 	{"DialogAfterNpcLine", 19, 0x85CD, 4, NEAR, DialogAfterNpcLine},
 	{"DialogLineSkipsChoice", 19, 0x8402, 6, NEAR | RET_AL, DialogLineSkipsChoice},
