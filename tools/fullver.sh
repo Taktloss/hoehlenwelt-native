@@ -2,7 +2,8 @@
 # Full check of hand rewrites: every tests/*.txt three times through
 # tools/bisect_run.sh (VERIFY=all MAX=50 = the regress check, plain, and
 # VERIFY=the new functions MAX=1000). The scenarios run in parallel (JOBS,
-# default: number of CPUs); prints calls/verified per function.
+# default: number of CPUs); prints calls/verified per function. Then
+# tools/countcheck.py: the all-native run takes the original's path.
 #   tools/fullver.sh FN1,FN2,...     (TMPDIR: where the runs go)
 # Do not rebuild build/hwsaga while it runs.
 cd "$(dirname "$0")/.." || exit 1
@@ -34,9 +35,12 @@ fi
 # the reference runs first (bisect_run.sh makes them once per scenario)
 ls tests/*.txt | xargs -P "${JOBS:-$(nproc)}" -I{} "$0" "$FNS" --one {} >"$B/fullver.$$" 2>&1
 sort "$B/fullver.$$"
-if grep -v "same / same / same  mism 0 0" "$B/fullver.$$" >/dev/null; then
+# all-native takes the same path as the original (rooms, actions, dialogues)
+python3 -I tools/countcheck.py >"$B/countcheck.$$" 2>&1
+grep -v "same$\|^OK" "$B/countcheck.$$"
+if grep -v "same / same / same  mism 0 0" "$B/fullver.$$" >/dev/null || ! grep -q "^OK" "$B/countcheck.$$"; then
 	echo FAILED
 else
 	echo OK
 fi
-rm -f "$B/fullver.$$"
+rm -f "$B/fullver.$$" "$B/countcheck.$$"
