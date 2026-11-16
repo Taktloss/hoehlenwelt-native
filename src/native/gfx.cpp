@@ -4,6 +4,7 @@
 #include <cstdio>
 
 #include "../vfs.h"
+#include "game.h"
 #include "globals.h"
 #include "native.h"
 #include "resource.h"
@@ -181,7 +182,35 @@ void SaveScreen(Ctx &c) {
 	c.cpu.loadSeg(S_ES, r.es);
 }
 
+// procedure MakeSaveThumbnail(var thumb: Object)   (22:2DA5)
+// The save game picture: frame 1 of thumb becomes a 160 x 100 copy of the
+// back bands, each band shrunk to a quarter by ShrinkCopy4 (DS:SI = band,
+// ES:DI = destination, which it advances).
+// Exit: AX, CX, ES from the last ShrinkCopy4.
+void MakeSaveThumbnail(Ctx &c) {
+	Regs r = c.entryRegs();
+	Ptr thumb = c.argP(6);
+	c.ww(thumb, obj::WIDTH, 160);
+	c.wb(thumb, obj::HEIGHT, 100);
+	c.wb(thumb, obj::FRAME, 1);
+	Ptr dst = c.rp(thumb, (uint16_t)(obj::FRAMES + 4 * c.rb(thumb, obj::FRAME)));
+	r.ax = dst.off;
+	r.dx = dst.sel;
+	r.di = dst.off;
+	r.es = dst.sel;
+	for (int b = 0; b < 4; b++) {
+		r.si = c.g16((uint16_t)(g_backBands + 4 * b));
+		r.ds = c.g16((uint16_t)(g_backBands + 4 * b + 2));
+		c.callRegs(22, 0x2D91, false, r, Args().w(c.m.segSel[26])); // ShrinkCopy4
+		r.ds = 0;
+	}
+	c.cpu.set16(R_AX, r.ax);
+	c.cpu.set16(R_CX, r.cx);
+	c.cpu.loadSeg(S_ES, r.es);
+}
+
 Register reg({
+	{"MakeSaveThumbnail", 22, 0x2DA5, 4, FAR, MakeSaveThumbnail},
 	{"SaveScreen", 24, 0x5593, 0, FAR, SaveScreen},
 	{"FadeOut", 5, 0x3744, 4, FAR, FadeOut},
 	{"FadeIn", 5, 0x382A, 8, FAR, FadeIn},

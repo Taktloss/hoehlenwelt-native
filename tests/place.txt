@@ -1,0 +1,14 @@
+# Room 3 (spaceship workshop) with the charged battery in the charger
+# (flag ROOM3_CHARGED_BATTERY_IN_CHARGER): taking it draws the empty
+# charger into the background with PlaceObject. Verifier only: the shots
+# are reported (the room entry timing differs with native code).
+3000 key 1
+6000 key 1
+9000 key 1
+11000 poke 26 0xFC0C 3
+11000 poke 26 0xFBD9 1
+11000 poke 26 0x23D4 1
+18000 shot tp1
+19000 action 4 0x17
+34000 shot tp2
+36000 quit

@@ -2755,36 +2755,6 @@ L_0255:
 	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure MapInitObjects   (5:0420), derived by tools/decomp.py
-void MapInitObjects(Ctx &c) {
-	uint16_t ax = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	ax = c.g8(g_room);
-	if ((ax & 0xFF) == 0x18) {
-		c.callFar(24, 0x3CBB, Args().w(c.argW(8)).w(c.argW(6)).w(0x148).w(0x7F).w(0).w(0).w(1).w(1).w(4).w(1).w(0)); // ObjectInit
-	} else if ((ax & 0xFF) == 0x24) {
-		c.callFar(24, 0x3CBB, Args().w(c.argW(8)).w(c.argW(6)).w(0x1A9).w(0xA8).w(0).w(0).w(1).w(1).w(4).w(1).w(0)); // ObjectInit
-	} else if ((ax & 0xFF) == 0x29) {
-		c.callFar(24, 0x3CBB, Args().w(c.argW(8)).w(c.argW(6)).w(0x156).w(0xB2).w(0).w(0).w(1).w(1).w(4).w(1).w(0)); // ObjectInit
-	} else if ((ax & 0xFF) == 0x2C) {
-		c.callFar(24, 0x3CBB, Args().w(c.argW(8)).w(c.argW(6)).w(0x188).w(0x106).w(0).w(0).w(1).w(1).w(4).w(1).w(0)); // ObjectInit
-	} else if ((ax & 0xFF) == 0x30) {
-		c.callFar(24, 0x3CBB, Args().w(c.argW(8)).w(c.argW(6)).w(0xB6).w(0x135).w(0).w(0).w(1).w(1).w(4).w(1).w(0)); // ObjectInit
-	} else if ((ax & 0xFF) == 0x32) {
-		c.callFar(24, 0x3CBB, Args().w(c.argW(8)).w(c.argW(6)).w(0xB6).w(0x121).w(0).w(0).w(1).w(1).w(4).w(1).w(0)); // ObjectInit
-	} else if ((ax & 0xFF) == 0x33) {
-		c.callFar(24, 0x3CBB, Args().w(c.argW(8)).w(c.argW(6)).w(0xA9).w(0xF6).w(0).w(0).w(1).w(1).w(4).w(1).w(0)); // ObjectInit
-	} else if ((ax & 0xFF) == 0x35) {
-		c.callFar(24, 0x3CBB, Args().w(c.argW(8)).w(c.argW(6)).w(0x55).w(0x9C).w(0).w(0).w(1).w(1).w(4).w(1).w(0)); // ObjectInit
-	}
-	es = c.argW(8);
-	c.wb(P(es, c.argW(6)), 2, 0xFF);
-	c.ww(P(es, c.argW(6)), 0x36C, c.rw(P(es, c.argW(6)), 0x346));
-	ax = c.rw(P(es, c.argW(6)), 0x348);
-	c.ww(P(es, c.argW(6)), 0x36E, ax);
-	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
-}
-
 // procedure MapPlaceStoryAnims   (5:0567), derived by tools/decomp.py
 void MapPlaceStoryAnims(Ctx &c) {
 	uint16_t es = c.cpu.s[S_ES].sel;
@@ -7739,45 +7709,6 @@ void MenuHandleMainButtons(Ctx &c) {
 			}
 		}
 	}
-	c.cpu.loadSeg(S_ES, es);
-}
-
-// procedure MenuCountSaveFiles   (6:3B95), derived by tools/decomp.py
-void MenuCountSaveFiles(Ctx &c) {
-	constexpr int SEG = 6;
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &si = r.si, &di = r.di, &es = r.es;
-	uint16_t bp; // frame in guest memory
-	bp = c.frame(0x304).off;
-	c.wb(c.ss(bp), -0x201, 0);
-	c.ww(c.ss(bp), -0x204, 1);
-	for (;;) {
-		c.callFar(25, 0x0DCF, Args().p(P(c.m.segSel[SEG], 0x3B8F)) /* "save." */.p(c.ss(bp - 0x100)).w(0xFF)); // SYS_StrStore
-		c.callFar(25, 0x1B6C, Args().w(0).w(c.rw(c.ss(bp), -0x204)).w(3).p(c.ss(bp - 0x200)).w(0xFF)); // SYS_StrLong
-		if (c.rb(c.ss(bp), -0x1FF) == 0x20) {
-			c.wb(c.ss(bp), -0x1FF, 0x30);
-		}
-		if (c.rb(c.ss(bp), -0x1FE) == 0x20) {
-			c.wb(c.ss(bp), -0x1FE, 0x30);
-		}
-		c.callFar(25, 0x0DB5, Args().p(c.ss(bp - 0x304)).p(c.ss(bp - 0x100))); // SYS_StrLoad
-		c.callFar(25, 0x0E34, Args().p(c.ss(bp - 0x304)).p(c.ss(bp - 0x200))); // SYS_StrConcat
-		c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x304)).p(c.ss(bp - 0x100)).w(0xFF)); // SYS_StrStore
-		c.callFar(25, 0x0ACA, Args().p(c.ss(c.argW(4) + 0x7FAC)).p(c.ss(bp - 0x100))); // SYS_Assign
-		bx = (uint16_t)c.cpu.r[R_BX];
-		si = (uint16_t)c.cpu.r[R_SI];
-		di = c.argW(4) + 0x7FAC;
-		c.callRegs(25, 0x0B05, true, r, Args().p(c.ss(di)).w(0x4D22)); // SYS_Reset
-		ax = (uint16_t)c.callFar(25, 0x058A); // SYS_IOResult
-		if (!ax) {
-			c.callFar(25, 0x0B86, Args().p(c.ss(c.argW(4) + 0x7FAC))); // SYS_Close
-		} else {
-			c.wb(c.ss(bp), -0x201, 1);
-		}
-		c.ww(c.ss(bp), -0x204, c.rw(c.ss(bp), -0x204) + 1);
-		if (c.rb(c.ss(bp), -0x201)) break;
-	}
-	c.ww(c.ss(c.argW(4)), 0x6BBA, c.rw(c.ss(bp), -0x204) - 2);
 	c.cpu.loadSeg(S_ES, es);
 }
 
@@ -13525,39 +13456,6 @@ L_0D77:
 	}
 }
 
-// procedure NewGame   (21:0EE4), derived by tools/decomp.py
-void NewGame(Ctx &c) {
-	uint16_t ax = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	uint8_t l1 = 0;
-	c.s8(g_chapter, 0);
-	c.s8(g_escPressed, 0);
-	c.s8(g_quit, 0);
-	c.s8(g_room, room::R01_SPACESHIP_COCKPIT);
-	c.s8(g_prevRoom, 0xFF);
-	c.s8(g_overviewPos, 1);
-	c.s8(g_overviewFrom, 1);
-	c.s8(g_autoWalkPending, 0);
-	l1 = 1;
-	for (;;) {
-		c.s8(l1 + g_invItems, 1);
-		if (l1 == 0x32) break;
-		l1++;
-	}
-	c.s8(g_inventoryScroll, 1);
-	c.s8(g_itemCursor, 0);
-	c.s8(g_cursorVisible, 0);
-	c.s8(g_gameStarted, 1);
-	c.s8(g_errorMsg, 0);
-	c.s8(g_subtitleEnded, 1);
-	c.s8(g_inventory, 0x1D);
-	c.s8(g_inventory + 1, 4);
-	ax = (uint16_t)c.callFar(21, 0x0002); // ResetGameState
-	c.s8(g_dialogActive, 0);
-	c.s8(g_dialogRunning, 0);
-	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
-}
-
 // procedure AllocBuffers   (21:0F64), derived by tools/decomp.py
 void AllocBuffers(Ctx &c) {
 	Regs r = c.entryRegs();
@@ -15478,33 +15376,6 @@ void SeqAfterHide(Ctx &c) {
 	c.s8(g_seqAfterObj1, c.argB(6));
 }
 
-// procedure PlaceObject   (22:032E), derived by tools/decomp.py
-void PlaceObject(Ctx &c) {
-	constexpr int SEG = 22;
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &cx = r.cx, &di = r.di, &es = r.es;
-	c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) + 1));
-	c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(c.argW(10)).w(c.argW(8)).w(0)); // SpriteSetLoad
-	objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), {c.argW(16), c.argW(14)}, 0x0, 1, c.argB(12), 1, 0, 0);
-	ax = c.g8(g_numObjects);
-	c.s16((uint16_t)((unsigned)ax * 0x377) + g_objects + 6, c.g16((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + 4));
-	c.callFar(24, 0x1A46, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // DrawObjectToBackground
-	c.callFar(24, 0x17EA, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // DrawObject
-	ax = c.g8(g_numObjects);
-	c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + obj::CHANGED, 1);
-	c.callFar(24, 0x3D65, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // SpriteSetFree
-	ax = (uint16_t)c.cpu.r[R_AX];
-	cx = (uint16_t)c.cpu.r[R_CX];
-	di = (uint16_t)c.cpu.r[R_DI];
-	c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) - 1));
-	if (c.argB(6)) {
-		di = 0x32D;
-		ax = (ax & 0xFF00) | c.argB(6);
-		c.callRegs(22, 0x0A4F, true, r, Args().w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x32D)) /* "" */.w(ax).w(1).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0)); // DefineHotspot
-	}
-	c.cpu.set16(R_CX, cx); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
-}
-
 // procedure InventoryAdd   (22:081C), derived by tools/decomp.py
 void InventoryAdd(Ctx &c) {
 	uint8_t l1 = 0;
@@ -15653,42 +15524,6 @@ void ShrinkCopy4(Ctx &c) {
 		break;
 	}
 	c.cpu.set16(R_CX, cx); c.cpu.set16(R_DI, di);
-}
-
-// procedure MakeSaveThumbnail   (22:2DA5), derived by tools/decomp.py
-void MakeSaveThumbnail(Ctx &c) {
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es;
-	uint16_t ds = c.cpu.s[S_DS].sel;
-	c.ww(P(c.argW(8), c.argW(6)), 0x343, 0xA0);
-	c.wb(P(c.argW(8), c.argW(6)), 0x345, 0x64);
-	c.wb(P(c.argW(8), c.argW(6)), 0x340, 1);
-	di = c.argW(6) + (uint16_t)(c.rb(P(c.argW(8), c.argW(6)), 0x340) << 2);
-	ax = c.rw(P(c.argW(8), di), 0xC);
-	dx = c.rw(P(c.argW(8), di), 0xE);
-	di = ax;
-	es = dx;
-	si = c.g16(g_backBands);
-	ds = c.g16(g_backBands + 2);
-	r.ds = ds;
-	c.callRegs(22, 0x2D91, false, r, Args().w(c.m.segSel[26])); // ShrinkCopy4
-	r.ds = 0;
-	si = c.g16(g_backBands + 4);
-	ds = c.g16(g_backBands + 6);
-	r.ds = ds;
-	c.callRegs(22, 0x2D91, false, r, Args().w(c.m.segSel[26])); // ShrinkCopy4
-	r.ds = 0;
-	si = c.g16(g_backBands + 8);
-	ds = c.g16(g_backBands + 0xA);
-	r.ds = ds;
-	c.callRegs(22, 0x2D91, false, r, Args().w(c.m.segSel[26])); // ShrinkCopy4
-	r.ds = 0;
-	si = c.g16(g_backBands + 0xC);
-	ds = c.g16(g_backBands + 0xE);
-	r.ds = ds;
-	c.callRegs(22, 0x2D91, false, r, Args().w(c.m.segSel[26])); // ShrinkCopy4
-	r.ds = 0;
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_CX, cx); c.cpu.loadSeg(S_ES, es);
 }
 
 // procedure InventoryDraw   (22:2E07), derived by tools/decomp.py
@@ -26547,7 +26382,6 @@ Register decompiled({
 	{"AnimFreeUnitInit", 4, 0x39A1, 0, FAR, AnimFreeUnitInit},
 	{"MapObjectStepLine", 5, 0x0002, 4, FAR, MapObjectStepLine},
 	{"MapPlaceRoomMarker", 5, 0x0214, 0, FAR, MapPlaceRoomMarker},
-	{"MapInitObjects", 5, 0x0420, 4, FAR, MapInitObjects},
 	{"MapPlaceStoryAnims", 5, 0x0567, 0, FAR, MapPlaceStoryAnims},
 	{"MapAutoTravel", 5, 0x0A53, 4, FAR, MapAutoTravel},
 	{"MapScreen", 5, 0x0C3C, 0, FAR, MapScreen},
@@ -26598,7 +26432,6 @@ Register decompiled({
 	{"SaveMenu", 6, 0x2CE9, 2, NEAR, SaveMenu},
 	{"LoadMenu", 6, 0x31F8, 2, NEAR, LoadMenu},
 	{"MenuHandleMainButtons", 6, 0x36C9, 2, NEAR, MenuHandleMainButtons},
-	{"MenuCountSaveFiles", 6, 0x3B95, 2, NEAR, MenuCountSaveFiles},
 	{"GameMenu", 6, 0x3D29, 0, FAR, GameMenu},
 	{"GameMenuUnitInit", 6, 0x4FA4, 0, FAR, GameMenuUnitInit},
 	{"Room37Action", 7, 0x1E1C, 0, FAR, Room37Action},
@@ -26740,7 +26573,6 @@ Register decompiled({
 	{"AssignCrt", 20, 0x0AAB, 4, FAR, AssignCrt},
 	{"CrtVideoInt", 20, 0x0D83, 0, NEAR, CrtVideoInt},
 	{"ReadConfigAndCheckHw", 21, 0x0B4C, 0, FAR, ReadConfigAndCheckHw},
-	{"NewGame", 21, 0x0EE4, 0, FAR, NewGame},
 	{"AllocBuffers", 21, 0x0F64, 0, FAR, AllocBuffers},
 	{"IntroAnimPhase1", 21, 0x31A1, 0, FAR, IntroAnimPhase1},
 	{"IntroAnimPhase2", 21, 0x3414, 0, FAR, IntroAnimPhase2},
@@ -26754,7 +26586,6 @@ Register decompiled({
 	{"IntroUnitInit", 21, 0x597E, 0, FAR, IntroUnitInit},
 	{"SetObjectStates", 22, 0x01DA, 18, FAR, SetObjectStates},
 	{"SeqAfterHide", 22, 0x02CA, 2, FAR, SeqAfterHide},
-	{"PlaceObject", 22, 0x032E, 12, FAR, PlaceObject},
 	{"InventoryAdd", 22, 0x081C, 2, FAR, InventoryAdd},
 	{"InventoryRemove", 22, 0x0849, 2, FAR, InventoryRemove},
 	{"InventoryReplace", 22, 0x08C5, 4, FAR, InventoryReplace},
@@ -26762,7 +26593,6 @@ Register decompiled({
 	{"IsWalkable", 22, 0x1F97, 6, NEAR | RET_AL, IsWalkable},
 	{"InventoryBarPaintBackdrop", 22, 0x2C39, 0, FAR, InventoryBarPaintBackdrop},
 	{"ShrinkCopy4", 22, 0x2D91, 0, NEAR, ShrinkCopy4},
-	{"MakeSaveThumbnail", 22, 0x2DA5, 4, FAR, MakeSaveThumbnail},
 	{"InventoryDraw", 22, 0x2E07, 2, FAR, InventoryDraw},
 	{"InventoryDrawNextBackBandSrc", 22, 0x2F14, 0, NEAR, InventoryDrawNextBackBandSrc},
 	{"InventoryDrawNextBackBand", 22, 0x2FA2, 0, NEAR, InventoryDrawNextBackBand},
