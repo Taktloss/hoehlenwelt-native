@@ -9963,37 +9963,6 @@ void DialogLoadHw003(Ctx &c) {
 	c.cpu.set16(R_CX, cx); c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure DialogLineSkipsChoice   (19:8402), derived by tools/decomp.py
-void DialogLineSkipsChoice(Ctx &c) {
-	uint16_t ax = (uint16_t)c.entryR[R_AX];
-	uint16_t cx = (uint16_t)c.entryR[R_CX];
-	uint16_t si = 0, di = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	uint16_t ds = c.cpu.s[S_DS].sel;
-	uint16_t bp; // frame in guest memory
-	uint16_t t2 = 0;
-	bp = c.frame(0x102).off;
-	es = c.cpu.s[S_SS].sel;
-	di = bp - 0x102;
-	si = c.argW(6);
-	ds = c.argW(8);
-	ax = (uint16_t)((ax & 0xFF00) | c.rb(P(ds, si))); si += 1;
-	c.wb(P(es, di), 0, (uint8_t)ax); di += 1;
-	t2 = cx;
-	cx = ax;
-	ax = t2;
-	cx &= 0xFF;
-	for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
-	if (c.rb(c.ss(bp), -0x101) == 0x26 || !c.g8(g_dlgOption2)) {
-		c.wb(c.ss(bp), -1, 1);
-	} else {
-		c.wb(c.ss(bp), -1, 0);
-	}
-	ax = (ax & 0xFF00) | c.rb(c.ss(bp), -1);
-	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
-	c.retB((uint8_t)ax);
-}
-
 // procedure DialogParseLine   (19:843E), derived by tools/decomp.py
 void DialogParseLine(Ctx &c) {
 	constexpr int SEG = 19;
@@ -10037,44 +10006,6 @@ void DialogParseLine(Ctx &c) {
 	ax = (uint16_t)c.cpu.r[R_AX];
 	cx = (uint16_t)c.cpu.r[R_CX];
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_CX, cx);
-}
-
-// procedure DialogAfterHeroLine   (19:8579), derived by tools/decomp.py
-void DialogAfterHeroLine(Ctx &c) {
-	uint16_t ax = 0;
-	ax = ((uint16_t)((unsigned)c.argB(6) * 0xFE) & 0xFF00) | c.rb(c.ss(c.argW(4) + (uint16_t)((unsigned)c.argB(6) * 0xFE)), 0x214A);
-	c.s8(g_dlgNpcNode, ax & 0xFF);
-	c.s8(g_dlgOption1, 0);
-	c.s8(g_dlgOption2, 0);
-	c.s8(g_dlgOption3, 0);
-	c.s8(g_dlgOption4, 0);
-	c.wb(c.ss(c.argW(4)), 0x214F, 1);
-	c.s8(g_dialogHeroTurn, 0);
-	if (!c.g8(g_dlgNpcNode)) {
-		c.s8(g_dialogActive, 0);
-	}
-	c.wb(c.ss(c.argW(4)), 0x214C, 0);
-	c.cpu.set16(R_AX, ax);
-}
-
-// procedure DialogAfterNpcLine   (19:85CD), derived by tools/decomp.py
-void DialogAfterNpcLine(Ctx &c) {
-	uint16_t ax = 0;
-	c.s8(g_dlgNpcNode, 0);
-	ax = c.rb(c.ss(c.argW(4) + (uint16_t)((unsigned)c.argB(6) * 0x274)), 0x73A2);
-	c.s8(g_dlgOption1, ax & 0xFF);
-	ax = c.rb(c.ss(c.argW(4) + (uint16_t)((unsigned)c.argB(6) * 0x274)), 0x73A3);
-	c.s8(g_dlgOption2, ax & 0xFF);
-	ax = c.rb(c.ss(c.argW(4) + (uint16_t)((unsigned)c.argB(6) * 0x274)), 0x73A4);
-	c.s8(g_dlgOption3, ax & 0xFF);
-	ax = ((uint16_t)((unsigned)c.argB(6) * 0x274) & 0xFF00) | c.rb(c.ss(c.argW(4) + (uint16_t)((unsigned)c.argB(6) * 0x274)), 0x73A5);
-	c.s8(g_dlgOption4, ax & 0xFF);
-	c.wb(c.ss(c.argW(4)), 0x214F, 1);
-	c.s8(g_dialogHeroTurn, 1);
-	if (!c.g8(g_dlgOption1)) {
-		c.s8(g_dialogActive, 0);
-	}
-	c.cpu.set16(R_AX, ax);
 }
 
 // procedure DialogSpeakHero   (19:864B), derived by tools/decomp.py
@@ -26111,10 +26042,7 @@ Register decompiled({
 	{"DialogReceiveItem", 19, 0x7503, 16, FAR, DialogReceiveItem},
 	{"StartDialog", 19, 0x76DF, 14, FAR, StartDialog},
 	{"DialogLoadHw003", 19, 0x8211, 4, NEAR, DialogLoadHw003},
-	{"DialogLineSkipsChoice", 19, 0x8402, 6, NEAR | RET_AL, DialogLineSkipsChoice},
 	{"DialogParseLine", 19, 0x843E, 6, NEAR, DialogParseLine},
-	{"DialogAfterHeroLine", 19, 0x8579, 4, NEAR, DialogAfterHeroLine},
-	{"DialogAfterNpcLine", 19, 0x85CD, 4, NEAR, DialogAfterNpcLine},
 	{"DialogSpeakHero", 19, 0x864B, 8, NEAR, DialogSpeakHero},
 	{"DialogNpcSetTalkAnim", 19, 0x8995, 6, NEAR, DialogNpcSetTalkAnim},
 	{"DialogSpeakNpc", 19, 0x8BC3, 8, NEAR, DialogSpeakNpc},
