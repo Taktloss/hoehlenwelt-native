@@ -1,0 +1,16 @@
+# Combining items in the inventory: the oxygen cartridge with the breathing
+# mask (GlobalItemActions: InventoryRemove + InventoryReplace) gives the mask
+# with the cartridge. The inventory is poked to purse, mask, cartridge.
+3000 key 1
+6000 key 1
+9000 key 1
+11000 poke 26 0xE198 0x1D
+11000 poke 26 0xE199 4
+11000 poke 26 0xE19A 3
+11000 poke 26 0xE19B 1
+12000 action 0x27D8 3 4
+16000 move 320 10
+17000 move 321 12
+18000 move 320 10
+20000 shot it1
+21000 quit

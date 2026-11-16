@@ -72,6 +72,51 @@ void NewGame(Ctx &c) {
 	c.cpu.loadSeg(S_ES, es);
 }
 
+// procedure SetObjectStates(obj1..3, stop1..3, frame1..3: Byte)   (22:01DA)
+// Sets up to three room objects (0: none) to a frame; "stop" also ends
+// their animation (mode 0) and hides them after the frame is rendered.
+// Exit: AX = the last stopped object (else from RenderFrame), CX from
+// RenderFrame, ES as at entry.
+void SetObjectStates(Ctx &c) {
+	uint16_t es = c.cpu.s[S_ES].sel;
+	const uint8_t objs[3] = {c.argB(22), c.argB(20), c.argB(18)};
+	const uint8_t stop[3] = {c.argB(16), c.argB(14), c.argB(12)};
+	const uint8_t frame[3] = {c.argB(10), c.argB(8), c.argB(6)};
+	for (int k = 0; k < 3; k++)
+		if (objs[k]) {
+			Ptr o = object(c, objs[k]);
+			if (stop[k])
+				c.wb(o, obj::MODE, 0);
+			c.wb(o, obj::FRAME, frame[k]);
+			c.wb(o, obj::CHANGED, 1);
+		}
+	c.callFar(24, 0x384E); // RenderFrame
+	uint16_t ax = (uint16_t)c.cpu.r[R_AX], cx = (uint16_t)c.cpu.r[R_CX];
+	for (int k = 0; k < 3; k++)
+		if (stop[k]) { // (also for object 0, as in the original)
+			ax = objs[k];
+			c.wb(object(c, objs[k]), obj::LAYER, 0xFF);
+		}
+	c.cpu.set16(R_AX, ax);
+	c.cpu.set16(R_CX, cx);
+	c.cpu.loadSeg(S_ES, es);
+}
+
+// function IsWalkable(x, y): Boolean   (22:1F97; IsWalkable2 22:1801 is a
+// copy of it)
+// True if the room's mask byte at (x, y) has bit 7 set (walkable floor).
+// The mask is split into 0xFA00-byte bands. Exit: AH = the band number's
+// high byte (0), ES = the band's segment.
+void IsWalkable(Ctx &c) {
+	uint32_t pos = (uint32_t)c.argW(6) * 640 + c.argW(8);
+	uint16_t band = (uint16_t)(pos / 0xFA00), inBand = (uint16_t)(pos % 0xFA00);
+	Ptr mask = c.gp((uint16_t)(g_maskBands + band * 4));
+	uint8_t walkable = c.rb(mask, inBand) >= 0x80;
+	c.cpu.set16(R_AX, (uint16_t)((band & 0xFF00) | walkable));
+	c.cpu.loadSeg(S_ES, mask.sel);
+	c.retB(walkable);
+}
+
 // procedure PlaceObject(x, y; depth: Byte; sprites: resource; hotspot: Byte)
 //   (22:032E)
 // Draws a still object into the room's background: a temporary object above
@@ -812,6 +857,45 @@ void OverviewCursor(Ctx &c) {
 		dir = (&r->d12)[h - 0x12];
 	if (dir != 0xFF)
 		c.callFar(22, 0x7546, Args().w(dir).w(1)); // SetDirectionCursor
+}
+
+// ---- the item list: inventory[1..50] = g_invItems + k (g_inventory is
+// inventory[1]); item::NONE ends it. The indexes are bytes, as in the
+// original (Pascal Byte loops).
+uint8_t invItem(Ctx &c, uint8_t k) { return c.g8((uint16_t)(g_invItems + k)); }
+void setInvItem(Ctx &c, uint8_t k, uint8_t id) { c.s8((uint16_t)(g_invItems + k), id); }
+uint8_t invEnd(Ctx &c) { // the first empty slot
+	uint8_t k = 1;
+	while (invItem(c, k) != item::NONE)
+		k++;
+	return k;
+}
+
+// procedure InventoryRemove(id: Byte)   (22:0849)
+// Takes the item out of the list (its last occurrence) and closes the gap.
+// Without the item the list is shifted from slot 0 on, as in the original.
+void InventoryRemove(Ctx &c) {
+	uint8_t id = c.argB(6), end = invEnd(c), at = 0;
+	for (uint8_t k = 1; end >= 1; k++) { // (end is 0 only if the byte wrapped)
+		if (invItem(c, k) == id)
+			at = k;
+		if (k == end)
+			break;
+	}
+	for (; invItem(c, at) != item::NONE; at++)
+		setInvItem(c, at, invItem(c, (uint8_t)(at + 1)));
+}
+
+// procedure InventoryReplace(newId, oldId: Byte)   (22:08C5)
+// Every oldId in the list becomes newId.
+void InventoryReplace(Ctx &c) {
+	uint8_t oldId = c.argB(8), newId = c.argB(6), end = invEnd(c);
+	for (uint8_t k = 1; end >= 1; k++) {
+		if (invItem(c, k) == oldId)
+			setInvItem(c, k, newId);
+		if (k == end)
+			break;
+	}
 }
 
 // procedure InventoryRefresh   (22:0508; "HotspotsEnable" in functions.tsv)
@@ -1957,6 +2041,11 @@ void MinNonZero(Ctx &c) {
 }
 
 Register reg({
+	{"SetObjectStates", 22, 0x01DA, 18, FAR, SetObjectStates},
+	{"IsWalkable", 22, 0x1F97, 6, NEAR | RET_AL, IsWalkable},
+	{"IsWalkable2", 22, 0x1801, 6, NEAR | RET_AL, IsWalkable},
+	{"InventoryRemove", 22, 0x0849, 2, FAR, InventoryRemove},
+	{"InventoryReplace", 22, 0x08C5, 4, FAR, InventoryReplace},
 	{"NewGame", 21, 0x0EE4, 0, FAR, NewGame},
 	{"PlaceObject", 22, 0x032E, 12, FAR, PlaceObject},
 	{"DefineShadeZone", 24, 0x53FA, 12, FAR, DefineShadeZone},

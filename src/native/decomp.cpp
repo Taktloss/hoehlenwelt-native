@@ -15195,49 +15195,6 @@ void Intro(Ctx &c) {
 void IntroUnitInit(Ctx &c) {
 }
 
-// procedure SetObjectStates   (22:01DA), derived by tools/decomp.py
-void SetObjectStates(Ctx &c) {
-	uint16_t ax = 0, cx = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	if (c.argB(22)) {
-		if (c.argB(16)) {
-			c.s8((uint16_t)((unsigned)c.argB(22) * 0x377) + g_objects + obj::MODE, 0);
-		}
-		c.s8((uint16_t)((unsigned)c.argB(22) * 0x377) + g_objects + obj::FRAME, c.argB(10));
-		c.s8((uint16_t)((unsigned)c.argB(22) * 0x377) + g_objects + obj::CHANGED, 1);
-	}
-	if (c.argB(20)) {
-		if (c.argB(14)) {
-			c.s8((uint16_t)((unsigned)c.argB(20) * 0x377) + g_objects + obj::MODE, 0);
-		}
-		c.s8((uint16_t)((unsigned)c.argB(20) * 0x377) + g_objects + obj::FRAME, c.argB(8));
-		c.s8((uint16_t)((unsigned)c.argB(20) * 0x377) + g_objects + obj::CHANGED, 1);
-	}
-	if (c.argB(18)) {
-		if (c.argB(12)) {
-			c.s8((uint16_t)((unsigned)c.argB(18) * 0x377) + g_objects + obj::MODE, 0);
-		}
-		c.s8((uint16_t)((unsigned)c.argB(18) * 0x377) + g_objects + obj::FRAME, c.argB(6));
-		c.s8((uint16_t)((unsigned)c.argB(18) * 0x377) + g_objects + obj::CHANGED, 1);
-	}
-	c.callFar(24, 0x384E); // RenderFrame
-	ax = (uint16_t)c.cpu.r[R_AX];
-	cx = (uint16_t)c.cpu.r[R_CX];
-	if (c.argB(16)) {
-		ax = c.argB(22);
-		c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + obj::LAYER, 0xFF);
-	}
-	if (c.argB(14)) {
-		ax = c.argB(20);
-		c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + obj::LAYER, 0xFF);
-	}
-	if (c.argB(12)) {
-		ax = c.argB(18);
-		c.s8((uint16_t)((unsigned)ax * 0x377) + g_objects + obj::LAYER, 0xFF);
-	}
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_CX, cx); c.cpu.loadSeg(S_ES, es);
-}
-
 // procedure SeqAfterHide   (22:02CA), derived by tools/decomp.py
 void SeqAfterHide(Ctx &c) {
 	c.s8(g_seqHideAfter, 1);
@@ -15252,100 +15209,6 @@ void InventoryAdd(Ctx &c) {
 		l1++;
 	}
 	c.s8(l1 + g_invItems, c.argB(6));
-}
-
-// procedure InventoryRemove   (22:0849), derived by tools/decomp.py
-void InventoryRemove(Ctx &c) {
-	uint8_t l1 = 0, l2 = 0, l3 = 0, l4 = 0;
-	l2 = 1;
-	while (c.g8(l2 + g_invItems) != 1) {
-		l2++;
-	}
-	l4 = l2;
-	if (1 <= l4) {
-		l1 = 1;
-		for (;;) {
-			if (c.g8(l1 + g_invItems) == c.argB(6)) {
-				l3 = l1;
-			}
-			if (l1 == l4) break;
-			l1++;
-		}
-	}
-	while (c.g8(l3 + g_invItems) != 1) {
-		c.s8(l3 + g_invItems, c.g8(l3 + g_inventory));
-		l3++;
-	}
-}
-
-// procedure InventoryReplace   (22:08C5), derived by tools/decomp.py
-void InventoryReplace(Ctx &c) {
-	uint8_t l1 = 0, l3 = 0, l4 = 0;
-	l3 = 1;
-	while (c.g8(l3 + g_invItems) != 1) {
-		l3++;
-	}
-	l4 = l3;
-	if (1 <= l4) {
-		l1 = 1;
-		for (;;) {
-			if (c.g8(l1 + g_invItems) == c.argB(8)) {
-				c.s8(l1 + g_invItems, c.argB(6));
-			}
-			if (l1 == l4) break;
-			l1++;
-		}
-	}
-}
-
-// procedure IsWalkable2   (22:1801), derived by tools/decomp.py
-void IsWalkable2(Ctx &c) {
-	uint16_t dx = (uint16_t)c.entryR[R_DX];
-	uint16_t ax = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	uint16_t cf = 0, t1 = 0, t2 = 0;
-	uint8_t l1 = 0;
-	l1 = 0;
-	ax = c.argW(6);
-	t1 = 0x280;
-	{ uint32_t p = (uint32_t)ax * t1; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
-	cf = (uint32_t)(ax + c.argW(8)) > 0xFFFF;
-	ax += c.argW(8);
-	dx += cf;
-	t2 = 0xFA00;
-	{ uint32_t n = ((uint32_t)dx << 16) | ax; ax = (uint16_t)(n / t2); dx = (uint16_t)(n % t2); }
-	es = c.g16((uint16_t)(ax << 2) + g_maskBands + 2);
-	if (c.rb(P(es, c.g16((uint16_t)(ax << 2) + g_maskBands) + dx)) >= 0x80) {
-		l1 = 1;
-	}
-	ax = (ax & 0xFF00) | l1;
-	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
-	c.retB((uint8_t)ax);
-}
-
-// procedure IsWalkable   (22:1F97), derived by tools/decomp.py
-void IsWalkable(Ctx &c) {
-	uint16_t dx = (uint16_t)c.entryR[R_DX];
-	uint16_t ax = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	uint16_t cf = 0, t1 = 0, t2 = 0;
-	uint8_t l1 = 0;
-	l1 = 0;
-	ax = c.argW(6);
-	t1 = 0x280;
-	{ uint32_t p = (uint32_t)ax * t1; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
-	cf = (uint32_t)(ax + c.argW(8)) > 0xFFFF;
-	ax += c.argW(8);
-	dx += cf;
-	t2 = 0xFA00;
-	{ uint32_t n = ((uint32_t)dx << 16) | ax; ax = (uint16_t)(n / t2); dx = (uint16_t)(n % t2); }
-	es = c.g16((uint16_t)(ax << 2) + g_maskBands + 2);
-	if (c.rb(P(es, c.g16((uint16_t)(ax << 2) + g_maskBands) + dx)) >= 0x80) {
-		l1 = 1;
-	}
-	ax = (ax & 0xFF00) | l1;
-	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
-	c.retB((uint8_t)ax);
 }
 
 // procedure InventoryBarPaintBackdrop   (22:2C39), derived by tools/decomp.py
@@ -26449,13 +26312,8 @@ Register decompiled({
 	{"IntroFrame", 21, 0x3E4D, 16, FAR, IntroFrame},
 	{"Intro", 21, 0x3FBD, 0, FAR, Intro},
 	{"IntroUnitInit", 21, 0x597E, 0, FAR, IntroUnitInit},
-	{"SetObjectStates", 22, 0x01DA, 18, FAR, SetObjectStates},
 	{"SeqAfterHide", 22, 0x02CA, 2, FAR, SeqAfterHide},
 	{"InventoryAdd", 22, 0x081C, 2, FAR, InventoryAdd},
-	{"InventoryRemove", 22, 0x0849, 2, FAR, InventoryRemove},
-	{"InventoryReplace", 22, 0x08C5, 4, FAR, InventoryReplace},
-	{"IsWalkable2", 22, 0x1801, 6, NEAR | RET_AL, IsWalkable2},
-	{"IsWalkable", 22, 0x1F97, 6, NEAR | RET_AL, IsWalkable},
 	{"InventoryBarPaintBackdrop", 22, 0x2C39, 0, FAR, InventoryBarPaintBackdrop},
 	{"ShrinkCopy4", 22, 0x2D91, 0, NEAR, ShrinkCopy4},
 	{"InventoryDraw", 22, 0x2E07, 2, FAR, InventoryDraw},
