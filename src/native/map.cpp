@@ -8,8 +8,9 @@
 namespace native {
 namespace {
 
-// the map line object (g_mapLineObj) walks from its position to this point
-constexpr uint16_t LINE_END_X = 0x368, LINE_END_Y = 0x36A; // words
+// the map line object (g_mapLineObj) walks from its start to this point
+constexpr uint16_t LINE_END_X = 0x368, LINE_END_Y = 0x36A;     // words
+constexpr uint16_t LINE_START_X = 0x36C, LINE_START_Y = 0x36E; // words
 
 // the three animations of the map: unrolling, the journey loop, rolling up
 // (slots 1..3)
@@ -37,6 +38,36 @@ uint8_t mapCorner(uint8_t room, uint8_t dest) {
 	default:
 		return 0;
 	}
+}
+
+// procedure MapInitObjects(var line: Object)   (5:0420)
+// Puts the map line object on the current room's place of the map (rooms
+// without one keep its position), hides it and makes that its line start.
+// Exit: AX = the start y, ES = the object's segment.
+void MapInitObjects(Ctx &c) {
+	using namespace room;
+	struct Place {
+		uint8_t room;
+		call::Point at;
+	};
+	static const Place PLACES[] = {
+	    {R18_STABLES, {0x148, 0x7F}},         {R24_VILLAGE_AIRFIELD, {0x1A9, 0xA8}},
+	    {R29_JUNGLE_PLATEAU, {0x156, 0xB2}},  {R2C_BERG_WOLKENHEIM, {0x188, 0x106}},
+	    {R30_MULLOOH_RENTAL, {0xB6, 0x135}},  {R32_DESERT_RUIN, {0xB6, 0x121}},
+	    {R33_DESERT_TEMPLE, {0xA9, 0xF6}},    {R35_WATERFALL, {0x55, 0x9C}},
+	};
+	Ptr line = c.argP(6);
+	for (const Place &p : PLACES)
+		if (c.g8(g_room) == p.room) {
+			objectInit(c, line, p.at, 0, 1, 1, 4, 1, 0);
+			break;
+		}
+	c.wb(line, obj::LAYER, 0xFF);
+	c.ww(line, LINE_START_X, c.rw(line, obj::X));
+	uint16_t y = c.rw(line, obj::Y);
+	c.ww(line, LINE_START_Y, y);
+	c.cpu.set16(R_AX, y);
+	c.cpu.loadSeg(S_ES, line.sel);
 }
 
 // procedure MapTravelToHotspot(hotspot: Byte)   (5:062F), nested in
@@ -148,6 +179,7 @@ void MapTravelToHotspot(Ctx &c) {
 }
 
 Register reg({
+	{"MapInitObjects", 5, 0x0420, 4, FAR, MapInitObjects},
 	{"MapTravelToHotspot", 5, 0x062F, 4, FAR, MapTravelToHotspot},
 });
 

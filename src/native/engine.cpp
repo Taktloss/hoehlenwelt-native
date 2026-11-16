@@ -7,6 +7,7 @@
 #include "game.h"
 #include "native.h"
 #include "globals.h"
+#include "items.h"
 #include "rooms.h"
 #include "verbs.h"
 #include "real.h"
@@ -38,6 +39,76 @@ void CursorHide(Ctx &c) {
 	c.s8(g_cursorVisible, 0); // g_cursorVisible
 	c.s16(g_mouseSaveX, (uint16_t)(c.g16(g_mouseX) << 3));
 	c.s16(g_mouseSaveY, (uint16_t)(c.g16(g_mouseY) << 3));
+}
+
+// procedure NewGame   (21:0EE4)
+// The start of a new game: in the spaceship's cockpit with the purse and the
+// breathing mask, then ResetGameState clears the story state.
+// Exit: AX from ResetGameState, ES as at entry.
+void NewGame(Ctx &c) {
+	uint16_t es = c.cpu.s[S_ES].sel;
+	c.s8(g_chapter, 0);
+	c.s8(g_escPressed, 0);
+	c.s8(g_quit, 0);
+	c.s8(g_room, room::R01_SPACESHIP_COCKPIT);
+	c.s8(g_prevRoom, 0xFF);
+	c.s8(g_overviewPos, 1);
+	c.s8(g_overviewFrom, 1);
+	c.s8(g_autoWalkPending, 0);
+	for (int k = 1; k <= 50; k++) // inventory[1..50]: empty
+		c.s8((uint16_t)(g_invItems + k), item::NONE);
+	c.s8(g_inventoryScroll, 1);
+	c.s8(g_itemCursor, 0);
+	c.s8(g_cursorVisible, 0);
+	c.s8(g_gameStarted, 1);
+	c.s8(g_errorMsg, 0);
+	c.s8(g_subtitleEnded, 1);
+	c.s8(g_inventory, item::PURSE);
+	c.s8(g_inventory + 1, item::BREATHING_MASK);
+	uint16_t ax = (uint16_t)c.callFar(21, 0x0002); // ResetGameState
+	c.s8(g_dialogActive, 0);
+	c.s8(g_dialogRunning, 0);
+	c.cpu.set16(R_AX, ax);
+	c.cpu.loadSeg(S_ES, es);
+}
+
+// procedure PlaceObject(x, y; depth: Byte; sprites: resource; hotspot: Byte)
+//   (22:032E)
+// Draws a still object into the room's background: a temporary object above
+// the last one gets the sprites, is drawn into the background and on screen,
+// then freed again. A hotspot id other than 0 defines an unnamed hotspot.
+// Exit: CX, DI from the last call, ES as at entry.
+void PlaceObject(Ctx &c) {
+	Regs r = c.entryRegs();
+	uint16_t es = r.es;
+	uint8_t hotspot = c.argB(6);
+	uint32_t sprites = ((uint32_t)c.argW(10) << 16) | c.argW(8);
+	c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) + 1));
+	Ptr o = object(c, c.g8(g_numObjects));
+	spriteSetLoad(c, o, sprites, 0);
+	objectInit(c, o, {c.argW(16), c.argW(14)}, 0, 1, c.argB(12), 1, 0, 0);
+	c.ww(o, 6, c.rw(o, 4));
+	c.callFar(24, 0x1A46, Args().p(o)); // DrawObjectToBackground
+	c.callFar(24, 0x17EA, Args().p(o)); // DrawObject
+	c.wb(o, obj::CHANGED, 1);
+	c.callFar(24, 0x3D65, Args().p(o).w(1)); // SpriteSetFree
+	r.ax = (uint16_t)c.cpu.r[R_AX];
+	r.cx = (uint16_t)c.cpu.r[R_CX];
+	r.di = (uint16_t)c.cpu.r[R_DI];
+	c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) - 1));
+	if (hotspot) {
+		Ptr noName = P(c.m.segSel[22], 0x32D); // ""
+		r.di = noName.off;
+		r.ax = (r.ax & 0xFF00) | hotspot;
+		Args a;
+		for (int k = 0; k < 10; k++) // no verbs
+			a.w(0);
+		a.p(noName).w(r.ax).w(1).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0);
+		c.callRegs(22, 0x0A4F, true, r, a); // DefineHotspot
+	}
+	c.cpu.set16(R_CX, r.cx);
+	c.cpu.set16(R_DI, r.di);
+	c.cpu.loadSeg(S_ES, es);
 }
 
 // function HotspotAtCursor(count: Byte): Byte   (22:0423)
@@ -1886,6 +1957,8 @@ void MinNonZero(Ctx &c) {
 }
 
 Register reg({
+	{"NewGame", 21, 0x0EE4, 0, FAR, NewGame},
+	{"PlaceObject", 22, 0x032E, 12, FAR, PlaceObject},
 	{"DefineShadeZone", 24, 0x53FA, 12, FAR, DefineShadeZone},
 	{"BuildShadeTable", 22, 0x73B7, 6, FAR, BuildShadeTable},
 	{"SetHeroEntryWalk", 22, 0x737B, 6, FAR, SetHeroEntryWalk},
