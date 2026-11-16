@@ -5,22 +5,26 @@
 # default: number of CPUs); prints calls/verified per function. Then
 # tools/countcheck.py: the all-native run takes the original's path.
 #   tools/fullver.sh FN1,FN2,...     (TMPDIR: where the runs go)
+# NATIVE=SPEC: the native spec of the targeted run, e.g. -Parent for
+# functions nested in Parent (not verified there): Parent runs the original.
 # Do not rebuild build/hwsaga while it runs.
 cd "$(dirname "$0")/.." || exit 1
 B=${TMPDIR:-/tmp}
 FNS=$1
-export FNS B
+export FNS B NATIVE
 if [ "${2:-}" = "--one" ]; then # one scenario (called through xargs)
 	t=$3
-	run() { # VAR=VALUE...: result line, log path
-		o=$(tools/bisect_run.sh "$t" all "$@" 2>&1)
+	run() { # SPEC VAR=VALUE...: result line, log path
+		spec=$1
+		shift
+		o=$(tools/bisect_run.sh "$t" "$spec" "$@" 2>&1)
 		log=$(echo "$o" | tail -1 | cut -d' ' -f2)
 		echo "$o" | tail -2 | head -1
 		echo "$log"
 	}
-	a=$(run HWSAGA_VERIFY=all HWSAGA_VERIFY_MAX=50)
-	b=$(run X=1)
-	c=$(run HWSAGA_VERIFY="$FNS" HWSAGA_VERIFY_MAX=1000)
+	a=$(run all HWSAGA_VERIFY=all HWSAGA_VERIFY_MAX=50)
+	b=$(run all X=1)
+	c=$(run "${NATIVE:-all}" HWSAGA_VERIFY="$FNS" HWSAGA_VERIFY_MAX=1000)
 	la=$(echo "$a" | tail -1)
 	lc=$(echo "$c" | tail -1)
 	ma=$(grep -c "mismatches [1-9]" "$la")
