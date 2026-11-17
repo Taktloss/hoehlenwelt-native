@@ -2,6 +2,7 @@
 // retrace and the background loader.
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 
 #include "../vfs.h"
 #include "game.h"
@@ -209,7 +210,322 @@ void MakeSaveThumbnail(Ctx &c) {
 	c.cpu.loadSeg(S_ES, r.es);
 }
 
+// ---- mouse cursor (segment 5) ----
+//
+// The cursor is 32x32 (RLE sprite at g_cursorSprite: 0, n skips n pixels),
+// drawn straight into the VESA window; g_cursorX/Y is where it is shown, the
+// back buffer holds the picture under it. DS:E544 is a scratch buffer.
+
+constexpr uint16_t CURSOR_BUF = 0xE544;
+
+void vesaBankInt(Ctx &c, uint16_t bank) {
+	Regs r = c.entryRegs();
+	r.ax = 0x4F05;
+	r.bx = 0;
+	r.dx = bank;
+	c.intRegs(0x10, r);
+}
+
+// procedure VesaNextBank   (5:260D)
+// g_bank advances by 64K / (window granularity - 1) and is selected;
+// registers are kept
+void VesaNextBank(Ctx &c) {
+	uint16_t bank = (uint16_t)(c.g16(g_bank) + 0x10000u / c.g16(g_winM1));
+	c.s16(g_bank, bank);
+	vesaBankInt(c, bank);
+	for (int r : {R_AX, R_BX, R_CX, R_DX, R_SI, R_DI})
+		c.cpu.set16(r, (uint16_t)c.entryR[r]);
+}
+
+// the screen at linear offset lin: its bank selected (g_bank), the offset
+// in the window returned
+uint16_t cursorWindow(Ctx &c, uint32_t lin) {
+	uint16_t gran = (uint16_t)(c.g16(g_winM1) + 1), off;
+	if (!gran) {
+		c.s16(g_bank, (uint16_t)(lin >> 16));
+		off = (uint16_t)lin;
+	} else {
+		c.s16(g_bank, (uint16_t)(lin / gran));
+		off = (uint16_t)(lin % gran);
+	}
+	return off;
+}
+
+// writes into the VESA window, switching banks (VesaNextBank) at its end
+struct Screen {
+	Ctx &c;
+	uint32_t base;
+	uint16_t di;
+	Screen(Ctx &c, uint32_t lin) : c(c) {
+		uint16_t off = cursorWindow(c, lin);
+		vesaBankInt(c, c.g16(g_bank));
+		Ptr win = c.gp(g_window);
+		base = c.m.selBase(win.sel);
+		di = (uint16_t)(win.off + off);
+	}
+	void nextBank() {
+		uint16_t bank = (uint16_t)(c.g16(g_bank) + 0x10000u / c.g16(g_winM1));
+		c.s16(g_bank, bank);
+		vesaBankInt(c, bank);
+	}
+	// advance by n, switching at the window's end
+	void skip(uint16_t n) {
+		bool carry = (uint32_t)di + n > 0xFFFF;
+		di = (uint16_t)(di + n);
+		if (carry)
+			nextBank();
+	}
+	// a line of n pixels from get(), split at the window's end, then skip
+	template <class F> void row(uint16_t n, uint16_t lineSkip, F get) {
+		if ((uint32_t)di + n > 0xFFFF) {
+			uint16_t rest = (uint16_t)(di + n);
+			for (uint16_t i = 0; i < (uint16_t)(n - rest); i++)
+				c.m.write8(base + di++, get());
+			nextBank();
+			n = rest;
+		}
+		for (uint16_t i = 0; i < n; i++)
+			c.m.write8(base + di++, get());
+		skip(lineSkip);
+	}
+};
+
+// reads the back buffer from linear offset lin on (g_vramBank: its band;
+// NextBandSegment, 5:25F2, advances it)
+struct BackReader {
+	Ctx &c;
+	uint32_t base;
+	uint16_t si;
+	BackReader(Ctx &c, uint32_t lin) : c(c) {
+		c.s16(g_vramBank, (uint16_t)((lin / 0xFA00) << 2));
+		Ptr p = c.gp((uint16_t)(g_backBands + c.g16(g_vramBank)));
+		base = c.m.selBase(p.sel);
+		si = (uint16_t)(p.off + lin % 0xFA00);
+	}
+	uint8_t get() { return c.m.read8(base + si++); }
+	void nextLine(uint16_t skip) {
+		si = (uint16_t)(si + skip);
+		if (si > 0xF9FF) {
+			c.s16(g_vramBank, (uint16_t)(c.g16(g_vramBank) + 4));
+			base = c.m.selBase(c.g16((uint16_t)(g_backBands + 2 + c.g16(g_vramBank))));
+			si = (uint16_t)(si - 0xFA00);
+		}
+	}
+};
+
+// the cursor sprite onto the buffer at DS:di, lines `pitch` apart
+void cursorOntoBuffer(Ctx &c, uint16_t di, uint16_t pitch) {
+	Machine &m = c.m;
+	uint32_t ds = m.selBase(c.ds(0).sel);
+	Ptr spr = c.gp(g_cursorSprite);
+	uint32_t sBase = m.selBase(spr.sel);
+	uint16_t si = spr.off;
+	for (int row = 0; row < 0x20; row++) {
+		uint16_t cx = 0x20;
+		do {
+			uint8_t b = m.read8(sBase + si);
+			if (b == 0) {
+				uint16_t n = (uint8_t)(m.read8(sBase + si + 1u) - 1);
+				si += 2;
+				di = (uint16_t)(di + n + 1);
+				cx = (uint16_t)(cx - n - 1);
+			} else {
+				m.write8(ds + di++, b);
+				si++;
+				cx--;
+			}
+		} while (cx);
+		di = (uint16_t)(di + pitch - 0x20);
+	}
+}
+
+// procedure DrawCursor   (5:26E7)
+// The mouse driver's event handler (BX buttons, CX/DX position * 8).
+// Buttons: a press of the left (1) or right (2) button registers only if
+// none is pending and ends a running speech line; both (3) or none clear
+// it. Then, unless hidden or already drawing, the cursor moves to the
+// position (clamped to 608, 368):
+//  - away from where it was (the 32x32 boxes apart): the old place gets the
+//    back buffer back; the new background goes to the buffer, the sprite
+//    over it, the buffer onto the screen;
+//  - overlapping: the union box from the back buffer into the buffer, the
+//    sprite into it at its place, the box onto the screen;
+//  - not moved: the sprite straight onto the screen again.
+// (The boxes are tested with the cursor's width and height; drawn are
+// always 32x32.)
+void DrawCursor(Ctx &c) {
+	Machine &m = c.m;
+	uint8_t buttons = (uint8_t)c.entryR[R_BX];
+	auto press = [&](uint8_t b) {
+		if (c.g8(g_mouseButton))
+			return;
+		c.s8(g_mouseButton, b);
+		if ((int16_t)c.g16(g_sayTime) > 0)
+			c.s16(g_sayTime, 0);
+	};
+	if (buttons == 0 || buttons == 3)
+		c.s8(g_mouseButton, 0);
+	else if (buttons == 1 || buttons == 2)
+		press(buttons);
+	else
+		c.s8(g_mouseButton, buttons);
+	if (!c.g8(g_cursorVisible) || c.g8(g_cursorDrawing))
+		return;
+	c.s8(g_cursorDrawing, 1);
+	c.s16(g_winM1, c.g16(g_vesaWinSizeM1));
+	uint16_t x = std::min<uint16_t>((uint16_t)(c.entryR[R_CX] >> 3), 0x260);
+	uint16_t y = std::min<uint16_t>((uint16_t)(c.entryR[R_DX] >> 3), 0x170);
+	c.s16(g_mouseX, x);
+	c.s16(g_mouseY, y);
+	uint16_t oldX = c.g16(g_cursorX), oldY = c.g16(g_cursorY);
+	uint16_t w = c.g16(g_cursorWidth), h = c.g8(g_cursorHeight);
+	auto overlap = [](uint16_t a1, uint16_t a2, uint16_t b1, uint16_t b2) {
+		return (a2 >= b1 && a2 <= b2) || (a1 >= b1 && a1 <= b2) || (b2 >= a1 && b2 <= a2) ||
+		       (b1 >= a1 && b1 <= a2);
+	};
+	uint32_t ds = m.selBase(c.ds(0).sel);
+	auto buf = [&](uint16_t &i) { return m.read8(ds + i++); };
+
+	if (!overlap(x, (uint16_t)(x + w), oldX, (uint16_t)(oldX + w)) ||
+	    !overlap(y, (uint16_t)(y + h), oldY, (uint16_t)(oldY + h))) {
+		{ // the old place
+			uint32_t lin = (uint32_t)oldY * 640 + oldX;
+			Screen scr(c, lin);
+			BackReader back(c, lin);
+			for (int row = 0; row < 0x20; row++) {
+				scr.row(0x20, 0x260, [&]() { return back.get(); });
+				back.nextLine(0x260);
+			}
+		}
+		uint32_t lin = (uint32_t)y * 640 + x;
+		BackReader back(c, lin);
+		for (uint16_t row = 0, di = CURSOR_BUF; row < 0x20; row++) {
+			for (int i = 0; i < 0x20; i++)
+				m.write8(ds + di++, back.get());
+			back.nextLine(0x260);
+		}
+		cursorOntoBuffer(c, CURSOR_BUF, 0x20);
+		Screen scr(c, lin);
+		uint16_t si = CURSOR_BUF;
+		for (int row = 0; row < 0x20; row++)
+			scr.row(0x20, 0x260, [&]() { return buf(si); });
+	} else if (oldY != y || oldX != x) {
+		int32_t minX = std::min<int32_t>((int16_t)x, (int16_t)oldX), minY = std::min<int32_t>((int16_t)y, (int16_t)oldY);
+		uint32_t lin = (uint32_t)(minY * 640 + minX);
+		uint16_t dX = (int32_t)(int16_t)x != minX ? (uint16_t)(x - oldX) : 0;
+		uint16_t dY = (int32_t)(int16_t)y != minY ? (uint16_t)(y - oldY) : 0;
+		uint8_t rows = (uint8_t)(std::abs((int16_t)(oldY - y)) + 0x20);
+		uint16_t bw = (uint16_t)(std::abs((int16_t)(oldX - x)) + 0x20);
+		BackReader back(c, lin);
+		uint16_t di = CURSOR_BUF;
+		uint8_t r = rows;
+		do {
+			for (int i = 0; i < (uint8_t)bw; i++)
+				m.write8(ds + di++, back.get());
+			back.nextLine((uint16_t)(640 - bw));
+		} while (--r);
+		cursorOntoBuffer(c, (uint16_t)(CURSOR_BUF + dX + (uint16_t)(bw * dY)), bw);
+		uint32_t lin2 = (uint32_t)std::min(y, oldY) * 640 + std::min(x, oldX);
+		c.s16(g_vramBank, (uint16_t)((lin2 / 0xFA00) << 2));
+		Screen scr(c, lin2);
+		uint16_t si = CURSOR_BUF;
+		r = rows;
+		do
+			scr.row((uint8_t)bw, (uint16_t)(640 - bw), [&]() { return buf(si); });
+		while (--r);
+	} else {
+		Screen scr(c, (uint32_t)y * 640 + x);
+		Ptr spr = c.gp(g_cursorSprite);
+		uint32_t sBase = m.selBase(spr.sel);
+		uint16_t si = spr.off;
+		for (int row = 0; row < 0x20; row++) {
+			uint16_t cx = 0x20;
+			do {
+				uint8_t b = m.read8(sBase + si);
+				if (b == 0) {
+					uint16_t n = m.read8(sBase + si + 1u);
+					si += 2;
+					scr.skip(n);
+					cx = (uint16_t)(cx - n);
+				} else {
+					m.write8(scr.base + scr.di, b);
+					si++;
+					scr.skip(1);
+					cx--;
+				}
+			} while (cx);
+			scr.skip(0x260);
+		}
+	}
+	c.s16(g_cursorY, y);
+	c.s16(g_cursorX, x);
+	c.s8(g_cursorDrawing, 0);
+}
+
+// procedure MenuDrawObjectSprite(var obj; screen: Boolean)   (6:0EA9)
+// Frame 1 of a menu object (RLE, 0 + n skips n) at its position, into the
+// back buffer or (screen) straight into the VESA window (one bank: no
+// switching). In the back buffer, the band change also reloads the source
+// segment with DS (a bug of the original: the rest is read from DGROUP).
+void MenuDrawObjectSprite(Ctx &c) {
+	Machine &m = c.m;
+	Ptr o = c.argP(8);
+	Ptr frame = c.rp(o, 0x10);
+	uint32_t pos = c.rd(o, obj::POS);
+	uint16_t width = c.rw(o, obj::WIDTH), lineSkip = (uint16_t)(640 - width);
+	uint8_t rows = c.rb(o, obj::HEIGHT);
+	uint32_t sBase = m.selBase(frame.sel), dBase;
+	uint16_t si = frame.off, di, band = 0;
+	bool screen = c.argB(6) != 0;
+	if (screen) {
+		c.s16(g_winM1, c.g16(g_vesaWinSizeM1));
+		uint16_t gran = (uint16_t)(c.g16(g_winM1) + 1), bank, off;
+		if (!gran) {
+			bank = (uint16_t)(pos >> 16);
+			off = (uint16_t)pos;
+		} else {
+			bank = (uint16_t)(pos / gran);
+			off = (uint16_t)(pos % gran);
+		}
+		vesaBankInt(c, bank);
+		Ptr win = c.gp(g_window);
+		dBase = m.selBase(win.sel);
+		di = (uint16_t)(win.off + off);
+	} else {
+		band = (uint16_t)((pos / 0xFA00) << 2);
+		Ptr p = c.gp((uint16_t)(g_backBands + band));
+		dBase = m.selBase(p.sel);
+		di = (uint16_t)(p.off + pos % 0xFA00);
+	}
+	do {
+		uint16_t cx = width;
+		do {
+			uint8_t b = m.read8(sBase + si);
+			if (b == 0) {
+				uint16_t n = (uint8_t)(m.read8(sBase + si + 1u) - 1);
+				si += 2;
+				di = (uint16_t)(di + n + 1);
+				cx = (uint16_t)(cx - n - 1);
+			} else {
+				m.write8(dBase + di++, b);
+				si++;
+				cx--;
+			}
+		} while (cx);
+		di = (uint16_t)(di + lineSkip);
+		if (!screen && di > 0xF9FF) {
+			band += 4;
+			dBase = m.selBase(c.g16((uint16_t)(g_backBands + band + 2)));
+			di = (uint16_t)(di - 0xFA00);
+			sBase = m.selBase(c.ds(0).sel);
+		}
+	} while (--rows);
+}
+
 Register reg({
+	{"VesaNextBank", 5, 0x260D, 0, NEAR, VesaNextBank},
+	{"DrawCursor", 5, 0x26E7, 0, FAR, DrawCursor},
+	{"MenuDrawObjectSprite", 6, 0x0EA9, 8, NEAR, MenuDrawObjectSprite},
 	{"MakeSaveThumbnail", 22, 0x2DA5, 4, FAR, MakeSaveThumbnail},
 	{"SaveScreen", 24, 0x5593, 0, FAR, SaveScreen},
 	{"FadeOut", 5, 0x3744, 4, FAR, FadeOut},
