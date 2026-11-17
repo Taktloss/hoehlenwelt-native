@@ -246,10 +246,14 @@ void DialogActorSetup(Ctx &c) {
 	c.cpu.loadSeg(S_ES, rec.sel);
 }
 
-// ---- the two copies of the dialog engine in segment 19 (dialogs of
-// HW003 and HW010) differ only in the layout of DialogRun's frame, which
-// their nested procedures reach through the parent's BP. Offsets are from
-// that BP (16-bit, the frames are bigger than 32K).
+// ---- the two copies of the dialog engine in segment 19: HW003 for all
+// dialogues but Gusmar's (0x18, HW010; RoomLoop picks DialogRun010). They
+// differ in the layout of DialogRun's frame, which their nested procedures
+// reach through the parent's BP, and in the addresses of those procedures.
+// Offsets are from that BP (16-bit, the frames are bigger than 32K).
+// Lines are Pascal strings of lineSize bytes; hero option i (1..), line j
+// (1..4) at heroLine0 + i * heroSize + j * lineSize, NPC node i, line j
+// (1..npcLines) at npcLine0 + i * npcSize + j * lineSize.
 struct DialogLayout {
 	uint16_t heroSize, heroNext; // hero option records: the NPC node after it
 	uint16_t npcSize, npcOptions; // NPC node records: the four hero options
@@ -257,11 +261,30 @@ struct DialogLayout {
 	uint16_t speaker;            // byte: the dialog actor that speaks (0: none)
 	uint16_t event;              // byte: the line's "#NN" (DialogEvents1/2/3)
 	uint16_t anim;               // byte: the NPC line's talk animation ("#N")
+	uint16_t choice;             // byte: the option the hero chose
+	uint16_t lineSize, heroLine0, npcLine0, npcLines;
+	uint16_t records, recordSize; // the record read from the file
+	int heroOptions, npcNodes;    // decrypted by DialogLoadHw
+	uint16_t frameSize;           // DialogRun's
+	uint16_t fileName, hashStr;   // strings in segment 19: "HW.0xx", "#"
+	struct {                      // the nested procedures (segment 19)
+		uint16_t loadHw, lineSkipsChoice, parseLine, afterHeroLine, afterNpcLine, speakHero,
+		    npcSetTalkAnim, speakNpc, showOptions, optionsSetup, optionHighlight, shadeOptionPanel,
+		    chooseOption, loadTalkSprites, restoreActors;
+	} fn;
 };
-constexpr DialogLayout HW003 = {0xFE, 0x214A, 0x274, 0x73A2, 0x214F, 0x214C, 0x214D, 0x214B};
-// HW010: {0x116, 0x2E04, 0x15C, 0x9EF2, 0x2E09, 0x2E06, 0x2E07, ?}; its copies
-// (19:B20A, 19:B25E, 19:B0CF DialogStripMarkers) stay generated until a
-// scenario reaches an HW010 dialog
+// clang-format off
+constexpr DialogLayout HW003 = {
+	0xFE, 0x214A, 0x274, 0x73A2, 0x214F, 0x214C, 0x214D, 0x214B, 0x214E,
+	0x3E, 0x2014, 0x70F8, 10, 0x2150, 0xDE2E, 0x53, 0x39, 0xDEBC, 0x820A, 0x843C,
+	{0x8211, 0x8402, 0x843E, 0x8579, 0x85CD, 0x864B, 0x8995, 0x8BC3, 0x91CB, 0x9371, 0x9520, 0x9601,
+	 0x9857, 0x9C38, 0xA6E7}};
+constexpr DialogLayout HW010 = {
+	0x116, 0x2E04, 0x15C, 0x9EF2, 0x2E09, 0x2E06, 0x2E07, 0x2E05, 0x2E08,
+	0x44, 0x2CB0, 0x9D5A, 5, 0x2E0A, 0xD174, 0x68, 0x47, 0xD202, 0xAE9B, 0xB0CD,
+	{0xAEA2, 0xB093, 0xB0CF, 0xB20A, 0xB25E, 0xB2DC, 0xB626, 0xB854, 0xBE5C, 0xC002, 0xC1B1, 0xC292,
+	 0xC49C, 0xC87D, 0xD2D3}};
+// clang-format on
 
 Ptr parentVar(Ctx &c, uint16_t off) { return c.ss((uint16_t)(c.argW(4) + off)); }
 
@@ -274,72 +297,60 @@ void sysStrStore(Ctx &c, Ptr src, Ptr dst, uint16_t max) {
 }
 uint16_t sysPos(Ctx &c, Ptr sub, Ptr s) { return (uint16_t)c.callFar(25, 0x0E60, Args().p(sub).p(s)); }
 
-// procedure DialogLoadHw003(record: Byte)   (19:8211)
-// Reads the dialogue's record from HW.003 into DialogRun's frame (BP + 0x2150,
-// 0xDE2E bytes) and decrypts its lines in place: the characters (not the
-// length byte) of the hero options' 4 lines XOR 0x97, of the NPC nodes' 10
-// lines XOR 0xB9.
+// procedure DialogLoadHw003(record: Byte)   (19:8211, HW010 19:AEA2)
+// Reads the dialogue's record from HW.003 (HW.010) into DialogRun's frame
+// and decrypts its lines in place: the characters (not the length byte) of
+// the hero options' lines XOR 0x97, of the NPC nodes' lines XOR 0xB9.
 // Exit: CX = the last decrypted character index (else SYS_Close's), ES = SS.
-constexpr uint16_t HW003_RECORDS = 0x2150, HW003_RECORD_SIZE = 0xDE2E;
-constexpr uint16_t HW003_FILE = (uint16_t)-0x82; // the parent's file variable
-constexpr int HW003_HERO_OPTIONS = 0x53, HW003_NPC_NODES = 0x39, LINE_SIZE = 0x3E;
-constexpr uint16_t HW003_NPC_BASE = 0x525A; // NPC node 1, line 1, from the records
+constexpr uint16_t DIALOG_FILE = (uint16_t)-0x82; // DialogRun's file variable
 
-void DialogLoadHw003(Ctx &c) {
+void dialogLoadHw(Ctx &c, const DialogLayout &l) {
 	uint16_t bp = c.frame(0x104).off;
-	Ptr name = c.ss(bp - 0x104), file = parentVar(c, HW003_FILE);
-	Ptr recs = parentVar(c, HW003_RECORDS);
-	c.callFar(25, 0x0DB5, Args().p(name).p(c.ds(g_cdPath)));                          // SYS_StrLoad
-	c.callFar(25, 0x0E34, Args().p(name).p(P(c.m.segSel[19], 0x820A)) /* "HW.003" */); // SYS_StrConcat
-	c.callFar(25, 0x0ACA, Args().p(file).p(name));                                    // SYS_Assign
+	Ptr name = c.ss(bp - 0x104), file = parentVar(c, DIALOG_FILE);
+	Ptr recs = parentVar(c, l.records);
+	c.callFar(25, 0x0DB5, Args().p(name).p(c.ds(g_cdPath)));                // SYS_StrLoad
+	c.callFar(25, 0x0E34, Args().p(name).p(P(c.m.segSel[19], l.fileName))); // SYS_StrConcat "HW.0xx"
+	c.callFar(25, 0x0ACA, Args().p(file).p(name));                          // SYS_Assign
 	Regs r = c.entryRegs();
 	r.bx = (uint16_t)c.cpu.r[R_BX];
 	r.si = (uint16_t)c.cpu.r[R_SI];
 	r.di = file.off;
-	c.callRegs(25, 0x0B05, true, r, Args().p(file).w(HW003_RECORD_SIZE));     // SYS_Reset
-	c.callFar(25, 0x0C58, Args().p(file).w(0).w(c.argB(6)));                  // SYS_Seek
-	c.callFar(25, 0x0BBA, Args().p(file).p(recs));                            // SYS_ReadRec
-	c.callFar(25, 0x0B86, Args().p(file));                                    // SYS_Close
+	c.callRegs(25, 0x0B05, true, r, Args().p(file).w(l.recordSize)); // SYS_Reset
+	c.callFar(25, 0x0C58, Args().p(file).w(0).w(c.argB(6)));         // SYS_Seek
+	c.callFar(25, 0x0BBA, Args().p(file).p(recs));                   // SYS_ReadRec
+	c.callFar(25, 0x0B86, Args().p(file));                           // SYS_Close
 	uint16_t cx = (uint16_t)c.cpu.r[R_CX];
-
-	// the locals as the original leaves them: the record pointer, the loop
-	// counters (i, j, k) and the length of the last line
-	Ptr loc = c.ss(bp);
-	c.ww(loc, -8, recs.off);
-	c.ww(loc, -6, recs.sel);
-	uint8_t len = 0;
-	auto decrypt = [&](Ptr line, uint8_t key) {
-		len = c.rb(line);
+	auto decrypt = [&](uint16_t off, uint8_t key) {
+		Ptr line = parentVar(c, off);
+		uint8_t len = c.rb(line);
 		for (int k = 1; k <= len; k++)
 			c.wb(line, k, c.rb(line, k) ^ key);
-		if (len) {
-			c.wb(loc, -3, len);
+		if (len)
 			cx = len;
-		}
 	};
-	for (int i = 0; i < HW003_HERO_OPTIONS; i++)
-		for (int j = 0; j < 4; j++)
-			decrypt(recs + i * HW003.heroSize + j * LINE_SIZE, 0x97);
-	for (int i = 0; i < HW003_NPC_NODES; i++)
-		for (int j = 0; j < 10; j++)
-			decrypt(recs + HW003_NPC_BASE + i * HW003.npcSize + j * LINE_SIZE, 0xB9);
-	c.wb(loc, -1, HW003_NPC_NODES);
-	c.wb(loc, -2, 10);
-	c.wb(loc, -9, len);
+	for (int i = 1; i <= l.heroOptions; i++)
+		for (int j = 1; j <= 4; j++)
+			decrypt((uint16_t)(l.heroLine0 + i * l.heroSize + j * l.lineSize), 0x97);
+	for (int i = 1; i <= l.npcNodes; i++)
+		for (int j = 1; j <= l.npcLines; j++)
+			decrypt((uint16_t)(l.npcLine0 + i * l.npcSize + j * l.lineSize), 0xB9);
 	c.cpu.set16(R_CX, cx);
 	c.cpu.loadSeg(S_ES, recs.sel);
 }
+void DialogLoadHw003(Ctx &c) { dialogLoadHw(c, HW003); }
+void DialogLoadHw010(Ctx &c) { dialogLoadHw(c, HW010); }
 
-// function DialogParseLine(line: String): String   (19:843E; the result
+// function DialogParseLine(line: String): String   (19:843E, HW010 19:B0CF
+// DialogStripMarkers; the result
 // string is at [bp+10], pushed by the caller)
 // The line without its markers: a leading '&' or '+' (1 character), '='
 // (2) or '#' (3), each checked in turn; a "#NN" in the line sets the event
 // number and drops the last three characters.
 // Exit: AX, CX from SYS_StrStore.
-void dialogParseLine(Ctx &c, const DialogLayout &l, uint16_t hashStr) {
+void dialogParseLine(Ctx &c, const DialogLayout &l) {
 	uint16_t bp = c.frame(0x202).off;
 	Ptr line = c.ss(bp - 0x100), tmp = c.ss(bp - 0x202), code = c.ss(bp - 0x102);
-	Ptr src = c.argP(6), hash = P(c.m.segSel[19], hashStr); // "#"
+	Ptr src = c.argP(6), hash = P(c.m.segSel[19], l.hashStr); // "#"
 	uint8_t n = c.rb(src);
 	for (int i = 0; i <= n; i++) // the value parameter's copy
 		c.wb(line, i, c.rb(src, i));
@@ -363,7 +374,8 @@ void dialogParseLine(Ctx &c, const DialogLayout &l, uint16_t hashStr) {
 	}
 	sysStrStore(c, line, c.argP(10), 0xFF);
 }
-void DialogParseLine(Ctx &c) { dialogParseLine(c, HW003, 0x843C); }
+void DialogParseLine(Ctx &c) { dialogParseLine(c, HW003); }
+void DialogStripMarkers(Ctx &c) { dialogParseLine(c, HW010); }
 
 // procedure DialogAfterHeroLine(option: Byte)   (19:8579, HW010 19:B20A)
 // After the hero's line: the NPC answers with the option's node next (none:
@@ -385,6 +397,7 @@ void dialogAfterHeroLine(Ctx &c, const DialogLayout &l) {
 	c.cpu.set16(R_AX, (uint16_t)((rec & 0xFF00) | node));
 }
 void DialogAfterHeroLine(Ctx &c) { dialogAfterHeroLine(c, HW003); }
+void DialogAfterHeroLine010(Ctx &c) { dialogAfterHeroLine(c, HW010); }
 
 // procedure DialogAfterNpcLine(node: Byte)   (19:85CD, HW010 19:B25E)
 // After the NPC's line: the hero chooses from the node's options (none:
@@ -406,6 +419,7 @@ void dialogAfterNpcLine(Ctx &c, const DialogLayout &l) {
 	c.cpu.set16(R_AX, (uint16_t)((rec & 0xFF00) | opt4));
 }
 void DialogAfterNpcLine(Ctx &c) { dialogAfterNpcLine(c, HW003); }
+void DialogAfterNpcLine010(Ctx &c) { dialogAfterNpcLine(c, HW010); }
 
 // function DialogLineSkipsChoice(line: String): Boolean   (19:8402, HW010
 // 19:B093, identical)
@@ -427,12 +441,12 @@ void DialogLineSkipsChoice(Ctx &c) {
 	c.retB(r);
 }
 
-// procedure DialogRestoreActors   (19:A6E7)
+// procedure DialogRestoreActors   (19:A6E7, HW010 19:D2D3)
 // After a dialogue: frees the NPC's talk sprites, gives every other
 // participant (2..5) its still sprites back and restores its object from the
 // copy DialogRun saved in object slot 15 + participant. Objects that were
 // hidden for the dialogue are drawn once more into the background (shown,
-// RenderFrame, hidden again).
+// RenderFrame, hidden again; not in HW010's copy).
 // Exit: AX = RenderFrame's high byte | the dialogue id, CX from RenderFrame,
 // ES = DS.
 struct ShownObjects {
@@ -456,7 +470,7 @@ const ShownObjects kShownAfterDialog[] = {
 };
 // clang-format on
 
-void DialogRestoreActors(Ctx &c) {
+void dialogRestoreActors(Ctx &c, bool redraw) {
 	Ptr npc = gameObject(c, c.g8(g_dialogNpcObj));
 	uint8_t mode = c.g8(g_dialogMode);
 	uint16_t frames = mode == 0xA || mode == 0x12 ? 4 : mode == 0xC ? 6 : c.rb(npc, obj::NUM_FRAMES);
@@ -466,8 +480,10 @@ void DialogRestoreActors(Ctx &c) {
 	c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) - 1));
 	c.s8(g_textFirstObj, (uint8_t)(c.g8(g_textFirstObj) - 1));
 
+	uint16_t ax = 5;
 	for (int i = 2; i <= 5; i++) {
 		Ptr a = c.ds((uint16_t)(g_dlgActors + (i - 1) * 0x72));
+		ax = (uint16_t)i;
 		if (!c.rb(a, actor::OBJ))
 			continue;
 		auto o = [&]() { return gameObject(c, c.rb(a, actor::OBJ)); };
@@ -496,6 +512,12 @@ void DialogRestoreActors(Ctx &c) {
 		for (uint16_t f : {obj::RUNNING, obj::EXTRA, obj::FRAME})
 			c.wb(dst, f, c.rb(saved, f));
 		c.wb(dst, obj::CHANGED, 1);
+		ax = c.rb(saved, obj::FRAME);
+	}
+	if (!redraw) { // HW010
+		c.cpu.set16(R_AX, ax);
+		c.cpu.loadSeg(S_ES, c.m.segSel[26]);
+		return;
 	}
 
 	// (the conditions are on different dialogues: the order does not matter)
@@ -520,6 +542,8 @@ void DialogRestoreActors(Ctx &c) {
 	c.cpu.set16(R_AX, (uint16_t)((c.cpu.r[R_AX] & 0xFF00) | c.g8(g_dialogId)));
 	c.cpu.loadSeg(S_ES, c.m.segSel[26]);
 }
+void DialogRestoreActors(Ctx &c) { dialogRestoreActors(c, true); }
+void DialogRestoreActors010(Ctx &c) { dialogRestoreActors(c, false); }
 
 // ---- the option panel (procedures nested in DialogChooseOption, whose
 // frame holds: [+6..+0xC] options 4..1, [-6..-3] the screen lines of
@@ -531,12 +555,12 @@ constexpr int16_t OPT_FIRST_HOTSPOT = -0x13, OPT_LAST_HOTSPOT = -0x14;
 constexpr uint16_t PANEL_TOP = 0x136, PANEL_LEFT = 5, PANEL_RIGHT = 0x27B, PANEL_BOTTOM = 0x18C;
 constexpr uint16_t BAND_SIZE = 0xFA00, SCREEN_W = 640;
 
-// procedure DialogOptionsSetup   (19:9371)
+// procedure DialogOptionsSetup   (19:9371, HW010 19:C002)
 // Shows the hero's options as text lines below each other (DialogShowOptions2:
 // 15 pixels per line, 3 between options) and adds the panel object behind
 // them: 0x27F x 0x5A at (0, 0x136), hidden until drawn, depth 9.
 // Exit: ES = DS.
-void DialogOptionsSetup(Ctx &c) {
+void dialogOptionsSetup(Ctx &c, const DialogLayout &l) {
 	uint16_t bp = c.frame(6).off;
 	for (int k = 1; k <= 4; k++)
 		c.wb(parentVar(c, OPT_LINES - 1 + k), 0, 0);
@@ -555,7 +579,7 @@ void DialogOptionsSetup(Ctx &c) {
 		if (k)
 			hi = y & 0xFF00;
 		if (opt) {
-			c.callNear(19, 0x91CB, Args().w(y).w(hi | opt).p(parentVar(c, OPT_LINES + k)).w(c.argW(4))); // DialogShowOptions2
+			c.callNear(19, l.fn.showOptions, Args().w(y).w(hi | opt).p(parentVar(c, OPT_LINES + k)).w(c.argW(4))); // DialogShowOptions2
 			c.wb(parentVar(c, OPT_LAST_HOTSPOT), 0, (uint8_t)(c.rb(parentVar(c, OPT_LAST_HOTSPOT)) + 1));
 		}
 	}
@@ -577,6 +601,8 @@ void DialogOptionsSetup(Ctx &c) {
 	c.wb(parentVar(c, OPT_LAST_HOTSPOT), 0, (uint8_t)(c.rb(parentVar(c, OPT_LAST_HOTSPOT)) - 1));
 	c.cpu.loadSeg(S_ES, o.sel);
 }
+void DialogOptionsSetup(Ctx &c) { dialogOptionsSetup(c, HW003); }
+void DialogOptionsSetup010(Ctx &c) { dialogOptionsSetup(c, HW010); }
 
 // CursorShow after a screen update: it sets AX..DX itself; SI, DI and ES
 // reach DrawCursor as the caller leaves them
@@ -590,7 +616,7 @@ uint16_t cursorShow(Ctx &c, uint16_t si, uint16_t di, uint16_t es) {
 }
 
 // procedure DialogOptionHighlight(pos: Longint; lines: Word; from, to: Byte)
-//   (19:9520)
+//   (19:9520, HW010 19:C1B1 DialogOptionHighlight2, identical)
 // Recolours the option at screen offset pos (lines * 18 rows): pixels of
 // colour `from` become `to`, in the back buffer and the background, and
 // copies the rows to the screen.
@@ -619,13 +645,14 @@ void DialogOptionHighlight(Ctx &c) {
 	c.cpu.loadSeg(S_ES, cursorShow(c, (uint16_t)(back.off + (n & ~1)), (uint16_t)(scr.off + (n & ~1)), scr.sel));
 }
 
-// procedure DialogShadeOptionPanel   (19:9601)
+// procedure DialogShadeOptionPanel   (19:9601, HW010 19:C292)
 // Darkens the panel's area (PANEL_LEFT..RIGHT x TOP..BOTTOM) through g_remap
 // in the background and the back buffer, redraws the participants and the
-// NPC over it (not in the dragon cave) and the option texts inset, and copies
+// NPC over it (not in the dragon cave, and only those shown; HW010: all)
+// and the option texts inset, and copies
 // 90 rows from y = 0x136 + 10 to the screen.
 // Exit: ES from CursorShow.
-void DialogShadeOptionPanel(Ctx &c) {
+void dialogShadeOptionPanel(Ctx &c, bool hw003) {
 	Ptr loc = c.ss(c.frame(0x20).off);
 	uint32_t pos = (uint32_t)PANEL_TOP * SCREEN_W + PANEL_LEFT;
 	uint16_t off = (uint16_t)(pos % BAND_SIZE), band = (uint16_t)((pos / BAND_SIZE) << 2);
@@ -659,16 +686,16 @@ void DialogShadeOptionPanel(Ctx &c) {
 	uint16_t winOff = (uint16_t)(screen % win), bank = (uint16_t)(screen / win);
 	c.ww(loc, -0xC, winOff);
 	c.ww(loc, -0xE, bank);
-	if (c.g8(g_room) != room::R28_DRAGON_CAVE) {
+	if (!hw003 || c.g8(g_room) != room::R28_DRAGON_CAVE) {
 		for (int i = 2; i <= 5; i++) {
 			uint8_t n = c.g8((uint16_t)(g_dlgActors + (i - 1) * 0x72 + actor::OBJ));
 			uint8_t layer = c.rb(gameObject(c, n), obj::LAYER);
-			if (n && layer != 0xFF && layer != 1)
+			if (n && (!hw003 || (layer != 0xFF && layer != 1)))
 				c.callFar(24, 0x17EA, Args().p(gameObject(c, n))); // DrawObject
 		}
 		c.wb(loc, -0x1F, 5);
 		Ptr npc = gameObject(c, c.g8(g_dialogNpcObj));
-		if (c.rb(npc, obj::LAYER) != 0xFF)
+		if (!hw003 || c.rb(npc, obj::LAYER) != 0xFF)
 			c.callFar(24, 0x17EA, Args().p(npc)); // DrawObject
 		// the option texts: the last objects, one per screen line
 		uint8_t last = (uint8_t)(c.g8(g_numObjects) - 1), first = (uint8_t)(last + 1);
@@ -685,6 +712,8 @@ void DialogShadeOptionPanel(Ctx &c) {
 	c.callFar(9, 0x3F19, Args().p(c.gp(g_backBands + 0xC) + 0x1900).w(c.g16(g_windowSel)).w(winOff).w(0xE100)); // MemMove
 	c.cpu.loadSeg(S_ES, cursorShow(c, (uint16_t)c.cpu.r[R_SI], (uint16_t)c.cpu.r[R_DI], bg.sel));
 }
+void DialogShadeOptionPanel(Ctx &c) { dialogShadeOptionPanel(c, true); }
+void DialogShadeOptionPanel010(Ctx &c) { dialogShadeOptionPanel(c, false); }
 
 // ---- speaking a line: the text objects of the say lines are the last
 // objects, line i (1..g_sayLines) is object numObjects - (sayLines - i)
@@ -695,6 +724,7 @@ Ptr sayLineObj(Ctx &c, int i) { return gameObject(c, c.g8(g_numObjects) - (c.g8(
 // part ends (past `last`, or the next line starts with '~'). Returns the
 // text length of every screen line (lens[1..]).
 struct SpeakLines {
+	const DialogLayout &l;
 	Ptr speaker;   // the object the text is placed at
 	uint8_t colour;
 	uint16_t base; // offset of the record's line 0 from the parent's BP
@@ -702,13 +732,13 @@ struct SpeakLines {
 };
 void speakLines(Ctx &c, const SpeakLines &s, Ptr buf, uint16_t *lens) {
 	Ptr line = c.argP(6);
-	auto src = [&]() { return parentVar(c, (uint16_t)(s.base + c.rb(line) * LINE_SIZE)); };
+	auto src = [&]() { return parentVar(c, (uint16_t)(s.base + c.rb(line) * s.l.lineSize)); };
 	int i = 1;
 	for (;;) {
 		Args parse = Args().p(buf).p(src()).w(c.argW(4)); // DialogParseLine(src) into buf
-		c.callNear(19, 0x843E, parse);
+		c.callNear(19, s.l.fn.parseLine, parse);
 		c.callFar(22, 0x52C2, Args().w(i).p(s.speaker).p(buf).w(s.colour)); // RenderTextLine
-		c.callNear(19, 0x843E, parse);
+		c.callNear(19, s.l.fn.parseLine, parse);
 		lens[i] = c.rb(buf);
 		c.wb(line, 0, (uint8_t)(c.rb(line) + 1));
 		if (c.rb(line) > s.last || c.rb(src(), 1) != '+')
@@ -718,7 +748,7 @@ void speakLines(Ctx &c, const SpeakLines &s, Ptr buf, uint16_t *lens) {
 }
 void endSpeakLines(Ctx &c, const SpeakLines &s) {
 	Ptr line = c.argP(6);
-	if (c.rb(line) > s.last || c.rb(parentVar(c, (uint16_t)(s.base + c.rb(line) * LINE_SIZE)), 1) == '~')
+	if (c.rb(line) > s.last || c.rb(parentVar(c, (uint16_t)(s.base + c.rb(line) * s.l.lineSize)), 1) == '~')
 		c.wb(line, 0, 0xFF);
 }
 
@@ -746,16 +776,17 @@ uint16_t placeSayLine(Ctx &c, Ptr o) {
 	return (uint16_t)pos;
 }
 
-// procedure DialogSpeakHero(option: Byte; var line: Byte)   (19:864B)
+// procedure DialogSpeakHero(option: Byte; var line: Byte)   (19:864B, HW010
+// 19:B2DC)
 // The hero says the option's line(s) (lines 1..4), the text above the hero:
 // 0xA4 above his feet, 15 pixels per line, lower for the smaller scales.
 // Exit: AX = the first line's position (low word), CX = 0x280, ES = DS.
-void DialogSpeakHero(Ctx &c) {
+void dialogSpeakHero(Ctx &c, const DialogLayout &l) {
 	Ptr buf = c.ss((uint16_t)(c.frame(0x10C).off - 0x10C));
 	c.s8(g_sayLines, 1);
 	c.s8(g_clippedRight, 0);
 	c.s8(g_clippedLeft, 0);
-	SpeakLines s{c.ds(g_hero), 0x3F, (uint16_t)(c.argB(10) * HW003.heroSize + 0x2014), 4};
+	SpeakLines s{l, c.ds(g_hero), 0x3F, (uint16_t)(c.argB(10) * l.heroSize + l.heroLine0), 4};
 	uint16_t lens[6] = {};
 	speakLines(c, s, buf, lens);
 	c.wb(gameObject(c, c.g8(g_dialogNpcObj)), obj::RUNNING, 1);
@@ -776,20 +807,24 @@ void DialogSpeakHero(Ctx &c) {
 	c.cpu.loadSeg(S_ES, c.m.segSel[26]);
 }
 
-// procedure DialogSpeakNpc(node: Byte; var line: Byte)   (19:8BC3)
+void DialogSpeakHero(Ctx &c) { dialogSpeakHero(c, HW003); }
+void DialogSpeakHero010(Ctx &c) { dialogSpeakHero(c, HW010); }
+
+// procedure DialogSpeakNpc(node: Byte; var line: Byte)   (19:8BC3, HW010
+// 19:B854)
 // The NPC says the node's line(s) (lines 1..10). Markers: "=N" first: the
 // speaker is participant N + 1 (the previous one stops talking; without it
 // participant 2, or the one before); then "#N": its talk animation N
 // (DialogNpcSetTalkAnim). The text is 40 pixels above the speaker (in the
-// dragon flight 15 below), 15 pixels per line.
+// dragon flight 15 below), 15 pixels per line. Lines 1..npcLines.
 // Exit: AX = the last line's position (low word), CX = 0x280, ES = DS.
-void DialogSpeakNpc(Ctx &c) {
+void dialogSpeakNpc(Ctx &c, const DialogLayout &l) {
 	uint16_t bp = c.frame(0x11A).off;
 	Ptr buf = c.ss(bp - 0x11A), code = c.ss(bp - 4);
 	c.s8(g_sayLines, 1);
-	uint16_t base = (uint16_t)(c.argB(10) * HW003.npcSize + 0x70F8);
-	Ptr spk = parentVar(c, HW003.speaker), anim = parentVar(c, HW003.anim);
-	auto lineStr = [&]() { return parentVar(c, (uint16_t)(base + c.rb(c.argP(6)) * LINE_SIZE)); };
+	uint16_t base = (uint16_t)(c.argB(10) * l.npcSize + l.npcLine0);
+	Ptr spk = parentVar(c, l.speaker), anim = parentVar(c, l.anim);
+	auto lineStr = [&]() { return parentVar(c, (uint16_t)(base + c.rb(c.argP(6)) * l.lineSize)); };
 	auto actorObj = [&]() { return gameObject(c, c.g8((uint16_t)(g_dlgActors + (c.rb(spk) - 1) * 0x72 + actor::OBJ))); };
 	auto digit = [&](uint16_t at) { // Val(Copy(line, at, 1))
 		sysCopy(c, buf, lineStr(), at, 1);
@@ -811,12 +846,12 @@ void DialogSpeakNpc(Ctx &c) {
 	if (c.rb(lineStr(), newSpeaker ? 3 : 1) == '#')
 		c.wb(anim, 0, digit(newSpeaker ? 5 : 3));
 	if (c.rb(anim))
-		c.callNear(19, 0x8995, Args().w(c.rb(anim)).w(c.rb(spk)).w(c.argW(4))); // DialogNpcSetTalkAnim
+		c.callNear(19, l.fn.npcSetTalkAnim, Args().w(c.rb(anim)).w(c.rb(spk)).w(c.argW(4))); // DialogNpcSetTalkAnim
 	c.s8(g_clippedRight, 0);
 	c.s8(g_clippedLeft, 0);
 
 	Ptr a = c.ds((uint16_t)(g_dlgActors + (c.rb(spk) - 1) * 0x72));
-	SpeakLines s{actorObj(), c.rb(a, actor::COLOUR), base, 10};
+	SpeakLines s{l, actorObj(), c.rb(a, actor::COLOUR), base, l.npcLines};
 	uint16_t lens[12] = {};
 	speakLines(c, s, buf, lens);
 	c.wb(actorObj(), obj::RUNNING, 1);
@@ -843,8 +878,10 @@ void DialogSpeakNpc(Ctx &c) {
 		c.cpu.set16(R_CX, 0x280);
 	c.cpu.loadSeg(S_ES, c.m.segSel[26]);
 }
+void DialogSpeakNpc(Ctx &c) { dialogSpeakNpc(c, HW003); }
+void DialogSpeakNpc010(Ctx &c) { dialogSpeakNpc(c, HW010); }
 
-// procedure DialogLoadTalkSprites   (19:9C38)
+// procedure DialogLoadTalkSprites   (19:9C38, HW010 19:C87D)
 // Before a dialogue: a new object for the dialogue's talk animation (by
 // g_dialogMode: at a fixed place, or the hero's talk sprites for his scale
 // at his position; the hero hidden, except in mode 0x13), and every other
@@ -858,6 +895,7 @@ struct TalkSprites {
 	uint32_t sprites;
 	uint8_t frames;
 	uint16_t x = 0, y = 0; // the fixed place
+	uint8_t copies = 3;    // 1: HW003's engine only, 2: HW010's only
 };
 // clang-format off
 const TalkSprites kTalkSprites[] = {
@@ -866,9 +904,10 @@ const TalkSprites kTalkSprites[] = {
 	{0x13, 0, resource(1, 2271659), 1, 0x111, 0x152},
 	{0x0A, 0, resource(1, 949954), 3, 0xA6, 0xA2},
 	{0x0C, 0, resource(1, 428952), 5, 0x12F, 0x32},
-	{0x12, 0, resource(1, 3377587), 4, 0xE9, 0x85},
+	{0x12, 0, resource(1, 3377587), 4, 0xE9, 0x85, 1},
+	{0x12, 0, resource(1, 3377587), 2, 0xE9, 0x85, 2},
 	{0x01, 1, resource(1, 1744648), 4}, {0x01, 3, resource(1, 1726478), 4},
-	{0x02, 1, resource(1, 2281125), 4}, {0x02, 3, resource(1, 1735563), 4},
+	{0x02, 1, resource(1, 2281125), 4}, {0x02, 3, resource(1, 1735563), 4, 0, 0, 1},
 	{0x02, 7, resource(1, 2117302), 2}, {0x02, 5, resource(1, 2295589), 4},
 	{0x07, 1, resource(2, 407475), 1}, {0x07, 3, resource(7, 257040), 1}, {0x07, 7, resource(7, 614872), 1},
 	{0x0B, 1, resource(2, 548852), 1}, {0x0B, 3, resource(7, 345781), 1},
@@ -880,7 +919,7 @@ const TalkSprites kTalkSprites[] = {
 // clang-format on
 constexpr uint32_t HERO_TALK_ORIGIN = 0x1451F;
 
-void DialogLoadTalkSprites(Ctx &c) {
+void dialogLoadTalkSprites(Ctx &c, int copy) {
 	uint8_t mode = c.g8(g_dialogMode);
 	c.s8(g_hero + obj::LAYER, mode == 0x13 ? 3 : 0xFF);
 	c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) + 1));
@@ -890,7 +929,7 @@ void DialogLoadTalkSprites(Ctx &c) {
 	Ptr npc = gameObject(c, c.g8(g_dialogNpcObj));
 	uint8_t pair = (uint8_t)((c.g8(g_heroScale) - 1) | 1); // 1, 2 -> 1; 3, 4 -> 3; ...
 	for (const TalkSprites &t : kTalkSprites) {
-		if (t.mode != mode || (t.scale && (c.g8(g_heroScale) < 1 || t.scale != pair)))
+		if (!(t.copies & copy) || t.mode != mode || (t.scale && (c.g8(g_heroScale) < 1 || t.scale != pair)))
 			continue;
 		spriteSetLoad(c, npc, t.sprites, 0);
 		if (t.scale)
@@ -935,13 +974,16 @@ void DialogLoadTalkSprites(Ctx &c) {
 	c.cpu.set16(R_AX, ax);
 	c.cpu.loadSeg(S_ES, c.m.segSel[26]);
 }
+void DialogLoadTalkSprites(Ctx &c) { dialogLoadTalkSprites(c, 1); }
+void DialogLoadTalkSprites010(Ctx &c) { dialogLoadTalkSprites(c, 2); }
 
-// function DialogChooseOption(opt1, opt2, opt3, opt4: Byte): Byte   (19:9857)
+// function DialogChooseOption(opt1, opt2, opt3, opt4: Byte): Byte   (19:9857,
+// HW010 19:C49C)
 // The hero's choice: shows the options in the panel (the text drawn into
 // the background, band 3 of the background and the mask saved meanwhile),
 // highlights the one under the pointer (colour 0x3F -> 0x10) and waits for
 // a left click on one. Returns its option id.
-void DialogChooseOption(Ctx &c) {
+void dialogChooseOption(Ctx &c, const DialogLayout &l) {
 	Ptr loc = c.ss(c.frame(0x1E).off); // the nested procedures' variables
 	uint32_t mask = c.callFar(9, 0x3E99, Args().w(c.g8(g_allocFlag)).w(0).w(BAND_SIZE)); // MemAlloc
 	uint32_t bg = c.callFar(9, 0x3E99, Args().w(c.g8(g_allocFlag)).w(0).w(BAND_SIZE));   // MemAlloc
@@ -951,17 +993,17 @@ void DialogChooseOption(Ctx &c) {
 	memMove(c.g32(g_maskBands + 0xC), mask); // band 3: y 300..399
 	memMove(c.g32(g_bgBands + 0xC), bg);
 	Args self = Args().w(loc.off);
-	c.callNear(19, 0x9371, self); // DialogOptionsSetup
-	c.wb(parentVar(c, HW003.event), 0, 0);
+	c.callNear(19, l.fn.optionsSetup, self); // DialogOptionsSetup
+	c.wb(parentVar(c, l.event), 0, 0);
 	c.s8(g_remapOn, 1);
-	c.callNear(19, 0x9601, self); // DialogShadeOptionPanel
+	c.callNear(19, l.fn.shadeOptionPanel, self); // DialogShadeOptionPanel
 
 	auto first = [&]() { return c.rb(loc, OPT_FIRST_HOTSPOT); };
 	auto last = [&]() { return c.rb(loc, OPT_LAST_HOTSPOT); };
 	auto optLines = [&](uint8_t h) { return c.rb(loc, OPT_LINES + (h - first())); };
 	auto highlight = [&](uint8_t h, uint8_t from, uint8_t to) { // the option of hotspot h
 		uint32_t pos = (uint32_t)c.g16((uint16_t)(g_hotspotGeom + h * 0xF + 4)) * SCREEN_W; // its top
-		c.callNear(19, 0x9520, Args().d(pos).w(optLines(h)).w(from).w(to).w(loc.off)); // DialogOptionHighlight
+		c.callNear(19, l.fn.optionHighlight, Args().d(pos).w(optLines(h)).w(from).w(to).w(loc.off)); // DialogOptionHighlight
 	};
 	auto isOption = [&](uint8_t h) { return h >= first() && h <= last(); };
 	uint8_t prev = 0, cur = first();
@@ -1027,23 +1069,27 @@ void DialogChooseOption(Ctx &c) {
 	c.cpu.set16(R_AX, opt);
 	c.retB(opt);
 }
+void DialogChooseOption(Ctx &c) { dialogChooseOption(c, HW003); }
+void DialogChooseOption010(Ctx &c) { dialogChooseOption(c, HW010); }
 
-// procedure DialogRun   (19:ABBA)
+// procedure DialogRun   (19:ABBA, HW010 19:D62A DialogRun010)
 // Runs the dialogue StartDialog set up: the participants' talk sprites, the
 // record from HW.003, then frame by frame the hero's and the NPC's lines
 // (the hero's choice when the option has more than one line and does not
 // start with '&'), the "#NN" events (DialogEvents1/2/3 by dialogue id),
 // until the last text is gone and the dialogue ended. Afterwards the
 // participants are restored.
-// Its frame (0xDEBC bytes) holds the records and the state the nested
-// procedures reach through BP (DialogLayout HW003).
+// Its frame holds the records and the state the nested procedures reach
+// through BP (DialogLayout). HW010's copy sets g_dialogRunning meanwhile.
 // Exit: AX, CX from DialogRestoreActors.
-void DialogRun(Ctx &c) {
-	const DialogLayout &l = HW003;
-	uint16_t bp = c.frame(0xDEBC).off;
+void dialogRun(Ctx &c, const DialogLayout &l) {
+	uint16_t bp = c.frame(l.frameSize).off;
+	bool hw010 = &l == &HW010;
+	if (hw010)
+		c.s8(g_dialogRunning, 1);
 	auto var = [&](uint16_t off) { return c.ss((uint16_t)(bp + off)); };
 	Ptr line = var(l.line), speaker = var(l.speaker), event = var(l.event);
-	Ptr choice = var(0x214E);
+	Ptr choice = var(l.choice);
 	auto speakerObj = [&]() { return gameObject(c, c.g8((uint16_t)(g_dlgActors + (c.rb(speaker) - 1) * 0x72 + actor::OBJ))); };
 	Args self = Args().w(bp);
 
@@ -1059,8 +1105,8 @@ void DialogRun(Ctx &c) {
 		c.s8(g_labelObj + obj::CHANGED, 1);
 	}
 	c.callFar(22, 0x9926, Args().w(c.g8(g_dlgActors + 0x72 + actor::OBJ))); // RunFrame(participant 2's object)
-	c.callNear(19, 0x9C38, self);                                          // DialogLoadTalkSprites
-	c.callNear(19, 0x8211, Args().w(c.g8(g_dialogRecord)).w(bp));          // DialogLoadHw003
+	c.callNear(19, l.fn.loadTalkSprites, self);                                        // DialogLoadTalkSprites
+	c.callNear(19, l.fn.loadHw, Args().w(c.g8(g_dialogRecord)).w(bp));          // DialogLoadHw003
 	bool npcFirst = c.g8(g_dlgNpcNode) != 0;
 	c.s8(g_dialogHeroTurn, !npcFirst);
 	c.wb(line, 0, 1);
@@ -1079,26 +1125,26 @@ void DialogRun(Ctx &c) {
 					c.wb(o, obj::CHANGED, 1);
 				}
 				uint8_t opt1 = c.g8(g_dlgOption1);
-				Ptr first = var((uint16_t)(opt1 * l.heroSize + c.rb(line) * LINE_SIZE + 0x2014));
-				c.callNear(19, 0x8402, Args().p(first).w(bp)); // DialogLineSkipsChoice
+				Ptr first = var((uint16_t)(opt1 * l.heroSize + c.rb(line) * l.lineSize + l.heroLine0));
+				c.callNear(19, l.fn.lineSkipsChoice, Args().p(first).w(bp)); // DialogLineSkipsChoice
 				if (!(c.cpu.r[R_AX] & 0xFF)) {
-					c.callNear(19, 0x9857, Args().w(opt1).w(c.g8(g_dlgOption2)).w(c.g8(g_dlgOption3)).w(c.g8(g_dlgOption4)).w(bp)); // DialogChooseOption
+					c.callNear(19, l.fn.chooseOption, Args().w(opt1).w(c.g8(g_dlgOption2)).w(c.g8(g_dlgOption3)).w(c.g8(g_dlgOption4)).w(bp)); // DialogChooseOption
 					c.wb(choice, 0, (uint8_t)c.cpu.r[R_AX]);
-					c.callNear(19, 0x864B, Args().w(c.rb(choice)).p(line).w(bp)); // DialogSpeakHero
-					c.callNear(19, 0x8579, Args().w(c.rb(choice)).w(bp));         // DialogAfterHeroLine
+					c.callNear(19, l.fn.speakHero, Args().w(c.rb(choice)).p(line).w(bp)); // DialogSpeakHero
+					c.callNear(19, l.fn.afterHeroLine, Args().w(c.rb(choice)).w(bp));         // DialogAfterHeroLine
 				} else {
-					c.callNear(19, 0x864B, Args().w(opt1).p(line).w(bp)); // DialogSpeakHero
+					c.callNear(19, l.fn.speakHero, Args().w(opt1).p(line).w(bp)); // DialogSpeakHero
 					if (c.rb(line) == 0xFF)
-						c.callNear(19, 0x8579, Args().w(c.g8(g_dlgOption1)).w(bp)); // DialogAfterHeroLine
+						c.callNear(19, l.fn.afterHeroLine, Args().w(c.g8(g_dlgOption1)).w(bp)); // DialogAfterHeroLine
 				}
 			} else {
 				Ptr npc = gameObject(c, c.g8(g_dialogNpcObj));
 				c.wb(npc, obj::RUNNING, 0);
 				c.wb(npc, obj::FRAME, 1);
 				c.wb(npc, obj::CHANGED, 1);
-				c.callNear(19, 0x8BC3, Args().w(c.g8(g_dlgNpcNode)).p(line).w(bp)); // DialogSpeakNpc
+				c.callNear(19, l.fn.speakNpc, Args().w(c.g8(g_dlgNpcNode)).p(line).w(bp)); // DialogSpeakNpc
 				if (c.rb(line) == 0xFF)
-					c.callNear(19, 0x85CD, Args().w(c.g8(g_dlgNpcNode)).w(bp)); // DialogAfterNpcLine
+					c.callNear(19, l.fn.afterNpcLine, Args().w(c.g8(g_dlgNpcNode)).w(bp)); // DialogAfterNpcLine
 			}
 		}
 		if (uint8_t ev = c.rb(event)) {
@@ -1143,14 +1189,32 @@ void DialogRun(Ctx &c) {
 		c.wb(npc, obj::CHANGED, 1);
 		c.callFar(24, 0x384E); // RenderFrame
 	}
-	c.callNear(19, 0xA6E7, self); // DialogRestoreActors
+	c.callNear(19, l.fn.restoreActors, self); // DialogRestoreActors
+	if (hw010)
+		c.s8(g_dialogRunning, 0);
 }
+void DialogRun(Ctx &c) { dialogRun(c, HW003); }
+void DialogRun010(Ctx &c) { dialogRun(c, HW010); }
 
 Register reg({
 	{"DialogActorSetup", 19, 0x5D0C, 6, FAR, DialogActorSetup},
 	{"StartDialog", 19, 0x76DF, 14, FAR, StartDialog},
 	{"DialogChooseOption", 19, 0x9857, 10, NEAR | RET_AL, DialogChooseOption},
+	{"DialogChooseOption010", 19, 0xC49C, 10, NEAR | RET_AL, DialogChooseOption010},
+	{"DialogAfterHeroLine010", 19, 0xB20A, 4, NEAR, DialogAfterHeroLine010},
+	{"DialogAfterNpcLine010", 19, 0xB25E, 4, NEAR, DialogAfterNpcLine010},
+	{"DialogLineSkipsChoice010", 19, 0xB093, 6, NEAR | RET_AL, DialogLineSkipsChoice},
+	{"DialogLoadHw010", 19, 0xAEA2, 4, NEAR, DialogLoadHw010},
+	{"DialogStripMarkers", 19, 0xB0CF, 6, NEAR, DialogStripMarkers},
+	{"DialogOptionsSetup010", 19, 0xC002, 2, NEAR, DialogOptionsSetup010},
+	{"DialogOptionHighlight2", 19, 0xC1B1, 12, NEAR, DialogOptionHighlight},
+	{"DialogSpeakHero010", 19, 0xB2DC, 8, NEAR, DialogSpeakHero010},
+	{"DialogSpeakNpc010", 19, 0xB854, 8, NEAR, DialogSpeakNpc010},
+	{"DialogLoadTalkSprites010", 19, 0xC87D, 2, NEAR, DialogLoadTalkSprites010},
+	{"DialogRestoreActors010", 19, 0xD2D3, 2, NEAR, DialogRestoreActors010},
+	{"DialogShadeOptionPanel010", 19, 0xC292, 2, NEAR, DialogShadeOptionPanel010},
 	{"DialogRun", 19, 0xABBA, 0, FAR, DialogRun},
+	{"DialogRun010", 19, 0xD62A, 0, FAR, DialogRun010},
 	{"DialogAfterHeroLine", 19, 0x8579, 4, NEAR, DialogAfterHeroLine},
 	{"DialogAfterNpcLine", 19, 0x85CD, 4, NEAR, DialogAfterNpcLine},
 	{"DialogLineSkipsChoice", 19, 0x8402, 6, NEAR | RET_AL, DialogLineSkipsChoice},

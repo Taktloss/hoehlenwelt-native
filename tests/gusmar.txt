@@ -1,0 +1,40 @@
+# Talks to Gusmar in room 0x20 (variant 20b): dialogue 0x18 is the only
+# one in HW.010, run by the second copy of the dialog engine (DialogRun010
+# and its nested procedures, 19:B0xx..D9xx). Clicks through the options:
+# first option several times, then the bottom line.
+3000 key 1
+6000 key 1
+9000 key 1
+11000 poke 26 0xFC0C 0x20
+11000 poke 26 0xFBD9 1
+17000 shot t1
+17500 action 3 0x1F
+21000 click 100 325 0
+23500 click 100 325 0
+24000 shot t2
+26000 click 100 325 0
+28500 click 100 325 0
+31000 click 100 325 0
+33500 click 100 325 0
+34000 shot t3
+36000 click 100 361 0
+38500 click 100 361 0
+41000 click 100 322 0
+43500 click 100 322 0
+46000 click 100 322 0
+48500 click 100 322 0
+51000 click 100 322 0
+53500 click 100 322 0
+56000 click 100 322 0
+58500 click 100 322 0
+61000 click 100 322 0
+63500 click 100 322 0
+66000 click 100 322 0
+68500 click 100 322 0
+71000 click 100 322 0
+73500 click 100 322 0
+76000 click 100 322 0
+78500 click 100 322 0
+81000 click 100 322 0
+83500 shot t4
+85500 quit
