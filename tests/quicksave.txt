@@ -1,0 +1,15 @@
+# Quick save with F2 ("Spielstand gesichert !"): writes the QUICK-SAVE file
+# (6:0016 QuickSave, MakeSaveThumbnail), then the game menu shows it.
+3000 key 1
+6000 key 1
+9000 key 1
+11000 key 0x3C
+14000 shot q1
+15000 move 320 10
+16000 move 38 20
+16500 click 38 20 0
+20000 move 100 66
+20500 down 100 66 0
+20900 up 100 66 0
+23000 shot q2
+24000 quit

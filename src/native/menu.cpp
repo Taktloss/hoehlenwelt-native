@@ -779,6 +779,73 @@ void SaveGame(Ctx &c) {
 	c.cpu.loadSeg(S_ES, buf.sel);
 }
 
+// procedure QuickSave   (6:0016)
+// F2: the game into "save.001" as "QUICK-SAVE", with a thumbnail of the
+// screen (MakeSaveThumbnail into a local object), filler i / 8 and all
+// name widths 0x4C.
+void QuickSave(Ctx &c) {
+	Regs r = c.entryRegs();
+	uint16_t bp = c.frame(0x50E).off;
+	Ptr file = c.ss((uint16_t)(bp - 0x50E)), name = c.ss((uint16_t)(bp - 0x100));
+	c.callFar(25, 0x0DCF, Args().p(P(c.m.segSel[6], 0x0002)).p(name).w(0xFF)); // SYS_StrStore "save.001"
+	c.callFar(25, 0x0ACA, Args().p(file).p(name));                              // SYS_Assign
+	r.ax = (uint16_t)c.cpu.r[R_AX];
+	r.dx = (uint16_t)c.cpu.r[R_DX];
+	r.bx = (uint16_t)c.cpu.r[R_BX];
+	r.cx = (uint16_t)c.cpu.r[R_CX];
+	r.si = (uint16_t)c.cpu.r[R_SI];
+	r.di = (uint16_t)c.cpu.r[R_DI];
+	c.callRegs(25, 0x033E, true, r, Args().w(SAVE_RECORD_SIZE)); // SYS_GetMem
+	Ptr buf{r.ax, r.dx};
+	c.callFar(25, 0x0DCF, Args().p(P(c.m.segSel[6], 0x000B)).p(buf).w(0x82)); // SYS_StrStore "QUICK-SAVE"
+	c.wb(buf, rec::ROOM, c.g8(g_room));
+	c.wb(buf, rec::INV_SCROLL, c.g8(g_inventoryScroll));
+	c.callFar(25, 0x0C88, Args().p(c.ds(g_hero)).p(Ptr{(uint16_t)(buf.off + rec::HERO), buf.sel}).w(obj::SIZE)); // SYS_Move
+	r.bx = (uint16_t)c.cpu.r[R_BX];
+	c.wb(buf, rec::PREV_ROOM, c.g8(g_prevRoom));
+	c.ww(buf, rec::HERO_X, c.g16(g_heroX));
+	c.ww(buf, rec::HERO_Y, c.g16(g_heroY));
+	c.wb(buf, rec::OVERVIEW_POS, c.g8(g_overviewPos));
+	c.wb(buf, rec::OVERVIEW_FROM, c.g8(g_overviewFrom));
+	c.wb(buf, rec::HERO_LAYER, c.g8(g_savedHeroLayer));
+	for (uint16_t i = 0; i <= 0x3BB; i++)
+		c.wb(buf, (uint16_t)(rec::FLAGS + i), c.g8((uint16_t)(g_flags + i)));
+	for (uint16_t i = 0; i < 768; i++)
+		c.wb(buf, (uint16_t)(rec::PALETTE + i), c.g8((uint16_t)(g_palette + i)));
+	for (uint16_t i = 1; i <= 50; i++)
+		c.wb(buf, (uint16_t)(rec::ITEMS + i), c.g8((uint16_t)(g_invItems + i)));
+	for (uint16_t i = 1; i <= 0x61; i++) { // i / 8 as Real48
+		r.ax = i;
+		r.dx = 0;
+		c.callRegs(25, 0x154E, true, r); // SYS_LongToReal
+		r.cx = 0x84;
+		r.si = 0;
+		r.di = 0x1000;
+		c.callRegs(25, 0x1540, true, r); // SYS_RealDiv
+		uint16_t o = (uint16_t)(rec::NOISE + i * 6);
+		c.ww(buf, o, r.ax);
+		c.ww(buf, (uint16_t)(o + 2), r.bx);
+		c.ww(buf, (uint16_t)(o + 4), r.dx);
+	}
+	r.es = buf.sel;
+	for (int i = 1; i <= 0x82; i++)
+		c.ww(buf, (uint16_t)(rec::WIDTHS + 2 * i), 0x4C);
+	// the thumbnail: frame 1 of a local object
+	uint32_t thumb = c.callFar(9, 0x3E99, Args().w(c.g8(0x001A)).d(0x3E80)); // MemAlloc
+	c.wd(c.ss(bp), -0x47E, thumb);
+	c.callFar(22, 0x2DA5, Args().p(c.ss((uint16_t)(bp - 0x48E)))); // MakeSaveThumbnail
+	c.callFar(9, 0x3F19, Args().d(thumb).p(Ptr{(uint16_t)(buf.off + rec::PREVIEW), buf.sel}).w(0x3E80)); // MemMove
+	c.callFar(9, 0x3EF6, Args().d(thumb)); // MemFree
+	r.bx = (uint16_t)c.cpu.r[R_BX];
+	r.si = (uint16_t)c.cpu.r[R_SI];
+	r.di = file.off;
+	c.callRegs(25, 0x0B0E, true, r, Args().p(file).w(SAVE_RECORD_SIZE)); // SYS_Rewrite
+	c.callFar(25, 0x0BC1, Args().p(file).p(buf));                         // SYS_WriteRec
+	c.callFar(25, 0x0B86, Args().p(file));                                // SYS_Close
+	c.cpu.set16(R_AX, (uint16_t)c.callFar(25, 0x0358, Args().p(buf).w(SAVE_RECORD_SIZE))); // SYS_FreeMem
+	c.cpu.loadSeg(S_ES, r.es);
+}
+
 // procedure LoadGame   (6:2A5C), nested
 // Reads the selected save back (the hero only outside the overview, placed
 // facing his direction); sets GameMenu's [-0x7561] when the breathing mask
@@ -1183,6 +1250,7 @@ Register reg({
 	{"ReadSaveSlotHeaders", 6, 0x2104, 2, NEAR, ReadSaveSlotHeaders},
 	{"SaveNameInput", 6, 0x17E6, 2, NEAR, SaveNameInput},
 	{"SaveGame", 6, 0x26A5, 2, NEAR, SaveGame},
+	{"QuickSave", 6, 0x0016, 0, FAR, QuickSave},
 	{"SaveMenu", 6, 0x2CE9, 2, NEAR, SaveMenu},
 	{"LoadMenu", 6, 0x31F8, 2, NEAR, LoadMenu},
 	{"MenuHandleMainButtons", 6, 0x36C9, 2, NEAR, MenuHandleMainButtons},
