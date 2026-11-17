@@ -1242,6 +1242,57 @@ void MenuHandleMainButtons(Ctx &c) {
 	c.cpu.loadSeg(S_ES, r.es);
 }
 
+// procedure WriteConfig   (6:0874), nested
+// The sliders into the settings (music Round((x - 428) * 127 / 121),
+// effects Round((x - 428) * 100 / 121) with Real48 arithmetic, text speed
+// the knob's x) and HW.CFG written from GameMenu's record at [-0x75F2]:
+//   +0 music type, +1 effects type, +2 MIDI port, +4 [0x0F32], +5 SB port,
+//   +7 IRQ, +8 DMA, +9 text speed, +0xB music volume, +0xC effects volume
+// (the music volume also becomes the configured one). AX: SYS_Close's.
+void WriteConfig(Ctx &c) {
+	Regs r = c.entryRegs();
+	c.frame(0);
+	uint16_t menuBp = c.argW(4);
+	auto at = [&](int16_t off) { return c.ss((uint16_t)(menuBp + off)); };
+	auto scaled = [&](int k, uint16_t max) { // (the product is 16 bits)
+		r.ax = (uint16_t)((uint16_t)(c.rw(menuSlider(c, menuBp, k), obj::X) - SLIDER_MIN) * max);
+		r.dx = (uint16_t)((int16_t)r.ax < 0 ? 0xFFFF : 0);
+		c.callRegs(25, 0x154E, true, r); // SYS_LongToReal
+		r.cx = 0x87;
+		r.si = 0;
+		r.di = 0x7200;                   // 121
+		c.callRegs(25, 0x1540, true, r); // SYS_RealDiv
+		c.callRegs(25, 0x155A, true, r); // SYS_RealRound
+		return r.ax;
+	};
+	c.s8(g_musicVolume, (uint8_t)scaled(1, 127));
+	c.s16(g_sfxVolume, scaled(2, 100));
+	c.s16(g_textSpeed, c.rw(menuSlider(c, menuBp, 3), obj::X));
+	Ptr file = at(-0x75E4), cfg = at(-0x75F2);
+	c.callFar(25, 0x0ACA, Args().p(file).p(P(c.m.segSel[6], 0x086D))); // SYS_Assign "HW.CFG"
+	r.bx = (uint16_t)c.cpu.r[R_BX];
+	r.si = (uint16_t)c.cpu.r[R_SI];
+	r.di = file.off;
+	c.callRegs(25, 0x0B0E, true, r, Args().p(file).w(0xE)); // SYS_Rewrite
+	c.wb(cfg, 0, c.g8(g_musicType));
+	c.wb(cfg, 1, c.g8(g_sfxType));
+	c.ww(cfg, 2, c.g16(g_midiPort));
+	c.wb(cfg, 4, c.g8(0x0F32));
+	c.ww(cfg, 5, c.g16(g_sbPort));
+	c.wb(cfg, 7, c.g8(g_sbIrq));
+	c.wb(cfg, 8, c.g8(g_sbDma));
+	c.ww(cfg, 9, c.g16(g_textSpeed));
+	c.wb(cfg, 0xB, c.g8(g_musicVolume));
+	c.s8(g_musicVolumeCfg, c.g8(g_musicVolume));
+	c.ww(cfg, 0xC, c.g16(g_sfxVolume));
+	c.callFar(25, 0x0BC1, Args().p(file).p(cfg)); // SYS_WriteRec
+	c.cpu.set16(R_AX, (uint16_t)c.callFar(25, 0x0B86, Args().p(file))); // SYS_Close
+	c.cpu.loadSeg(S_ES, r.es);
+}
+
+// The menu unit's initialisation   (6:4FA4): nothing to do
+void GameMenuUnitInit(Ctx &) {}
+
 // After the game's end (GAME_OVER) GameMenu first shows the chapter's end:
 // its screen (with the CD track, or until a click), then the end animation
 // with the back and mask buffers freed for it; the room palette resource
@@ -1614,6 +1665,8 @@ Register reg({
 	{"SaveNameInput", 6, 0x17E6, 2, NEAR, SaveNameInput},
 	{"SaveGame", 6, 0x26A5, 2, NEAR, SaveGame},
 	{"GameMenu", 6, 0x3D29, 0, FAR, GameMenu},
+	{"WriteConfig", 6, 0x0874, 2, NEAR, WriteConfig},
+	{"GameMenuUnitInit", 6, 0x4FA4, 0, FAR, GameMenuUnitInit},
 	{"QuickSave", 6, 0x0016, 0, FAR, QuickSave},
 	{"SaveMenu", 6, 0x2CE9, 2, NEAR, SaveMenu},
 	{"LoadMenu", 6, 0x31F8, 2, NEAR, LoadMenu},
