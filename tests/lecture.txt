@@ -1,0 +1,57 @@
+# Dolmonar's dragon lecture in the inn (room 0x25, variant 25a): with
+# LECTURE_STARTS_NEXT_INN_VISIT set, entering starts dialogue 0x63 by
+# itself. Its NPC lines start with "#A<n>": talk animations
+# (DialogNpcSetTalkAnim). Clicks skip through the lines.
+3000 key 1
+6000 key 1
+9000 key 1
+11000 poke 26 0x2478 1
+11000 poke 26 0xFC0C 0x25
+11000 poke 26 0xFBD9 1
+17000 click 100 325 0
+19500 click 100 325 0
+22000 click 100 325 0
+24500 click 100 325 0
+27000 click 100 325 0
+29500 click 100 325 0
+32000 click 100 325 0
+34500 click 100 325 0
+35000 shot t1
+37000 click 100 325 0
+39500 click 100 325 0
+42000 click 100 325 0
+44500 click 100 325 0
+47000 click 100 325 0
+49500 click 100 325 0
+52000 click 100 325 0
+54500 click 100 325 0
+55000 shot t2
+57000 click 100 325 0
+59500 click 100 325 0
+62000 click 100 325 0
+64500 click 100 325 0
+67000 click 100 325 0
+69500 click 100 325 0
+72000 click 100 325 0
+74500 click 100 325 0
+75000 shot t3
+77000 click 100 325 0
+79500 click 100 325 0
+82000 click 100 325 0
+84500 click 100 325 0
+87000 click 100 325 0
+89500 click 100 325 0
+92000 click 100 325 0
+94500 click 100 325 0
+95000 shot t4
+97000 click 100 325 0
+99500 click 100 325 0
+102000 click 100 325 0
+104500 click 100 325 0
+107000 click 100 325 0
+109500 click 100 325 0
+112000 click 100 325 0
+114500 click 100 325 0
+115000 shot t5
+117000 shot t6
+119000 quit
