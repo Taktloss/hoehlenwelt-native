@@ -173,6 +173,26 @@ void HotspotAtCursor(Ctx &c) {
 	c.retB(found);
 }
 
+// procedure InventoryBarPaintBackdrop   (22:2C39)
+// Saves the top 48 lines of the back buffer and paints the inventory bar's
+// backdrop there: per line 320 pixels from frame 1 of the bar's sprite set,
+// then the same line of frame 2 (its selector, frame 1's offset).
+void InventoryBarPaintBackdrop(Ctx &c) {
+	Machine &m = c.m;
+	memMove(c, c.gp(g_backBands), c.gp(g_barSave), 0x7800);
+	Ptr left = c.gp(g_invBarSet + obj::FRAMES + 4), dst = c.gp(g_backBands);
+	uint32_t lBase = m.selBase(left.sel), rBase = m.selBase(c.g16(g_invBarSet + obj::FRAMES + 0xA));
+	uint32_t dBase = m.selBase(dst.sel);
+	uint16_t si = left.off, di = dst.off;
+	for (int row = 0; row < 0x30; row++) {
+		for (int i = 0; i < 320; i++)
+			m.write8(dBase + di++, m.read8(lBase + (uint16_t)(si + i)));
+		for (int i = 0; i < 320; i++)
+			m.write8(dBase + di++, m.read8(rBase + (uint16_t)(si + i)));
+		si = (uint16_t)(si + 320);
+	}
+}
+
 // procedure HideHotspotName   (22:2CA6)
 // restores the top 48 lines (name label / inventory bar) from the saved copy
 // and puts the object states back
@@ -2177,6 +2197,7 @@ Register reg({
 	{"CursorHide", 5, 0x2DB6, 0, FAR, CursorHide},
 	{"HotspotAtCursor", 22, 0x0423, 2, FAR | RET_AL, HotspotAtCursor},
 	{"HideHotspotName", 22, 0x2CA6, 0, FAR, HideHotspotName},
+	{"InventoryBarPaintBackdrop", 22, 0x2C39, 0, FAR, InventoryBarPaintBackdrop},
 	{"ClearStatusLine", 22, 0x3068, 0, FAR, ClearStatusLine},
 });
 
