@@ -4247,58 +4247,6 @@ void FadeTo(Ctx &c) {
 void FadeToUnitInit(Ctx &c) {
 }
 
-// procedure WriteConfig   (6:0874), derived by tools/decomp.py
-void WriteConfig(Ctx &c) {
-	constexpr int SEG = 6;
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es;
-	c.frame(0);
-	di = c.argW(4);
-	ax = (uint16_t)((unsigned)(uint16_t)(c.rw(c.ss(di), -0x724) - 0x1AC) * 0x7F);
-	dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-	c.callRegs(25, 0x154E, true, r); // SYS_LongToReal
-	cx = 0x87;
-	si = 0;
-	di = 0x7200;
-	c.callRegs(25, 0x1540, true, r); // SYS_RealDiv
-	c.callRegs(25, 0x155A, true, r); // SYS_RealRound
-	c.s8(g_musicVolume, ax & 0xFF);
-	di = c.argW(4);
-	ax = (uint16_t)((unsigned)(uint16_t)(c.rw(c.ss(di), -0x3AD) - 0x1AC) * 0x64);
-	dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-	c.callRegs(25, 0x154E, true, r); // SYS_LongToReal
-	cx = 0x87;
-	si = 0;
-	di = 0x7200;
-	c.callRegs(25, 0x1540, true, r); // SYS_RealDiv
-	c.callRegs(25, 0x155A, true, r); // SYS_RealRound
-	c.s16(g_sfxVolume, ax);
-	c.s16(g_textSpeed, c.rw(c.ss(c.argW(4)), -0x36));
-	c.callFar(25, 0x0ACA, Args().p(c.ss(c.argW(4) - 0x75E4)).p(P(c.m.segSel[SEG], 0x86D)) /* "HW.CFG" */); // SYS_Assign
-	bx = (uint16_t)c.cpu.r[R_BX];
-	si = (uint16_t)c.cpu.r[R_SI];
-	di = c.argW(4) - 0x75E4;
-	c.callRegs(25, 0x0B0E, true, r, Args().p(c.ss(di)).w(0xE)); // SYS_Rewrite
-	c.wb(c.ss(c.argW(4)), -0x75F2, c.g8(g_musicType));
-	c.wb(c.ss(c.argW(4)), -0x75F1, c.g8(g_sfxType));
-	c.ww(c.ss(c.argW(4)), -0x75F0, c.g16(g_midiPort));
-	c.wb(c.ss(c.argW(4)), -0x75EE, c.g8(0xF32));
-	c.ww(c.ss(c.argW(4)), -0x75ED, c.g16(g_sbPort));
-	c.wb(c.ss(c.argW(4)), -0x75EB, c.g8(g_sbIrq));
-	c.wb(c.ss(c.argW(4)), -0x75EA, c.g8(g_sbDma));
-	c.ww(c.ss(c.argW(4)), -0x75E9, c.g16(g_textSpeed));
-	c.wb(c.ss(c.argW(4)), -0x75E7, c.g8(g_musicVolume));
-	c.s8(g_musicVolumeCfg, c.g8(g_musicVolume));
-	c.ww(c.ss(c.argW(4)), -0x75E6, c.g16(g_sfxVolume));
-	c.callFar(25, 0x0BC1, Args().p(c.ss(c.argW(4) - 0x75E4)).p(c.ss(c.argW(4) - 0x75F2))); // SYS_WriteRec
-	ax = (uint16_t)c.callFar(25, 0x0B86, Args().p(c.ss(c.argW(4) - 0x75E4))); // SYS_Close
-	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
-}
-
-// procedure GameMenuUnitInit   (6:4FA4), derived by tools/decomp.py
-void GameMenuUnitInit(Ctx &c) {
-}
-
 // procedure Room37Action   (7:1E1C), derived by tools/decomp.py
 void Room37Action(Ctx &c) {
 	constexpr int SEG = 7;
@@ -15825,8 +15773,6 @@ Register decompiled({
 	{"SetBlackPalette", 5, 0x36FB, 0, FAR, SetBlackPalette},
 	{"FadeTo", 5, 0x393E, 10, FAR, FadeTo},
 	{"FadeToUnitInit", 5, 0x3A3E, 0, FAR, FadeToUnitInit},
-	{"WriteConfig", 6, 0x0874, 2, NEAR, WriteConfig},
-	{"GameMenuUnitInit", 6, 0x4FA4, 0, FAR, GameMenuUnitInit},
 	{"Room37Action", 7, 0x1E1C, 0, FAR, Room37Action},
 	{"Room35ActionUnitInit", 7, 0x3F27, 0, FAR, Room35ActionUnitInit},
 	{"Room1DActionUnitInit", 7, 0x3F8E, 0, FAR, Room1DActionUnitInit},
