@@ -327,35 +327,38 @@ void DrawObjectScaled(Ctx &c) {
 	} while (--rows != 0);
 }
 
-// procedure DrawObjectInset(var obj)   (24:1BB5)
-// Opaque drawing for objects with draw mode 0x7B. Code 0, n skips n pixels;
-// code 0x63 steps one pixel back and moves the next line 2 pixels right.
-void DrawObjectInset(Ctx &c) {
+// The inset RLE stream (draw mode 0x7B and the room-setup variants): code
+// 0, n skips n pixels; code 0x63 steps one pixel back and moves the next line
+// 2 pixels right; other bytes are opaque pixels, drawn into the bands at
+// `bands` (or, with `clear`, their pixel set to 0: carving into the mask).
+// Exit as the original: AX the last skip (or the width), ES the band.
+void drawInset(Ctx &c, uint16_t bands, bool clear) {
 	ObjView o = readObject(c, c.argP(6));
 	int32_t rel = (int32_t)(o.pos - o.origin);
 	uint16_t band = (uint16_t)((uint32_t)(rel / BAND_SIZE) << 2);
 	uint16_t bandOff = (uint16_t)(rel % BAND_SIZE);
 	Machine &m = c.m;
-	Ptr dstP = c.gp((uint16_t)(g_backBands + band));
-	uint32_t dstBase = m.selBase(dstP.sel), srcBase = m.selBase(o.frame.sel);
+	Ptr dstP = c.gp((uint16_t)(bands + band));
+	uint16_t es = dstP.sel;
+	uint32_t dstBase = m.selBase(es), srcBase = m.selBase(o.frame.sel);
 	uint16_t di = (uint16_t)(dstP.off + bandOff), si = o.frame.off;
-	uint16_t lineSkip = (uint16_t)(640 - o.width);
+	uint16_t lineSkip = (uint16_t)(640 - o.width), ax = o.width;
 	uint8_t rows = o.height;
 	do {
 		uint16_t cx = o.width, extra = 0;
 		do {
 			uint8_t b = m.read8(srcBase + si);
 			if (b == 0) {
-				uint16_t n = (uint8_t)(m.read8(srcBase + si + 1u) - 1);
+				ax = (uint8_t)(m.read8(srcBase + si + 1u) - 1);
 				si += 2;
-				di = (uint16_t)(di + n + 1);
-				cx = (uint16_t)(cx - n);
+				di = (uint16_t)(di + ax + 1);
+				cx = (uint16_t)(cx - ax);
 			} else if (b == 0x63) {
 				si++;
 				extra += 2;
 				di--;
 			} else {
-				m.write8(dstBase + di, b);
+				m.write8(dstBase + di, clear ? 0 : b);
 				si++;
 				di++;
 			}
@@ -364,9 +367,30 @@ void DrawObjectInset(Ctx &c) {
 		if (di > 0xF9FF) {
 			di = (uint16_t)(di - BAND_SIZE);
 			// the original always takes the band after the first one
-			dstBase = m.selBase(c.g16((uint16_t)(g_backBands + band + 4 + 2)));
+			es = c.g16((uint16_t)(bands + band + 4 + 2));
+			dstBase = m.selBase(es);
 		}
 	} while (--rows != 0);
+	c.cpu.set16(R_AX, ax);
+	c.cpu.loadSeg(S_ES, es);
+}
+
+// procedure DrawObjectInset(var obj)   (24:1BB5)
+// Opaque drawing for objects with draw mode 0x7B, into the back buffer.
+void DrawObjectInset(Ctx &c) {
+	drawInset(c, g_backBands, false);
+}
+
+// procedure DrawObjectToBackgroundRaw(var obj)   (24:22BB)
+// The same into the clean background (decoration that stays).
+void DrawObjectToBackgroundRaw(Ctx &c) {
+	drawInset(c, g_bgBands, false);
+}
+
+// procedure ClearMaskUnderObject(var obj)   (24:21B1)
+// Sets the mask to 0 under the object's opaque pixels (always in front).
+void ClearMaskUnderObject(Ctx &c) {
+	drawInset(c, g_maskBands, true);
 }
 
 // procedure DrawObjects   (24:28B0)
@@ -474,6 +498,8 @@ Register reg({
 	{"DrawObjectToBackground", 24, 0x1A46, 4, FAR, DrawObjectToBackground},
 	{"SpriteSetFree", 24, 0x3D65, 6, FAR, SpriteSetFree},
 	{"DrawObjectInset", 24, 0x1BB5, 4, FAR, DrawObjectInset},
+	{"ClearMaskUnderObject", 24, 0x21B1, 4, FAR, ClearMaskUnderObject},
+	{"DrawObjectToBackgroundRaw", 24, 0x22BB, 4, FAR, DrawObjectToBackgroundRaw},
 	{"DrawObjects", 24, 0x28B0, 0, FAR, DrawObjects},
 	{"DrawObjectScaled", 24, 0x1CC6, 4, FAR, DrawObjectScaled},
 });
