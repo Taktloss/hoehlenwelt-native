@@ -5,6 +5,7 @@
 
 #include "game.h"
 #include "globals.h"
+#include "calls.h"
 #include "flags.h"
 #include "native.h"
 #include "rooms.h"
@@ -51,13 +52,14 @@ void vesaBank(Ctx &c, uint16_t bank) {
 	c.intRegs(0x10, r);
 }
 
-// `rows` lines of `n` zero bytes at sel:off, lines 640 apart
-void clearBox(Ctx &c, uint16_t sel, uint16_t off, uint16_t n, int rows) {
+// `rows` lines of `n` bytes v at sel:off, lines 640 apart
+void fillBox(Ctx &c, uint16_t sel, uint16_t off, uint16_t n, int rows, uint8_t v) {
 	uint32_t base = c.m.selBase(sel);
 	for (int y = 0; y < rows; y++, off = (uint16_t)(off + 640))
 		for (uint16_t i = 0; i < n; i++)
-			c.m.write8(base + (uint16_t)(off + i), 0);
+			c.m.write8(base + (uint16_t)(off + i), v);
 }
+void clearBox(Ctx &c, uint16_t sel, uint16_t off, uint16_t n, int rows) { fillBox(c, sel, off, n, rows, 0); }
 
 // procedure MenuRedrawButton(first, count: Byte)   (6:0320), nested
 // Menu objects first..first+count redrawn (background, object), shown on
@@ -585,6 +587,86 @@ void SaveSlotList(Ctx &c) {
 	c.cpu.loadSeg(S_ES, c.g16(g_window + 2));
 }
 
+// procedure SaveNameInput   (6:17E6), nested
+// Typing the name of the selected save (row 2 of the list, y 280): the row
+// filled with colour 0x15 in the clean background, the name taken over
+// unless the slot was empty, then once per frame: keys (a held key repeats
+// after 8 frames, then every 2), the last character typed drawn behind the
+// text, the blinking cursor (object at [-0x4F42], every third frame) after
+// it; until Enter or quit. Afterwards the row's background comes back from
+// the clean copy 50 lines below, and the screen into the back buffer.
+void SaveNameInput(Ctx &c) {
+	uint16_t menuBp = c.argW(4);
+	c.frame(4);
+	auto at = [&](int16_t off) { return c.ss((uint16_t)(menuBp + off)); };
+	uint16_t step = c.rw(at(-4));
+	constexpr uint16_t ROW = 0x10000 - 0x3774; // (140, 280) in band 2
+	fillBox(c, c.g16(g_bgBands + 0xA), (uint16_t)(c.g16(g_bgBands + 8) + ROW), 0x19D, 20, 0x15);
+	uint16_t selWidth = c.rw(at((int16_t)(LIST_WIDTHS + 4)));
+	if (selWidth)
+		c.callFar(25, 0x0DCF, Args().p(at((int16_t)(LIST_NAMES + 2 * NAME_SIZE))).p(at(NAME)).w(0x82)); // SYS_StrStore
+	else
+		c.wb(at(NAME), 0, 0);
+	uint8_t lastKey = c.g8(g_key);
+	c.ww(at(NAME_SHOWN_W), 0, selWidth);
+	c.ww(at(NAME_TOTAL_W), 0, selWidth);
+	Ptr repeat = at(-0x7ECB);
+	c.wb(repeat, 0, 0);
+	c.wb(at(NAME_REDRAW), 0, 0);
+	Ptr cursor = at(-0x4F42);
+	auto cursorX = [&]() { return (uint16_t)(c.rw(at(NAME_SHOWN_W)) + 0x8C); };
+	objectInit(c, cursor, {cursorX(), 0x118}, 0, 1, 0, 0, 1, 1);
+	c.callFar(24, 0x3DAB, Args().p(cursor).w(cursorX()).w(0x118)); // ObjectSetPos
+	c.callFar(24, 0x17EA, Args().p(cursor));                        // DrawObject
+	c.callFar(24, 0x041E, Args().p(cursor));                        // PresentObjectRect
+	do {
+		if (lastKey == c.g8(g_key)) { // held
+			c.wb(repeat, 0, (uint8_t)(c.rb(repeat) + 1));
+			lastKey = c.g8(g_key);
+			if (c.rb(repeat) == 8) {
+				c.callNear(6, 0x1378, Args().w(lastKey).w(menuBp)); // SaveNameHandleKey
+				c.wb(at(-0x7ECB), 0, 6);
+			}
+		} else {
+			lastKey = c.g8(g_key);
+			c.callNear(6, 0x1378, Args().w(lastKey).w(menuBp)); // SaveNameHandleKey
+			c.wb(at(-0x7ECB), 0, 0);
+		}
+		c.s16(g_frameCounter, (uint16_t)(c.g16(g_frameCounter) + 1));
+		bool redraw = c.rb(at(NAME_REDRAW)) != 0;
+		if (redraw) {
+			c.callFar(24, 0x2639, Args().p(cursor)); // RestoreObjectBackground
+			c.callFar(24, 0x041E, Args().p(cursor)); // PresentObjectRect
+			c.callNear(6, 0x0FD0, Args().w(1).w(1).w((uint16_t)(c.rw(at(NAME_TOTAL_W)) + 0x8C)).w(0x118).p(at(NAME_LAST))
+			                          .w(0x3F).w(1).w(menuBp)); // MenuText
+		}
+		if (c.g16(g_frameCounter) % 3 == 0)
+			c.wb(cursor, obj::LAYER, c.rb(cursor, obj::LAYER) != 3 ? 3 : 1);
+		c.callFar(24, 0x3DAB, Args().p(cursor).w(cursorX()).w(0x118)); // ObjectSetPos
+		c.wd(cursor, obj::FRAMES, c.rd(cursor, obj::POS));
+		c.callFar(24, 0x2639, Args().p(cursor)); // RestoreObjectBackground
+		if (c.rb(cursor, obj::LAYER) == 3)
+			c.callFar(24, 0x17EA, Args().p(cursor)); // DrawObject
+		c.callFar(24, 0x041E, Args().p(cursor));     // PresentObjectRect
+		if (redraw)
+			c.wb(at(NAME_REDRAW), 0, 0);
+		c.s8(g_frameDone, 1);
+		while (!c.g8(g_frameFlag))
+			c.poll();
+		c.s8(g_frameDone, 0);
+		c.s8(g_frameFlag, 0);
+	} while (!c.rb(at(NAME_ENTER)) && !c.g8(g_quit));
+	c.callFar(24, 0x2639, Args().p(cursor)); // RestoreObjectBackground
+	c.callFar(24, 0x041E, Args().p(cursor)); // PresentObjectRect
+	uint16_t bg = c.g16(g_bgBands + 0xA), bgOff = c.g16(g_bgBands + 8);
+	copyBox(c, P(bg, (uint16_t)(bgOff + 0x7D8C)), 640, P(bg, (uint16_t)(bgOff + ROW)), 0x19D, 20);
+	vesaBank(c, (uint16_t)(step * 2));
+	uint16_t back = c.g16(g_backBands + 0xA);
+	copyBox(c, P(c.g16(g_window + 2), (uint16_t)(c.g16(g_window) - 0x4374)), 640,
+	        P(back, (uint16_t)(c.g16(g_backBands + 8) + ROW)), 0x19D, 20);
+	c.cpu.loadSeg(S_ES, back);
+}
+
 // A save record (0x4D22 bytes, in the buffer at GameMenu's [-0x7FD4]):
 //   +0x000 name (String[130])        +0x083 its character widths (word[130])
 //   +0x187 97 random Real48 values   +0x3CD palette     +0x6CD preview
@@ -865,6 +947,7 @@ Register reg({
 	{"MenuRedrawButton", 6, 0x0320, 6, NEAR, MenuRedrawButton},
 	{"MenuText", 6, 0x0FD0, 18, NEAR, MenuText},
 	{"SaveSlotList", 6, 0x1B42, 2, NEAR, SaveSlotList},
+	{"SaveNameInput", 6, 0x17E6, 2, NEAR, SaveNameInput},
 	{"SaveGame", 6, 0x26A5, 2, NEAR, SaveGame},
 	{"MenuHandleMainButtons", 6, 0x36C9, 2, NEAR, MenuHandleMainButtons},
 	{"LoadGame", 6, 0x2A5C, 2, NEAR, LoadGame},
