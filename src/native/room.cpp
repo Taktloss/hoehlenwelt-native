@@ -21,7 +21,8 @@ struct RoomSetup {
 	bool byRegs = true;
 };
 
-const RoomSetup *roomSetup(Ctx &c, uint8_t room) {
+// (`menu`: GameMenu's copy of the table, without room 0x20's variant)
+const RoomSetup *roomSetup(Ctx &c, uint8_t room, bool menu = false) {
 	auto flag = [&](uint16_t f) { return c.g8((uint16_t)(g_flags + f)) != 0; };
 	static const RoomSetup
 	    r01{20, 0x0098}, r02{18, 0x3B4B}, r03{18, 0x3326}, r04{18, 0x2F3B}, r06{18, 0x2C6F}, r07{18, 0x271F},
@@ -67,7 +68,7 @@ const RoomSetup *roomSetup(Ctx &c, uint8_t room) {
 	case 0x1D: return &r1D;
 	case 0x1E: return &r1E;
 	case 0x1F: return &r1F;
-	case 0x20: return flag(flag::CRYSTAL_DELIVERED_TO_CAL) ? &r20a : &r20;
+	case 0x20: return !menu && flag(flag::CRYSTAL_DELIVERED_TO_CAL) ? &r20a : &r20;
 	case 0x21: return &r21;
 	case 0x22: return &r22;
 	case 0x23: return &r23;
@@ -104,6 +105,29 @@ const RoomSetup *roomSetup(Ctx &c, uint8_t room) {
 	default: return nullptr; // 05 (the overview), 38, 3B: no setup
 	}
 }
+
+} // namespace
+
+// GameMenu's room setup after a menu without loading: the room's objects
+// placed again, `arg` the "new game" flag; AL holds the room (the
+// procedures taking registers get r, the others reload AX, CX, SI, DI).
+void menuRoomSetup(Ctx &c, Regs &r, uint8_t room, uint8_t arg) {
+	const RoomSetup *s = roomSetup(c, room, true);
+	if (!s)
+		return;
+	if (s->byRegs) {
+		r.ax = (uint16_t)((r.ax & 0xFF00) | arg);
+		c.callRegs(s->seg, s->off, true, r, Args().w(r.ax));
+	} else {
+		c.callFar(s->seg, s->off, Args().w(arg));
+		r.ax = (uint16_t)c.cpu.r[R_AX];
+		r.cx = (uint16_t)c.cpu.r[R_CX];
+		r.si = (uint16_t)c.cpu.r[R_SI];
+		r.di = (uint16_t)c.cpu.r[R_DI];
+	}
+}
+
+namespace {
 
 // procedure LoadRoom(room: Byte; background, mask, palette: Longint)
 // (Regs r: the registers flow through the calls as in the original)

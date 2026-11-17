@@ -53,6 +53,9 @@ constexpr uint8_t INSET = 0x7B;        // MASKED value
 // a text sprite from the font glyphs (text.cpp)
 uint16_t buildTextSprite(Ctx &c, const std::string &s, uint8_t colour, Ptr dst, bool spaced = true);
 
+// GameMenu: the current room's objects placed again (room.cpp)
+void menuRoomSetup(Ctx &c, Regs &r, uint8_t room, uint8_t arg);
+
 // the cursor shown in the back buffer while present() runs (draw.cpp)
 void cursorOverBackBuffer(Ctx &c, Ptr buf, const std::function<void()> &present);
 
