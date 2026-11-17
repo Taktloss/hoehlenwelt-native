@@ -31,6 +31,80 @@ Ptr menuSlider(Ctx &c, uint16_t menuBp, int k) {
 	return c.ss((uint16_t)(menuBp + MENU_SLIDERS + k * obj::SIZE));
 }
 
+constexpr int16_t MENU_OBJECTS = -0x78D7; // menu object k at -0x78D7 + k*0x377
+Ptr menuObject(Ctx &c, uint16_t menuBp, int k) {
+	return c.ss((uint16_t)(menuBp + MENU_OBJECTS + k * obj::SIZE));
+}
+
+void cursorHide(Ctx &c) { c.callFar(5, 0x2DB6); }
+void cursorShow(Ctx &c) { c.callFar(5, 0x2D83); }
+
+void vesaBank(Ctx &c, uint16_t bank) {
+	Regs r = c.entryRegs();
+	r.ax = 0x4F05;
+	r.bx = 0;
+	r.dx = bank;
+	c.intRegs(0x10, r);
+}
+
+// `rows` lines of `n` zero bytes at sel:off, lines 640 apart
+void clearBox(Ctx &c, uint16_t sel, uint16_t off, uint16_t n, int rows) {
+	uint32_t base = c.m.selBase(sel);
+	for (int y = 0; y < rows; y++, off = (uint16_t)(off + 640))
+		for (uint16_t i = 0; i < n; i++)
+			c.m.write8(base + (uint16_t)(off + i), 0);
+}
+
+// procedure MenuRedrawButton(first, count: Byte)   (6:0320), nested
+// Menu objects first..first+count redrawn (background, object), shown on
+// the screen with the cursor over them (buffer at the frame's -0x1396).
+void MenuRedrawButton(Ctx &c) {
+	uint16_t bp = c.frame(0x1398).off, menuBp = c.argW(4);
+	uint8_t first = c.argB(8), last = (uint8_t)(first + c.argB(6));
+	cursorHide(c);
+	for (int k = first; k <= last; k++) {
+		c.callFar(24, 0x2639, Args().p(menuObject(c, menuBp, k))); // RestoreObjectBackground
+		c.callFar(24, 0x17EA, Args().p(menuObject(c, menuBp, k))); // DrawObject
+	}
+	cursorOverBackBuffer(c, c.ss((uint16_t)(bp - 0x1396)), [&]() {
+		for (int k = first; k <= last; k++)
+			c.callFar(24, 0x041E, Args().p(menuObject(c, menuBp, k))); // PresentObjectRect
+	});
+	cursorShow(c);
+}
+
+// procedure SaveMenuClearSlotArea   (6:0519), nested
+// Clears the save list box (413 x 100 at (140, 240), in the back buffer
+// bands 2 and 3 and on the screen); the menu's word [-4] is the number of
+// banks per 64K.
+void SaveMenuClearSlotArea(Ctx &c) {
+	uint16_t step = c.rw(c.ss(c.argW(4)), -4);
+	cursorHide(c);
+	clearBox(c, c.g16(g_backBands + 0xA), (uint16_t)(c.g16(g_backBands + 8) + 0x648C), 0x19D, 0x3C);
+	clearBox(c, c.g16(g_backBands + 0xE), (uint16_t)(c.g16(g_backBands + 0xC) + 0x8C), 0x19D, 0x28);
+	vesaBank(c, (uint16_t)(step * 2));
+	clearBox(c, c.g16(g_window + 2), (uint16_t)(c.g16(g_window) + 0x588C), 0x19D, 0x43);
+	vesaBank(c, (uint16_t)(step * 3));
+	clearBox(c, c.g16(g_window + 2), (uint16_t)(c.g16(g_window) + 0xC), 0x19D, 0x21);
+	cursorShow(c);
+}
+
+// procedure SaveMenuClearPreview   (6:05CE), nested
+// Clears the preview box (160 x 100 at (93, 125)) on the screen and in the
+// back buffer (the offsets ignore the window's and bands' own offsets).
+void SaveMenuClearPreview(Ctx &c) {
+	uint16_t step = c.rw(c.ss(c.argW(4)), -4);
+	cursorHide(c);
+	vesaBank(c, step);
+	uint16_t win = c.g16(g_window + 2);
+	clearBox(c, win, 0x33DD, 0xA0, 0x52);
+	vesaBank(c, (uint16_t)(step * 2));
+	clearBox(c, win, 0x00DD, 0xA0, 0x12);
+	clearBox(c, c.g16(g_backBands + 6), 0x39DD, 0xA0, 0x4D);
+	clearBox(c, c.g16(g_backBands + 0xA), 0x005D, 0xA0, 0x17);
+	cursorShow(c);
+}
+
 // procedure MenuNextSrcBand / MenuNextBackBand   (6:02E8, 6:0303)
 // register helpers of the menu's blitters: the next back buffer band in DS:SI
 // (or ES:DI), g_vramBank advanced
@@ -219,6 +293,9 @@ void MenuCountSaveFiles(Ctx &c) {
 Register reg({
 	{"MenuCountSaveFiles", 6, 0x3B95, 2, NEAR, MenuCountSaveFiles},
 	{"MenuNextSrcBand", 6, 0x02E8, 0, NEAR, MenuNextSrcBand},
+	{"MenuRedrawButton", 6, 0x0320, 6, NEAR, MenuRedrawButton},
+	{"SaveMenuClearSlotArea", 6, 0x0519, 2, NEAR, SaveMenuClearSlotArea},
+	{"SaveMenuClearPreview", 6, 0x05CE, 2, NEAR, SaveMenuClearPreview},
 	{"MenuNextBackBand", 6, 0x0303, 0, NEAR, MenuNextBackBand},
 	{"MenuDefineButton", 6, 0x065D, 26, NEAR, MenuDefineButton},
 	{"MenuButtonAtMouse", 6, 0x06CD, 4, NEAR | RET_AL, MenuButtonAtMouse},

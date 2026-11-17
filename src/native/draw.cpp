@@ -21,11 +21,89 @@
 //                   drawing (BlitSpriteMasked and friends)
 //   +0x361 word     horizontal step (per 100), +0x363 word vertical step
 //   +0x365 byte     pixels dropped per line, +0x366 byte lines dropped
+#include <functional>
+
 #include "game.h"
 #include "globals.h"
 #include "native.h"
 
 namespace native {
+
+// The mouse cursor laid into the back buffer for a moment, so that what
+// `present` copies to the screen shows it: the back buffer under it (width x
+// height of the cursor) saved to buf, the cursor sprite (RLE, 0 + n skips n)
+// drawn over it, present(), the saved block put back. g_vramBank tracks the
+// band (NextBackBand*). Exit: AX the width, CX 0, ES the last band.
+void cursorOverBackBuffer(Ctx &c, Ptr buf, const std::function<void()> &present) {
+	Machine &m = c.m;
+	uint32_t pos = (uint32_t)c.g16(g_cursorY) * 640 + c.g16(g_cursorX);
+	uint16_t width = c.g16(g_cursorWidth), lineSkip = (uint16_t)(640 - width);
+	uint8_t height = c.g8(g_cursorHeight);
+	uint32_t base = 0;
+	uint16_t sel = 0;
+	auto start = [&]() {
+		c.s16(g_vramBank, (uint16_t)((pos / 64000) << 2));
+		Ptr p = c.gp((uint16_t)(g_backBands + c.g16(g_vramBank)));
+		sel = p.sel;
+		base = m.selBase(p.sel);
+		return (uint16_t)(p.off + pos % 64000);
+	};
+	auto nextBand = [&](uint16_t &off) {
+		if (off <= 0xF9FF)
+			return;
+		c.s16(g_vramBank, (uint16_t)(c.g16(g_vramBank) + 4));
+		sel = c.g16((uint16_t)(g_backBands + 2 + c.g16(g_vramBank)));
+		base = m.selBase(sel);
+		off = (uint16_t)(off - 64000);
+	};
+	uint32_t bufBase = m.selBase(buf.sel);
+	auto copyRows = [&](bool save) { // back buffer <-> buf
+		uint16_t off = start(), bi = buf.off;
+		uint8_t rows = height;
+		do {
+			for (uint16_t i = 0; i < (uint8_t)width; i++, off++, bi++) {
+				if (save)
+					m.write8(bufBase + bi, m.read8(base + off));
+				else
+					m.write8(base + off, m.read8(bufBase + bi));
+			}
+			off = (uint16_t)(off + lineSkip);
+			nextBand(off);
+		} while (--rows != 0);
+	};
+	copyRows(true);
+	{
+		Ptr spr = c.gp(g_cursorSprite);
+		uint32_t sBase = m.selBase(spr.sel);
+		uint16_t si = spr.off, di = start();
+		uint8_t rows = height;
+		do {
+			uint16_t cx = (uint8_t)width;
+			do {
+				uint8_t b = m.read8(sBase + si);
+				if (b == 0) {
+					uint16_t n = m.read8(sBase + si + 1u);
+					si += 2;
+					di = (uint16_t)(di + n);
+					cx = (uint16_t)(cx - n);
+				} else {
+					m.write8(base + di, b);
+					si++;
+					di++;
+					cx--;
+				}
+			} while (cx != 0);
+			di = (uint16_t)(di + lineSkip);
+			nextBand(di);
+		} while (--rows != 0);
+	}
+	present();
+	copyRows(false);
+	c.cpu.set16(R_AX, width);
+	c.cpu.set16(R_CX, 0);
+	c.cpu.loadSeg(S_ES, sel);
+}
+
 namespace {
 
 constexpr uint16_t BAND_SIZE = 64000;
@@ -144,88 +222,20 @@ void DrawObjectToScreen(Ctx &c) {
 
 // procedure DrawUiSprite(var obj; mode: Byte)   (24:3B16)
 // Redraws a UI object under the mouse cursor: its background back (and,
-// with mode 3, the object), then the cursor sprite (RLE, 0 + n skips n)
-// laid over the back buffer for PresentObjectRect, and the back buffer
-// under the cursor put back from a copy (the frame's buffer at -0x170E).
+// with mode 3, the object), then cursorOverBackBuffer with PresentObjectRect
+// (the frame's buffer at -0x170E).
 void DrawUiSprite(Ctx &c) {
-	Machine &m = c.m;
 	uint16_t bp = c.frame(0x170E).off;
-	Ptr copy = c.ss((uint16_t)(bp - 0x378)), buf = c.ss((uint16_t)(bp - 0x170E));
+	Ptr copy = c.ss((uint16_t)(bp - 0x378));
 	for (uint16_t i = 0; i < obj::SIZE; i++) // the record is a value parameter
 		c.wb(copy, i, c.rb(c.argP(8), i));
 	c.s8(g_cursorVisible, 0);
 	c.callFar(24, 0x2639, Args().p(copy)); // RestoreObjectBackground
 	if (c.argB(6) == 3)
 		c.callFar(24, 0x17EA, Args().p(copy)); // DrawObject
-	uint32_t pos = (uint32_t)c.g16(g_cursorY) * 640 + c.g16(g_cursorX);
-	uint16_t width = c.g16(g_cursorWidth), lineSkip = (uint16_t)(640 - width);
-	uint8_t height = c.g8(g_cursorHeight);
-	uint32_t base = 0;
-	// the back buffer at the cursor: band in g_vramBank (NextBackBand*
-	// advance it), offset returned
-	auto start = [&]() {
-		c.s16(g_vramBank, (uint16_t)((pos / BAND_SIZE) << 2));
-		Ptr p = c.gp((uint16_t)(g_backBands + c.g16(g_vramBank)));
-		base = m.selBase(p.sel);
-		return (uint16_t)(p.off + pos % BAND_SIZE);
-	};
-	uint16_t sel = 0;
-	auto nextBand = [&](uint16_t &off) {
-		if (off <= 0xF9FF)
-			return;
-		c.s16(g_vramBank, (uint16_t)(c.g16(g_vramBank) + 4));
-		sel = c.g16((uint16_t)(g_backBands + 2 + c.g16(g_vramBank)));
-		base = m.selBase(sel);
-		off = (uint16_t)(off - BAND_SIZE);
-	};
-	uint32_t bufBase = m.selBase(buf.sel);
-	auto copyRows = [&](bool save) { // back buffer <-> buf
-		uint16_t off = start(), bi = buf.off;
-		sel = c.g16((uint16_t)(g_backBands + 2 + c.g16(g_vramBank)));
-		uint8_t rows = height;
-		do {
-			for (uint16_t i = 0; i < (uint8_t)width; i++, off++, bi++) {
-				if (save)
-					m.write8(bufBase + bi, m.read8(base + off));
-				else
-					m.write8(base + off, m.read8(bufBase + bi));
-			}
-			off = (uint16_t)(off + lineSkip);
-			nextBand(off);
-		} while (--rows != 0);
-	};
-	copyRows(true);
-	{
-		Ptr spr = c.gp(g_cursorSprite);
-		uint32_t sBase = m.selBase(spr.sel);
-		uint16_t si = spr.off, di = start();
-		uint8_t rows = height;
-		do {
-			uint16_t cx = (uint8_t)width;
-			do {
-				uint8_t b = m.read8(sBase + si);
-				if (b == 0) {
-					uint16_t n = m.read8(sBase + si + 1u);
-					si += 2;
-					di = (uint16_t)(di + n);
-					cx = (uint16_t)(cx - n);
-				} else {
-					m.write8(base + di, b);
-					si++;
-					di++;
-					cx--;
-				}
-			} while (cx != 0);
-			di = (uint16_t)(di + lineSkip);
-			nextBand(di);
-		} while (--rows != 0);
-	}
-	c.callFar(24, 0x041E, Args().p(copy)); // PresentObjectRect
-	copyRows(false);
+	cursorOverBackBuffer(c, c.ss((uint16_t)(bp - 0x170E)),
+	                     [&]() { c.callFar(24, 0x041E, Args().p(copy)); }); // PresentObjectRect
 	c.s8(g_cursorVisible, 1);
-	c.cpu.set16(R_AX, width);
-	c.cpu.set16(R_CX, 0);
-	c.cpu.loadSeg(S_ES, sel);
 }
 
 // procedure StatusLineShadeBackground   (24:369A)
