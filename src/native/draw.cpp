@@ -281,7 +281,8 @@ int32_t minNonZero(int32_t a, int32_t b) {
 // neither applies, mode and counters are the original's uninitialised
 // locals (read from the same frame).
 // DrawObjectShadedClipped (24:11DF): the pixels through the shadow table, a
-// mask value over 0x3F counting 0x40 less.
+// mask value over 0x3F counting 0x40 less; drawn pixels are not counted
+// (a bug: they can spill past the cut).
 void blitClipped(Ctx &c, bool shaded) {
 	uint16_t bp = c.frame(0x392).off;
 	Ptr objPtr = c.argP(4);
@@ -359,7 +360,8 @@ void blitClipped(Ctx &c, bool shaded) {
 			di++;
 			if (!draw)
 				bankCheck();
-			cnt++;
+			if (!(draw && shaded)) // the shaded copy does not count drawn pixels
+				cnt++;
 		} while (--cx != 0);
 		di = (uint16_t)(di + 640 - o.width);
 		cnt = lineStart;
@@ -429,6 +431,147 @@ void DrawObjectShaded(Ctx &c) {
 		}
 	} while (--rows != 0);
 }
+
+// procedure DrawObjectScaledClipped(var obj)   (24:06A0)
+// procedure DrawObjectScaledShadedClipped(var obj)   (24:0AFB)
+// DrawObjectScaled(Shaded) for objects cut at a screen edge, with the
+// column counter of BlitSpriteMasked: cut at the right (a clip over 100),
+// pixels from column 640 on are left out; cut at the left (a negative clip,
+// MinNonZero of both), the counter starts at clip + 500 + half the dropped
+// pixels and pixels below 500 are left out. Dropped pixels do not count.
+// Only the shaded copy checks the band before a pixel in the right-cut mode,
+// and it counts only the pixels it does not draw (a bug: drawn pixels can
+// spill past column 639 into the next line).
+// A dropped line that leaves the band at its start goes back to the band
+// before (at the line's start offset). Neither cut: mode and counters are
+// the original's uninitialised locals (from the same frame).
+void scaledClipped(Ctx &c, bool shaded) {
+	uint16_t bp = c.frame(0x3A6).off;
+	Ptr objPtr = c.argP(4);
+	ObjView o = readObject(c, objPtr);
+	uint16_t leftMode = c.rw(c.ss(bp), -0x394), counter = c.rw(c.ss(bp), -0x396);
+	uint16_t lineStart = c.rw(c.ss(bp), -0x3A4);
+	uint16_t hstep = c.rw(objPtr, obj::HSTEP), vstep = c.rw(objPtr, obj::VSTEP);
+	uint8_t hdrop = c.rb(objPtr, obj::HDROP), vdrop = c.rb(objPtr, obj::VDROP);
+	uint16_t half = (hdrop & 1) ? (uint16_t)(hdrop >> 1) : (uint16_t)((hdrop >> 1) - 1);
+
+	int32_t rel = (int32_t)(o.pos - o.origin) + (int32_t)vdrop * 640 + (int16_t)half;
+	uint16_t bandOff = (uint16_t)(rel % BAND_SIZE), col0 = (uint16_t)(bandOff % 640);
+	c.s16(g_vramBank, (uint16_t)((uint32_t)(rel / BAND_SIZE) << 2));
+	uint16_t backStep = (uint16_t)(o.width - hdrop);
+	int16_t l = (int16_t)c.rw(objPtr, obj::CLIP_LEFT), rt = (int16_t)c.rw(objPtr, obj::CLIP_LEFT + 2);
+	int16_t off = 0;
+	if (l < 0 || rt < 0) {
+		off = (int16_t)minNonZero(l, rt);
+		counter = lineStart = (uint16_t)(off + 500 + half);
+		leftMode = 1;
+	}
+	if (l > 100 || rt > 100) {
+		lineStart = col0;
+		leftMode = 0;
+	}
+	if ((int32_t)off + o.width <= 0)
+		return;
+	uint16_t cnt = leftMode ? counter : col0;
+
+	Machine &m = c.m;
+	uint32_t shadow = m.selBase(c.ds(0).sel) + g_shadow;
+	uint16_t band = c.g16(g_vramBank);
+	Ptr dstP = c.gp((uint16_t)(g_backBands + band));
+	uint32_t dBase = m.selBase(dstP.sel), srcBase = m.selBase(o.frame.sel);
+	uint32_t mBase = m.selBase(c.g16((uint16_t)(g_maskBands + band + 2)));
+	uint16_t di = (uint16_t)(dstP.off + bandOff), si = o.frame.off;
+	auto nextBand = [&]() { // VramNextBank (24:003A)
+		di = (uint16_t)(di - BAND_SIZE);
+		band = (uint16_t)(c.g16(g_vramBank) + 4);
+		c.s16(g_vramBank, band);
+		mBase = m.selBase(c.g16((uint16_t)(g_maskBands + band + 2)));
+		dBase = m.selBase(c.g16((uint16_t)(g_backBands + band + 2)));
+	};
+	auto bankCheck = [&]() {
+		if (di > 0xF9FF)
+			nextBand();
+	};
+	uint16_t lineSkip = (uint16_t)(640 - o.width);
+	lineSkip = (uint16_t)((lineSkip & 0xFF00) | (uint8_t)(lineSkip + hdrop)); // "add dl, hdrop"
+	uint16_t vacc = vstep;
+	uint8_t vrem = vdrop, rows = o.height;
+	while (m.read8(srcBase + (uint16_t)(si + 2)) == 0) { // leading empty lines
+		si += 2;
+		di = (uint16_t)(di + 640);
+		bankCheck();
+		rows--;
+	}
+	do {
+		uint16_t hacc = hstep, lineDi = di;
+		uint8_t hrem = hdrop;
+		auto drop = [&]() { // true when the next pixel is left out
+			if (hrem == 0)
+				return false;
+			hacc = (uint16_t)(hacc - 100);
+			if (hacc > 100)
+				return false;
+			hrem--;
+			hacc = (uint16_t)(hacc + hstep);
+			return true;
+		};
+		uint16_t cx = o.width;
+		do {
+			uint8_t b = m.read8(srcBase + si);
+			if (b == 0) { // 0, n: skip n pixels
+				uint16_t n = m.read8(srcBase + si + 1u);
+				si += 2;
+				uint16_t k = n;
+				do {
+					if (!drop()) {
+						di++;
+						cnt++;
+					}
+				} while (--k != 0);
+				cx = (uint16_t)(cx - n + 1);
+			} else if (drop()) {
+				si++;
+			} else {
+				bool draw = false;
+				if (leftMode ? cnt >= 500 : cnt <= 0x27F) {
+					if (leftMode || shaded)
+						bankCheck();
+					uint8_t d = m.read8(mBase + di) & 0x7F;
+					if (shaded && d > 0x3F)
+						d -= 0x40;
+					draw = d >= o.depth;
+				}
+				if (draw)
+					m.write8(dBase + di, shaded ? m.read8(shadow + b) : b);
+				si++;
+				di++;
+				if (!(draw && shaded)) // the shaded copy does not count drawn pixels
+					cnt++;
+			}
+		} while (--cx != 0);
+		cnt = lineStart;
+		bool dropLine = false;
+		if (vrem != 0) {
+			vacc = (uint16_t)(vacc - 100);
+			if (vacc <= 100) {
+				vrem--;
+				vacc = (uint16_t)(vacc + vstep);
+				dropLine = true;
+			}
+		}
+		if (!dropLine) {
+			di = (uint16_t)(di + lineSkip);
+			bankCheck();
+		} else if (di < backStep) { // back over the band's start
+			c.s16(g_vramBank, (uint16_t)(c.g16(g_vramBank) - 8));
+			di = (uint16_t)(lineDi - 0x600);
+			nextBand();
+		} else
+			di = (uint16_t)(di - backStep);
+	} while (--rows != 0);
+}
+void DrawObjectScaledClipped(Ctx &c) { scaledClipped(c, false); }
+void DrawObjectScaledShadedClipped(Ctx &c) { scaledClipped(c, true); }
 
 // procedure DrawObject(var obj)   (24:17EA)
 void DrawObject(Ctx &c) {
@@ -857,6 +1000,8 @@ Register reg({
 	{"DrawObjectInset", 24, 0x1BB5, 4, FAR, DrawObjectInset},
 	{"DrawObjectToScreen", 24, 0x16D0, 4, FAR, DrawObjectToScreen},
 	{"BlitSpriteMasked", 24, 0x0F8F, 4, NEAR, BlitSpriteMasked},
+	{"DrawObjectScaledClipped", 24, 0x06A0, 4, NEAR, DrawObjectScaledClipped},
+	{"DrawObjectScaledShadedClipped", 24, 0x0AFB, 4, NEAR, DrawObjectScaledShadedClipped},
 	{"DrawObjectShadedClipped", 24, 0x11DF, 4, NEAR, DrawObjectShadedClipped},
 	{"DrawObjectShaded", 24, 0x1451, 4, FAR, DrawObjectShaded},
 	{"DrawObjectScaledShaded", 24, 0x1F35, 4, FAR, DrawObjectScaledShaded},
