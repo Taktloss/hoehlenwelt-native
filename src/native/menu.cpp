@@ -1,5 +1,7 @@
 // The options menu (segment 6).
 #include <cmath>
+#include <string>
+#include <utility>
 
 #include "game.h"
 #include "globals.h"
@@ -157,6 +159,94 @@ void MenuText(Ctx &c) {
 		c.ww(total, 0, (uint16_t)(c.rw(total) - width));
 	}
 	c.callFar(9, 0x3EF6, Args().d(c.rd(o, obj::FRAMES + 4))); // MemFree
+}
+
+// The save name being typed, in GameMenu's frame
+constexpr int16_t NAME = -0x7EB2;         // String[130]
+constexpr int16_t NAME_LAST = -0x7EB4;    // String[1]: the last character typed
+constexpr int16_t NAME_SHOWN_W = -0x7EB8; // word: width drawn so far
+constexpr int16_t NAME_TOTAL_W = -0x7EB6; // word: width of all characters
+constexpr int16_t NAME_WIDTHS = -0x7FD2;  // word[]: width of character i at +2*i
+constexpr int16_t NAME_REDRAW = -0x7EC9;  // byte
+constexpr int16_t NAME_ENTER = -0x7B2E;   // byte: Enter pressed
+
+// scan code -> character (German layout, capitals; CP437 umlauts)
+const std::pair<uint8_t, uint8_t> kNameKeys[] = {
+	{0x10, 'Q'}, {0x11, 'W'}, {0x12, 'E'}, {0x13, 'R'}, {0x14, 'T'}, {0x15, 'Z'}, {0x16, 'U'},
+	{0x17, 'I'}, {0x18, 'O'}, {0x19, 'P'}, {0x1E, 'A'}, {0x1F, 'S'}, {0x20, 'D'}, {0x21, 'F'},
+	{0x22, 'G'}, {0x23, 'H'}, {0x24, 'J'}, {0x25, 'K'}, {0x26, 'L'}, {0x2C, 'Y'}, {0x2D, 'X'},
+	{0x2E, 'C'}, {0x2F, 'V'}, {0x30, 'B'}, {0x31, 'N'}, {0x32, 'M'}, {0x39, ' '}, {0x1A, 0x9A},
+	{0x0C, '?'}, {0x27, 0x99}, {0x28, 0x8E}, {0x0B, '='}, {0x02, '!'}, {0x03, '"'}, {0x04, '3'},
+	{0x05, '$'}, {0x06, '5'}, {0x07, '6'}, {0x08, '/'}, {0x34, ':'}, {0x33, ';'}, {0x35, '-'},
+	{0x09, '('}, {0x0A, ')'}, {0x1B, '*'}, {0x2B, '\''},
+};
+// the same key without shift, for the characters in the set at 6:1358
+const std::pair<uint8_t, uint8_t> kUnshifted[] = {
+	{'*', '+'}, {'\'', '#'}, {';', ','}, {'"', '2'}, {'$', '4'}, {'(', '8'}, {')', '9'}, {'/', '7'},
+	{'=', '0'}, {0x9A, 0x81}, {0x99, 0x94}, {0x8E, 0x84}, {'?', 0xE1}, {':', '.'}, {'!', '1'},
+};
+
+// procedure SaveNameHandleKey(scan: Byte)   (6:1378), nested
+// A key in the save name: a character is appended (lower case without
+// shift; for the characters in the set at 6:1358 their unshifted key);
+// Backspace removes the last one (and its width), Del clears the name and
+// its line (colour 0x15, on the screen and in the back buffer), Enter sets
+// the menu's flag.
+void SaveNameHandleKey(Ctx &c) {
+	uint16_t menuBp = c.argW(4);
+	auto at = [&](int16_t off) { return c.ss((uint16_t)(menuBp + off)); };
+	uint8_t key = c.argB(6), ch = 0;
+	for (auto &k : kNameKeys)
+		if (k.first == key)
+			ch = k.second;
+	if (key == 0x53) { // Del
+		c.wb(at(NAME), 0, 0);
+		c.ww(at(NAME_SHOWN_W), 0, 0);
+		c.ww(at(NAME_TOTAL_W), 0, 0);
+		vesaBank(c, (uint16_t)(c.rw(at(-4)) * 2));
+		uint32_t win = c.m.selBase(c.g16(g_window + 2)), back = c.m.selBase(c.g16(g_backBands + 0xA));
+		uint16_t w = (uint16_t)(c.g16(g_window) - 0x4374), b = (uint16_t)(c.g16(g_backBands + 8) - 0x3774);
+		for (int y = 0; y < 0x14; y++, w = (uint16_t)(w + 640), b = (uint16_t)(b + 640))
+			for (uint16_t i = 0; i < 0x19D; i++) {
+				c.m.write8(win + (uint16_t)(w + i), 0x15);
+				c.m.write8(back + (uint16_t)(b + i), 0x15);
+			}
+	} else if (key == 0x0E) { // Backspace
+		ch = 0;
+		c.wb(at(-0x7ECB), 0, 0);
+		uint8_t len = c.rb(at(NAME));
+		if (len <= 1) {
+			c.wb(at(NAME), 0, 0);
+			c.wb(at(NAME_LAST), 0, 0);
+			c.ww(at(NAME_SHOWN_W), 0, 0);
+			c.ww(at(NAME_TOTAL_W), 0, 0);
+		} else {
+			uint16_t w = c.rw(at((int16_t)(NAME_WIDTHS + len * 2)));
+			c.ww(at(NAME_SHOWN_W), 0, (uint16_t)(c.rw(at(NAME_SHOWN_W)) - w));
+			c.ww(at(NAME_TOTAL_W), 0, (uint16_t)(c.rw(at(NAME_TOTAL_W)) - w));
+			c.callFar(25, 0x0F5D, Args().p(at(NAME)).w(len).w(1)); // SYS_Delete(name, len, 1)
+			c.wb(at(NAME_LAST), 0, 0);
+		}
+		c.wb(at(NAME_REDRAW), 0, 1);
+	} else if (key == 0x1C) { // Enter
+		c.wb(at(NAME_ENTER), 0, 1);
+	}
+	bool shift = c.g8(g_shiftKey) == 0x2A || c.g8(g_shiftKey) == 0x36;
+	if (!ch)
+		return;
+	if (c.rb(P(c.m.segSel[6], (uint16_t)(0x1358 + (ch >> 3)))) & (1 << (ch & 7))) {
+		if (!shift)
+			for (auto &k : kUnshifted)
+				if (k.first == ch) {
+					ch = k.second;
+					break;
+				}
+	} else if (!shift)
+		ch = (uint8_t)(ch + 0x20);
+	std::string name = c.pstr(at(NAME)) + (char)ch;
+	c.setPstr(at(NAME), name, 0x82);
+	c.setPstr(at(NAME_LAST), std::string(1, (char)ch), 1);
+	c.wb(at(NAME_REDRAW), 0, 1);
 }
 
 // procedure MenuNextSrcBand / MenuNextBackBand   (6:02E8, 6:0303)
@@ -349,6 +439,7 @@ Register reg({
 	{"MenuNextSrcBand", 6, 0x02E8, 0, NEAR, MenuNextSrcBand},
 	{"MenuRedrawButton", 6, 0x0320, 6, NEAR, MenuRedrawButton},
 	{"MenuText", 6, 0x0FD0, 18, NEAR, MenuText},
+	{"SaveNameHandleKey", 6, 0x1378, 4, NEAR, SaveNameHandleKey},
 	{"SaveMenuClearSlotArea", 6, 0x0519, 2, NEAR, SaveMenuClearSlotArea},
 	{"SaveMenuClearPreview", 6, 0x05CE, 2, NEAR, SaveMenuClearPreview},
 	{"MenuNextBackBand", 6, 0x0303, 0, NEAR, MenuNextBackBand},
