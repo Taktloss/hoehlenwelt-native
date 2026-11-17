@@ -4348,26 +4348,6 @@ void QuickSave(Ctx &c) {
 	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure MenuNextSrcBand   (6:02E8), derived by tools/decomp.py
-void MenuNextSrcBand(Ctx &c) {
-	uint16_t si = (uint16_t)c.entryR[R_SI];
-	uint16_t ds = c.cpu.s[S_DS].sel;
-	c.ww(P(c.argW(4), 0xFB6C), 0, c.rw(P(c.argW(4), 0xFB6C)) + 4);
-	ds = c.rw(P(c.argW(4), c.rw(P(c.argW(4), 0xFB6C))), -0x968);
-	si -= 0xFA00;
-	c.cpu.set16(R_SI, si); c.cpu.loadSeg(S_DS, ds);
-}
-
-// procedure MenuNextBackBand   (6:0303), derived by tools/decomp.py
-void MenuNextBackBand(Ctx &c) {
-	uint16_t di = (uint16_t)c.entryR[R_DI];
-	uint16_t es = c.cpu.s[S_ES].sel;
-	c.ww(P(c.argW(4), 0xFB6C), 0, c.rw(P(c.argW(4), 0xFB6C)) + 4);
-	es = c.rw(P(c.argW(4), c.rw(P(c.argW(4), 0xFB6C))), -0x968);
-	di -= 0xFA00;
-	c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
-}
-
 // procedure MenuRedrawButton   (6:0320), derived by tools/decomp.py
 void MenuRedrawButton(Ctx &c) {
 	Regs r = c.entryRegs();
@@ -4655,144 +4635,6 @@ void SaveMenuClearPreview(Ctx &c) {
 	c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure MenuDefineButton   (6:065D), derived by tools/decomp.py
-void MenuDefineButton(Ctx &c) {
-	uint16_t ax = (uint16_t)c.entryR[R_AX];
-	uint16_t cx = 0, si = 0, di = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	uint16_t ds = c.cpu.s[S_DS].sel;
-	uint16_t bp; // frame in guest memory
-	bp = c.frame(0x104).off;
-	es = c.cpu.s[S_SS].sel;
-	di = bp - 0x100;
-	si = c.argW(26);
-	ds = c.argW(28);
-	ax = (uint16_t)((ax & 0xFF00) | c.rb(P(ds, si))); si += 1;
-	c.wb(P(es, di), 0, (uint8_t)ax); di += 1;
-	cx = ax & 0xFF;
-	for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
-	di = (uint16_t)(c.argW(4) + (uint16_t)((unsigned)c.argB(24) * 0xF)) - 0x7B3B;
-	es = c.cpu.s[S_SS].sel;
-	c.wb(P(es, di), 1, c.argB(22));
-	c.ww(P(es, di), 2, c.argW(20));
-	c.ww(P(es, di), 4, c.argW(18));
-	c.ww(P(es, di), 6, c.argW(16));
-	c.ww(P(es, di), 8, c.argW(14));
-	c.ww(P(es, di), 0xA, c.argW(10));
-	c.ww(P(es, di), 0xC, c.argW(8));
-	ax = (c.argW(8) & 0xFF00) | c.argB(6);
-	c.wb(P(es, di), 0xE, ax & 0xFF);
-	ax = (ax & 0xFF00) | c.argB(12);
-	c.wb(P(es, di), 0, ax & 0xFF);
-	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
-}
-
-// procedure MenuButtonAtMouse   (6:06CD), derived by tools/decomp.py
-void MenuButtonAtMouse(Ctx &c) {
-	uint16_t ax = 0, bx = 0, cx = 0, dx = 0;
-	uint8_t l2 = 0, l3 = 0, l4 = 0;
-	l3 = 0;
-	ax = c.g8(g_cursorHotX) + c.g16(g_mouseX);
-	c.s16(g_pointerX, ax);
-	ax = c.g8(g_cursorHotY) + c.g16(g_mouseY);
-	c.s16(g_pointerY, ax);
-	ax = (ax & 0xFF00) | c.argB(6);
-	l4 = ax & 0xFF;
-	ax = (ax & 0xFF00) | 1;
-	if ((ax & 0xFF) <= l4) {
-		l2 = ax & 0xFF;
-		for (;;) {
-			ax = c.g16(g_pointerX);
-			dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-			cx = ax;
-			bx = dx;
-			ax = c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)l2 * 0xF)), -0x7B39);
-			if ((int16_t)0 < (int16_t)bx) {
-L_0731:
-				ax = c.g16(g_pointerX);
-				dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-				cx = ax;
-				bx = dx;
-				ax = c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)l2 * 0xF)), -0x7B35);
-				if ((int16_t)0 > (int16_t)bx) {
-L_0757:
-					ax = c.g16(g_pointerY);
-					dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-					cx = ax;
-					bx = dx;
-					ax = c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)l2 * 0xF)), -0x7B37);
-					if ((int16_t)0 < (int16_t)bx) {
-L_077D:
-						ax = c.g16(g_pointerY);
-						dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-						cx = ax;
-						bx = dx;
-						ax = c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)l2 * 0xF)), -0x7B33);
-						if ((int16_t)0 > (int16_t)bx) {
-L_07A3:
-							ax = (uint16_t)((unsigned)l2 * 0xF);
-							if (c.rb(c.ss(c.argW(4) + ax), -0x7B3B)) {
-								ax = (ax & 0xFF00) | l2;
-								l3 = ax & 0xFF;
-							}
-						} else {
-							if ((int16_t)0 >= (int16_t)bx && ax >= cx) goto L_07A3;
-						}
-					} else {
-						if ((int16_t)0 <= (int16_t)bx && ax <= cx) goto L_077D;
-					}
-				} else {
-					if ((int16_t)0 >= (int16_t)bx && ax >= cx) goto L_0757;
-				}
-			} else {
-				if ((int16_t)0 <= (int16_t)bx && ax <= cx) goto L_0731;
-			}
-			ax = (ax & 0xFF00) | l2;
-			if ((ax & 0xFF) == l4) break;
-			l2++;
-		}
-	}
-	ax = (ax & 0xFF00) | l3;
-	c.cpu.set16(R_AX, ax);
-	c.retB((uint8_t)ax);
-}
-
-// procedure MenuApplySlider   (6:07D6), derived by tools/decomp.py
-void MenuApplySlider(Ctx &c) {
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es;
-	ax = c.argB(6);
-	if ((ax & 0xFF) == 3 || (ax & 0xFF) == 6 || (ax & 0xFF) == 9) {
-		di = c.argW(4);
-		ax = (uint16_t)((unsigned)(uint16_t)(c.rw(c.ss(di), -0x3AD) - 0x1AC) * 0x64);
-		dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-		c.callRegs(25, 0x154E, true, r); // SYS_LongToReal
-		cx = 0x87;
-		si = 0;
-		di = 0x7200;
-		c.callRegs(25, 0x1540, true, r); // SYS_RealDiv
-		c.callRegs(25, 0x155A, true, r); // SYS_RealRound
-		c.s16(g_sfxVolume, ax);
-	} else if ((ax & 0xFF) == 2 || (ax & 0xFF) == 5 || (ax & 0xFF) == 8) {
-		di = c.argW(4);
-		ax = (uint16_t)((unsigned)(uint16_t)(c.rw(c.ss(di), -0x724) - 0x1AC) * 0x7F);
-		dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-		c.callRegs(25, 0x154E, true, r); // SYS_LongToReal
-		cx = 0x87;
-		si = 0;
-		di = 0x7200;
-		c.callRegs(25, 0x1540, true, r); // SYS_RealDiv
-		c.callRegs(25, 0x155A, true, r); // SYS_RealRound
-		c.s8(g_musicVolume, ax & 0xFF);
-		ax = (ax & 0xFF00) | c.g8(g_musicVolume);
-		if ((ax & 0xFF) != c.rb(c.ss(c.argW(4)), -0x7ECA)) {
-			c.callFar(23, 0x22F0, Args().w((ax & 0xFF00) | c.g8(g_musicVolume))); // MusicSetVolume
-			c.wb(c.ss(c.argW(4)), -0x7ECA, c.g8(g_musicVolume));
-		}
-	}
-	c.cpu.loadSeg(S_ES, es);
-}
-
 // procedure WriteConfig   (6:0874), derived by tools/decomp.py
 void WriteConfig(Ctx &c) {
 	constexpr int SEG = 6;
@@ -4839,106 +4681,6 @@ void WriteConfig(Ctx &c) {
 	c.callFar(25, 0x0BC1, Args().p(c.ss(c.argW(4) - 0x75E4)).p(c.ss(c.argW(4) - 0x75F2))); // SYS_WriteRec
 	ax = (uint16_t)c.callFar(25, 0x0B86, Args().p(c.ss(c.argW(4) - 0x75E4))); // SYS_Close
 	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
-}
-
-// procedure MenuHandleSliders   (6:0975), derived by tools/decomp.py
-void MenuHandleSliders(Ctx &c) {
-	uint16_t ax = 0, dx = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	uint16_t bp; // frame in guest memory
-	bp = c.frame(6).off;
-	if (c.g8(g_hotspot) >= 5 && c.g8(g_hotspot) <= 7 && c.g8(g_mouseButton) == 1 && (int16_t)c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 4) * 0x377)), -0xA9B) > 0x1AC) {
-		c.ww(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 4) * 0x377)), -0xA9B, c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 4) * 0x377)), -0xA9B) - 1);
-		c.ww(c.ss(c.argW(4) + (uint16_t)((unsigned)c.g8(g_hotspot) * 0xF)), -0x7B35, c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)c.g8(g_hotspot) * 0xF)), -0x7B35) - 1);
-		c.ww(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) + 3) * 0xF)), -0x7B39, c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) + 3) * 0xF)), -0x7B39) - 1);
-		c.ww(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 3) * 0xF)), -0x7B39, c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 3) * 0xF)), -0x7B39) - 1);
-		c.ww(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 3) * 0xF)), -0x7B35, c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 3) * 0xF)), -0x7B35) - 1);
-		c.callFar(24, 0x3DAB, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 4) * 0x377)) - 0xDE1)).w(c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 4) * 0x377)), -0xA9B)).w(c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 4) * 0x377)), -0xA99))); // ObjectSetPos
-		c.callFar(24, 0x3B16, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 4) * 0x377)) - 0xDE1)).w(3)); // DrawUiSprite
-		c.callNear(6, 0x07D6, Args().w(c.g8(g_hotspot)).w(c.argW(4))); // MenuApplySlider
-	}
-	if (c.g8(g_hotspot) >= 8 && c.g8(g_hotspot) <= 0xA && c.g8(g_mouseButton) == 1 && (int16_t)c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 7) * 0x377)), -0xA9B) < 0x225) {
-		c.ww(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 7) * 0x377)), -0xA9B, c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 7) * 0x377)), -0xA9B) + 1);
-		c.ww(c.ss(c.argW(4) + (uint16_t)((unsigned)c.g8(g_hotspot) * 0xF)), -0x7B39, c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)c.g8(g_hotspot) * 0xF)), -0x7B39) + 1);
-		c.ww(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 3) * 0xF)), -0x7B35, c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 3) * 0xF)), -0x7B35) + 1);
-		c.ww(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 6) * 0xF)), -0x7B39, c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 6) * 0xF)), -0x7B39) + 1);
-		c.ww(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 6) * 0xF)), -0x7B35, c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 6) * 0xF)), -0x7B35) + 1);
-		c.callFar(24, 0x3DAB, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 7) * 0x377)) - 0xDE1)).w(c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 7) * 0x377)), -0xA9B)).w(c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 7) * 0x377)), -0xA99))); // ObjectSetPos
-		c.callFar(24, 0x3B16, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 7) * 0x377)) - 0xDE1)).w(3)); // DrawUiSprite
-		c.callNear(6, 0x07D6, Args().w(c.g8(g_hotspot)).w(c.argW(4))); // MenuApplySlider
-	}
-	if (c.g8(g_hotspot) >= 2 && c.g8(g_hotspot) <= 4 && c.g8(g_mouseButton) == 1) {
-		c.ww(c.ss(bp), -2, c.g16(g_pointerX));
-		c.ww(c.ss(bp), -4, c.g16(g_pointerY));
-		while (c.g8(g_mouseButton) == 1 && (int16_t)c.g16(g_pointerX) >= 0x1AC && (int16_t)c.g16(g_pointerX) <= 0x233) {
-			c.s16(g_pointerX, c.g8(g_cursorHotX) + c.g16(g_mouseX));
-			c.s16(g_pointerY, c.g8(g_cursorHotY) + c.g16(g_mouseY));
-			if (c.g16(g_pointerX) == c.rw(c.ss(bp), -2) && c.g16(g_pointerY) == c.rw(c.ss(bp), -4)) continue;
-			c.wb(c.ss(bp), -5, (uint8_t)(c.g16(g_pointerX) - c.rw(c.ss(bp), -2)));
-			ax = (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 1) * 0x377);
-			dx = c.rw(c.ss(c.argW(4) + ax), -0xA9B);
-			ax = (ax & 0xFF00) | c.rb(c.ss(bp), -5);
-			ax = (uint16_t)(int8_t)ax;
-			if ((int16_t)(uint16_t)(ax + dx) >= 0x1AC) {
-				ax = (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 1) * 0x377);
-				dx = c.rw(c.ss(c.argW(4) + ax), -0xA9B);
-				ax = (ax & 0xFF00) | c.rb(c.ss(bp), -5);
-				ax = (uint16_t)(int8_t)ax;
-				ax += dx;
-				if ((int16_t)ax <= 0x225) {
-					ax = (ax & 0xFF00) | c.rb(c.ss(bp), -5);
-					ax = (uint16_t)(int8_t)ax;
-					dx = ax;
-					ax = (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 1) * 0x377);
-					c.ww(c.ss(c.argW(4) + ax), -0xA9B, c.rw(c.ss(c.argW(4) + ax), -0xA9B) + dx);
-					ax = (ax & 0xFF00) | c.rb(c.ss(bp), -5);
-					ax = (uint16_t)(int8_t)ax;
-					dx = ax;
-					ax = (uint16_t)((unsigned)c.g8(g_hotspot) * 0xF);
-					c.ww(c.ss(c.argW(4) + ax), -0x7B39, c.rw(c.ss(c.argW(4) + ax), -0x7B39) + dx);
-					ax = (ax & 0xFF00) | c.rb(c.ss(bp), -5);
-					ax = (uint16_t)(int8_t)ax;
-					dx = ax;
-					ax = (uint16_t)((unsigned)c.g8(g_hotspot) * 0xF);
-					c.ww(c.ss(c.argW(4) + ax), -0x7B35, c.rw(c.ss(c.argW(4) + ax), -0x7B35) + dx);
-					ax = (ax & 0xFF00) | c.rb(c.ss(bp), -5);
-					ax = (uint16_t)(int8_t)ax;
-					dx = ax;
-					ax = (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) + 3) * 0xF);
-					c.ww(c.ss(c.argW(4) + ax), -0x7B35, c.rw(c.ss(c.argW(4) + ax), -0x7B35) + dx);
-					ax = (ax & 0xFF00) | c.rb(c.ss(bp), -5);
-					ax = (uint16_t)(int8_t)ax;
-					c.ww(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) + 6) * 0xF)), -0x7B39, c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) + 6) * 0xF)), -0x7B39) + ax);
-					c.callFar(24, 0x3DAB, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 1) * 0x377)) - 0xDE1)).w(c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 1) * 0x377)), -0xA9B)).w(c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 1) * 0x377)), -0xA99))); // ObjectSetPos
-					c.callFar(24, 0x3B16, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 1) * 0x377)) - 0xDE1)).w(3)); // DrawUiSprite
-					c.callNear(6, 0x07D6, Args().w(c.g8(g_hotspot)).w(c.argW(4))); // MenuApplySlider
-				} else {
-L_0D4D:
-					if ((int8_t)c.rb(c.ss(bp), -5) >= 0) {
-						c.ww(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 1) * 0x377)), -0xA9B, 0x225);
-						c.ww(c.ss(c.argW(4) + (uint16_t)((unsigned)c.g8(g_hotspot) * 0xF)), -0x7B39, 0x225);
-						c.ww(c.ss(c.argW(4) + (uint16_t)((unsigned)c.g8(g_hotspot) * 0xF)), -0x7B35, 0x22F);
-						c.ww(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) + 3) * 0xF)), -0x7B35, 0x224);
-						c.ww(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) + 6) * 0xF)), -0x7B39, 0x22F);
-					} else {
-						c.ww(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 1) * 0x377)), -0xA9B, 0x1AC);
-						c.ww(c.ss(c.argW(4) + (uint16_t)((unsigned)c.g8(g_hotspot) * 0xF)), -0x7B39, 0x1AC);
-						c.ww(c.ss(c.argW(4) + (uint16_t)((unsigned)c.g8(g_hotspot) * 0xF)), -0x7B35, 0x1B7);
-						c.ww(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) + 3) * 0xF)), -0x7B35, 0x1AC);
-						c.ww(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) + 6) * 0xF)), -0x7B39, 0x1B8);
-					}
-					c.callFar(24, 0x3DAB, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 1) * 0x377)) - 0xDE1)).w(c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 1) * 0x377)), -0xA9B)).w(c.rw(c.ss(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 1) * 0x377)), -0xA99))); // ObjectSetPos
-					c.callFar(24, 0x3B16, Args().p(c.ss((uint16_t)(c.argW(4) + (uint16_t)((unsigned)(uint16_t)(c.g8(g_hotspot) - 1) * 0x377)) - 0xDE1)).w(3)); // DrawUiSprite
-					c.callNear(6, 0x07D6, Args().w(c.g8(g_hotspot)).w(c.argW(4))); // MenuApplySlider
-				}
-			} else {
-				goto L_0D4D;
-			}
-			c.ww(c.ss(bp), -2, c.g16(g_pointerX));
-			c.ww(c.ss(bp), -4, c.g16(g_pointerY));
-		}
-	}
-	c.cpu.loadSeg(S_ES, es);
 }
 
 // procedure MenuText   (6:0FD0), derived by tools/decomp.py
@@ -19189,16 +18931,10 @@ Register decompiled({
 	{"FadeTo", 5, 0x393E, 10, FAR, FadeTo},
 	{"FadeToUnitInit", 5, 0x3A3E, 0, FAR, FadeToUnitInit},
 	{"QuickSave", 6, 0x0016, 0, FAR, QuickSave},
-	{"MenuNextSrcBand", 6, 0x02E8, 0, NEAR, MenuNextSrcBand},
-	{"MenuNextBackBand", 6, 0x0303, 0, NEAR, MenuNextBackBand},
 	{"MenuRedrawButton", 6, 0x0320, 6, NEAR, MenuRedrawButton},
 	{"SaveMenuClearSlotArea", 6, 0x0519, 2, NEAR, SaveMenuClearSlotArea},
 	{"SaveMenuClearPreview", 6, 0x05CE, 2, NEAR, SaveMenuClearPreview},
-	{"MenuDefineButton", 6, 0x065D, 26, NEAR, MenuDefineButton},
-	{"MenuButtonAtMouse", 6, 0x06CD, 4, NEAR | RET_AL, MenuButtonAtMouse},
-	{"MenuApplySlider", 6, 0x07D6, 4, NEAR, MenuApplySlider},
 	{"WriteConfig", 6, 0x0874, 2, NEAR, WriteConfig},
-	{"MenuHandleSliders", 6, 0x0975, 2, NEAR, MenuHandleSliders},
 	{"MenuText", 6, 0x0FD0, 18, NEAR, MenuText},
 	{"SaveNameHandleKey", 6, 0x1378, 4, NEAR, SaveNameHandleKey},
 	{"SaveNameInput", 6, 0x17E6, 2, NEAR, SaveNameInput},
