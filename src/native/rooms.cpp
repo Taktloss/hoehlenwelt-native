@@ -6046,6 +6046,327 @@ void Room2CAction(Ctx &c) {
 	}
 }
 
+// procedure Room0AaAction   (1:3FF5): room 0x0A's actions on the first
+// visit: none
+void Room0AaAction(Ctx &) {}
+
+// procedure Room2EAction   (1:3D20): Maomi's back room
+void Room2EAction(Ctx &c) {
+	constexpr int SEG = 1;
+	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x3CD7, l); };
+	uint16_t verb = c.g16(g_verb), act = c.g16(g_action);
+	switch (verb) {
+	case verb::WALK:
+		if (act == 0x14) { // back into the inn
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, room::R2D_WOLKENHEIM_INN);
+		}
+		break;
+	case verb::EXAMINE:
+		switch (act) {
+		case 0x12:
+			say({0x3CB5}); // "Tja, ich weiß gut, wer das ist..."
+			break;
+		case 0x13:
+			say({0x3CD8}); // "Da sind wohl die Zimmer der Pension."
+			break;
+		case 0x14:
+			say({0x3CFD}); // "Da gehts zurück in die Wirtsstube."
+			break;
+		default:
+			defaultResponse(c);
+		}
+		break;
+	case verb::TALK_TO:
+		if (act == 0x12)
+			startDialog(c, dlg::MAOMI_BACK_ROOM_REUNION, 2, 0x1B, 0, 0, 0, 0);
+		break;
+	default:
+		defaultResponse(c);
+	}
+}
+
+// procedure Room27Action   (9:2018): the bushes on the cliff; tearing the
+// lowest one out uncovers a cave (room 0x28)
+void Room27Action(Ctx &c) {
+	constexpr int SEG = 9;
+	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x1ED4, l); };
+	uint16_t verb = c.g16(g_verb), act = c.g16(g_action);
+	switch (verb) {
+	case verb::WALK:
+		if (act == 0x1C) { // Höhle
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, room::R28_DRAGON_CAVE);
+		} else if (act == 0x1D) {
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, room::R1C_CLIFF_PATH);
+		} else if (act == 0x1E) {
+			say({0x1E52, 0x1E79, 0x1EA7, 0x1EBF}); // "Jetzt wird`s langsam lebensgefährlich." ..
+		}
+		break;
+	case verb::EXAMINE:
+		if (act >= 0x12 && act <= 0x1B)
+			say({0x1ED5, 0x1EE8}); // "Jede Menge Büsche." "An denen kann ich mich gut festhalten."
+		else if (act == 0x1C)
+			say({0x1F0F, 0x1F22, 0x1F46}); // "Da ist eine Höhle." ..
+		else
+			defaultResponse(c);
+		break;
+	case verb::TEAR:
+		if (act == 0x12) { // the bush in front of the cave
+			say({0x1F5C, 0x1F61}); // "He !" "Was ist denn da ?"
+			c.s8(g_flags + flag::ROOM27_CAVE_BEHIND_BUSH_FOUND, 1);
+			c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) + 1));
+			Ptr o = gameObject(c, c.g8(g_numObjects));
+			spriteSetLoad(c, o, resource(1, 174923), 0);
+			objectInit(c, o, {0x1BB, 0x16}, 0, 1, 1, 1, 0, 0);
+			c.ww(o, 6, c.rw(o, 4));
+			c.callFar(24, 0x1A46, Args().p(o)); // DrawObjectToBackground
+			c.wb(o, obj::CHANGED, 1);
+			c.callFar(24, 0x2639, Args().p(o));       // RestoreObjectBackground
+			c.callFar(24, 0x17EA, Args().p(o));       // DrawObject
+			c.callFar(24, 0x041E, Args().p(o));       // PresentObjectRect
+			c.callFar(24, 0x3D65, Args().p(o).w(1)); // SpriteSetFree
+			c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) - 1));
+			defineHotspot(c, {{verb::EXAMINE, 0}}, codeStr(c, SEG, 0x1F73), 0x12, 1, {0x1B6, 0x17, 0x1D9, 0x26}, 1,
+			              {0x1C7, 0x3A}, 1); // "Busch"
+			defineHotspot(c, {{verb::EXAMINE, 0}}, codeStr(c, SEG, 0x1F79), 0x1C, 1, {0x1BA, 0x1A, 0x1D3, 0x22},
+			              c.g8(g_flags + flag::ROOM27_CAVE_BEHIND_BUSH_FOUND), {0x1C7, 0x35}, 1); // "Höhle"
+		} else if (act == 0xF) {
+			say({0x1F7F, 0x1FA1, 0x1FC7}); // "Der Busch hier oben ist lockerer." ..
+		} else if (act >= 0x10 && act <= 0x17) {
+			say({0x1FE0, 0x1FF8}); // "Das schaffe ich nicht !" "Der Busch sitzt fest im Felsen."
+		} else {
+			defaultResponse(c);
+		}
+		break;
+	default:
+		defaultResponse(c);
+	}
+}
+
+// procedure Room12Action   (11:022C): cell 202 (bunk, cell door, walls)
+void Room12Action(Ctx &c) {
+	constexpr int SEG = 11;
+	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x1D, l); };
+	const Ptr none = codeStr(c, SEG, 0x1D);
+	uint16_t verb = c.g16(g_verb), act = c.g16(g_action);
+	auto knock = [&](uint16_t kind, uint16_t f1, uint16_t f2, uint16_t line) {
+		heroUseAnim(c, none, kind, 0, {0, 0}, 0, 0, 0, 0);
+		setSoundCue(c, 1, 4, f1, 0, 0);
+		setSoundCue(c, 2, 4, f2, 0, 0);
+		say({line});
+	};
+	// the cell door (hotspot 0x13) closed (it opens with a key) or unlocked
+	auto door = [&](bool closed) {
+		heroUseAnimWithObject(c, 6, closed ? 2 : 1, closed ? 4 : 5, none, 5, resource(1, 706394), 0, {0x120, 0xAA}, 9,
+		                      0, 0, 0);
+		c.s8(g_flags + flag::CELL202_DOOR_CLOSED, closed);
+		if (closed)
+			defineHotspot(c, {{verb::EXAMINE, 0}, {verb::OPEN, 5}}, codeStr(c, SEG, 0x122), 0x13, 1,
+			              {0x122, 0xAC, 0x15E, 0x12B}, 1, {0x13D, 0x12E}, 0x77); // "Zellentür"
+		else
+			defineHotspot(c, {{verb::EXAMINE, 0}, {verb::CLOSE, 0}}, codeStr(c, SEG, 0x122), 0x13, 1,
+			              {0x122, 0xAC, 0x15E, 0x12B}, 1, {0x13D, 0x12E}, 0x77);
+		setSoundCue(c, 1, closed ? 2 : 1, closed ? 6 : 7, 0, 0);
+	};
+	switch (verb) {
+	case verb::WALK:
+		if (act == 0x13 && !c.g8(g_flags + flag::CELL202_DOOR_CLOSED)) {
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_room, room::R14_PRISON_CORRIDOR_REAR);
+		}
+		break;
+	case verb::EXAMINE:
+		switch (act) {
+		case 0x12:
+			say({0x02});
+			break;
+		case 0x13:
+			say({0x1E}); // "Ziemlich kräftig, das Ding..."
+			break;
+		case 0x14:
+			say({0x3C, 0x5C}); // "Solide Wand - ob man wenigstens" "mit ihr reden kann...?"
+			break;
+		case 0x15:
+			say({0x73}); // "Bester Höhlenwelt-Fels..."
+			break;
+		case 0x16:
+			say({0x8D, 0xA7}); // "Wer hier mal festsitzt..." "...der kommt nicht mehr `raus."
+			break;
+		case 0x17:
+			say({0xC6}); // "Die Pritschen sind hier alle gleich."
+			break;
+		default:
+			defaultResponse(c);
+		}
+		break;
+	case verb::USE:
+		if (act == 0x17)
+			say({0xEB}); // "Zum Schafen habe ich nun wirklich keine Zeit."
+		else
+			defaultResponse(c);
+		break;
+	case verb::PRESS: // the bunk folded up
+		if (act != 0x17) {
+			defaultResponse(c);
+		} else if (!c.g8(g_flags + flag::ROOM12_BUNK_FOLDED_UP)) {
+			c.s8(g_flags + flag::ROOM12_BUNK_FOLDED_UP, 1);
+			heroUseAnimWithObject(c, 6, 1, 4, none, 4, resource(1, 539220), 0, {0x3A, 0x107}, 9, 0, 0, 0);
+			defineHotspot(c, {{verb::EXAMINE, 0}, {verb::USE, 0}, {verb::PULL, 0}}, codeStr(c, SEG, 0x119), 0x17, 1,
+			              {0x3C, 0x108, 0x9C, 0x149}, 1, {0xA3, 0x158}, 0x55); // "Pritsche"
+			setSoundCue(c, 1, 3, 0xC, 0, 0);
+		}
+		break;
+	case verb::CLOSE:
+		if (act == 0x13)
+			door(true);
+		break;
+	case verb::PULL: // the bunk folded down
+		if (act != 0x17) {
+			defaultResponse(c);
+		} else if (c.g8(g_flags + flag::ROOM12_BUNK_FOLDED_UP)) {
+			c.s8(g_flags + flag::ROOM12_BUNK_FOLDED_UP, 0);
+			heroUseAnimWithObject(c, 6, 2, 3, none, 5, resource(1, 539220), 0, {0x3A, 0x107}, 9, 0, 0, 0);
+			defineHotspot(c, {{verb::EXAMINE, 0}, {verb::USE, 0}, {verb::PRESS, 0}}, codeStr(c, SEG, 0x119), 0x17, 1,
+			              {0x3E, 0x129, 0xAB, 0x14B}, 1, {0xA3, 0x158}, 0x55); // "Pritsche"
+			c.s8(g_flags + flag::ROOM0E_SECRET_PASSAGE_VISIBLE, 0);
+			setSoundCue(c, 1, 3, 0xA, 0, 0);
+		}
+		break;
+	case verb::KNOCK_2:
+		if (act == 0x14)
+			knock(8, 4, 0xB, 0x12C); // "Klingt wie Fels."
+		else if (act == 0x15)
+			knock(8, 4, 0xB, 0x13D); // "Hier führt auch kein Geheimgang weiter."
+		else if (act == 0x16)
+			knock(9, 1, 6, 0x165); // "Nein. Alles kompakt."
+		else
+			defaultResponse(c);
+		break;
+	case verb::onItem(verb::USE_WITH):
+		switch (act) {
+		case 0x126F: case 0x12D3: case 0x1337: case 0x139B: // the other keys with the cell door
+		case 0x13FF: case 0x1463: case 0x152B: case 0x158F:
+			heroUseAnim(c, none, 5, 0, {0, 0}, 0, 0, 0, 0);
+			say({0x17A}); // "Hm. Dieser Schlüssel passt offenbar nicht."
+			break;
+		case 0x526:
+			say({0x1A5, 0x1C3}); // "Der Boden ist hier steinhart." ..
+			break;
+		case 0x45F: case 0x14C7: // the cell key with the door
+			if (!c.g8(g_flags + flag::CELL202_DOOR_CLOSED))
+				say({0x1F0}); // "Offene Türen aufschließen ? Nein soweit bin ich noch nicht."
+			else
+				door(false);
+			break;
+		default:
+			defaultResponse(c);
+		}
+		break;
+	default:
+		defaultResponse(c);
+	}
+}
+
+// procedure Room37Action   (7:1E1C): under the lake. Every 0x46 frames the
+// air timer counts; without the air bean the hero warns at 3 and 5 and
+// surfaces at 7 (room 0x36). The tunnel behind the moved rock leads to
+// the pyramid (room 0x39).
+void Room37Action(Ctx &c) {
+	constexpr int SEG = 7;
+	auto say = [&](std::initializer_list<uint16_t> l) { sayLines(c, SEG, 0x1BBA, l); };
+	auto set = [&](uint16_t f) { return c.g8(g_flags + f) != 0; };
+	if (c.g16(g_frameCounter) % 0x46 == 0)
+		c.s8(g_flags + flag::ROOM37_AIR_TIMER, (uint8_t)(c.g8(g_flags + flag::ROOM37_AIR_TIMER) + 1));
+	uint8_t timer = c.g8(g_flags + flag::ROOM37_AIR_TIMER);
+	bool bean = set(flag::ATE_AIR_BEAN_UNDERWATER);
+	// up to the shore; `roomFirst`: the room number set before the pellets
+	auto surface = [&](bool roomFirst) {
+		seqSetup1(c, {0, 0}, resource(11, 24668), 5, 0, 0, {0, 0}, 0, 0, 0, 0, 0, 1);
+		c.s8(g_leaveRoom, 1);
+		setObjectStates(c, {4, 1, 1}, {0, 0, 0}, {0, 0, 0});
+		c.s8(g_flags + flag::SURFACED_FROM_LAKE_DIVE, 1);
+		c.s8(g_leaveRoom, 1);
+		if (roomFirst)
+			c.s8(g_room, room::R36_LAKE_SHORE);
+		c.s8(itemOff(item::PELLETS) + item::VERBS + 1, 0);
+		c.s8(itemOff(item::PELLETS) + item::VERB_ARGS + 1, 0);
+		c.callFar(22, 0x0508); // HotspotsEnable
+		if (!roomFirst)
+			c.s8(g_room, room::R36_LAKE_SHORE);
+	};
+	if (timer == 3 && !bean) {
+		say({0x1B98}); // "Mir geht langsam die Luft aus...!"
+		return;
+	}
+	if (timer == 5 && !bean) {
+		say({0x1BBB}); // "...urks... jetzt muß ich aber hoch..."
+		c.s8(g_flags + flag::ROOM37_AIR_TIMER, (uint8_t)(c.g8(g_flags + flag::ROOM37_AIR_TIMER) + 1));
+		return;
+	}
+	if (timer == 7 && !bean) {
+		surface(false);
+		return;
+	}
+	uint16_t verb = c.g16(g_verb), act = c.g16(g_action);
+	switch (verb) {
+	case verb::WALK:
+		if (act == 0x12) { // up
+			surface(true);
+		} else if (act == 0x13) { // the tunnel
+			if (set(flag::ROOM37_TUNNEL_ROCK_MOVED) && set(flag::SNARE_PLANT_STUNNED) && set(flag::ATE_AIR_BEAN_UNDERWATER)) {
+				seqSetup1(c, {0xE4, 0xA7}, resource(9, 9023460), 6, 0, 0, {0, 0}, 0, 0, 0, 0, 0, 0);
+				setObjectStates(c, {4, 1, 1}, {0, 0, 0}, {0, 0, 0});
+				c.s8(g_leaveRoom, 1);
+				c.s8(g_room, room::R39_PYRAMID_PORTAL);
+			} else if (set(flag::ROOM37_TUNNEL_ROCK_MOVED) && !set(flag::ATE_AIR_BEAN_UNDERWATER)) {
+				say({0x1BE1}); // "Dazu fehlt`s mir an Atemluft..."
+			}
+		}
+		break;
+	case verb::EXAMINE:
+		if (act == 0x12)
+			say({0x1C01}); // "Das ist die WasserUNTERfläche."
+		else if (act == 0x13)
+			set(flag::ROOM37_TUNNEL_ROCK_MOVED) ? say({0x1C48, 0x1C70})  // "Aha. Meine Pyramiden-Drückerei hat sich" ..
+			                                    : say({0x1C20});          // "Da lehnt...ein Felsen an der Wand. Tja."
+		else if (act == 0x14)
+			set(flag::SNARE_PLANT_STUNNED) ? say({0x1CD3, 0x1CEC})  // "Na, die ist erstmal k.o." ..
+			                               : say({0x1C8E, 0x1CA6}); // "Was für ein Herzchen..." ..
+		else if (act >= 0x15 && act <= 0x17)
+			say({0x1D15, 0x1D3B, 0x1D66, 0x1D8F}); // "Da sind kleine Kügelchen an den Enden" ..
+		else
+			defaultResponse(c);
+		break;
+	case verb::onItem(verb::USE): // the air bean
+		if (act == item::PELLETS) {
+			c.s8(g_flags + flag::ATE_AIR_BEAN_UNDERWATER, 1);
+			seqSetup1(c, {0xEB, 0xC8}, resource(9, 6211570), 5, 0, 0, {0, 0}, 0, 0, 0, 0xFFFF, item::PELLETS, 0);
+			seqAfterStates(c, {4, 1}, {0, 0}, {0, 0});
+			say({0x1DA4}); // "Puuh... das ist echt starker Tobak !"
+		}
+		break;
+	case verb::TAKE:
+		if (act < 0x15 || act > 0x17) {
+			defaultResponse(c);
+		} else if (!set(flag::PICKED_SNARE_PLANT_BEAD)) {
+			seqSetup1(c, {0xEB, 0xC8}, resource(9, 6146730), 5, 0, 1, {0x172, 0x12B}, 9, resource(1, 3320809), 0,
+			          item::PELLETS, 0, 0);
+			defineHotspot(c, {{verb::EXAMINE, 0}, {verb::TAKE, 0}}, codeStr(c, SEG, 0x1DC9), 0x17, 1,
+			              {0x171, 0x129, 0x180, 0x139}, 0, {0x6F, 0x6F}, 0x11); // "Kügelchen"
+			seqAfterStates(c, {4, 1}, {0, 0}, {0, 0});
+			c.s8(g_flags + flag::PICKED_SNARE_PLANT_BEAD, 1);
+			say({0x1DD3, 0x1DEC}); // "Man muß alles mitnehmen," "was man kriegen kann..."
+		} else {
+			say({0x1E04}); // "Eines sollte reichen..."
+		}
+		break;
+	default:
+		defaultResponse(c);
+	}
+}
+
 // procedure Room2DAction   (8:2299), derived by tools/derive_room.py
 void Room2DAction(Ctx &c) {
 	constexpr int SEG = 8;
@@ -13065,6 +13386,11 @@ Register reg({
 	{"Room2BAction", 9, 0x0DFD, 0, FAR, Room2BAction},
 	{"Room2CAction", 9, 0x0811, 0, FAR, Room2CAction},
 	{"Room2DAction", 8, 0x2299, 0, FAR, Room2DAction},
+	{"Room0AaAction", 1, 0x3FF5, 0, FAR, Room0AaAction},
+	{"Room2EAction", 1, 0x3D20, 0, FAR, Room2EAction},
+	{"Room27Action", 9, 0x2018, 0, FAR, Room27Action},
+	{"Room12Action", 11, 0x022C, 0, FAR, Room12Action},
+	{"Room37Action", 7, 0x1E1C, 0, FAR, Room37Action},
 	{"Room2FAction", 1, 0x3E47, 0, FAR, Room2FAction},
 	{"Room30Action", 9, 0x0222, 0, FAR, Room30Action},
 	{"Room31Action", 8, 0x39FD, 0, FAR, Room31Action},

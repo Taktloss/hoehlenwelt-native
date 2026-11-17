@@ -1,0 +1,89 @@
+# Rooms 0x12 (cell 202: bunk, cell door, knocking, keys), 0x27 (the cliff
+# bushes, tearing out the one before the cave), 0x2E (Maomi's back room),
+# 0x37 (under the lake: air timer, pellets, tunnel): Room12/27/2E/37Action
+# (Hellami's reunion dialog in 0x12 skipped by clearing flag 0x06C).
+# Verifier and call counts only.
+3000 key 1
+6000 key 1
+9000 key 1
+11000 poke 26 0x242E 0
+11000 poke 26 0xFC0C 0x12
+11000 poke 26 0xFBD9 1
+18000 shot tq12
+18500 action 1 0x12
+21500 action 1 0x13
+24500 action 1 0x14
+27500 action 1 0x15
+30500 action 1 0x16
+33500 action 1 0x17
+36500 action 1 0x18
+39500 action 5 0x17
+42500 action 7 0x17
+49500 action 7 0x17
+52500 action 19 0x17
+59500 action 19 0x12
+62500 action 31 0x14
+68500 action 31 0x15
+74500 action 31 0x16
+80500 action 31 0x13
+83500 action 200 0x126F
+88500 action 200 0x526
+91500 action 200 0x45F
+94500 action 12 0x13
+101500 action 200 0x14C7
+108500 action 99 0x13
+111500 poke 26 0xFC0C 0x27
+111500 poke 26 0xFBD9 1
+118500 shot tq27
+119000 action 1 0x12
+122000 action 1 0x15
+125000 action 1 0x1C
+128000 action 1 0x1F
+131000 action 30 0xF
+135000 action 30 0x10
+139000 action 30 0x13
+142000 action 30 0x12
+148000 action 4 0x12
+151000 action 99 0x1E
+156000 action 99 0x1C
+159000 poke 26 0xFC0C 0x2E
+159000 poke 26 0xFBD9 1
+166000 shot tq2e
+166500 action 1 0x12
+169500 action 1 0x13
+172500 action 1 0x14
+175500 action 1 0x15
+178500 action 4 0x12
+181500 action 3 0x13
+184500 action 99 0x14
+198000 poke 26 0x2593 1
+198000 poke 26 0x2584 1
+198000 poke 26 0xFC0C 0x37
+198000 poke 26 0xFBD9 1
+205000 shot tq37
+205500 action 1 0x12
+208500 action 1 0x13
+211500 action 1 0x14
+214500 action 1 0x15
+217500 action 1 0x16
+220500 action 1 0x17
+223500 action 1 0x18
+226500 action 99 0x13
+229500 action 4 0x14
+232500 action 4 0x15
+239500 action 4 0x16
+242500 action 500 0x3A
+249500 action 1 0x13
+252500 action 1 0x14
+255500 poke 26 0x25BE 0
+255500 poke 26 AIRT 4
+256500 action 1 0x12
+259500 action 1 0x12
+263500 action 1 0x12
+271500 shot tq98
+272000 poke 26 0x25BE 1
+272000 poke 26 0xFC0C 0x37
+272000 poke 26 0xFBD9 1
+279500 action 0x63 0x13
+289500 shot tq99
+290500 quit
