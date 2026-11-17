@@ -280,7 +280,9 @@ int32_t minNonZero(int32_t a, int32_t b) {
 // starts at the left clip + 500 and pixels below 500 are left out. If
 // neither applies, mode and counters are the original's uninitialised
 // locals (read from the same frame).
-void BlitSpriteMasked(Ctx &c) {
+// DrawObjectShadedClipped (24:11DF): the pixels through the shadow table, a
+// mask value over 0x3F counting 0x40 less.
+void blitClipped(Ctx &c, bool shaded) {
 	uint16_t bp = c.frame(0x392).off;
 	Ptr objPtr = c.argP(4);
 	ObjView o = readObject(c, objPtr);
@@ -306,6 +308,13 @@ void BlitSpriteMasked(Ctx &c) {
 	if ((int32_t)off + o.width <= 0)
 		return;
 	uint16_t cnt = leftMode ? counter : col0;
+	uint32_t shadow = c.m.selBase(c.ds(0).sel) + g_shadow;
+	auto visible = [&](uint8_t d) {
+		d &= 0x7F;
+		if (shaded && d > 0x3F)
+			d -= 0x40;
+		return d >= o.depth;
+	};
 
 	Machine &m = c.m;
 	uint16_t band = c.g16(g_vramBank);
@@ -337,15 +346,15 @@ void BlitSpriteMasked(Ctx &c) {
 			} else if (!leftMode) {
 				if (cnt <= 0x27F) {
 					bankCheck();
-					draw = (m.read8(mBase + di) & 0x7F) >= o.depth;
+					draw = visible(m.read8(mBase + di));
 				}
 			} else if (cnt >= 500) {
-				draw = (m.read8(mBase + di) & 0x7F) >= o.depth; // before the band check
+				draw = visible(m.read8(mBase + di)); // before the band check
 				if (draw)
 					bankCheck();
 			}
 			if (draw)
-				m.write8(dBase + di, b);
+				m.write8(dBase + di, shaded ? m.read8(shadow + b) : b);
 			si++;
 			di++;
 			if (!draw)
@@ -357,6 +366,8 @@ void BlitSpriteMasked(Ctx &c) {
 		bankCheck();
 	} while (--rows != 0);
 }
+void BlitSpriteMasked(Ctx &c) { blitClipped(c, false); }
+void DrawObjectShadedClipped(Ctx &c) { blitClipped(c, true); }
 
 // procedure DrawObjectShaded(var obj)   (24:1451)
 // DrawObject for objects in the shade: masked pixels always go through the
@@ -846,6 +857,7 @@ Register reg({
 	{"DrawObjectInset", 24, 0x1BB5, 4, FAR, DrawObjectInset},
 	{"DrawObjectToScreen", 24, 0x16D0, 4, FAR, DrawObjectToScreen},
 	{"BlitSpriteMasked", 24, 0x0F8F, 4, NEAR, BlitSpriteMasked},
+	{"DrawObjectShadedClipped", 24, 0x11DF, 4, NEAR, DrawObjectShadedClipped},
 	{"DrawObjectShaded", 24, 0x1451, 4, FAR, DrawObjectShaded},
 	{"DrawObjectScaledShaded", 24, 0x1F35, 4, FAR, DrawObjectScaledShaded},
 	{"DrawUiSprite", 24, 0x3B16, 6, FAR, DrawUiSprite},
