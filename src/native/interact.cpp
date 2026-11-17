@@ -9,9 +9,11 @@
 #include <initializer_list>
 
 #include "calls.h"
+#include "flags.h"
 #include "game.h"
 #include "globals.h"
 #include "native.h"
+#include "rooms.h"
 
 namespace native {
 namespace {
@@ -298,10 +300,295 @@ void RoomExitWalk(Ctx &c) {
 
 void RoomLoopUnitInit(Ctx &) {}
 
+// ---- the hero's use animations (HeroUseAnim* set them up, the room loop
+// runs them through SceneLampsKey or, with a second object, SceneSpecial2)
+
+using RegsReload = std::initializer_list<int>;
+void reloadRegs(Ctx &c, Regs &r, RegsReload regs) {
+	for (int k : regs)
+		(k == R_AX ? r.ax : k == R_BX ? r.bx : k == R_CX ? r.cx : k == R_DX ? r.dx : k == R_SI ? r.si : r.di) =
+		    (uint16_t)c.cpu.r[k];
+}
+
+// The use animation as a new object at the hero (offset by the sprite
+// set's dx/dy, in the overview at the hero's position with another
+// origin), its frame sequence by the kind (g_useAnimKind); the hero hidden.
+// Returns the object number.
+uint8_t useAnimStart(Ctx &c, uint16_t bp, bool allKinds, bool overview) {
+	if (c.g8(g_sayTextShown))
+		c.callFar(24, 0x5351); // RemoveSayText
+	c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) + 1));
+	Ptr dx = c.ss((uint16_t)(bp - 1)), dy = c.ss((uint16_t)(bp - 2));
+	c.callFar(22, 0x7A51, Args().w(c.g8(g_heroScale)).w(c.g8(g_heroFacing)).p(dx).p(dy)); // HeroUseAnimLoadSprites
+	static const struct {
+		uint8_t kind;
+		bool common;
+		uint16_t seq[10];
+	} seqs[] = {
+	    {5, true, {1, 2, 2, 2, 2, 2, 1, 0, 0, 0}},  {3, true, {1, 2, 3, 3, 3, 3, 2, 1, 0, 0}},
+	    {4, true, {1, 4, 4, 4, 4, 4, 1, 0, 0, 0}},  {8, false, {1, 2, 2, 3, 2, 2, 3, 2, 1, 0}},
+	    {9, false, {1, 2, 2, 2, 2, 2, 1, 0, 0, 0}}, {0xD, false, {1, 2, 2, 3, 3, 4, 4, 0, 0, 0}},
+	    {0xF, false, {4, 3, 3, 2, 2, 1, 1, 0, 0, 0}}, {0xE, false, {2, 1, 1, 1, 1, 1, 2, 0, 0, 0}},
+	};
+	uint8_t n = c.g8(g_numObjects);
+	Ptr o = gameObject(c, n);
+	for (auto &q : seqs)
+		if (q.kind == c.g8(g_useAnimKind) && (q.common || allKinds)) {
+			Args a;
+			for (uint16_t v : q.seq)
+				a.w(v);
+			c.callFar(24, 0x4CD5, a.p(o).w(1)); // ObjectSetFrameSequence
+			break;
+		}
+	c.wb(o, obj::RUNNING, 1);
+	if (overview) {
+		objectInit(c, o, {c.g16(g_heroX), c.g16(g_heroY)}, 0x2F86, 1, c.g8(g_heroDepth), 2, 1, 0);
+	} else {
+		uint16_t x = (uint16_t)((int8_t)c.rb(dx) + c.g16(g_heroX)), y = (uint16_t)((int8_t)c.rb(dy) + c.g16(g_heroY));
+		objectInit(c, o, {x, y}, 0x1451F, 1, (uint16_t)((y & 0xFF00) | c.g8(g_heroDepth)), 2, 1, 0);
+	}
+	c.ww(o, obj::VSTEP, c.g16(g_hero + obj::VSTEP));
+	c.ww(o, obj::HSTEP, c.g16(g_hero + obj::HSTEP));
+	c.wb(o, obj::HDROP, c.g8(g_hero + obj::HDROP));
+	c.wb(o, obj::VDROP, c.g8(g_hero + obj::VDROP));
+	c.s8(g_hero + obj::LAYER, 0xFF);
+	return n;
+}
+
+// The sound cues (5 bytes each: word frame, byte sample, byte arg, byte
+// stop frame) at the animation's frame g_frameCount.
+void useAnimSounds(Ctx &c, Regs &r) {
+	uint8_t n = c.g8(g_numSoundCues);
+	for (uint8_t i = 1; i <= n && i != 0; i++) {
+		Ptr cue = c.ds((uint16_t)(g_soundCues + i * 5 - 5));
+		if (c.rw(cue, 0) == c.g16(g_frameCount)) {
+			r.si = i;
+			r.di = (uint16_t)(i * 5);
+			r.ax = c.rb(cue, 3);
+			c.callRegs(23, 0x2789, true, r, Args().w(c.rb(cue, 2)).w(r.ax)); // SamplePlay
+		}
+		if (c.rb(cue, 4) && c.rb(cue, 4) == c.g16(g_frameCount))
+			c.callFar(23, 0x2516); // SbHaltDma
+		if (i == n)
+			break;
+	}
+}
+
+// the item the sequence takes or gives (g_seqGiveItem 0xFF: only taken)
+void useAnimItems(Ctx &c, uint16_t ax) {
+	uint8_t give = c.g8(g_seqGiveItem), take = c.g8(g_seqTakeItem);
+	if (!give)
+		return;
+	auto w = [&](uint8_t v) { return (uint16_t)((ax & 0xFF00) | v); };
+	if (give == 0xFF)
+		c.callFar(22, 0x0849, Args().w(w(take))); // InventoryRemove
+	else if (take)
+		c.callFar(22, 0x08C5, Args().w(w(take)).w(w(give))); // InventoryReplace
+	else
+		c.callFar(22, 0x081C, Args().w(w(give))); // InventoryAdd
+	c.callFar(22, 0x0508); // HotspotsEnable
+	if (c.g8(g_barOpen))
+		c.callFar(22, 0x2E07, Args().w(1)); // InventoryDraw
+}
+
+// one frame of the room while the animation runs
+void useAnimFrame(Ctx &c, Regs &r) {
+	c.s8(g_hotspot, (uint8_t)c.callFar(22, 0x0423, Args().w((uint16_t)(c.g8(g_numHotspots) + 0x11)))); // HotspotAtCursor
+	c.callFar(22, 0x932A, Args().p(c.ds(g_hotspot)));                                                   // UpdateStatusLine
+	reloadRegs(c, r, {R_DX, R_BX, R_CX, R_SI});
+	c.callRegs(22, 0x33DA, true, r); // AnimateObjects
+}
+void useAnimEndFrame(Ctx &c) {
+	c.callFar(24, 0x384E); // RenderFrame
+	c.s16(g_frameCounter, (uint16_t)(c.g16(g_frameCounter) + 1));
+	c.callFar(22, 0x339D); // EndFrame
+	frameWait(c);
+	c.s16(g_frameCount, (uint16_t)(c.g16(g_frameCount) + 1));
+}
+
+// whether the hero's animation is the one named s (SYS_StrCmp)
+bool heroAnimIs(Ctx &c, uint16_t s) {
+	c.callFar(25, 0x0EA6, Args().p(c.ds(g_heroAnimName)).p(P(c.m.segSel[4], s))); // SYS_StrCmp
+	return c.cpu.flags & 0x40;
+}
+
+// The breathing mask on or off: the hero's sprites exchanged (the hero
+// object kept in the local copy at [bp - 0x37C] and set up again), then
+// the hero says `text`.
+void heroMaskChange(Ctx &c, Regs &r, uint16_t bp, uint8_t on, uint16_t text) {
+	Ptr saved = c.ss((uint16_t)(bp - 0x37C));
+	c.callFar(25, 0x0C88, Args().p(c.ds(g_hero)).p(saved).w(obj::SIZE)); // SYS_Move
+	c.s8(g_flags + flag::WEARING_BREATHING_MASK, on);
+	for (int k = 0; k < 3; k++)
+		c.callFar(24, 0x3D65, Args().p(c.ds((uint16_t)(g_heroSprites + k * obj::SIZE))).w(0xFF88)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects)).w(0xFF88));                                     // SpriteSetFree
+	uint16_t ax = (uint16_t)c.callFar(22, 0x598B, Args().w(on)); // RegisterHeroSprites
+	c.callFar(24, 0x3CBB, Args().p(c.ds(g_hero)).w(c.rw(saved, obj::X)).w(c.rw(saved, obj::Y)).d(c.rd(saved, obj::ORIGIN))
+	                          .w((uint16_t)((ax & 0xFF00) | c.rb(saved, obj::FRAME)))
+	                          .w((uint16_t)((ax & 0xFF00) | c.rb(saved, obj::DEPTH))).w(c.rw(saved, obj::PERIOD)).w(1).w(0)); // ObjectInit
+	c.callFar(22, 0x5638, Args().w(c.g16(g_heroY))); // HeroScaleByY
+	c.callFar(24, 0x384E);                           // RenderFrame
+	reloadRegs(c, r, {R_AX, R_CX});
+	const Ptr empty = P(c.m.segSel[4], 0x10C4);
+	c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[4], text)).p(empty).p(empty).p(empty).p(empty)); // Say
+}
+
+// room 1's security lock: the lamps on show the lock (key hotspot 0x1D
+// usable), off hide it (the lock hotspot 0x1B usable)
+void room1LockHotspots(Ctx &c, Regs &r, bool lampsOn) {
+	auto define = [&](uint16_t name, uint16_t id, Args head, uint16_t enabled) {
+		c.callRegs(22, 0x0A4F, true, r, head.p(P(c.m.segSel[4], name)).w(id).w(1).w(0x1CA).w(0xEF).w(0x1D5).w(0xFB)
+		                                    .w(enabled).w(0x1CF).w(0x11A).w(0x77)); // DefineHotspot
+	};
+	for (int k = 4; k <= 7; k++)
+		c.wb(gameObject(c, k), obj::LAYER, lampsOn ? 3 : 0xFF);
+	define(0x107B, 0x1B, Args().w(1).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0), lampsOn ? 0 : 1); // "Sicherheitsschloß"
+	define(0x108D, 0x1D, Args().w(1).w(0).w(4).w(0).w(6).w(1).w(0).w(0).w(0).w(0), lampsOn ? 1 : 0); // "Masterkey"
+}
+
+// procedure SceneLampsKey   (4:1162)
+// The hero's use animation (alone). At its 6th sequence step the
+// sequence's object is drawn into the background and the item exchanged;
+// some animations by name: "R1LampenAus"/"R1LampenAn" (room 1's lamps and
+// lock), afterwards "MaskeAb"/"MaskeAuf" (the breathing mask) and
+// "Essenbringen" (the guard brings the food bowl, room 0x0C).
+void SceneLampsKey(Ctx &c) {
+	Regs r = c.entryRegs();
+	uint16_t bp = c.frame(0x380).off;
+	uint8_t anim = useAnimStart(c, bp, true, c.g8(g_room) == room::R05_CAVE_OVERVIEW);
+	Ptr a = gameObject(c, anim);
+	bool stepDone = false;
+	c.s16(g_frameCount, 0);
+	do {
+		useAnimFrame(c, r);
+		if (c.g8(g_numSoundCues) > 0)
+			useAnimSounds(c, r);
+		if (!stepDone && c.rb(a, obj::SEQ_POS) == 6) {
+			stepDone = true;
+			if (c.g8(g_room) == room::R05_CAVE_OVERVIEW)
+				c.callFar(22, 0x3068); // ClearStatusLine
+			bool sprite = c.g32(g_seqSpriteRes) != 0;
+			if (sprite) { // the sequence's object, drawn into the background
+				c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) + 1));
+				Ptr o = gameObject(c, c.g8(g_numObjects));
+				c.callFar(24, 0x401D, Args().p(o).d(c.g32(g_seqSpriteRes)).w(0)); // SpriteSetLoad
+				objectInit(c, o, {c.g16(g_seqObjX), c.g16(g_seqObjY)}, 0, 1, c.g8(g_seqObjDepth), 1, 0, 0);
+				c.ww(o, 6, c.rw(o, 4));
+				c.callFar(24, 0x1A46, Args().p(o)); // DrawObjectToBackground
+				c.wb(o, obj::CHANGED, 1);
+			}
+			if (heroAnimIs(c, 0x1064)) // "R1LampenAus"
+				for (int k = 4; k <= 6; k++)
+					c.wb(gameObject(c, k), obj::FRAME, 1);
+			c.callFar(24, 0x384E); // RenderFrame
+			bool on = heroAnimIs(c, 0x1070); // "R1LampenAn"
+			reloadRegs(c, r, {R_AX, R_CX});
+			if (on)
+				room1LockHotspots(c, r, true);
+			bool off = heroAnimIs(c, 0x1064); // "R1LampenAus"
+			reloadRegs(c, r, {R_AX, R_CX});
+			if (off)
+				room1LockHotspots(c, r, false);
+			r.ax = 0;
+			if (sprite) {
+				r.ax = (uint16_t)c.callFar(24, 0x3D65, Args().p(gameObject(c, c.g8(g_numObjects))).w(1)); // SpriteSetFree
+				c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) - 1));
+			}
+			useAnimItems(c, r.ax);
+		}
+		useAnimEndFrame(c);
+	} while (c.rb(a, obj::RUNNING));
+	uint8_t kind = c.g8(g_useAnimKind);
+	c.callFar(24, 0x3D65, Args().p(a).w(kind == 8 ? 3 : kind == 0xE ? 2 : 4)); // SpriteSetFree
+	c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) - 1));
+	if (heroAnimIs(c, 0x1097)) // "MaskeAb"
+		heroMaskChange(c, r, bp, 0, 0x109F); // "Aaaah. Endlich wieder Frischluft...!"
+	c.s8(g_hero + obj::LAYER, 3);
+	c.callFar(24, 0x384E); // RenderFrame
+	c.s8(g_useAnimPending, 0);
+	c.s8(g_numSoundCues, 0);
+	if (heroAnimIs(c, 0x10C5)) { // "Essenbringen": the guard with the bowl
+		seqSetup1(c, {0x107, 0x8A}, resource(6, 250555), 6, 0, 1, {0x15A, 0x121}, 9, resource(1, 169894), 0, 0, 0, 1);
+		reloadRegs(c, r, {R_AX, R_CX});
+		c.callRegs(22, 0x31DB, true, r,
+		           Args().w(0x18F).w(0x78).p(P(c.m.segSel[4], 0x10D2)).p(P(c.m.segSel[4], 0x10DF)).p(P(c.m.segSel[4], 0x1105))
+		               .p(P(c.m.segSel[4], 0x10C4)).p(P(c.m.segSel[4], 0x10C4)).w(0x2E).w(0x6B).w(0x1E)); // SetTalkTarget "Na Kumpel ! .."
+		setSoundCue(c, 1, 3, 0x73, 0, 0);
+		setSoundCue(c, 2, 2, 4, 0, 0);
+		setSoundCue(c, 3, 8, 0x26, 0, 0);
+		reloadRegs(c, r, {R_AX, R_CX});
+		c.callRegs(22, 0x0A4F, true, r,
+		           Args().w(1).w(0).w(4).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[4], 0x111D)).w(0x19).w(1)
+		               .w(0x15A).w(0x121).w(0x16E).w(0x130).w(1).w(0x14A).w(0x131).w(0x11)); // DefineHotspot "Blechnapf"
+		c.s8(g_flags + flag::ROOM0C_FOOD_BOWL_DELIVERED, 1);
+	}
+	bool maskOn = heroAnimIs(c, 0x1127); // "MaskeAuf"
+	reloadRegs(c, r, {R_AX, R_CX});
+	if (maskOn)
+		heroMaskChange(c, r, bp, 1, 0x1130); // "Die Athmosphäre da draußen ist dünn und ungesund."
+	c.cpu.set16(R_AX, r.ax);
+	c.cpu.set16(R_CX, r.cx);
+	c.cpu.loadSeg(S_ES, r.es);
+}
+
+// procedure SceneSpecial2   (4:1A2A)
+// The hero's use animation together with the sequence's object (two
+// sprite sets possible, animated once or in a mode, started after
+// g_useAnimDelay frames), until both stopped; the object then stays in the
+// background, the item is exchanged.
+void SceneSpecial2(Ctx &c) {
+	Regs r = c.entryRegs();
+	uint16_t bp = c.frame(0xA).off;
+	uint8_t anim = useAnimStart(c, bp, false, false);
+	c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) + 1));
+	Ptr o = gameObject(c, c.g8(g_numObjects));
+	c.callFar(24, 0x401D, Args().p(o).d(c.g32(g_seqSpriteRes)).w(0)); // SpriteSetLoad
+	uint8_t n1 = c.rb(o, obj::NUM_FRAMES);
+	if (c.g32(g_seqSpriteRes2)) {
+		c.callFar(24, 0x401D, Args().p(o).d(c.g32(g_seqSpriteRes2)).w(c.rb(o, obj::NUM_FRAMES))); // SpriteSetLoad
+		c.wb(o, obj::NUM_FRAMES, (uint8_t)(c.rb(o, obj::NUM_FRAMES) + n1));
+	}
+	objectInit(c, o, {c.g16(g_seqObjX), c.g16(g_seqObjY)}, 0, 1, c.g8(g_seqObjDepth), 1, 0, 0);
+	c.ww(o, 6, c.rw(o, 4));
+	c.wb(o, obj::CHANGED, 1);
+	if (c.g8(g_useAnimOnce) != 1)
+		c.callFar(24, 0x4DCD, Args().p(o).w(c.rb(o, obj::NUM_FRAMES)).w(c.g8(g_useAnimMode))); // ObjectSetAnimModeA
+	else
+		c.callFar(24, 0x4D9F, Args().p(o).w(c.rb(o, obj::NUM_FRAMES)).w(c.g8(g_useAnimMode))); // ObjectSetAnimMode5
+	if (c.g32(g_seqSpriteRes) == 0x00A19DEA)
+		c.callFar(22, 0x3068); // ClearStatusLine
+	c.s16(g_frameCount, 0);
+	do {
+		if (!c.g16(g_useAnimDelay))
+			c.wb(o, obj::RUNNING, 1);
+		c.s16(g_useAnimDelay, (uint16_t)(c.g16(g_useAnimDelay) - 1));
+		if (c.g8(g_numSoundCues) > 0)
+			useAnimSounds(c, r);
+		useAnimFrame(c, r);
+		useAnimEndFrame(c);
+	} while (c.rb(gameObject(c, anim), obj::RUNNING) || c.rb(o, obj::RUNNING));
+	c.callFar(24, 0x1A46, Args().p(o)); // DrawObjectToBackground
+	uint16_t ax = (uint16_t)c.callFar(24, 0x3D65, Args().p(o).w(c.rb(o, obj::NUM_FRAMES))); // SpriteSetFree
+	c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) - 1));
+	useAnimItems(c, ax);
+	c.callFar(24, 0x3D65, Args().p(gameObject(c, anim)).w(4)); // SpriteSetFree
+	c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) - 1));
+	c.s8(g_hero + obj::LAYER, 3);
+	c.callFar(24, 0x384E); // RenderFrame
+	reloadRegs(c, r, {R_AX, R_CX});
+	c.s8(g_useAnimWithObj, 0);
+	c.s8(g_numSoundCues, 0);
+	c.cpu.set16(R_AX, r.ax);
+	c.cpu.set16(R_CX, r.cx);
+	c.cpu.loadSeg(S_ES, r.es);
+}
+
 Register reg({
 	{"VerbMenu", 4, 0x0447, 4, FAR, VerbMenu},
 	{"RoomExitWalk", 4, 0x1E85, 2, FAR, RoomExitWalk},
 	{"RoomLoopUnitInit", 4, 0x2751, 0, FAR, RoomLoopUnitInit},
+	{"SceneLampsKey", 4, 0x1162, 2, FAR, SceneLampsKey},
+	{"SceneSpecial2", 4, 0x1A2A, 2, FAR, SceneSpecial2},
 });
 
 } // namespace
