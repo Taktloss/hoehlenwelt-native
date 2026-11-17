@@ -914,6 +914,43 @@ void dialogSpeakNpc(Ctx &c, const DialogLayout &l) {
 void DialogSpeakNpc(Ctx &c) { dialogSpeakNpc(c, HW003); }
 void DialogSpeakNpc010(Ctx &c) { dialogSpeakNpc(c, HW010); }
 
+// procedure DialogNpcSetTalkAnim(actor, anim: Byte)   (19:8995, HW010
+// 19:B626, identical)
+// Gives the participant's object the animation `anim` (actor slot anim + 3)
+// in place of its sprites: up to three sprite banks (the 2nd and 3rd only
+// if the talk slot has them), animation mode 8 over all frames, the
+// running state kept, at the slot's position (0, 0: where it was).
+// Exit: AX from ObjectSetPos (the participant if it has no object).
+void DialogNpcSetTalkAnim(Ctx &c) {
+	Ptr a = c.ds((uint16_t)(g_dlgActors + (c.argB(6) - 1) * 0x72));
+	Ptr slot = a + (uint16_t)(actor::ANIMS + (c.argB(8) + 3) * actor::ANIM_SIZE);
+	uint16_t hi = (uint16_t)(c.argB(8) << 4) & 0xFF00; // AH of the frame argument
+	uint16_t ax = c.argB(6);
+	if (c.rb(a, actor::OBJ)) {
+		auto o = [&]() { return gameObject(c, c.rb(a, actor::OBJ)); };
+		c.callFar(25, 0x0C88, Args().p(o()).p(c.ds(g_tempObj)).w(obj::SIZE)); // SYS_Move
+		c.callFar(24, 0x3D65, Args().p(o()).w(c.rb(o(), obj::NUM_FRAMES)));  // SpriteSetFree
+		c.callFar(24, 0x401D, Args().p(o()).d(c.rd(slot)).w(0));             // SpriteSetLoad
+		c.s8(g_dialogNpcFrames, c.rb(o(), obj::NUM_FRAMES));
+		for (int k = 1; k <= 2; k++) // more banks if the talk slot (1) has them
+			if (c.rd(a, actor::ANIMS + actor::ANIM_SIZE + 4 * k)) {
+				c.callFar(24, 0x401D, Args().p(o()).d(c.rd(slot, 4 * k)).w(hi | c.g8(g_dialogNpcFrames))); // SpriteSetLoad
+				c.s8(g_dialogNpcFrames, (uint8_t)(c.g8(g_dialogNpcFrames) + c.rb(o(), obj::NUM_FRAMES)));
+			}
+		c.wb(o(), obj::NUM_FRAMES, c.g8(g_dialogNpcFrames));
+		c.wb(o(), obj::FRAME, 1);
+		c.callFar(24, 0x4D6B, Args().p(o()).w(c.g8(g_dialogNpcFrames)).w(2)); // ObjectSetAnimMode8
+		c.wb(o(), obj::RUNNING, c.g8(g_tempObj + obj::RUNNING));
+		uint16_t x = c.rw(slot, 12), y = c.rw(slot, 14);
+		if (!x && !y) {
+			x = c.g16(g_tempObj + obj::X);
+			y = c.g16(g_tempObj + obj::Y);
+		}
+		ax = (uint16_t)c.callFar(24, 0x3DAB, Args().p(o()).w(x).w(y)); // ObjectSetPos
+	}
+	c.cpu.set16(R_AX, ax);
+}
+
 // procedure DialogLoadTalkSprites   (19:9C38, HW010 19:C87D)
 // Before a dialogue: a new object for the dialogue's talk animation (by
 // g_dialogMode: at a fixed place, or the hero's talk sprites for his scale
@@ -1248,6 +1285,8 @@ Register reg({
 	{"DialogShadeOptionPanel010", 19, 0xC292, 2, NEAR, DialogShadeOptionPanel010},
 	{"DialogRun", 19, 0xABBA, 0, FAR, DialogRun},
 	{"DialogRun010", 19, 0xD62A, 0, FAR, DialogRun010},
+	{"DialogNpcSetTalkAnim", 19, 0x8995, 6, NEAR, DialogNpcSetTalkAnim},
+	{"DialogNpcSetTalkAnim010", 19, 0xB626, 6, NEAR, DialogNpcSetTalkAnim},
 	{"DialogShowOptions2", 19, 0x91CB, 10, NEAR, DialogShowOptions2},
 	{"DialogShowOptions", 19, 0xBE5C, 10, NEAR, DialogShowOptions},
 	{"DialogAfterHeroLine", 19, 0x8579, 4, NEAR, DialogAfterHeroLine},

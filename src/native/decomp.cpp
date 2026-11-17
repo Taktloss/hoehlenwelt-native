@@ -9372,88 +9372,6 @@ void DialogReceiveItem(Ctx &c) {
 	c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure DialogNpcSetTalkAnim   (19:8995), derived by tools/decomp.py
-void DialogNpcSetTalkAnim(Ctx &c) {
-	uint16_t ax = 0, di = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	uint16_t l2 = 0, l4 = 0;
-	ax = c.argB(6);
-	di = (uint16_t)((unsigned)ax * 0x72) - 0x26FC;
-	es = c.m.segSel[26];
-	l4 = di;
-	l2 = es;
-	if (c.rb(P(es, di), 1)) {
-		c.callFar(25, 0x0C88, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(es, di), 1) * 0x377) + g_objects)).p(c.ds(g_tempObj)).w(0x377)); // SYS_Move
-		c.callFar(24, 0x3D65, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects)).w(c.g8((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects + obj::NUM_FRAMES))); // SpriteSetFree
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects)).w(c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x34)).w(c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x32)).w(0)); // SpriteSetLoad
-		di = (uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377);
-		c.s8(g_dialogNpcFrames, c.g8(di + g_objects + obj::NUM_FRAMES));
-		di = l4;
-		es = l2;
-		if (c.rw(P(es, di), 0x16) | c.rw(P(es, di), 0x18)) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(es, di), 1) * 0x377) + g_objects)).w(c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x38)).w(c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x36)).w(((uint16_t)(c.argB(8) << 4) & 0xFF00) | c.g8(g_dialogNpcFrames))); // SpriteSetLoad
-			c.s8(g_dialogNpcFrames, (uint8_t)(c.g8(g_dialogNpcFrames) + c.g8((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects + obj::NUM_FRAMES)));
-		}
-		di = l4;
-		es = l2;
-		if (c.rw(P(es, di), 0x1A) | c.rw(P(es, di), 0x1C)) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(es, di), 1) * 0x377) + g_objects)).w(c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x3C)).w(c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x3A)).w(((uint16_t)(c.argB(8) << 4) & 0xFF00) | c.g8(g_dialogNpcFrames))); // SpriteSetLoad
-			c.s8(g_dialogNpcFrames, (uint8_t)(c.g8(g_dialogNpcFrames) + c.g8((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects + obj::NUM_FRAMES)));
-		}
-		c.s8((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects + obj::NUM_FRAMES, c.g8(g_dialogNpcFrames));
-		c.s8((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects + obj::FRAME, 1);
-		c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects)).w(c.g8(g_dialogNpcFrames)).w(2)); // ObjectSetAnimMode8
-		c.s8((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects + obj::RUNNING, c.g8(g_tempObj + obj::RUNNING));
-		if (c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x3E) || c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x40)) {
-			ax = (uint16_t)c.callFar(24, 0x3DAB, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects)).w(c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x3E)).w(c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x40))); // ObjectSetPos
-		} else {
-			ax = (uint16_t)c.callFar(24, 0x3DAB, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects)).w(c.g16(g_tempObj + obj::X)).w(c.g16(g_tempObj + obj::Y))); // ObjectSetPos
-		}
-	}
-	c.cpu.set16(R_AX, ax);
-}
-
-// procedure DialogNpcSetTalkAnim010   (19:B626), derived by tools/decomp.py
-void DialogNpcSetTalkAnim010(Ctx &c) {
-	uint16_t ax = 0, di = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	uint16_t l2 = 0, l4 = 0;
-	ax = c.argB(6);
-	di = (uint16_t)((unsigned)ax * 0x72) - 0x26FC;
-	es = c.m.segSel[26];
-	l4 = di;
-	l2 = es;
-	if (c.rb(P(es, di), 1)) {
-		c.callFar(25, 0x0C88, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(es, di), 1) * 0x377) + g_objects)).p(c.ds(g_tempObj)).w(0x377)); // SYS_Move
-		c.callFar(24, 0x3D65, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects)).w(c.g8((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects + obj::NUM_FRAMES))); // SpriteSetFree
-		c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects)).w(c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x34)).w(c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x32)).w(0)); // SpriteSetLoad
-		di = (uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377);
-		c.s8(g_dialogNpcFrames, c.g8(di + g_objects + obj::NUM_FRAMES));
-		di = l4;
-		es = l2;
-		if (c.rw(P(es, di), 0x16) | c.rw(P(es, di), 0x18)) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(es, di), 1) * 0x377) + g_objects)).w(c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x38)).w(c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x36)).w(((uint16_t)(c.argB(8) << 4) & 0xFF00) | c.g8(g_dialogNpcFrames))); // SpriteSetLoad
-			c.s8(g_dialogNpcFrames, (uint8_t)(c.g8(g_dialogNpcFrames) + c.g8((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects + obj::NUM_FRAMES)));
-		}
-		di = l4;
-		es = l2;
-		if (c.rw(P(es, di), 0x1A) | c.rw(P(es, di), 0x1C)) {
-			c.callFar(24, 0x401D, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(es, di), 1) * 0x377) + g_objects)).w(c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x3C)).w(c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x3A)).w(((uint16_t)(c.argB(8) << 4) & 0xFF00) | c.g8(g_dialogNpcFrames))); // SpriteSetLoad
-			c.s8(g_dialogNpcFrames, (uint8_t)(c.g8(g_dialogNpcFrames) + c.g8((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects + obj::NUM_FRAMES)));
-		}
-		c.s8((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects + obj::NUM_FRAMES, c.g8(g_dialogNpcFrames));
-		c.s8((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects + obj::FRAME, 1);
-		c.callFar(24, 0x4D6B, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects)).w(c.g8(g_dialogNpcFrames)).w(2)); // ObjectSetAnimMode8
-		c.s8((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects + obj::RUNNING, c.g8(g_tempObj + obj::RUNNING));
-		if (c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x3E) || c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x40)) {
-			ax = (uint16_t)c.callFar(24, 0x3DAB, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects)).w(c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x3E)).w(c.rw(P(l2, l4 + (uint16_t)(c.argB(8) << 4)), 0x40))); // ObjectSetPos
-		} else {
-			ax = (uint16_t)c.callFar(24, 0x3DAB, Args().p(c.ds((uint16_t)((unsigned)c.rb(P(l2, l4), 1) * 0x377) + g_objects)).w(c.g16(g_tempObj + obj::X)).w(c.g16(g_tempObj + obj::Y))); // ObjectSetPos
-		}
-	}
-	c.cpu.set16(R_AX, ax);
-}
-
 // procedure DialogRun010UnitInit   (19:D915), derived by tools/decomp.py
 void DialogRun010UnitInit(Ctx &c) {
 }
@@ -22602,8 +22520,6 @@ Register decompiled({
 	{"DialogInventoryBarInput", 19, 0x0002, 2, FAR, DialogInventoryBarInput},
 	{"DialogAskForItem", 19, 0x741C, 2, FAR | RET_AL, DialogAskForItem},
 	{"DialogReceiveItem", 19, 0x7503, 16, FAR, DialogReceiveItem},
-	{"DialogNpcSetTalkAnim", 19, 0x8995, 6, NEAR, DialogNpcSetTalkAnim},
-	{"DialogNpcSetTalkAnim010", 19, 0xB626, 6, NEAR, DialogNpcSetTalkAnim010},
 	{"DialogRun010UnitInit", 19, 0xD915, 0, FAR, DialogRun010UnitInit},
 	{"Room01ObjectsUnitInit", 20, 0x074E, 0, FAR, Room01ObjectsUnitInit},
 	{"CrtCtrlBreakHalt", 20, 0x0753, 0, FAR, CrtCtrlBreakHalt},
