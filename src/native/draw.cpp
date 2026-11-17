@@ -263,6 +263,101 @@ void StatusLineShadeBackground(Ctx &c) {
 	c.s8(g_statusDrawn, 1);
 }
 
+// minimum of two longints, ignoring zero values   (MinNonZero, 24:0070)
+int32_t minNonZero(int32_t a, int32_t b) {
+	if (a == 0)
+		return b;
+	if (b == 0)
+		return a;
+	return a < b ? a : b;
+}
+
+// procedure BlitSpriteMasked(var obj)   (24:0F8F)
+// DrawObject for objects cut at a screen edge (clip words non-zero): the
+// masked RLE sprite with a column counter per line. Cut at the right (a
+// clip over 100; MinNonZero of both, nothing if past 639): pixels from
+// column 640 on are left out. Cut at the left (a negative clip): the counter
+// starts at the left clip + 500 and pixels below 500 are left out. If
+// neither applies, mode and counters are the original's uninitialised
+// locals (read from the same frame).
+void BlitSpriteMasked(Ctx &c) {
+	uint16_t bp = c.frame(0x392).off;
+	Ptr objPtr = c.argP(4);
+	ObjView o = readObject(c, objPtr);
+	uint16_t leftMode = c.rw(c.ss(bp), -0x38C), counter = c.rw(c.ss(bp), -0x38E);
+	uint16_t lineStart = c.rw(c.ss(bp), -0x392);
+	int32_t rel = (int32_t)(o.pos - o.origin);
+	uint16_t bandOff = (uint16_t)(rel % BAND_SIZE), col0 = (uint16_t)(bandOff % 640);
+	c.s16(g_vramBank, (uint16_t)((uint32_t)(rel / BAND_SIZE) << 2));
+	int16_t l = (int16_t)c.rw(objPtr, obj::CLIP_LEFT), rt = (int16_t)c.rw(objPtr, obj::CLIP_LEFT + 2);
+	int16_t off = 0;
+	if (l < 0 || rt < 0) {
+		off = l;
+		counter = lineStart = (uint16_t)(l + 500);
+		leftMode = 1;
+	}
+	if (l > 100 || rt > 100) {
+		off = (int16_t)minNonZero(l, rt);
+		lineStart = col0;
+		if (off > 0x27F)
+			return;
+		leftMode = 0;
+	}
+	if ((int32_t)off + o.width <= 0)
+		return;
+	uint16_t cnt = leftMode ? counter : col0;
+
+	Machine &m = c.m;
+	uint16_t band = c.g16(g_vramBank);
+	Ptr dstP = c.gp((uint16_t)(g_backBands + band));
+	uint32_t dBase = m.selBase(dstP.sel), srcBase = m.selBase(o.frame.sel);
+	uint32_t mBase = m.selBase(c.g16((uint16_t)(g_maskBands + band + 2)));
+	uint16_t di = (uint16_t)(dstP.off + bandOff), si = o.frame.off;
+	auto bankCheck = [&]() { // VramNextBank (24:003A)
+		if (di <= 0xF9FF)
+			return;
+		di = (uint16_t)(di - BAND_SIZE);
+		band = (uint16_t)(c.g16(g_vramBank) + 4);
+		c.s16(g_vramBank, band);
+		mBase = m.selBase(c.g16((uint16_t)(g_maskBands + band + 2)));
+		dBase = m.selBase(c.g16((uint16_t)(g_backBands + band + 2)));
+	};
+	uint8_t rows = o.height;
+	do {
+		uint16_t cx = o.width;
+		do {
+			uint8_t b = m.read8(srcBase + si);
+			bool draw = false;
+			if (b == 0) { // 0, n: skip n pixels
+				uint16_t n = (uint8_t)(m.read8(srcBase + si + 1u) - 1);
+				si++;
+				di = (uint16_t)(di + n);
+				cnt = (uint16_t)(cnt + n);
+				cx = (uint16_t)(cx - n);
+			} else if (!leftMode) {
+				if (cnt <= 0x27F) {
+					bankCheck();
+					draw = (m.read8(mBase + di) & 0x7F) >= o.depth;
+				}
+			} else if (cnt >= 500) {
+				draw = (m.read8(mBase + di) & 0x7F) >= o.depth; // before the band check
+				if (draw)
+					bankCheck();
+			}
+			if (draw)
+				m.write8(dBase + di, b);
+			si++;
+			di++;
+			if (!draw)
+				bankCheck();
+			cnt++;
+		} while (--cx != 0);
+		di = (uint16_t)(di + 640 - o.width);
+		cnt = lineStart;
+		bankCheck();
+	} while (--rows != 0);
+}
+
 // procedure DrawObject(var obj)   (24:17EA)
 void DrawObject(Ctx &c) {
 	Ptr objPtr = c.argP(6);
@@ -683,6 +778,7 @@ Register reg({
 	{"SpriteSetFree", 24, 0x3D65, 6, FAR, SpriteSetFree},
 	{"DrawObjectInset", 24, 0x1BB5, 4, FAR, DrawObjectInset},
 	{"DrawObjectToScreen", 24, 0x16D0, 4, FAR, DrawObjectToScreen},
+	{"BlitSpriteMasked", 24, 0x0F8F, 4, NEAR, BlitSpriteMasked},
 	{"DrawUiSprite", 24, 0x3B16, 6, FAR, DrawUiSprite},
 	{"StatusLineShadeBackground", 24, 0x369A, 2, NEAR, StatusLineShadeBackground},
 	{"ClearMaskUnderObject", 24, 0x21B1, 4, FAR, ClearMaskUnderObject},
