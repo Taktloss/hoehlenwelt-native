@@ -30,6 +30,8 @@ namespace {
 
 constexpr uint16_t BAND_SIZE = 64000;
 
+void memMove(Ctx &c, Ptr src, Ptr dst, uint16_t n) { c.callFar(9, 0x3F19, Args().p(src).p(dst).w(n)); }
+
 struct ObjView {
 	uint32_t pos, origin, scale;
 	Ptr frame;
@@ -138,6 +140,127 @@ void DrawObjectToScreen(Ctx &c) {
 	} while (--rows != 0);
 	c.cpu.set16(R_CX, 0);
 	c.cpu.loadSeg(S_ES, win.sel);
+}
+
+// procedure DrawUiSprite(var obj; mode: Byte)   (24:3B16)
+// Redraws a UI object under the mouse cursor: its background back (and,
+// with mode 3, the object), then the cursor sprite (RLE, 0 + n skips n)
+// laid over the back buffer for PresentObjectRect, and the back buffer
+// under the cursor put back from a copy (the frame's buffer at -0x170E).
+void DrawUiSprite(Ctx &c) {
+	Machine &m = c.m;
+	uint16_t bp = c.frame(0x170E).off;
+	Ptr copy = c.ss((uint16_t)(bp - 0x378)), buf = c.ss((uint16_t)(bp - 0x170E));
+	for (uint16_t i = 0; i < obj::SIZE; i++) // the record is a value parameter
+		c.wb(copy, i, c.rb(c.argP(8), i));
+	c.s8(g_cursorVisible, 0);
+	c.callFar(24, 0x2639, Args().p(copy)); // RestoreObjectBackground
+	if (c.argB(6) == 3)
+		c.callFar(24, 0x17EA, Args().p(copy)); // DrawObject
+	uint32_t pos = (uint32_t)c.g16(g_cursorY) * 640 + c.g16(g_cursorX);
+	uint16_t width = c.g16(g_cursorWidth), lineSkip = (uint16_t)(640 - width);
+	uint8_t height = c.g8(g_cursorHeight);
+	uint32_t base = 0;
+	// the back buffer at the cursor: band in g_vramBank (NextBackBand*
+	// advance it), offset returned
+	auto start = [&]() {
+		c.s16(g_vramBank, (uint16_t)((pos / BAND_SIZE) << 2));
+		Ptr p = c.gp((uint16_t)(g_backBands + c.g16(g_vramBank)));
+		base = m.selBase(p.sel);
+		return (uint16_t)(p.off + pos % BAND_SIZE);
+	};
+	uint16_t sel = 0;
+	auto nextBand = [&](uint16_t &off) {
+		if (off <= 0xF9FF)
+			return;
+		c.s16(g_vramBank, (uint16_t)(c.g16(g_vramBank) + 4));
+		sel = c.g16((uint16_t)(g_backBands + 2 + c.g16(g_vramBank)));
+		base = m.selBase(sel);
+		off = (uint16_t)(off - BAND_SIZE);
+	};
+	uint32_t bufBase = m.selBase(buf.sel);
+	auto copyRows = [&](bool save) { // back buffer <-> buf
+		uint16_t off = start(), bi = buf.off;
+		sel = c.g16((uint16_t)(g_backBands + 2 + c.g16(g_vramBank)));
+		uint8_t rows = height;
+		do {
+			for (uint16_t i = 0; i < (uint8_t)width; i++, off++, bi++) {
+				if (save)
+					m.write8(bufBase + bi, m.read8(base + off));
+				else
+					m.write8(base + off, m.read8(bufBase + bi));
+			}
+			off = (uint16_t)(off + lineSkip);
+			nextBand(off);
+		} while (--rows != 0);
+	};
+	copyRows(true);
+	{
+		Ptr spr = c.gp(g_cursorSprite);
+		uint32_t sBase = m.selBase(spr.sel);
+		uint16_t si = spr.off, di = start();
+		uint8_t rows = height;
+		do {
+			uint16_t cx = (uint8_t)width;
+			do {
+				uint8_t b = m.read8(sBase + si);
+				if (b == 0) {
+					uint16_t n = m.read8(sBase + si + 1u);
+					si += 2;
+					di = (uint16_t)(di + n);
+					cx = (uint16_t)(cx - n);
+				} else {
+					m.write8(base + di, b);
+					si++;
+					di++;
+					cx--;
+				}
+			} while (cx != 0);
+			di = (uint16_t)(di + lineSkip);
+			nextBand(di);
+		} while (--rows != 0);
+	}
+	c.callFar(24, 0x041E, Args().p(copy)); // PresentObjectRect
+	copyRows(false);
+	c.s8(g_cursorVisible, 1);
+	c.cpu.set16(R_AX, width);
+	c.cpu.set16(R_CX, 0);
+	c.cpu.loadSeg(S_ES, sel);
+}
+
+// procedure StatusLineShadeBackground   (24:369A)
+// Before the status line text is drawn: saves the bottom 21 lines of the
+// back buffer and the background, darkens the box (5, 379)-(635, 396) in
+// both through the remap table and copies the back buffer's bottom to the
+// screen.
+void StatusLineShadeBackground(Ctx &c) {
+	Machine &m = c.m;
+	const uint16_t x1 = 5, x2 = 0x27B, y1 = 0x17B, y2 = 0x18C;
+	uint32_t pos = (uint32_t)y1 * 640 + x1;
+	uint16_t band = (uint16_t)((pos / BAND_SIZE) << 2), off = (uint16_t)(pos % BAND_SIZE);
+	uint16_t width = x2 - x1;
+	auto bottom = [&](uint16_t bands) { // the last 21 lines of band 3
+		Ptr p = c.gp((uint16_t)(bands + 0xC));
+		p.off = (uint16_t)(p.off - 0x3A80);
+		return p;
+	};
+	memMove(c, bottom(g_backBands), c.gp(g_statusBackSave), 0x3480);
+	memMove(c, bottom(g_bgBands), c.gp(g_statusBgSave), 0x3480);
+	uint32_t remap = m.selBase(c.ds(0).sel) + g_remap;
+	for (uint16_t bands : {g_bgBands, g_backBands}) {
+		Ptr p = c.gp((uint16_t)(bands + band));
+		uint32_t base = m.selBase(p.sel);
+		uint16_t di = (uint16_t)(p.off + off);
+		for (uint8_t rows = (uint8_t)(y2 - y1); rows; rows--) {
+			for (uint16_t i = 0; i < width; i++, di++)
+				m.write8(base + di, m.read8(remap + m.read8(base + di)));
+			di = (uint16_t)(di + 640 - width);
+		}
+	}
+	int32_t win = (int32_t)(c.g32(g_winSize32M1) + 1);
+	c.callFar(5, 0x1A82, Args().w((uint16_t)(0x3B380 / win)).w(c.g16(g_vesaWriteWin))); // VesaSetBank
+	memMove(c, bottom(g_backBands), Ptr{(uint16_t)(0x3B380 % win), c.g16(g_windowSel)}, 0x3480);
+	c.s8(g_statusDrawn, 1);
 }
 
 // procedure DrawObject(var obj)   (24:17EA)
@@ -560,6 +683,8 @@ Register reg({
 	{"SpriteSetFree", 24, 0x3D65, 6, FAR, SpriteSetFree},
 	{"DrawObjectInset", 24, 0x1BB5, 4, FAR, DrawObjectInset},
 	{"DrawObjectToScreen", 24, 0x16D0, 4, FAR, DrawObjectToScreen},
+	{"DrawUiSprite", 24, 0x3B16, 6, FAR, DrawUiSprite},
+	{"StatusLineShadeBackground", 24, 0x369A, 2, NEAR, StatusLineShadeBackground},
 	{"ClearMaskUnderObject", 24, 0x21B1, 4, FAR, ClearMaskUnderObject},
 	{"DrawObjectToBackgroundRaw", 24, 0x22BB, 4, FAR, DrawObjectToBackgroundRaw},
 	{"DrawObjects", 24, 0x28B0, 0, FAR, DrawObjects},
