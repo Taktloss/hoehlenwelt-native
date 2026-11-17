@@ -79,6 +79,67 @@ bool rleOverruns(Ctx &c, Ptr frame, uint16_t width, uint8_t height) {
 	return false;
 }
 
+// VesaSetBankAX   (24:005F): VESA function 4F05, window A to `bank`
+void vesaSetBank(Ctx &c, uint16_t bank) {
+	Regs r = c.entryRegs();
+	r.ax = 0x4F05;
+	r.bx = 0;
+	r.dx = bank;
+	c.intRegs(0x10, r);
+}
+
+// procedure DrawObjectToScreen(var obj)   (24:16D0)
+// Copies the current frame opaquely straight into the VESA window at the
+// object's position (no origin, no mask). A line crossing the window's end
+// is split; the bank then advances by 64K / window granularity. (The first
+// bank comes from position / (granularity + 1), the advancing one starts at
+// position / window size: both agree for the usual 64K windows.)
+void DrawObjectToScreen(Ctx &c) {
+	ObjView o = readObject(c, c.argP(6));
+	Machine &m = c.m;
+	uint32_t winSize = c.g32(g_winSize32M1) + 1;
+	uint16_t bank = (uint16_t)((int32_t)o.pos / (int32_t)winSize);
+	uint16_t step = (uint16_t)(0xFFFF / c.g16(g_vesaWinSizeM1));
+	c.s16(g_winM1, c.g16(g_vesaWinSizeM1));
+	uint16_t gran = (uint16_t)(c.g16(g_winM1) + 1), first, off;
+	if (!gran) { // 64K: the high word is the bank
+		first = (uint16_t)(o.pos >> 16);
+		off = (uint16_t)o.pos;
+	} else {
+		first = (uint16_t)(o.pos / gran);
+		off = (uint16_t)(o.pos % gran);
+	}
+	vesaSetBank(c, first);
+	Ptr win = c.gp(g_window);
+	uint32_t dstBase = m.selBase(win.sel), srcBase = m.selBase(o.frame.sel);
+	uint16_t di = (uint16_t)(win.off + off), si = o.frame.off;
+	uint16_t lineSkip = (uint16_t)(640 - o.width);
+	auto copy = [&](uint16_t n) {
+		for (; n; n--)
+			m.write8(dstBase + di++, m.read8(srcBase + si++));
+	};
+	auto nextBank = [&]() {
+		bank = (uint16_t)(bank + step);
+		vesaSetBank(c, bank);
+	};
+	uint8_t rows = o.height;
+	do {
+		uint16_t rest = (uint16_t)(di + o.width); // past the window's end
+		if ((uint32_t)di + o.width > 0xFFFF) {
+			copy((uint16_t)(o.width - rest));
+			nextBank();
+			copy(rest);
+		} else
+			copy(o.width);
+		bool carry = (uint32_t)di + lineSkip > 0xFFFF;
+		di = (uint16_t)(di + lineSkip);
+		if (carry)
+			nextBank();
+	} while (--rows != 0);
+	c.cpu.set16(R_CX, 0);
+	c.cpu.loadSeg(S_ES, win.sel);
+}
+
 // procedure DrawObject(var obj)   (24:17EA)
 void DrawObject(Ctx &c) {
 	Ptr objPtr = c.argP(6);
@@ -498,6 +559,7 @@ Register reg({
 	{"DrawObjectToBackground", 24, 0x1A46, 4, FAR, DrawObjectToBackground},
 	{"SpriteSetFree", 24, 0x3D65, 6, FAR, SpriteSetFree},
 	{"DrawObjectInset", 24, 0x1BB5, 4, FAR, DrawObjectInset},
+	{"DrawObjectToScreen", 24, 0x16D0, 4, FAR, DrawObjectToScreen},
 	{"ClearMaskUnderObject", 24, 0x21B1, 4, FAR, ClearMaskUnderObject},
 	{"DrawObjectToBackgroundRaw", 24, 0x22BB, 4, FAR, DrawObjectToBackgroundRaw},
 	{"DrawObjects", 24, 0x28B0, 0, FAR, DrawObjects},
