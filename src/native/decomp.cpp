@@ -9413,49 +9413,6 @@ void DialogNpcSetTalkAnim(Ctx &c) {
 	c.cpu.set16(R_AX, ax);
 }
 
-// procedure DialogShowOptions2   (19:91CB), derived by tools/decomp.py
-void DialogShowOptions2(Ctx &c) {
-	constexpr int SEG = 19;
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &cx = r.cx, &dx = r.dx, &di = r.di;
-	uint16_t bp; // frame in guest memory
-	uint16_t s0 = 0, s12 = 0, s2 = 0;
-	bp = c.frame(0x102).off;
-	c.wb(c.ss(bp), -1, 1);
-	s0 = c.rb(c.ss(c.argW(4)), -7) + c.rb(c.ss(bp), -1);
-	s2 = (uint16_t)((unsigned)(uint16_t)(c.rb(c.ss(bp), -1) - 1) * 0xF) + c.argW(12);
-	dx = (uint16_t)((unsigned)c.rb(c.ss(bp), -1) * 0x3E);
-	ax = (uint16_t)((unsigned)c.argB(10) * 0xFE);
-	di = c.rw(c.ss(c.argW(4)), 4);
-	c.callRegs(19, 0x843E, false, r, Args().w(s0).w(8).w(s2).p(c.ss(bp - 0x102)).p(c.ss((uint16_t)((uint16_t)(c.rw(c.ss(c.argW(4)), 4) + ax) + dx) + 0x2014)).w(di)); // DialogParseLine
-	c.callRegs(24, 0x494C, true, r, Args().w(s0).w(8).w(s2).p(c.ss(bp - 0x102)).w(0x3F)); // RenderText
-	di = c.argW(4);
-	s12 = (ax & 0xFF00) | c.rb(c.ss(di), -0x14);
-	ax = (uint16_t)((uint16_t)((unsigned)(uint16_t)(c.rb(c.ss(bp), -1) - 1) * 0xF) + c.argW(12)) + 0xF;
-	c.callRegs(22, 0x0A4F, true, r, Args().w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x91C9)) /* " " */.w(s12).w(1).w(0).w((uint16_t)((unsigned)(uint16_t)(c.rb(c.ss(bp), -1) - 1) * 0xF) + c.argW(12)).w(0x27F).w(ax).w(1).w(0).w(0).w(0)); // DefineHotspot
-	c.callFar(24, 0x4C84, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // ObjectSetAnimModeE
-	cx = (uint16_t)c.cpu.r[R_CX];
-	c.wb(P(c.argW(8), c.argW(6)), 0, (uint8_t)(c.rb(P(c.argW(8), c.argW(6))) + 1));
-	c.wb(c.ss(bp), -1, (uint8_t)(c.rb(c.ss(bp), -1) + 1));
-	c.s8(g_sayLines, (uint8_t)(c.g8(g_sayLines) + 1));
-	while (c.rb(c.ss((uint16_t)(c.rw(c.ss(c.argW(4)), 4) + (uint16_t)((unsigned)c.argB(10) * 0xFE)) + (uint16_t)((unsigned)c.rb(c.ss(bp), -1) * 0x3E)), 0x2015) == 0x2B) {
-		s0 = c.rb(c.ss(c.argW(4)), -7) + c.rb(c.ss(bp), -1);
-		s2 = (uint16_t)((unsigned)(uint16_t)(c.rb(c.ss(bp), -1) - 1) * 0xF) + c.argW(12);
-		dx = (uint16_t)((unsigned)c.rb(c.ss(bp), -1) * 0x3E);
-		ax = (uint16_t)((unsigned)c.argB(10) * 0xFE);
-		di = c.rw(c.ss(c.argW(4)), 4);
-		c.callRegs(19, 0x843E, false, r, Args().w(s0).w(8).w(s2).p(c.ss(bp - 0x102)).p(c.ss((uint16_t)((uint16_t)(c.rw(c.ss(c.argW(4)), 4) + ax) + dx) + 0x2014)).w(di)); // DialogParseLine
-		c.callRegs(24, 0x494C, true, r, Args().w(s0).w(8).w(s2).p(c.ss(bp - 0x102)).w(0x3F)); // RenderText
-		c.callFar(24, 0x4C84, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // ObjectSetAnimModeE
-		cx = (uint16_t)c.cpu.r[R_CX];
-		c.wb(P(c.argW(8), c.argW(6)), 0, (uint8_t)(c.rb(P(c.argW(8), c.argW(6))) + 1));
-		c.wb(c.ss(bp), -1, (uint8_t)(c.rb(c.ss(bp), -1) + 1));
-		c.s8(g_sayLines, (uint8_t)(c.g8(g_sayLines) + 1));
-		c.s16((uint16_t)((unsigned)c.rb(c.ss(c.argW(4)), -0x14) * 0xF) + g_hotspotGeom + 8, c.g16((uint16_t)((unsigned)c.rb(c.ss(c.argW(4)), -0x14) * 0xF) + g_hotspotGeom + 8) + 0xF);
-	}
-	c.wb(c.ss(c.argW(4)), -7, (uint8_t)(c.rb(c.ss(c.argW(4)), -7) + c.rb(P(c.argW(8), c.argW(6)))));
-}
-
 // procedure DialogNpcSetTalkAnim010   (19:B626), derived by tools/decomp.py
 void DialogNpcSetTalkAnim010(Ctx &c) {
 	uint16_t ax = 0, di = 0;
@@ -9495,49 +9452,6 @@ void DialogNpcSetTalkAnim010(Ctx &c) {
 		}
 	}
 	c.cpu.set16(R_AX, ax);
-}
-
-// procedure DialogShowOptions   (19:BE5C), derived by tools/decomp.py
-void DialogShowOptions(Ctx &c) {
-	constexpr int SEG = 19;
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &cx = r.cx, &dx = r.dx, &di = r.di;
-	uint16_t bp; // frame in guest memory
-	uint16_t s0 = 0, s12 = 0, s2 = 0;
-	bp = c.frame(0x102).off;
-	c.wb(c.ss(bp), -1, 1);
-	s0 = c.rb(c.ss(c.argW(4)), -7) + c.rb(c.ss(bp), -1);
-	s2 = (uint16_t)((unsigned)(uint16_t)(c.rb(c.ss(bp), -1) - 1) * 0xF) + c.argW(12);
-	dx = (uint16_t)((unsigned)c.rb(c.ss(bp), -1) * 0x44);
-	ax = (uint16_t)((unsigned)c.argB(10) * 0x116);
-	di = c.rw(c.ss(c.argW(4)), 4);
-	c.callRegs(19, 0xB0CF, false, r, Args().w(s0).w(8).w(s2).p(c.ss(bp - 0x102)).p(c.ss((uint16_t)((uint16_t)(c.rw(c.ss(c.argW(4)), 4) + ax) + dx) + 0x2CB0)).w(di)); // DialogStripMarkers
-	c.callRegs(24, 0x494C, true, r, Args().w(s0).w(8).w(s2).p(c.ss(bp - 0x102)).w(0x3F)); // RenderText
-	di = c.argW(4);
-	s12 = (ax & 0xFF00) | c.rb(c.ss(di), -0x14);
-	ax = (uint16_t)((uint16_t)((unsigned)(uint16_t)(c.rb(c.ss(bp), -1) - 1) * 0xF) + c.argW(12)) + 0xF;
-	c.callRegs(22, 0x0A4F, true, r, Args().w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0xBE5A)) /* " " */.w(s12).w(1).w(0).w((uint16_t)((unsigned)(uint16_t)(c.rb(c.ss(bp), -1) - 1) * 0xF) + c.argW(12)).w(0x27F).w(ax).w(1).w(0).w(0).w(0)); // DefineHotspot
-	c.callFar(24, 0x4C84, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // ObjectSetAnimModeE
-	cx = (uint16_t)c.cpu.r[R_CX];
-	c.wb(P(c.argW(8), c.argW(6)), 0, (uint8_t)(c.rb(P(c.argW(8), c.argW(6))) + 1));
-	c.wb(c.ss(bp), -1, (uint8_t)(c.rb(c.ss(bp), -1) + 1));
-	c.s8(g_sayLines, (uint8_t)(c.g8(g_sayLines) + 1));
-	while (c.rb(c.ss((uint16_t)(c.rw(c.ss(c.argW(4)), 4) + (uint16_t)((unsigned)c.argB(10) * 0x116)) + (uint16_t)((unsigned)c.rb(c.ss(bp), -1) * 0x44)), 0x2CB1) == 0x2B) {
-		s0 = c.rb(c.ss(c.argW(4)), -7) + c.rb(c.ss(bp), -1);
-		s2 = (uint16_t)((unsigned)(uint16_t)(c.rb(c.ss(bp), -1) - 1) * 0xF) + c.argW(12);
-		dx = (uint16_t)((unsigned)c.rb(c.ss(bp), -1) * 0x44);
-		ax = (uint16_t)((unsigned)c.argB(10) * 0x116);
-		di = c.rw(c.ss(c.argW(4)), 4);
-		c.callRegs(19, 0xB0CF, false, r, Args().w(s0).w(8).w(s2).p(c.ss(bp - 0x102)).p(c.ss((uint16_t)((uint16_t)(c.rw(c.ss(c.argW(4)), 4) + ax) + dx) + 0x2CB0)).w(di)); // DialogStripMarkers
-		c.callRegs(24, 0x494C, true, r, Args().w(s0).w(8).w(s2).p(c.ss(bp - 0x102)).w(0x3F)); // RenderText
-		c.callFar(24, 0x4C84, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // ObjectSetAnimModeE
-		cx = (uint16_t)c.cpu.r[R_CX];
-		c.wb(P(c.argW(8), c.argW(6)), 0, (uint8_t)(c.rb(P(c.argW(8), c.argW(6))) + 1));
-		c.wb(c.ss(bp), -1, (uint8_t)(c.rb(c.ss(bp), -1) + 1));
-		c.s8(g_sayLines, (uint8_t)(c.g8(g_sayLines) + 1));
-		c.s16((uint16_t)((unsigned)c.rb(c.ss(c.argW(4)), -0x14) * 0xF) + g_hotspotGeom + 8, c.g16((uint16_t)((unsigned)c.rb(c.ss(c.argW(4)), -0x14) * 0xF) + g_hotspotGeom + 8) + 0xF);
-	}
-	c.wb(c.ss(c.argW(4)), -7, (uint8_t)(c.rb(c.ss(c.argW(4)), -7) + c.rb(P(c.argW(8), c.argW(6)))));
 }
 
 // procedure DialogRun010UnitInit   (19:D915), derived by tools/decomp.py
@@ -22689,9 +22603,7 @@ Register decompiled({
 	{"DialogAskForItem", 19, 0x741C, 2, FAR | RET_AL, DialogAskForItem},
 	{"DialogReceiveItem", 19, 0x7503, 16, FAR, DialogReceiveItem},
 	{"DialogNpcSetTalkAnim", 19, 0x8995, 6, NEAR, DialogNpcSetTalkAnim},
-	{"DialogShowOptions2", 19, 0x91CB, 10, NEAR, DialogShowOptions2},
 	{"DialogNpcSetTalkAnim010", 19, 0xB626, 6, NEAR, DialogNpcSetTalkAnim010},
-	{"DialogShowOptions", 19, 0xBE5C, 10, NEAR, DialogShowOptions},
 	{"DialogRun010UnitInit", 19, 0xD915, 0, FAR, DialogRun010UnitInit},
 	{"Room01ObjectsUnitInit", 20, 0x074E, 0, FAR, Room01ObjectsUnitInit},
 	{"CrtCtrlBreakHalt", 20, 0x0753, 0, FAR, CrtCtrlBreakHalt},

@@ -266,7 +266,7 @@ struct DialogLayout {
 	uint16_t records, recordSize; // the record read from the file
 	int heroOptions, npcNodes;    // decrypted by DialogLoadHw
 	uint16_t frameSize;           // DialogRun's
-	uint16_t fileName, hashStr;   // strings in segment 19: "HW.0xx", "#"
+	uint16_t fileName, hashStr, spaceStr; // strings in segment 19: "HW.0xx", "#", " "
 	struct {                      // the nested procedures (segment 19)
 		uint16_t loadHw, lineSkipsChoice, parseLine, afterHeroLine, afterNpcLine, speakHero,
 		    npcSetTalkAnim, speakNpc, showOptions, optionsSetup, optionHighlight, shadeOptionPanel,
@@ -276,12 +276,12 @@ struct DialogLayout {
 // clang-format off
 constexpr DialogLayout HW003 = {
 	0xFE, 0x214A, 0x274, 0x73A2, 0x214F, 0x214C, 0x214D, 0x214B, 0x214E,
-	0x3E, 0x2014, 0x70F8, 10, 0x2150, 0xDE2E, 0x53, 0x39, 0xDEBC, 0x820A, 0x843C,
+	0x3E, 0x2014, 0x70F8, 10, 0x2150, 0xDE2E, 0x53, 0x39, 0xDEBC, 0x820A, 0x843C, 0x91C9,
 	{0x8211, 0x8402, 0x843E, 0x8579, 0x85CD, 0x864B, 0x8995, 0x8BC3, 0x91CB, 0x9371, 0x9520, 0x9601,
 	 0x9857, 0x9C38, 0xA6E7}};
 constexpr DialogLayout HW010 = {
 	0x116, 0x2E04, 0x15C, 0x9EF2, 0x2E09, 0x2E06, 0x2E07, 0x2E05, 0x2E08,
-	0x44, 0x2CB0, 0x9D5A, 5, 0x2E0A, 0xD174, 0x68, 0x47, 0xD202, 0xAE9B, 0xB0CD,
+	0x44, 0x2CB0, 0x9D5A, 5, 0x2E0A, 0xD174, 0x68, 0x47, 0xD202, 0xAE9B, 0xB0CD, 0xBE5A,
 	{0xAEA2, 0xB093, 0xB0CF, 0xB20A, 0xB25E, 0xB2DC, 0xB626, 0xB854, 0xBE5C, 0xC002, 0xC1B1, 0xC292,
 	 0xC49C, 0xC87D, 0xD2D3}};
 // clang-format on
@@ -554,6 +554,39 @@ constexpr int16_t OPT_LINES = -6;  // option 1's line count; option k at -6 + k
 constexpr int16_t OPT_FIRST_HOTSPOT = -0x13, OPT_LAST_HOTSPOT = -0x14;
 constexpr uint16_t PANEL_TOP = 0x136, PANEL_LEFT = 5, PANEL_RIGHT = 0x27B, PANEL_BOTTOM = 0x18C;
 constexpr uint16_t BAND_SIZE = 0xFA00, SCREEN_W = 640;
+
+// procedure DialogShowOptions2(y: Word; option: Byte; var lines: Byte)
+//   (19:91CB, HW010 19:BE5C DialogShowOptions)
+// One option in the panel: its lines (while the next starts with '+') as
+// text objects at (8, y + 15 per line) in colour 0x3F, slots after the
+// lines so far ([-7]), and a hotspot over the whole width (id: the parent's
+// [-0x14]) that grows with every line. Counts its lines (and g_sayLines).
+void dialogShowOptions(Ctx &c, const DialogLayout &l) {
+	Ptr buf = c.ss((uint16_t)(c.frame(0x102).off - 0x102));
+	Ptr lines = c.argP(6), shown = parentVar(c, -7);
+	uint16_t run = c.rw(parentVar(c, 4)); // DialogRun's BP (DialogChooseOption's parent)
+	uint16_t y0 = c.argW(12);
+	auto src = [&](int i) { return c.ss((uint16_t)(run + c.argB(10) * l.heroSize + i * l.lineSize + l.heroLine0)); };
+	uint8_t hotspot = c.rb(parentVar(c, OPT_LAST_HOTSPOT));
+	for (int i = 1;; i++) {
+		uint16_t y = (uint16_t)((i - 1) * 0xF + y0);
+		Args parse = Args().p(buf).p(src(i)).w(run); // DialogParseLine(line) into buf
+		c.callNear(19, l.fn.parseLine, parse);
+		c.callFar(24, 0x494C, Args().w((uint16_t)(c.rb(shown) + i)).w(8).w(y).p(buf).w(0x3F)); // RenderText
+		if (i == 1)
+			defineHotspot(c, {}, P(c.m.segSel[19], l.spaceStr), hotspot, 1, {0, y, 0x27F, (uint16_t)(y + 0xF)}, 1, {0, 0}, 0);
+		c.callFar(24, 0x4C84, Args().p(gameObject(c, c.g8(g_numObjects)))); // ObjectSetAnimModeE
+		c.wb(lines, 0, (uint8_t)(c.rb(lines) + 1));
+		c.s8(g_sayLines, (uint8_t)(c.g8(g_sayLines) + 1));
+		if (i > 1) // the hotspot's bottom
+			c.s16((uint16_t)(g_hotspotGeom + hotspot * 0xF + 8), (uint16_t)(c.g16((uint16_t)(g_hotspotGeom + hotspot * 0xF + 8)) + 0xF));
+		if (c.rb(src(i + 1), 1) != '+')
+			break;
+	}
+	c.wb(shown, 0, (uint8_t)(c.rb(shown) + c.rb(lines)));
+}
+void DialogShowOptions2(Ctx &c) { dialogShowOptions(c, HW003); }
+void DialogShowOptions(Ctx &c) { dialogShowOptions(c, HW010); }
 
 // procedure DialogOptionsSetup   (19:9371, HW010 19:C002)
 // Shows the hero's options as text lines below each other (DialogShowOptions2:
@@ -1215,6 +1248,8 @@ Register reg({
 	{"DialogShadeOptionPanel010", 19, 0xC292, 2, NEAR, DialogShadeOptionPanel010},
 	{"DialogRun", 19, 0xABBA, 0, FAR, DialogRun},
 	{"DialogRun010", 19, 0xD62A, 0, FAR, DialogRun010},
+	{"DialogShowOptions2", 19, 0x91CB, 10, NEAR, DialogShowOptions2},
+	{"DialogShowOptions", 19, 0xBE5C, 10, NEAR, DialogShowOptions},
 	{"DialogAfterHeroLine", 19, 0x8579, 4, NEAR, DialogAfterHeroLine},
 	{"DialogAfterNpcLine", 19, 0x85CD, 4, NEAR, DialogAfterNpcLine},
 	{"DialogLineSkipsChoice", 19, 0x8402, 6, NEAR | RET_AL, DialogLineSkipsChoice},
