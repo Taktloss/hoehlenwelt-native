@@ -1,34 +1,65 @@
-# The game menu's main buttons: NEU, Nein (the question again off), INTRO
-# (skipped with Esc, the menu restored), NEU, Ja (a new game). Script
-# coordinates are 17 pixels above/left of the drawn crosshair.
+# The game menu's main buttons: Load (down, up, ok, Nein), Save (name row, Enter, ok,
+# Nein), NEU, Nein (the question off again), INTRO (skipped with Esc, the
+# menu restored), NEU, Ja (a new game). Script coordinates are 17 pixels
+# above/left of the drawn crosshair.
 3000 key 1
 6000 key 1
 9000 key 1
 11000 move 320 10
 12000 move 38 20
 12500 click 38 20 0
-17000 move 278 96
-17500 down 278 96 0
-17900 up 278 96 0
-19000 shot n1
-20000 move 304 190
-20500 down 304 190 0
-20900 up 304 190 0
-22000 shot n2
-23000 move 328 60
-23500 down 328 60 0
-23900 up 328 60 0
-30000 shot n3
-32000 key 1
-35000 key 1
-38000 key 1
-41000 key 1
-46000 shot n4
-47000 move 278 96
-47500 down 278 96 0
-47900 up 278 96 0
-50000 move 304 141
-50500 down 304 141 0
-50900 up 304 141 0
-56000 shot n5
-60000 quit
+15000 move 100 66
+15500 down 100 66 0
+15900 up 100 66 0
+18000 move 88 313
+18500 down 88 313 0
+18900 up 88 313 0
+21000 move 88 233
+21500 down 88 233 0
+21900 up 88 233 0
+24000 move 83 273
+24500 down 83 273 0
+24900 up 83 273 0
+27000 move 304 190
+27500 down 304 190 0
+27900 up 304 190 0
+30000 shot l1
+31000 move 193 66
+31500 down 193 66 0
+31900 up 193 66 0
+34000 move 200 271
+34500 down 200 271 0
+34900 up 200 271 0
+36500 key 0x1C 0x0D
+39000 move 83 273
+39500 down 83 273 0
+39900 up 83 273 0
+42000 move 304 190
+42500 down 304 190 0
+42900 up 304 190 0
+45000 shot l2
+48000 move 278 96
+48500 down 278 96 0
+48900 up 278 96 0
+50000 shot n1
+51000 move 304 190
+51500 down 304 190 0
+51900 up 304 190 0
+53000 shot n2
+54000 move 328 60
+54500 down 328 60 0
+54900 up 328 60 0
+61000 shot n3
+63000 key 1
+66000 key 1
+69000 key 1
+72000 key 1
+77000 shot n4
+78000 move 278 96
+78500 down 278 96 0
+78900 up 278 96 0
+81000 move 304 141
+81500 down 304 141 0
+81900 up 304 141 0
+87000 shot n5
+91000 quit

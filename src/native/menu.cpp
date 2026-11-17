@@ -823,6 +823,213 @@ void menuAsk(Ctx &c, uint16_t menuBp, uint8_t question) {
 	c.wb(c.ss((uint16_t)(menuBp - 0x7563)), 0, question);
 }
 
+// The main buttons back after the save/load list (Save greyed out after the
+// game's end unless `saveOn`): objects 1..8, buttons 11..18, redrawn.
+void menuMainButtonsBack(Ctx &c, uint16_t menuBp, bool saveOn) {
+	bool gameOver = c.g8(g_flags + flag::GAME_OVER) != 0, lowMem = c.g8(g_lowMemory) != 0;
+	const uint8_t frames[8] = {(uint8_t)(gameOver && !saveOn ? 3 : 1), 1, 1, (uint8_t)(lowMem ? 3 : 1), 1,
+	                           (uint8_t)(gameOver ? 3 : 1), 3, 3};
+	const uint8_t enabled[8] = {!gameOver, 1, 1, !lowMem, 1, !gameOver, 0, 0};
+	for (int k = 1; k <= 8; k++)
+		c.wb(menuObject(c, menuBp, k), obj::FRAME, frames[k - 1]);
+	for (int i = 11; i <= 18; i++)
+		c.wb(menuButton(c, menuBp, i), 0, enabled[i - 11]);
+	c.callNear(6, 0x0320, Args().w(1).w(7).w(menuBp)); // MenuRedrawButton
+}
+
+// Menu object k shown pressed while the button stays on it; whether it was
+// released there.
+bool menuPress(Ctx &c, uint16_t menuBp, int k) {
+	Ptr o = menuObject(c, menuBp, k);
+	c.wb(o, obj::FRAME, 2);
+	c.callFar(24, 0x3B16, Args().p(o).w(3)); // DrawUiSprite
+	uint8_t at;
+	do
+		at = (uint8_t)c.callNear(6, 0x06CD, Args().w(22).w(menuBp)); // MenuButtonAtMouse
+	while (c.g8(g_mouseButton) == 1 && c.g8(g_hotspot) == at);
+	c.wb(o, obj::FRAME, 1);
+	c.callFar(24, 0x3B16, Args().p(o).w(3)); // DrawUiSprite
+	return c.g8(g_hotspot) == at;
+}
+
+// the current game's palette back (g_palIndex as the loop variable)
+void menuRestorePalette(Ctx &c, uint16_t menuBp) {
+	for (uint16_t i = 0; i < 768; i++)
+		c.s8((uint16_t)(g_palette + i), c.rb(c.ss((uint16_t)(menuBp - 0x7E2E + i))));
+	c.s16(g_palIndex, 0xFF);
+}
+
+// Buttons of the save and load lists: 19 (object 9) up, 20 (10) ok,
+// 21 (11) down, 22 the name row; after ok 17 (7) Yes, 18 (8) No.
+enum { BTN_YES = 17, BTN_NO = 18, BTN_UP = 19, BTN_OK = 20, BTN_DOWN = 21, BTN_NAME = 22 };
+
+// The Yes/No question after ok, until answered; `yes` runs on Yes, the
+// palette comes back on No (and with `restoreOnYes` before Yes as well).
+template <typename F>
+void menuConfirm(Ctx &c, uint16_t menuBp, bool restoreOnYes, F yes) {
+	Ptr close = c.ss((uint16_t)(menuBp - 0x7562));
+	do {
+		c.s8(g_hotspot, (uint8_t)c.callNear(6, 0x06CD, Args().w(22).w(menuBp))); // MenuButtonAtMouse
+		if (c.g8(g_mouseButton) != 1)
+			continue;
+		if (c.g8(g_hotspot) == BTN_YES) {
+			bool hit = menuPress(c, menuBp, 7);
+			if (restoreOnYes)
+				menuRestorePalette(c, menuBp);
+			if (hit) {
+				c.wb(close, 0, 1);
+				yes();
+			}
+		} else if (c.g8(g_hotspot) == BTN_NO) {
+			bool hit = menuPress(c, menuBp, 8);
+			menuRestorePalette(c, menuBp);
+			if (hit)
+				c.wb(close, 0, 1);
+		}
+	} while (!c.rb(close));
+}
+
+// Down: while the selected save (first + 2) is not past the last one (for
+// loading: an existing one).
+void menuListDown(Ctx &c, uint16_t menuBp, bool load) {
+	Ptr first = c.ss((uint16_t)(menuBp + LIST_FIRST));
+	int16_t n = (int16_t)(c.rw(first) + 2);
+	uint16_t count = c.rw(c.ss((uint16_t)(menuBp + MENU_SAVE_COUNT)));
+	if (n < 0 || (load ? (uint16_t)n < count : (uint16_t)n <= count)) {
+		if (menuPress(c, menuBp, 11)) {
+			c.ww(first, 0, (uint16_t)(c.rw(first) + 1));
+			c.callNear(6, 0x1B42, Args().w(menuBp)); // SaveSlotList
+		}
+	}
+}
+
+// procedure SaveMenu   (6:2CE9), nested
+// The save list: up/down scroll it, a click on the name row starts typing,
+// ok asks Yes (save) or No; either closes it.
+void SaveMenu(Ctx &c) {
+	Regs r = c.entryRegs();
+	uint16_t menuBp = c.argW(4);
+	c.frame(2);
+	auto at = [&](int16_t off) { return c.ss((uint16_t)(menuBp + off)); };
+	Ptr first = at((int16_t)LIST_FIRST), close = at(-0x7562);
+	c.ww(first, 0, 0);
+	c.callNear(6, 0x1B42, Args().w(menuBp)); // SaveSlotList
+	menuSetButtons(c, menuBp, {3, 3, 3, 3, 3, 3, 3, 3, 1, 3, 1}, {0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1});
+	c.wb(close, 0, 0);
+	do {
+		c.s8(g_hotspot, (uint8_t)c.callNear(6, 0x06CD, Args().w(22).w(menuBp))); // MenuButtonAtMouse
+		if (c.g8(g_mouseButton) != 1)
+			continue;
+		switch (c.g8(g_hotspot)) {
+		case BTN_UP:
+			if ((int16_t)c.rw(first) > 0 && menuPress(c, menuBp, 9)) {
+				c.ww(first, 0, (uint16_t)(c.rw(first) - 1));
+				c.callNear(6, 0x1B42, Args().w(menuBp)); // SaveSlotList
+			}
+			break;
+		case BTN_OK:
+			c.wb(menuObject(c, menuBp, 10), obj::FRAME, 3);
+			c.wb(menuObject(c, menuBp, 7), obj::FRAME, 1);
+			c.wb(menuObject(c, menuBp, 8), obj::FRAME, 1);
+			c.wb(menuButton(c, menuBp, BTN_YES), 0, 1);
+			c.wb(menuButton(c, menuBp, BTN_NO), 0, 1);
+			c.wb(menuButton(c, menuBp, BTN_OK), 0, 0);
+			c.callFar(24, 0x3B16, Args().p(menuObject(c, menuBp, 10)).w(3)); // DrawUiSprite
+			c.callNear(6, 0x0320, Args().w(7).w(1).w(menuBp));               // MenuRedrawButton
+			menuConfirm(c, menuBp, true, [&]() { c.callNear(6, 0x26A5, Args().w(menuBp)); }); // SaveGame
+			menuMainButtonsBack(c, menuBp, true);
+			break;
+		case BTN_NAME:
+			c.wb(menuObject(c, menuBp, 9), obj::FRAME, 3);
+			c.wb(menuObject(c, menuBp, 11), obj::FRAME, 3);
+			c.callNear(6, 0x0320, Args().w(9).w(2).w(menuBp)); // MenuRedrawButton
+			c.callFar(5, 0x2DB6);                              // CursorHide
+			c.callFar(5, 0x2CD6);                              // CursorBankOffset
+			c.callNear(6, 0x17E6, Args().w(menuBp));           // SaveNameInput
+			r.si = (uint16_t)c.cpu.r[R_SI];
+			c.wb(menuButton(c, menuBp, BTN_UP), 0, 0);
+			c.wb(menuButton(c, menuBp, BTN_OK), 0, 1);
+			c.wb(menuButton(c, menuBp, BTN_DOWN), 0, 0);
+			c.wb(menuButton(c, menuBp, BTN_NAME), 0, 0);
+			c.wb(menuObject(c, menuBp, 9), obj::FRAME, 3);
+			c.wb(menuObject(c, menuBp, 10), obj::FRAME, 1);
+			c.wb(menuObject(c, menuBp, 11), obj::FRAME, 3);
+			c.callRegs(5, 0x2D83, true, r);                    // CursorShow
+			c.callNear(6, 0x0320, Args().w(9).w(2).w(menuBp)); // MenuRedrawButton
+			break;
+		case BTN_DOWN:
+			menuListDown(c, menuBp, false);
+			break;
+		}
+	} while (!c.rb(close));
+	c.wb(close, 0, 0);
+	c.callNear(6, 0x0519, Args().w(menuBp)); // SaveMenuClearSlotArea
+	c.callNear(6, 0x05CE, Args().w(menuBp)); // SaveMenuClearPreview
+	c.cpu.loadSeg(S_ES, r.es);
+}
+
+// procedure LoadMenu   (6:31F8), nested
+// The load list: up/down scroll it (with at most one save: the slot
+// headers instead), ok asks Yes (load) or No; either closes it.
+void LoadMenu(Ctx &c) {
+	uint16_t es = c.cpu.s[S_ES].sel;
+	uint16_t menuBp = c.argW(4);
+	c.frame(2);
+	auto at = [&](int16_t off) { return c.ss((uint16_t)(menuBp + off)); };
+	Ptr first = at((int16_t)LIST_FIRST), close = at(-0x7562);
+	c.ww(first, 0, 0);
+	menuSetButtons(c, menuBp, {3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1}, {0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0});
+	c.wb(close, 0, 0);
+	if (c.rw(at((int16_t)MENU_SAVE_COUNT)) <= 1) {
+		c.ww(first, 0, 0xFFFF);
+		c.callNear(6, 0x2104, Args().w(menuBp)); // ReadSaveSlotHeaders
+	} else {
+		c.callNear(6, 0x1B42, Args().w(menuBp)); // SaveSlotList
+	}
+	do {
+		c.s8(g_hotspot, (uint8_t)c.callNear(6, 0x06CD, Args().w(22).w(menuBp))); // MenuButtonAtMouse
+		if (c.g8(g_mouseButton) != 1)
+			continue;
+		switch (c.g8(g_hotspot)) {
+		case BTN_UP:
+			if ((int16_t)c.rw(first) <= 0) {
+				if (menuPress(c, menuBp, 9)) {
+					if (c.rw(first) == 0)
+						c.ww(first, 0, 0xFFFF);
+					c.callNear(6, 0x2104, Args().w(menuBp)); // ReadSaveSlotHeaders
+				}
+			} else if (menuPress(c, menuBp, 9)) {
+				c.ww(first, 0, (uint16_t)(c.rw(first) - 1));
+				c.callNear(6, 0x1B42, Args().w(menuBp)); // SaveSlotList
+			}
+			break;
+		case BTN_OK:
+			c.wb(menuObject(c, menuBp, 10), obj::FRAME, 3);
+			c.wb(menuObject(c, menuBp, 7), obj::FRAME, 1);
+			c.wb(menuObject(c, menuBp, 8), obj::FRAME, 1);
+			c.wb(menuObject(c, menuBp, 9), obj::FRAME, 3);
+			c.wb(menuObject(c, menuBp, 11), obj::FRAME, 3);
+			c.wb(menuButton(c, menuBp, BTN_YES), 0, 1);
+			c.wb(menuButton(c, menuBp, BTN_NO), 0, 1);
+			c.wb(menuButton(c, menuBp, BTN_UP), 0, 0);
+			c.wb(menuButton(c, menuBp, BTN_DOWN), 0, 0);
+			c.wb(menuButton(c, menuBp, BTN_OK), 0, 0);
+			c.callNear(6, 0x0320, Args().w(7).w(4).w(menuBp)); // MenuRedrawButton
+			menuConfirm(c, menuBp, false, [&]() { c.callNear(6, 0x2A5C, Args().w(menuBp)); }); // LoadGame
+			menuMainButtonsBack(c, menuBp, false);
+			break;
+		case BTN_DOWN:
+			menuListDown(c, menuBp, true);
+			break;
+		}
+	} while (!c.rb(close));
+	if (!c.g8(g_justLoaded))
+		c.wb(close, 0, 0);
+	c.callNear(6, 0x05CE, Args().w(menuBp)); // SaveMenuClearPreview
+	c.callNear(6, 0x0519, Args().w(menuBp)); // SaveMenuClearSlotArea
+	c.cpu.loadSeg(S_ES, es);
+}
+
 // procedure MenuHandleMainButtons   (6:36C9), nested
 // A main button clicked: shown pressed while the button is held on it, and
 // if released there, its action.
@@ -949,6 +1156,8 @@ Register reg({
 	{"SaveSlotList", 6, 0x1B42, 2, NEAR, SaveSlotList},
 	{"SaveNameInput", 6, 0x17E6, 2, NEAR, SaveNameInput},
 	{"SaveGame", 6, 0x26A5, 2, NEAR, SaveGame},
+	{"SaveMenu", 6, 0x2CE9, 2, NEAR, SaveMenu},
+	{"LoadMenu", 6, 0x31F8, 2, NEAR, LoadMenu},
 	{"MenuHandleMainButtons", 6, 0x36C9, 2, NEAR, MenuHandleMainButtons},
 	{"LoadGame", 6, 0x2A5C, 2, NEAR, LoadGame},
 	{"SaveNameHandleKey", 6, 0x1378, 4, NEAR, SaveNameHandleKey},
