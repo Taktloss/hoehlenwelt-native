@@ -1,0 +1,12 @@
+# Room 0x0B (prison): walking to the corridor exit (hotspot 0x14) walks the
+# hero there first (SetHeroExitWalk, RoomExitWalk 4:1E85), then room 0x0F (verifier and call counts only: the room entry timing differs with native code).
+3000 key 1
+6000 key 1
+9000 key 1
+11000 poke 26 0xFC0C 11
+11000 poke 26 0xFBD9 1
+18000 shot te1
+19000 action 0x63 0x14
+22000 shot te2
+30000 shot te3
+32000 quit
