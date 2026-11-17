@@ -414,7 +414,7 @@ void assignSaveFile(Ctx &c, Ptr file, int32_t n, Ptr prefix, Ptr name, Ptr numbe
 }
 
 // the same and Reset; returns IOResult
-uint16_t openSaveFile(Ctx &c, Regs &r, Ptr file, uint16_t n, Ptr prefix, Ptr name, Ptr number, Ptr tmp) {
+uint16_t openSaveFile(Ctx &c, Regs &r, Ptr file, int32_t n, Ptr prefix, Ptr name, Ptr number, Ptr tmp) {
 	assignSaveFile(c, file, n, prefix, name, number, tmp);
 	r.bx = (uint16_t)c.cpu.r[R_BX];
 	r.si = (uint16_t)c.cpu.r[R_SI];
@@ -470,43 +470,61 @@ uint16_t copyBox(Ctx &c, Ptr src, uint16_t srcPitch, Ptr dst, uint16_t n, int ro
 }
 
 // procedure SaveSlotList   (6:1B42), nested
+// procedure ReadSaveSlotHeaders   (6:2104), nested (`headers`)
 // Reads the names of the five saves from the first shown on (for the middle
 // one, the selected, also palette, name widths and preview; a missing file
 // selected shows the current game's), then redraws the five rows of the
 // list (413 x 20 at (140, 240 + 20i)) from the background, the names in
 // colour 0x3F; the selected row gets the background colour 0x15 under its
 // text, its preview and palette are shown.
-void SaveSlotList(Ctx &c) {
+// ReadSaveSlotHeaders (the list scrolled before the first save): the
+// widths are neither cleared nor kept from the selected save only, the
+// first shown may be negative, and the row position goes to [bp + 0x6BB6]
+// (above its frame, in the caller's: the original's bug).
+void saveList(Ctx &c, bool headers) {
 	Regs r = c.entryRegs();
-	uint16_t menuBp = c.argW(4), bp = c.frame(0x31C).off;
+	uint16_t menuBp = c.argW(4), bp = c.frame(headers ? 0x31A : 0x31C).off;
 	auto at = [&](uint16_t off) { return c.ss((uint16_t)(menuBp + off)); };
-	for (int i = 1; i <= 0x82; i++)
-		c.ww(at((uint16_t)(NAME_WIDTHS + 2 * i)), 0, 0);
+	auto copyWidths = [&](Ptr buf) {
+		for (int i = 1; i <= 0x82; i++)
+			c.ww(at((uint16_t)(NAME_WIDTHS + 2 * i)), 0, c.rw(buf, (uint16_t)(0x81 + 2 * i)));
+	};
+	if (!headers) {
+		for (int i = 1; i <= 0x82; i++)
+			c.ww(at((uint16_t)(NAME_WIDTHS + 2 * i)), 0, 0);
+	}
 	uint16_t step = c.rw(at((uint16_t)-4));
-	c.s16(g_winM1, c.g16(g_vesaWinSizeM1));
+	if (!headers)
+		c.s16(g_winM1, c.g16(g_vesaWinSizeM1));
 	uint16_t first = c.rw(at(LIST_FIRST)), last = (uint16_t)(first + 4);
 	Ptr preview{ // set below; else the original's uninitialised local
 	    c.rw(c.ss(bp), -0x20E), c.rw(c.ss(bp), -0x20C)};
 	Ptr file = at(MENU_SAVE_FILE);
-	for (uint32_t n = first; n <= last; n++) {
+	int32_t nEnd = headers ? (int32_t)(int16_t)last : (int32_t)last;
+	for (int32_t n = headers ? (int16_t)first : first; n <= nEnd; n++) {
 		Ptr name = at((uint16_t)(LIST_NAMES + (uint16_t)(n - first) * NAME_SIZE));
 		c.wb(name, 0, 0);
-		bool selected = n == (uint16_t)(first + 2);
-		uint16_t err = openSaveFile(c, r, file, (uint16_t)n, P(c.m.segSel[6], 0x1B3C), c.ss((uint16_t)(bp - 0x104)),
-		                            c.ss((uint16_t)(bp - 0x204)), c.ss((uint16_t)(bp - 0x31C)));
-		if (err == 0) {
+		bool selected = (uint16_t)n == (uint16_t)(first + 2);
+		r.ax = openSaveFile(c, r, file, n, P(c.m.segSel[6], headers ? 0x20FE : 0x1B3C),
+		                    c.ss((uint16_t)(bp - 0x104)), c.ss((uint16_t)(bp - 0x204)),
+		                    c.ss((uint16_t)(bp - (headers ? 0x31A : 0x31C))));
+		if (r.ax == 0) {
 			Ptr buf{c.rw(at((uint16_t)-0x7FD4)), c.rw(at((uint16_t)-0x7FD2))};
 			c.callFar(25, 0x0BBA, Args().p(file).p(buf)); // SYS_ReadRec
+			if (headers) {
+				copyWidths(buf);
+				c.callFar(25, 0x0DCF, Args().p(buf).p(name).w(0x82)); // SYS_StrStore
+			}
 			if (selected) {
 				for (uint16_t i = 0; i < 768; i++)
 					c.s8((uint16_t)(g_palette + i), c.rb(buf, (uint16_t)(0x3CD + i)));
-				for (int i = 1; i <= 0x82; i++)
-					c.ww(at((uint16_t)(NAME_WIDTHS + 2 * i)), 0, c.rw(buf, (uint16_t)(0x81 + 2 * i)));
+				copyWidths(buf);
 				preview = Ptr{c.rw(at((uint16_t)-0x114A)), c.rw(at((uint16_t)-0x1148))};
 				c.callFar(9, 0x3F19, Args().p(Ptr{(uint16_t)(buf.off + 0x6CD), buf.sel}).p(preview).w(0x3E80)); // MemMove
 			}
-			c.callFar(25, 0x0DCF, Args().p(buf).p(name).w(0x82)); // SYS_StrStore
-			c.callFar(25, 0x0B86, Args().p(file));                 // SYS_Close
+			if (!headers)
+				c.callFar(25, 0x0DCF, Args().p(buf).p(name).w(0x82)); // SYS_StrStore
+			c.callFar(25, 0x0B86, Args().p(file));                     // SYS_Close
 		} else if (selected) {
 			for (uint16_t i = 0; i < 768; i++)
 				c.s8((uint16_t)(g_palette + i), c.rb(at((uint16_t)(-0x7E2E + i))));
@@ -519,6 +537,11 @@ void SaveSlotList(Ctx &c) {
 		uint16_t y = (uint16_t)(k * 20 + 0xF0);
 		uint32_t pos = (uint32_t)y * 640 + 0x8C;
 		uint16_t band = (uint16_t)(pos / 64000 * 4), bandOff = (uint16_t)(pos % 64000);
+		auto keepPos = [&]() {
+			if (headers)
+				c.wd(c.ss(bp), 0x6BB6, pos);
+		};
+		keepPos();
 		auto bandPtr = [&](uint16_t table) {
 			Ptr p = c.gp((uint16_t)(table + band));
 			return Ptr{(uint16_t)(p.off + bandOff), p.sel};
@@ -562,6 +585,7 @@ void SaveSlotList(Ctx &c) {
 			copyBox(c, Ptr{si, preview.sel}, 160, P(win, 0x00DD), 160, 0x12);
 		}
 		// the row to the screen
+		keepPos();
 		uint32_t winSize = (uint32_t)c.g16(g_winM1) + 1;
 		uint16_t bank = (uint16_t)(pos / winSize);
 		vesaBank(c, bank);
@@ -586,6 +610,8 @@ void SaveSlotList(Ctx &c) {
 	cursorShow(c);
 	c.cpu.loadSeg(S_ES, c.g16(g_window + 2));
 }
+void SaveSlotList(Ctx &c) { saveList(c, false); }
+void ReadSaveSlotHeaders(Ctx &c) { saveList(c, true); }
 
 // procedure SaveNameInput   (6:17E6), nested
 // Typing the name of the selected save (row 2 of the list, y 280): the row
@@ -1154,6 +1180,7 @@ Register reg({
 	{"MenuRedrawButton", 6, 0x0320, 6, NEAR, MenuRedrawButton},
 	{"MenuText", 6, 0x0FD0, 18, NEAR, MenuText},
 	{"SaveSlotList", 6, 0x1B42, 2, NEAR, SaveSlotList},
+	{"ReadSaveSlotHeaders", 6, 0x2104, 2, NEAR, ReadSaveSlotHeaders},
 	{"SaveNameInput", 6, 0x17E6, 2, NEAR, SaveNameInput},
 	{"SaveGame", 6, 0x26A5, 2, NEAR, SaveGame},
 	{"SaveMenu", 6, 0x2CE9, 2, NEAR, SaveMenu},
