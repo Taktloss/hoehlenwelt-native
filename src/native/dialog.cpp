@@ -1028,10 +1028,129 @@ void DialogChooseOption(Ctx &c) {
 	c.retB(opt);
 }
 
+// procedure DialogRun   (19:ABBA)
+// Runs the dialogue StartDialog set up: the participants' talk sprites, the
+// record from HW.003, then frame by frame the hero's and the NPC's lines
+// (the hero's choice when the option has more than one line and does not
+// start with '&'), the "#NN" events (DialogEvents1/2/3 by dialogue id),
+// until the last text is gone and the dialogue ended. Afterwards the
+// participants are restored.
+// Its frame (0xDEBC bytes) holds the records and the state the nested
+// procedures reach through BP (DialogLayout HW003).
+// Exit: AX, CX from DialogRestoreActors.
+void DialogRun(Ctx &c) {
+	const DialogLayout &l = HW003;
+	uint16_t bp = c.frame(0xDEBC).off;
+	auto var = [&](uint16_t off) { return c.ss((uint16_t)(bp + off)); };
+	Ptr line = var(l.line), speaker = var(l.speaker), event = var(l.event);
+	Ptr choice = var(0x214E);
+	auto speakerObj = [&]() { return gameObject(c, c.g8((uint16_t)(g_dlgActors + (c.rb(speaker) - 1) * 0x72 + actor::OBJ))); };
+	Args self = Args().w(bp);
+
+	if (c.g8(g_barOpen))
+		c.callFar(22, 0x2CA6); // HideHotspotName
+	if (c.g8(g_sayTextShown))
+		c.callFar(24, 0x5351); // RemoveSayText
+	c.callFar(22, 0x3068);     // ClearStatusLine
+	if (c.g8(g_hotspotNameShown)) {
+		c.s8(g_hotspotNameShown, 0);
+		c.s8(g_freePending, 1);
+		c.s8(g_labelObj + obj::LAYER, 1);
+		c.s8(g_labelObj + obj::CHANGED, 1);
+	}
+	c.callFar(22, 0x9926, Args().w(c.g8(g_dlgActors + 0x72 + actor::OBJ))); // RunFrame(participant 2's object)
+	c.callNear(19, 0x9C38, self);                                          // DialogLoadTalkSprites
+	c.callNear(19, 0x8211, Args().w(c.g8(g_dialogRecord)).w(bp));          // DialogLoadHw003
+	bool npcFirst = c.g8(g_dlgNpcNode) != 0;
+	c.s8(g_dialogHeroTurn, !npcFirst);
+	c.wb(line, 0, 1);
+	c.s16(g_sayTime, 0);
+	if (npcFirst)
+		c.wb(speaker, 0, 0);
+
+	for (;;) {
+		c.wb(event, 0, 0);
+		if (!c.g8(g_sayTextShown)) {
+			if (c.g8(g_dialogHeroTurn)) {
+				if (c.rb(speaker)) { // the NPC stops talking
+					Ptr o = speakerObj();
+					c.wb(o, obj::RUNNING, 0);
+					c.wb(o, obj::FRAME, 1);
+					c.wb(o, obj::CHANGED, 1);
+				}
+				uint8_t opt1 = c.g8(g_dlgOption1);
+				Ptr first = var((uint16_t)(opt1 * l.heroSize + c.rb(line) * LINE_SIZE + 0x2014));
+				c.callNear(19, 0x8402, Args().p(first).w(bp)); // DialogLineSkipsChoice
+				if (!(c.cpu.r[R_AX] & 0xFF)) {
+					c.callNear(19, 0x9857, Args().w(opt1).w(c.g8(g_dlgOption2)).w(c.g8(g_dlgOption3)).w(c.g8(g_dlgOption4)).w(bp)); // DialogChooseOption
+					c.wb(choice, 0, (uint8_t)c.cpu.r[R_AX]);
+					c.callNear(19, 0x864B, Args().w(c.rb(choice)).p(line).w(bp)); // DialogSpeakHero
+					c.callNear(19, 0x8579, Args().w(c.rb(choice)).w(bp));         // DialogAfterHeroLine
+				} else {
+					c.callNear(19, 0x864B, Args().w(opt1).p(line).w(bp)); // DialogSpeakHero
+					if (c.rb(line) == 0xFF)
+						c.callNear(19, 0x8579, Args().w(c.g8(g_dlgOption1)).w(bp)); // DialogAfterHeroLine
+				}
+			} else {
+				Ptr npc = gameObject(c, c.g8(g_dialogNpcObj));
+				c.wb(npc, obj::RUNNING, 0);
+				c.wb(npc, obj::FRAME, 1);
+				c.wb(npc, obj::CHANGED, 1);
+				c.callNear(19, 0x8BC3, Args().w(c.g8(g_dlgNpcNode)).p(line).w(bp)); // DialogSpeakNpc
+				if (c.rb(line) == 0xFF)
+					c.callNear(19, 0x85CD, Args().w(c.g8(g_dlgNpcNode)).w(bp)); // DialogAfterNpcLine
+			}
+		}
+		if (uint8_t ev = c.rb(event)) {
+			uint8_t id = c.g8(g_dialogId);
+			uint16_t events = id < 0x15 ? 0x2589 : id >= 0x28 ? 0x04B5 : 0x3A52; // DialogEvents2, 1, 3
+			c.callNear(19, events, Args().w(id).w(ev));
+			c.wb(event, 0, 0);
+		}
+		c.callFar(22, 0x33DA); // AnimateObjects
+		c.callFar(24, 0x384E); // RenderFrame
+		c.s16(g_frameCounter, c.g16(g_frameCounter) + 1);
+		c.callFar(22, 0x339D); // EndFrame
+		if (!c.g8(g_leaveRoom) && c.g8(g_sequenceActive) && !c.g8(g_sayTextShown)) {
+			if (c.g8(g_dialogHeroTurn)) {
+				Ptr o = speakerObj();
+				c.wb(o, obj::RUNNING, 0);
+				c.wb(o, obj::CHANGED, 0);
+			}
+			Regs r = c.entryRegs();
+			r.ax = (uint16_t)c.cpu.r[R_AX];
+			r.bx = (uint16_t)c.cpu.r[R_BX];
+			r.cx = (uint16_t)c.cpu.r[R_CX];
+			r.dx = (uint16_t)c.cpu.r[R_DX];
+			r.si = (uint16_t)c.cpu.r[R_SI];
+			r.di = (uint16_t)c.cpu.r[R_DI];
+			c.callRegs(22, 0x8174, true, r); // RunSequence
+		}
+		if (c.g8(g_musicType) == 4 && c.g16(g_frameCounter) % 15 == 0)
+			c.callFar(23, 0x2E7F); // CdMusicRestartIfDone
+		c.s8(g_frameDone, 1);
+		while (!c.g8(g_frameFlag))
+			c.poll();
+		c.s8(g_frameDone, 0);
+		c.s8(g_frameFlag, 0);
+		if (!c.g8(g_sayTextShown) && !c.g8(g_dialogActive))
+			break;
+	}
+	uint8_t mode = c.g8(g_dialogMode);
+	if (mode == 0xA || mode == 0xC) { // the NPC's last frame
+		Ptr npc = gameObject(c, c.g8(g_dialogNpcObj));
+		c.wb(npc, obj::FRAME, mode == 0xA ? 4 : 6);
+		c.wb(npc, obj::CHANGED, 1);
+		c.callFar(24, 0x384E); // RenderFrame
+	}
+	c.callNear(19, 0xA6E7, self); // DialogRestoreActors
+}
+
 Register reg({
 	{"DialogActorSetup", 19, 0x5D0C, 6, FAR, DialogActorSetup},
 	{"StartDialog", 19, 0x76DF, 14, FAR, StartDialog},
 	{"DialogChooseOption", 19, 0x9857, 10, NEAR | RET_AL, DialogChooseOption},
+	{"DialogRun", 19, 0xABBA, 0, FAR, DialogRun},
 	{"DialogAfterHeroLine", 19, 0x8579, 4, NEAR, DialogAfterHeroLine},
 	{"DialogAfterNpcLine", 19, 0x85CD, 4, NEAR, DialogAfterNpcLine},
 	{"DialogLineSkipsChoice", 19, 0x8402, 6, NEAR | RET_AL, DialogLineSkipsChoice},
