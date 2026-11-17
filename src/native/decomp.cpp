@@ -694,47 +694,12 @@ void Room20bActionUnitInit(Ctx &c) {
 void Room39ActionUnitInit(Ctx &c) {
 }
 
-// procedure Room2EAction   (1:3D20), derived by tools/decomp.py
-void Room2EAction(Ctx &c) {
-	constexpr int SEG = 1;
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &cx = r.cx, &es = r.es;
-	ax = c.g16(g_verb);
-	if (ax != 0x63) {
-		if (ax == 1) {
-			ax = c.g16(g_action);
-			if (ax == 0x12) {
-				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x3CB5)) /* "Tja, ich weiß gut, wer das ist..." */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */); // Say
-			} else if (ax == 0x13) {
-				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x3CD8)) /* "Da sind wohl die Zimmer der Pension." */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */); // Say
-			} else if (ax != 0x14) {
-				c.callRegs(22, 0x4773, true, r); // DefaultResponse
-			} else {
-				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x3CFD)) /* "Da gehts zurück in die Wirtsstube." */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */.p(P(c.m.segSel[SEG], 0x3CD7)) /* "" */); // Say
-			}
-		} else if (ax != 3) {
-			c.callRegs(22, 0x4773, true, r); // DefaultResponse
-		} else if (c.g16(g_action) == 0x12) {
-			startDialog(c, dlg::MAOMI_BACK_ROOM_REUNION, 2, 0x1B, 0, 0, 0, 0);
-			cx = (uint16_t)c.cpu.r[R_CX];
-		}
-	} else if (c.g16(g_action) == 0x14) {
-		c.s8(g_leaveRoom, 1);
-		c.s8(g_room, room::R2D_WOLKENHEIM_INN);
-	}
-	c.cpu.set16(R_CX, cx); c.cpu.loadSeg(S_ES, es);
-}
-
 // procedure Room2EActionUnitInit   (1:3DE7), derived by tools/decomp.py
 void Room2EActionUnitInit(Ctx &c) {
 }
 
 // procedure Room2FActionUnitInit   (1:3FF0), derived by tools/decomp.py
 void Room2FActionUnitInit(Ctx &c) {
-}
-
-// procedure Room0AaAction   (1:3FF5), derived by tools/decomp.py
-void Room0AaAction(Ctx &c) {
 }
 
 // procedure Room0AaActionUnitInit   (1:3FFA), derived by tools/decomp.py
@@ -3537,117 +3502,6 @@ void FadeTo(Ctx &c) {
 void FadeToUnitInit(Ctx &c) {
 }
 
-// procedure Room37Action   (7:1E1C), derived by tools/decomp.py
-void Room37Action(Ctx &c) {
-	constexpr int SEG = 7;
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &cx = r.cx, &dx = r.dx, &es = r.es;
-	uint16_t t1 = 0;
-	ax = c.g16(g_frameCounter);
-	dx = 0;
-	cx = 0x46;
-	t1 = 0x46;
-	{ uint32_t n = ((uint32_t)dx << 16) | ax; ax = (uint16_t)(n / t1); dx = (uint16_t)(n % t1); }
-	ax = dx;
-	if (!ax) {
-		c.s8(g_flags + flag::ROOM37_AIR_TIMER, (uint8_t)(c.g8(g_flags + flag::ROOM37_AIR_TIMER) + 1));
-	}
-	if (c.g8(g_flags + flag::ROOM37_AIR_TIMER) == 3 && !c.g8(g_flags + flag::ATE_AIR_BEAN_UNDERWATER)) {
-		c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1B98)) /* "Mir geht langsam die Luft aus...!" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
-	} else if (c.g8(g_flags + flag::ROOM37_AIR_TIMER) == 5 && !c.g8(g_flags + flag::ATE_AIR_BEAN_UNDERWATER)) {
-		c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1BBB)) /* "...urks... jetzt muß ich aber hoch..." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
-		c.s8(g_flags + flag::ROOM37_AIR_TIMER, (uint8_t)(c.g8(g_flags + flag::ROOM37_AIR_TIMER) + 1));
-	} else if (c.g8(g_flags + flag::ROOM37_AIR_TIMER) != 7 || c.g8(g_flags + flag::ATE_AIR_BEAN_UNDERWATER)) {
-		ax = c.g16(g_verb);
-		if (ax == 0x63) {
-			ax = c.g16(g_action);
-			if (ax == 0x12) {
-				seqSetup1(c, {0, 0}, resource(11, 24668), 5, 0, 0, {0, 0}, 0, 0x0, 0, 0, 0, 1);
-				c.s8(g_leaveRoom, 1);
-				setObjectStates(c, {4, 1, 1}, {0, 0, 0}, {0, 0, 0});
-				c.s8(g_flags + flag::SURFACED_FROM_LAKE_DIVE, 1);
-				c.s8(g_leaveRoom, 1);
-				c.s8(g_room, room::R36_LAKE_SHORE);
-				c.s8(itemOff(item::PELLETS) + item::VERBS + 1, 0);
-				c.s8(itemOff(item::PELLETS) + item::VERB_ARGS + 1, 0);
-				c.callFar(22, 0x0508); // HotspotsEnable
-				cx = (uint16_t)c.cpu.r[R_CX];
-			} else if (ax == 0x13) {
-				if (c.g8(g_flags + flag::ROOM37_TUNNEL_ROCK_MOVED) && c.g8(g_flags + flag::SNARE_PLANT_STUNNED) && c.g8(g_flags + flag::ATE_AIR_BEAN_UNDERWATER)) {
-					seqSetup1(c, {0xE4, 0xA7}, resource(9, 9023460), 6, 0, 0, {0, 0}, 0, 0x0, 0, 0, 0, 0);
-					setObjectStates(c, {4, 1, 1}, {0, 0, 0}, {0, 0, 0});
-					cx = (uint16_t)c.cpu.r[R_CX];
-					c.s8(g_leaveRoom, 1);
-					c.s8(g_room, room::R39_PYRAMID_PORTAL);
-				} else if (c.g8(g_flags + flag::ROOM37_TUNNEL_ROCK_MOVED) && !c.g8(g_flags + flag::ATE_AIR_BEAN_UNDERWATER)) {
-					c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1BE1)) /* "Dazu fehlt`s mir an Atemluft..." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
-				}
-			}
-		} else if (ax == 1) {
-			ax = c.g16(g_action);
-			if (ax == 0x12) {
-				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1C01)) /* "Das ist die WasserUNTERfläche." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
-			} else if (ax != 0x13) {
-				if (ax != 0x14) {
-					if (ax < 0x15 || ax > 0x17) {
-						c.callRegs(22, 0x4773, true, r); // DefaultResponse
-					} else {
-						c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1D15)) /* "Da sind kleine Kügelchen an den Enden" */.p(P(c.m.segSel[SEG], 0x1D3B)) /* "der Fangarme. Wahrscheinlich enthalten sie" */.p(P(c.m.segSel[SEG], 0x1D66)) /* "ein furchtbar gefährliches Gift oder so." */.p(P(c.m.segSel[SEG], 0x1D8F)) /* "Oder auch nicht. Hm." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
-					}
-				} else if (c.g8(g_flags + flag::SNARE_PLANT_STUNNED)) {
-					c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1CD3)) /* "Na, die ist erstmal k.o." */.p(P(c.m.segSel[SEG], 0x1CEC)) /* "Fragt sich nur, wie lange das vorhält..." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
-				} else {
-					c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1C8E)) /* "Was für ein Herzchen..." */.p(P(c.m.segSel[SEG], 0x1CA6)) /* "Sowas fehlt mir noch für mein Goldfischglas." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
-				}
-			} else if (c.g8(g_flags + flag::ROOM37_TUNNEL_ROCK_MOVED)) {
-				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1C48)) /* "Aha. Meine Pyramiden-Drückerei hat sich" */.p(P(c.m.segSel[SEG], 0x1C70)) /* "ausgezahlt, wie es scheint..." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
-			} else {
-				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1C20)) /* "Da lehnt...ein Felsen an der Wand. Tja." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
-			}
-		} else if (ax != 0x1F4) {
-			if (ax == 4) {
-				ax = c.g16(g_action);
-				if (ax < 0x15 || ax > 0x17) {
-					c.callRegs(22, 0x4773, true, r); // DefaultResponse
-				} else if (!c.g8(g_flags + flag::PICKED_SNARE_PLANT_BEAD)) {
-					seqSetup1(c, {0xEB, 0xC8}, resource(9, 6146730), 5, 0, 1, {0x172, 0x12B}, 9, resource(1, 3320809), 0, 0x3A, 0, 0);
-					ax = (uint16_t)c.cpu.r[R_AX];
-					cx = (uint16_t)c.cpu.r[R_CX];
-					c.callRegs(22, 0x0A4F, true, r, Args().w(1).w(0).w(4).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x1DC9)) /* "Kügelchen" */.w(0x17).w(1).w(0x171).w(0x129).w(0x180).w(0x139).w(0).w(0x6F).w(0x6F).w(0x11)); // DefineHotspot
-					seqAfterStates(c, {4, 1}, {0, 0}, {0, 0});
-					ax = (uint16_t)c.cpu.r[R_AX];
-					cx = (uint16_t)c.cpu.r[R_CX];
-					c.s8(g_flags + flag::PICKED_SNARE_PLANT_BEAD, 1);
-					c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1DD3)) /* "Man muß alles mitnehmen," */.p(P(c.m.segSel[SEG], 0x1DEC)) /* "was man kriegen kann..." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
-				} else {
-					c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1E04)) /* "Eines sollte reichen..." */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
-				}
-			} else {
-				c.callRegs(22, 0x4773, true, r); // DefaultResponse
-			}
-		} else if (c.g16(g_action) == 0x3A) {
-			c.s8(g_flags + flag::ATE_AIR_BEAN_UNDERWATER, 1);
-			seqSetup1(c, {0xEB, 0xC8}, resource(9, 6211570), 5, 0, 0, {0, 0}, 0, 0x0, 0, 0xFFFF, 0x3A, 0);
-			seqAfterStates(c, {4, 1}, {0, 0}, {0, 0});
-			ax = (uint16_t)c.cpu.r[R_AX];
-			cx = (uint16_t)c.cpu.r[R_CX];
-			c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1DA4)) /* "Puuh... das ist echt starker Tobak !" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */.p(P(c.m.segSel[SEG], 0x1BBA)) /* "" */); // Say
-		}
-	} else {
-		seqSetup1(c, {0, 0}, resource(11, 24668), 5, 0, 0, {0, 0}, 0, 0x0, 0, 0, 0, 1);
-		c.s8(g_leaveRoom, 1);
-		setObjectStates(c, {4, 1, 1}, {0, 0, 0}, {0, 0, 0});
-		c.s8(g_flags + flag::SURFACED_FROM_LAKE_DIVE, 1);
-		c.s8(g_leaveRoom, 1);
-		c.s8(itemOff(item::PELLETS) + item::VERBS + 1, 0);
-		c.s8(itemOff(item::PELLETS) + item::VERB_ARGS + 1, 0);
-		c.callFar(22, 0x0508); // HotspotsEnable
-		cx = (uint16_t)c.cpu.r[R_CX];
-		c.s8(g_room, room::R36_LAKE_SHORE);
-	}
-	c.cpu.set16(R_CX, cx); c.cpu.loadSeg(S_ES, es);
-}
-
 // procedure Room35ActionUnitInit   (7:3F27), derived by tools/decomp.py
 void Room35ActionUnitInit(Ctx &c) {
 }
@@ -3705,66 +3559,6 @@ void Room32ActionUnitInit(Ctx &c) {
 
 // procedure Room26ActionUnitInit   (8:3FCF), derived by tools/decomp.py
 void Room26ActionUnitInit(Ctx &c) {
-}
-
-// procedure Room27Action   (9:2018), derived by tools/decomp.py
-void Room27Action(Ctx &c) {
-	constexpr int SEG = 9;
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &cx = r.cx, &es = r.es;
-	ax = c.g16(g_verb);
-	if (ax == 0x63) {
-		ax = c.g16(g_action);
-		if (ax == 0x1C) {
-			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, room::R28_DRAGON_CAVE);
-		} else if (ax == 0x1D) {
-			c.s8(g_leaveRoom, 1);
-			c.s8(g_room, room::R1C_CLIFF_PATH);
-		} else if (ax == 0x1E) {
-			c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1E52)) /* "Jetzt wird`s langsam lebensgefährlich." */.p(P(c.m.segSel[SEG], 0x1E79)) /* "Ich glaube, ich sollte den Versuch lieber als" */.p(P(c.m.segSel[SEG], 0x1EA7)) /* "gescheitert betrachten." */.p(P(c.m.segSel[SEG], 0x1EBF)) /* "Ich kehre besser um." */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */); // Say
-		}
-	} else if (ax == 1) {
-		ax = c.g16(g_action);
-		if (ax >= 0x12 && ax <= 0x1B) {
-			c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1ED5)) /* "Jede Menge Büsche." */.p(P(c.m.segSel[SEG], 0x1EE8)) /* "An denen kann ich mich gut festhalten." */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */); // Say
-		} else if (ax != 0x1C) {
-			c.callRegs(22, 0x4773, true, r); // DefaultResponse
-		} else {
-			c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1F0F)) /* "Da ist eine Höhle." */.p(P(c.m.segSel[SEG], 0x1F22)) /* "Was für ein Segen, da kann ich mich" */.p(P(c.m.segSel[SEG], 0x1F46)) /* "ein bißchen ausruhen." */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */); // Say
-		}
-	} else if (ax == 0x1E) {
-		ax = c.g16(g_action);
-		if (ax == 0x12) {
-			c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1F5C)) /* "He !" */.p(P(c.m.segSel[SEG], 0x1F61)) /* "Was ist denn da ?" */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */); // Say
-			c.s8(g_flags + flag::ROOM27_CAVE_BEHIND_BUSH_FOUND, 1);
-			c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) + 1));
-			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(1, 174923), 0);
-			objectInit(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), {0x1BB, 0x16}, 0x0, 1, 1, 1, 0, 0);
-			c.s16((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + 6, c.g16((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + 4));
-			c.callFar(24, 0x1A46, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // DrawObjectToBackground
-			c.s8((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + obj::CHANGED, 1);
-			c.callFar(24, 0x2639, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // RestoreObjectBackground
-			c.callFar(24, 0x17EA, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // DrawObject
-			c.callFar(24, 0x041E, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // PresentObjectRect
-			c.callFar(24, 0x3D65, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects)).w(1)); // SpriteSetFree
-			ax = (uint16_t)c.cpu.r[R_AX];
-			cx = (uint16_t)c.cpu.r[R_CX];
-			c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) - 1));
-			c.callRegs(22, 0x0A4F, true, r, Args().w(1).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x1F73)) /* "Busch" */.w(0x12).w(1).w(0x1B6).w(0x17).w(0x1D9).w(0x26).w(1).w(0x1C7).w(0x3A).w(1)); // DefineHotspot
-			ax = (ax & 0xFF00) | c.g8(g_flags + flag::ROOM27_CAVE_BEHIND_BUSH_FOUND);
-			c.callRegs(22, 0x0A4F, true, r, Args().w(1).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x1F79)) /* "Höhle" */.w(0x1C).w(1).w(0x1BA).w(0x1A).w(0x1D3).w(0x22).w(ax).w(0x1C7).w(0x35).w(1)); // DefineHotspot
-		} else if (ax == 0xF) {
-			c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1F7F)) /* "Der Busch hier oben ist lockerer." */.p(P(c.m.segSel[SEG], 0x1FA1)) /* "Ich schaffe es aber immer noch nicht," */.p(P(c.m.segSel[SEG], 0x1FC7)) /* "den Busch rauszureißen !" */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */); // Say
-		} else if (ax < 0x10 || ax > 0x17) {
-			c.callRegs(22, 0x4773, true, r); // DefaultResponse
-		} else {
-			c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1FE0)) /* "Das schaffe ich nicht !" */.p(P(c.m.segSel[SEG], 0x1FF8)) /* "Der Busch sitzt fest im Felsen." */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */.p(P(c.m.segSel[SEG], 0x1ED4)) /* "" */); // Say
-		}
-	} else {
-		c.callRegs(22, 0x4773, true, r); // DefaultResponse
-	}
-	c.cpu.set16(R_CX, cx); c.cpu.loadSeg(S_ES, es);
 }
 
 // procedure Room27ActionUnitInit   (9:22A7), derived by tools/decomp.py
@@ -3880,123 +3674,6 @@ void SetIntVec(Ctx &c) {
 
 // procedure Room13ActionUnitInit   (10:3E7B), derived by tools/decomp.py
 void Room13ActionUnitInit(Ctx &c) {
-}
-
-// procedure Room12Action   (11:022C), derived by tools/decomp.py
-void Room12Action(Ctx &c) {
-	constexpr int SEG = 11;
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &cx = r.cx, &es = r.es;
-	ax = c.g16(g_verb);
-	if (ax != 0x63) {
-		if (ax == 1) {
-			ax = c.g16(g_action);
-			if (ax == 0x12) {
-				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 2)).p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
-			} else if (ax == 0x13) {
-				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1E)) /* "Ziemlich kräftig, das Ding..." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
-			} else if (ax == 0x14) {
-				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x3C)) /* "Solide Wand - ob man wenigstens" */.p(P(c.m.segSel[SEG], 0x5C)) /* "mit ihr reden kann...?" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
-			} else if (ax == 0x15) {
-				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x73)) /* "Bester Höhlenwelt-Fels..." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
-			} else if (ax == 0x16) {
-				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x8D)) /* "Wer hier mal festsitzt..." */.p(P(c.m.segSel[SEG], 0xA7)) /* "...der kommt nicht mehr `raus." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
-			} else if (ax != 0x17) {
-				c.callRegs(22, 0x4773, true, r); // DefaultResponse
-			} else {
-				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0xC6)) /* "Die Pritschen sind hier alle gleich." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
-			}
-		} else if (ax == 5) {
-			ax = c.g16(g_action);
-			if (ax != 0x17) {
-				c.callRegs(22, 0x4773, true, r); // DefaultResponse
-			} else {
-				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0xEB)) /* "Zum Schafen habe ich nun wirklich keine Zeit." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
-			}
-		} else if (ax == 7) {
-			ax = c.g16(g_action);
-			if (ax != 0x17) {
-				c.callRegs(22, 0x4773, true, r); // DefaultResponse
-			} else if (!c.g8(g_flags + flag::ROOM12_BUNK_FOLDED_UP)) {
-				c.s8(g_flags + flag::ROOM12_BUNK_FOLDED_UP, 1);
-				c.callRegs(22, 0x72B4, true, r, Args().w(6).w(1).w(4).p(P(c.m.segSel[SEG], 0x1D)) /* "" */.w(4).w(0xA0).w(0xD0D4).w(0).w(0).w(0x3A).w(0x107).w(9).w(0).w(0).w(0)); // HeroUseAnimWithObject
-				c.callRegs(22, 0x0A4F, true, r, Args().w(1).w(0).w(5).w(0).w(0x13).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x119)) /* "Pritsche" */.w(0x17).w(1).w(0x3C).w(0x108).w(0x9C).w(0x149).w(1).w(0xA3).w(0x158).w(0x55)); // DefineHotspot
-				setSoundCue(c, 1, 3, 0xC, 0, 0);
-				cx = (uint16_t)c.cpu.r[R_CX];
-			}
-		} else if (ax == 0xC) {
-			ax = c.g16(g_action);
-			if (ax == 0x13) {
-				c.callRegs(22, 0x72B4, true, r, Args().w(6).w(2).w(4).p(P(c.m.segSel[SEG], 0x1D)) /* "" */.w(5).w(0xA3).w(0x5DDA).w(0).w(0).w(0x120).w(0xAA).w(9).w(0).w(0).w(0)); // HeroUseAnimWithObject
-				c.s8(g_flags + flag::CELL202_DOOR_CLOSED, 1);
-				c.callRegs(22, 0x0A4F, true, r, Args().w(1).w(0).w(0x12).w(5).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x122)) /* "Zellentür" */.w(0x13).w(1).w(0x122).w(0xAC).w(0x15E).w(0x12B).w(1).w(0x13D).w(0x12E).w(0x77)); // DefineHotspot
-				setSoundCue(c, 1, 2, 6, 0, 0);
-				cx = (uint16_t)c.cpu.r[R_CX];
-			}
-		} else if (ax == 0x13) {
-			ax = c.g16(g_action);
-			if (ax != 0x17) {
-				c.callRegs(22, 0x4773, true, r); // DefaultResponse
-			} else if (c.g8(g_flags + flag::ROOM12_BUNK_FOLDED_UP)) {
-				c.s8(g_flags + flag::ROOM12_BUNK_FOLDED_UP, 0);
-				c.callRegs(22, 0x72B4, true, r, Args().w(6).w(2).w(3).p(P(c.m.segSel[SEG], 0x1D)) /* "" */.w(5).w(0xA0).w(0xD0D4).w(0).w(0).w(0x3A).w(0x107).w(9).w(0).w(0).w(0)); // HeroUseAnimWithObject
-				c.callRegs(22, 0x0A4F, true, r, Args().w(1).w(0).w(5).w(0).w(7).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x119)) /* "Pritsche" */.w(0x17).w(1).w(0x3E).w(0x129).w(0xAB).w(0x14B).w(1).w(0xA3).w(0x158).w(0x55)); // DefineHotspot
-				c.s8(g_flags + flag::ROOM0E_SECRET_PASSAGE_VISIBLE, 0);
-				setSoundCue(c, 1, 3, 0xA, 0, 0);
-				cx = (uint16_t)c.cpu.r[R_CX];
-			}
-		} else if (ax == 0x1F) {
-			ax = c.g16(g_action);
-			if (ax == 0x14) {
-				c.callRegs(22, 0x720B, true, r, Args().p(P(c.m.segSel[SEG], 0x1D)) /* "" */.w(8).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0)); // HeroUseAnim
-				setSoundCue(c, 1, 4, 4, 0, 0);
-				setSoundCue(c, 2, 4, 0xB, 0, 0);
-				ax = (uint16_t)c.cpu.r[R_AX];
-				cx = (uint16_t)c.cpu.r[R_CX];
-				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x12C)) /* "Klingt wie Fels." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
-			} else if (ax == 0x15) {
-				c.callRegs(22, 0x720B, true, r, Args().p(P(c.m.segSel[SEG], 0x1D)) /* "" */.w(8).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0)); // HeroUseAnim
-				setSoundCue(c, 1, 4, 4, 0, 0);
-				setSoundCue(c, 2, 4, 0xB, 0, 0);
-				ax = (uint16_t)c.cpu.r[R_AX];
-				cx = (uint16_t)c.cpu.r[R_CX];
-				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x13D)) /* "Hier führt auch kein Geheimgang weiter." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
-			} else if (ax != 0x16) {
-				c.callRegs(22, 0x4773, true, r); // DefaultResponse
-			} else {
-				c.callRegs(22, 0x720B, true, r, Args().p(P(c.m.segSel[SEG], 0x1D)) /* "" */.w(9).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0)); // HeroUseAnim
-				setSoundCue(c, 1, 4, 1, 0, 0);
-				setSoundCue(c, 2, 4, 6, 0, 0);
-				ax = (uint16_t)c.cpu.r[R_AX];
-				cx = (uint16_t)c.cpu.r[R_CX];
-				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x165)) /* "Nein. Alles kompakt." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
-			}
-		} else if (ax == 0xC8) {
-			ax = c.g16(g_action);
-			if (ax == 0x126F || ax == 0x12D3 || ax == 0x1337 || ax == 0x139B || ax == 0x13FF || ax == 0x1463 || ax == 0x152B || ax == 0x158F) {
-				c.callRegs(22, 0x720B, true, r, Args().p(P(c.m.segSel[SEG], 0x1D)) /* "" */.w(5).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0)); // HeroUseAnim
-				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x17A)) /* "Hm. Dieser Schlüssel passt offenbar nicht." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
-			} else if (ax == 0x526) {
-				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1A5)) /* "Der Boden ist hier steinhart." */.p(P(c.m.segSel[SEG], 0x1C3)) /* "Ich sollte mir eine weichere Stelle suchen !" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
-			} else if (ax != 0x45F && ax != 0x14C7) {
-				c.callRegs(22, 0x4773, true, r); // DefaultResponse
-			} else if (!c.g8(g_flags + flag::CELL202_DOOR_CLOSED)) {
-				c.callRegs(22, 0x32CB, true, r, Args().p(P(c.m.segSel[SEG], 0x1F0)) /* "Offene Türen aufschließen ? Nein soweit bin ich noch nicht." */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */.p(P(c.m.segSel[SEG], 0x1D)) /* "" */); // Say
-			} else {
-				c.callRegs(22, 0x72B4, true, r, Args().w(6).w(1).w(5).p(P(c.m.segSel[SEG], 0x1D)) /* "" */.w(5).w(0xA3).w(0x5DDA).w(0).w(0).w(0x120).w(0xAA).w(9).w(0).w(0).w(0)); // HeroUseAnimWithObject
-				c.s8(g_flags + flag::CELL202_DOOR_CLOSED, 0);
-				c.callRegs(22, 0x0A4F, true, r, Args().w(1).w(0).w(0xC).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[SEG], 0x122)) /* "Zellentür" */.w(0x13).w(1).w(0x122).w(0xAC).w(0x15E).w(0x12B).w(1).w(0x13D).w(0x12E).w(0x77)); // DefineHotspot
-				setSoundCue(c, 1, 1, 7, 0, 0);
-				cx = (uint16_t)c.cpu.r[R_CX];
-			}
-		} else {
-			c.callRegs(22, 0x4773, true, r); // DefaultResponse
-		}
-	} else if (c.g16(g_action) == 0x13 && !c.g8(g_flags + flag::CELL202_DOOR_CLOSED)) {
-		c.s8(g_leaveRoom, 1);
-		c.s8(g_room, room::R14_PRISON_CORRIDOR_REAR);
-	}
-	c.cpu.set16(R_CX, cx); c.cpu.loadSeg(S_ES, es);
 }
 
 // procedure Room11ActionUnitInit   (11:10B8), derived by tools/decomp.py
@@ -15017,10 +14694,8 @@ Register decompiled({
 	{"Room0AbActionUnitInit", 1, 0x22FE, 0, FAR, Room0AbActionUnitInit},
 	{"Room20bActionUnitInit", 1, 0x2C54, 0, FAR, Room20bActionUnitInit},
 	{"Room39ActionUnitInit", 1, 0x3CB0, 0, FAR, Room39ActionUnitInit},
-	{"Room2EAction", 1, 0x3D20, 0, FAR, Room2EAction},
 	{"Room2EActionUnitInit", 1, 0x3DE7, 0, FAR, Room2EActionUnitInit},
 	{"Room2FActionUnitInit", 1, 0x3FF0, 0, FAR, Room2FActionUnitInit},
-	{"Room0AaAction", 1, 0x3FF5, 0, FAR, Room0AaAction},
 	{"Room0AaActionUnitInit", 1, 0x3FFA, 0, FAR, Room0AaActionUnitInit},
 	{"Room05Enter", 2, 0x0372, 0, FAR, Room05Enter},
 	{"RunCurrentRoomUnitInit", 2, 0x34AD, 0, FAR, RunCurrentRoomUnitInit},
@@ -15058,7 +14733,6 @@ Register decompiled({
 	{"SetBlackPalette", 5, 0x36FB, 0, FAR, SetBlackPalette},
 	{"FadeTo", 5, 0x393E, 10, FAR, FadeTo},
 	{"FadeToUnitInit", 5, 0x3A3E, 0, FAR, FadeToUnitInit},
-	{"Room37Action", 7, 0x1E1C, 0, FAR, Room37Action},
 	{"Room35ActionUnitInit", 7, 0x3F27, 0, FAR, Room35ActionUnitInit},
 	{"Room1DActionUnitInit", 7, 0x3F8E, 0, FAR, Room1DActionUnitInit},
 	{"GlobalAllocPtr", 7, 0x3F93, 6, FAR, GlobalAllocPtr},
@@ -15069,7 +14743,6 @@ Register decompiled({
 	{"Room33ActionUnitInit", 8, 0x3682, 0, FAR, Room33ActionUnitInit},
 	{"Room32ActionUnitInit", 8, 0x38BE, 0, FAR, Room32ActionUnitInit},
 	{"Room26ActionUnitInit", 8, 0x3FCF, 0, FAR, Room26ActionUnitInit},
-	{"Room27Action", 9, 0x2018, 0, FAR, Room27Action},
 	{"Room27ActionUnitInit", 9, 0x22A7, 0, FAR, Room27ActionUnitInit},
 	{"Room25bActionUnitInit", 9, 0x2439, 0, FAR, Room25bActionUnitInit},
 	{"Room25aActionUnitInit", 9, 0x27D9, 0, FAR, Room25aActionUnitInit},
@@ -15082,7 +14755,6 @@ Register decompiled({
 	{"GetIntVec", 9, 0x3F46, 6, FAR, GetIntVec},
 	{"SetIntVec", 9, 0x3F5E, 6, FAR, SetIntVec},
 	{"Room13ActionUnitInit", 10, 0x3E7B, 0, FAR, Room13ActionUnitInit},
-	{"Room12Action", 11, 0x022C, 0, FAR, Room12Action},
 	{"Room11ActionUnitInit", 11, 0x10B8, 0, FAR, Room11ActionUnitInit},
 	{"Room0DActionUnitInit", 11, 0x2FC1, 0, FAR, Room0DActionUnitInit},
 	{"Room0BActionUnitInit", 11, 0x377A, 0, FAR, Room0BActionUnitInit},
