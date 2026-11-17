@@ -310,7 +310,7 @@ void Host::saveShot(const std::string &path) {
 	}
 }
 
-// Script lines: "<ms> move X Y", "<ms> click X Y [button]", "<ms> key SCANCODE",
+// Script lines: "<ms> move X Y", "<ms> click X Y [button]", "<ms> key SCANCODE [ASCII]",
 // "<ms> shot NAME", "<ms> quit"; times are relative to program start.
 void Host::loadInputScript(const std::string &path) {
 	std::ifstream in(fsu::path(path));
@@ -356,7 +356,7 @@ void Host::runScript(Machine &m) {
 		} else if (e.kind == "release") {
 			m.mouseButton(e.c, false);
 		} else if (e.kind == "key") {
-			m.keyEvent((uint8_t)e.a, true, (uint16_t)(e.a << 8));
+			m.keyEvent((uint8_t)e.a, true, (uint16_t)(e.a << 8 | (e.b & 0xFF))); // key SCANCODE [ASCII]
 			script_.insert(script_.begin() + scriptPos_, ScriptEvent{e.ms + 80, "keyup", e.a, 0, 0});
 		} else if (e.kind == "keyup") {
 			m.keyEvent((uint8_t)e.a, false, 0);
