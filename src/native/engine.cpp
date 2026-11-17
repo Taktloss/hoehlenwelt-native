@@ -985,6 +985,37 @@ void InventoryRemove(Ctx &c) {
 		setInvItem(c, at, invItem(c, (uint8_t)(at + 1)));
 }
 
+// procedure InventoryAdd(id: Byte)   (22:081C)
+// The item into the first free slot (item::NONE ends the list).
+void InventoryAdd(Ctx &c) {
+	uint8_t k = 1;
+	while (invItem(c, k) != item::NONE)
+		k++;
+	setInvItem(c, k, c.argB(6));
+}
+
+// procedure InventoryRemoveColoredKeys   (22:9AD0)
+// The nine coloured keys of the Drakken office (flags HAS_KEY_WHITE..GREY,
+// items WHITE_KEY..GREY_KEY in the same order) out of the inventory.
+void InventoryRemoveColoredKeys(Ctx &c) {
+	uint16_t es = c.cpu.s[S_ES].sel;
+	for (int k = 0; k <= item::GREY_KEY - item::WHITE_KEY; k++)
+		if (c.g8(g_flags + flag::HAS_KEY_WHITE + k)) {
+			c.callFar(22, 0x0849, Args().w((uint16_t)(item::WHITE_KEY + k))); // InventoryRemove
+			c.callFar(22, 0x0508);                                          // HotspotsEnable
+		}
+	c.cpu.loadSeg(S_ES, es);
+}
+
+// procedure SetHeroExitWalk(x, y: Integer; dir: Byte)   (22:7399)
+// The room loop walks the hero to (x, y) first (RoomExitWalk), facing dir.
+void SetHeroExitWalk(Ctx &c) {
+	c.s16(g_walkTargetX, c.argW(10));
+	c.s16(g_walkTargetY, c.argW(8));
+	c.s8(g_walkTargetDir, c.argB(6));
+	c.s8(g_exitWalkPending, 1);
+}
+
 // procedure InventoryReplace(newId, oldId: Byte)   (22:08C5)
 // Every oldId in the list becomes newId.
 void InventoryReplace(Ctx &c) {
@@ -2147,6 +2178,9 @@ Register reg({
 	{"IsWalkable2", 22, 0x1801, 6, NEAR | RET_AL, IsWalkable},
 	{"InventoryRemove", 22, 0x0849, 2, FAR, InventoryRemove},
 	{"InventoryReplace", 22, 0x08C5, 4, FAR, InventoryReplace},
+	{"InventoryAdd", 22, 0x081C, 2, FAR, InventoryAdd},
+	{"InventoryRemoveColoredKeys", 22, 0x9AD0, 0, FAR, InventoryRemoveColoredKeys},
+	{"SetHeroExitWalk", 22, 0x7399, 6, FAR, SetHeroExitWalk},
 	{"NewGame", 21, 0x0EE4, 0, FAR, NewGame},
 	{"PlaceObject", 22, 0x032E, 12, FAR, PlaceObject},
 	{"DefineShadeZone", 24, 0x53FA, 12, FAR, DefineShadeZone},
