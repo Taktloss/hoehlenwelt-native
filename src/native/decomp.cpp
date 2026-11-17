@@ -18129,102 +18129,6 @@ L_161F:
 	c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure DrawObjectToScreen   (24:16D0), derived by tools/decomp.py
-void DrawObjectToScreen(Ctx &c) {
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es;
-	uint16_t ds = c.cpu.s[S_DS].sel;
-	uint16_t bp; // frame in guest memory
-	uint16_t cf = 0, s0 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
-	bp = c.frame(0x390).off;
-	es = c.cpu.s[S_SS].sel;
-	di = bp - 0x378;
-	si = c.argW(6);
-	ds = c.argW(8);
-	cx = 0x377;
-	for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
-	t2 = c.rw(c.ss(bp + (uint16_t)(c.rb(c.ss(bp), -0x38) << 2)), -0x36A);
-	di = c.rb(c.ss(bp), -0x38) << 2;
-	t3 = c.rw(c.ss(bp + di), -0x36A);
-	di = c.rw(c.ss(bp + di), -0x36C);
-	es = t3;
-	c.ww(c.ss(bp), -0x37C, di);
-	c.ww(c.ss(bp), -0x37A, t2);
-	ax = c.g16(g_winSize32M1);
-	cx = ax + 1;
-	bx = c.g16(g_winSize32M1 + 2) + ((uint32_t)(ax + 1) > 0xFFFF);
-	ax = c.rw(c.ss(bp), -0x370);
-	dx = c.rw(c.ss(bp), -0x36E);
-	c.callRegs(25, 0x0CDD, true, r); // SYS_LongDivMod
-	c.ww(c.ss(bp), -0x38A, ax);
-	ax = 0xFFFF;
-	dx = 0;
-	t4 = c.g16(g_vesaWinSizeM1);
-	{ uint32_t n = ((uint32_t)dx << 16) | ax; ax = (uint16_t)(n / t4); dx = (uint16_t)(n % t4); }
-	c.ww(c.ss(bp), -0x38C, ax);
-	ax = c.rw(c.ss(bp), -0x370);
-	dx = c.rw(c.ss(bp), -0x36E);
-	c.ww(c.ss(bp), -0x388, ax);
-	c.ww(c.ss(bp), -0x386, dx);
-	ax = c.rw(c.ss(bp), -0x35);
-	c.ww(c.ss(bp), -0x38E, ax);
-	ax = c.g16(g_vesaWinSizeM1);
-	c.s16(g_winM1, ax);
-	ax = c.rw(c.ss(bp), -0x388);
-	dx = c.rw(c.ss(bp), -0x386);
-	cx = c.g16(g_winM1) + 1;
-	if (!cx) {
-		c.ww(c.ss(bp), -0x390, dx);
-		c.ww(c.ss(bp), -0x380, ax);
-	} else {
-		t5 = cx;
-		{ uint32_t n = ((uint32_t)dx << 16) | ax; ax = (uint16_t)(n / t5); dx = (uint16_t)(n % t5); }
-		c.ww(c.ss(bp), -0x390, ax);
-		c.ww(c.ss(bp), -0x380, dx);
-	}
-	ax = 0x4F05;
-	bx = 0;
-	dx = c.rw(c.ss(bp), -0x390);
-	c.intRegs(0x10, r);
-	s0 = c.m.segSel[26];
-	es = c.g16(g_window + 2);
-	dx = 0x280 - c.rw(c.ss(bp), -0x35);
-	bx = (bx & 0xFF00) | c.rb(c.ss(bp), -0x33);
-	si = c.rw(c.ss(bp), -0x37C);
-	ds = c.rw(c.ss(bp), -0x37A);
-	di = c.g16(g_window) + c.rw(c.ss(bp), -0x380);
-	do {
-		cx = c.rw(c.ss(bp), -0x38E);
-		ax = di + cx;
-		if ((uint32_t)(di + cx) > 0xFFFF) {
-			cx -= ax;
-			for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
-			cx = ax;
-			ax = c.rw(c.ss(bp), -0x38A) + c.rw(c.ss(bp), -0x38C);
-			c.ww(c.ss(bp), -0x38A, ax);
-			r.ds = ds;
-			c.callRegs(24, 0x005F, false, r, Args().w(s0)); // VesaSetBankAX
-			r.ds = 0;
-		}
-		cf = cx & 1;
-		cx = cx >> 1;
-		for (; cx; cx--) { c.ww(P(es, di), 0, c.rw(P(ds, si))); si += 2; di += 2; }
-		cx = (uint16_t)(cx << 1) | cf;
-		for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
-		cf = (uint32_t)(di + dx) > 0xFFFF;
-		di += dx;
-		if (cf) {
-			ax = c.rw(c.ss(bp), -0x38A) + c.rw(c.ss(bp), -0x38C);
-			c.ww(c.ss(bp), -0x38A, ax);
-			r.ds = ds;
-			c.callRegs(24, 0x005F, false, r, Args().w(s0)); // VesaSetBankAX
-			r.ds = 0;
-		}
-		bx = (bx & 0xFF00) | (uint8_t)((bx & 0xFF) - 1);
-	} while (bx & 0xFF);
-	c.cpu.set16(R_CX, cx); c.cpu.loadSeg(S_ES, es);
-}
-
 // procedure ShadowCopyPixel   (24:1CBA), derived by tools/decomp.py --any-ds
 void ShadowCopyPixel(Ctx &c) {
 	uint16_t ax = (uint16_t)c.entryR[R_AX];
@@ -22472,7 +22376,6 @@ Register decompiled({
 	{"BlitSpriteMasked", 24, 0x0F8F, 4, NEAR, BlitSpriteMasked},
 	{"DrawObjectShadedClipped", 24, 0x11DF, 4, NEAR, DrawObjectShadedClipped},
 	{"DrawObjectShaded", 24, 0x1451, 4, FAR, DrawObjectShaded},
-	{"DrawObjectToScreen", 24, 0x16D0, 4, FAR, DrawObjectToScreen},
 	{"ShadowCopyPixel", 24, 0x1CBA, 0, NEAR, ShadowCopyPixel},
 	{"DrawObjectScaledShaded", 24, 0x1F35, 4, FAR, DrawObjectScaledShaded},
 	{"RestoreObjectBackgroundClipped", 24, 0x23C0, 4, NEAR, RestoreObjectBackgroundClipped},
