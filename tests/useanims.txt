@@ -1,0 +1,25 @@
+# The hero's named use animations (SceneLampsKey 4:1162): in room 1 the
+# masterkey into the security lock ("R1LampenAn") and taken out again
+# ("R1LampenAus"), the breathing mask on ("MaskeAuf"); in room 6 through
+# the open inner door ("MaskeAb"); in cell 0x0C knocking on the wall brings
+# the guard with the food ("Essenbringen"). Verifier and call counts only
+# (the room entry timing differs with native code).
+3000 key 1
+6000 key 1
+9000 key 1
+11000 action 200 2 0x1B
+20000 shot ta1
+21000 action 4 0x1D
+30000 shot ta2
+31000 action 500 0x0C
+40000 shot ta3
+41000 poke 26 0xFC0C 6
+41000 poke 26 0xFBD9 1
+47000 poke 26 0x23E9 1
+48000 action 0x63 0x12
+56000 shot ta4
+57000 poke 26 0xFC0C 12
+57000 poke 26 0xFBD9 1
+64000 action 0x1F 0x15
+80000 shot ta5
+82000 quit
