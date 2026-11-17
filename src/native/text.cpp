@@ -19,9 +19,12 @@ namespace {
 
 constexpr int GLYPH_H = 18;
 
-// Renders s with the font into a sprite at dst (18 lines, one pixel overlap
-// between characters, colour 0x3F replaced by `colour`). Returns the width.
-uint16_t buildTextSprite(Ctx &c, const std::string &s, uint8_t colour, Ptr dst) {
+} // namespace
+
+// Renders s with the font into a sprite at dst (18 lines, colour 0x3F
+// replaced by `colour`; `spaced`: code 0x63 between characters, one pixel
+// overlap). Returns the width of the last line (all are equally wide).
+uint16_t buildTextSprite(Ctx &c, const std::string &s, uint8_t colour, Ptr dst, bool spaced) {
 	uint8_t len = (uint8_t)s.size();
 	std::vector<Ptr> glyph(len + 1);
 	for (int i = 1; i <= len; i++) {
@@ -38,7 +41,7 @@ uint16_t buildTextSprite(Ctx &c, const std::string &s, uint8_t colour, Ptr dst) 
 		for (int i = 1; i <= len; i++) {
 			Ptr &src = glyph[i];
 			uint8_t col = 1;
-			if (i > 1) {
+			if (i > 1 && spaced) {
 				put(0x63);
 				width++;
 			}
@@ -66,6 +69,8 @@ uint16_t buildTextSprite(Ctx &c, const std::string &s, uint8_t colour, Ptr dst) 
 	}
 	return width;
 }
+
+namespace {
 
 uint32_t allocTextSprite(Ctx &c, uint8_t len) {
 	uint16_t size = (uint16_t)(len * GLYPH_H + len * GLYPH_H * GLYPH_H);

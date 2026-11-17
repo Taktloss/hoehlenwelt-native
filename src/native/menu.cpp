@@ -105,6 +105,60 @@ void SaveMenuClearPreview(Ctx &c) {
 	cursorShow(c);
 }
 
+// procedure MenuText(slot: Byte; x, y: Integer; s: String; colour: Byte;
+//   screen: Boolean)   (6:0FD0), nested
+// A text object for the menu (text slot `slot`), built from the font
+// without the overlap codes, drawn (MenuDrawObjectSprite) into the back
+// buffer or onto the screen. The menu's word [-0x7EB6] sums the widths of
+// the texts typed so far; past 400 the text is not drawn and the last
+// character of the name ([-0x7EB2]) is deleted again. With `record`, the
+// width goes to the name's width table ([-0x7FD2 + 2 * length]). The sprite
+// memory is freed again afterwards.
+void MenuText(Ctx &c) {
+	uint16_t menuBp = c.argW(4);
+	std::string s = c.pstr(c.argP(10));
+	if (s.empty())
+		return;
+	uint8_t slot = c.argB(18), len = (uint8_t)s.size();
+	uint8_t objNo = (uint8_t)(c.g8(g_textFirstObj) + slot - 1);
+	uint16_t slotRec = (uint16_t)(g_textSlots + slot * 3);
+	c.s16(slotRec, (uint16_t)((uint16_t)(len * 18) * 18));
+	c.s8((uint16_t)(slotRec + 2), objNo);
+	Ptr o = gameObject(c, objNo);
+	uint32_t mem = c.callFar(9, 0x3E99, Args().w(c.g8(g_allocFlagMenu)).d(c.g16(slotRec))); // MemAlloc
+	c.wd(o, obj::FRAMES + 4, mem);
+	uint16_t width = buildTextSprite(c, s, c.argB(8), Ptr{(uint16_t)mem, (uint16_t)(mem >> 16)}, false);
+	c.s16(g_textWidth, width);
+	c.wb(o, obj::HEIGHT, 18);
+	c.wb(o, obj::CHANGED, 1);
+	c.wb(o, obj::FRAME, 1);
+	c.wb(o, obj::DEPTH, 0);
+	c.wb(o, obj::LAYER, 0);
+	c.ww(o, obj::CHANCE, 0);
+	c.wd(o, obj::ORIGIN, 0);
+	c.ww(o, obj::PERIOD, 1);
+	c.wb(o, obj::MODE, 6);
+	c.wb(o, obj::EXTRA, 0);
+	c.wb(o, obj::MASKED, 1);
+	Ptr total = c.ss((uint16_t)(menuBp - 0x7EB6)), name = c.ss((uint16_t)(menuBp - 0x7EB2));
+	c.ww(total, 0, (uint16_t)(c.rw(total) + width));
+	if (c.rw(total) < 400) {
+		c.ww(o, obj::WIDTH, width);
+		if (c.argB(20))
+			c.ww(c.ss((uint16_t)(menuBp + c.rb(name) * 2 - 0x7FD2)), 0, width);
+		uint16_t x = c.argW(16);
+		c.callFar(24, 0x3DAB, Args().p(o).w(x).w(c.argW(14))); // ObjectSetPos
+		c.ww(o, obj::X, x);
+		c.wd(o, obj::FRAMES, c.rd(o, obj::POS));
+		c.callNear(6, 0x0EA9, Args().p(o).w(c.argB(6)).w(menuBp)); // MenuDrawObjectSprite
+		c.ww(c.ss((uint16_t)(menuBp - 0x7EB8)), 0, c.rw(total));
+	} else {
+		c.callFar(25, 0x0F5D, Args().p(name).w(c.rb(name)).w(1)); // SYS_Delete(name, Length(name), 1)
+		c.ww(total, 0, (uint16_t)(c.rw(total) - width));
+	}
+	c.callFar(9, 0x3EF6, Args().d(c.rd(o, obj::FRAMES + 4))); // MemFree
+}
+
 // procedure MenuNextSrcBand / MenuNextBackBand   (6:02E8, 6:0303)
 // register helpers of the menu's blitters: the next back buffer band in DS:SI
 // (or ES:DI), g_vramBank advanced
@@ -294,6 +348,7 @@ Register reg({
 	{"MenuCountSaveFiles", 6, 0x3B95, 2, NEAR, MenuCountSaveFiles},
 	{"MenuNextSrcBand", 6, 0x02E8, 0, NEAR, MenuNextSrcBand},
 	{"MenuRedrawButton", 6, 0x0320, 6, NEAR, MenuRedrawButton},
+	{"MenuText", 6, 0x0FD0, 18, NEAR, MenuText},
 	{"SaveMenuClearSlotArea", 6, 0x0519, 2, NEAR, SaveMenuClearSlotArea},
 	{"SaveMenuClearPreview", 6, 0x05CE, 2, NEAR, SaveMenuClearPreview},
 	{"MenuNextBackBand", 6, 0x0303, 0, NEAR, MenuNextBackBand},

@@ -6,6 +6,7 @@
 #pragma once
 
 #include <functional>
+#include <string>
 #include "globals.h"
 #include "native.h"
 
@@ -48,6 +49,9 @@ constexpr uint16_t SEQ_POS = 0x367;    // byte: position in the frame sequence
 constexpr uint16_t SEQ_TABLE = 0x376;  // byte: g_randomSeqs index
 constexpr uint8_t INSET = 0x7B;        // MASKED value
 } // namespace obj
+
+// a text sprite from the font glyphs (text.cpp)
+uint16_t buildTextSprite(Ctx &c, const std::string &s, uint8_t colour, Ptr dst, bool spaced = true);
 
 // the cursor shown in the back buffer while present() runs (draw.cpp)
 void cursorOverBackBuffer(Ctx &c, Ptr buf, const std::function<void()> &present);
