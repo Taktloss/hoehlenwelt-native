@@ -720,6 +720,145 @@ void LoadGame(Ctx &c) {
 	c.cpu.loadSeg(S_ES, r.es);
 }
 
+// GameMenu's main buttons: hotspots 11..21 are the menu objects 1..11 (frame
+// 1 up, 2 pressed, 3 greyed out). 11 Save, 12 New game, 13 Load, 14 Intro,
+// 15 Quit, 16 Back, 17 Yes, 18 No. [-0x7563] holds the question asked (12
+// or 15), [-0x7562] closes the menu, [-0x7561] reloads the hero's sprites.
+// The state of objects 1..11 and buttons 11..22 per mode:
+void menuSetButtons(Ctx &c, uint16_t menuBp, const uint8_t (&frames)[11], const uint8_t (&enabled)[12]) {
+	for (int k = 1; k <= 11; k++)
+		c.wb(menuObject(c, menuBp, k), obj::FRAME, frames[k - 1]);
+	for (int i = 11; i <= 22; i++)
+		c.wb(menuButton(c, menuBp, i), 0, enabled[i - 11]);
+	c.callNear(6, 0x0320, Args().w(1).w(10).w(menuBp)); // MenuRedrawButton
+}
+
+// the question "really?": only Yes and No active
+void menuAsk(Ctx &c, uint16_t menuBp, uint8_t question) {
+	static const uint8_t frames[11] = {3, 3, 3, 3, 3, 3, 1, 1, 3, 3, 3};
+	static const uint8_t enabled[12] = {0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0};
+	menuSetButtons(c, menuBp, frames, enabled);
+	c.wb(c.ss((uint16_t)(menuBp - 0x7563)), 0, question);
+}
+
+// procedure MenuHandleMainButtons   (6:36C9), nested
+// A main button clicked: shown pressed while the button is held on it, and
+// if released there, its action.
+void MenuHandleMainButtons(Ctx &c) {
+	Regs r = c.entryRegs();
+	uint16_t menuBp = c.argW(4), bp = c.frame(4).off;
+	auto at = [&](int16_t off) { return c.ss((uint16_t)(menuBp + off)); };
+	c.wb(at(NAME_ENTER), 0, 0);
+	uint8_t h = c.g8(g_hotspot);
+	if (!(h >= 11 && h <= 21 && c.g8(g_mouseButton) == 1)) {
+		c.cpu.loadSeg(S_ES, r.es);
+		return;
+	}
+	Ptr o = menuObject(c, menuBp, h - 10);
+	c.wb(o, obj::FRAME, 2);
+	c.callFar(24, 0x3B16, Args().p(o).w(3)); // DrawUiSprite
+	uint8_t at_;
+	do
+		at_ = (uint8_t)c.callNear(6, 0x06CD, Args().w(22).w(menuBp)); // MenuButtonAtMouse
+	while (c.g8(g_mouseButton) == 1 && at_ == c.g8(g_hotspot));
+	c.wb(c.ss(bp), -1, at_);
+	h = c.g8(g_hotspot);
+	o = menuObject(c, menuBp, h - 10);
+	c.wb(o, obj::FRAME, 1);
+	c.callFar(24, 0x3B16, Args().p(o).w(3)); // DrawUiSprite
+	r.cx = (uint16_t)c.cpu.r[R_CX];
+	r.si = (uint16_t)c.cpu.r[R_SI];
+	if (at_ != c.g8(g_hotspot)) {
+		c.cpu.loadSeg(S_ES, r.es);
+		return;
+	}
+	bool gameOver = c.g8(g_flags + flag::GAME_OVER) != 0, lowMem = c.g8(g_lowMemory) != 0;
+	switch (c.g8(g_hotspot)) {
+	case 11:
+		r.di = menuBp;
+		c.callRegs(6, 0x2CE9, false, r, Args().w(menuBp)); // SaveMenu
+		break;
+	case 12:
+	case 15:
+		menuAsk(c, menuBp, c.g8(g_hotspot));
+		break;
+	case 13:
+		c.callNear(6, 0x31F8, Args().w(menuBp)); // LoadMenu
+		break;
+	case 14: { // the intro again, then the menu restored
+		c.s8(g_cursorVisible, 0);
+		c.callFar(5, 0x3744, Args().w(3).w(0)); // FadeOut
+		auto saved = [&](int k) { return at((int16_t)(-0x4C41 + k * obj::SIZE)); };
+		for (int k = 1; k <= 16; k++)
+			c.callFar(25, 0x0C88, Args().p(gameObject(c, k)).p(saved(k)).w(obj::SIZE)); // SYS_Move
+		c.callFar(25, 0x0C88, Args().p(c.ds(g_palette)).p(at(-0x4BCA)).w(0x300));        // SYS_Move
+		c.callFar(21, 0x3FBD);                                                           // Intro
+		c.callFar(25, 0x0C88, Args().p(at(-0x4BCA)).p(c.ds(g_palette)).w(0x300));        // SYS_Move
+		r.cx = (uint16_t)c.cpu.r[R_CX];
+		r.si = (uint16_t)c.cpu.r[R_SI];
+		r.di = (uint16_t)c.cpu.r[R_DI];
+		c.callRegs(5, 0x1AEC, true, r, Args().w(0x2E4).w(0x8C22)); // LoadBackground (the menu picture)
+		for (int k = 1; k <= 16; k++) {
+			c.callFar(25, 0x0C88, Args().p(saved(k)).p(gameObject(c, k)).w(obj::SIZE)); // SYS_Move
+			r.cx = (uint16_t)c.cpu.r[R_CX];
+			r.si = (uint16_t)c.cpu.r[R_SI];
+			r.di = (uint16_t)c.cpu.r[R_DI];
+		}
+		c.callRegs(24, 0x5593, true, r); // SaveScreen
+		for (int k = 1; k <= 3; k++) {
+			Ptr s = menuSlider(c, menuBp, k);
+			c.callFar(24, 0x17EA, Args().p(s)); // DrawObject
+			c.callFar(24, 0x041E, Args().p(s)); // PresentObjectRect
+		}
+		c.callFar(5, 0x382A, Args().p(c.ds(g_palette)).w(3).w(0)); // FadeIn
+		r.ax = (uint16_t)c.cpu.r[R_AX];
+		r.dx = (uint16_t)c.cpu.r[R_DX];
+		r.bx = (uint16_t)c.cpu.r[R_BX];
+		r.cx = (uint16_t)c.cpu.r[R_CX];
+		r.si = (uint16_t)c.cpu.r[R_SI];
+		c.callRegs(23, 0x1D97, true, r, Args().w(1).w(1)); // MusicPlay
+		c.s8(g_cursorVisible, 1);
+		break;
+	}
+	case 16: // back to the game
+		c.wb(at(-0x7562), 0, 1);
+		break;
+	case 17: // yes
+		if (c.rb(at(-0x7563)) == 15) { // quit
+			c.callFar(20, 0x0A17, Args().w(1500)); // Delay
+			r.dx = (uint16_t)c.cpu.r[R_DX];
+			r.bx = (uint16_t)c.cpu.r[R_BX];
+			r.cx = (uint16_t)c.cpu.r[R_CX];
+			r.si = (uint16_t)c.cpu.r[R_SI];
+			r.di = (uint16_t)c.cpu.r[R_DI];
+			r.ax = 0x1201; // video off
+			r.bx = (uint16_t)((r.bx & 0xFF00) | 0x36);
+			c.intRegs(0x10, r);
+			c.s8(g_quit, 1);
+			c.wb(at(-0x7562), 0, 1);
+		} else if (c.rb(at(-0x7563)) == 12) { // new game
+			if (c.g8(g_flags + flag::WEARING_BREATHING_MASK) == 1)
+				c.wb(at(-0x7561), 0, 1);
+			c.callFar(21, 0x0EE4); // NewGame
+			c.wb(at(-0x7562), 0, 1);
+			c.s8(g_leaveRoom, 1);
+			c.s8(g_overviewExit, 1);
+			c.wb(at(-0x7B2D), 0, 1);
+			c.s8(g_justLoaded, 1);
+		}
+		break;
+	case 18: { // no: the main buttons again (Save, Intro without a game, Load
+		       // with too little memory greyed out)
+		uint8_t frames[11] = {(uint8_t)(gameOver ? 3 : 1), 1, 1, (uint8_t)(lowMem ? 3 : 1), 1, (uint8_t)(gameOver ? 3 : 1),
+		                      3, 3, 3, 3, 3};
+		uint8_t enabled[12] = {!gameOver, 1, 1, !lowMem, 1, !gameOver, 0, 0, 0, 0, 0, 0};
+		menuSetButtons(c, menuBp, frames, enabled);
+		break;
+	}
+	}
+	c.cpu.loadSeg(S_ES, r.es);
+}
+
 Register reg({
 	{"MenuCountSaveFiles", 6, 0x3B95, 2, NEAR, MenuCountSaveFiles},
 	{"MenuNextSrcBand", 6, 0x02E8, 0, NEAR, MenuNextSrcBand},
@@ -727,6 +866,7 @@ Register reg({
 	{"MenuText", 6, 0x0FD0, 18, NEAR, MenuText},
 	{"SaveSlotList", 6, 0x1B42, 2, NEAR, SaveSlotList},
 	{"SaveGame", 6, 0x26A5, 2, NEAR, SaveGame},
+	{"MenuHandleMainButtons", 6, 0x36C9, 2, NEAR, MenuHandleMainButtons},
 	{"LoadGame", 6, 0x2A5C, 2, NEAR, LoadGame},
 	{"SaveNameHandleKey", 6, 0x1378, 4, NEAR, SaveNameHandleKey},
 	{"SaveMenuClearSlotArea", 6, 0x0519, 2, NEAR, SaveMenuClearSlotArea},
