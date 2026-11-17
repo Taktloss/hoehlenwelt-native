@@ -569,13 +569,16 @@ void SpriteSetFree(Ctx &c) {
 // procedure DrawObjectScaled(var obj)   (24:1CC6)
 // Masked drawing with perspective scaling: per line `hdrop` pixels and in
 // total `vdrop` lines are left out, spread by step counters in units of 100.
-void DrawObjectScaled(Ctx &c) {
+// DrawObjectScaledShaded (24:1F35): the pixels through the shadow table
+// (ShadowCopyPixel), a mask value over 0x3F counting 0x40 less.
+void drawScaled(Ctx &c, bool shaded) {
 	Ptr objPtr = c.argP(6);
 	ObjView o = readObject(c, objPtr);
-	if (o.scale != 0) {
-		c.callNear(24, 0x06A0, Args().p(objPtr)); // clipped at the screen edge
+	if (o.scale != 0) { // clipped at the screen edge
+		c.callNear(24, shaded ? 0x0AFB : 0x06A0, Args().p(objPtr));
 		return;
 	}
+	uint32_t shadow = c.m.selBase(c.ds(0).sel) + g_shadow;
 	uint16_t hstep = c.rw(objPtr, obj::HSTEP), vstep = c.rw(objPtr, obj::VSTEP);
 	uint8_t hdrop = c.rb(objPtr, obj::HDROP), vdrop = c.rb(objPtr, obj::VDROP);
 
@@ -633,11 +636,12 @@ void DrawObjectScaled(Ctx &c) {
 			if (b != 0) {
 				if (drop()) {
 					si++;
-				} else if ((m.read8(maskBase + di) & 0x7F) < o.depth) {
-					di++;
-					si++;
 				} else {
-					m.write8(dstBase + di, b);
+					uint8_t d = m.read8(maskBase + di) & 0x7F;
+					if (shaded && d > 0x3F)
+						d -= 0x40;
+					if (d >= o.depth)
+						m.write8(dstBase + di, shaded ? m.read8(shadow + b) : b);
 					di++;
 					si++;
 				}
@@ -666,6 +670,8 @@ void DrawObjectScaled(Ctx &c) {
 		bandCheck();
 	} while (--rows != 0);
 }
+void DrawObjectScaled(Ctx &c) { drawScaled(c, false); }
+void DrawObjectScaledShaded(Ctx &c) { drawScaled(c, true); }
 
 // The inset RLE stream (draw mode 0x7B and the room-setup variants): code
 // 0, n skips n pixels; code 0x63 steps one pixel back and moves the next line
@@ -841,6 +847,7 @@ Register reg({
 	{"DrawObjectToScreen", 24, 0x16D0, 4, FAR, DrawObjectToScreen},
 	{"BlitSpriteMasked", 24, 0x0F8F, 4, NEAR, BlitSpriteMasked},
 	{"DrawObjectShaded", 24, 0x1451, 4, FAR, DrawObjectShaded},
+	{"DrawObjectScaledShaded", 24, 0x1F35, 4, FAR, DrawObjectScaledShaded},
 	{"DrawUiSprite", 24, 0x3B16, 6, FAR, DrawUiSprite},
 	{"StatusLineShadeBackground", 24, 0x369A, 2, NEAR, StatusLineShadeBackground},
 	{"ClearMaskUnderObject", 24, 0x21B1, 4, FAR, ClearMaskUnderObject},
