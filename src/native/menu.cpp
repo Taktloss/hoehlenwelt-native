@@ -1,5 +1,6 @@
 // The options menu (segment 6).
 #include <cmath>
+#include <initializer_list>
 #include <string>
 #include <utility>
 
@@ -1241,6 +1242,368 @@ void MenuHandleMainButtons(Ctx &c) {
 	c.cpu.loadSeg(S_ES, r.es);
 }
 
+// After the game's end (GAME_OVER) GameMenu first shows the chapter's end:
+// its screen (with the CD track, or until a click), then the end animation
+// with the back and mask buffers freed for it; the room palette resource
+// kept in [bp + 0x6BB0] (set only with a chapter pending) is reloaded.
+void menuGameOver(Ctx &c, Regs &r, uint16_t bp) {
+	auto reload = [&](std::initializer_list<int> regs) {
+		for (int k : regs)
+			(k == R_AX ? r.ax : k == R_BX ? r.bx : k == R_CX ? r.cx : k == R_DX ? r.dx : k == R_SI ? r.si : r.di) =
+			    (uint16_t)c.cpu.r[k];
+	};
+	Ptr savedPal = c.ss((uint16_t)(bp + 0x6BB0)), cdState = c.ss((uint16_t)(bp + 0x6BB4));
+	const Ptr hw = P(c.m.segSel[6], 0x3C74); // "HW"
+	if (c.g8(g_chapter)) {
+		r.ax = (uint16_t)((r.ax & 0xFF00) | c.g8(g_chapter));
+		c.callRegs(22, 0x9720, true, r, Args().w(r.ax)); // ChapterScreen
+		uint32_t res = c.callFar(5, 0x382A, Args().p(c.ds(g_palette)).w(3).w(0)); // FadeIn
+		r.ax = (uint16_t)res;
+		r.dx = (uint16_t)(res >> 16);
+		if (!c.g8(g_cdOk)) {
+			while (c.g8(g_mouseButton) != 1)
+				c.poll();
+		} else {
+			c.callRegs(23, 0x1A24, true, r);                               // MusicStop
+			c.callFar(23, 0x3165, Args().w((uint16_t)(c.g8(g_chapter) + 0xD))); // CdPlayTrack
+			c.ww(cdState, 0, 0);
+			do { // until the track ends (status 0x100) or Esc
+				if (c.g16(g_frameCounter) % 15 == 0)
+					c.ww(cdState, 0, (uint16_t)c.callFar(23, 0x3012)); // CdStatus
+				c.s16(g_frameCounter, (uint16_t)(c.g16(g_frameCounter) + 1));
+				c.s8(g_frameDone, 1);
+				while (!c.g8(g_frameFlag))
+					c.poll();
+				c.s8(g_frameDone, 0);
+				c.s8(g_frameFlag, 0);
+			} while (c.rw(cdState) != 0x100 && !c.g8(g_escPressed));
+			c.callFar(23, 0x31B0); // CdStop
+		}
+		c.s8(g_chapter, 0);
+		c.callFar(5, 0x3744, Args().w(3).w(0)); // FadeOut
+		reload({R_BX, R_CX, R_SI, R_DI});
+		r.ax = c.g16(g_roomPalRes);
+		r.dx = c.g16(g_roomPalRes + 2);
+		c.wd(savedPal, 0, c.g32(g_roomPalRes));
+	}
+	r.ax = (uint16_t)((r.ax & 0xFF00) | c.g8(g_musicType));
+	uint32_t song = 0;
+	switch (c.g8(g_musicType)) {
+	case 1: song = 0x03089B74; break;
+	case 3: song = 0x03019F06; break;
+	case 2: case 4: case 5: song = 0x02FD3336; break;
+	}
+	if (song) {
+		c.callRegs(23, 0x1AE2, true, r, Args().w(1).d(song));       // MusicLoad
+		c.callRegs(23, 0x1AE2, true, r, Args().w(2).d(0x05F5E0FF)); // MusicLoad
+	}
+	c.callRegs(23, 0x1D97, true, r, Args().w(1).w(1));          // MusicPlay
+	c.callRegs(5, 0x1AEC, true, r, Args().d(0x073CB69B));        // LoadBackground
+	r.di = hw.off;
+	c.callRegs(5, 0x34CD, true, r, Args().p(hw).d(0x08F20EBC)); // LoadFullscreenImage
+	c.callRegs(5, 0x1AEC, true, r, Args().d(0x02E8CB9D));        // LoadBackground
+	c.callFar(5, 0x382A, Args().p(c.ds(g_palette)).w(3).w(0));   // FadeIn
+	for (int i = 0; i < 4; i++)
+		c.callFar(9, 0x3EF6, Args().d(c.g32((uint16_t)(g_backBands + 4 * i)))); // MemFree
+	for (int i = 0; i < 4; i++)
+		c.callFar(9, 0x3EF6, Args().d(c.g32((uint16_t)(g_maskBands + 4 * i)))); // MemFree
+	c.s8(g_animBuf + 1, 0);
+	c.callFar(4, 0x2765, Args().w(1).d(0x04133F4A)); // AnimLoad
+	for (;;) {
+		r.ax = (uint16_t)c.callFar(4, 0x3001, Args().w(1).w(1).w(3).w(0xA0).w(0x64)); // AnimPlayFrames
+		if ((r.ax & 0xFF) || c.g8(g_escPressed))
+			break;
+	}
+	for (int i = 0; i < 80; i++)
+		c.callFar(5, 0x369B); // WaitVSync
+	c.callFar(4, 0x379B, Args().w(1).d(0x04133F4A)); // AnimFree
+	for (int i = 0; i < 4; i++) {
+		uint32_t m = c.callFar(9, 0x3E99, Args().w(c.g8(g_allocFlagMenu)).d(0xFA00)); // MemAlloc
+		r.ax = (uint16_t)m;
+		r.dx = (uint16_t)(m >> 16);
+		c.s32((uint16_t)(g_backBands + 4 * i), m);
+	}
+	for (int i = 0; i < 4; i++) {
+		uint32_t m = c.callFar(9, 0x3E99, Args().w(c.g8(g_allocFlagMenu)).d(0xFA00)); // MemAlloc
+		r.ax = (uint16_t)m;
+		r.dx = (uint16_t)(m >> 16);
+		c.s32((uint16_t)(g_maskBands + 4 * i), m);
+	}
+	c.callFar(5, 0x3744, Args().w(3).w(0)); // FadeOut
+	reload({R_CX, R_SI});
+	r.ax = c.rw(savedPal, 0);
+	r.dx = c.rw(savedPal, 2);
+	c.s32(g_roomPalRes, c.rd(savedPal, 0));
+	r.di = hw.off;
+	c.callRegs(5, 0x2ED0, true, r, Args().p(hw).d(c.g32(g_roomPalRes))); // LoadPalette
+}
+
+// procedure GameMenu   (6:3D29)
+// The game menu (F5 or the top of the screen): the room's objects hidden
+// (layers kept at [-0x7EC9 + i]), the palette at [-0x7E2E], a thumbnail of
+// the game at [-0xDD2] (object [-0xDE2]); after the game's end first its
+// ending (menuGameOver). The menu picture, the sliders (music, effects,
+// text speed: objects -0xDE1 + k*0x377) and buttons (objects -0x78D7 +
+// k*0x377, the button table at -0x7B3B), then once per frame the sliders
+// and the main buttons until closed or quit. Afterwards the config is
+// written, and unless a game was loaded the room comes back (background,
+// mask, its objects again: menuRoomSetup).
+void GameMenu(Ctx &c) {
+	Regs r = c.entryRegs();
+	uint16_t bp = c.frame(0x9452).off;
+	auto at = [&](int16_t off) { return c.ss((uint16_t)(bp + off)); };
+	auto reload = [&](std::initializer_list<int> regs) {
+		for (int k : regs)
+			(k == R_AX ? r.ax : k == R_BX ? r.bx : k == R_CX ? r.cx : k == R_DX ? r.dx : k == R_SI ? r.si : r.di) =
+			    (uint16_t)c.cpu.r[k];
+	};
+	auto frameWait = [&]() {
+		c.s8(g_frameDone, 1);
+		while (!c.g8(g_frameFlag))
+			c.poll();
+		c.s8(g_frameDone, 0);
+		c.s8(g_frameFlag, 0);
+	};
+	Ptr numObjects = c.ss((uint16_t)(bp + 0x6BAE)); // word
+	Ptr layers = at(-0x7EC9);                         // byte per object, 1-based
+	auto hideObjects = [&]() {
+		c.ww(numObjects, 0, c.g8(g_numObjects));
+		for (uint16_t i = 1; i <= c.rw(numObjects); i++) {
+			c.wb(layers, i, c.rb(gameObject(c, i), obj::LAYER));
+			c.wb(gameObject(c, i), obj::LAYER, 0xFF);
+		}
+	};
+	auto restoreObjects = [&]() {
+		c.ww(numObjects, 0, c.g8(g_numObjects));
+		for (uint16_t i = 1; i <= c.rw(numObjects); i++)
+			c.wb(gameObject(c, i), obj::LAYER, c.rb(layers, i));
+	};
+
+	c.s8(g_escPressed, 0);
+	c.callFar(23, 0x2516); // SbHaltDma
+	if (c.g8(g_hotspotNameShown)) {
+		c.s8(g_hotspotNameShown, 0);
+		c.s8(g_freePending, 1);
+		c.s8(g_labelObj + obj::LAYER, 1);
+		c.s8(g_labelObj + obj::CHANGED, 1);
+		c.callFar(24, 0x384E); // RenderFrame
+		c.s8(g_labelObj + obj::LAYER, 0xFF);
+	}
+	if (c.g8(g_sayTextShown))
+		c.callFar(24, 0x5351); // RemoveSayText
+	c.ww(at(-4), 0, (uint16_t)(0xFFFFu / c.g16(g_vesaWinSizeM1))); // banks per 64K
+	c.callFar(5, 0x3744, Args().w(3).w(0)); // FadeOut
+	c.callFar(22, 0x3068);                  // ClearStatusLine
+	cursorHide(c);
+	c.callFar(5, 0x2CD6); // CursorBankOffset
+	reload({R_AX, R_CX, R_SI, R_DI});
+	if (c.g8(g_barOpen))
+		c.callRegs(22, 0x2CA6, true, r); // HideHotspotName
+	c.s8(g_mouseButton, 0xFF);
+	for (uint16_t i = 0; i < 768; i++)
+		c.wb(at((int16_t)(-0x7E2E + i)), 0, c.g8((uint16_t)(g_palette + i)));
+	c.wd(at(-0xDD2), 0, c.callFar(9, 0x3E99, Args().w(c.g8(g_allocFlagMenu)).d(0x3E80)));  // MemAlloc
+	c.wd(at(-0x114A), 0, c.callFar(9, 0x3E99, Args().w(c.g8(g_allocFlagMenu)).d(0x3E80))); // MemAlloc
+	c.s8(g_cursorVisible, 0);
+	c.wb(at(-0x7561), 0, 0);
+	c.callFar(22, 0x2DA5, Args().p(at(-0xDE2))); // MakeSaveThumbnail
+	reload({R_AX, R_DX, R_BX, R_CX, R_SI, R_DI});
+	bool gameOver = c.g8(g_flags + flag::GAME_OVER) != 0;
+	if (gameOver)
+		menuGameOver(c, r, bp);
+
+	c.s8(g_savedHeroLayer, c.g8(g_hero + obj::LAYER));
+	hideObjects();
+	c.s8(g_hero + obj::CHANGED, 1);
+	c.callRegs(5, 0x1AEC, true, r, Args().d(0x02E48C22)); // LoadBackground (the menu)
+	c.callRegs(24, 0x5593, true, r);                      // SaveScreen
+	c.wb(at(MENU_LAST_MUSIC), 0, c.g8(g_musicVolume));
+	for (int k = 1; k <= 3; k++)
+		spriteSetLoad(c, menuSlider(c, bp, k), resource(1, 916257), 0);
+	static const uint32_t sprites[11] = {80669, 72129, 91647, 67859, 76399, 63589, 102625, 114764, 126903, 135443, 131173};
+	for (int k = 1; k <= 11; k++)
+		spriteSetLoad(c, menuObject(c, bp, k), resource(1, sprites[k - 1]), 0);
+	Ptr cursor = at(-0x4F42);
+	spriteSetLoad(c, cursor, resource(1, 155079), 0);
+	objectInit(c, at(-0xDE2), {0x5D, 0x7B}, 0, 1, 0, 0, 1, 1);
+	r.bx = (uint16_t)c.cpu.r[R_BX];
+	// the knobs: music Round(volume * 121 / 127) + 428, effects
+	// Round(volume * 121 / 100) + 428 (Real48 arithmetic), speed as is
+	c.s8(g_musicVolume, c.g8(g_musicVolumeCfg));
+	auto knob = [&](int k, uint16_t v, uint16_t divisor, uint16_t y) {
+		Ptr o = menuSlider(c, bp, k);
+		r.ax = (uint16_t)(v * 0x79);
+		r.dx = (uint16_t)((int16_t)r.ax < 0 ? 0xFFFF : 0);
+		// (the object's address is already pushed for ObjectInit)
+		c.callRegs(25, 0x154E, true, r, Args().p(o)); // SYS_LongToReal
+		r.cx = 0x87;
+		r.si = 0;
+		r.di = divisor;                               // 127 or 100
+		c.callRegs(25, 0x1540, true, r, Args().p(o)); // SYS_RealDiv
+		r.cx = 0x89;
+		r.si = 0;
+		r.di = 0x5600;                                // 428
+		c.callRegs(25, 0x1528, true, r, Args().p(o)); // SYS_RealAdd
+		c.callRegs(25, 0x155A, true, r, Args().p(o)); // SYS_RealRound
+		objectInit(c, o, {r.ax, y}, 0, 1, 0, 0, 1, 1);
+	};
+	knob(1, c.g8(g_musicVolume), 0x7E00, 0x51);
+	r.bx = (uint16_t)c.cpu.r[R_BX];
+	knob(2, c.g16(g_sfxVolume), 0x4800, 0x8E);
+	objectInit(c, menuSlider(c, bp, 3), {c.g16(g_textSpeed), 0xC9}, 0, 1, 0, 0, 1, 1);
+	bool lowMem = c.g8(g_lowMemory) != 0;
+	struct Place {
+		uint16_t x, y;
+		uint16_t frame;
+	};
+	const Place places[11] = {{0xAD, 0x3F, (uint16_t)(gameOver ? 3 : 1)}, {0x112, 0x62, 1}, {0x56, 0x3F, 1},
+	                          {0x142, 0x3E, (uint16_t)(lowMem ? 3 : 1)}, {0x143, 0x62, 1},
+	                          {0x111, 0x3D, (uint16_t)(gameOver ? 3 : 1)}, {0x112, 0x87, 3}, {0x112, 0xB6, 3},
+	                          {0x56, 0xEC, 3}, {0x56, 0x110, 3}, {0x57, 0x136, 3}};
+	for (int k = 1; k <= 11; k++) {
+		const Place &p = places[k - 1];
+		objectInit(c, menuObject(c, bp, k), {p.x, p.y}, 0, p.frame, 0, 0, 1, 1);
+	}
+	r.cx = (uint16_t)c.cpu.r[R_CX];
+	auto define = [&](uint16_t name, int i, uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2, uint16_t enabled) {
+		c.callRegs(6, 0x065D, false, r,
+		           Args().p(P(c.m.segSel[6], name)).w((uint16_t)i).w(1).w(x1).w(y1).w(x2).w(y2).w(enabled).w(0).w(0).w(0).w(bp)); // MenuDefineButton
+	};
+	static const uint16_t knobName[3] = {0x3C77, 0x3C7F, 0x3C87}, leftName[3] = {0x3C8F, 0x3C9C, 0x3CA9},
+	                      rightName[3] = {0x3CB6, 0x3CC4, 0x3CD2}, knobY[3] = {0x51, 0x8E, 0xC9};
+	auto knobX = [&](int k) { return c.rw(menuSlider(c, bp, k), obj::X); };
+	for (int k = 1; k <= 3; k++) // "Regler1".. the knobs
+		define(knobName[k - 1], 1 + k, knobX(k), knobY[k - 1], (uint16_t)(knobX(k) + 9), (uint16_t)(knobY[k - 1] + 12), 1);
+	for (int k = 1; k <= 3; k++) // "Regler1links".. left of them
+		define(leftName[k - 1], 4 + k, SLIDER_MIN, knobY[k - 1], (uint16_t)(knobX(k) - 1), (uint16_t)(knobY[k - 1] + 12), 1);
+	for (int k = 1; k <= 3; k++) // "Regler1rechts".. right of them
+		define(rightName[k - 1], 7 + k, (uint16_t)(knobX(k) + 10), knobY[k - 1], SLIDER_MAX, (uint16_t)(knobY[k - 1] + 12), 1);
+	define(0x3CE0, 11, 0xAF, 0x42, 0x100, 0x67, !gameOver); // save
+	define(0x3CE5, 12, 0x113, 0x67, 0x13B, 0x7F, 1);       // "Neu"
+	define(0x3CE9, 13, 0x58, 0x42, 0xA7, 0x67, 1);         // "Load"
+	define(0x3CEE, 14, 0x145, 0x3F, 0x16C, 0x5B, !lowMem); // intro
+	define(0x3CF4, 15, 0x145, 0x67, 0x16C, 0x7F, 1);       // "Quit"
+	define(0x3CF9, 16, 0x113, 0x3F, 0x13B, 0x5B, !gameOver); // back
+	define(0x3D00, 17, 0x113, 0x8A, 0x16E, 0xB1, 0);       // "Joh!"
+	define(0x3D05, 18, 0x113, 0xBA, 0x16E, 0xDE, 0);       // "UHW!"
+	define(0x3D0A, 19, 0x58, 0xEF, 0x7D, 0x10A, 0);        // "Up"
+	define(0x3D0D, 20, 0x58, 0x115, 0x7D, 0x12E, 0);       // "ok"
+	define(0x3D10, 21, 0x58, 0x139, 0x7D, 0x152, 0);       // "down"
+	define(0x3D15, 22, 0x8C, 0x118, 0x229, 0x12C, 0);      // "zeile"
+	for (int k = 1; k <= 3; k++) {
+		c.callFar(24, 0x17EA, Args().p(menuSlider(c, bp, k))); // DrawObject
+		c.callFar(24, 0x041E, Args().p(menuSlider(c, bp, k))); // PresentObjectRect
+	}
+	for (int k = 1; k <= 11; k++) {
+		c.callFar(24, 0x17EA, Args().p(menuObject(c, bp, k))); // DrawObject
+		c.callFar(24, 0x041E, Args().p(menuObject(c, bp, k))); // PresentObjectRect
+		reload({R_SI, R_DI});
+	}
+	c.callRegs(5, 0x2D83, true, r);                            // CursorShow
+	c.callFar(5, 0x382A, Args().p(c.ds(g_palette)).w(3).w(0)); // FadeIn
+	reload({R_DX, R_BX, R_CX, R_SI, R_DI});
+
+	Ptr close = at(-0x7562), newGame = at(-0x7B2D);
+	c.wb(close, 0, 0);
+	c.wb(newGame, 0, 0);
+	c.s8(g_justLoaded, 0);
+	c.ww(at(NAME_TOTAL_W), 0, 0);
+	r.ax = 0;
+	c.ww(at((int16_t)LIST_FIRST), 0, 0);
+	c.callRegs(25, 0x033E, true, r, Args().w(SAVE_RECORD_SIZE)); // SYS_GetMem: the record buffer
+	c.ww(at(-0x7FD4), 0, r.ax);
+	c.ww(at(-0x7FD2), 0, r.dx);
+	c.callNear(6, 0x3B95, Args().w(bp)); // MenuCountSaveFiles
+	do {
+		c.s8(g_hotspot, (uint8_t)c.callNear(6, 0x06CD, Args().w(22).w(bp))); // MenuButtonAtMouse
+		c.callNear(6, 0x0975, Args().w(bp));                                 // MenuHandleSliders
+		reload({R_DX, R_BX, R_CX, R_SI});
+		c.callRegs(6, 0x36C9, false, r, Args().w(bp)); // MenuHandleMainButtons
+		frameWait();
+	} while (!c.rb(close) && !c.g8(g_quit));
+
+	c.callFar(25, 0x0358, Args().d(c.rd(at(-0x7FD4), 0)).w(SAVE_RECORD_SIZE)); // SYS_FreeMem
+	r.ax = (uint16_t)c.callNear(6, 0x0874, Args().w(bp));                       // WriteConfig
+	c.callFar(23, 0x089A, Args().w((uint16_t)((r.ax & 0xFF00) | c.g8(g_sfxVolume)))); // SamplesApplyVolume
+	c.callFar(9, 0x3EF6, Args().d(c.rd(at(-0xDD2), 0)));  // MemFree
+	c.callFar(9, 0x3EF6, Args().d(c.rd(at(-0x114A), 0))); // MemFree
+	for (int k = 1; k <= 3; k++)
+		c.callFar(24, 0x3D65, Args().p(menuSlider(c, bp, k)).w(1)); // SpriteSetFree
+	for (int k = 1; k <= 11; k++)
+		c.callFar(24, 0x3D65, Args().p(menuObject(c, bp, k)).w(3)); // SpriteSetFree
+	c.callFar(24, 0x3D65, Args().p(cursor).w(1));                    // SpriteSetFree
+	reload({R_AX, R_CX});
+	c.s8(g_defaultCursor, 0);
+
+	uint8_t room = c.g8(g_room);
+	if (!c.g8(g_justLoaded)) { // back to the room: everything reloaded
+		c.callRegs(22, 0x0C11, true, r); // DefineGlobalHotspots
+		cursorHide(c);
+		c.callFar(5, 0x3744, Args().w(3).w(0)); // FadeOut
+		reload({R_CX, R_SI, R_DI});
+		if (room != room::R05_CAVE_OVERVIEW) {
+			c.callFar(5, 0x20CE, Args().d(c.g32(g_roomMaskRes))); // LoadMask
+			reload({R_CX, R_SI, R_DI});
+		}
+		c.callRegs(5, 0x1AEC, true, r, Args().d(c.g32(g_roomBgRes))); // LoadBackground
+		c.callRegs(24, 0x5593, true, r);                               // SaveScreen
+		c.callFar(9, 0x3F19, Args().d(c.g32(g_backBands)).d(c.g32(g_barSave)).w(0x7800)); // MemMove
+		reload({R_AX, R_DX, R_BX, R_CX, R_SI, R_DI});
+		r.ax = (uint16_t)((r.ax & 0xFF00) | room);
+		menuRoomSetup(c, r, room, c.rb(newGame));
+		if (room == room::R05_CAVE_OVERVIEW) {
+			c.callRegs(22, 0x0A4F, true, r,
+			           Args().w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).w(0).p(P(c.m.segSel[6], 0x3D1B))
+			               .w(1).w(1).w(0).w(0).w(0x280).w(0x10).w(1).w(0).w(0).w(0)); // DefineHotspot "Globales Menu"
+			c.callFar(22, 0x9482, Args().w(1).w(c.g16(g_bgObjectX)).w(c.g16(g_bgObjectY)).w(0).d(c.g32(g_bgObjectRes)).w(0)); // PlaceBackgroundObject
+			reload({R_SI, R_DI});
+			if (!c.g8(g_flags + flag::BOOK_IN_CAVE)) {
+				placeAnim(c, {0x36, 0x87}, 0, resource(1, 1304666), 0x10);
+				reload({R_SI, R_DI});
+			}
+			if (!c.g8(g_flags + flag::MAP_IN_CAVE)) {
+				placeAnim(c, {0x64, 0x17B}, 0, resource(1, 1304843), 0x11);
+				reload({R_SI, R_DI});
+			}
+			c.s8(g_hero + obj::LAYER, 3);
+		} else {
+			restoreObjects();
+		}
+		c.callRegs(5, 0x2D83, true, r);                            // CursorShow
+		c.callFar(24, 0x384E);                                     // RenderFrame
+		c.callFar(5, 0x382A, Args().p(c.ds(g_palette)).w(3).w(0)); // FadeIn
+		reload({R_AX, R_CX});
+	} else if (room != room::R05_CAVE_OVERVIEW || c.g32(g_roomBgRes) != 0x0271581A || c.rb(newGame)) {
+		restoreObjects();
+		r.ax = c.rw(numObjects) ? c.rw(numObjects) : 1;
+		if (c.rb(at(-0x7561))) { // the breathing mask changed: other hero sprites
+			c.callFar(24, 0x3D65, Args().p(c.ds(g_heroSprites)).w(0xFF88));                  // SpriteSetFree
+			c.callFar(24, 0x3D65, Args().p(c.ds(g_heroSprites + obj::SIZE)).w(0xFF88));     // SpriteSetFree
+			c.callFar(24, 0x3D65, Args().p(c.ds(g_heroSprites + 2 * obj::SIZE)).w(0xFF88)); // SpriteSetFree
+			c.callFar(24, 0x3D65, Args().p(c.ds(g_objects)).w(0xFF88));                      // SpriteSetFree
+			c.callFar(22, 0x598B, Args().w(c.g8(g_flags + flag::WEARING_BREATHING_MASK)));  // RegisterHeroSprites
+			reload({R_AX, R_CX});
+		}
+	} else { // loaded in the overview, into the overview: only its picture
+		cursorHide(c);
+		c.callFar(5, 0x3744, Args().w(3).w(0)); // FadeOut
+		reload({R_CX, R_SI, R_DI});
+		c.callRegs(5, 0x1AEC, true, r, Args().d(0x0271581A)); // LoadBackground
+		c.callRegs(24, 0x5593, true, r);                      // SaveScreen
+		c.callFar(9, 0x3F19, Args().d(c.g32(g_backBands)).d(c.g32(g_barSave)).w(0x7800)); // MemMove
+		reload({R_SI, R_DI});
+		c.callRegs(5, 0x2D83, true, r);                            // CursorShow
+		c.callFar(5, 0x382A, Args().p(c.ds(g_palette)).w(3).w(0)); // FadeIn
+		reload({R_AX, R_CX});
+		c.s8(g_hero + obj::LAYER, 3);
+	}
+	if (c.rb(newGame))
+		c.s8(g_justLoaded, 0);
+	c.cpu.set16(R_AX, r.ax);
+	c.cpu.set16(R_CX, r.cx);
+	c.cpu.loadSeg(S_ES, r.es);
+}
+
 Register reg({
 	{"MenuCountSaveFiles", 6, 0x3B95, 2, NEAR, MenuCountSaveFiles},
 	{"MenuNextSrcBand", 6, 0x02E8, 0, NEAR, MenuNextSrcBand},
@@ -1250,6 +1613,7 @@ Register reg({
 	{"ReadSaveSlotHeaders", 6, 0x2104, 2, NEAR, ReadSaveSlotHeaders},
 	{"SaveNameInput", 6, 0x17E6, 2, NEAR, SaveNameInput},
 	{"SaveGame", 6, 0x26A5, 2, NEAR, SaveGame},
+	{"GameMenu", 6, 0x3D29, 0, FAR, GameMenu},
 	{"QuickSave", 6, 0x0016, 0, FAR, QuickSave},
 	{"SaveMenu", 6, 0x2CE9, 2, NEAR, SaveMenu},
 	{"LoadMenu", 6, 0x31F8, 2, NEAR, LoadMenu},
