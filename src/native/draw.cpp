@@ -358,6 +358,67 @@ void BlitSpriteMasked(Ctx &c) {
 	} while (--rows != 0);
 }
 
+// procedure DrawObjectShaded(var obj)   (24:1451)
+// DrawObject for objects in the shade: masked pixels always go through the
+// shadow table (DS:0B1C); a mask value over 0x3F counts 0x40 less for the
+// depth test. With remapping on, the lower area (band 3 from offset 0x1900,
+// line 310 on) uses the remap table instead, for opaque objects too (tested
+// once per line there). Objects cut at a screen edge: the clipped variant.
+void DrawObjectShaded(Ctx &c) {
+	Ptr objPtr = c.argP(6);
+	ObjView o = readObject(c, objPtr);
+	if (o.scale != 0) {
+		c.callNear(24, 0x11DF, Args().p(objPtr)); // DrawObjectShadedClipped
+		return;
+	}
+	int32_t rel = (int32_t)(o.pos - o.origin);
+	uint16_t band = (uint16_t)((uint32_t)(rel / BAND_SIZE) << 2);
+	bool remapOn = c.g8(g_remapOn) != 0;
+	Machine &m = c.m;
+	Ptr dstP = c.gp((uint16_t)(g_backBands + band));
+	uint32_t dBase = m.selBase(dstP.sel), srcBase = m.selBase(o.frame.sel);
+	uint32_t mBase = m.selBase(c.g16((uint16_t)(g_maskBands + band + 2)));
+	uint32_t ds = m.selBase(c.ds(0).sel);
+	uint16_t di = (uint16_t)(dstP.off + rel % BAND_SIZE), si = o.frame.off;
+	auto lower = [&]() { return remapOn && band == 0x0C && di >= 0x1900; };
+	uint8_t rows = o.height;
+	do {
+		uint16_t cx = o.width;
+		if (o.masked) {
+			do {
+				uint8_t b = m.read8(srcBase + si);
+				if (b == 0) { // 0, n: skip n pixels
+					uint16_t n = (uint8_t)(m.read8(srcBase + si + 1u) - 1);
+					si += 2;
+					di = (uint16_t)(di + n + 1);
+					cx = (uint16_t)(cx - n);
+					continue;
+				}
+				uint8_t d = m.read8(mBase + di) & 0x7F;
+				if (d > 0x3F)
+					d -= 0x40;
+				if (d >= o.depth)
+					m.write8(dBase + di, m.read8(ds + (lower() ? g_remap : g_shadow) + b));
+				si++;
+				di++;
+			} while (--cx != 0);
+		} else if (lower()) {
+			for (; cx; cx--, si++, di++)
+				m.write8(dBase + di, m.read8(ds + g_remap + m.read8(srcBase + si)));
+		} else {
+			for (; cx; cx--, si++, di++)
+				m.write8(dBase + di, m.read8(srcBase + si));
+		}
+		di = (uint16_t)(di + 640 - o.width);
+		if (di > 0xF9FF) {
+			di = (uint16_t)(di - BAND_SIZE);
+			band += 4;
+			dBase = m.selBase(c.g16((uint16_t)(g_backBands + band + 2)));
+			mBase = m.selBase(c.g16((uint16_t)(g_maskBands + band + 2)));
+		}
+	} while (--rows != 0);
+}
+
 // procedure DrawObject(var obj)   (24:17EA)
 void DrawObject(Ctx &c) {
 	Ptr objPtr = c.argP(6);
@@ -779,6 +840,7 @@ Register reg({
 	{"DrawObjectInset", 24, 0x1BB5, 4, FAR, DrawObjectInset},
 	{"DrawObjectToScreen", 24, 0x16D0, 4, FAR, DrawObjectToScreen},
 	{"BlitSpriteMasked", 24, 0x0F8F, 4, NEAR, BlitSpriteMasked},
+	{"DrawObjectShaded", 24, 0x1451, 4, FAR, DrawObjectShaded},
 	{"DrawUiSprite", 24, 0x3B16, 6, FAR, DrawUiSprite},
 	{"StatusLineShadeBackground", 24, 0x369A, 2, NEAR, StatusLineShadeBackground},
 	{"ClearMaskUnderObject", 24, 0x21B1, 4, FAR, ClearMaskUnderObject},
