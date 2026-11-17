@@ -5,6 +5,7 @@
 // reads "c.rb(o, obj::FRAME)" instead of "c.rb(o, 0x340)".
 #pragma once
 
+#include <functional>
 #include "globals.h"
 #include "native.h"
 
@@ -47,6 +48,9 @@ constexpr uint16_t SEQ_POS = 0x367;    // byte: position in the frame sequence
 constexpr uint16_t SEQ_TABLE = 0x376;  // byte: g_randomSeqs index
 constexpr uint8_t INSET = 0x7B;        // MASKED value
 } // namespace obj
+
+// the cursor shown in the back buffer while present() runs (draw.cpp)
+void cursorOverBackBuffer(Ctx &c, Ptr buf, const std::function<void()> &present);
 
 inline Ptr gameObject(const Ctx &c, int n) { return c.ds((uint16_t)(g_objects + n * obj::SIZE)); }
 
