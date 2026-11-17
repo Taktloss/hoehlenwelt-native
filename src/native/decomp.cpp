@@ -4247,107 +4247,6 @@ void FadeTo(Ctx &c) {
 void FadeToUnitInit(Ctx &c) {
 }
 
-// procedure QuickSave   (6:0016), derived by tools/decomp.py
-void QuickSave(Ctx &c) {
-	constexpr int SEG = 6;
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es;
-	uint16_t bp; // frame in guest memory
-	uint32_t res; // result of a call (dx:ax)
-	bp = c.frame(0x50E).off;
-	c.callFar(25, 0x0DCF, Args().p(P(c.m.segSel[SEG], 2)).p(c.ss(bp - 0x100)).w(0xFF)); // SYS_StrStore
-	c.callFar(25, 0x0ACA, Args().p(c.ss(bp - 0x50E)).p(c.ss(bp - 0x100))); // SYS_Assign
-	ax = (uint16_t)c.cpu.r[R_AX];
-	dx = (uint16_t)c.cpu.r[R_DX];
-	bx = (uint16_t)c.cpu.r[R_BX];
-	cx = (uint16_t)c.cpu.r[R_CX];
-	si = (uint16_t)c.cpu.r[R_SI];
-	di = (uint16_t)c.cpu.r[R_DI];
-	c.callRegs(25, 0x033E, true, r, Args().w(0x4D22)); // SYS_GetMem
-	c.ww(c.ss(bp), -0x10A, ax);
-	c.ww(c.ss(bp), -0x108, dx);
-	c.callFar(25, 0x0DCF, Args().p(P(c.m.segSel[SEG], 0xB)) /* "QUICK-SAVE" */.w(c.rw(c.ss(bp), -0x108)).w(c.rw(c.ss(bp), -0x10A)).w(0x82)); // SYS_StrStore
-	c.wb(P(c.rw(c.ss(bp), -0x108), c.rw(c.ss(bp), -0x10A)), 0x4C8B, c.g8(g_room));
-	c.wb(P(c.rw(c.ss(bp), -0x108), c.rw(c.ss(bp), -0x10A)), 0x490D, c.g8(g_inventoryScroll));
-	c.callFar(25, 0x0C88, Args().p(c.ds(g_hero)).w(c.rw(c.ss(bp), -0x108)).w(c.rw(c.ss(bp), -0x10A) + 0x490E).w(0x377)); // SYS_Move
-	bx = (uint16_t)c.cpu.r[R_BX];
-	c.wb(P(c.rw(c.ss(bp), -0x108), c.rw(c.ss(bp), -0x10A)), 0x4C89, c.g8(g_prevRoom));
-	c.ww(P(c.rw(c.ss(bp), -0x108), c.rw(c.ss(bp), -0x10A)), 0x4C85, c.g16(g_heroX));
-	c.ww(P(c.rw(c.ss(bp), -0x108), c.rw(c.ss(bp), -0x10A)), 0x4C87, c.g16(g_heroY));
-	c.wb(P(c.rw(c.ss(bp), -0x108), c.rw(c.ss(bp), -0x10A)), 0x4C8A, c.g8(g_overviewPos));
-	c.wb(P(c.rw(c.ss(bp), -0x108), c.rw(c.ss(bp), -0x10A)), 0x4CBE, c.g8(g_overviewFrom));
-	c.wb(P(c.rw(c.ss(bp), -0x108), c.rw(c.ss(bp), -0x10A)), 0x4CBF, c.g8(g_savedHeroLayer));
-	c.ww(c.ss(bp), -0x116, 0x23C2);
-	c.ww(c.ss(bp), -0x114, c.m.segSel[26]);
-	c.ww(c.ss(bp), -0x102, 0);
-	for (;;) {
-		c.wb(c.ss(bp), -0x105, c.g8(c.rw(c.ss(bp), -0x116) + c.rw(c.ss(bp), -0x102)));
-		c.wb(P(c.rw(c.ss(bp), -0x108), c.rw(c.ss(bp), -0x10A) + (uint16_t)(c.rw(c.ss(bp), -0x102) + 1)), 0x4550, c.rb(c.ss(bp), -0x105));
-		if (c.rw(c.ss(bp), -0x102) == 0x3BB) break;
-		c.ww(c.ss(bp), -0x102, c.rw(c.ss(bp), -0x102) + 1);
-	}
-	c.ww(c.ss(bp), -0x102, 0);
-	for (;;) {
-		c.wb(P(c.rw(c.ss(bp), -0x108), c.rw(c.ss(bp), -0x10A) + (uint16_t)((uint16_t)(c.rw(c.ss(bp), -0x102) << 1) + c.rw(c.ss(bp), -0x102))), 0x3CD, c.g8((uint16_t)((uint16_t)(c.rw(c.ss(bp), -0x102) << 1) + c.rw(c.ss(bp), -0x102)) + g_palette));
-		c.wb(P(c.rw(c.ss(bp), -0x108), c.rw(c.ss(bp), -0x10A) + (uint16_t)((uint16_t)(c.rw(c.ss(bp), -0x102) << 1) + c.rw(c.ss(bp), -0x102))), 0x3CE, c.g8((uint16_t)((uint16_t)(c.rw(c.ss(bp), -0x102) << 1) + c.rw(c.ss(bp), -0x102)) + g_palette + 1));
-		c.wb(P(c.rw(c.ss(bp), -0x108), c.rw(c.ss(bp), -0x10A) + (uint16_t)((uint16_t)(c.rw(c.ss(bp), -0x102) << 1) + c.rw(c.ss(bp), -0x102))), 0x3CF, c.g8((uint16_t)((uint16_t)(c.rw(c.ss(bp), -0x102) << 1) + c.rw(c.ss(bp), -0x102)) + g_palette + 2));
-		if (c.rw(c.ss(bp), -0x102) == 0xFF) break;
-		c.ww(c.ss(bp), -0x102, c.rw(c.ss(bp), -0x102) + 1);
-	}
-	c.ww(c.ss(bp), -0x102, 1);
-	for (;;) {
-		c.wb(P(c.rw(c.ss(bp), -0x108), c.rw(c.ss(bp), -0x10A) + c.rw(c.ss(bp), -0x102)), 0x4C8B, c.g8(c.rw(c.ss(bp), -0x102) + g_invItems));
-		if (c.rw(c.ss(bp), -0x102) == 0x32) break;
-		c.ww(c.ss(bp), -0x102, c.rw(c.ss(bp), -0x102) + 1);
-	}
-	c.ww(c.ss(bp), -0x102, 1);
-	for (;;) {
-		ax = c.rw(c.ss(bp), -0x102);
-		dx = 0;
-		c.callRegs(25, 0x154E, true, r); // SYS_LongToReal
-		cx = 0x84;
-		si = 0;
-		di = 0x1000;
-		c.callRegs(25, 0x1540, true, r); // SYS_RealDiv
-		es = c.rw(c.ss(bp), -0x108);
-		di = c.rw(c.ss(bp), -0x10A) + (uint16_t)((uint16_t)((uint16_t)(c.rw(c.ss(bp), -0x102) << 1) << 1) + (uint16_t)(c.rw(c.ss(bp), -0x102) << 1));
-		bx = bx;
-		c.ww(P(es, di), 0x181, ax);
-		c.ww(P(es, di), 0x183, bx);
-		c.ww(P(es, di), 0x185, dx);
-		if (c.rw(c.ss(bp), -0x102) == 0x61) break;
-		c.ww(c.ss(bp), -0x102, c.rw(c.ss(bp), -0x102) + 1);
-	}
-	c.ww(c.ss(bp), -0x102, 1);
-	for (;;) {
-		c.ww(P(c.rw(c.ss(bp), -0x108), c.rw(c.ss(bp), -0x10A) + (uint16_t)(c.rw(c.ss(bp), -0x102) << 1)), 0x81, 0x4C);
-		if (c.rw(c.ss(bp), -0x102) == 0x82) break;
-		c.ww(c.ss(bp), -0x102, c.rw(c.ss(bp), -0x102) + 1);
-	}
-	res = c.callFar(9, 0x3E99, Args().w(c.g8(0x1A)).w(0).w(0x3E80)); // MemAlloc
-	ax = (uint16_t)res;
-	dx = (uint16_t)(res >> 16);
-	c.ww(c.ss(bp), -0x47E, ax);
-	c.ww(c.ss(bp), -0x47C, dx);
-	c.callFar(22, 0x2DA5, Args().p(c.ss(bp - 0x48E))); // MakeSaveThumbnail
-	dx = c.rw(c.ss(bp), -0x47C);
-	c.ww(c.ss(bp), -0x10E, c.rw(c.ss(bp), -0x47E));
-	c.ww(c.ss(bp), -0x10C, dx);
-	dx = c.rw(c.ss(bp), -0x108);
-	c.ww(c.ss(bp), -0x112, c.rw(c.ss(bp), -0x10A) + 0x6CD);
-	c.ww(c.ss(bp), -0x110, dx);
-	c.callFar(9, 0x3F19, Args().w(c.rw(c.ss(bp), -0x10C)).w(c.rw(c.ss(bp), -0x10E)).w(c.rw(c.ss(bp), -0x110)).w(c.rw(c.ss(bp), -0x112)).w(0x3E80)); // MemMove
-	c.callFar(9, 0x3EF6, Args().w(c.rw(c.ss(bp), -0x47C)).w(c.rw(c.ss(bp), -0x47E))); // MemFree
-	bx = (uint16_t)c.cpu.r[R_BX];
-	si = (uint16_t)c.cpu.r[R_SI];
-	di = bp - 0x50E;
-	c.callRegs(25, 0x0B0E, true, r, Args().p(c.ss(di)).w(0x4D22)); // SYS_Rewrite
-	c.callFar(25, 0x0BC1, Args().p(c.ss(bp - 0x50E)).w(c.rw(c.ss(bp), -0x108)).w(c.rw(c.ss(bp), -0x10A))); // SYS_WriteRec
-	c.callFar(25, 0x0B86, Args().p(c.ss(bp - 0x50E))); // SYS_Close
-	ax = (uint16_t)c.callFar(25, 0x0358, Args().w(c.rw(c.ss(bp), -0x108)).w(c.rw(c.ss(bp), -0x10A)).w(0x4D22)); // SYS_FreeMem
-	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
-}
-
 // procedure WriteConfig   (6:0874), derived by tools/decomp.py
 void WriteConfig(Ctx &c) {
 	constexpr int SEG = 6;
@@ -16687,7 +16586,6 @@ Register decompiled({
 	{"SetBlackPalette", 5, 0x36FB, 0, FAR, SetBlackPalette},
 	{"FadeTo", 5, 0x393E, 10, FAR, FadeTo},
 	{"FadeToUnitInit", 5, 0x3A3E, 0, FAR, FadeToUnitInit},
-	{"QuickSave", 6, 0x0016, 0, FAR, QuickSave},
 	{"WriteConfig", 6, 0x0874, 2, NEAR, WriteConfig},
 	{"GameMenu", 6, 0x3D29, 0, FAR, GameMenu},
 	{"GameMenuUnitInit", 6, 0x4FA4, 0, FAR, GameMenuUnitInit},
