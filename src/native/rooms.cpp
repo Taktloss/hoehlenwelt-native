@@ -11504,6 +11504,54 @@ void Room03Enter(Ctx &c) {
 	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects + 6 * obj::SIZE)).w(0x2)); // SpriteSetFree
 }
 
+// procedure Room05Enter   (2:0372)
+// The cave overview: OverviewStep until the hero leaves it (or a saved
+// game in another room is loaded, or quit); then the room's resources and
+// cursors 2..5 freed and the hero's normal sprites (file 7, 40 sets into
+// object 0) loaded again.
+void Room05Enter(Ctx &c) {
+	static const struct {
+		uint32_t offset;
+		uint16_t first;
+	} heroSprites[] = {
+	    {545074, 0}, {547694, 4}, {550390, 8}, {553036, 0xC}, {555767, 0x10}, {556419, 0x11}, {559295, 0x15},
+	    {562124, 0x19}, {564908, 0x1D}, {567721, 0x21}, {568499, 0x22}, {571309, 0x26}, {574194, 0x2A}, {577097,
+	    0x2E}, {579923, 0x32}, {580711, 0x33}, {583587, 0x37}, {586416, 0x3B}, {589200, 0x3F}, {592013, 0x43},
+	    {592791, 0x44}, {595411, 0x48}, {598107, 0x4C}, {600753, 0x50}, {603484, 0x54}, {604136, 0x55}, {606881,
+	    0x59}, {609491, 0x5D}, {612165, 0x61}, {614872, 0x65}, {615628, 0x66}, {618474, 0x6A}, {621412, 0x6E},
+	    {624319, 0x72}, {627166, 0x76}, {627954, 0x77}, {630699, 0x7B}, {633309, 0x7F}, {635983, 0xFF83},
+	    {638690, 0xFF87}
+	};
+	Regs r = c.entryRegs();
+	c.callRegs(22, 0x0C11, true, r); // DefineGlobalHotspots
+	c.callFar(3, 0x0015);            // OverviewInit
+	r.dx = (uint16_t)c.cpu.r[R_DX];
+	r.bx = (uint16_t)c.cpu.r[R_BX];
+	r.cx = (uint16_t)c.cpu.r[R_CX];
+	r.si = (uint16_t)c.cpu.r[R_SI];
+	c.s8(g_overviewExit, 0);
+	do
+		c.callRegs(3, 0x56DB, true, r); // OverviewStep
+	while (!(c.g8(g_justLoaded) && c.g8(g_room) != room::R05_CAVE_OVERVIEW) && !c.g8(g_overviewExit) && !c.g8(g_quit));
+	c.callFar(22, 0x17C2);                                     // FreeRoom
+	c.callFar(23, 0x2BE7, Args().w(1));                        // SampleFree
+	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects)).w(0xFF88)); // SpriteSetFree
+	c.callFar(22, 0x7546, Args().w(0).w(1));                   // ScrollInventory
+	for (int k = 2; k <= 5; k++)
+		c.callFar(9, 0x3EF6, Args().d(c.g32((uint16_t)(g_cursorSprite + (k - 1) * 4)))); // MemFree
+	for (auto &s : heroSprites)
+		spriteSetLoad(c, c.ds(g_objects), resource(7, s.offset), s.first);
+	uint16_t w = c.g16(g_objects + obj::WIDTH);
+	c.s16(g_heroWidth, w);
+	c.s8(g_hero + obj::HEIGHT, c.g8(g_objects + obj::HEIGHT));
+	c.s8(g_hero + obj::MASKED, 1);
+	c.s8(g_hero + obj::MODE, 0xFF);
+	c.s8(g_heroNumFrames, c.g8(g_objects + obj::NUM_FRAMES));
+	c.s8(g_hero + obj::LAYER, 3);
+	c.cpu.set16(R_AX, (uint16_t)((w & 0xFF00) | c.g8(g_objects + obj::NUM_FRAMES)));
+	c.cpu.loadSeg(S_ES, r.es);
+}
+
 // procedure Room04Enter   (2:0309), derived by tools/derive_setup.py
 void Room04Enter(Ctx &c) {
 	c.s8(g_numWaypoints, 6);
@@ -13422,6 +13470,7 @@ Register reg({
 	{"Room02Enter", 2, 0x00F0, 0, FAR, Room02Enter},
 	{"Room03Enter", 2, 0x01AF, 0, FAR, Room03Enter},
 	{"Room04Enter", 2, 0x0309, 0, FAR, Room04Enter},
+	{"Room05Enter", 2, 0x0372, 0, FAR, Room05Enter},
 	{"Room06Enter", 2, 0x06E0, 0, FAR, Room06Enter},
 	{"Room07Enter", 2, 0x0765, 0, FAR, Room07Enter},
 	{"Room08Enter", 2, 0x081F, 0, FAR, Room08Enter},

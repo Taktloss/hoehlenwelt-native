@@ -706,85 +706,6 @@ void Room2FActionUnitInit(Ctx &c) {
 void Room0AaActionUnitInit(Ctx &c) {
 }
 
-// procedure Room05Enter   (2:0372), derived by tools/decomp.py
-void Room05Enter(Ctx &c) {
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &es = r.es;
-	uint8_t l1 = 0;
-	c.callRegs(22, 0x0C11, true, r); // DefineGlobalHotspots
-	c.callFar(3, 0x0015); // OverviewInit
-	dx = (uint16_t)c.cpu.r[R_DX];
-	bx = (uint16_t)c.cpu.r[R_BX];
-	cx = (uint16_t)c.cpu.r[R_CX];
-	si = (uint16_t)c.cpu.r[R_SI];
-	c.s8(g_overviewExit, 0);
-	for (;;) {
-		c.callRegs(3, 0x56DB, true, r); // OverviewStep
-		if (c.g8(g_justLoaded) && c.g8(g_room) != room::R05_CAVE_OVERVIEW) break;
-		if (c.g8(g_overviewExit) || c.g8(g_quit)) break;
-	}
-	c.callFar(22, 0x17C2); // FreeRoom
-	c.callFar(23, 0x2BE7, Args().w(1)); // SampleFree
-	c.callFar(24, 0x3D65, Args().p(c.ds(g_objects)).w(0xFF88)); // SpriteSetFree
-	c.callFar(22, 0x7546, Args().w(0).w(1)); // ScrollInventory
-	l1 = 2;
-	for (;;) {
-		c.callFar(9, 0x3EF6, Args().w(c.g16((uint16_t)(l1 << 2) + g_cursorSprite - 2)).w(c.g16((uint16_t)(l1 << 2) + g_cursorSprite - 4))); // MemFree
-		if (l1 == 5) break;
-		l1++;
-	}
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 545074), 0);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 547694), 4);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 550390), 8);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 553036), 0xC);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 555767), 0x10);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 556419), 0x11);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 559295), 0x15);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 562124), 0x19);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 564908), 0x1D);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 567721), 0x21);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 568499), 0x22);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 571309), 0x26);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 574194), 0x2A);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 577097), 0x2E);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 579923), 0x32);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 580711), 0x33);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 583587), 0x37);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 586416), 0x3B);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 589200), 0x3F);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 592013), 0x43);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 592791), 0x44);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 595411), 0x48);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 598107), 0x4C);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 600753), 0x50);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 603484), 0x54);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 604136), 0x55);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 606881), 0x59);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 609491), 0x5D);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 612165), 0x61);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 614872), 0x65);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 615628), 0x66);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 618474), 0x6A);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 621412), 0x6E);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 624319), 0x72);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 627166), 0x76);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 627954), 0x77);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 630699), 0x7B);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 633309), 0x7F);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 635983), 0xFF83);
-	spriteSetLoad(c, c.ds(g_objects), resource(7, 638690), 0xFF87);
-	ax = c.g16(g_objects + obj::WIDTH);
-	c.s16(g_heroWidth, ax);
-	ax = (ax & 0xFF00) | c.g8(g_objects + obj::HEIGHT);
-	c.s8(g_hero + obj::HEIGHT, ax & 0xFF);
-	c.s8(g_hero + obj::MASKED, 1);
-	c.s8(g_hero + obj::MODE, 0xFF);
-	ax = (ax & 0xFF00) | c.g8(g_objects + obj::NUM_FRAMES);
-	c.s8(g_heroNumFrames, ax & 0xFF);
-	c.s8(g_hero + obj::LAYER, 3);
-	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
-}
-
 // procedure RunCurrentRoomUnitInit   (2:34AD), derived by tools/decomp.py
 void RunCurrentRoomUnitInit(Ctx &c) {
 }
@@ -6383,16 +6304,6 @@ void SeqAfterHide(Ctx &c) {
 	c.s8(g_seqAfterObj1, c.argB(6));
 }
 
-// procedure InventoryAdd   (22:081C), derived by tools/decomp.py
-void InventoryAdd(Ctx &c) {
-	uint8_t l1 = 0;
-	l1 = 1;
-	while (c.g8(l1 + g_invItems) != 1) {
-		l1++;
-	}
-	c.s8(l1 + g_invItems, c.argB(6));
-}
-
 // procedure ShrinkCopy4   (22:2D91), derived by tools/decomp.py --any-ds
 void ShrinkCopy4(Ctx &c) {
 	uint16_t si = (uint16_t)c.entryR[R_SI];
@@ -7174,14 +7085,6 @@ void PlaceSayText(Ctx &c) {
 		c.s16(g_sayTime, ax);
 	}
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_CX, cx); c.cpu.loadSeg(S_ES, es);
-}
-
-// procedure SetHeroExitWalk   (22:7399), derived by tools/decomp.py
-void SetHeroExitWalk(Ctx &c) {
-	c.s16(g_walkTargetX, c.argW(10));
-	c.s16(g_walkTargetY, c.argW(8));
-	c.s8(g_walkTargetDir, c.argB(6));
-	c.s8(g_exitWalkPending, 1);
 }
 
 // procedure ScrollInventoryNextSrcBand   (22:75E5), derived by tools/decomp.py
@@ -8293,48 +8196,6 @@ L_9017:
 	}
 	c.s8(g_numSoundCues, 0);
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_CX, cx); c.cpu.loadSeg(S_ES, es);
-}
-
-// procedure InventoryRemoveColoredKeys   (22:9AD0), derived by tools/decomp.py
-void InventoryRemoveColoredKeys(Ctx &c) {
-	uint16_t es = c.cpu.s[S_ES].sel;
-	if (c.g8(g_flags + flag::HAS_KEY_WHITE)) {
-		c.callFar(22, 0x0849, Args().w(item::WHITE_KEY)); // InventoryRemove
-		c.callFar(22, 0x0508); // HotspotsEnable
-	}
-	if (c.g8(g_flags + flag::HAS_KEY_GREEN)) {
-		c.callFar(22, 0x0849, Args().w(item::GREEN_KEY)); // InventoryRemove
-		c.callFar(22, 0x0508); // HotspotsEnable
-	}
-	if (c.g8(g_flags + flag::HAS_KEY_RED)) {
-		c.callFar(22, 0x0849, Args().w(item::RED_KEY)); // InventoryRemove
-		c.callFar(22, 0x0508); // HotspotsEnable
-	}
-	if (c.g8(g_flags + flag::HAS_KEY_YELLOW)) {
-		c.callFar(22, 0x0849, Args().w(item::YELLOW_KEY)); // InventoryRemove
-		c.callFar(22, 0x0508); // HotspotsEnable
-	}
-	if (c.g8(g_flags + flag::HAS_KEY_BLACK)) {
-		c.callFar(22, 0x0849, Args().w(item::BLACK_KEY)); // InventoryRemove
-		c.callFar(22, 0x0508); // HotspotsEnable
-	}
-	if (c.g8(g_flags + flag::HAS_KEY_ORANGE)) {
-		c.callFar(22, 0x0849, Args().w(item::ORANGE_KEY)); // InventoryRemove
-		c.callFar(22, 0x0508); // HotspotsEnable
-	}
-	if (c.g8(g_flags + flag::HAS_KEY_BROWN)) {
-		c.callFar(22, 0x0849, Args().w(item::BROWN_KEY)); // InventoryRemove
-		c.callFar(22, 0x0508); // HotspotsEnable
-	}
-	if (c.g8(g_flags + flag::HAS_KEY_BLUE)) {
-		c.callFar(22, 0x0849, Args().w(item::BLUE_KEY)); // InventoryRemove
-		c.callFar(22, 0x0508); // HotspotsEnable
-	}
-	if (c.g8(g_flags + flag::HAS_KEY_GREY)) {
-		c.callFar(22, 0x0849, Args().w(item::GREY_KEY)); // InventoryRemove
-		c.callFar(22, 0x0508); // HotspotsEnable
-	}
-	c.cpu.loadSeg(S_ES, es);
 }
 
 // procedure LoadMainHeroSprites   (22:9B80), derived by tools/decomp.py
@@ -14697,7 +14558,6 @@ Register decompiled({
 	{"Room2EActionUnitInit", 1, 0x3DE7, 0, FAR, Room2EActionUnitInit},
 	{"Room2FActionUnitInit", 1, 0x3FF0, 0, FAR, Room2FActionUnitInit},
 	{"Room0AaActionUnitInit", 1, 0x3FFA, 0, FAR, Room0AaActionUnitInit},
-	{"Room05Enter", 2, 0x0372, 0, FAR, Room05Enter},
 	{"RunCurrentRoomUnitInit", 2, 0x34AD, 0, FAR, RunCurrentRoomUnitInit},
 	{"DispatchRoomActionUnitInit", 2, 0x380E, 0, FAR, DispatchRoomActionUnitInit},
 	{"LoadRoomUnitInit", 2, 0x3F0C, 0, FAR, LoadRoomUnitInit},
@@ -14845,7 +14705,6 @@ Register decompiled({
 	{"Intro", 21, 0x3FBD, 0, FAR, Intro},
 	{"IntroUnitInit", 21, 0x597E, 0, FAR, IntroUnitInit},
 	{"SeqAfterHide", 22, 0x02CA, 2, FAR, SeqAfterHide},
-	{"InventoryAdd", 22, 0x081C, 2, FAR, InventoryAdd},
 	{"ShrinkCopy4", 22, 0x2D91, 0, NEAR, ShrinkCopy4},
 	{"InventoryDraw", 22, 0x2E07, 2, FAR, InventoryDraw},
 	{"InventoryDrawNextBackBandSrc", 22, 0x2F14, 0, NEAR, InventoryDrawNextBackBandSrc},
@@ -14859,13 +14718,11 @@ Register decompiled({
 	{"SetItemCursorNextSrcBand", 22, 0x3CAA, 0, NEAR, SetItemCursorNextSrcBand},
 	{"CursorVesaNextBank", 22, 0x3DFD, 0, NEAR, CursorVesaNextBank},
 	{"PlaceSayText", 22, 0x54BE, 12, FAR, PlaceSayText},
-	{"SetHeroExitWalk", 22, 0x7399, 6, FAR, SetHeroExitWalk},
 	{"ScrollInventoryNextSrcBand", 22, 0x75E5, 0, NEAR, ScrollInventoryNextSrcBand},
 	{"ScrollInventoryNextBank", 22, 0x7733, 0, NEAR, ScrollInventoryNextBank},
 	{"HeroUseAnimLoadSprites", 22, 0x7A51, 12, FAR, HeroUseAnimLoadSprites},
 	{"SequenceShowSubtitle", 22, 0x7FDE, 0, FAR, SequenceShowSubtitle},
 	{"RunSequence", 22, 0x8174, 0, FAR, RunSequence},
-	{"InventoryRemoveColoredKeys", 22, 0x9AD0, 0, FAR, InventoryRemoveColoredKeys},
 	{"LoadMainHeroSprites", 22, 0x9B80, 2, FAR, LoadMainHeroSprites},
 	{"LoadMainHeroSpritesUnitInit", 22, 0xA133, 0, FAR, LoadMainHeroSpritesUnitInit},
 	{"MpuReset", 23, 0x0002, 0, NEAR | RET_AL, MpuReset},
