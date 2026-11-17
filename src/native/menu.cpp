@@ -5,7 +5,9 @@
 
 #include "game.h"
 #include "globals.h"
+#include "flags.h"
 #include "native.h"
+#include "rooms.h"
 
 namespace native {
 namespace {
@@ -395,11 +397,11 @@ void MenuHandleSliders(Ctx &c) {
 	}
 }
 
-// Opens save file n ("save." + n with three digits, built with the RTL in
-// the caller's string locals) with Reset; returns IOResult.
-uint16_t openSaveFile(Ctx &c, Regs &r, Ptr file, uint16_t n, Ptr prefix, Ptr name, Ptr number, Ptr tmp) {
-	c.callFar(25, 0x0DCF, Args().p(prefix).p(name).w(0xFF));       // SYS_StrStore "save."
-	c.callFar(25, 0x1B6C, Args().w(0).w(n).w(3).p(number).w(0xFF)); // SYS_StrLong
+// Assigns save file n: "save." + n with three digits, built with the RTL in
+// the caller's string locals.
+void assignSaveFile(Ctx &c, Ptr file, int32_t n, Ptr prefix, Ptr name, Ptr number, Ptr tmp) {
+	c.callFar(25, 0x0DCF, Args().p(prefix).p(name).w(0xFF));            // SYS_StrStore "save."
+	c.callFar(25, 0x1B6C, Args().d((uint32_t)n).w(3).p(number).w(0xFF)); // SYS_StrLong
 	for (int k = 1; k <= 2; k++)
 		if (c.rb(number, k) == ' ')
 			c.wb(number, k, '0');
@@ -407,6 +409,11 @@ uint16_t openSaveFile(Ctx &c, Regs &r, Ptr file, uint16_t n, Ptr prefix, Ptr nam
 	c.callFar(25, 0x0E34, Args().p(tmp).p(number));       // SYS_StrConcat
 	c.callFar(25, 0x0DCF, Args().p(tmp).p(name).w(0xFF)); // SYS_StrStore
 	c.callFar(25, 0x0ACA, Args().p(file).p(name));        // SYS_Assign
+}
+
+// the same and Reset; returns IOResult
+uint16_t openSaveFile(Ctx &c, Regs &r, Ptr file, uint16_t n, Ptr prefix, Ptr name, Ptr number, Ptr tmp) {
+	assignSaveFile(c, file, n, prefix, name, number, tmp);
 	r.bx = (uint16_t)c.cpu.r[R_BX];
 	r.si = (uint16_t)c.cpu.r[R_SI];
 	r.di = file.off;
@@ -578,12 +585,149 @@ void SaveSlotList(Ctx &c) {
 	c.cpu.loadSeg(S_ES, c.g16(g_window + 2));
 }
 
+// A save record (0x4D22 bytes, in the buffer at GameMenu's [-0x7FD4]):
+//   +0x000 name (String[130])        +0x083 its character widths (word[130])
+//   +0x187 97 random Real48 values   +0x3CD palette     +0x6CD preview
+//   +0x4551 flags (956 bytes)        +0x490D inventory scroll
+//   +0x490E hero object              +0x4C85, +0x4C87 hero x, y
+//   +0x4C89 previous room            +0x4C8A, +0x4CBE overview position/from
+//   +0x4C8B room                     +0x4C8C inventory items (50)
+//   +0x4CBF hero layer saved by the overview
+namespace rec {
+constexpr uint16_t WIDTHS = 0x81, NOISE = 0x181, PALETTE = 0x3CD, PREVIEW = 0x6CD, FLAGS = 0x4551;
+constexpr uint16_t INV_SCROLL = 0x490D, HERO = 0x490E, HERO_X = 0x4C85, HERO_Y = 0x4C87, PREV_ROOM = 0x4C89;
+constexpr uint16_t OVERVIEW_POS = 0x4C8A, ROOM = 0x4C8B, ITEMS = 0x4C8B, OVERVIEW_FROM = 0x4CBE, HERO_LAYER = 0x4CBF;
+} // namespace rec
+
+// The selected save (first shown + 2) assigned; a new one past the last
+// counts (GameMenu's word [+0x6BBA]).
+void assignSelectedSave(Ctx &c, uint16_t menuBp, uint16_t bp, Ptr prefix) {
+	auto at = [&](uint16_t off) { return c.ss((uint16_t)(menuBp + off)); };
+	int32_t n = (int16_t)(c.rw(at(LIST_FIRST)) + 2);
+	if (n > (int32_t)c.rw(at(MENU_SAVE_COUNT)))
+		c.ww(at(MENU_SAVE_COUNT), 0, (uint16_t)(c.rw(at(MENU_SAVE_COUNT)) + 1));
+	assignSaveFile(c, at(MENU_SAVE_FILE), n, prefix, c.ss((uint16_t)(bp - 0x100)), c.ss((uint16_t)(bp - 0x200)),
+	               c.ss((uint16_t)(bp - 0x312)));
+}
+
+// procedure SaveGame   (6:26A5), nested
+// Writes the selected save: name and widths, room, hero, flags, inventory,
+// the current game's palette and preview, and random filler.
+void SaveGame(Ctx &c) {
+	Regs r = c.entryRegs();
+	uint16_t menuBp = c.argW(4), bp = c.frame(0x312).off;
+	auto at = [&](uint16_t off) { return c.ss((uint16_t)(menuBp + off)); };
+	assignSelectedSave(c, menuBp, bp, P(c.m.segSel[6], 0x269F));
+	Ptr file = at(MENU_SAVE_FILE);
+	r.bx = (uint16_t)c.cpu.r[R_BX];
+	r.si = (uint16_t)c.cpu.r[R_SI];
+	r.di = file.off;
+	c.callRegs(25, 0x0B0E, true, r, Args().p(file).w(SAVE_RECORD_SIZE)); // SYS_Rewrite
+	c.callFar(25, 0x0591);                                                // SYS_IOCheck
+	Ptr buf{c.rw(at((uint16_t)-0x7FD4)), c.rw(at((uint16_t)-0x7FD2))};
+	c.callFar(25, 0x0DCF, Args().p(at(NAME)).p(buf).w(0x82)); // SYS_StrStore
+	c.wb(buf, rec::ROOM, c.g8(g_room));
+	c.wb(buf, rec::INV_SCROLL, c.g8(g_inventoryScroll));
+	c.wb(buf, rec::PREV_ROOM, c.g8(g_prevRoom));
+	c.callFar(25, 0x0C88, Args().p(c.ds(g_hero)).p(Ptr{(uint16_t)(buf.off + rec::HERO), buf.sel}).w(obj::SIZE)); // SYS_Move
+	c.ww(buf, rec::HERO_X, c.g16(g_heroX));
+	c.ww(buf, rec::HERO_Y, c.g16(g_heroY));
+	c.wb(buf, rec::OVERVIEW_POS, c.g8(g_overviewPos));
+	c.wb(buf, rec::OVERVIEW_FROM, c.g8(g_overviewFrom));
+	c.wb(buf, rec::HERO_LAYER, c.g8(g_savedHeroLayer));
+	for (uint16_t i = 0; i <= 0x3BB; i++)
+		c.wb(buf, (uint16_t)(rec::FLAGS + i), c.g8((uint16_t)(g_flags + i)));
+	for (uint16_t i = 0; i < 768; i++)
+		c.wb(buf, (uint16_t)(rec::PALETTE + i), c.rb(at((uint16_t)(-0x7E2E + i))));
+	for (uint16_t i = 1; i <= 50; i++)
+		c.wb(buf, (uint16_t)(rec::ITEMS + i), c.g8((uint16_t)(g_invItems + i)));
+	for (uint16_t i = 1; i <= 0x61; i++) { // Random(443) * k - c as Real48: noise
+		c.callFar(25, 0x19E7, Args().w(0x1BB)); // SYS_Random
+		r.ax = (uint16_t)c.cpu.r[R_AX];
+		r.bx = (uint16_t)c.cpu.r[R_BX];
+		r.dx = 0;
+		c.callRegs(25, 0x154E, true, r); // SYS_LongToReal
+		r.cx = 0x5283;
+		r.si = 0x1EB8;
+		r.di = 0x2B85;
+		c.callRegs(25, 0x153A, true, r); // SYS_RealMul
+		r.cx = 0x86;
+		r.si = 0;
+		r.di = 0x7000;
+		c.callRegs(25, 0x152E, true, r); // SYS_RealSub
+		uint16_t o = (uint16_t)(rec::NOISE + i * 6);
+		c.ww(buf, o, r.ax);
+		c.ww(buf, (uint16_t)(o + 2), r.bx);
+		c.ww(buf, (uint16_t)(o + 4), r.dx);
+	}
+	for (int i = 1; i <= 0x82; i++)
+		c.ww(buf, (uint16_t)(rec::WIDTHS + 2 * i), c.rw(at((uint16_t)(NAME_WIDTHS + 2 * i))));
+	Ptr current{c.rw(at((uint16_t)-0xDD2)), c.rw(at((uint16_t)-0xDD0))};
+	c.callFar(9, 0x3F19, Args().p(current).p(Ptr{(uint16_t)(buf.off + rec::PREVIEW), buf.sel}).w(0x3E80)); // MemMove
+	c.callFar(25, 0x0BC1, Args().p(file).p(buf)); // SYS_WriteRec
+	c.callFar(25, 0x0591);                        // SYS_IOCheck
+	c.callFar(25, 0x0B86, Args().p(file));        // SYS_Close
+	c.cpu.set16(R_AX, (uint16_t)c.callFar(25, 0x0591)); // SYS_IOCheck
+	c.cpu.loadSeg(S_ES, buf.sel);
+}
+
+// procedure LoadGame   (6:2A5C), nested
+// Reads the selected save back (the hero only outside the overview, placed
+// facing his direction); sets GameMenu's [-0x7561] when the breathing mask
+// changed, [-0x7562], g_leaveRoom and g_justLoaded.
+void LoadGame(Ctx &c) {
+	Regs r = c.entryRegs();
+	uint16_t menuBp = c.argW(4), bp = c.frame(0x312).off;
+	auto at = [&](uint16_t off) { return c.ss((uint16_t)(menuBp + off)); };
+	assignSelectedSave(c, menuBp, bp, P(c.m.segSel[6], 0x2A56));
+	Ptr file = at(MENU_SAVE_FILE);
+	r.bx = (uint16_t)c.cpu.r[R_BX];
+	r.si = (uint16_t)c.cpu.r[R_SI];
+	r.di = file.off;
+	c.callRegs(25, 0x0B05, true, r, Args().p(file).w(SAVE_RECORD_SIZE)); // SYS_Reset
+	c.callFar(25, 0x0591);                                               // SYS_IOCheck
+	Ptr buf{c.rw(at((uint16_t)-0x7FD4)), c.rw(at((uint16_t)-0x7FD2))};
+	c.callFar(25, 0x0BBA, Args().p(file).p(buf)); // SYS_ReadRec
+	c.callFar(25, 0x0591);                        // SYS_IOCheck
+	c.callFar(25, 0x0DCF, Args().p(buf).p(at(NAME)).w(0x82)); // SYS_StrStore
+	c.s8(g_room, c.rb(buf, rec::ROOM));
+	c.s8(g_inventoryScroll, c.rb(buf, rec::INV_SCROLL));
+	c.s8(g_prevRoom, c.rb(buf, rec::PREV_ROOM));
+	c.s8(g_overviewPos, c.rb(buf, rec::OVERVIEW_POS));
+	c.s8(g_overviewFrom, c.rb(buf, rec::OVERVIEW_FROM));
+	c.wb(at((uint16_t)-0x7EC7), 0, c.rb(buf, rec::HERO_LAYER));
+	if (c.g8(g_room) != room::R05_CAVE_OVERVIEW) {
+		c.callFar(25, 0x0C88, Args().p(Ptr{(uint16_t)(buf.off + rec::HERO), buf.sel}).p(c.ds(g_hero)).w(obj::SIZE)); // SYS_Move
+		c.s16(g_heroX, c.rw(buf, rec::HERO_X));
+		c.s16(g_heroY, c.rw(buf, rec::HERO_Y));
+		c.s8(g_heroFrame, (uint8_t)(c.g8(g_heroDir) + 0x11));
+		c.callFar(24, 0x3DAB, Args().p(c.ds(g_hero)).w(c.rw(buf, rec::HERO_X)).w(c.rw(buf, rec::HERO_Y))); // ObjectSetPos
+	}
+	uint8_t mask = c.g8(g_flags + flag::WEARING_BREATHING_MASK);
+	for (uint16_t i = 0; i <= 0x3BB; i++)
+		c.s8((uint16_t)(g_flags + i), c.rb(buf, (uint16_t)(rec::FLAGS + i)));
+	for (uint16_t i = 1; i <= 50; i++)
+		c.s8((uint16_t)(g_invItems + i), c.rb(buf, (uint16_t)(rec::ITEMS + i)));
+	c.callFar(25, 0x0B86, Args().p(file)); // SYS_Close
+	uint16_t ax = (uint16_t)c.callFar(25, 0x0591); // SYS_IOCheck
+	ax = (uint16_t)((ax & 0xFF00) | c.g8(g_flags + flag::WEARING_BREATHING_MASK));
+	if ((uint8_t)ax != mask)
+		c.wb(at((uint16_t)-0x7561), 0, 1);
+	c.s8(g_leaveRoom, 1);
+	c.wb(at((uint16_t)-0x7562), 0, 1);
+	c.s8(g_justLoaded, 1);
+	c.cpu.set16(R_AX, ax);
+	c.cpu.loadSeg(S_ES, r.es);
+}
+
 Register reg({
 	{"MenuCountSaveFiles", 6, 0x3B95, 2, NEAR, MenuCountSaveFiles},
 	{"MenuNextSrcBand", 6, 0x02E8, 0, NEAR, MenuNextSrcBand},
 	{"MenuRedrawButton", 6, 0x0320, 6, NEAR, MenuRedrawButton},
 	{"MenuText", 6, 0x0FD0, 18, NEAR, MenuText},
 	{"SaveSlotList", 6, 0x1B42, 2, NEAR, SaveSlotList},
+	{"SaveGame", 6, 0x26A5, 2, NEAR, SaveGame},
+	{"LoadGame", 6, 0x2A5C, 2, NEAR, LoadGame},
 	{"SaveNameHandleKey", 6, 0x1378, 4, NEAR, SaveNameHandleKey},
 	{"SaveMenuClearSlotArea", 6, 0x0519, 2, NEAR, SaveMenuClearSlotArea},
 	{"SaveMenuClearPreview", 6, 0x05CE, 2, NEAR, SaveMenuClearPreview},
