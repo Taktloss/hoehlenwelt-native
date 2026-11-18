@@ -4,6 +4,7 @@
 #include "flags.h"
 #include "game.h"
 #include "globals.h"
+#include "items.h"
 #include "rooms.h"
 #include "native.h"
 
@@ -1266,7 +1267,122 @@ void dialogRun(Ctx &c, const DialogLayout &l) {
 void DialogRun(Ctx &c) { dialogRun(c, HW003); }
 void DialogRun010(Ctx &c) { dialogRun(c, HW010); }
 
+// ------------------------------------------------------------------ items
+
+// SetItemCursor(item; show)   (22:3BFC): an item as the mouse cursor (0:
+// the normal cursor)
+void setItemCursor(Ctx &c, uint8_t item) { c.callFar(22, 0x3BFC, Args().w(item).w(1)); }
+
+// the cursor while the NPC asks for an item
+constexpr uint8_t ASK_CURSOR = 0x44;
+
+// the end of a frame of the item loops: objects animated and drawn, then
+// the next frame awaited
+void itemLoopFrame(Ctx &c) {
+	c.callFar(22, 0x33DA); // AnimateObjects
+	c.callFar(24, 0x384E); // RenderFrame
+	c.s16(g_frameCounter, (uint16_t)(c.g16(g_frameCounter) + 1));
+	c.callFar(22, 0x339D); // EndFrame
+	frameWait(c);
+}
+
+// the NPC stands still (frame 1) while nobody speaks
+void npcStill(Ctx &c, uint8_t npc) {
+	if (c.g8(g_sayTextShown))
+		return;
+	Ptr o = gameObject(c, npc);
+	c.wb(o, obj::RUNNING, 0);
+	c.wb(o, obj::FRAME, 1);
+	c.wb(o, obj::CHANGED, 1);
+}
+
+// function DialogAskForItem(hotspot: Byte): Byte   (19:741C)
+// The NPC wants an item: the player picks one from the inventory bar
+// (DialogInventoryBarInput, which puts it in g_dlgChosenItem and as the
+// cursor) and clicks it on the hotspot (the NPC). Returns the item.
+void DialogAskForItem(Ctx &c) {
+	uint8_t hotspot = c.argB(6);
+	c.s8(g_dlgChosenItem, 0);
+	setItemCursor(c, ASK_CURSOR);
+	bool given = false;
+	while (!given) {
+		c.s8(g_dlgHotspot, (uint8_t)c.callFar(22, 0x0423, Args().w(c.g8(g_numHotspots) + 0x11))); // HotspotAtCursor
+		c.callFar(22, 0x932A, Args().p(c.ds(g_dlgHotspot))); // UpdateStatusLine
+		c.callFar(19, 0x0002, Args().w(1)); // DialogInventoryBarInput (choosing)
+		npcStill(c, c.g8(g_dialogNpcObj));
+		if (c.g8(g_mouseButton) == 1 && c.g8(g_dlgHotspot) == hotspot && c.g8(g_dlgChosenItem))
+			given = true;
+		itemLoopFrame(c);
+	}
+	if (c.g8(g_hotspotNameShown)) {
+		c.s8(g_hotspotNameShown, 0);
+		c.s8(g_freePending, 1);
+		c.s8(g_labelObj + obj::LAYER, 1);
+		c.s8(g_labelObj + obj::CHANGED, 1);
+	}
+	uint8_t item = c.g8(g_dlgChosenItem);
+	setItemCursor(c, 0);
+	c.retB(item);
+}
+
+// procedure DialogReceiveItem(item, npc: Byte; x, y; depth; sprites:
+// resource; hotspot: Byte)   (19:7503)
+// The NPC hands the player an item: it is the cursor until clicked on an
+// inventory slot (hotspots 2..0xD), then added (money only counted by its
+// flag; the cream pie comes as two) and the bar closed. With sprites, the
+// NPC's object first loses the item: its picture without it (frame 1 of
+// sprites at x, y) is drawn into the background, and the hotspot `hotspot`
+// (if any) is cleared. The NPC (an object, 0: none) stands still meanwhile.
+void DialogReceiveItem(Ctx &c) {
+	uint8_t item = c.argB(20), npc = c.argB(18);
+	uint16_t x = c.argW(16), y = c.argW(14);
+	uint8_t depth = c.argB(12);
+	uint32_t sprites = c.argD(8);
+	uint8_t hotspot = c.argB(6);
+
+	setItemCursor(c, item);
+	if (sprites) {
+		// a temporary object after the room's
+		c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) + 1));
+		Ptr o = gameObject(c, c.g8(g_numObjects));
+		spriteSetLoad(c, o, sprites, 0);
+		objectInit(c, o, {x, y}, 0, 1, depth, 1, 0, 0);
+		c.ww(o, 6, c.rw(o, 4));
+		c.callFar(24, 0x1A46, Args().p(o)); // DrawObjectToBackground
+		c.wb(o, obj::CHANGED, 1);
+		c.callFar(24, 0x384E); // RenderFrame
+		c.callFar(24, 0x3D65, Args().p(o).w(1)); // SpriteSetFree
+		c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) - 1));
+		if (hotspot)
+			defineHotspot(c, {}, P(c.m.segSel[19], 0x7502) /* "" */, hotspot, 1, {0, 0, 0, 0}, 0, {0, 0}, 0);
+	}
+	bool holding = true;
+	for (;;) {
+		c.s8(g_dlgHotspot, (uint8_t)c.callFar(22, 0x0423, Args().w(0x11))); // HotspotAtCursor
+		c.callFar(19, 0x0002, Args().w(0)); // DialogInventoryBarInput
+		if (npc)
+			npcStill(c, npc);
+		uint8_t h = c.g8(g_dlgHotspot);
+		if (c.g8(g_mouseButton) == 1 && h >= 2 && h <= 0xD && holding) {
+			if (item != item::MONEY)
+				c.callFar(22, 0x081C, Args().w(item)); // InventoryAdd
+			if (item == item::CREAM_PIE)
+				c.callFar(22, 0x081C, Args().w(item::CREAM_PIE_2)); // InventoryAdd
+			c.callFar(22, 0x0508); // HotspotsEnable
+			if (c.g8(g_barOpen))
+				c.callFar(22, 0x2E07, Args().w(1)); // InventoryDraw
+			setItemCursor(c, 0);
+			holding = false;
+		}
+		itemLoopFrame(c);
+		if (!holding && !c.g8(g_barOpen))
+			break;
+	}
+}
+
 Register reg({
+	{"DialogAskForItem", 19, 0x741C, 2, FAR | RET_AL, DialogAskForItem},
+	{"DialogReceiveItem", 19, 0x7503, 16, FAR, DialogReceiveItem},
 	{"DialogActorSetup", 19, 0x5D0C, 6, FAR, DialogActorSetup},
 	{"StartDialog", 19, 0x76DF, 14, FAR, StartDialog},
 	{"DialogChooseOption", 19, 0x9857, 10, NEAR | RET_AL, DialogChooseOption},
