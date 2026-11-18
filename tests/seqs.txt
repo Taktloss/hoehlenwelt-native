@@ -2,7 +2,10 @@
 # poked) the aggregate sequence in room 3 (hero sprites freed and reloaded,
 # hero walked there and placed); in the dragon cave (room 0x28, Susi fed)
 # the flakes with the glove: the hero shaded during the sequence, then the
-# dragon's own exit sequence (not shaded). Verifier and call counts only.
+# dragon's own exit sequence (not shaded). With little memory again, the
+# walk to the lake in room 0x35 (a sequence that reloads the hero sprites:
+# LoadMainHeroSprites); in room 0x24 climbing onto Susi (SeqAfterHide).
+# Verifier and call counts only.
 3000 key 1
 6000 key 1
 9000 key 1
@@ -25,4 +28,14 @@
 70000 shot ts4
 71000 action 0x63 0x12
 90000 shot ts5
-91000 quit
+91000 poke 26 0xFBF3 1
+91000 poke 26 0xFC0C 0x35
+91000 poke 26 0xFBD9 1
+99000 action 0x63 0x14
+120000 shot ts6
+121000 poke 26 0xFBF3 0
+121000 poke 26 0xFC0C 0x24
+121000 poke 26 0xFBD9 1
+129000 action 0x21 0x19
+150000 shot ts7
+151000 quit

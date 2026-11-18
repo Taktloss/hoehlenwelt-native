@@ -1086,7 +1086,41 @@ void SceneSpecial2(Ctx &c) {
 	c.cpu.loadSeg(S_ES, r.es);
 }
 
+// procedure SeqAfterHide(obj: Byte)   (22:02CA)
+// After the next sequence object obj is hidden.
+void SeqAfterHide(Ctx &c) {
+	c.s8(g_seqHideAfter, 1);
+	c.s8(g_seqAfterObj1, c.argB(6));
+}
+
+// procedure LoadMainHeroSprites(mask: Boolean)   (22:9B80)
+// The hero's walking sprites into g_heroSprites, from HW.002: 8 directions
+// of 17 frames (4 sets of 4, then 1), at frame dir * 17 + set * 4. With the
+// breathing mask on (flag WEARING_BREATHING_MASK) the second series, which
+// shares direction 7's first three sets with the first.
+// (The frame numbers go out as a ShortInt: 0x83 and 0x87 are pushed as
+// -125 and -121.)
+void LoadMainHeroSprites(Ctx &c) {
+	static const uint32_t normal[40] = {
+	    0,      14480,  29516,  44471,  59819,  63438,  80437,  97025,  113767, 130653,
+	    135256, 152911, 170585, 188337, 206211, 210879, 227878, 244466, 261208, 278094,
+	    282697, 297177, 312213, 327168, 342516, 346135, 361945, 376720, 391981, 407475,
+	    411988, 429721, 447596, 465369, 482787, 487512, 503322, 518097, 533358, 548852};
+	static const uint32_t masked[40] = {
+	    553365, 567869, 582929, 597908, 613280, 616905, 633901, 650489, 667231, 684117,
+	    688720, 706375, 724049, 741801, 759675, 764331, 781327, 797915, 814657, 831543,
+	    836146, 850650, 865710, 880689, 896061, 899686, 915524, 930327, 945616, 961138,
+	    411988, 429721, 447596, 465369, 482787, 965658, 981496, 996299, 1011588, 1027110};
+	const uint32_t *offs = c.argB(6) ? masked : normal;
+	for (int i = 0; i < 40; i++) {
+		int frame = i / 5 * 17 + i % 5 * 4;
+		spriteSetLoad(c, c.ds(g_heroSprites), resource(2, offs[i]), (uint16_t)(int16_t)(int8_t)frame);
+	}
+}
+
 Register reg({
+	{"SeqAfterHide", 22, 0x02CA, 2, FAR, SeqAfterHide},
+	{"LoadMainHeroSprites", 22, 0x9B80, 2, FAR, LoadMainHeroSprites},
 	{"VerbMenu", 4, 0x0447, 4, FAR, VerbMenu},
 	{"RoomExitWalk", 4, 0x1E85, 2, FAR, RoomExitWalk},
 	{"RoomLoopUnitInit", 4, 0x2751, 0, FAR, RoomLoopUnitInit},
