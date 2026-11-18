@@ -1325,6 +1325,54 @@ void DialogAskForItem(Ctx &c) {
 	c.retB(item);
 }
 
+// procedure DialogInventoryBarInput(choose: Boolean)   (19:0002)
+// The inventory bar during a dialog (the room's HandleInput without the
+// menu, the map and the verb menus), for g_dlgHotspot under the pointer:
+// opens when the pointer reaches the top strip (not under a speech text
+// up there), scrolls with the arrows. With choose, a click on a slot takes
+// its item as the cursor and g_dlgChosenItem; the purse gives money (MONEY)
+// if there are Folint.
+void DialogInventoryBarInput(Ctx &c) {
+	bool choose = c.argB(6) != 0;
+	auto setCursorShape = [&](uint16_t cursor) { c.callFar(22, 0x39BD, Args().w(cursor).w(0)); };
+	auto textY = [&]() { return (int16_t)c.rw(gameObject(c, c.g8(g_textFirstObj)), obj::Y); };
+
+	if (!c.g8(g_barOpen) && c.g8(g_dlgHotspot) == inv::HOTSPOT_BAR) {
+		if (c.g8(g_sayTextShown) && textY() < 0x32)
+			return;
+		inventoryBarOpen(c, c.g8(g_numObjects));
+	}
+	if (!c.g8(g_barOpen))
+		return;
+
+	if (c.g8(g_dlgHotspot) > inv::HOTSPOT_RIGHT) { // left the bar
+		if (!c.g8(g_sayActive) || textY() > 0x32)
+			c.callFar(22, 0x2CA6); // HideHotspotName
+	}
+	uint8_t h = c.g8(g_dlgHotspot);
+	if (choose && h >= inv::HOTSPOT_SLOT1 && h < inv::HOTSPOT_SLOT1 + inv::VISIBLE && c.g8(g_mouseButton) == 1) {
+		uint8_t it = slotItem(c, h - 1);
+		if (it == item::PURSE && c.g8(g_flags + flag::MONEY_FOLINT)) {
+			setItemCursor(c, item::MONEY);
+			c.s8(g_dlgChosenItem, item::MONEY);
+		} else if (it != item::NONE) {
+			setItemCursor(c, it);
+			c.s8(g_dlgChosenItem, it);
+		}
+	}
+	h = c.g8(g_dlgHotspot);
+	if (h == 0) {
+		setCursorShape(c.g8(g_defaultCursor));
+		if (!c.g8(g_sayActive) || textY() > 0x32)
+			c.callFar(22, 0x2CA6); // HideHotspotName
+	} else if (h == inv::HOTSPOT_LEFT || h == inv::HOTSPOT_RIGHT) {
+		inventoryBarScroll(c, h);
+	} else {
+		setCursorShape(c.g8(g_defaultCursor));
+	}
+	inventoryBarReleaseArrows(c);
+}
+
 // procedure DialogReceiveItem(item, npc: Byte; x, y; depth; sprites:
 // resource; hotspot: Byte)   (19:7503)
 // The NPC hands the player an item: it is the cursor until clicked on an
@@ -1381,6 +1429,7 @@ void DialogReceiveItem(Ctx &c) {
 }
 
 Register reg({
+	{"DialogInventoryBarInput", 19, 0x0002, 2, FAR, DialogInventoryBarInput},
 	{"DialogAskForItem", 19, 0x741C, 2, FAR | RET_AL, DialogAskForItem},
 	{"DialogReceiveItem", 19, 0x7503, 16, FAR, DialogReceiveItem},
 	{"DialogActorSetup", 19, 0x5D0C, 6, FAR, DialogActorSetup},
