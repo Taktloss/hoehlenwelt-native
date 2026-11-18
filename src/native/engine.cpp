@@ -1129,16 +1129,101 @@ void DefineGlobalHotspots(Ctx &c) {
 	c.s8(g_textFirstObj, (uint8_t)(c.g8(g_numObjects) + 1));
 }
 
+} // namespace
+
+// The inventory bar opened (HandleInput, DialogInventoryBarInput): the
+// room's objects 4..lastObject under it hidden (layers saved in
+// g_savedState), the bar drawn into the back buffer and copied to the
+// screen, its hotspots enabled; the click that opened it is used up.
+void inventoryBarOpen(Ctx &c, int lastObject) {
+	cursorHide(c);
+	c.s8(g_leftPressed, 0);
+	c.s8(g_rightPressed, 0);
+	for (int i = 4; i <= lastObject; i++) {
+		Ptr o = gameObject(c, i);
+		c.s8((uint16_t)(g_savedState + i), c.rb(o, obj::LAYER));
+		if ((int16_t)c.rw(o, obj::Y) < 0x32)
+			c.wb(o, obj::LAYER, 0xFF); // hide objects under the bar
+	}
+	c.callFar(22, 0x2C39);              // InventoryBarPaintBackdrop
+	c.callFar(22, 0x2E07, Args().w(0)); // InventoryDraw
+	c.s8(g_cursorVisible, 0);
+	c.callFar(5, 0x1A82, Args().w(0).w(c.g16(g_vesaWriteWin))); // VesaSetBank
+	Ptr win = c.gp(g_window), back = c.gp(g_backBands);
+	for (uint16_t i = 0; i < 0x7800; i += 4)
+		c.wd(win, i, c.rd(back, i));
+	cursorShow(c);
+	c.s8(g_barOpen, 1);
+	c.s8(g_barCloseDelay, 0x1E);
+	for (int i = inv::HOTSPOT_SLOT1; i <= inv::HOTSPOT_RIGHT; i++)
+		c.s8((uint16_t)(g_hotspotGeom + i * 15), 1); // enable the bar's hotspots
+	c.s8(g_mouseButton, 0xFF);
+}
+
+static void barArrowSprite(Ctx &c, int k, uint8_t frame) {
+	c.wb(uiObject(c, k), obj::FRAME, frame);
+	c.callFar(24, 0x3B16, Args().p(uiObject(c, k)).w(3)); // DrawUiSprite
+}
+
+// The pointer on a scroll arrow of the open bar (hotspot LEFT or RIGHT): a
+// click presses the arrow (shown for a few frames, the other one released)
+// and scrolls the items by one if there are more.
+void inventoryBarScroll(Ctx &c, uint8_t hotspot) {
+	c.callFar(22, 0x39BD, Args().w(0).w(0)); // SetCursorShape
+	if (c.g8(g_mouseButton) != 1)
+		return;
+	if (hotspot == inv::HOTSPOT_LEFT) {
+		barArrowSprite(c, UI_ARROW_LEFT, 1); // pressed
+		if (c.g8(g_rightPressed)) {
+			barArrowSprite(c, UI_ARROW_RIGHT, 2);
+			c.s8(g_rightPressed, 0);
+		}
+		c.s8(g_pressTime, 4);
+		c.s8(g_leftPressed, 1);
+		if (c.g8(g_inventoryScroll) > 1) {
+			c.s8(g_inventoryScroll, (uint8_t)(c.g8(g_inventoryScroll) - 1));
+			InventoryRefresh(c);
+			c.callFar(22, 0x2E07, Args().w(1)); // InventoryDraw
+		}
+	} else {
+		barArrowSprite(c, UI_ARROW_RIGHT, 1);
+		if (c.g8(g_leftPressed)) {
+			barArrowSprite(c, UI_ARROW_RIGHT, 2); // (sic) the original releases the right arrow here
+			c.s8(g_leftPressed, 0);
+		}
+		c.s8(g_pressTime, 5);
+		c.s8(g_rightPressed, 1);
+		if (slotItem(c, inv::VISIBLE + 1) != item::NONE) {
+			c.s8(g_inventoryScroll, (uint8_t)(c.g8(g_inventoryScroll) + 1));
+			InventoryRefresh(c);
+			c.callFar(22, 0x2E07, Args().w(1)); // InventoryDraw
+		}
+	}
+}
+
+// a pressed scroll arrow released after a few frames
+void inventoryBarReleaseArrows(Ctx &c) {
+	if (c.g8(g_leftPressed) || c.g8(g_rightPressed))
+		c.s8(g_pressTime, (uint8_t)(c.g8(g_pressTime) - 1));
+	if (c.g8(g_leftPressed) && c.g8(g_pressTime) == 0) {
+		barArrowSprite(c, UI_ARROW_LEFT, 2);
+		c.s8(g_leftPressed, 0);
+	}
+	if (c.g8(g_rightPressed) && c.g8(g_pressTime) == 0) {
+		barArrowSprite(c, UI_ARROW_RIGHT, 2);
+		c.s8(g_rightPressed, 0);
+	}
+}
+
+namespace {
+
 // procedure HandleInput   (4:0C4A)
 // Nested in RoomLoop (frame link at [bp+6], passed on to VerbMenu). Opens
 // the inventory bar when the mouse reaches the top edge, handles clicks on
 // its buttons (menu, map, scroll left/right) and right clicks on items.
 void HandleInput(Ctx &c) {
-	const uint16_t BTN_LEFT = uiObjectOff(UI_ARROW_LEFT), BTN_RIGHT = uiObjectOff(UI_ARROW_RIGHT);
-	auto setArrowFrame = [&](int k, uint8_t f) { c.wb(uiObject(c, k), obj::FRAME, f); };
 	uint16_t link = c.argW(6);
 	auto setCursorShape = [&](uint16_t cursor, uint16_t remember) { c.callFar(22, 0x39BD, Args().w(cursor).w(remember)); }; // SetCursorShape
-	auto uiSprite = [&](uint16_t obj) { c.callFar(24, 0x3B16, Args().p(c.ds(obj)).w(3)); };
 	auto textY = [&]() { return (int16_t)c.rw(gameObject(c, c.g8(g_textFirstObj)), obj::Y); };
 
 	if (c.g8(g_barOpen) == 0 && c.g8(g_hotspot) == inv::HOTSPOT_BAR) {
@@ -1160,28 +1245,7 @@ void HandleInput(Ctx &c) {
 			a.w(1).w(1).w(0).w(0).w(0x280).w(0x28).w(1).w(0).w(0).w(0);
 			c.callFar(22, 0x0A4F, a); // DefineHotspot
 		}
-		cursorHide(c);
-		c.s8(g_leftPressed, 0);
-		c.s8(g_rightPressed, 0);
-		for (int i = 4; i <= 0x10; i++) {
-			Ptr o = gameObject(c, i);
-			c.s8((uint16_t)(g_savedState + i), c.rb(o, obj::LAYER));
-			if ((int16_t)c.rw(o, obj::Y) < 0x32)
-				c.wb(o, obj::LAYER, 0xFF); // hide objects under the bar
-		}
-		c.callFar(22, 0x2C39);
-		c.callFar(22, 0x2E07, Args().w(0));
-		c.s8(g_cursorVisible, 0);
-		c.callFar(5, 0x1A82, Args().w(0).w(c.g16(g_vesaWriteWin))); // VesaSetBank
-		Ptr win = c.gp(g_window), back = c.gp(g_backBands);
-		for (uint16_t i = 0; i < 0x7800; i += 4)
-			c.wd(win, i, c.rd(back, i));
-		cursorShow(c);
-		c.s8(g_barOpen, 1);
-		c.s8(g_barCloseDelay, 0x1E);
-		for (int i = inv::HOTSPOT_SLOT1; i <= inv::HOTSPOT_RIGHT; i++)
-			c.s8((uint16_t)(g_hotspotGeom + i * 15), 1); // enable the bar's hotspots
-		c.s8(g_mouseButton, 0xFF);
+		inventoryBarOpen(c, 0x10);
 	}
 	if (c.g8(g_barOpen) == 0)
 		return;
@@ -1226,58 +1290,12 @@ void HandleInput(Ctx &c) {
 			menuCursor();
 			c.callFar(5, 0x0C3C); // MapScreen
 		}
-	} else if (h == inv::HOTSPOT_LEFT) {
-		setCursorShape(0, 0);
-		if (c.g8(g_mouseButton) == 1) {
-			setArrowFrame(UI_ARROW_LEFT, 1); // pressed
-			uiSprite(BTN_LEFT);
-			if (c.g8(g_rightPressed)) {
-				setArrowFrame(UI_ARROW_RIGHT, 2);
-				uiSprite(BTN_RIGHT);
-				c.s8(g_rightPressed, 0);
-			}
-			c.s8(g_pressTime, 4);
-			c.s8(g_leftPressed, 1);
-			if (c.g8(g_inventoryScroll) > 1) {
-				c.s8(g_inventoryScroll, (uint8_t)(c.g8(g_inventoryScroll) - 1));
-				InventoryRefresh(c);
-				c.callFar(22, 0x2E07, Args().w(1));
-			}
-		}
-	} else if (h == inv::HOTSPOT_RIGHT) {
-		setCursorShape(0, 0);
-		if (c.g8(g_mouseButton) == 1) {
-			setArrowFrame(UI_ARROW_RIGHT, 1);
-			uiSprite(BTN_RIGHT);
-			if (c.g8(g_leftPressed)) {
-				setArrowFrame(UI_ARROW_RIGHT, 2); // (sic) the original releases the right arrow here
-				uiSprite(BTN_RIGHT);
-				c.s8(g_leftPressed, 0);
-			}
-			c.s8(g_pressTime, 5);
-			c.s8(g_rightPressed, 1);
-			if (slotItem(c, inv::VISIBLE + 1) != item::NONE) {
-				c.s8(g_inventoryScroll, (uint8_t)(c.g8(g_inventoryScroll) + 1));
-				InventoryRefresh(c);
-				c.callFar(22, 0x2E07, Args().w(1));
-			}
-		}
+	} else if (h == inv::HOTSPOT_LEFT || h == inv::HOTSPOT_RIGHT) {
+		inventoryBarScroll(c, h);
 	} else {
 		setCursorShape(c.g8(g_defaultCursor), 0);
 	}
-	// release the pressed scroll button after a few frames
-	if (c.g8(g_leftPressed) || c.g8(g_rightPressed))
-		c.s8(g_pressTime, (uint8_t)(c.g8(g_pressTime) - 1));
-	if (c.g8(g_leftPressed) && c.g8(g_pressTime) == 0) {
-		setArrowFrame(UI_ARROW_LEFT, 2);
-		uiSprite(BTN_LEFT);
-		c.s8(g_leftPressed, 0);
-	}
-	if (c.g8(g_rightPressed) && c.g8(g_pressTime) == 0) {
-		setArrowFrame(UI_ARROW_RIGHT, 2);
-		uiSprite(BTN_RIGHT);
-		c.s8(g_rightPressed, 0);
-	}
+	inventoryBarReleaseArrows(c);
 }
 
 // function IsWalkable(x, y: Integer): Boolean   (22:1F97, nested in WalkTo)

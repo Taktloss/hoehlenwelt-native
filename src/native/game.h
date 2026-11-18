@@ -119,4 +119,10 @@ inline uint8_t slotItem(const Ctx &c, int s) {
 }
 inline Ptr slotObject(const Ctx &c, int s) { return uiObject(c, 1 + s); }
 
+// the open inventory bar (engine.cpp): opened, its scroll arrows
+// (hotspot LEFT/RIGHT under the pointer), a pressed arrow released
+void inventoryBarOpen(Ctx &c, int lastObject);
+void inventoryBarScroll(Ctx &c, uint8_t hotspot);
+void inventoryBarReleaseArrows(Ctx &c);
+
 } // namespace native
