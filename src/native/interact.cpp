@@ -24,14 +24,6 @@ constexpr uint16_t VERB_NAME_SIZE = 0x15;
 // the name of verb v (String[20])
 Ptr verbName(Ctx &c, uint8_t v) { return c.ds((uint16_t)(g_verbNames + (v - 1) * VERB_NAME_SIZE)); }
 
-void frameWait(Ctx &c) {
-	c.s8(g_frameDone, 1);
-	while (!c.g8(g_frameFlag))
-		c.poll();
-	c.s8(g_frameDone, 0);
-	c.s8(g_frameFlag, 0);
-}
-
 // procedure VerbMenu(hotspot: Byte)   (4:0447)
 // The verbs of a hotspot as icons below its name (kept on the screen: the
 // row moved left/up if needed), until a mouse button: the verb under the

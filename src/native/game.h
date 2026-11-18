@@ -59,6 +59,15 @@ void menuRoomSetup(Ctx &c, Regs &r, uint8_t room, uint8_t arg);
 // the cursor shown in the back buffer while present() runs (draw.cpp)
 void cursorOverBackBuffer(Ctx &c, Ptr buf, const std::function<void()> &present);
 
+// the next frame awaited (g_frameDone set until the timer's g_frameFlag)
+inline void frameWait(Ctx &c) {
+	c.s8(g_frameDone, 1);
+	while (!c.g8(g_frameFlag))
+		c.poll();
+	c.s8(g_frameDone, 0);
+	c.s8(g_frameFlag, 0);
+}
+
 inline Ptr gameObject(const Ctx &c, int n) { return c.ds((uint16_t)(g_objects + n * obj::SIZE)); }
 
 // user interface objects: the scroll arrows and the inventory slots

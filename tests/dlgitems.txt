@@ -1,0 +1,37 @@
+# Items in dialogs. The three brothers (room 0x24, QUALBERT_HIT_WITH_PIE
+# set) pay the reward: DialogReceiveItem, the money is clicked on an
+# inventory slot. The gate guard (room 0x1A) asks for the pass:
+# DialogAskForItem, an item is picked from the bar and clicked on the guard.
+# (Opening the bar sets g_mouseButton to 0xFF: the first click after it only
+# releases, the second one counts.)
+3000 key 1
+6000 key 1
+9000 key 1
+11000 poke 26 0x2455 1
+11000 poke 26 0xFC0C 0x24
+11000 poke 26 0xFBD9 1
+17000 action 3 0x16
+52000 shot t1
+55000 move 300 10
+58000 move 122 20
+59000 click 122 20 0
+61000 click 122 20 0
+62000 shot t2
+63000 move 300 200
+66000 shot t3
+69000 poke 26 0xFC0C 0x1A
+69000 poke 26 0xFBD9 1
+75000 action 3 0x16
+87000 move 100 325
+88000 click 100 325 0
+89000 move 100 308
+103000 click 100 308 0
+113000 move 300 10
+116000 move 122 20
+118000 click 122 20 0
+120000 move 530 300
+122000 click 530 300 0
+125000 click 530 300 0
+126000 shot t4
+131000 shot t5
+135000 quit
