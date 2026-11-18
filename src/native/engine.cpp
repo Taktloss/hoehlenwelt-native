@@ -904,6 +904,8 @@ static void cursorBlitAndShow(Ctx &c, uint32_t lin, uint8_t *buf) {
 // "ScrollInventory" in functions.tsv)
 // Cursor for the cave overview: dir 0 = plain crosshair, 1.. = direction
 // arrows from the table at 7F34. Does nothing while an item cursor is active.
+// (The original's band and bank steps are assembler subroutines sharing its
+// frame: 22:75E5, 22:7733; not needed here.)
 void SetDirectionCursor(Ctx &c) {
 	if (c.g8(g_itemCursor))
 		return;
@@ -990,6 +992,8 @@ void InventoryRemove(Ctx &c) {
 // each first as an empty slot (frame 1 for a moment the sprite of
 // item::NONE), then with its item; with `show` the bar (the first 48
 // lines) copied to the screen, with the cursor over it.
+// (The original's band and bank steps are assembler subroutines sharing its
+// frame: 22:2F14, 22:2FA2, 22:303F; not needed here.)
 void InventoryDraw(Ctx &c) {
 	uint16_t bp = c.frame(0x139A).off;
 	c.s8(g_cursorVisible, 0);

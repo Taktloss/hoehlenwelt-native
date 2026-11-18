@@ -5195,36 +5195,6 @@ void ShrinkCopy4(Ctx &c) {
 	c.cpu.set16(R_CX, cx); c.cpu.set16(R_DI, di);
 }
 
-// procedure InventoryDrawNextBackBandSrc   (22:2F14), derived by tools/decomp.py
-void InventoryDrawNextBackBandSrc(Ctx &c) {
-	uint16_t si = (uint16_t)c.entryR[R_SI];
-	uint16_t ds = c.cpu.s[S_DS].sel;
-	c.ww(P(c.argW(4), 0xFB6C), 0, c.rw(P(c.argW(4), 0xFB6C)) + 4);
-	ds = c.rw(P(c.argW(4), c.rw(P(c.argW(4), 0xFB6C))), -0x968);
-	si -= 0xFA00;
-	c.cpu.set16(R_SI, si); c.cpu.loadSeg(S_DS, ds);
-}
-
-// procedure InventoryDrawNextBackBand   (22:2FA2), derived by tools/decomp.py
-void InventoryDrawNextBackBand(Ctx &c) {
-	uint16_t di = (uint16_t)c.entryR[R_DI];
-	uint16_t es = c.cpu.s[S_ES].sel;
-	c.ww(P(c.argW(4), 0xFB6C), 0, c.rw(P(c.argW(4), 0xFB6C)) + 4);
-	es = c.rw(P(c.argW(4), c.rw(P(c.argW(4), 0xFB6C))), -0x968);
-	di -= 0xFA00;
-	c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
-}
-
-// procedure InventoryDrawNextBank   (22:303F), derived by tools/decomp.py
-void InventoryDrawNextBank(Ctx &c) {
-	uint16_t di = (uint16_t)c.entryR[R_DI];
-	uint16_t es = c.cpu.s[S_ES].sel;
-	c.ww(P(c.argW(4), 0xFB6C), 0, c.rw(P(c.argW(4), 0xFB6C)) + 4);
-	es = c.rw(P(c.argW(4), c.rw(P(c.argW(4), 0xFB6C))), -0x968);
-	di -= 0xFA00;
-	c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
-}
-
 // procedure SetCursorShape   (22:39BD), derived by tools/decomp.py
 void SetCursorShape(Ctx &c) {
 	Regs r = c.entryRegs();
@@ -5611,43 +5581,6 @@ void SetItemCursorNextSrcBand(Ctx &c) {
 
 // procedure CursorVesaNextBank   (22:3DFD), derived by tools/decomp.py
 void CursorVesaNextBank(Ctx &c) {
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es;
-	uint16_t ds = c.cpu.s[S_DS].sel;
-	uint16_t s1 = 0, s2 = 0, s3 = 0, t1 = 0;
-	ds = c.argW(4);
-	s1 = dx;
-	s2 = ax;
-	s3 = bx;
-	dx = 1;
-	ax = 0;
-	t1 = c.rw(P(ds, 0xFB5A));
-	{ uint32_t n = ((uint32_t)dx << 16) | ax; ax = (uint16_t)(n / t1); dx = (uint16_t)(n % t1); }
-	c.ww(P(ds, 0xFB6E), 0, c.rw(P(ds, 0xFB6E)) + ax);
-	ax = 0x4F05;
-	bx = 0;
-	dx = c.rw(P(ds, 0xFB6E));
-	r.ds = ds; c.intRegs(0x10, r); r.ds = 0;
-	bx = s3;
-	ax = s2;
-	dx = s1;
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
-}
-
-// procedure ScrollInventoryNextSrcBand   (22:75E5), derived by tools/decomp.py
-void ScrollInventoryNextSrcBand(Ctx &c) {
-	uint16_t si = (uint16_t)c.entryR[R_SI];
-	uint16_t di = (uint16_t)c.entryR[R_DI];
-	uint16_t ds = c.cpu.s[S_DS].sel;
-	c.ww(P(c.argW(4), 0xFB6C), 0, c.rw(P(c.argW(4), 0xFB6C)) + 4);
-	ds = c.rw(P(c.argW(4), c.rw(P(c.argW(4), 0xFB6C))), -0x968);
-	di = di;
-	si -= 0xFA00;
-	c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_DS, ds);
-}
-
-// procedure ScrollInventoryNextBank   (22:7733), derived by tools/decomp.py
-void ScrollInventoryNextBank(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es;
 	uint16_t ds = c.cpu.s[S_DS].sel;
@@ -12172,17 +12105,12 @@ Register decompiled({
 	{"IntroUnitInit", 21, 0x597E, 0, FAR, IntroUnitInit},
 	{"SeqAfterHide", 22, 0x02CA, 2, FAR, SeqAfterHide},
 	{"ShrinkCopy4", 22, 0x2D91, 0, NEAR, ShrinkCopy4},
-	{"InventoryDrawNextBackBandSrc", 22, 0x2F14, 0, NEAR, InventoryDrawNextBackBandSrc},
-	{"InventoryDrawNextBackBand", 22, 0x2FA2, 0, NEAR, InventoryDrawNextBackBand},
-	{"InventoryDrawNextBank", 22, 0x303F, 0, NEAR, InventoryDrawNextBank},
 	{"SetCursorShape", 22, 0x39BD, 4, FAR, SetCursorShape},
 	{"SetCursorShapeNextSrcBand", 22, 0x3A73, 0, NEAR, SetCursorShapeNextSrcBand},
 	{"SetCursorShapeNextBank", 22, 0x3BC6, 0, NEAR, SetCursorShapeNextBank},
 	{"SetItemCursor", 22, 0x3BFC, 4, FAR, SetItemCursor},
 	{"SetItemCursorNextSrcBand", 22, 0x3CAA, 0, NEAR, SetItemCursorNextSrcBand},
 	{"CursorVesaNextBank", 22, 0x3DFD, 0, NEAR, CursorVesaNextBank},
-	{"ScrollInventoryNextSrcBand", 22, 0x75E5, 0, NEAR, ScrollInventoryNextSrcBand},
-	{"ScrollInventoryNextBank", 22, 0x7733, 0, NEAR, ScrollInventoryNextBank},
 	{"LoadMainHeroSprites", 22, 0x9B80, 2, FAR, LoadMainHeroSprites},
 	{"LoadMainHeroSpritesUnitInit", 22, 0xA133, 0, FAR, LoadMainHeroSpritesUnitInit},
 	{"MpuReset", 23, 0x0002, 0, NEAR | RET_AL, MpuReset},
