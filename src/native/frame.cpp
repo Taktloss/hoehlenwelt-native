@@ -1,4 +1,11 @@
 // Frame composition (segment 24).
+//
+// The segment's assembler subroutines and nested procedures run only inside
+// originals of native functions and have no native version: the back band
+// and bank steps 24:0002, 24:001D (RenderFrame) and 24:003A (never called),
+// ShadowCopyPixel 24:1CBA (DrawObjectScaled), FindOverlappingObject 24:2BD0
+// and SortObjects 24:34F4 (BuildDrawList: findOverlapping, addOverlapping).
+// (DosRead 24:3FF3 is native, resource.cpp: native SpriteSetLoad calls it.)
 #include <vector>
 
 #include "game.h"

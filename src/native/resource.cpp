@@ -15,6 +15,23 @@ namespace {
 
 uint16_t bigEndian16(Ctx &c, Ptr p) { return (uint16_t)(c.rb(p, 0) << 8 | c.rb(p, 1)); }
 
+// procedure DosRead(var buf; count, handle: Word)   (24:3FF3, nested in
+// SpriteSetLoad): DOS read (INT 21h AH=3Fh) of count bytes into buf. Exit:
+// the registers as DOS leaves them (AX = bytes read), SI = buf's offset.
+void DosRead(Ctx &c) {
+	Regs r = c.entryRegs();
+	Ptr buf = c.argP(10);
+	r.ax = 0x3F00;
+	r.bx = c.argW(6);
+	r.cx = c.argW(8);
+	r.si = buf.off;
+	r.dx = buf.off;
+	r.ds = buf.sel;
+	c.intRegs(0x21, r);
+	r.ds = 0;
+	c.cpu.loadSeg(S_ES, r.es);
+}
+
 // procedure SpriteSetLoad(var obj: TObject; sprites: Longint; first: Byte)
 //   (24:401D)
 // Loads a sprite set resource into the frames first+1.. of obj. The
@@ -148,6 +165,7 @@ void SpriteSetLoad(Ctx &c) {
 }
 
 Register reg({
+	{"DosRead", 24, 0x3FF3, 10, NEAR, DosRead},
 	{"SpriteSetLoad", 24, 0x401D, 10, FAR, SpriteSetLoad},
 });
 
