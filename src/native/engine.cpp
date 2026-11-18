@@ -985,6 +985,34 @@ void InventoryRemove(Ctx &c) {
 		setInvItem(c, at, invItem(c, (uint8_t)(at + 1)));
 }
 
+// procedure InventoryDraw(show: Boolean)   (22:2E07)
+// The twelve inventory slots (UI objects 2..13) drawn into the back buffer,
+// each first as an empty slot (frame 1 for a moment the sprite of
+// item::NONE), then with its item; with `show` the bar (the first 48
+// lines) copied to the screen, with the cursor over it.
+void InventoryDraw(Ctx &c) {
+	uint16_t bp = c.frame(0x139A).off;
+	c.s8(g_cursorVisible, 0);
+	const uint16_t emptySlot = (uint16_t)(g_itemSprites + item::NONE * 4);
+	for (int k = 1; k <= 12; k++) {
+		Ptr o = uiObject(c, k + 1);
+		uint32_t frame = c.rd(o, obj::FRAMES + 4);
+		c.wd(o, obj::FRAMES + 4, c.g32(emptySlot));
+		c.callFar(24, 0x17EA, Args().p(o)); // DrawObject
+		c.wd(o, obj::FRAMES + 4, frame);
+		c.callFar(24, 0x17EA, Args().p(o)); // DrawObject
+	}
+	cursorOverBackBuffer(c, c.ss((uint16_t)(bp - 0x1394)), [&]() {
+		if (!c.argB(6))
+			return;
+		c.callFar(5, 0x1A82, Args().w(0).w(c.g16(g_vesaWriteWin))); // VesaSetBank
+		Ptr win = c.gp(g_window), back = c.gp(g_backBands);
+		for (uint16_t i = 0; i < 0x7800; i += 4)
+			c.wd(win, i, c.rd(back, i));
+	});
+	c.s8(g_cursorVisible, 1);
+}
+
 // procedure InventoryAdd(id: Byte)   (22:081C)
 // The item into the first free slot (item::NONE ends the list).
 void InventoryAdd(Ctx &c) {
@@ -2179,6 +2207,7 @@ Register reg({
 	{"InventoryRemove", 22, 0x0849, 2, FAR, InventoryRemove},
 	{"InventoryReplace", 22, 0x08C5, 4, FAR, InventoryReplace},
 	{"InventoryAdd", 22, 0x081C, 2, FAR, InventoryAdd},
+	{"InventoryDraw", 22, 0x2E07, 2, FAR, InventoryDraw},
 	{"InventoryRemoveColoredKeys", 22, 0x9AD0, 0, FAR, InventoryRemoveColoredKeys},
 	{"SetHeroExitWalk", 22, 0x7399, 6, FAR, SetHeroExitWalk},
 	{"NewGame", 21, 0x0EE4, 0, FAR, NewGame},
