@@ -230,6 +230,75 @@ void Say(Ctx &c) {
 		c.setPstr(c.ds((uint16_t)(g_sayLine1 + i * LINE_SIZE)), l[i], 0x46);
 }
 
+// procedure PlaceSayText(line: Byte; x, y: Integer; text: String[70];
+// color: Byte)   (22:54BE)
+// One line of a subtitle as a text object (RenderText makes the next
+// object), centred on x and kept on the screen; its time on screen
+// (by its length and g_textSpeed) starts g_sayTime (line 1) or adds to it.
+// The y position is set by the caller.
+void PlaceSayText(Ctx &c) {
+	uint16_t bp = c.frame(0x50).off;
+	uint8_t line = c.argB(16);
+	Ptr text = c.ss((uint16_t)(bp - 0x48)); // the value parameter
+	std::string str = c.pstr(c.argP(8));
+	if (str.size() > 0x46)
+		str.resize(0x46);
+	c.setPstr(text, str, 0x46);
+	uint8_t len = (uint8_t)str.size();
+	c.callFar(24, 0x494C, Args().w(line).w(1).w(1).p(text).w(c.argB(6))); // RenderText
+	Ptr o = gameObject(c, c.g8(g_numObjects));
+	uint16_t w = (uint16_t)(c.rw(o, obj::WIDTH) - (len - 1) * 2); // without the spacing
+	int16_t x = (int16_t)(c.argW(14) - (w >> 1));
+	if (x < 0)
+		x = 0;
+	if ((int16_t)(x + w) > 0x27F)
+		x = (int16_t)(x - ((uint16_t)(x + w) - 0x27F));
+	c.ww(o, obj::X, (uint16_t)x);
+	int32_t pos = (int16_t)(uint16_t)(c.rw(o, obj::Y) * 0x280 + x); // (16 bits, sign-extended)
+	c.wd(o, obj::POS, (uint32_t)pos);
+	c.wd(o, obj::FRAMES, (uint32_t)pos);
+	c.s8(g_sayLines, line);
+	uint8_t speed = (uint8_t)((uint16_t)(c.g16(g_textSpeed) - 0x1AC) / 10);
+	uint8_t time = (uint8_t)(((len < 0xF ? 0xF : len) >> 2) * speed + 2);
+	c.callFar(24, 0x4C56, Args().p(o)); // MarkSayText
+	uint16_t cx = (uint16_t)c.cpu.r[R_CX];
+	c.s16(g_sayTime, line == 1 ? time : (uint16_t)(c.g16(g_sayTime) + time));
+	c.cpu.set16(R_AX, time);
+	c.cpu.set16(R_CX, cx);
+	c.cpu.loadSeg(S_ES, c.cpu.s[S_SS].sel);
+}
+
+// procedure SequenceShowSubtitle   (22:7FDE)
+// The subtitle stored by SetTalkTarget: its lines (the first always,
+// the others when not empty) placed at the subtitle position, one under
+// the other (15 pixels apart).
+void SequenceShowSubtitle(Ctx &c) {
+	constexpr uint16_t LINE_SIZE = 0x48;
+	uint16_t es = c.cpu.s[S_ES].sel;
+	if (c.g8(g_sayTextShown))
+		c.callFar(24, 0x5351); // RemoveSayText
+	for (int i = 1; i <= 5; i++) {
+		Ptr line = c.ds((uint16_t)(g_subtitleLines + (i - 1) * LINE_SIZE));
+		if (i == 1 || c.rb(line, 0))
+			c.callFar(22, 0x54BE, Args().w((uint16_t)i).w(c.g16(g_subtitleX)).w(c.g16(g_subtitleY)).p(line)
+			                          .w(c.g8(g_subtitleColor))); // PlaceSayText
+	}
+	uint8_t k = c.g8(g_sayLines);
+	auto lineObj = [&](int i) { return gameObject(c, (uint16_t)(c.g8(g_numObjects) - (k - i))); };
+	for (int i = 1; i <= k; i++) {
+		Ptr o = lineObj(i);
+		c.ww(o, obj::Y, i == 1 ? c.g16(g_subtitleY) : (uint16_t)(c.rw(lineObj(1), obj::Y) + (i - 1) * 0xF));
+		c.callFar(25, 0x0CA0, Args()); // (SYS_LongMul, as counted by the original)
+		int32_t pos = (int32_t)(int16_t)c.rw(o, obj::Y) * 0x280 + (int16_t)c.rw(o, obj::X);
+		c.wd(o, obj::POS, (uint32_t)pos);
+		c.wd(o, obj::FRAMES, (uint32_t)pos);
+		es = c.m.segSel[26];
+	}
+	if (c.g8(g_barOpen) && (int16_t)c.rw(gameObject(c, c.g8(g_textFirstObj)), obj::Y) < 0x32)
+		c.callFar(22, 0x2CA6); // HideHotspotName
+	c.cpu.loadSeg(S_ES, es);
+}
+
 // procedure ShowSayText(l1, l2, l3, l4, l5: String[70])   (4:0002)
 // Nested in RoomLoop (frame link at [bp+6], unused). Shows the lines above
 // the hero unless the same text is already on screen.
@@ -535,6 +604,8 @@ Register reg({
 	{"RenderText", 24, 0x494C, 12, FAR, RenderText},
 	{"RenderTextLine", 22, 0x52C2, 12, FAR, RenderTextLine},
 	{"RemoveSayText", 24, 0x5351, 0, FAR, RemoveSayText},
+	{"PlaceSayText", 22, 0x54BE, 12, FAR, PlaceSayText},
+	{"SequenceShowSubtitle", 22, 0x7FDE, 0, FAR, SequenceShowSubtitle},
 });
 
 } // namespace
