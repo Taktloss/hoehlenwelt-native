@@ -1,10 +1,8 @@
 name: build
 
+# Only started by hand (no Actions minutes left): releases are built locally
+# with tools/release.sh; the macos job is the only way to a macOS build.
 on:
-  push:
-    branches: ['**']
-    tags: ['v*']
-  pull_request:
   workflow_dispatch:
 
 jobs:
