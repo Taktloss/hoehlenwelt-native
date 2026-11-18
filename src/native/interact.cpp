@@ -565,6 +565,398 @@ void SetTalkTarget(Ctx &c) {
 	c.cpu.loadSeg(S_ES, c.cpu.s[S_SS].sel);
 }
 
+// ---- RunSequence: the animation set up by SeqSetup1/2 (file animations
+// played over the room), and what the game does before and after some of
+// them
+
+bool seqAnim(Ctx &c, uint32_t res) { return c.g32(g_seqAnimRes) == res; }
+bool seqAnim2(Ctx &c, uint32_t res) { return c.g32(g_seqAnimRes2) == res; }
+
+// the big animations: with little memory the hero's sprites are freed
+// while they play
+bool seqNeedsMemory(Ctx &c) {
+	static const uint32_t anims[] = {
+	    resource(6, 5135417), resource(6, 4053977), resource(6, 7923879),  resource(6, 9140314),
+	    resource(9, 2139560), resource(6, 2269387), resource(11, 3157746), resource(6, 1195806),
+	    resource(9, 3455857), resource(9, 4440287),
+	};
+	for (uint32_t a : anims)
+		if (seqAnim(c, a))
+			return true;
+	return false;
+}
+
+// room 0x28 (the dragon cave): the hero is drawn shaded during most
+// sequences (not the four of the dragon itself)
+bool seqDragonCaveShade(Ctx &c) {
+	return c.g8(g_room) == room::R28_DRAGON_CAVE && !seqAnim(c, resource(6, 5614636)) &&
+	       !seqAnim(c, resource(6, 9849577)) && !seqAnim(c, resource(9, 2438033)) && !seqAnim(c, resource(9, 2460662));
+}
+void seqUnshadeHero(Ctx &c) {
+	c.s8(g_drawMode, 3);
+	c.callFar(24, 0x2639, Args().p(c.ds(g_hero)));    // RestoreObjectBackground
+	c.callFar(5, 0x36A9, Args().p(c.ds(g_palette)));  // SetDacPalette
+	c.callFar(24, 0x1451, Args().p(c.ds(g_hero)));    // DrawObjectShaded
+	c.callFar(24, 0x041E, Args().p(c.ds(g_hero)));    // PresentObjectRect
+}
+
+void placeObject(Ctx &c, call::Point at, uint16_t depth, uint32_t sprites, uint16_t hotspot) {
+	c.callFar(22, 0x032E, Args().w(at.x).w(at.y).w(depth).d(sprites).w(hotspot)); // PlaceObject
+}
+
+// the hero walks to g_seqHeroWalkX/Y first (other objects animated with
+// g_seqAnimateWalk) and then faces g_seqHeroWalkFrame
+void seqHeroWalk(Ctx &c) {
+	uint16_t mx = c.g16(g_mouseX), my = c.g16(g_mouseY);
+	c.s16(g_mouseX, (uint16_t)(c.g16(g_seqHeroWalkX) - c.g8(g_cursorHotX)));
+	c.s16(g_mouseY, (uint16_t)(c.g16(g_seqHeroWalkY) - c.g8(g_cursorHotY)));
+	c.s8(g_hotspot, 0);
+	c.s8(g_mouseButton, 1);
+	c.callFar(22, 0x1FCE); // WalkTo
+	c.s16(g_mouseX, mx);
+	c.s16(g_mouseY, my);
+	c.callFar(5, 0x2DB6); // CursorHide
+	c.callFar(5, 0x2CD6); // CursorBankOffset
+	do {
+		if (c.g8(g_seqAnimateWalk))
+			c.callFar(22, 0x33DA); // AnimateObjects
+		c.callFar(24, 0x354D);     // RestoreObjects
+		c.callFar(22, 0x28BB);     // HeroWalkUpdate
+		if (!c.g8(g_heroWalking)) {
+			uint8_t f = c.g8(g_seqHeroWalkFrame);
+			c.s8(g_heroFrame, f);
+			c.s8(g_arriveFrame, f);
+			c.s8(g_heroFacing, f);
+		}
+		c.callFar(24, 0x2832); // SaveUnderObjects
+		c.callFar(24, 0x28B0); // DrawObjects
+		c.callFar(24, 0x2871); // RestoreCursorArea
+		c.s16(g_frameCounter, (uint16_t)(c.g16(g_frameCounter) + 1));
+		if (c.g16(g_frameCounter) == 0xFF9A)
+			c.s16(g_frameCounter, 2);
+		frameWait(c);
+	} while (c.g8(g_heroWalking));
+	c.s8(g_seqHeroWalk, 0);
+}
+
+// SeqAfterStates: up to three objects shown in their frame (0: hidden) for
+// one frame before the sequence, then hidden while it plays
+void seqAfterStatesShow(Ctx &c) {
+	const uint16_t objs[] = {g_seqAfterObj1, g_seqAfterObj2, g_seqAfterObj3};
+	const uint16_t frames[] = {g_seqAfterFrame1, g_seqAfterFrame2, g_seqAfterFrame3};
+	for (int k = 0; k < 3; k++) {
+		if (!c.g8(objs[k]))
+			continue;
+		Ptr o = gameObject(c, c.g8(objs[k]));
+		if (!c.g8(frames[k])) {
+			c.wb(o, obj::LAYER, 0xFF);
+		} else {
+			c.wb(o, obj::FRAME, c.g8(frames[k]));
+			c.wb(o, obj::CHANGED, 1);
+		}
+	}
+	c.callFar(24, 0x384E); // RenderFrame
+	for (uint16_t a : objs)
+		if (c.g8(a))
+			c.wb(gameObject(c, c.g8(a)), obj::LAYER, 0xFF);
+}
+
+// One animation (slot 1 or 2) frame by frame until it ends: every
+// g_seqFrameDivisor-th frame the sound cues and the next frame (at x, y
+// with AnimPlayFrames, else decoded in place). The first animation also
+// shows the subtitle (SetTalkTarget) and waits for every frame; the second
+// waits only after its frames.
+void seqPlay(Ctx &c, Regs &r, int slot, uint16_t x, uint16_t y) {
+	c.s8(g_sequenceActive, 0);
+	do {
+		c.s8(g_hero + obj::CHANGED, 0);
+		if (c.g8(g_seqAnimateObjects)) {
+			c.callFar(22, 0x33DA); // AnimateObjects
+			c.callFar(24, 0x354D); // RestoreObjects
+			c.callFar(24, 0x2832); // SaveUnderObjects
+			c.callFar(24, 0x28B0); // DrawObjects
+			c.callFar(24, 0x2871); // RestoreCursorArea
+		}
+		c.s16(g_frameCounter, (uint16_t)(c.g16(g_frameCounter) + 1));
+		if (c.g16(g_frameCounter) == 0xFF9A)
+			c.s16(g_frameCounter, 2);
+		if (c.g16(g_frameCounter) % c.g8(g_seqFrameDivisor) == 0) {
+			if (c.g8(g_numSoundCues) > 0)
+				useAnimSounds(c, r);
+			uint8_t delay = c.g8(g_seqFrameDelay), done;
+			if (x || y)
+				done = (uint8_t)c.callFar(4, 0x3001, Args().w((uint16_t)slot).w(1).w(delay).w(x).w(y)); // AnimPlayFrames
+			else
+				done = (uint8_t)c.callFar(4, 0x2C36, Args().w((uint16_t)slot).w(1).w(delay)); // AnimDecodeFrame
+			c.s8(g_sequenceActive, done);
+			if (slot == 1 && c.g8(g_subtitlePending)) {
+				if (c.g16(g_frameCount) == c.g16(g_subtitleStart)) {
+					c.callFar(22, 0x7FDE); // SequenceShowSubtitle
+					c.s16(g_subtitleStart, 0);
+				}
+				if (c.g16(g_frameCount) == c.g16(g_subtitleEnd)) {
+					c.s8(g_subtitleEnded, 1);
+					if (c.g8(g_sayTextShown)) {
+						c.callFar(24, 0x5351); // RemoveSayText
+						c.callFar(5, 0x2DB6);  // CursorHide
+					}
+					c.s8(g_subtitlePending, 0);
+				}
+			}
+			if (slot == 2 && !c.g8(g_seqFrameDelay))
+				frameWait(c);
+		}
+		if (slot == 1 && !c.g8(g_seqFrameDelay))
+			frameWait(c);
+	} while (!c.g8(g_sequenceActive));
+}
+
+void seqFreeAnims(Ctx &c, bool both) {
+	c.callFar(4, 0x379B, Args().w(1).d(c.g32(g_seqAnimRes))); // AnimFree
+	if (both)
+		c.callFar(4, 0x379B, Args().w(2).d(c.g32(g_seqAnimRes2))); // AnimFree
+	if (c.g8(g_lowMemory) && seqNeedsMemory(c))
+		c.callFar(22, 0x9B80, Args().w(c.g8(g_flags + flag::WEARING_BREATHING_MASK))); // LoadMainHeroSprites
+}
+
+// after particular sequences: objects shown, hidden or set up again
+void afterSequence(Ctx &c) {
+	auto hideObj = [&](int k) { // object k's area restored on the screen, hidden
+		c.callFar(24, 0x2639, Args().p(gameObject(c, k))); // RestoreObjectBackground
+		c.callFar(24, 0x041E, Args().p(gameObject(c, k))); // PresentObjectRect
+		c.wb(gameObject(c, k), obj::LAYER, 0xFF);
+		c.wb(gameObject(c, k), obj::CHANGED, 0);
+	};
+	auto loopObj = [&](int k, call::Point at, uint16_t frames, uint16_t period) { // the hero behind, k looping
+		c.s8(g_hero + obj::LAYER, 1);
+		c.s8(g_hero + obj::CHANGED, 1);
+		objectInit(c, gameObject(c, k), at, 0, 1, 9, 4, 0, 0);
+		c.callFar(24, 0x4D3D, Args().p(gameObject(c, k)).w(frames).w(period)); // ObjectSetLoopAnim
+		c.wb(gameObject(c, k), obj::LAYER, 3);
+	};
+	auto screenHotspot = [&](uint16_t enabled) { // the whole screen as hotspot 0x14
+		defineHotspot(c, {}, P(c.m.segSel[22], 0x8172), 0x14, 2, {0, 0, 0x27F, 0x18F}, enabled, {0x237, 0xE1}, 0xFF88); // " "
+	};
+	if (seqAnim(c, resource(9, 1697522)))
+		c.wb(gameObject(c, 9), obj::LAYER, 3);
+	if (seqAnim(c, resource(9, 2019083)))
+		c.wb(gameObject(c, 8), obj::LAYER, 3);
+	if (seqAnim(c, resource(9, 5805540)) || seqAnim(c, resource(11, 1704348)))
+		c.wb(gameObject(c, 4), obj::LAYER, 3);
+	if (seqAnim(c, resource(9, 4996402))) {
+		c.callFar(24, 0x3DAB, Args().p(c.ds(g_hero)).w(0xDB).w(0x119)); // ObjectSetPos
+		hideObj(4);
+	}
+	if (seqAnim(c, resource(9, 5047524)))
+		loopObj(4, {0xE4, 0x13B}, 0xC, 3);
+	if (seqAnim(c, resource(9, 3910325)) || seqAnim(c, resource(9, 4238561)))
+		loopObj(4, {0xE4, 0x13B}, 0xC, 3);
+	if (seqAnim(c, resource(9, 4086035))) {
+		c.callFar(24, 0x3DAB, Args().p(c.ds(g_hero)).w(0x1B9).w(0x16E)); // ObjectSetPos
+		c.callFar(22, 0x5638, Args().w(0x16E));                         // HeroScaleByY
+		hideObj(4);
+	}
+	if (seqAnim(c, resource(6, 4541150)) || seqAnim(c, resource(6, 4766896)))
+		hideObj(5);
+	if (seqAnim(c, resource(9, 4349364))) {
+		c.s8(g_hero + obj::LAYER, 1);
+		c.s8(g_hero + obj::CHANGED, 1);
+		screenHotspot(1);
+	}
+	if (seqAnim(c, resource(9, 9192531)) || seqAnim(c, resource(11, 3328))) {
+		c.s8(g_hero + obj::LAYER, 3);
+		c.s8(g_hero + obj::CHANGED, 1);
+		c.s8(g_flags + flag::ROOM2F_REBEL_TALK_SEQ_PLAYED, 0);
+		screenHotspot(0);
+	}
+	if (seqAnim(c, resource(6, 4463807)))
+		loopObj(5, {0x102, 0x10A}, 4, 4);
+	if (seqAnim(c, resource(6, 36276)))
+		placeObject(c, {0xCA, 0x94}, 9, resource(1, 349372), 0x1A);
+	if (seqAnim(c, resource(6, 5726658)))
+		placeObject(c, {0x160, 0}, 9, resource(1, 1572566), 0);
+	if (seqAnim2(c, resource(11, 1032112)))
+		placeAnim(c, {0x152, 0x7E}, 9, resource(1, 3270935), 0);
+	if (c.g8(g_seqPlaceAnimObj)) {
+		placeAnim(c, {0x12C, 0x5B}, 9, c.g32(g_animObjectRes), 0);
+		c.s8(g_seqPlaceAnimObj, 0);
+	}
+	if (seqAnim(c, resource(11, 220157)))
+		placeAnim(c, {0xC5, 0x2A}, 9, resource(1, 3208450), 0);
+}
+
+// procedure RunSequence   (22:8174)
+// Plays the sequence prepared by SeqSetup1/2: status line, labels and
+// speech cleared, the "after" states shown, the hero walked into place,
+// then the animation (and a second one) over the room with the hero
+// hidden. Afterwards the hero shown or placed, objects per animation set
+// up, the sequence's object drawn into the background, the item exchanged.
+void RunSequence(Ctx &c) {
+	Regs r = c.entryRegs();
+	const uint32_t r2LampLit = resource(9, 4219934); // object 4 shown while the label is cleared
+	c.callFar(22, 0x3068); // ClearStatusLine
+	if (c.g8(g_hotspotNameShown)) {
+		c.s8(g_hotspotNameShown, 0);
+		c.s8(g_freePending, 1);
+		c.s8(g_labelObj + obj::LAYER, 1);
+		c.s8(g_labelObj + obj::CHANGED, 1);
+		if (seqAnim(c, r2LampLit))
+			c.wb(gameObject(c, 4), obj::LAYER, 3);
+		c.callFar(24, 0x384E); // RenderFrame
+		if (seqAnim(c, r2LampLit))
+			c.wb(gameObject(c, 4), obj::LAYER, 0xFF);
+		c.s8(g_labelObj + obj::LAYER, 0xFF);
+	}
+	if (c.g8(g_barOpen))
+		c.callFar(22, 0x2CA6); // HideHotspotName
+	if (c.g8(g_sayTextShown))
+		c.callFar(24, 0x5351); // RemoveSayText
+	if (c.g8(g_seqHideAfter)) {
+		c.callFar(22, 0x9926, Args().w(c.g8(g_seqAfterObj1))); // RunFrame
+		c.wb(gameObject(c, c.g8(g_seqAfterObj1)), obj::LAYER, 0xFF);
+	}
+	if (c.g8(g_seqAfterPending))
+		seqAfterStatesShow(c);
+	c.callFar(5, 0x2DB6); // CursorHide
+	c.callFar(5, 0x2CD6); // CursorBankOffset
+	if (c.g8(g_seqHeroWalk))
+		seqHeroWalk(c);
+	c.s16(g_frameCount, 0);
+	c.s8(g_hero + obj::LAYER, 0xFF);
+	const uint32_t mineCart = resource(6, 7821512); // the dialogue partner stays visible
+	if (c.g8(g_dialogRunning) && !seqAnim2(c, mineCart))
+		c.wb(gameObject(c, c.g8(g_dialogNpcObj)), obj::LAYER, 0xFF);
+	if (!c.g8(g_seqFrameDivisor))
+		c.s8(g_seqFrameDivisor, 1);
+	if (c.g8(g_subtitlePending))
+		c.s8(g_subtitleEnded, 0);
+	if (seqDragonCaveShade(c)) {
+		for (int k = 0; k < 64; k++) { // the shadow colours into the fade palette
+			uint8_t col = c.g8((uint16_t)(g_shadow + k));
+			for (int j = 0; j < 3; j++)
+				c.s8((uint16_t)(g_fadePal + k * 3 + j), c.g8((uint16_t)(g_palette + col * 3 + j)));
+		}
+		c.s8(g_drawMode, 0);
+		c.callFar(24, 0x2639, Args().p(c.ds(g_hero)));   // RestoreObjectBackground
+		c.callFar(24, 0x17EA, Args().p(c.ds(g_hero)));   // DrawObject
+		c.callFar(5, 0x36A9, Args().p(c.ds(g_fadePal))); // SetDacPalette
+		c.callFar(24, 0x041E, Args().p(c.ds(g_hero)));   // PresentObjectRect
+		if (seqAnim(c, resource(6, 6163481)))
+			placeObject(c, {0x149, 0x122}, 9, resource(1, 1783248), 0);
+		if (seqAnim(c, resource(6, 7886425)))
+			placeObject(c, {0x149, 0x122}, 9, resource(1, 1783459), 0);
+	}
+	if (c.g8(g_lowMemory) && seqNeedsMemory(c))
+		c.callFar(24, 0x3D65, Args().p(c.ds(g_heroSprites)).w(0xFF88)); // SpriteSetFree
+	bool two = c.g32(g_seqAnimRes2) != 0;
+	c.callFar(4, 0x2765, Args().w(1).d(c.g32(g_seqAnimRes))); // AnimLoad
+	if (two)
+		c.callFar(4, 0x2765, Args().w(2).d(c.g32(g_seqAnimRes2))); // AnimLoad
+	seqPlay(c, r, 1, c.g16(g_seqAnimX), c.g16(g_seqAnimY));
+	if (seqDragonCaveShade(c))
+		seqUnshadeHero(c);
+	if (two) {
+		seqPlay(c, r, 2, c.g16(g_seqAnimX2), c.g16(g_seqAnimY2));
+		seqFreeAnims(c, true);
+		if (c.g8(g_room) == room::R28_DRAGON_CAVE)
+			seqUnshadeHero(c);
+		if (seqAnim2(c, mineCart)) {
+			placeAnim(c, {0x1D0, 0xA3}, 9, resource(1, 1783726), 0);
+			placeAnim(c, {0x1ED, 0x118}, 9, resource(1, 1831600), 0);
+		}
+		if (seqAnim2(c, resource(6, 4109555))) {
+			placeAnim(c, {0x144, 0x104}, 9, resource(1, 1495697), 0);
+			objectInit(c, gameObject(c, 4), {0x158, 0x105}, 0, 1, 9, 4, 1, 1);
+			c.callFar(24, 0x4D3D, Args().p(gameObject(c, 4)).w(1).w(0xFFFF)); // ObjectSetLoopAnim
+		}
+		if (seqAnim2(c, resource(11, 2663586)))
+			placeAnim(c, {0x13E, 0x133}, 9, resource(1, 3325295), 0);
+	} else {
+		seqFreeAnims(c, false);
+	}
+	if (seqAnim(c, resource(6, 3235761))) { // the dialogue partner gets other sprites
+		Ptr npc = gameObject(c, c.g8(g_dialogNpcObj));
+		c.callFar(24, 0x3D65, Args().p(npc).w(c.rb(npc, obj::NUM_FRAMES))); // SpriteSetFree
+		spriteSetLoad(c, npc, resource(2, 482787), 0);
+		objectInit(c, npc, {0x128, 0x155}, 0x1451F, 1, c.g8(g_heroDepth), 4, 1, 0);
+		c.s8(g_dialogNpcFrames, 1);
+		c.callFar(24, 0x4D6B, Args().p(npc).w(c.g8(g_dialogNpcFrames)).w(2)); // ObjectSetAnimMode8
+		c.wb(npc, obj::RUNNING, 0);
+		c.wb(npc, obj::LAYER, 3);
+	}
+	// the hero visible again (not in the rooms where the sequence leaves
+	// him elsewhere; in the mountain lake from chapter 1 on hidden)
+	if (c.g8(g_dialogRunning) && !seqAnim2(c, mineCart)) {
+		c.wb(gameObject(c, c.g8(g_dialogNpcObj)), obj::LAYER, 3);
+	} else {
+		uint8_t room = c.g8(g_room);
+		bool keep = room >= 8 && (room <= 0xA || room == 0x10 || room == 0x15 || room == 0x17 || room == 0x21 ||
+		                          room == 0x2F || room == 0x37 || room == 0x3E);
+		if (!keep) {
+			bool hide = c.g8(g_chapter) && room == room::R1B_MOUNTAIN_LAKE;
+			c.s8(g_hero + obj::LAYER, hide ? 0xFF : 3);
+			c.s8(g_hero + obj::CHANGED, hide ? 0 : 1);
+		}
+	}
+	if (c.g8(g_seqHideAfter)) {
+		c.s8(g_seqHideAfter, 0);
+		c.wb(gameObject(c, c.g8(g_seqAfterObj1)), obj::LAYER, 3);
+	}
+	if (c.g8(g_seqAfterPending)) {
+		c.s8(g_seqAfterPending, 0);
+		for (uint16_t a : {g_seqAfterObj1, g_seqAfterObj2, g_seqAfterObj3})
+			if (c.g8(a))
+				c.wb(gameObject(c, c.g8(a)), obj::LAYER, 3);
+	}
+	c.s8(g_sequenceActive, 0);
+	if (c.g8(g_leaveRoom))
+		c.s8(g_hero + obj::LAYER, 1);
+	afterSequence(c);
+	if (c.g32(g_seqSpriteRes)) { // the sequence's object, drawn into the background
+		c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) + 1));
+		Ptr o = gameObject(c, c.g8(g_numObjects));
+		c.callFar(24, 0x401D, Args().p(o).d(c.g32(g_seqSpriteRes)).w(0)); // SpriteSetLoad
+		objectInit(c, o, {c.g16(g_seqObjX), c.g16(g_seqObjY)}, 0, 1, c.g8(g_seqObjDepth), 1, 0, 0);
+		c.ww(o, 6, c.rw(o, 4));
+		c.callFar(24, 0x1A46, Args().p(o)); // DrawObjectToBackground
+		c.wb(o, obj::CHANGED, 1);
+	}
+	if (c.g8(g_seqHeroPlace)) { // the hero placed (SeqHeroExit)
+		if (seqAnim(c, resource(6, 36276)))
+			c.callFar(5, 0x20CE, Args().d(resource(14, 486833))); // LoadMask
+		uint8_t f = c.g8(g_seqHeroPlaceFrame);
+		c.s8(g_heroFrame, f);
+		c.s8(g_arriveFrame, f);
+		c.s8(g_heroFacing, f);
+		c.s16(g_heroX, c.g16(g_seqHeroPlaceX));
+		c.s16(g_heroY, c.g16(g_seqHeroPlaceY));
+		c.callFar(24, 0x3DAB, Args().p(c.ds(g_hero)).w(c.g16(g_heroX)).w(c.g16(g_heroY))); // ObjectSetPos
+		c.s8(g_seqHeroPlace, 0);
+		c.s8(g_hero + obj::CHANGED, 1);
+	}
+	if (seqAnim(c, resource(9, 1611566))) {
+		c.callFar(24, 0x17EA, Args().p(gameObject(c, 5))); // DrawObject
+		c.callFar(24, 0x1A46, Args().p(gameObject(c, 5))); // DrawObjectToBackground
+		c.wb(gameObject(c, 5), obj::LAYER, 0xFF);
+		c.wb(gameObject(c, 4), obj::CHANGED, 1);
+	}
+	if (c.g8(g_seqRenderAtEnd))
+		c.callFar(24, 0x384E); // RenderFrame
+	if (seqAnim(c, resource(6, 5131135)))
+		c.wb(gameObject(c, 6), obj::LAYER, 3);
+	uint16_t ax = 0;
+	if (c.g32(g_seqSpriteRes)) {
+		ax = (uint16_t)c.callFar(24, 0x3D65, Args().p(gameObject(c, c.g8(g_numObjects))).w(1)); // SpriteSetFree
+		c.s8(g_numObjects, (uint8_t)(c.g8(g_numObjects) - 1));
+	}
+	if (!c.g8(g_leaveRoom) && !c.g8(g_flags + flag::GAME_OVER) && !c.g8(g_seqNoCursor))
+		c.callFar(5, 0x2D83); // CursorShow
+	if (c.g8(g_seqGiveItem)) {
+		useAnimItems(c, ax);
+	}
+	c.s8(g_numSoundCues, 0);
+}
+
 // procedure SceneLampsKey   (4:1162)
 // The hero's use animation (alone). At its 6th sequence step the
 // sequence's object is drawn into the background and the item exchanged;
@@ -707,6 +1099,7 @@ Register reg({
 	{"RoomExitWalk", 4, 0x1E85, 2, FAR, RoomExitWalk},
 	{"RoomLoopUnitInit", 4, 0x2751, 0, FAR, RoomLoopUnitInit},
 	{"SceneLampsKey", 4, 0x1162, 2, FAR, SceneLampsKey},
+	{"RunSequence", 22, 0x8174, 0, FAR, RunSequence},
 	{"HeroUseAnimLoadSprites", 22, 0x7A51, 12, FAR, HeroUseAnimLoadSprites},
 	{"SetTalkTarget", 22, 0x31DB, 30, FAR, SetTalkTarget},
 	{"SceneSpecial2", 4, 0x1A2A, 2, FAR, SceneSpecial2},
