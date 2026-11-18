@@ -900,6 +900,41 @@ static void cursorBlitAndShow(Ctx &c, uint32_t lin, uint8_t *buf) {
 	c.s8(g_cursorVisible, 1); // g_cursorVisible
 }
 
+// procedure SetCursorShape(shape: Byte; remember: Boolean)   (22:39BD)
+// procedure SetItemCursor(shape: Byte; remember: Boolean)    (22:3BFC)
+// A new mouse cursor at once: shape 0 the crosshair, else the item's sprite
+// (g_itemSprites, g_itemCursor set). Nothing if it is the current one;
+// remember makes it the default cursor too. The two are copies: the first
+// takes the place from the pointer and the hot spot, the second the mouse
+// position as it is (the hot spot is the same, 16/16, for every shape).
+// (The band and bank steps of the originals are assembler subroutines:
+// 22:3A73, 22:3BC6, 22:3CAA, 22:3DFD; not needed here.)
+void setCursor(Ctx &c, uint32_t lin) {
+	uint8_t shape = c.argB(8);
+	if (c.g8(g_currentCursor) == shape)
+		return;
+	c.s8(g_currentCursor, shape);
+	if (c.argB(6))
+		c.s8(g_defaultCursor, shape);
+	uint8_t buf[0x400];
+	c.s8(g_cursorVisible, 0);
+	cursorSaveBackground(c, lin, buf);
+	if (shape) {
+		c.s8(g_itemCursor, 1);
+		cursorSetSprite(c, (uint16_t)(g_itemSprites + shape * 4));
+	} else {
+		cursorSetSprite(c, g_crosshairSprite);
+		c.s8(g_itemCursor, 0);
+	}
+	cursorBlitAndShow(c, lin, buf);
+}
+void SetCursorShape(Ctx &c) {
+	uint16_t y = (uint16_t)(c.g16(g_pointerY) - c.g8(g_cursorHotY));
+	uint16_t x = (uint16_t)(c.g16(g_pointerX) - c.g8(g_cursorHotX));
+	setCursor(c, (uint32_t)y * 640u + x);
+}
+void SetItemCursor(Ctx &c) { setCursor(c, (uint32_t)c.g16(g_mouseY) * 640u + c.g16(g_mouseX)); }
+
 // procedure SetDirectionCursor(dir: Byte; remember: Boolean)   (22:7546,
 // "ScrollInventory" in functions.tsv)
 // Cursor for the cave overview: dir 0 = plain crosshair, 1.. = direction
@@ -2276,6 +2311,8 @@ Register reg({
 	{"SetSoundCue", 22, 0x941C, 0xA, FAR, SetSoundCue},
 	{"OverviewCursor", 22, 0x7769, 0, FAR, OverviewCursor},
 	{"SetDirectionCursor", 22, 0x7546, 4, FAR, SetDirectionCursor},
+	{"SetCursorShape", 22, 0x39BD, 4, FAR, SetCursorShape},
+	{"SetItemCursor", 22, 0x3BFC, 4, FAR, SetItemCursor},
 	{"HeroWalkUpdate", 22, 0x28BB, 0, FAR, HeroWalkUpdate},
 	{"AnimateObjects", 22, 0x33DA, 0, FAR, AnimateObjects},
 	{"EndFrame", 22, 0x339D, 0, FAR, EndFrame},
