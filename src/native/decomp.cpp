@@ -6927,78 +6927,6 @@ void CursorVesaNextBank(Ctx &c) {
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure PlaceSayText   (22:54BE), derived by tools/decomp.py
-void PlaceSayText(Ctx &c) {
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es;
-	uint16_t ds = c.cpu.s[S_DS].sel;
-	uint16_t bp; // frame in guest memory
-	uint16_t s0 = 0, t2 = 0, t3 = 0, t4 = 0;
-	bp = c.frame(0x50).off;
-	es = c.cpu.s[S_SS].sel;
-	di = bp - 0x48;
-	si = c.argW(8);
-	ds = c.argW(10);
-	ax = (uint16_t)((ax & 0xFF00) | c.rb(P(ds, si))); si += 1;
-	if ((ax & 0xFF) >= 0x46) {
-		ax = (ax & 0xFF00) | 0x46;
-	}
-	c.wb(P(es, di), 0, (uint8_t)ax); di += 1;
-	t2 = cx;
-	cx = ax & 0xFF;
-	for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
-	ax = (t2 & 0xFF00) | c.argB(16);
-	s0 = ax;
-	di = bp - 0x48;
-	ax = (ax & 0xFF00) | c.argB(6);
-	c.callRegs(24, 0x494C, true, r, Args().w(s0).w(1).w(1).p(c.ss(di)).w(ax)); // RenderText
-	c.ww(c.ss(bp), -0x50, c.g16((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + obj::WIDTH) - (uint16_t)((uint16_t)(c.rb(c.ss(bp), -0x48) - 1) << 1));
-	c.ww(c.ss(bp), -0x4A, c.argW(14) - ((uint16_t)(c.g16((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + obj::WIDTH) - (uint16_t)((uint16_t)(c.rb(c.ss(bp), -0x48) - 1) << 1)) >> 1));
-	if ((int16_t)c.rw(c.ss(bp), -0x4A) < 0) {
-		c.ww(c.ss(bp), -0x4A, 0);
-	}
-	if ((int16_t)(uint16_t)(c.rw(c.ss(bp), -0x4A) + c.rw(c.ss(bp), -0x50)) > 0x27F) {
-		c.ww(c.ss(bp), -0x4A, c.rw(c.ss(bp), -0x4A) - (uint16_t)((uint16_t)(c.rw(c.ss(bp), -0x4A) + c.rw(c.ss(bp), -0x50)) - 0x27F));
-	}
-	c.s16((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + obj::X, c.rw(c.ss(bp), -0x4A));
-	ax = (uint16_t)((unsigned)c.g16((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + obj::Y) * 0x280) + c.g16((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects + obj::X);
-	dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-	di = (uint16_t)((unsigned)c.g8(g_numObjects) * 0x377);
-	c.s16(di + g_objects + obj::POS, ax);
-	c.s16(di + g_objects + obj::POS + 2, dx);
-	di = (uint16_t)((unsigned)c.g8(g_numObjects) * 0x377);
-	cx = c.g16(di + g_objects + obj::POS);
-	bx = c.g16(di + g_objects + obj::POS + 2);
-	di = (uint16_t)((unsigned)c.g8(g_numObjects) * 0x377);
-	c.s16(di + g_objects + obj::FRAMES, cx);
-	c.s16(di + g_objects + obj::FRAMES + 2, bx);
-	c.s8(g_sayLines, c.argB(16));
-	c.wb(c.ss(bp), -0x4B, c.rb(c.ss(bp), -0x48));
-	if (c.rb(c.ss(bp), -0x4B) < 0xF) {
-		c.wb(c.ss(bp), -0x4B, 0xF);
-	}
-	ax = c.g16(g_textSpeed) - 0x1AC;
-	dx = 0;
-	t3 = 0xA;
-	{ uint32_t n = ((uint32_t)dx << 16) | ax; ax = (uint16_t)(n / t3); dx = (uint16_t)(n % t3); }
-	c.wb(c.ss(bp), -0x4C, ax & 0xFF);
-	dx = c.rb(c.ss(bp), -0x4C);
-	ax = (c.rb(c.ss(bp), -0x4B) & 0xFC) >> 2;
-	t4 = dx;
-	{ uint32_t p = (uint32_t)ax * t4; ax = (uint16_t)p; dx = (uint16_t)(p >> 16); }
-	c.wb(c.ss(bp), -0x4B, (uint8_t)(ax + 2));
-	c.callFar(24, 0x4C56, Args().p(c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects))); // MarkSayText
-	cx = (uint16_t)c.cpu.r[R_CX];
-	if (c.argB(16) != 1) {
-		ax = c.rb(c.ss(bp), -0x4B);
-		c.s16(g_sayTime, c.g16(g_sayTime) + ax);
-	} else {
-		ax = c.rb(c.ss(bp), -0x4B);
-		c.s16(g_sayTime, ax);
-	}
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_CX, cx); c.cpu.loadSeg(S_ES, es);
-}
-
 // procedure ScrollInventoryNextSrcBand   (22:75E5), derived by tools/decomp.py
 void ScrollInventoryNextSrcBand(Ctx &c) {
 	uint16_t si = (uint16_t)c.entryR[R_SI];
@@ -7034,85 +6962,6 @@ void ScrollInventoryNextBank(Ctx &c) {
 	ax = s2;
 	dx = s1;
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
-}
-
-// procedure SequenceShowSubtitle   (22:7FDE), derived by tools/decomp.py
-void SequenceShowSubtitle(Ctx &c) {
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es;
-	uint16_t cf = 0, l4 = 0, l6 = 0;
-	uint8_t l1 = 0, l2 = 0;
-	if (c.g8(g_sayTextShown)) {
-		c.callFar(24, 0x5351); // RemoveSayText
-		ax = (uint16_t)c.cpu.r[R_AX];
-		cx = (uint16_t)c.cpu.r[R_CX];
-		si = (uint16_t)c.cpu.r[R_SI];
-	}
-	ax = (ax & 0xFF00) | c.g8(g_subtitleColor);
-	c.callRegs(22, 0x54BE, true, r, Args().w(1).w(c.g16(g_subtitleX)).w(c.g16(g_subtitleY)).p(c.ds(g_subtitleLines)).w(ax)); // PlaceSayText
-	if (c.g8(g_subtitleLines + 0x48)) {
-		ax = (ax & 0xFF00) | c.g8(g_subtitleColor);
-		c.callRegs(22, 0x54BE, true, r, Args().w(2).w(c.g16(g_subtitleX)).w(c.g16(g_subtitleY)).p(c.ds(g_subtitleLines + 0x48)).w(ax)); // PlaceSayText
-	}
-	if (c.g8(g_subtitleLines + 0x90)) {
-		ax = (ax & 0xFF00) | c.g8(g_subtitleColor);
-		c.callRegs(22, 0x54BE, true, r, Args().w(3).w(c.g16(g_subtitleX)).w(c.g16(g_subtitleY)).p(c.ds(g_subtitleLines + 0x90)).w(ax)); // PlaceSayText
-	}
-	if (c.g8(g_subtitleLines + 0xD8)) {
-		ax = (ax & 0xFF00) | c.g8(g_subtitleColor);
-		c.callRegs(22, 0x54BE, true, r, Args().w(4).w(c.g16(g_subtitleX)).w(c.g16(g_subtitleY)).p(c.ds(g_subtitleLines + 0xD8)).w(ax)); // PlaceSayText
-	}
-	if (c.g8(g_subtitleLines + 0x120)) {
-		ax = (ax & 0xFF00) | c.g8(g_subtitleColor);
-		c.callRegs(22, 0x54BE, true, r, Args().w(5).w(c.g16(g_subtitleX)).w(c.g16(g_subtitleY)).p(c.ds(g_subtitleLines + 0x120)).w(ax)); // PlaceSayText
-	}
-	l2 = c.g8(g_sayLines);
-	if (1 <= l2) {
-		l1 = 1;
-		for (;;) {
-			di = (uint16_t)((unsigned)(uint16_t)(c.g8(g_numObjects) - (uint16_t)(c.g8(g_sayLines) - l1)) * 0x377) + 0x3633;
-			es = c.m.segSel[26];
-			l6 = di;
-			l4 = es;
-			if (l1 != 1) {
-				c.ww(P(l4, l6), 0x348, c.g16((uint16_t)((unsigned)(uint16_t)(c.g8(g_numObjects) - (uint16_t)(c.g8(g_sayLines) - 1)) * 0x377) + g_objects + obj::Y) + (uint16_t)((unsigned)(uint16_t)(l1 - 1) * 0xF));
-			} else {
-				c.ww(P(es, di), 0x348, c.g16(g_subtitleY));
-			}
-			di = l6;
-			es = l4;
-			ax = c.rw(P(es, di), 0x348);
-			dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-			c.ww(P(es, di), 8, ax);
-			c.ww(P(es, di), 0xA, dx);
-			ax = c.rw(P(es, di), 8);
-			dx = c.rw(P(es, di), 0xA);
-			cx = 0x280;
-			bx = 0;
-			c.callRegs(25, 0x0CA0, true, r); // SYS_LongMul
-			es = l4;
-			c.ww(P(es, l6), 8, ax);
-			c.ww(P(es, l6), 0xA, dx);
-			ax = c.rw(P(es, l6), 0x346);
-			dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-			cf = (uint32_t)(c.rw(P(es, l6), 8) + ax) > 0xFFFF;
-			c.ww(P(es, l6), 8, c.rw(P(es, l6), 8) + ax);
-			c.ww(P(es, l6), 0xA, (uint16_t)(c.rw(P(es, l6), 0xA) + dx) + cf);
-			dx = c.rw(P(es, l6), 0xA);
-			c.ww(P(es, l6), 0xC, c.rw(P(es, l6), 8));
-			c.ww(P(es, l6), 0xE, dx);
-			if (l1 == l2) break;
-			l1++;
-		}
-	}
-	if (c.g8(g_barOpen)) {
-		ax = c.g8(g_textFirstObj);
-		di = (uint16_t)((unsigned)ax * 0x377);
-		if ((int16_t)c.g16(di + g_objects + obj::Y) < 0x32) {
-			c.callRegs(22, 0x2CA6, true, r); // HideHotspotName
-		}
-	}
-	c.cpu.loadSeg(S_ES, es);
 }
 
 // procedure RunSequence   (22:8174), derived by tools/decomp.py
@@ -14487,10 +14336,8 @@ Register decompiled({
 	{"SetItemCursor", 22, 0x3BFC, 4, FAR, SetItemCursor},
 	{"SetItemCursorNextSrcBand", 22, 0x3CAA, 0, NEAR, SetItemCursorNextSrcBand},
 	{"CursorVesaNextBank", 22, 0x3DFD, 0, NEAR, CursorVesaNextBank},
-	{"PlaceSayText", 22, 0x54BE, 12, FAR, PlaceSayText},
 	{"ScrollInventoryNextSrcBand", 22, 0x75E5, 0, NEAR, ScrollInventoryNextSrcBand},
 	{"ScrollInventoryNextBank", 22, 0x7733, 0, NEAR, ScrollInventoryNextBank},
-	{"SequenceShowSubtitle", 22, 0x7FDE, 0, FAR, SequenceShowSubtitle},
 	{"RunSequence", 22, 0x8174, 0, FAR, RunSequence},
 	{"LoadMainHeroSprites", 22, 0x9B80, 2, FAR, LoadMainHeroSprites},
 	{"LoadMainHeroSpritesUnitInit", 22, 0xA133, 0, FAR, LoadMainHeroSpritesUnitInit},
