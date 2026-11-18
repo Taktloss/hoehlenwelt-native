@@ -6518,94 +6518,6 @@ void InventoryDrawNextBank(Ctx &c) {
 	c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
 }
 
-// procedure SetTalkTarget   (22:31DB), derived by tools/decomp.py
-void SetTalkTarget(Ctx &c) {
-	uint16_t ax = (uint16_t)c.entryR[R_AX];
-	uint16_t cx = (uint16_t)c.entryR[R_CX];
-	uint16_t si = 0, di = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	uint16_t ds = c.cpu.s[S_DS].sel;
-	uint16_t bp; // frame in guest memory
-	uint16_t t2 = 0, t4 = 0, t6 = 0, t8 = 0;
-	bp = c.frame(0x168).off;
-	es = c.cpu.s[S_SS].sel;
-	di = bp - 0x48;
-	si = c.argW(28);
-	ds = c.argW(30);
-	ax = (uint16_t)((ax & 0xFF00) | c.rb(P(ds, si))); si += 1;
-	if ((ax & 0xFF) >= 0x46) {
-		ax = (ax & 0xFF00) | 0x46;
-	}
-	c.wb(P(es, di), 0, (uint8_t)ax); di += 1;
-	t2 = cx;
-	cx = ax;
-	ax = t2;
-	cx &= 0xFF;
-	for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
-	di = bp - 0x90;
-	si = c.argW(24);
-	ds = c.argW(26);
-	ax = (uint16_t)((ax & 0xFF00) | c.rb(P(ds, si))); si += 1;
-	if ((ax & 0xFF) >= 0x46) {
-		ax = (ax & 0xFF00) | 0x46;
-	}
-	c.wb(P(es, di), 0, (uint8_t)ax); di += 1;
-	t4 = cx;
-	cx = ax;
-	ax = t4;
-	cx &= 0xFF;
-	for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
-	di = bp - 0xD8;
-	si = c.argW(20);
-	ds = c.argW(22);
-	ax = (uint16_t)((ax & 0xFF00) | c.rb(P(ds, si))); si += 1;
-	if ((ax & 0xFF) >= 0x46) {
-		ax = (ax & 0xFF00) | 0x46;
-	}
-	c.wb(P(es, di), 0, (uint8_t)ax); di += 1;
-	t6 = cx;
-	cx = ax;
-	ax = t6;
-	cx &= 0xFF;
-	for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
-	di = bp - 0x120;
-	si = c.argW(16);
-	ds = c.argW(18);
-	ax = (uint16_t)((ax & 0xFF00) | c.rb(P(ds, si))); si += 1;
-	if ((ax & 0xFF) >= 0x46) {
-		ax = (ax & 0xFF00) | 0x46;
-	}
-	c.wb(P(es, di), 0, (uint8_t)ax); di += 1;
-	t8 = cx;
-	cx = ax;
-	ax = t8;
-	cx &= 0xFF;
-	for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
-	di = bp - 0x168;
-	si = c.argW(12);
-	ds = c.argW(14);
-	ax = (uint16_t)((ax & 0xFF00) | c.rb(P(ds, si))); si += 1;
-	if ((ax & 0xFF) >= 0x46) {
-		ax = (ax & 0xFF00) | 0x46;
-	}
-	c.wb(P(es, di), 0, (uint8_t)ax); di += 1;
-	cx = ax & 0xFF;
-	for (; cx; cx--) { c.wb(P(es, di), 0, c.rb(P(ds, si))); si += 1; di += 1; }
-	c.s8(g_subtitlePending, 1);
-	c.s16(g_subtitleX, c.argW(34));
-	c.s16(g_subtitleY, c.argW(32));
-	c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x48)).p(c.ds(g_subtitleLines)).w(0x46)); // SYS_StrStore
-	c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x90)).p(c.ds(g_subtitleLines + 0x48)).w(0x46)); // SYS_StrStore
-	c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0xD8)).p(c.ds(g_subtitleLines + 0x90)).w(0x46)); // SYS_StrStore
-	c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x120)).p(c.ds(g_subtitleLines + 0xD8)).w(0x46)); // SYS_StrStore
-	c.callFar(25, 0x0DCF, Args().p(c.ss(bp - 0x168)).p(c.ds(g_subtitleLines + 0x120)).w(0x46)); // SYS_StrStore
-	c.s16(g_subtitleStart, c.argW(10));
-	c.s16(g_subtitleEnd, c.argW(8));
-	ax = (c.argW(8) & 0xFF00) | c.argB(6);
-	c.s8(g_subtitleColor, ax & 0xFF);
-	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
-}
-
 // procedure SetCursorShape   (22:39BD), derived by tools/decomp.py
 void SetCursorShape(Ctx &c) {
 	Regs r = c.entryRegs();
@@ -7122,147 +7034,6 @@ void ScrollInventoryNextBank(Ctx &c) {
 	ax = s2;
 	dx = s1;
 	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_SI, si); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
-}
-
-// procedure HeroUseAnimLoadSprites   (22:7A51), derived by tools/decomp.py
-void HeroUseAnimLoadSprites(Ctx &c) {
-	uint16_t ax = 0;
-	ax = c.argB(16);
-	if ((ax & 0xFF) == 1 || (ax & 0xFF) == 2) {
-		ax = c.argB(14);
-		if ((ax & 0xFF) != 0x11) {
-			if ((ax & 0xFF) == 0x22) {
-				ax = c.g8(g_useAnimKind);
-				if ((ax & 0xFF) == 0xD || (ax & 0xFF) == 0xF) {
-					spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(1, 1275844), 0);
-					c.wb(P(c.argW(12), c.argW(10)), 0, 0);
-					c.wb(P(c.argW(8), c.argW(6)), 0, 0);
-				}
-			} else if ((ax & 0xFF) == 0x55) {
-				if (c.g8(g_useAnimKind) != 8) {
-					if (!c.g8(g_flags + flag::WEARING_BREATHING_MASK)) {
-						spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 998041), 0);
-						spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 986567), 1);
-					} else {
-						spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1146113), 0);
-						spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1134625), 1);
-					}
-					c.wb(P(c.argW(12), c.argW(10)), 0, 0xF6);
-					c.wb(P(c.argW(8), c.argW(6)), 0, 0xFE);
-				} else {
-					spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 650896), 0);
-					c.wb(P(c.argW(12), c.argW(10)), 0, 0);
-					c.wb(P(c.argW(8), c.argW(6)), 0, 0);
-				}
-			} else if ((ax & 0xFF) == 0x44) {
-				if (!c.g8(g_flags + flag::WEARING_BREATHING_MASK)) {
-					spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1038603), 0);
-				} else {
-					spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1203653), 0);
-				}
-				c.wb(P(c.argW(12), c.argW(10)), 0, 0xFC);
-				c.wb(P(c.argW(8), c.argW(6)), 0, 0);
-			} else if ((ax & 0xFF) == 0x66) {
-				if (!c.g8(g_flags + flag::WEARING_BREATHING_MASK)) {
-					spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1005287), 0);
-				} else {
-					spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1149742), 0);
-				}
-				c.wb(P(c.argW(12), c.argW(10)), 0, 6);
-				c.wb(P(c.argW(8), c.argW(6)), 0, 0xFD);
-			} else if ((ax & 0xFF) == 0x77) {
-				spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1055270), 0);
-				c.wb(P(c.argW(12), c.argW(10)), 0, 4);
-				c.wb(P(c.argW(8), c.argW(6)), 0, 0xFE);
-			} else if ((ax & 0xFF) == 0x88) {
-				if (c.g8(g_flags + flag::WEARING_BREATHING_MASK)) {
-					spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1166418), 0);
-					c.wb(P(c.argW(12), c.argW(10)), 0, 0xFF);
-					c.wb(P(c.argW(8), c.argW(6)), 0, 0xFD);
-				} else if (c.g8(g_useAnimKind) != 8) {
-					spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1021945), 0);
-					c.wb(P(c.argW(12), c.argW(10)), 0, 0xFF);
-					c.wb(P(c.argW(8), c.argW(6)), 0, 0xFD);
-				} else {
-					spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 662346), 0);
-					c.wb(P(c.argW(12), c.argW(10)), 0, 0xFF);
-					c.wb(P(c.argW(8), c.argW(6)), 0, 0);
-				}
-			}
-		} else if (c.g8(g_useAnimKind) != 8) {
-			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1001664), 0);
-			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 975093), 1);
-			c.wb(P(c.argW(12), c.argW(10)), 0, 0xF1);
-			c.wb(P(c.argW(8), c.argW(6)), 0, 0xFE);
-		} else {
-			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 639446), 0);
-			c.wb(P(c.argW(12), c.argW(10)), 0, 0);
-			c.wb(P(c.argW(8), c.argW(6)), 0, 0);
-		}
-	} else if ((ax & 0xFF) == 3 || (ax & 0xFF) == 4) {
-		ax = c.argB(14);
-		if ((ax & 0xFF) == 0x11) {
-			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1112480), 0);
-			c.wb(P(c.argW(12), c.argW(10)), 0, 0xFA);
-			c.wb(P(c.argW(8), c.argW(6)), 0, 0x1D);
-		} else if ((ax & 0xFF) == 0x22) {
-			ax = c.g8(g_useAnimKind);
-			if ((ax & 0xFF) == 0xD || (ax & 0xFF) == 0xF) {
-				spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(1, 1293632), 0);
-				c.wb(P(c.argW(12), c.argW(10)), 0, 0);
-				c.wb(P(c.argW(8), c.argW(6)), 0, 0);
-			}
-		} else if ((ax & 0xFF) == 0x44) {
-			if (!c.g8(g_flags + flag::WEARING_BREATHING_MASK)) {
-				spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1092971), 0);
-			} else {
-				spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1220320), 0);
-			}
-			c.wb(P(c.argW(12), c.argW(10)), 0, 0xA);
-			c.wb(P(c.argW(8), c.argW(6)), 0, 0x1E);
-		} else if ((ax & 0xFF) == 0x55) {
-			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1103141), 0);
-			c.wb(P(c.argW(12), c.argW(10)), 0, 0);
-			c.wb(P(c.argW(8), c.argW(6)), 0, 0x1D);
-		} else if ((ax & 0xFF) == 0x66) {
-			if (!c.g8(g_flags + flag::WEARING_BREATHING_MASK)) {
-				spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1072421), 0);
-			} else {
-				spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1183095), 0);
-			}
-			c.wb(P(c.argW(12), c.argW(10)), 0, 0xB);
-			c.wb(P(c.argW(8), c.argW(6)), 0, 0x1C);
-		} else if ((ax & 0xFF) == 0x77) {
-			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1121819), 0);
-			c.wb(P(c.argW(12), c.argW(10)), 0, 0xA);
-			c.wb(P(c.argW(8), c.argW(6)), 0, 0x1C);
-		} else if ((ax & 0xFF) == 0x88) {
-			if (!c.g8(g_flags + flag::WEARING_BREATHING_MASK)) {
-				spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1082694), 0);
-			} else {
-				spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1193371), 0);
-			}
-			c.wb(P(c.argW(12), c.argW(10)), 0, 6);
-			c.wb(P(c.argW(8), c.argW(6)), 0, 0x1C);
-		}
-	} else if ((ax & 0xFF) == 6 || (ax & 0xFF) == 7) {
-		ax = c.argB(14);
-		if ((ax & 0xFF) == 0x77) {
-			spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(7, 1132393), 0);
-			c.wb(P(c.argW(12), c.argW(10)), 0, 0x15);
-			c.wb(P(c.argW(8), c.argW(6)), 0, 0x58);
-		} else if ((ax & 0xFF) == 0x11) {
-			if (c.g8(g_room) != room::R05_CAVE_OVERVIEW) {
-				spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(1, 1391040), 0);
-				c.wb(P(c.argW(12), c.argW(10)), 0, 0);
-				c.wb(P(c.argW(8), c.argW(6)), 0, 0);
-			} else {
-				spriteSetLoad(c, c.ds((uint16_t)((unsigned)c.g8(g_numObjects) * 0x377) + g_objects), resource(1, 1305079), 0);
-				c.wb(P(c.argW(12), c.argW(10)), 0, 0);
-				c.wb(P(c.argW(8), c.argW(6)), 0, 0);
-			}
-		}
-	}
 }
 
 // procedure SequenceShowSubtitle   (22:7FDE), derived by tools/decomp.py
@@ -14710,7 +14481,6 @@ Register decompiled({
 	{"InventoryDrawNextBackBandSrc", 22, 0x2F14, 0, NEAR, InventoryDrawNextBackBandSrc},
 	{"InventoryDrawNextBackBand", 22, 0x2FA2, 0, NEAR, InventoryDrawNextBackBand},
 	{"InventoryDrawNextBank", 22, 0x303F, 0, NEAR, InventoryDrawNextBank},
-	{"SetTalkTarget", 22, 0x31DB, 30, FAR, SetTalkTarget},
 	{"SetCursorShape", 22, 0x39BD, 4, FAR, SetCursorShape},
 	{"SetCursorShapeNextSrcBand", 22, 0x3A73, 0, NEAR, SetCursorShapeNextSrcBand},
 	{"SetCursorShapeNextBank", 22, 0x3BC6, 0, NEAR, SetCursorShapeNextBank},
@@ -14720,7 +14490,6 @@ Register decompiled({
 	{"PlaceSayText", 22, 0x54BE, 12, FAR, PlaceSayText},
 	{"ScrollInventoryNextSrcBand", 22, 0x75E5, 0, NEAR, ScrollInventoryNextSrcBand},
 	{"ScrollInventoryNextBank", 22, 0x7733, 0, NEAR, ScrollInventoryNextBank},
-	{"HeroUseAnimLoadSprites", 22, 0x7A51, 12, FAR, HeroUseAnimLoadSprites},
 	{"SequenceShowSubtitle", 22, 0x7FDE, 0, FAR, SequenceShowSubtitle},
 	{"RunSequence", 22, 0x8174, 0, FAR, RunSequence},
 	{"LoadMainHeroSprites", 22, 0x9B80, 2, FAR, LoadMainHeroSprites},
