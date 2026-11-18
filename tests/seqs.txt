@@ -1,0 +1,28 @@
+# RunSequence paths the other tests miss: with little memory (g_lowMemory
+# poked) the aggregate sequence in room 3 (hero sprites freed and reloaded,
+# hero walked there and placed); in the dragon cave (room 0x28, Susi fed)
+# the flakes with the glove: the hero shaded during the sequence, then the
+# dragon's own exit sequence (not shaded). Verifier and call counts only.
+3000 key 1
+6000 key 1
+9000 key 1
+11000 poke 26 0xFBF3 1
+11000 poke 26 0x23D1 1
+11000 poke 26 0xFC0C 3
+11000 poke 26 0xFBD9 1
+18000 shot ts1
+19000 action 1 0x16
+40000 shot ts2
+41000 poke 26 0xFBF3 0
+41000 poke 26 0x251D 1
+41000 poke 26 0x2479 1
+41000 poke 26 0x2476 1
+41000 poke 26 0x24DB 0
+41000 poke 26 0xFC0C 0x28
+41000 poke 26 0xFBD9 1
+48000 shot ts3
+49000 action 200 0x8B1
+70000 shot ts4
+71000 action 0x63 0x12
+90000 shot ts5
+91000 quit
