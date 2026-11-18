@@ -446,6 +446,125 @@ void room1LockHotspots(Ctx &c, Regs &r, bool lampsOn) {
 	define(0x108D, 0x1D, Args().w(1).w(0).w(4).w(0).w(6).w(1).w(0).w(0).w(0).w(0), lampsOn ? 1 : 0); // "Masterkey"
 }
 
+// procedure HeroUseAnimLoadSprites(scale, facing: Byte; var dx, dy:
+// ShortInt)   (22:7A51)
+// The sprites of the hero's use animation (g_useAnimKind) for his scale
+// (1/2 near, 3/4 middle, 6/7 far) and facing (0x11..0x88) into the next
+// object (g_numObjects), with the offset to the hero's position. Some
+// sets exist with the breathing mask; nothing is loaded for a combination
+// without sprites.
+void HeroUseAnimLoadSprites(Ctx &c) {
+	uint8_t scale = c.argB(16), facing = c.argB(14), kind = c.g8(g_useAnimKind);
+	bool mask = c.g8(g_flags + flag::WEARING_BREATHING_MASK);
+	Ptr o = gameObject(c, c.g8(g_numObjects));
+	auto load = [&](uint32_t sprites, uint32_t sprites2, int8_t dx, int8_t dy) {
+		spriteSetLoad(c, o, sprites, 0);
+		if (sprites2)
+			spriteSetLoad(c, o, sprites2, 1);
+		c.wb(P(c.argW(12), c.argW(10)), 0, (uint8_t)dx);
+		c.wb(P(c.argW(8), c.argW(6)), 0, (uint8_t)dy);
+	};
+	auto file7 = [](uint32_t off) { return resource(7, off); };
+	bool kneel = kind == 0xD || kind == 0xF; // the mask on or off
+	if (scale == 1 || scale == 2) {
+		switch (facing) {
+		case 0x11:
+			if (kind != 8)
+				load(file7(1001664), file7(975093), -15, -2);
+			else
+				load(file7(639446), 0, 0, 0);
+			break;
+		case 0x22:
+			if (kneel)
+				load(resource(1, 1275844), 0, 0, 0);
+			break;
+		case 0x44:
+			load(file7(mask ? 1203653 : 1038603), 0, -4, 0);
+			break;
+		case 0x55:
+			if (kind == 8)
+				load(file7(650896), 0, 0, 0);
+			else if (mask)
+				load(file7(1146113), file7(1134625), -10, -2);
+			else
+				load(file7(998041), file7(986567), -10, -2);
+			break;
+		case 0x66:
+			load(file7(mask ? 1149742 : 1005287), 0, 6, -3);
+			break;
+		case 0x77:
+			load(file7(1055270), 0, 4, -2);
+			break;
+		case 0x88:
+			if (mask)
+				load(file7(1166418), 0, -1, -3);
+			else if (kind != 8)
+				load(file7(1021945), 0, -1, -3);
+			else
+				load(file7(662346), 0, -1, 0);
+			break;
+		}
+	} else if (scale == 3 || scale == 4) {
+		switch (facing) {
+		case 0x11:
+			load(file7(1112480), 0, -6, 0x1D);
+			break;
+		case 0x22:
+			if (kneel)
+				load(resource(1, 1293632), 0, 0, 0);
+			break;
+		case 0x44:
+			load(file7(mask ? 1220320 : 1092971), 0, 0xA, 0x1E);
+			break;
+		case 0x55:
+			load(file7(1103141), 0, 0, 0x1D);
+			break;
+		case 0x66:
+			load(file7(mask ? 1183095 : 1072421), 0, 0xB, 0x1C);
+			break;
+		case 0x77:
+			load(file7(1121819), 0, 0xA, 0x1C);
+			break;
+		case 0x88:
+			load(file7(mask ? 1193371 : 1082694), 0, 6, 0x1C);
+			break;
+		}
+	} else if (scale == 6 || scale == 7) {
+		if (facing == 0x77)
+			load(file7(1132393), 0, 0x15, 0x58);
+		else if (facing == 0x11)
+			load(resource(1, c.g8(g_room) != room::R05_CAVE_OVERVIEW ? 1391040 : 1305079), 0, 0, 0);
+	}
+}
+
+// procedure SetTalkTarget(x, y: Integer; l1..l5: String; start, end:
+// Integer; color: Byte)   (22:31DB)
+// A subtitle (up to five lines, each cut to 70 characters) at (x, y) for
+// the frames start..end of the next sequence.
+void SetTalkTarget(Ctx &c) {
+	uint16_t bp = c.frame(0x168).off;
+	for (int k = 0; k < 5; k++) { // the value parameters, copied into the frame
+		Ptr src = P(c.argW(30 - 4 * k), c.argW(28 - 4 * k)), dst = c.ss((uint16_t)(bp - 0x48 * (k + 1)));
+		uint8_t n = c.rb(src);
+		if (n >= 0x46)
+			n = 0x46;
+		c.wb(dst, 0, n);
+		for (int i = 1; i <= n; i++)
+			c.wb(dst, i, c.rb(src, i));
+	}
+	c.s8(g_subtitlePending, 1);
+	c.s16(g_subtitleX, c.argW(34));
+	c.s16(g_subtitleY, c.argW(32));
+	for (int k = 0; k < 5; k++)
+		c.callFar(25, 0x0DCF, Args().p(c.ss((uint16_t)(bp - 0x48 * (k + 1)))).p(c.ds((uint16_t)(g_subtitleLines + 0x48 * k)))
+		                          .w(0x46)); // SYS_StrStore
+	c.s16(g_subtitleStart, c.argW(10));
+	c.s16(g_subtitleEnd, c.argW(8));
+	c.s8(g_subtitleColor, c.argB(6));
+	c.cpu.set16(R_AX, (uint16_t)((c.argW(8) & 0xFF00) | c.argB(6)));
+	c.cpu.loadSeg(S_ES, c.cpu.s[S_SS].sel);
+}
+
 // procedure SceneLampsKey   (4:1162)
 // The hero's use animation (alone). At its 6th sequence step the
 // sequence's object is drawn into the background and the item exchanged;
@@ -588,6 +707,8 @@ Register reg({
 	{"RoomExitWalk", 4, 0x1E85, 2, FAR, RoomExitWalk},
 	{"RoomLoopUnitInit", 4, 0x2751, 0, FAR, RoomLoopUnitInit},
 	{"SceneLampsKey", 4, 0x1162, 2, FAR, SceneLampsKey},
+	{"HeroUseAnimLoadSprites", 22, 0x7A51, 12, FAR, HeroUseAnimLoadSprites},
+	{"SetTalkTarget", 22, 0x31DB, 30, FAR, SetTalkTarget},
 	{"SceneSpecial2", 4, 0x1A2A, 2, FAR, SceneSpecial2},
 });
 
