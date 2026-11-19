@@ -29,7 +29,9 @@ static void usage() {
 	       "Options:\n"
 	       "  --fullscreen      start in fullscreen (toggle with Alt+Enter)\n"
 	       "  --scale N         window size factor (default 2)\n"
-	       "  --smooth          linear filtering when scaling\n"
+	       "  --filter NAME     image filter: nearest (default), linear, xbr\n"
+	       "                    (pixel-art scaler), crt (scanlines), xbr+crt\n"
+	       "  --smooth          same as --filter linear\n"
 	       "  --no-music        disable music\n"
 	       "  --trace           log file accesses\n"
 	       "  --help            this text\n");
@@ -70,6 +72,11 @@ int main(int argc, char **argv) {
 			opt.scale = std::max(1, atoi(argv[++i]));
 		} else if (a == "--smooth") {
 			opt.smooth = true;
+		} else if (a == "--filter" && i + 1 < argc) {
+			if (!parseFilter(argv[++i], opt.filter)) {
+				fprintf(stderr, "unknown filter %s (nearest, linear, xbr, crt, xbr+crt)\n", argv[i]);
+				return 1;
+			}
 		} else if (a == "--no-music") {
 			noMusic = true;
 		} else if (a == "--trace") {
