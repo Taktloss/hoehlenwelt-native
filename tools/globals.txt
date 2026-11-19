@@ -381,6 +381,11 @@ DS:8990 g_itemSet 12  # object record header of the item sprites; its frames are
 DS:F6CE g_heroAnimName 21  # string[20]: name of the running HeroUseAnim animation
 DS:2196 g_cdDiskInfo 8  # MSCDEX IOCTL buffer: audio disk info (code 0Ah)
 DS:21B8 g_cdDevStatus 5  # MSCDEX IOCTL buffer: device status (code 06h)
+DS:21B9 g_cdTrackInfo 252  # MSCDEX IOCTL buffers: audio track info (code 0Bh), 7 bytes per track
+DS:22B5 g_cdTrackControl 33  # the tracks' control bytes (from the track info)
+DS:22D6 g_cdTrackStart 144  # the tracks' first sectors (longint), the lead-out behind the last
+DS:2366 g_cdLeadOut 4  # the lead-out (red book MSF, from the disk info)
+DS:236F g_cdMusicAlt  # read by CdMusicRestartIfDone (piece 2), never set
 DS:010A g_startDI  # System unit: DI at program start (SysInit stores it)
 DS:0118 g_exitProc 4  # System.ExitProc
 DS:011C g_exitCode  # System.ExitCode

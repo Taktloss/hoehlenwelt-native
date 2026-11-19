@@ -55,6 +55,7 @@ set(HWSAGA_SOURCES
 	src/native/file.cpp
 	src/native/strnum.cpp
 	src/native/real.cpp
+	src/native/cd.cpp
 	src/native/gfx.cpp
 	src/native/anim.cpp
 	src/native/crt.cpp
