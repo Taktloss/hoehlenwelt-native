@@ -209,6 +209,7 @@ DS:120C g_adlibEvCode
 DS:120E g_adlibEvTime
 DS:1210 g_adlibEvVoice
 DS:1214 g_musicTicksPerBeat
+DS:1218 g_musicTickStepW  # a word copy of g_midiTickStep, never read
 DS:1216 g_musicTempo
 DS:1474 g_adlibVoiceVolume 11
 DS:1480 g_adlibPtr 4
@@ -426,3 +427,21 @@ DS:FC4B g_crtCheckEOF  # Crt.CheckEOF
 DS:FC5A g_crtNormAttr  # Crt: the normal text attribute (TextAttr := NormAttr)
 DS:FC5B g_crtScanCode  # Crt private byte CrtInit clears (medium: the pending scan code)
 DS:FC5C g_crtBreakFlag  # Crt private byte CrtInit clears (medium: Ctrl-Break seen)
+DS:1F20 g_adlibVoicePtr 44  # AdLib: a far pointer per voice (11), to its pitch-bend longint
+DS:00B2 g_adlibPercOps 10  # AdLib (ADLIB.C driver): the operators of the percussion voices 6..10, two each
+DS:00BC g_adlibVoiceOps 18  # the two operators (modulator, carrier) of the melodic voices 0..8
+DS:00CE g_adlibOpReg 18  # an operator's register offset
+DS:00E0 g_adlibOpCarrier 18  # 1: the operator is a carrier (no feedback/connection register)
+DS:00F2 g_adlibOpChannel 18  # an operator's channel
+DS:0104 g_adlibPercMask 5  # the percussion voices' bits in register BDh
+DS:120A g_adlibOldHalfTone  # AdlibCalcPitchBend: the half-tone offset of the cached bend
+DS:121A g_adlibBendStep  # the pitch-bend range in 1/25 half tones
+DS:121C g_adlibFNums 600  # 25 rows (1/25 half-tone steps) of 12 F-numbers (a word each)
+DS:1EE2 g_adlibOldVoicePtr 44  # a far pointer per voice: the step of the cached bend
+DS:1F0E g_adlibOpVolume 18  # the operators' volumes (0..7Fh)
+DS:1F78 g_adlibVoiceNote 11  # the voices' notes
+DS:1F84 g_adlibVoiceKeyOn 11  # the voices' key-on bits
+DS:1F90 g_adlibHalfTone 22  # the voices' half-tone offsets (words, from the pitch bend)
+DS:1FA6 g_adlibOpParams 252  # the operators' parameters, 14 bytes each (ksl, multiple, feedback, attack, sustain, eg, decay, release, level, am, vibrato, ksr, connection, wave)
+DS:20A2 g_adlibNoteMod12 96  # note mod 12
+DS:2102 g_adlibNoteDiv12 96  # note div 12 (the octave)
