@@ -108,6 +108,142 @@ void CursorShow(Ctx &c) {
 	c.cpu.loadSeg(S_ES, r.es);
 }
 
+// the CD track that replaces a General MIDI piece (DS:2372, tracks 1..20;
+// RES_NONE: none) and the pieces, HW.005 at these offsets for tracks 2..12
+constexpr uint16_t CD_TRACK_MUSIC = 0x2372;
+constexpr uint32_t CD_TRACK_PIECES[] = {0, 39410, 74475, 92671, 136957, 148150, 176943, 227148, 255023, 268316, 290861};
+
+// procedure ReadConfigAndCheckHw   (21:0B4C)
+// HW.CFG read into the settings (the record as WriteConfig writes it), the
+// music started; then the CD (MSCDEX, the drive with an audio disc, its
+// tracks) and the Sound Blaster checked with messages. Without CD the
+// narrator is switched off, or with CD music configured the program halts.
+// A second's pause, then the CD track table. The file record and the
+// config record are in the frame as in the original.
+// Exit: ES as at entry.
+void ReadConfigAndCheckHw(Ctx &c) {
+	constexpr int SEG = 21;
+	constexpr uint8_t MUSIC_CD = 4;
+	Regs r = c.entryRegs();
+	uint16_t bp = c.frame(0x10E).off;
+	Ptr file = c.ss((uint16_t)(bp - 0x100)), cfg = c.ss((uint16_t)(bp - 0x10E));
+	auto str = [&](uint16_t off) { return P(c.m.segSel[SEG], off); };
+	auto write = [&](uint16_t s) { c.callFar(25, 0x0A0D, Args().p(c.ds(g_output)).p(str(s)).w(0)); }; // SYS_WriteStr
+	auto writeLn = [&](uint16_t s) {
+		write(s);
+		c.callFar(25, 0x08E9, Args().p(c.ds(g_output))); // SYS_WriteLn
+	};
+	auto status = [&](uint16_t s) { // a "checking ..." line, shown before the check
+		write(s);
+		for (int k : {R_AX, R_DX, R_CX, R_SI, R_DI})
+			(k == R_AX ? r.ax : k == R_DX ? r.dx : k == R_CX ? r.cx : k == R_SI ? r.si : r.di) = (uint16_t)c.cpu.r[k];
+		c.callRegs(25, 0x090A, true, r, Args().p(c.ds(g_output))); // SYS_WriteEnd
+	};
+	const uint16_t OK = 0xA76;
+	// without the CD: the narrator off, or with CD music the end
+	auto noCd = [&]() {
+		if (c.g8(g_musicType) == MUSIC_CD) {
+			writeLn(0xA48); // "Programm abgebrochen."
+			r.ax = 0;
+			c.callRegs(25, 0x0271, true, r); // SYS_Halt
+			return false;
+		}
+		writeLn(0xA5E); // "Narrator ausgeschaltet."
+		c.s8(g_cdOk, 0);
+		return true;
+	};
+
+	c.callFar(25, 0x0ACA, Args().p(file).p(str(0xA07))); // SYS_Assign "HW.CFG"
+	r.bx = (uint16_t)c.cpu.r[R_BX];
+	r.si = (uint16_t)c.cpu.r[R_SI];
+	r.di = file.off;
+	c.callRegs(25, 0x0B05, true, r, Args().p(file).w(0xE)); // SYS_Reset(file, 14)
+	c.callFar(25, 0x0BBA, Args().p(file).p(cfg)); // SYS_ReadRec
+	c.s8(g_musicType, c.rb(cfg, 0));
+	c.s8(g_sfxType, c.rb(cfg, 1));
+	c.s16(g_midiPort, c.rw(cfg, 2));
+	c.s8(0x0F32, c.rb(cfg, 4));
+	c.s16(g_sbPort, c.rw(cfg, 5));
+	c.s8(g_sbIrq, c.rb(cfg, 7));
+	c.s8(g_sbDma, c.rb(cfg, 8));
+	c.s16(g_textSpeed, c.rw(cfg, 9));
+	c.s8(g_musicVolume, c.rb(cfg, 0xB));
+	c.s8(g_musicVolumeCfg, c.g8(g_musicVolume));
+	c.s16(g_sfxVolume, c.rw(cfg, 0xC));
+	c.callFar(25, 0x0B86, Args().p(file)); // SYS_Close
+	c.callFar(23, 0x213E); // MusicInit
+	c.s8(g_cdOk, 1);
+	c.callFar(23, 0x31B0); // CdStop
+	if (c.g8(g_cdOk)) {
+		status(0xA0E); // "Überprüfe MSCDEX          ... "
+		if ((uint8_t)c.callFar(23, 0x2E4A)) { // MscdexPresent
+			writeLn(OK);
+		} else {
+			writeLn(0xA2D); // "MSCDEX nicht installiert !"
+			if (!noCd())
+				return;
+		}
+		if (c.g8(g_cdOk)) {
+			status(0xA79); // "Überprüfe CD Laufwerk     ... "
+			c.callFar(23, 0x2FFA); // CdGetAudioDiskInfo
+			if (c.g16(g_cdRequest + 3) == 0x100) { // done, no error
+				status(0xAC4); // "OK (Laufwerk "
+				c.callFar(25, 0x0987, Args().p(c.ds(g_output)).w(c.g16(g_cdDrive) + 'A').w(0)); // SYS_WriteChar
+				writeLn(0xAD2); // ":)"
+			} else {
+				writeLn(0xA98); // "Laufwerk nicht bereit oder nicht vorhanden."
+				if (!noCd())
+					return;
+			}
+		}
+		if (c.g8(g_cdOk)) {
+			status(0xAD5); // "Initialisiere CD-Tracks   ... "
+			c.callFar(23, 0x2F4E); // CdReadToc
+			writeLn(OK);
+		}
+	}
+	if (c.g8(g_sfxType) == 1) { // Sound Blaster
+		status(0xAF4); // "Überprüfe Soundblaster    ... "
+		if ((uint8_t)c.callFar(23, 0x2C8A, Args().w(9).w(9))) { // SbDetect
+			writeLn(OK);
+		} else {
+			writeLn(0xB13); // "DSP kann nicht gelesen werden !"
+			writeLn(0xB33); // "Geräusche ausgeschaltet."
+			c.s8(g_sfxType, 0);
+		}
+	}
+	c.callFar(20, 0x0A17, Args().w(1000)); // Delay
+	for (int t = 1; t <= 20; t++) {
+		uint32_t music = t >= 2 && t <= 12 ? resource(5, CD_TRACK_PIECES[t - 2]) : RES_NONE;
+		c.s32((uint16_t)(CD_TRACK_MUSIC + (t - 1) * 4), music);
+	}
+	c.cpu.loadSeg(S_ES, r.es);
+}
+
+// procedure AllocBuffers   (21:0F64)
+// The old keyboard and timer vectors kept, the VESA window pointer set, the
+// screen-sized buffers allocated (four 0xFA00 bands each: back, mask,
+// background; the bar's save, the status line's two), then NewGame.
+// Exit: AX from NewGame, ES as at entry.
+void AllocBuffers(Ctx &c) {
+	Regs r = c.entryRegs();
+	c.callRegs(9, 0x3F46, true, r, Args().w(9).p(c.ds(g_oldKbdIsr)));   // GetIntVec
+	c.callRegs(9, 0x3F46, true, r, Args().w(8).p(c.ds(g_oldTimerIsr))); // GetIntVec
+	c.s16(g_window, 0);
+	c.s16(g_window + 2, c.g16(g_windowSel));
+	auto alloc = [&](uint16_t size) {
+		return c.callFar(9, 0x3E99, Args().w(c.g8(g_allocFlagBuffers)).d(size)); // MemAlloc
+	};
+	for (uint16_t bands : {g_backBands, g_maskBands, g_bgBands})
+		for (int i = 0; i < 4; i++)
+			c.s32((uint16_t)(bands + i * 4), alloc(0xFA00));
+	c.s32(g_barSave, alloc(0x7800));
+	c.s32(g_statusBackSave, alloc(0x3480));
+	c.s32(g_statusBgSave, alloc(0x3480));
+	c.cpu.set16(R_AX, (uint16_t)c.callFar(21, 0x0EE4)); // NewGame
+	c.cpu.loadSeg(S_ES, r.es);
+}
+
 // procedure NewGame   (21:0EE4)
 // The start of a new game: in the spaceship's cockpit with the purse and the
 // breathing mask, then ResetGameState clears the story state.
@@ -2335,6 +2471,8 @@ Register reg({
 	{"InventoryRemoveColoredKeys", 22, 0x9AD0, 0, FAR, InventoryRemoveColoredKeys},
 	{"SetHeroExitWalk", 22, 0x7399, 6, FAR, SetHeroExitWalk},
 	{"NewGame", 21, 0x0EE4, 0, FAR, NewGame},
+	{"ReadConfigAndCheckHw", 21, 0x0B4C, 0, FAR, ReadConfigAndCheckHw},
+	{"AllocBuffers", 21, 0x0F64, 0, FAR, AllocBuffers},
 	{"PlaceObject", 22, 0x032E, 12, FAR, PlaceObject},
 	{"DefineShadeZone", 24, 0x53FA, 12, FAR, DefineShadeZone},
 	{"BuildShadeTable", 22, 0x73B7, 6, FAR, BuildShadeTable},
