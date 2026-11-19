@@ -449,3 +449,12 @@ DS:2102 g_adlibNoteDiv12 96  # note div 12 (the octave)
 DS:0038 g_timerRate  # SetTimerRate: the music timer's rate in Hz
 DS:1212 g_adlibSongWord1  # the AdLib song header's second word (MusicPlay), not read
 DS:0FCC g_samples 520  # the sound samples, slots 1..20 of 1Ah bytes (sound.cpp)
+DS:FC4C g_crtDirectVideo  # Crt.DirectVideo
+DS:FC4D g_crtCheckSnow  # Crt.CheckSnow
+DS:FC4E g_crtLastMode  # Crt.LastMode (word)
+DS:FC50 g_crtTextAttr  # Crt.TextAttr
+DS:FC52 g_crtWindMin  # Crt.WindMin (word)
+DS:FC54 g_crtWindMax  # Crt.WindMax (word)
+DS:FC56 g_crtDelayCount  # Crt private: Delay's loop count per millisecond
+DS:FC58 g_crtScreenSize  # Crt private: rows - 1 (high byte), columns - 1
+DS:FEB2 g_crtBreakCallRegs 50  # Crt private: the real-mode call structure of the Ctrl-Break callback
