@@ -114,7 +114,7 @@ void CdStatus(Ctx &c) { c.retW(cdStatus(c)); }
 
 // procedure CdMusicRestartIfDone   (23:2E7F)
 // The CD music played out (done, not busy): the music started again
-// (piece 1, or 2 with g_cdMusicAlt on the first track).
+// (piece 1, or on the first piece piece 2 if that has a CD track).
 void CdMusicRestartIfDone(Ctx &c) {
 	Regs r = c.entryRegs();
 	r.ax = cdStatus(c);
@@ -123,7 +123,7 @@ void CdMusicRestartIfDone(Ctx &c) {
 	r.cx = (uint16_t)c.cpu.r[R_CX];
 	r.si = (uint16_t)c.cpu.r[R_SI];
 	if (r.ax == STATUS_DONE) {
-		uint16_t piece = (c.g8(g_musicTrack) == 1 && c.g8(g_cdMusicAlt)) ? 2 : 1;
+		uint16_t piece = (c.g8(g_musicTrack) == 1 && c.g8(g_cdPieceTrack + 1)) ? 2 : 1;
 		c.callRegs(23, 0x1D97, true, r, Args().w(piece).w(1)); // MusicPlay
 	}
 	c.cpu.set16(R_AX, r.ax);

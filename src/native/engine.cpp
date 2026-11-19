@@ -110,7 +110,6 @@ void CursorShow(Ctx &c) {
 
 // the CD track that replaces a General MIDI piece (DS:2372, tracks 1..20;
 // RES_NONE: none) and the pieces, HW.005 at these offsets for tracks 2..12
-constexpr uint16_t CD_TRACK_MUSIC = 0x2372;
 constexpr uint32_t CD_TRACK_PIECES[] = {0, 39410, 74475, 92671, 136957, 148150, 176943, 227148, 255023, 268316, 290861};
 
 // procedure ReadConfigAndCheckHw   (21:0B4C)
@@ -215,7 +214,7 @@ void ReadConfigAndCheckHw(Ctx &c) {
 	c.callFar(20, 0x0A17, Args().w(1000)); // Delay
 	for (int t = 1; t <= 20; t++) {
 		uint32_t music = t >= 2 && t <= 12 ? resource(5, CD_TRACK_PIECES[t - 2]) : RES_NONE;
-		c.s32((uint16_t)(CD_TRACK_MUSIC + (t - 1) * 4), music);
+		c.s32((uint16_t)(g_cdTrackMusic + (t - 1) * 4), music);
 	}
 	c.cpu.loadSeg(S_ES, r.es);
 }
