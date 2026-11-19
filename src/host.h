@@ -3,9 +3,12 @@
 
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <vector>
+
+#include "filter.h"
 
 struct SDL_Window;
 struct SDL_Renderer;
@@ -18,7 +21,8 @@ class Midi;
 struct HostOptions {
 	int scale = 2;
 	bool fullscreen = false;
-	bool smooth = false;
+	bool smooth = false; // --smooth: same as --filter linear
+	FilterSpec filter;
 	int musicVolume = 100; // percent
 	int sfxVolume = 100;
 	int cdVolume = 100;
@@ -66,6 +70,16 @@ private:
 	SDL_Renderer *renderer_ = nullptr;
 	SDL_Texture *texture_ = nullptr;
 	std::vector<uint32_t> pixels_;
+	// CPU filter (xbr/crt): output buffer, last filtered source, statistics
+	std::unique_ptr<ImageFilter> filter_;
+	std::vector<uint32_t> filtered_, filteredSrc_;
+	bool filterValid_ = false;
+	bool filterStats_ = false, shotFiltered_ = false;
+	double filterMsSum_ = 0, filterMsMax_ = 0;
+	int filterFrames_ = 0, presentFrames_ = 0;
+	void updateTexture();
+	void runFilter();
+	void printFilterStats();
 	HostOptions opt_;
 	CdAudio *cd_ = nullptr;
 	Midi *midi_ = nullptr;

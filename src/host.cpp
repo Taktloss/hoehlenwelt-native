@@ -23,7 +23,11 @@ bool Host::init(const HostOptions &opt, CdAudio *cd, Midi *midi) {
 		fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
 		return false;
 	}
-	SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, opt.smooth ? "linear" : "nearest");
+	FilterSpec fs = opt.filter;
+	if (opt.smooth)
+		fs.linear = true;
+	// a CPU-filtered image is already near window size: smooth the rest
+	SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, fs.linear || fs.cpu() ? "linear" : "nearest");
 	Uint32 flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI;
 	window_ = SDL_CreateWindow("Die Höhlenwelt-Saga", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
 	                           640 * opt.scale, 480 * opt.scale, flags);
@@ -39,8 +43,25 @@ bool Host::init(const HostOptions &opt, CdAudio *cd, Midi *midi) {
 		return false;
 	}
 	SDL_RenderSetLogicalSize(renderer_, 640, 480);
-	texture_ = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, 640, 480);
 	pixels_.assign(640 * 480, 0xFF000000);
+	if (fs.cpu()) {
+		// filter factor follows --scale (2..6), limited by the texture size
+		int factor = std::clamp(opt.scale, 2, 6);
+		SDL_RendererInfo ri;
+		if (SDL_GetRendererInfo(renderer_, &ri) == 0 && ri.max_texture_width > 0 && ri.max_texture_height > 0)
+			while (factor > 2 && (640 * factor > ri.max_texture_width || 480 * factor > ri.max_texture_height))
+				factor--;
+		const char *ft = getenv("HWSAGA_FILTER_THREADS"); // measurements
+		filter_ = std::make_unique<ImageFilter>(ft ? atoi(ft) : 0);
+		filter_->configure(fs, factor, 640, 480);
+		filtered_.assign((size_t)filter_->outWidth() * filter_->outHeight(), 0xFF000000u);
+		texture_ = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING,
+		                             filter_->outWidth(), filter_->outHeight());
+		filterStats_ = getenv("HWSAGA_FILTER_STATS") != nullptr;
+		shotFiltered_ = getenv("HWSAGA_SHOT_FILTERED") != nullptr;
+	} else {
+		texture_ = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, 640, 480);
+	}
 	SDL_ShowCursor(SDL_DISABLE);
 	if (opt.fullscreen)
 		toggleFullscreen();
@@ -61,6 +82,8 @@ bool Host::init(const HostOptions &opt, CdAudio *cd, Midi *midi) {
 }
 
 void Host::shutdown() {
+	if (filter_ && filterStats_)
+		printFilterStats();
 	if (audioDev_)
 		SDL_CloseAudioDevice(audioDev_);
 	if (texture_)
@@ -144,17 +167,54 @@ void Host::present(const uint8_t *vram, const uint8_t dac[256][3], bool blank) {
 			return;
 		lastRealPresent_ = real;
 	}
-	SDL_UpdateTexture(texture_, nullptr, pixels_.data(), 640 * 4);
+	updateTexture();
 	SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255);
 	SDL_RenderClear(renderer_);
 	SDL_RenderCopy(renderer_, texture_, nullptr, nullptr);
 	SDL_RenderPresent(renderer_);
 }
 
+// filter pixels_ into filtered_ (only if the picture changed)
+void Host::runFilter() {
+	if (filterValid_ && filteredSrc_ == pixels_)
+		return;
+	uint64_t t0 = SDL_GetPerformanceCounter();
+	filter_->run(pixels_.data(), filtered_.data());
+	double ms = (double)(SDL_GetPerformanceCounter() - t0) * 1000.0 / (double)SDL_GetPerformanceFrequency();
+	filteredSrc_ = pixels_;
+	filterValid_ = true;
+	if (filterStats_) {
+		filterMsSum_ += ms;
+		filterMsMax_ = std::max(filterMsMax_, ms);
+		if (++filterFrames_ == 100)
+			printFilterStats();
+	}
+}
+
+void Host::printFilterStats() {
+	if (filterFrames_ > 0)
+		fprintf(stderr, "[filter] %dx: %.2f ms/frame average, %.2f ms max (%d filtered, %d presented)\n",
+		        filter_->factor(), filterMsSum_ / filterFrames_, filterMsMax_, filterFrames_, presentFrames_);
+	filterMsSum_ = filterMsMax_ = 0;
+	filterFrames_ = presentFrames_ = 0;
+}
+
+void Host::updateTexture() {
+	if (!filter_) {
+		SDL_UpdateTexture(texture_, nullptr, pixels_.data(), 640 * 4);
+		return;
+	}
+	presentFrames_++;
+	if (filterValid_ && filteredSrc_ == pixels_)
+		return; // texture already holds this picture
+	runFilter();
+	SDL_UpdateTexture(texture_, nullptr, filtered_.data(), filter_->outWidth() * 4);
+}
+
 void Host::presentText(const uint8_t *textMem) {
 	(void)textMem;
 	std::fill(pixels_.begin(), pixels_.end(), 0xFF000000u);
-	SDL_UpdateTexture(texture_, nullptr, pixels_.data(), 640 * 4);
+	updateTexture();
 	SDL_RenderClear(renderer_);
 	SDL_RenderCopy(renderer_, texture_, nullptr, nullptr);
 	SDL_RenderPresent(renderer_);
@@ -302,6 +362,17 @@ static uint8_t asciiFor(const SDL_Keysym &k) {
 }
 
 void Host::saveShot(const std::string &path) {
+	if (filter_ && shotFiltered_) { // HWSAGA_SHOT_FILTERED: the filtered picture
+		runFilter();
+		SDL_Surface *surf = SDL_CreateRGBSurfaceWithFormatFrom(filtered_.data(), filter_->outWidth(),
+		                                                       filter_->outHeight(), 32, filter_->outWidth() * 4,
+		                                                       SDL_PIXELFORMAT_ARGB8888);
+		if (surf) {
+			SDL_SaveBMP(surf, path.c_str());
+			SDL_FreeSurface(surf);
+		}
+		return;
+	}
 	SDL_Surface *surf = SDL_CreateRGBSurfaceWithFormatFrom(pixels_.data(), 640, 480, 32, 640 * 4,
 	                                                       SDL_PIXELFORMAT_ARGB8888);
 	if (surf) {

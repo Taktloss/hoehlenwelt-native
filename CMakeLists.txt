@@ -47,6 +47,7 @@ set(HWSAGA_SOURCES
 	src/cdaudio.cpp
 	src/midi.cpp
 	src/host.cpp
+	src/filter.cpp
 	src/native/native.cpp
 	src/native/sys.cpp
 	src/native/rtl.cpp
@@ -95,7 +96,9 @@ else()
 	add_executable(hwsaga ${HWSAGA_SOURCES})
 endif()
 
-target_link_libraries(hwsaga PRIVATE ${HWSAGA_SDL_LIBS})
+# std::thread for the image filters
+find_package(Threads REQUIRED)
+target_link_libraries(hwsaga PRIVATE ${HWSAGA_SDL_LIBS} Threads::Threads)
 
 # no console window on Windows (SDL2main provides WinMain); diagnostics are
 # still available with -DHWSAGA_CONSOLE=ON
