@@ -386,7 +386,8 @@ DS:21B9 g_cdTrackInfo 252  # MSCDEX IOCTL buffers: audio track info (code 0Bh), 
 DS:22B5 g_cdTrackControl 33  # the tracks' control bytes (from the track info)
 DS:22D6 g_cdTrackStart 144  # the tracks' first sectors (longint), the lead-out behind the last
 DS:2366 g_cdLeadOut 4  # the lead-out (red book MSF, from the disk info)
-DS:236F g_cdMusicAlt  # read by CdMusicRestartIfDone (piece 2), never set
+DS:236E g_cdPieceTrack 2  # the CD track of music pieces 1 and 2 (MusicLoad), 0: none
+DS:2372 g_cdTrackMusic 80  # the music resource each CD track 1..20 replaces
 DS:010A g_startDI  # System unit: DI at program start (SysInit stores it)
 DS:0118 g_exitProc 4  # System.ExitProc
 DS:011C g_exitCode  # System.ExitCode
@@ -445,3 +446,6 @@ DS:1F90 g_adlibHalfTone 22  # the voices' half-tone offsets (words, from the pit
 DS:1FA6 g_adlibOpParams 252  # the operators' parameters, 14 bytes each (ksl, multiple, feedback, attack, sustain, eg, decay, release, level, am, vibrato, ksr, connection, wave)
 DS:20A2 g_adlibNoteMod12 96  # note mod 12
 DS:2102 g_adlibNoteDiv12 96  # note div 12 (the octave)
+DS:0038 g_timerRate  # SetTimerRate: the music timer's rate in Hz
+DS:1212 g_adlibSongWord1  # the AdLib song header's second word (MusicPlay), not read
+DS:0FCC g_samples 520  # the sound samples, slots 1..20 of 1Ah bytes (sound.cpp)
