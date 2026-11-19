@@ -7,9 +7,16 @@
 #   tools/fullver.sh FN1,FN2,...     (TMPDIR: where the runs go)
 # NATIVE=SPEC: the native spec of the targeted run, e.g. -Parent for
 # functions nested in Parent (not verified there): Parent runs the original.
+# MUSIC=n: the runs with that music type (HWSAGA_MUSIC: 1 AdLib, 2 General
+# MIDI; the default is CD audio), in their own directory under TMPDIR.
 # Do not rebuild build/hwsaga while it runs.
 cd "$(dirname "$0")/.." || exit 1
 B=${TMPDIR:-/tmp}
+if [ -n "${MUSIC:-}" ] && [ "${2:-}" != "--one" ]; then
+	B=$B/music$MUSIC
+	mkdir -p "$B"
+	export HWSAGA_MUSIC=$MUSIC TMPDIR=$B
+fi
 FNS=$1
 export FNS B NATIVE
 if [ "${2:-}" = "--one" ]; then # one scenario (called through xargs)
