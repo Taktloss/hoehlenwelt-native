@@ -55,8 +55,24 @@ Benutzerverzeichnis entpackt. Die Musik wird direkt aus dem Abbild gelesen.
 |---|---|
 | `--fullscreen` | Vollbild (umschalten mit Alt+Enter) |
 | `--scale N` | Fenstergröße N × 640×480 (Standard 2) |
-| `--smooth` | weiche statt pixelgenauer Skalierung |
+| `--filter NAME` | Bildfilter (siehe unten): `nearest` (Standard), `linear`, `xbr`, `crt`, `xbr+crt` |
+| `--smooth` | weiche statt pixelgenauer Skalierung, wie `--filter linear` |
 | `--no-music` | Musik aus |
+
+### Bildfilter
+
+| Filter | Wirkung |
+|---|---|
+| `nearest` | scharfe Pixel, das Bild wird nur vergrößert (Standard) |
+| `linear` | weich gezeichnete Vergrößerung |
+| `xbr` | Kantenglättung für Pixelgrafik: schräge Kanten und Rundungen werden geglättet, Flächen bleiben scharf |
+| `crt` | Röhrenmonitor: Scanlines und eine leichte RGB-Maske |
+| `xbr+crt` | beides zusammen |
+
+`xbr` und `crt` rechnen das Bild auf der CPU um das `--scale`-Fache (2 bis 6) hoch. Den Rest bis
+zur Fenstergröße skaliert die Grafikkarte weich. Am schönsten wirkt es, wenn das Fenster genau
+`--scale`-mal so groß ist wie 640×480, also z. B. `--scale 3 --filter xbr` ohne Vollbild.
+Gefiltert wird nur, wenn sich das Bild geändert hat, verteilt auf mehrere Threads.
 
 ## Bedienung (wie im Original)
 
@@ -90,6 +106,13 @@ Benutzerverzeichnis entpackt. Die Musik wird direkt aus dem Abbild gelesen.
 Spielstände sind die originalen Dateien `SAVE.NNN` und mit der DOS-Version austauschbar.
 `HW.CFG` enthält Lautstärken und Textgeschwindigkeit. `HW.WSA` erzeugt das Programm selbst.
 Die beiden Dateien legt im Original `INSTALL.EXE` an, das hier nicht gebraucht wird.
+
+## Fremdcode und Lizenzen
+
+Außer SDL2 (zlib-Lizenz) enthält das Programm keinen fremden Code. Der Filter `xbr` folgt der
+Idee von Hyllians xBR-Algorithmus (Kantenerkennung über gewichtete Farbabstände entlang der
+Diagonalen), ist aber eine eigene Umsetzung. Code aus xBRZ (GPLv3), HQx (LGPL) oder den
+xBR-Shadern wurde nicht übernommen.
 
 ## Selbst bauen
 
@@ -128,6 +151,7 @@ Pakete als Artefakte ab. Ein Tag `vX.Y.Z` erzeugt zusätzlich ein Release mit de
 | `src/cdaudio.*` | CUE/BIN-Abbilder, ISO-9660-Entpacker, CD-Audio-Wiedergabe |
 | `src/vfs.*` | Zuordnung der DOS-Dateinamen zu Spieldaten- und Spielstandverzeichnis |
 | `src/host.*` | SDL2: Fenster, Skalierung, Eingabe, Audio-Mischer |
+| `src/filter.*` | Bildfilter `xbr` und `crt` (CPU, mehrere Threads) |
 | `src/midi.*` | MIDI-Bytestrom des MPU-401 (Anschluss für einen Software-Synthesizer) |
 | `src/native/native.*` | Rahmen für native Funktionen: Hooks, Argumente, Aufrufe ins Original, Verifier |
 | `src/native/*.cpp` | portierte Funktionen, nach Bereichen (System-Unit, Grafik, Animation, Ressourcen) |
@@ -152,6 +176,9 @@ Diese Umgebungsvariablen sind für automatische Tests gedacht:
 | `HWSAGA_SHOT_MS=N` | alle N ms ein Bildschirmfoto |
 | `HWSAGA_SCRIPT=FILE` | Eingabeskript, Zeilen wie `<ms> click X Y [0/1]`, `<ms> move X Y`, `<ms> key SCANCODE`, `<ms> shot NAME`, `<ms> down/up X Y [0/1]`, `<ms> poke SEG OFF WERT`, `<ms> peek SEG OFF ANZAHL` (Bytes nach stderr, Datensegment ist 26), `<ms> action VERB OBJ1 [OBJ2]` (Aktion direkt auslösen, ohne Verb-Menü), `<ms> quit` |
 | `HWSAGA_BREAK=21:0D77,…` | Prozessorzustand an diesen Stellen ausgeben (NE-Segment:Offset) |
+| `HWSAGA_FILTER_STATS=1` | Rechenzeit des Bildfilters (ms pro Bild) nach stderr |
+| `HWSAGA_FILTER_THREADS=N` | Bildfilter mit N Threads (Standard: einer pro Kern, höchstens 8) |
+| `HWSAGA_SHOT_FILTERED=1` | Bildschirmfotos nach dem Bildfilter statt in 640×480 |
 | `HWSAGA_PROFILE=1` | am Ende die meistbenutzten Codestellen ausgeben |
 | `--trace` | Dateizugriffe, CD- und Sound-Blaster-Befehle protokollieren |
 | `HWSAGA_NATIVE`, `HWSAGA_VERIFY`, `HWSAGA_DETERMINISTIC` | native Funktionen schalten und prüfen, siehe [PORTING.md](PORTING.md) |
