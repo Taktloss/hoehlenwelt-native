@@ -1,0 +1,11 @@
+# The whole intro without any key: the credit scenes (IntroScene), the four
+# flights with their animated titles (IntroAnimPhase1/2/3/5) and the last
+# scene with two pictures (IntroFrame), then the game starts. The
+# animations run at another phase with native code: t-shots.
+90000 shot ti1
+130000 shot ti2
+170000 shot ti3
+210000 shot ti4
+250000 shot ti5
+299000 shot ti6
+300000 quit
