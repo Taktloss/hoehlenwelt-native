@@ -60,6 +60,7 @@ set(HWSAGA_SOURCES
 	src/native/adlib.cpp
 	src/native/music.cpp
 	src/native/sound.cpp
+	src/native/overview.cpp
 	src/native/gfx.cpp
 	src/native/anim.cpp
 	src/native/crt.cpp
