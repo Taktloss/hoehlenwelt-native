@@ -340,6 +340,27 @@ void cursorOntoBuffer(Ctx &c, uint16_t di, uint16_t pitch) {
 	}
 }
 
+// procedure CursorBankOffset   (5:2CD6)
+// The cursor taken off the screen: the 32x32 box at g_cursorX/Y gets the
+// back buffer back (as DrawCursor's "old place").
+// Exit: AX = the window offset of the last row's end, CX = 0,
+// ES = the window.
+void CursorBankOffset(Ctx &c) {
+	c.s16(g_winM1, c.g16(g_vesaWinSizeM1));
+	uint32_t lin = (uint32_t)c.g16(g_cursorY) * 640 + c.g16(g_cursorX);
+	Screen scr(c, lin);
+	BackReader back(c, lin);
+	uint16_t ax = 0;
+	for (int row = 0; row < 0x20; row++) {
+		ax = (uint16_t)(scr.di + 0x20);
+		scr.row(0x20, 0x260, [&]() { return back.get(); });
+		back.nextLine(0x260);
+	}
+	c.cpu.set16(R_AX, ax);
+	c.cpu.set16(R_CX, 0);
+	c.cpu.loadSeg(S_ES, c.g16((uint16_t)(g_window + 2)));
+}
+
 // procedure DrawCursor   (5:26E7)
 // The mouse driver's event handler (BX buttons, CX/DX position * 8).
 // Buttons: a press of the left (1) or right (2) button registers only if
@@ -523,7 +544,371 @@ void MenuDrawObjectSprite(Ctx &c) {
 	} while (--rows);
 }
 
+// ---- palette files ----------------------------------------------------------
+// A palette resource: a longint size, 0x300 bytes of RGB (size - 0x100), then
+// the 256-byte remap table (into g_remap). The file is <name>.<nnn> with
+// nnn = res div 10000000 (three digits) at offset res mod 10000000.
+// Frame (0x69A bytes, as in the original): -0x100 the name, -0x180 the file,
+// -0x182 the colour counter, -0x496 the RGB bytes, -0x49A the size,
+// -0x59A the number string, -0x69A the path. Returns bp.
+uint16_t paletteFileRead(Ctx &c, Regs &r, uint16_t blank, uint16_t dot) {
+	constexpr int SEG = 5;
+	uint16_t bp = c.frame(0x69A).off;
+	Ptr name = c.ss((uint16_t)(bp - 0x100)), file = c.ss((uint16_t)(bp - 0x180)), size = c.ss((uint16_t)(bp - 0x49A));
+	Ptr rgb = c.ss((uint16_t)(bp - 0x496)), num = c.ss((uint16_t)(bp - 0x59A)), path = c.ss((uint16_t)(bp - 0x69A));
+	auto str = [&](uint16_t off) { return P(c.m.segSel[SEG], off); };
+	uint32_t res = c.argD(6);
+	Ptr src = P(c.argW(12), c.argW(10));
+	auto divMod = [&]() { // SYS_LongDivMod by 10000000
+		r.ax = (uint16_t)res;
+		r.dx = (uint16_t)(res >> 16);
+		r.cx = 0x9680;
+		r.bx = 0x98;
+	};
+	r.es = c.cpu.s[S_SS].sel;
+	uint8_t n = c.rb(src);
+	r.ax = (uint16_t)((r.ax & 0xFF00) | n);
+	for (int i = 0; i <= n; i++) // the name (a string[255]) into the frame
+		c.wb(name, i, c.rb(src, i));
+	r.si = (uint16_t)(c.argW(10) + n + 1);
+	r.di = (uint16_t)(bp - 0x100 + n + 1);
+	r.cx = 0;
+	// num := Str(res div 10000000 : 3) with the blanks as '0'
+	divMod();
+	c.callRegs(25, 0x0CDD, true, r); // SYS_LongDivMod
+	c.callFar(25, 0x1B6C, Args().w(r.dx).w(r.ax).w(3).p(num).w(0xFF)); // SYS_StrLong
+	for (;;) {
+		r.ax = (uint16_t)c.callFar(25, 0x0E60, Args().p(str(blank)).p(num)); // SYS_Pos(' ', num)
+		if ((int16_t)r.ax <= 0)
+			break;
+		r.ax = (uint16_t)c.callFar(25, 0x0E60, Args().p(str(blank)).p(num));
+		c.wb(num, r.ax, '0');
+	}
+	c.callFar(25, 0x0DB5, Args().p(path).p(name)); // SYS_StrLoad
+	c.callFar(25, 0x0E34, Args().p(path).p(str(dot))); // + '.'
+	c.callFar(25, 0x0E34, Args().p(path).p(num));
+	c.callFar(25, 0x0DCF, Args().p(path).p(num).w(0xFF)); // SYS_StrStore: num := path
+	c.callFar(25, 0x0ACA, Args().p(file).p(num)); // SYS_Assign
+	r.bx = (uint16_t)c.cpu.r[R_BX];
+	r.si = (uint16_t)c.cpu.r[R_SI];
+	r.di = (uint16_t)(bp - 0x180);
+	c.callRegs(25, 0x0B05, true, r, Args().p(file).w(1)); // SYS_Reset(file, 1)
+	r.di = (uint16_t)(bp - 0x180);
+	divMod();
+	c.callRegs(25, 0x0CDD, true, r, Args().p(file)); // SYS_LongDivMod
+	c.callFar(25, 0x0C58, Args().p(file).w(r.bx).w(r.cx)); // SYS_Seek(file, the offset)
+	c.callFar(25, 0x0BF0, Args().p(file).p(size).w(4).w(0).w(0)); // SYS_BlockRead
+	c.callFar(25, 0x0BF0, Args().p(file).p(rgb).w(c.rw(size) - 0x100).w(0).w(0));
+	c.callFar(25, 0x0BF0, Args().p(file).p(c.ds(g_remap)).w(0x100).w(0).w(0));
+	c.callFar(25, 0x0B86, Args().p(file)); // SYS_Close
+	return bp;
+}
+
+// colours from..255 of g_palette from the file's RGB bytes (the counter
+// in the frame)
+void paletteFromFile(Ctx &c, uint16_t bp, uint16_t from) {
+	Ptr i = c.ss((uint16_t)(bp - 0x182));
+	for (c.ww(i, 0, from);; c.ww(i, 0, (uint16_t)(c.rw(i) + 1))) {
+		uint16_t k = (uint16_t)(c.rw(i) * 3);
+		for (int j = 0; j < 3; j++)
+			c.s8((uint16_t)(g_palette + k + j), c.rb(c.ss((uint16_t)(bp + k + j)), -0x496));
+		if (c.rw(i) == 0xFF)
+			break;
+	}
+}
+
+// the game's own colours 0..63 (the interface), in percent
+const uint8_t INTERFACE_COLOURS[0xC0] = {
+    0, 0, 0, 17, 36, 14, 23, 47, 16, 34, 58, 14, 48, 70, 13, 70, 83, 8, 39, 17, 17, 45, 22, 20,
+    52, 28, 27, 58, 34, 31, 64, 41, 38, 70, 48, 44, 77, 56, 50, 83, 64, 58, 89, 72, 66, 95, 81, 73,
+    100, 88, 0, 95, 64, 5, 92, 45, 8, 89, 28, 11, 80, 14, 14, 69, 11, 20, 59, 9, 25, 50, 8, 28,
+    8, 8, 11, 17, 17, 22, 27, 27, 34, 38, 38, 45, 50, 50, 58, 63, 63, 69, 77, 77, 81, 91, 91, 94,
+    36, 8, 17, 42, 13, 20, 50, 17, 27, 56, 23, 31, 64, 31, 38, 70, 41, 45, 78, 50, 53, 17, 19, 23,
+    23, 25, 31, 30, 33, 41, 36, 41, 48, 42, 48, 58, 50, 56, 67, 56, 64, 75, 63, 72, 84, 70, 81, 94,
+    13, 27, 13, 17, 34, 19, 22, 44, 27, 27, 52, 36, 31, 61, 47, 36, 69, 58, 42, 78, 70, 31, 19, 38,
+    38, 25, 52, 41, 33, 63, 42, 41, 72, 47, 52, 81, 55, 67, 91, 63, 84, 100, 0, 0, 0, 100, 100, 100,
+};
+
+// procedure LoadPalette(name: string; res: Longint)   (5:2ED0)
+// A room's palette: colours 64..255 from the file, 0..63 the interface
+// colours (percent * 63 / 100).
+// Exit: CX = 100, ES = SS.
+void LoadPalette(Ctx &c) {
+	Regs r = c.entryRegs();
+	uint16_t bp = paletteFileRead(c, r, 0x2ECC, 0x2ECE);
+	paletteFromFile(c, bp, 0x40);
+	for (int k = 0; k < 0xC0; k++)
+		c.s8((uint16_t)(g_palette + k), INTERFACE_COLOURS[k]);
+	Ptr i = c.ss((uint16_t)(bp - 0x182));
+	for (c.ww(i, 0, 0);; c.ww(i, 0, (uint16_t)(c.rw(i) + 1))) {
+		uint16_t k = (uint16_t)(c.rw(i) * 3);
+		for (int j = 0; j < 3; j++)
+			c.s8((uint16_t)(g_palette + k + j), (uint8_t)(c.g8((uint16_t)(g_palette + k + j)) * 63 / 100));
+		if (c.rw(i) == 0x3F)
+			break;
+	}
+	c.cpu.set16(R_CX, 100);
+	c.cpu.loadSeg(S_ES, r.es);
+}
+
+// procedure LoadFullscreenImage(name: string; res: Longint)   (5:34CD)
+// The palette (all 256 colours) and remap table of a full-screen picture.
+// Exit: CX as SYS_Close leaves it, ES = SS.
+void LoadFullscreenImage(Ctx &c) {
+	Regs r = c.entryRegs();
+	uint16_t bp = paletteFileRead(c, r, 0x34C9, 0x34CB);
+	uint16_t cx = (uint16_t)c.cpu.r[R_CX];
+	paletteFromFile(c, bp, 0);
+	c.cpu.set16(R_CX, cx);
+	c.cpu.loadSeg(S_ES, r.es);
+}
+
+// procedure ClearVgaMemory   (5:367E)
+// all planes enabled, the first 0x3E80 bytes of the window zeroed
+void ClearVgaMemory(Ctx &c) {
+	c.out8(0x3C4, 2); // the map mask: all four planes
+	c.out8(0x3C5, 0xF);
+	Ptr vga = P(c.g16(g_windowSel), 0);
+	for (int i = 0; i < 0x3E80; i++)
+		c.wb(vga, i, 0);
+}
+
+// procedure SetBlackPalette   (5:36FB)
+// Exit: AX from SetDacPalette.
+void SetBlackPalette(Ctx &c) {
+	for (int k = 0; k < 0x300; k++)
+		c.s8((uint16_t)(g_fadePal + k), 0);
+	c.cpu.set16(R_AX, (uint16_t)c.callFar(5, 0x36A9, Args().p(c.ds(g_fadePal)))); // SetDacPalette
+}
+
+// procedure FadeTo(pal: TPalette; step, vsyncs, colour: Byte)   (5:393E)
+// The current palette set again with colour `colour` faded in from black;
+// the palette argument is copied but unused.
+// Exit: ES as at entry.
+void FadeTo(Ctx &c) {
+	uint8_t step = c.argB(10), vsyncs = c.argB(8), colour = c.argB(6);
+	uint16_t es = c.cpu.s[S_ES].sel;
+	c.callFar(25, 0x0C88, Args().p(c.ds(g_palette)).p(c.ds(g_fadePal)).w(0x300)); // SYS_Move
+	uint8_t level = 0;
+	for (bool more = true; more;) {
+		if (level + step >= 63) {
+			more = false;
+			level = 63;
+		} else {
+			level = (uint8_t)(level + step);
+		}
+		for (int j = 0; j < 3; j++) {
+			uint16_t k = (uint16_t)(colour * 3 + j);
+			c.s8((uint16_t)(g_fadePal + k), (uint8_t)(c.g8((uint16_t)(g_palette + k)) * level / 63));
+		}
+		c.callFar(5, 0x36A9, Args().p(c.ds(g_fadePal))); // SetDacPalette
+		for (int i = 1; i <= vsyncs; i++)
+			c.callFar(5, 0x369B); // WaitVSync
+	}
+	c.s8(g_fadedOut, 0);
+	c.cpu.loadSeg(S_ES, es);
+}
+
+// procedure LoadMask(res: Longint)   (5:20CE)
+// The room's walk/depth mask: the packed resource (HW.<nnn> at the offset,
+// a longint size first) is read into a 0xFA00 buffer and unpacked into the
+// four mask bands (g_maskBands, 0xFA00 bytes each). A code byte above 0x80
+// repeats the next byte 256 - code times, else the next `code` bytes are
+// copied. Kept from the original: the input index starts over at 0 when it
+// reaches 0xFA00; a copy reaching the band's end goes byte by byte and
+// changes the band only after a byte at 0xFA00 itself (pos > 0xFA00); a
+// run reaching the end fills the band and goes on in the next.
+// The SYS_* locals are in the frame (0x2AA bytes) as in the original
+// (LoadMaskNextBand and LoadMaskWrapInput, its frame-sharing subroutines,
+// are only called from here).
+// Exit: AX, CX, DI from MemFree; ES the band of the last run, else as at
+// entry.
+void LoadMask(Ctx &c) {
+	constexpr int SEG = 5;
+	constexpr uint16_t BAND = 0xFA00;
+	Regs r = c.entryRegs();
+	uint16_t bp = c.frame(0x2AA).off;
+	Ptr file = c.ss((uint16_t)(bp - 0x80)), size = c.ss((uint16_t)(bp - 0x84));
+	Ptr num = c.ss((uint16_t)(bp - 0x19E)), path = c.ss((uint16_t)(bp - 0x2AA));
+	auto str = [&](uint16_t off) { return P(c.m.segSel[SEG], off); };
+	uint32_t res = c.argD(6);
+	auto divMod = [&]() { // SYS_LongDivMod by 10000000
+		r.ax = (uint16_t)res;
+		r.dx = (uint16_t)(res >> 16);
+		r.cx = 0x9680;
+		r.bx = 0x98;
+	};
+	c.s32(g_roomMaskRes, res);
+	// num := Str(res div 10000000 : 3) with the blanks as '0'
+	divMod();
+	c.callRegs(25, 0x0CDD, true, r); // SYS_LongDivMod
+	c.callFar(25, 0x1B6C, Args().w(r.dx).w(r.ax).w(3).p(num).w(0xFF)); // SYS_StrLong
+	for (;;) {
+		r.ax = (uint16_t)c.callFar(25, 0x0E60, Args().p(str(0x20C8)).p(num)); // SYS_Pos(' ', num)
+		if ((int16_t)r.ax <= 0)
+			break;
+		r.ax = (uint16_t)c.callFar(25, 0x0E60, Args().p(str(0x20C8)).p(num));
+		c.wb(num, r.ax, '0');
+	}
+	c.callFar(25, 0x0DB5, Args().p(path).p(str(0x20CA))); // SYS_StrLoad 'HW.'
+	c.callFar(25, 0x0E34, Args().p(path).p(num));
+	c.callFar(25, 0x0DCF, Args().p(path).p(num).w(0xFF)); // SYS_StrStore: num := path
+	c.callFar(25, 0x0ACA, Args().p(file).p(num)); // SYS_Assign
+	r.bx = (uint16_t)c.cpu.r[R_BX];
+	r.si = (uint16_t)c.cpu.r[R_SI];
+	r.di = (uint16_t)(bp - 0x80);
+	c.callRegs(25, 0x0B05, true, r, Args().p(file).w(1)); // SYS_Reset(file, 1)
+	r.di = (uint16_t)(bp - 0x80);
+	divMod();
+	c.callRegs(25, 0x0CDD, true, r, Args().p(file)); // SYS_LongDivMod
+	c.callFar(25, 0x0C58, Args().p(file).w(r.bx).w(r.cx)); // SYS_Seek(file, the offset)
+	c.callFar(25, 0x0BF0, Args().p(file).p(size).w(4).w(0).w(0)); // SYS_BlockRead: the size
+	c.ww(c.ss(bp), -0x9E, (uint16_t)(0xFFFF / c.g16(g_vesaWinSizeM1))); // (unused)
+	uint32_t mem = c.callFar(9, 0x3E99, Args().w(c.g8(g_allocFlag)).d(BAND)); // MemAlloc
+	Ptr packed = P((uint16_t)(mem >> 16), (uint16_t)mem);
+	c.callFar(25, 0x0BF0, Args().p(file).p(packed).w(c.rw(size)).w(0).w(0)); // SYS_BlockRead
+
+	uint8_t band = 1;
+	uint16_t in = 0, pos = 0;
+	auto bandSeg = [&]() { return c.g16((uint16_t)(g_maskBands + band * 4 - 2)); };
+	auto bandOff = [&]() { return c.g16((uint16_t)(g_maskBands + band * 4 - 4)); };
+	auto nextIn = [&]() {
+		if (++in >= BAND)
+			in = 0;
+	};
+	auto nextBand = [&]() {
+		band++;
+		pos = 0;
+	};
+	auto fill = [&](uint16_t n, uint8_t v) { // rep stos at the band's pos
+		r.es = bandSeg();
+		uint16_t di = (uint16_t)(bandOff() + pos);
+		for (uint16_t k = 0; k < n; k++)
+			c.wb(P(r.es, (uint16_t)(di + k)), 0, v);
+	};
+	auto copyBytes = [&](uint8_t n) {
+		for (int k = 1; k <= n; k++) {
+			c.wb(P(bandSeg(), (uint16_t)(bandOff() + pos)), 0, c.rb(packed, in));
+			nextIn();
+			pos++;
+			if (pos > BAND)
+				nextBand();
+		}
+	};
+	do {
+		uint8_t code = c.rb(packed, in);
+		if (code > 0x80) { // a run
+			nextIn();
+			uint8_t v = c.rb(packed, in);
+			uint8_t n = (uint8_t)(0x100 - code);
+			if ((uint16_t)(n + pos) >= BAND) { // to the band's end, the rest in the next
+				uint16_t first = (uint16_t)(BAND - pos);
+				fill(first, v);
+				nextBand();
+				if (band < 5) {
+					uint16_t rest = (uint16_t)(n - first);
+					fill(rest, v);
+					pos = rest;
+				}
+			} else {
+				fill(n, v);
+				pos = (uint16_t)(pos + n);
+			}
+			nextIn();
+		} else { // a copy
+			nextIn();
+			if ((uint16_t)(code + in) >= BAND || (uint16_t)(code + pos) >= BAND) {
+				copyBytes(code);
+			} else {
+				c.callFar(9, 0x3E5E, Args().w(packed.sel).w((uint16_t)(packed.off + in)).w(bandSeg())
+				                         .w((uint16_t)(bandOff() + pos)).w(code)); // MemCopyToVram
+				pos = (uint16_t)(pos + code);
+				if (pos > BAND)
+					nextBand();
+				in = (uint16_t)(in + code);
+				if (in >= BAND)
+					in = 0;
+			}
+		}
+	} while (band < 5);
+	c.callFar(25, 0x0B86, Args().p(file)); // SYS_Close
+	c.callFar(9, 0x3EF6, Args().d(mem)); // MemFree
+	c.cpu.loadSeg(S_ES, r.es);
+}
+
+// procedure CrtcSet400Lines   (5:2DD7)
+// VESA 640x480 (mode 101h) programmed to 400 lines: a synchronous reset
+// around the clock/sync polarity (Misc Output, 3C2h), CRTC protection off,
+// then the vertical timings.
+void CrtcSet400Lines(Ctx &c) {
+	auto seq = [&](uint8_t i, uint8_t v) {
+		c.out8(0x3C4, i);
+		c.out8(0x3C5, v);
+	};
+	auto crtc = [&](uint8_t i, uint8_t v) {
+		c.out8(0x3D4, i);
+		c.out8(0x3D5, v);
+	};
+	seq(0, 1); // synchronous reset
+	c.out8(0x3C2, (uint8_t)((c.in8(0x3CC) & 0x7F) | 0x40));
+	seq(0, 3);
+	c.out8(0x3D4, 0x11); // the write protection off
+	c.out8(0x3D5, (uint8_t)(c.in8(0x3D5) & 0x7F));
+	crtc(6, 0xBF);    // vertical total
+	crtc(7, 0x1F);    // overflow
+	crtc(0x10, 0x9C); // vertical retrace start
+	crtc(0x11, 0xE);  // retrace end
+	crtc(0x12, 0x8F); // display end
+	crtc(0x15, 0x96); // blank start
+	crtc(0x16, 0xB9); // blank end
+}
+
+// procedure SetVideoMode(vesa: Boolean)   (5:2E67)
+// VGA mode 13h (320x200), or VESA 640x400 (mode 100h); without it 640x480 (101h)
+// cut to 400 lines. The Registers record (Intr) is in the frame as in the
+// original.
+void SetVideoMode(Ctx &c) {
+	Regs r = c.entryRegs();
+	uint16_t bp = c.frame(0x14).off;
+	Ptr regs = c.ss((uint16_t)(bp - 0x14)); // AL, AH, BX
+	auto intr = [&]() {
+		r.di = (uint16_t)(bp - 0x14);
+		c.callRegs(9, 0x3F7C, true, r, Args().w(0x10).p(regs)); // Intr($10, regs)
+	};
+	auto vesaMode = [&](uint16_t mode) {
+		c.wb(regs, 1, 0x4F);
+		c.wb(regs, 0, 2);
+		c.ww(regs, 2, mode);
+		intr();
+	};
+	if (!c.argB(6)) {
+		c.wb(regs, 1, 0);
+		c.wb(regs, 0, 0x13);
+		intr();
+	} else {
+		vesaMode(0x100);
+		if (c.rb(regs, 0) != 0x4F || c.rb(regs, 1)) { // not supported
+			vesaMode(0x101);
+			c.callNear(5, 0x2DD7); // CrtcSet400Lines
+		}
+	}
+}
+
+// Not rewritten (only called from originals of native procedures):
+// LoadBgNextBank and LoadBgNextBuffer (5:1A95, 5:1AC7; LoadBackground),
+// LongMin (5:26AD; DrawCursor), NextBandSegment (5:25F2; DrawCursor and
+// CursorBankOffset).
+
 Register reg({
+	{"LoadMask", 5, 0x20CE, 4, FAR, LoadMask},
+	{"CursorBankOffset", 5, 0x2CD6, 0, FAR, CursorBankOffset},
+	{"CrtcSet400Lines", 5, 0x2DD7, 0, NEAR, CrtcSet400Lines},
+	{"SetVideoMode", 5, 0x2E67, 2, FAR, SetVideoMode},
+	{"LoadPalette", 5, 0x2ED0, 8, FAR, LoadPalette},
+	{"LoadFullscreenImage", 5, 0x34CD, 8, FAR, LoadFullscreenImage},
+	{"ClearVgaMemory", 5, 0x367E, 0, FAR, ClearVgaMemory},
+	{"SetBlackPalette", 5, 0x36FB, 0, FAR, SetBlackPalette},
+	{"FadeTo", 5, 0x393E, 10, FAR, FadeTo},
 	{"VesaNextBank", 5, 0x260D, 0, NEAR, VesaNextBank},
 	{"DrawCursor", 5, 0x26E7, 0, FAR, DrawCursor},
 	{"MenuDrawObjectSprite", 6, 0x0EA9, 8, NEAR, MenuDrawObjectSprite},
