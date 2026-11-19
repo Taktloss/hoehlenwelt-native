@@ -81,7 +81,7 @@ set(HWSAGA_SOURCES
 	src/native/intro.cpp
 	src/native/main.cpp
 	src/native/derived.cpp
-	src/native/decomp.cpp
+	src/native/unitinit.cpp
 )
 
 if(APPLE)
