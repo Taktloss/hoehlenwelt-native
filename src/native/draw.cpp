@@ -25,6 +25,7 @@
 
 #include "game.h"
 #include "globals.h"
+#include "../hires.h"
 #include "native.h"
 
 namespace native {
@@ -129,6 +130,9 @@ ObjView readObject(Ctx &c, Ptr o) {
 	v.masked = c.rb(o, obj::MASKED);
 	return v;
 }
+
+// an object record's identity for hires.h
+uint32_t objKey(Ctx &c, Ptr o) { return c.m.selBase(o.sel) + o.off; }
 
 // The run-length skips are read with lodsw. At SI = 0xFFFF its high byte
 // comes from the next linear address (no 16-bit wrap).
@@ -296,6 +300,8 @@ int32_t minNonZero(int32_t a, int32_t b) {
 void blitClipped(Ctx &c, bool shaded) {
 	uint16_t bp = c.frame(0x392).off;
 	Ptr objPtr = c.argP(4);
+	if (hires::enabled)
+		hires::forget(objKey(c, objPtr));
 	ObjView o = readObject(c, objPtr);
 	uint16_t leftMode = c.rw(c.ss(bp), -0x38C), counter = c.rw(c.ss(bp), -0x38E);
 	uint16_t lineStart = c.rw(c.ss(bp), -0x392);
@@ -442,6 +448,88 @@ void DrawObjectShaded(Ctx &c) {
 	} while (--rows != 0);
 }
 
+// --- high-resolution copies of scaled sprites (see hires.h) ---
+
+// linear address of screen offset L in a band table (4 bands of 100 lines)
+uint32_t bandAddr(Ctx &c, uint16_t table, uint32_t L) {
+	Ptr p = c.gp((uint16_t)(table + (L / BAND_SIZE) * 4));
+	return c.m.selBase(p.sel) + (uint16_t)(p.off + L % BAND_SIZE);
+}
+
+// before DrawObjectScaled draws: the unscaled sprite, its rectangle, the
+// back buffer and depth mask there
+bool hiresBegin(Ctx &c, hires::Sprite &s, Ptr objPtr, const ObjView &o, int32_t rel, uint8_t hdrop, uint8_t vdrop,
+                bool shaded) {
+	if (!hires::enabled)
+		return false;
+	s.key = objKey(c, objPtr);
+	s.x0 = (int)(rel % 640);
+	s.y0 = (int)(rel / 640);
+	s.w = std::min((int)o.width - hdrop, 640 - s.x0);
+	s.h = std::min((int)o.height - vdrop, 400 - s.y0);
+	if (rel < 0 || s.w <= 0 || s.h <= 0) {
+		hires::forget(s.key);
+		return false;
+	}
+	Machine &m = c.m;
+	s.srcW = o.width;
+	s.srcH = o.height;
+	s.src.assign((size_t)s.srcW * s.srcH, 0);
+	uint32_t srcBase = m.selBase(o.frame.sel);
+	uint16_t si = o.frame.off;
+	auto rd = [&](uint16_t k) { return m.read8(srcBase + (uint16_t)(si + k)); };
+	int y = 0;
+	while (y < s.srcH && rd(2) == 0) { // leading empty lines, as the draw skips them
+		si += 2;
+		y++;
+	}
+	for (; y < s.srcH; y++) {
+		int x = 0;
+		while (x < s.srcW) {
+			uint8_t b = rd(0);
+			if (b) {
+				s.src[(size_t)y * s.srcW + x++] = b;
+				si++;
+			} else {
+				uint8_t n = rd(1);
+				si += 2;
+				if (!n)
+					break;
+				x += n;
+			}
+		}
+	}
+	uint32_t shadow = m.selBase(c.ds(0).sel) + g_shadow;
+	for (int k = 0; k < 256; k++)
+		s.map[k] = shaded ? m.read8(shadow + k) : (uint8_t)k;
+	size_t n = (size_t)s.w * s.h;
+	s.before.resize(n);
+	s.allowed.resize(n);
+	for (int yy = 0; yy < s.h; yy++)
+		for (int xx = 0; xx < s.w; xx++) {
+			uint32_t L = (uint32_t)((s.y0 + yy) * 640 + s.x0 + xx);
+			size_t i = (size_t)yy * s.w + xx;
+			s.before[i] = m.read8(bandAddr(c, g_backBands, L));
+			uint8_t d = m.read8(bandAddr(c, g_maskBands, L)) & 0x7F;
+			if (shaded && d > 0x3F)
+				d -= 0x40;
+			s.allowed[i] = d >= o.depth;
+		}
+	return true;
+}
+
+// after drawing: which pixels the game drew
+void hiresEnd(Ctx &c, hires::Sprite &s) {
+	s.drawn.resize((size_t)s.w * s.h);
+	for (int yy = 0; yy < s.h; yy++)
+		for (int xx = 0; xx < s.w; xx++) {
+			size_t i = (size_t)yy * s.w + xx;
+			uint8_t v = c.m.read8(bandAddr(c, g_backBands, (uint32_t)((s.y0 + yy) * 640 + s.x0 + xx)));
+			s.drawn[i] = v != s.before[i] ? v : -1;
+		}
+	hires::record(std::move(s));
+}
+
 // procedure DrawObjectScaledClipped(var obj)   (24:06A0)
 // procedure DrawObjectScaledShadedClipped(var obj)   (24:0AFB)
 // DrawObjectScaled(Shaded) for objects cut at a screen edge, with the
@@ -458,6 +546,8 @@ void DrawObjectShaded(Ctx &c) {
 void scaledClipped(Ctx &c, bool shaded) {
 	uint16_t bp = c.frame(0x3A6).off;
 	Ptr objPtr = c.argP(4);
+	if (hires::enabled)
+		hires::forget(objKey(c, objPtr));
 	ObjView o = readObject(c, objPtr);
 	uint16_t leftMode = c.rw(c.ss(bp), -0x394), counter = c.rw(c.ss(bp), -0x396);
 	uint16_t lineStart = c.rw(c.ss(bp), -0x3A4);
@@ -586,6 +676,8 @@ void DrawObjectScaledShadedClipped(Ctx &c) { scaledClipped(c, true); }
 // procedure DrawObject(var obj)   (24:17EA)
 void DrawObject(Ctx &c) {
 	Ptr objPtr = c.argP(6);
+	if (hires::enabled)
+		hires::forget(objKey(c, objPtr));
 	ObjView o = readObject(c, objPtr);
 	if (o.scale != 0) {
 		// BlitSpriteMasked copies the record itself
@@ -751,6 +843,8 @@ void drawScaled(Ctx &c, bool shaded) {
 	uint16_t band = (uint16_t)((uint32_t)(rel / BAND_SIZE) << 2);
 	uint16_t bandOff = (uint16_t)(rel % BAND_SIZE);
 	uint16_t backStep = (uint16_t)(o.width - hdrop);
+	hires::Sprite hs;
+	bool hiresOn = hiresBegin(c, hs, objPtr, o, rel, hdrop, vdrop, shaded);
 
 	Machine &m = c.m;
 	Ptr maskP = c.gp((uint16_t)(g_maskBands + band));
@@ -833,6 +927,8 @@ void drawScaled(Ctx &c, bool shaded) {
 		di = dropLine ? (uint16_t)(di - backStep) : (uint16_t)(di + lineSkip);
 		bandCheck();
 	} while (--rows != 0);
+	if (hiresOn)
+		hiresEnd(c, hs);
 }
 void DrawObjectScaled(Ctx &c) { drawScaled(c, false); }
 void DrawObjectScaledShaded(Ctx &c) { drawScaled(c, true); }

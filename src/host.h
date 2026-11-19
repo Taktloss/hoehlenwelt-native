@@ -23,6 +23,7 @@ struct HostOptions {
 	bool fullscreen = false;
 	bool smooth = false; // --smooth: same as --filter linear
 	FilterSpec filter;
+	bool hiresSprites = true; // scaled sprites from the full sprite (hires.h)
 	int musicVolume = 100; // percent
 	int sfxVolume = 100;
 	int cdVolume = 100;
@@ -73,6 +74,12 @@ private:
 	// CPU filter (xbr/crt): output buffer, last filtered source, statistics
 	std::unique_ptr<ImageFilter> filter_;
 	std::vector<uint32_t> filtered_, filteredSrc_;
+	// scaled sprites at output resolution: the frame with them taken out,
+	// the palette of the frame
+	bool hires_ = false;
+	std::vector<uint32_t> hiresBase_;
+	uint32_t pal_[256] = {};
+	const uint8_t *vram_ = nullptr; // the frame's colour indices (machine memory)
 	bool filterValid_ = false;
 	bool filterStats_ = false, shotFiltered_ = false;
 	double filterMsSum_ = 0, filterMsMax_ = 0;
