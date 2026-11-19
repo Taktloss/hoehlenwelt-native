@@ -108,6 +108,22 @@ const RoomSetup *roomSetup(Ctx &c, uint8_t room, bool menu = false) {
 
 } // namespace
 
+// MapScreen's room setup after the map: the room's objects placed again
+// (the procedures taking registers get r, after the others AX and CX are
+// reloaded).
+void mapRoomSetup(Ctx &c, Regs &r, uint8_t room) {
+	const RoomSetup *s = roomSetup(c, room);
+	if (!s)
+		return;
+	if (s->byRegs) {
+		c.callRegs(s->seg, s->off, true, r, Args().w(0));
+	} else {
+		c.callFar(s->seg, s->off, Args().w(0));
+		r.ax = (uint16_t)c.cpu.r[R_AX];
+		r.cx = (uint16_t)c.cpu.r[R_CX];
+	}
+}
+
 // GameMenu's room setup after a menu without loading: the room's objects
 // placed again, `arg` the "new game" flag; AL holds the room (the
 // procedures taking registers get r, the others reload AX, CX, SI, DI).

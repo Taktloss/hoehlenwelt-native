@@ -55,6 +55,8 @@ uint16_t buildTextSprite(Ctx &c, const std::string &s, uint8_t colour, Ptr dst, 
 
 // GameMenu: the current room's objects placed again (room.cpp)
 void menuRoomSetup(Ctx &c, Regs &r, uint8_t room, uint8_t arg);
+// MapScreen: the current room's objects placed again (room.cpp)
+void mapRoomSetup(Ctx &c, Regs &r, uint8_t room);
 
 // the cursor shown in the back buffer while present() runs (draw.cpp)
 void cursorOverBackBuffer(Ctx &c, Ptr buf, const std::function<void()> &present);

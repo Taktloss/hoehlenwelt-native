@@ -1,0 +1,29 @@
+# Travel map, look only: in room 18 with the cave map, the inventory map
+# hotspot opens MapScreen; a chapter screen set just after the click comes
+# first (g_cdOk cleared: until a click), then the map with the
+# destinations; a right click closes it and the room comes back.
+3000 key 1
+6000 key 1
+9000 key 1
+11000 poke 26 0xFC0C 0x18
+11000 poke 26 0xFBD9 1
+11000 poke 26 0x241A 1
+20000 move 320 200
+21000 move 320 10
+22000 move 321 12
+23000 move 320 10
+24000 move 600 30
+25000 move 601 31
+26000 shot tv0
+26500 click 600 30 0
+26600 poke 26 0xFC44 2
+26600 poke 26 0xFBEF 0
+30000 shot tv1
+30500 move 300 300
+31000 click 300 300 0
+35000 shot tv2
+36000 move 400 200
+37000 move 401 201
+38000 click 400 200 1
+42000 shot tv3
+44000 quit

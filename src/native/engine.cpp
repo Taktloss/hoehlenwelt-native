@@ -41,6 +41,73 @@ void CursorHide(Ctx &c) {
 	c.s16(g_mouseSaveY, (uint16_t)(c.g16(g_mouseY) << 3));
 }
 
+// procedure MouseHide   (5:2639)
+// the mouse driver reset (INT 33h AX=0), the cursor hidden
+void MouseHide(Ctx &c) {
+	Regs r = c.entryRegs();
+	r.ax = 0;
+	c.s8(g_cursorVisible, 0);
+	c.intRegs(0x33, r);
+}
+
+// procedure MouseInit   (5:2641)
+// The mouse driver reset, its range 0..0x13F8 x 0..0xC78 (eight times the
+// screen), the pointer to the middle (320, 200), the mickey ratio 2:2.
+void MouseInit(Ctx &c) {
+	Regs r = c.entryRegs();
+	auto mouse = [&](uint16_t fn, uint16_t cx, uint16_t dx) {
+		r.ax = fn;
+		r.cx = cx;
+		r.dx = dx;
+		c.intRegs(0x33, r);
+	};
+	r.ax = 0;
+	c.intRegs(0x33, r); // reset
+	mouse(7, 0, 0x13F8); // the horizontal range
+	mouse(8, 0, 0xC78);  // the vertical range
+	c.s16(g_mouseX, 0xA00);
+	c.s16(g_mouseY, 0x640);
+	uint16_t x = c.g16(g_mouseX), y = c.g16(g_mouseY);
+	c.s16(g_mouseX, (uint16_t)(c.g16(g_mouseX) >> 3));
+	c.s16(g_mouseY, (uint16_t)(c.g16(g_mouseY) >> 3));
+	mouse(4, x, y); // the position
+	mouse(0xF, 2, 2); // mickeys per 8 pixels
+	c.s16(g_pointerX, c.g16(g_mouseX));
+	c.s16(g_pointerY, c.g16(g_mouseY));
+	c.s16(g_cursorY, c.g16(g_mouseY));
+	c.s16(g_cursorX, c.g16(g_mouseX));
+}
+
+// procedure MouseStateReset   (5:26A4)
+void MouseStateReset(Ctx &c) {
+	c.s8(g_cursorVisible, 0);
+	c.s8(g_mouseButton, 0);
+}
+
+// procedure CursorShow   (5:2D83)
+// The cursor drawn at the place CursorHide kept and the mouse put there;
+// g_mouseButton kept across.
+// Exit: AX (AL the button), CX, ES as DrawCursor and INT 33h leave them.
+void CursorShow(Ctx &c) {
+	Regs r = c.entryRegs();
+	uint8_t button = c.g8(g_mouseButton);
+	r.ax = button;
+	c.s8(g_cursorVisible, 1);
+	r.bx = 0;
+	r.cx = c.g16(g_mouseSaveX);
+	r.dx = c.g16(g_mouseSaveY);
+	c.callRegs(5, 0x26E7, true, r); // DrawCursor
+	r.cx = c.g16(g_mouseSaveX);
+	r.dx = c.g16(g_mouseSaveY);
+	r.ax = 4;
+	c.intRegs(0x33, r); // the mouse position
+	r.ax = (uint16_t)((r.ax & 0xFF00) | button);
+	c.s8(g_mouseButton, button);
+	c.cpu.set16(R_AX, r.ax);
+	c.cpu.set16(R_CX, r.cx);
+	c.cpu.loadSeg(S_ES, r.es);
+}
+
 // procedure NewGame   (21:0EE4)
 // The start of a new game: in the spaceship's cockpit with the purse and the
 // breathing mask, then ResetGameState clears the story state.
@@ -2317,6 +2384,10 @@ Register reg({
 	{"AnimateObjects", 22, 0x33DA, 0, FAR, AnimateObjects},
 	{"EndFrame", 22, 0x339D, 0, FAR, EndFrame},
 	{"CursorHide", 5, 0x2DB6, 0, FAR, CursorHide},
+	{"CursorShow", 5, 0x2D83, 0, FAR, CursorShow},
+	{"MouseHide", 5, 0x2639, 0, FAR, MouseHide},
+	{"MouseInit", 5, 0x2641, 0, FAR, MouseInit},
+	{"MouseStateReset", 5, 0x26A4, 0, FAR, MouseStateReset},
 	{"HotspotAtCursor", 22, 0x0423, 2, FAR | RET_AL, HotspotAtCursor},
 	{"HideHotspotName", 22, 0x2CA6, 0, FAR, HideHotspotName},
 	{"InventoryBarPaintBackdrop", 22, 0x2C39, 0, FAR, InventoryBarPaintBackdrop},
