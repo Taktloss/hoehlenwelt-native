@@ -1,5 +1,6 @@
 #include "fileutil.h"
 #include "host.h"
+#include "hires.h"
 
 #include <SDL.h>
 
@@ -44,7 +45,11 @@ bool Host::init(const HostOptions &opt, CdAudio *cd, Midi *midi) {
 	}
 	SDL_RenderSetLogicalSize(renderer_, 640, 480);
 	pixels_.assign(640 * 480, 0xFF000000);
-	if (fs.cpu()) {
+	// scaled sprites at the output resolution need the CPU path (nearest
+	// unless a filter is chosen)
+	hires_ = opt.hiresSprites && opt.scale >= 2;
+	hires::enabled = hires_;
+	if (fs.cpu() || hires_) {
 		// filter factor follows --scale (2..6), limited by the texture size
 		int factor = std::clamp(opt.scale, 2, 6);
 		SDL_RendererInfo ri;
@@ -153,6 +158,10 @@ void Host::present(const uint8_t *vram, const uint8_t dac[256][3], bool blank) {
 		for (int i = 0; i < 640 * 480; i++)
 			pixels_[i] = pal[vram[i]];
 	}
+	if (hires_) {
+		memcpy(pal_, pal, sizeof pal_);
+		vram_ = blank ? nullptr : vram;
+	}
 	if (!shotDir.empty() && shotIntervalMs > 0 && nowMs() - lastShotMs_ >= (uint32_t)shotIntervalMs) {
 		lastShotMs_ = nowMs();
 		char name[64];
@@ -179,7 +188,15 @@ void Host::runFilter() {
 	if (filterValid_ && filteredSrc_ == pixels_)
 		return;
 	uint64_t t0 = SDL_GetPerformanceCounter();
-	filter_->run(pixels_.data(), filtered_.data());
+	if (hires_ && vram_ && hires::any()) {
+		// the frame without the scaled sprites, scaled; then the sprites
+		hiresBase_ = pixels_;
+		hires::prepare(vram_, pal_, hiresBase_.data());
+		filter_->run(hiresBase_.data(), filtered_.data(),
+		             [this](uint32_t *out) { hires::composite(pal_, out, filter_->factor()); });
+	} else {
+		filter_->run(pixels_.data(), filtered_.data());
+	}
 	double ms = (double)(SDL_GetPerformanceCounter() - t0) * 1000.0 / (double)SDL_GetPerformanceFrequency();
 	filteredSrc_ = pixels_;
 	filterValid_ = true;
@@ -213,6 +230,7 @@ void Host::updateTexture() {
 
 void Host::presentText(const uint8_t *textMem) {
 	(void)textMem;
+	vram_ = nullptr;
 	std::fill(pixels_.begin(), pixels_.end(), 0xFF000000u);
 	updateTexture();
 	SDL_RenderClear(renderer_);

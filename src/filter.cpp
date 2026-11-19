@@ -198,9 +198,11 @@ void ImageFilter::parallel(int rows, const std::function<void(int, int)> &fn) {
 
 // ------------------------------------------------------------- filtering
 
-void ImageFilter::run(const uint32_t *src, uint32_t *dst) {
+void ImageFilter::run(const uint32_t *src, uint32_t *dst, const std::function<void(uint32_t *)> &overlay) {
 	src_ = src;
 	dst_ = dst;
+	// an overlay goes between scaling and the CRT look: two passes then
+	bool split = overlay && spec_.crt;
 	if (spec_.xbr) {
 		// padded copy with replicated border
 		for (int y = 0; y < h_ + 4; y++) {
@@ -212,18 +214,22 @@ void ImageFilter::run(const uint32_t *src, uint32_t *dst) {
 			p[w_ + 2] = p[w_ + 3] = s[w_ - 1];
 		}
 		parallel(h_ + 3, [this](int y0, int y1) { prepare(y0, y1); });
-		parallel(h_, [this](int y0, int y1) {
+		parallel(h_, [this, split](int y0, int y1) {
 			scaleRows(y0, y1);
-			if (spec_.crt)
+			if (spec_.crt && !split)
 				crtRows(y0, y1);
 		});
 	} else {
-		parallel(h_, [this](int y0, int y1) {
+		parallel(h_, [this, split](int y0, int y1) {
 			nearestRows(y0, y1);
-			if (spec_.crt)
+			if (spec_.crt && !split)
 				crtRows(y0, y1);
 		});
 	}
+	if (overlay)
+		overlay(dst);
+	if (split)
+		parallel(h_, [this](int y0, int y1) { crtRows(y0, y1); });
 }
 
 // neighbour distances in the padded image: right, down, down-right ("main"

@@ -34,8 +34,9 @@ public:
 	int factor() const { return n_; }
 	int outWidth() const { return w_ * n_; }
 	int outHeight() const { return h_ * n_; }
-	// src: w*h ARGB8888; dst: outWidth()*outHeight() ARGB8888
-	void run(const uint32_t *src, uint32_t *dst);
+	// src: w*h ARGB8888; dst: outWidth()*outHeight() ARGB8888; overlay (if
+	// any) draws into dst after scaling, before the CRT look
+	void run(const uint32_t *src, uint32_t *dst, const std::function<void(uint32_t *)> &overlay = {});
 
 private:
 	FilterSpec spec_;

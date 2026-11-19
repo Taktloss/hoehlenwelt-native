@@ -58,6 +58,7 @@ Benutzerverzeichnis entpackt. Die Musik wird direkt aus dem Abbild gelesen.
 | `--filter NAME` | Bildfilter (siehe unten): `nearest` (Standard), `linear`, `xbr`, `crt`, `xbr+crt` |
 | `--smooth` | weiche statt pixelgenauer Skalierung, wie `--filter linear` |
 | `--no-music` | Musik aus |
+| `--no-hires-sprites` | den Helden in der Ferne wie im Original verkleinern (siehe unten) |
 
 ### Bildfilter
 
@@ -73,6 +74,14 @@ Benutzerverzeichnis entpackt. Die Musik wird direkt aus dem Abbild gelesen.
 zur Fenstergröße skaliert die Grafikkarte weich. Am schönsten wirkt es, wenn das Fenster genau
 `--scale`-mal so groß ist wie 640×480, also z. B. `--scale 3 --filter xbr` ohne Vollbild.
 Gefiltert wird nur, wenn sich das Bild geändert hat, verteilt auf mehrere Threads.
+
+### Held in voller Auflösung
+
+Läuft der Held in die Tiefe, verkleinert ihn das Original, indem es Zeilen und Spalten
+weglässt. Ab `--scale 2` zeichnet `hwsaga` ihn stattdessen in Fensterauflösung aus dem
+unverkleinerten Sprite neu: gleichmäßige Proportionen, keine fehlenden Streifen. Was vor ihm
+steht, verdeckt ihn weiterhin genau wie im Spiel. Das gilt für alle so verkleinerten Figuren und
+für jeden Bildfilter. `--no-hires-sprites` schaltet es ab.
 
 ## Bedienung (wie im Original)
 
@@ -152,6 +161,7 @@ Pakete als Artefakte ab. Ein Tag `vX.Y.Z` erzeugt zusätzlich ein Release mit de
 | `src/vfs.*` | Zuordnung der DOS-Dateinamen zu Spieldaten- und Spielstandverzeichnis |
 | `src/host.*` | SDL2: Fenster, Skalierung, Eingabe, Audio-Mischer |
 | `src/filter.*` | Bildfilter `xbr` und `crt` (CPU, mehrere Threads) |
+| `src/hires.*` | verkleinerte Figuren in Fensterauflösung |
 | `src/midi.*` | MIDI-Bytestrom des MPU-401 (Anschluss für einen Software-Synthesizer) |
 | `src/native/native.*` | Rahmen für native Funktionen: Hooks, Argumente, Aufrufe ins Original, Verifier |
 | `src/native/*.cpp` | portierte Funktionen, nach Bereichen (System-Unit, Grafik, Animation, Ressourcen) |
