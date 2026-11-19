@@ -437,12 +437,21 @@ constexpr uint16_t g_midiTickToggle = 0xFC48;
 constexpr uint16_t g_savedHeroLayer = 0xFC49;
 constexpr uint16_t g_crtCheckBreak = 0xFC4A;
 constexpr uint16_t g_crtCheckEOF = 0xFC4B;
+constexpr uint16_t g_crtDirectVideo = 0xFC4C;
+constexpr uint16_t g_crtCheckSnow = 0xFC4D;
+constexpr uint16_t g_crtLastMode = 0xFC4E;
+constexpr uint16_t g_crtTextAttr = 0xFC50;
+constexpr uint16_t g_crtWindMin = 0xFC52;
+constexpr uint16_t g_crtWindMax = 0xFC54;
+constexpr uint16_t g_crtDelayCount = 0xFC56;
+constexpr uint16_t g_crtScreenSize = 0xFC58;
 constexpr uint16_t g_crtNormAttr = 0xFC5A;
 constexpr uint16_t g_crtScanCode = 0xFC5B;
 constexpr uint16_t g_crtBreakFlag = 0xFC5C;
 constexpr uint16_t g_input = 0xFC5E; // 256 bytes
 constexpr uint16_t g_output = 0xFD5E; // 256 bytes
 constexpr uint16_t g_savedIntVecs = 0xFE5E; // 84 bytes
+constexpr uint16_t g_crtBreakCallRegs = 0xFEB2; // 50 bytes
 constexpr uint16_t g_heapRequest = 0xFEE4;
 
 } // namespace native

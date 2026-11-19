@@ -246,33 +246,6 @@ void Room35ActionUnitInit(Ctx &c) {
 void Room1DActionUnitInit(Ctx &c) {
 }
 
-// procedure GlobalAllocPtr   (7:3F93), derived by tools/decomp.py
-void GlobalAllocPtr(Ctx &c) {
-	uint16_t ax = 0, dx = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	uint32_t res; // result of a call (dx:ax)
-	ax = (uint16_t)c.callImport("KERNEL", 15, Args().w(c.argW(10)).w(c.argW(8)).w(c.argW(6)));
-	res = c.callImport("KERNEL", 18, Args().w(ax));
-	ax = (uint16_t)res;
-	dx = (uint16_t)(res >> 16);
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_DX, dx); c.cpu.loadSeg(S_ES, es);
-}
-
-// procedure GlobalFreePtr   (7:3FAE), derived by tools/decomp.py
-void GlobalFreePtr(Ctx &c) {
-	uint16_t ax = 0, bx = 0, cx = 0, dx = 0, di = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	uint32_t res; // result of a call (dx:ax)
-	uint16_t s0 = 0;
-	ax = (uint16_t)c.callImport("KERNEL", 21, Args().w(c.argW(8)));
-	s0 = ax;
-	c.callImport("KERNEL", 19, Args().w(ax));
-	res = c.callImport("KERNEL", 17, Args().w(s0));
-	ax = (uint16_t)res;
-	dx = (uint16_t)(res >> 16);
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
-}
-
 // procedure Room18ActionUnitInit   (8:3005), derived by tools/decomp.py
 void Room18ActionUnitInit(Ctx &c) {
 }
@@ -319,93 +292,6 @@ void Room17ActionUnitInit(Ctx &c) {
 
 // procedure Room10ActionUnitInit   (9:3E59), derived by tools/decomp.py
 void Room10ActionUnitInit(Ctx &c) {
-}
-
-// procedure MemAlloc   (9:3E99), derived by tools/decomp.py
-void MemAlloc(Ctx &c) {
-	constexpr int SEG = 9;
-	uint16_t ax = 0, dx = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	uint32_t res; // result of a call (dx:ax)
-	uint16_t cf = 0, l2 = 0, l4 = 0, l6 = 0, l8 = 0;
-	cf = (uint32_t)(c.g16(g_allocCount) + 1) > 0xFFFF;
-	c.s16(g_allocCount, c.g16(g_allocCount) + 1);
-	c.s16(g_allocCount + 2, c.g16(g_allocCount + 2) + cf);
-	res = c.callFar(7, 0x3F93, Args().w(c.argW(10)).w(c.argW(8)).w(c.argW(6))); // GlobalAllocPtr
-	ax = (uint16_t)res;
-	dx = (uint16_t)(res >> 16);
-	l8 = ax;
-	l6 = dx;
-	if (l8 | l6) {
-		l4 = l8;
-		l2 = l6;
-	} else {
-		c.s8(g_leaveRoom, 1);
-		c.s8(g_quit, 1);
-		c.callFar(25, 0x0DCF, Args().p(P(c.m.segSel[SEG], 0x3E78)) /* "Nicht genug Speicher vorhanden !" */.p(c.ds(g_errorMsg)).w(0x46)); // SYS_StrStore
-	}
-	ax = l4;
-	dx = l2;
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_DX, dx); c.cpu.loadSeg(S_ES, es);
-	c.retD(((uint32_t)dx << 16) | ax);
-}
-
-// procedure MemFree   (9:3EF6), derived by tools/decomp.py
-void MemFree(Ctx &c) {
-	uint16_t ax = 0, bx = 0, cx = 0, dx = 0, di = 0;
-	uint16_t es = c.cpu.s[S_ES].sel;
-	uint16_t cf = 0;
-	cf = (uint32_t)(c.g16(g_freeCount) + 1) > 0xFFFF;
-	c.s16(g_freeCount, c.g16(g_freeCount) + 1);
-	c.s16(g_freeCount + 2, c.g16(g_freeCount + 2) + cf);
-	c.callFar(7, 0x3FAE, Args().w(c.argW(8)).w(c.argW(6))); // GlobalFreePtr
-	ax = (uint16_t)c.cpu.r[R_AX];
-	dx = (uint16_t)c.cpu.r[R_DX];
-	bx = (uint16_t)c.cpu.r[R_BX];
-	cx = (uint16_t)c.cpu.r[R_CX];
-	di = (uint16_t)c.cpu.r[R_DI];
-	ax = ax;
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.set16(R_DI, di); c.cpu.loadSeg(S_ES, es);
-	c.retW(ax);
-}
-
-// procedure MemUnitInit   (9:3F31), derived by tools/decomp.py
-void MemUnitInit(Ctx &c) {
-	c.s16(g_allocCount, 0);
-	c.s16(g_allocCount + 2, 0);
-	c.s16(g_freeCount, 0);
-	c.s16(g_freeCount + 2, 0);
-}
-
-// procedure GetIntVec   (9:3F46), derived by tools/decomp.py
-void GetIntVec(Ctx &c) {
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &di = r.di, &es = r.es;
-	uint16_t t1 = 0;
-	ax = c.argB(10) | 0x3500;
-	c.intRegs(0x21, r);
-	ax = es;
-	di = c.argW(6);
-	es = c.argW(8);
-	t1 = bx;
-	bx = ax;
-	ax = t1;
-	c.ww(P(es, di), 0, ax); di += 2;
-	ax = bx;
-	c.ww(P(es, di), 0, ax); di += 2;
-	c.cpu.loadSeg(S_ES, es);
-}
-
-// procedure SetIntVec   (9:3F5E), derived by tools/decomp.py
-void SetIntVec(Ctx &c) {
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &dx = r.dx, &es = r.es;
-	uint16_t ds = c.cpu.s[S_DS].sel;
-	dx = c.argW(6);
-	ds = c.argW(8);
-	ax = c.argB(10) | 0x2500;
-	r.ds = ds; c.intRegs(0x21, r); r.ds = 0;
-	c.cpu.set16(R_AX, ax); c.cpu.loadSeg(S_ES, es);
 }
 
 // procedure Room13ActionUnitInit   (10:3E7B), derived by tools/decomp.py
@@ -684,183 +570,6 @@ void DialogRun010UnitInit(Ctx &c) {
 void Room01ObjectsUnitInit(Ctx &c) {
 }
 
-// procedure CrtCtrlBreakHalt   (20:0753), derived by tools/decomp.py
-void CrtCtrlBreakHalt(Ctx &c) {
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax;
-	ax = 0xFF;
-	c.callRegs(25, 0x0271, true, r); // SYS_Halt
-}
-
-// procedure CrtUnitInit   (20:0760), derived by tools/decomp.py
-void CrtUnitInit(Ctx &c) {
-	Regs r = c.entryRegs();
-	uint16_t &es = r.es;
-	c.callRegs(20, 0x0790, false, r); // CrtInit
-	c.callFar(20, 0x0AAB, Args().p(c.ds(g_input))); // AssignCrt
-	c.callFar(25, 0x0670, Args().p(c.ds(g_input))); // SYS_ResetText
-	c.callFar(20, 0x0AAB, Args().p(c.ds(g_output))); // AssignCrt
-	c.callFar(25, 0x0675, Args().p(c.ds(g_output))); // SYS_RewriteText
-	c.cpu.loadSeg(S_ES, es);
-}
-
-// procedure CrtInit   (20:0790), derived by tools/decomp.py
-void CrtInit(Ctx &c) {
-	constexpr int SEG = 20;
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &si = r.si, &di = r.di, &es = r.es;
-	uint16_t ds = c.cpu.s[S_DS].sel;
-	uint16_t t1 = 0;
-	ax = (ax & 0xFF) | 0xF00;
-	c.callRegs(20, 0x0D83, false, r); // CrtVideoInt
-	if ((ax & 0xFF) != 7 && (ax & 0xFF) > 3) {
-		ax = 3;
-		c.callRegs(20, 0x0804, false, r); // CrtSetMode
-	}
-	c.callRegs(20, 0x0851, false, r); // CrtGetVideoState
-	ax = (ax & 0xFF) | 0x800;
-	bx &= 0xFF;
-	c.callRegs(20, 0x0D83, false, r); // CrtVideoInt
-	ax = (ax >> 8) & 0x7F;
-	c.s8(g_crtNormAttr, ax & 0xFF);
-	c.s8(0xFC50, ax & 0xFF);
-	c.s8(g_crtCheckEOF, 0);
-	c.s8(g_crtScanCode, 0);
-	c.s8(g_crtBreakFlag, 0);
-	c.s8(g_crtCheckBreak, 1);
-	es = c.g16(g_seg0000);
-	di = 0x6C;
-	bx = (bx & 0xFF00) | c.rb(P(es, 0x6C));
-	while ((bx & 0xFF) == c.rb(P(es, di)))
-		c.poll();
-	bx = (bx & 0xFF00) | c.rb(P(es, di));
-	ax = 0xFFE4;
-	dx = (uint16_t)((int16_t)ax < 0 ? 0xFFFF : 0);
-	c.callRegs(20, 0x0A35, false, r); // DelayLoop
-	ax ^= 0xFFFF;
-	dx ^= 0xFFFF;
-	cx = 0x37;
-	t1 = 0x37;
-	{ uint32_t n = ((uint32_t)dx << 16) | ax; ax = (uint16_t)(n / t1); dx = (uint16_t)(n % t1); }
-	c.s16(0xFC56, ax);
-	ax = 0x303;
-	si = 0x899;
-	di = 0xFEB2;
-	es = c.m.segSel[26];
-	ds = c.m.segSel[SEG];
-	r.ds = ds; c.intRegs(0x31, r); r.ds = 0;
-	ax = 0x201;
-	bx = (bx & 0xFF00) | 0x1B;
-	c.intRegs(0x31, r);
-	c.cpu.loadSeg(S_ES, es);
-}
-
-// procedure CrtSetMode   (20:0804), derived by tools/decomp.py
-void CrtSetMode(Ctx &c) {
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &es = r.es;
-	uint16_t s0 = 0;
-	es = c.g16(g_seg0000);
-	c.wb(P(es, 0x87), 0, c.rb(P(es, 0x87)) & 0xFE);
-	if ((ax & 0xFF) != 7 && (ax & 0xFF) >= 4) {
-		ax = (ax & 0xFF00) | 3;
-	}
-	s0 = ax;
-	ax &= 0xFF;
-	c.callRegs(20, 0x0D83, false, r, Args().w(s0)); // CrtVideoInt
-	ax = (s0 & 0xFF) | (uint16_t)((s0 >> 8) << 8);
-	if (ax >> 8) {
-		ax = 0x1112;
-		bx &= 0xFF00;
-		c.callRegs(20, 0x0D83, false, r); // CrtVideoInt
-		ax = 0x1130;
-		bx &= 0xFF;
-		dx &= 0xFF00;
-		c.callRegs(20, 0x0D83, false, r); // CrtVideoInt
-		if ((dx & 0xFF) == 0x2A) {
-			c.wb(P(es, 0x87), 0, c.rb(P(es, 0x87)) | 1);
-			ax = 0x100;
-			cx = 0x600;
-			c.callRegs(20, 0x0D83, false, r); // CrtVideoInt
-			ax = (ax & 0xFF) | 0x1200;
-			bx = (bx & 0xFF00) | 0x20;
-			c.callRegs(20, 0x0D83, false, r); // CrtVideoInt
-		}
-	}
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx);
-}
-
-// procedure CrtGetVideoState   (20:0851), derived by tools/decomp.py
-void CrtGetVideoState(Ctx &c) {
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx;
-	uint16_t s0 = 0;
-	ax = (ax & 0xFF) | 0xF00;
-	c.callRegs(20, 0x0D83, false, r); // CrtVideoInt
-	s0 = ax;
-	ax = 0x1130;
-	bx &= 0xFF;
-	dx &= 0xFF00;
-	c.callRegs(20, 0x0D83, false, r, Args().w(s0)); // CrtVideoInt
-	ax = s0;
-	cx &= 0xFF00;
-	dx &= 0xFF;
-	if (!(dx & 0xFF)) {
-		dx = 0x18;
-		if ((ax & 0xFF) <= 3) {
-			cx = (cx & 0xFF00) | 1;
-		}
-	}
-	dx = (uint16_t)((dx & 0xFF) << 8) | (uint8_t)((ax >> 8) - 1);
-	ax &= 0xFF;
-	if ((dx >> 8) > 0x18) {
-		ax = (ax & 0xFF) | 0x100;
-	}
-	c.s16(0xFC4E, ax);
-	c.s16(0xFC58, dx);
-	c.s8(0xFC4D, cx & 0xFF);
-	c.s8(g_crtCheckEOF + 1, 1);
-	ax = 0;
-	c.s16(0xFC52, 0);
-	c.s16(0xFC54, dx);
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx);
-}
-
-// procedure CrtTextMode   (20:08E6), derived by tools/decomp.py
-void CrtTextMode(Ctx &c) {
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx;
-	bx = (uint16_t)(c.cpu.r[R_SP] - 0);
-	ax = c.argW(6);
-	c.callRegs(20, 0x0804, false, r); // CrtSetMode
-	c.callRegs(20, 0x0851, false, r); // CrtGetVideoState
-	c.s8(0xFC50, c.g8(g_crtNormAttr));
-	c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx);
-}
-
-// procedure AssignCrt   (20:0AAB), derived by tools/decomp.py
-void AssignCrt(Ctx &c) {
-	constexpr int SEG = 20;
-	c.ww(P(c.argW(8), c.argW(6)), 2, 0xD7B0);
-	c.ww(P(c.argW(8), c.argW(6)), 4, 0x80);
-	c.ww(P(c.argW(8), c.argW(6)), 0xC, c.argW(6) + 0x80);
-	c.ww(P(c.argW(8), c.argW(6)), 0xE, c.argW(8));
-	c.ww(P(c.argW(8), c.argW(6)), 0x10, 0xAD6);
-	c.ww(P(c.argW(8), c.argW(6)), 0x12, c.m.segSel[SEG]);
-	c.wb(P(c.argW(8), c.argW(6)), 0x30, 0);
-}
-
-// procedure CrtVideoInt   (20:0D83), derived by tools/decomp.py
-void CrtVideoInt(Ctx &c) {
-	Regs r = c.entryRegs();
-	uint16_t &ax = r.ax, &bx = r.bx, &cx = r.cx, &dx = r.dx, &es = r.es;
-	uint16_t s3 = 0;
-	s3 = es;
-	c.intRegs(0x10, r);
-	es = s3;
-	c.cpu.set16(R_AX, ax); c.cpu.set16(R_BX, bx); c.cpu.set16(R_CX, cx); c.cpu.set16(R_DX, dx); c.cpu.loadSeg(S_ES, es);
-}
-
 // procedure IntroUnitInit   (21:597E), derived by tools/decomp.py
 void IntroUnitInit(Ctx &c) {
 }
@@ -892,8 +601,6 @@ Register decompiled({
 	{"FadeToUnitInit", 5, 0x3A3E, 0, FAR, FadeToUnitInit},
 	{"Room35ActionUnitInit", 7, 0x3F27, 0, FAR, Room35ActionUnitInit},
 	{"Room1DActionUnitInit", 7, 0x3F8E, 0, FAR, Room1DActionUnitInit},
-	{"GlobalAllocPtr", 7, 0x3F93, 6, FAR, GlobalAllocPtr},
-	{"GlobalFreePtr", 7, 0x3FAE, 4, FAR, GlobalFreePtr},
 	{"Room18ActionUnitInit", 8, 0x3005, 0, FAR, Room18ActionUnitInit},
 	{"Room3EActionUnitInit", 8, 0x31AF, 0, FAR, Room3EActionUnitInit},
 	{"Room34ActionUnitInit", 8, 0x33E9, 0, FAR, Room34ActionUnitInit},
@@ -906,11 +613,6 @@ Register decompiled({
 	{"Room1CActionUnitInit", 9, 0x3B90, 0, FAR, Room1CActionUnitInit},
 	{"Room17ActionUnitInit", 9, 0x3C80, 0, FAR, Room17ActionUnitInit},
 	{"Room10ActionUnitInit", 9, 0x3E59, 0, FAR, Room10ActionUnitInit},
-	{"MemAlloc", 9, 0x3E99, 6, FAR | RET_DXAX, MemAlloc},
-	{"MemFree", 9, 0x3EF6, 4, FAR | RET_AX, MemFree},
-	{"MemUnitInit", 9, 0x3F31, 0, FAR, MemUnitInit},
-	{"GetIntVec", 9, 0x3F46, 6, FAR, GetIntVec},
-	{"SetIntVec", 9, 0x3F5E, 6, FAR, SetIntVec},
 	{"Room13ActionUnitInit", 10, 0x3E7B, 0, FAR, Room13ActionUnitInit},
 	{"Room11ActionUnitInit", 11, 0x10B8, 0, FAR, Room11ActionUnitInit},
 	{"Room0DActionUnitInit", 11, 0x2FC1, 0, FAR, Room0DActionUnitInit},
@@ -980,14 +682,6 @@ Register decompiled({
 	{"Room02ObjectsUnitInit", 18, 0x3E8C, 0, FAR, Room02ObjectsUnitInit},
 	{"DialogRun010UnitInit", 19, 0xD915, 0, FAR, DialogRun010UnitInit},
 	{"Room01ObjectsUnitInit", 20, 0x074E, 0, FAR, Room01ObjectsUnitInit},
-	{"CrtCtrlBreakHalt", 20, 0x0753, 0, FAR, CrtCtrlBreakHalt},
-	{"CrtUnitInit", 20, 0x0760, 0, FAR, CrtUnitInit},
-	{"CrtInit", 20, 0x0790, 0, NEAR, CrtInit},
-	{"CrtSetMode", 20, 0x0804, 0, NEAR, CrtSetMode},
-	{"CrtGetVideoState", 20, 0x0851, 0, NEAR, CrtGetVideoState},
-	{"CrtTextMode", 20, 0x08E6, 2, FAR, CrtTextMode},
-	{"AssignCrt", 20, 0x0AAB, 4, FAR, AssignCrt},
-	{"CrtVideoInt", 20, 0x0D83, 0, NEAR, CrtVideoInt},
 	{"IntroUnitInit", 21, 0x597E, 0, FAR, IntroUnitInit},
 	{"LoadMainHeroSpritesUnitInit", 22, 0xA133, 0, FAR, LoadMainHeroSpritesUnitInit},
 });
