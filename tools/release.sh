@@ -5,7 +5,8 @@
 # with MinGW-w64, cmake/mingw-w64.cmake) and Linux x86_64 (in an Ubuntu
 # 22.04 container, tools/release-linux.Containerfile, so it runs on glibc
 # 2.35 and newer); SDL2 linked statically. The archives go to dist/TAG/,
-# then `gh release create`. macOS needs a Mac.
+# then `gh release create`. macOS needs a Mac. NOTES=file puts that file's
+# text above the standard notes.
 set -eu
 cd "$(dirname "$0")/.."
 tag=$1
@@ -45,9 +46,13 @@ tar -C "$work/pkg-linux" -czf "$out/hwsaga-linux-x86_64.tar.gz" hwsaga
 
 ls -l "$out"
 [ "${2:-}" = --no-upload ] && exit 0
+intro=""
+[ -n "${NOTES:-}" ] && intro="$(cat "$NOTES")
+
+"
 gh release create "$tag" "$out"/* --verify-tag \
 	--title "Die Höhlenwelt-Saga $tag" \
-	--notes "Native Version für Linux und Windows. Spieldaten sind nicht enthalten: Du brauchst das CD-Image (HW.CUE + HW.BIN) oder die Dateien der Original-CD. Anleitung siehe README.
+	--notes "${intro}Native Version für Linux und Windows. Spieldaten sind nicht enthalten: Du brauchst das CD-Image (HW.CUE + HW.BIN) oder die Dateien der Original-CD. Anleitung siehe README.
 
 - **Windows:** hwsaga-windows-x64.zip entpacken, HW.CUE auf hwsaga.exe ziehen.
 - **Linux:** hwsaga-linux-x86_64.tar.gz entpacken, ./hwsaga/hwsaga /pfad/zu/HW.CUE (läuft ab Ubuntu 22.04 / glibc 2.35)"
