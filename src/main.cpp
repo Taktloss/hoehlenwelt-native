@@ -221,6 +221,8 @@ int main(int argc, char **argv) {
 			}
 		}
 		cfg[0] = cdMusic ? 4 : 0;
+		if (const char *mt = getenv("HWSAGA_MUSIC")) // tests: 1 AdLib, 2 General MIDI, 3 MT-32, 5 Sound Canvas
+			cfg[0] = (uint8_t)atoi(mt);
 		cfg[1] = 1;
 		writeFile(saveDir / "HW.CFG", cfg, sizeof(cfg));
 	}
