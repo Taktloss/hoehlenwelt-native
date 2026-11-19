@@ -90,26 +90,23 @@ kommt zuerst.
 
 ## Stand
 
-| Bereich | Funktionen |
-|---|---|
-| System-Unit (25) | Move, LongMul, LongDivMod, LongShr/Shl, StrLoad, StrStore, Copy, StrConcat, Pos, StrCmp, CharToStr, Random |
-| CRT (20) | Delay |
-| Speicher (9) | MemMove |
-| Grafik (5) | VesaSetBank, WaitVSync, SetDacPalette, LoadBackground, FadeIn, FadeOut, CursorHide |
-| Animation (4) | AnimDecodeFrame (4:2C36) |
-| Objekte (22, 24) | ObjectSetPos, ObjectInit, DefineHotspot, DefineGlobalHotspots (Menü, 12 Inventarplätze, Pfeile), SpriteSetFree, DrawObjectToBackground |
-| Bildaufbau (24) | RenderFrame, BuildDrawList, DrawObjects, DrawObject, DrawObjectScaled (Held mit Perspektive), DrawObjectInset, RestoreBackgrounds/RestoreObjectBackground, PresentObjects/PresentObjectRect |
-| Text (4, 22, 24) | RenderText, RenderTextLine, Say, ShowSayText, RemoveSayText, MarkSayText, DrawStatusLine, DrawHotspotName, UpdateStatusLine |
-| Engine (22) | AnimateObjects, HeroWalkUpdate, HeroStep, StepTowards, HeroScaleByY, HeroLoadScale, EndFrame, HotspotAtCursor, HideHotspotName, ClearStatusLine |
-| Wegfindung (22) | WalkTo, LineOfSight, BuildWaypointGraph, LinkStartEnd, FindPath, PathSearch (rekursive Tiefensuche, Inline-Assembler) |
-| Eingabe (4, 22) | HandleInput, InventoryRefresh (22:0508, in functions.tsv „HotspotsEnable“), VerbIconClass |
-| Cursor (22) | SetDirectionCursor (22:7546, in functions.tsv „ScrollInventory“), OverviewCursor (22:7769) |
-| Aktionen (22) | HeroUseAnim, SetSoundCue, DefaultResponse (22:4773, Standardantwort je Verb und Art des Ziels; mit derive_room erzeugt) |
-| Raum-Setups (3) | OverviewSetupA (3:0458), OverviewSetupB (3:23E8); RoomLoop (4:1F4A) nur als Prüfgrenze |
-| Raumskripte (2, 12, 13) | DispatchRoomAction (2:34B2, Verteiler nach Raum), GlobalItemActions (13:34B0, Untersuchen von Gegenständen u. a.), Room1Action (12:30FE, Raumschiff), Room2Action (12:28F1), Room3Action (13:0730), Room4Action (12:258B, Höhle mit Mondauto), Room6Action (12:1EF4), Room7Action (12:1938), Room8Action (11:3B04), Room09Action … Room3EAction (alle Räume mit eigenem Skript außer 0x12 und 0x2E, die sich per Sprung nicht betreten lassen, und den vier unten genannten), CaveOverviewAction (13:1A32, Höhlenübersicht Raum 5) |
+Alle Funktionen der HW.EXE sind nativ (`tools/progress.py`). Was dort noch als Original
+erscheint, sind interne Hilfsroutinen (nächste VESA-Bank, nächstes Band, Kerne der
+Real-Arithmetik, Heap-Interna, AdLib- und MIDI-Unterprogramme), die in der Hand-Fassung
+ihres einzigen Aufrufers aufgehen und keinen eigenen Einstieg mehr brauchen.
 
-Noch Original im Bildaufbau: Objekte am Bildrand (24:06A0, 24:00E4, 24:23C0, 24:0F8F),
-Zeichenmodus 3 (Farbumsetzung, 24:1451/1F35/5438/552F) und die Statuszeile (24:369A).
+Phase 2 ist abgeschlossen: Jede Funktion ist von Hand geschrieben und gegen das Original
+geprüft (`tools/fullver.sh`, alle Szenarien; für Musik zusätzlich `MUSIC=1` AdLib und
+`MUSIC=2` General MIDI). Die frühere generierte Datei `decomp.cpp` gibt es nicht mehr;
+die leeren Initialisierungsteile der Units stehen in `src/native/unitinit.cpp`.
+Abweichungen des Verifiers, die vom Zustand außerhalb des Gastspeichers kommen und auch der
+Originalcode zeigt: der CD-Abspielzustand (`CdMusicRestartIfDone`), die von DPMI gesicherten
+Interruptvektoren (erstes `SamplePlay`) und die Zeitsteuerung von `tests/dialogs.txt` unter
+General MIDI.
+
+Noch nicht entfallen sind Interpreter, NE-Lader und die DOS/DPMI-Nachbildung: Die native
+Fassung ruft Dateizugriffe, Interrupts und die Windows-Importe (`KERNEL`) weiter über die
+Nachbildung auf.
 
 Raumskripte erzeugt `tools/derive_room.py SEG:OFF Name` als C++ (switch über Verb und
 Aktion, if über Story-Flags). Unbekannte Befehle brechen mit Adresse ab, statt falsch
@@ -145,12 +142,8 @@ Ein kleines Skript führt den Kontrollfluss des Originals für jede Kombination 
 Tabelle und eine Handvoll Sonderfälle. Das Szenario prüft dann einige Einträge gegen das
 Original, die Ableitung selbst ist mechanisch.
 
-Fertig portiert, aber noch nicht eingeschaltet sind die Funktionen in `docs/pending/`
-(SetCursorItem, PlaceObject, PlaceAnim). Keines der Testszenarien ruft sie auf. Sie werden
-registriert, sobald ein Szenario sie gegen das Original prüfen kann.
-
-6-Byte-Reals (Turbo-Pascal `Real`) rechnet vorerst die Original-Laufzeit: `src/native/real.h`
-übergibt sie in Registern (`AX:BX:DX`, zweiter Operand `CX:SI:DI`).
+6-Byte-Reals (Turbo-Pascal `Real`) rechnet `src/native/real.cpp`; `src/native/real.h`
+hat die Hilfen (`realFromLong`, `realAdd` … `realTrunc`).
 
 Der Verifier schaltet beim Vergleichslauf alle nativen Funktionen ab. Eine Prüfung von
 `RenderFrame` vergleicht also den kompletten Bildaufbau mit reinem Originalcode. Zum
