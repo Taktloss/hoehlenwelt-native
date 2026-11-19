@@ -31,6 +31,7 @@ constexpr uint16_t g_windowSel = 0x012E;
 constexpr uint16_t g_segB000 = 0x0130;
 constexpr uint16_t g_segB800 = 0x0132;
 constexpr uint16_t g_test8086 = 0x0134;
+constexpr uint16_t g_fileMode = 0x0136;
 constexpr uint16_t g_target = 0x015C;
 constexpr uint16_t g_startNode = 0x015D;
 constexpr uint16_t g_best = 0x015E;

@@ -30,25 +30,28 @@
 97000 shot ta3
 99000 action 0x12 0x17
 109000 shot ta4
+# After 0x12 on 0x17 the game takes the next action only once the say text
+# is gone: about 9 s in the original, up to 19 s natively (the timing bug
+# above), hence the long gap.
 111000 action 0xc 0x17
-121000 shot ta5
-123000 action 4 0x1e
-133000 shot ta6
-135000 action 7 0x13
-145000 shot ta7
-147000 action 7 0x14
-157000 shot ta8
-159000 action 0x12 0x12
-169000 shot ta9
-171000 action 1 0x12
-181000 shot ta10
-183000 action 1 0x15
-193000 shot ta11
-195000 action 0x63 0x12
-205000 shot ta12
+135000 shot ta5
+137000 action 4 0x1e
+147000 shot ta6
+149000 action 7 0x13
+159000 shot ta7
+161000 action 7 0x14
+171000 shot ta8
+173000 action 0x12 0x12
+183000 shot ta9
+185000 action 1 0x12
+195000 shot ta10
+197000 action 1 0x15
+207000 shot ta11
+209000 action 0x63 0x12
+219000 shot ta12
 # Use on 0x1a last.
-207000 action 7 0x1a
-217000 shot t1
-219000 action 7 0x1a
-229000 shot t2
-231000 quit
+221000 action 7 0x1a
+231000 shot t1
+233000 action 7 0x1a
+243000 shot t2
+245000 quit

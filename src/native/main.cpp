@@ -218,7 +218,7 @@ void Main(Ctx &c) {
 	for (auto &u : UNIT_INITS)
 		c.callFar(u.seg, u.off);
 	uint16_t bp = c.frame(0x100).off;
-	c.s8(0x136, 0);
+	c.s8(g_fileMode, 0); // read-only
 
 	// the memory
 	uint32_t avail = (uint32_t)memAvail();
