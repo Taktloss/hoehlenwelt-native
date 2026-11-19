@@ -10,9 +10,12 @@
 #include "filter.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
+#include <cstddef>
 #include <cstdlib>
 #include <cstring>
+#include <utility>
 
 bool parseFilter(const std::string &name, FilterSpec &out) {
 	FilterSpec s;
