@@ -269,6 +269,7 @@ int main(int argc, char **argv) {
 	}
 
 	m.profile = getenv("HWSAGA_PROFILE") != nullptr;
+	m.directCalls = getenv("HWSAGA_NO_DIRECT") == nullptr;
 	if (const char *bp = getenv("HWSAGA_BREAK"))
 		m.addBreakpoints(bp);
 
