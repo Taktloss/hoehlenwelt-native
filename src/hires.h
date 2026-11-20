@@ -22,6 +22,7 @@ struct Sprite {
 	int x0 = 0, y0 = 0, w = 0, h = 0; // drawn rectangle on the screen
 	int srcW = 0, srcH = 0;      // the unscaled sprite
 	std::vector<uint8_t> src;    // srcW*srcH colour indices, 0 = transparent
+	std::vector<float> sx, sy;   // source position of each screen column / line centre
 	uint8_t map[256];            // colour as drawn (shading table)
 	std::vector<int16_t> drawn;  // per rectangle pixel: colour the game drew, -1 none
 	std::vector<uint8_t> before; // back buffer before the sprite was drawn

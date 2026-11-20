@@ -463,11 +463,7 @@ bool hiresBegin(Ctx &c, hires::Sprite &s, Ptr objPtr, const ObjView &o, int32_t 
 	if (!hires::enabled)
 		return false;
 	s.key = objKey(c, objPtr);
-	s.x0 = (int)(rel % 640);
-	s.y0 = (int)(rel / 640);
-	s.w = std::min((int)o.width - hdrop, 640 - s.x0);
-	s.h = std::min((int)o.height - vdrop, 400 - s.y0);
-	if (rel < 0 || s.w <= 0 || s.h <= 0) {
+	if (rel < 0) {
 		hires::forget(s.key);
 		return false;
 	}
@@ -478,12 +474,12 @@ bool hiresBegin(Ctx &c, hires::Sprite &s, Ptr objPtr, const ObjView &o, int32_t 
 	uint32_t srcBase = m.selBase(o.frame.sel);
 	uint16_t si = o.frame.off;
 	auto rd = [&](uint16_t k) { return m.read8(srcBase + (uint16_t)(si + k)); };
-	int y = 0;
-	while (y < s.srcH && rd(2) == 0) { // leading empty lines, as the draw skips them
+	int lead = 0;
+	while (lead < s.srcH && rd(2) == 0) { // leading empty lines, as the draw skips them
 		si += 2;
-		y++;
+		lead++;
 	}
-	for (; y < s.srcH; y++) {
+	for (int y = lead; y < s.srcH; y++) {
 		int x = 0;
 		while (x < s.srcW) {
 			uint8_t b = rd(0);
@@ -499,6 +495,67 @@ bool hiresBegin(Ctx &c, hires::Sprite &s, Ptr objPtr, const ObjView &o, int32_t 
 			}
 		}
 	}
+	// which source column and line end up where: the draw's step counters
+	// (the same left-out columns in every line; a left-out line is drawn
+	// over by the next one; the leading empty lines are not scaled)
+	uint16_t hstep = c.rw(objPtr, obj::HSTEP), vstep = c.rw(objPtr, obj::VSTEP);
+	std::vector<int> cols, rows;
+	{
+		uint16_t hacc = hstep;
+		uint8_t hrem = hdrop;
+		for (int x = 0; x < s.srcW; x++) {
+			bool drop = false;
+			if (hrem != 0) {
+				hacc = (uint16_t)(hacc - 100);
+				if (hacc <= 100) {
+					hrem--;
+					hacc = (uint16_t)(hacc + hstep);
+					drop = true;
+				}
+			}
+			if (!drop)
+				cols.push_back(x);
+		}
+		for (int y = 0; y < lead; y++)
+			rows.push_back(y);
+		uint16_t vacc = vstep;
+		uint8_t vrem = vdrop;
+		bool open = false; // the last dest line will be drawn over
+		for (int y = lead; y < s.srcH; y++) {
+			if (open)
+				rows.back() = y;
+			else
+				rows.push_back(y);
+			open = false;
+			if (vrem != 0) {
+				vacc = (uint16_t)(vacc - 100);
+				if (vacc <= 100) {
+					vrem--;
+					vacc = (uint16_t)(vacc + vstep);
+					open = true;
+				}
+			}
+		}
+	}
+	s.x0 = (int)(rel % 640);
+	s.y0 = (int)(rel / 640);
+	s.w = std::min((int)cols.size(), 640 - s.x0);
+	s.h = std::min((int)rows.size(), 400 - s.y0);
+	if (s.w <= 1 || s.h <= 1) {
+		hires::forget(s.key);
+		return false;
+	}
+	// source position of each screen pixel's centre: evenly spread between
+	// the first and the last kept column / line (the leading empty lines 1:1)
+	s.sx.resize(s.w);
+	for (int k = 0; k < s.w; k++)
+		s.sx[k] = (float)cols[0] + (float)k * (float)(cols[s.w - 1] - cols[0]) / (float)(s.w - 1);
+	s.sy.resize(s.h);
+	int l0 = std::min(lead, s.h - 1);
+	for (int k = 0; k < s.h; k++)
+		s.sy[k] = k < l0 || s.h - 1 == l0 ? (float)rows[k]
+		                                  : (float)rows[l0] + (float)(k - l0) * (float)(rows[s.h - 1] - rows[l0]) /
+		                                                          (float)(s.h - 1 - l0);
 	uint32_t shadow = m.selBase(c.ds(0).sel) + g_shadow;
 	for (int k = 0; k < 256; k++)
 		s.map[k] = shaded ? m.read8(shadow + k) : (uint8_t)k;
