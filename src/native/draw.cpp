@@ -1057,14 +1057,14 @@ void ClearMaskUnderObject(Ctx &c) {
 }
 
 // procedure DrawObjects   (24:28B0)
-// draws all objects of the draw list into the back buffer
+// draws all objects of the draw list into the back buffer. Draw mode 3
+// (rooms with shadows): an object standing where the depth mask has the
+// shadow bit (0x40..0x7F, 0xC0..0xFF at its position) is drawn through the
+// shadow table, which the shade zone at the object selects if the room has
+// zones; other modes than 0 and 3 draw nothing.
 void DrawObjects(Ctx &c) {
 	uint8_t mode = c.g8(g_drawMode);
-	if (mode == 3) {
-		c.callOriginal(); // colour-remapped drawing (water etc.), not ported yet
-		return;
-	}
-	if (mode != 0)
+	if (mode != 0 && mode != 3)
 		return;
 	uint8_t n = c.g8(g_drawCount);
 	for (int k = 1; k <= n; k++) {
@@ -1072,11 +1072,27 @@ void DrawObjects(Ctx &c) {
 		Ptr o = gameObject(c, num);
 		if (c.rb(o, obj::LAYER) == 1)
 			continue;
+		bool shaded = false;
+		if (mode == 3) {
+			uint32_t pos = c.rd(o, obj::POS);
+			Ptr band = c.gp((uint16_t)(g_maskBands + (pos / BAND_SIZE) * 4));
+			uint8_t m = c.rb(P(band.sel, (uint16_t)(band.off + pos % BAND_SIZE)));
+			shaded = !(m < 0x40 || (m > 0x7F && m < 0xC0));
+			c.s8(g_objMaskVisible, shaded);
+			if (shaded && c.g8(g_shadeZonesOn)) {
+				uint16_t zone = (uint16_t)c.callFar(24, 0x5438, Args().p(o).w(c.g8(g_numShadeZones))); // ShadeZoneAtObject
+				c.callFar(24, 0x552F, Args().w(zone)); // SelectShadeTable
+			}
+		}
 		uint16_t fn;
-		if (c.rd(o, obj::ORIGIN) != 0)
-			fn = c.rw(o, obj::VSTEP) == 0 ? 0x17EA : 0x1CC6;
-		else
-			fn = c.rb(o, obj::MASKED) == obj::INSET ? 0x1BB5 : 0x17EA;
+		if (c.rd(o, obj::ORIGIN) != 0) {
+			if (c.rw(o, obj::VSTEP) == 0)
+				fn = shaded ? 0x1451 : 0x17EA; // DrawObject(Shaded)
+			else
+				fn = shaded ? 0x1F35 : 0x1CC6; // DrawObjectScaled(Shaded)
+		} else {
+			fn = c.rb(o, obj::MASKED) == obj::INSET ? 0x1BB5 : shaded ? 0x1451 : 0x17EA;
+		}
 		c.callFar(24, fn, Args().p(o));
 	}
 }
