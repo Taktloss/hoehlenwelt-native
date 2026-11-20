@@ -78,6 +78,10 @@ void doReturn(Machine &m, const Fn &f) {
 		c.eip = f.pop;
 		return;
 	}
+	if (f.flags & INTERRUPT) {
+		c.iret();
+		return;
+	}
 	uint16_t ip = c.pop16();
 	uint16_t cs = (f.flags & NEAR) ? c.s[S_CS].sel : c.pop16();
 	c.set16(R_SP, (uint16_t)(c.sp() + f.pop));
@@ -195,11 +199,27 @@ void runNative(Machine &m, Entry &e) {
 	// a loop made only of native calls would never see timer or mouse
 	// interrupts otherwise
 	m.servicePoint();
+	Cpu &cpu = m.cpu;
+	bool isr = e.fn->flags & INTERRUPT;
+	if (isr) {
+		for (int r : {R_AX, R_BX, R_CX, R_DX, R_SI, R_DI})
+			cpu.push16((uint16_t)cpu.r[r]);
+		cpu.push16(cpu.s[S_DS].sel);
+		cpu.push16(cpu.s[S_ES].sel);
+		cpu.icount += 8;
+	}
 	Ctx c(m, *e.fn);
-	uint16_t sp = m.cpu.sp(), bp = m.cpu.bp();
+	uint16_t sp = cpu.sp(), bp = cpu.bp();
 	e.fn->impl(c);
-	m.cpu.set16(R_SP, sp);
-	m.cpu.set16(R_BP, c.bpOut >= 0 ? (uint16_t)c.bpOut : bp);
+	cpu.set16(R_SP, sp);
+	cpu.set16(R_BP, c.bpOut >= 0 ? (uint16_t)c.bpOut : bp);
+	if (isr) {
+		cpu.loadSeg(S_ES, cpu.pop16());
+		cpu.loadSeg(S_DS, cpu.pop16());
+		for (int r : {R_DI, R_SI, R_DX, R_CX, R_BX, R_AX})
+			cpu.set16(r, cpu.pop16());
+		cpu.icount += 9; // the pops, iret
+	}
 }
 
 void verifyCall(Machine &m, Entry &e) {
@@ -421,6 +441,12 @@ uint32_t Ctx::callNear(int seg, uint16_t off, const Args &a) {
 }
 
 void Ctx::callRegs(int seg, uint16_t off, bool far, Regs &r, const Args &a) {
+	callRegsAt(seg < 0 ? m.trapSel : m.segSel[seg], off, far, r, a);
+}
+
+void Ctx::callRegsPtr(Ptr t, Regs &r, const Args &a) { callRegsAt(t.sel, t.off, true, r, a); }
+
+void Ctx::callRegsAt(uint16_t sel, uint16_t off, bool far, Regs &r, const Args &a) {
 	cpu.set16(R_BX, r.bx);
 	cpu.set16(R_CX, r.cx);
 	cpu.set16(R_SI, r.si);
@@ -438,7 +464,7 @@ void Ctx::callRegs(int seg, uint16_t off, bool far, Regs &r, const Args &a) {
 	if (r.ds)
 		cpu.loadSeg(S_DS, r.ds);
 	m.keepEs = true;
-	m.callGuest(seg < 0 ? m.trapSel : m.segSel[seg], off, far, a.words);
+	m.callGuest(sel, off, far, a.words);
 	cpu.loadSeg(S_DS, saveDs);
 	r.dsOut = m.guestDs;
 	r.fs = cpu.s[S_FS].sel;

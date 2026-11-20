@@ -222,7 +222,62 @@ void SysHalt(Ctx &c) {
 	c.intRegs(0x21, r); // terminates
 }
 
+// procedure SysExitProc   (25:011C), the System unit's exit procedure:
+// Input and Output closed, the 21 real mode interrupt vectors saved at
+// start-up put back (the table at CS:0242: AL, vector)
+void SysExitProc(Ctx &c) {
+	uint16_t cs = c.m.segSel[25], dg = c.cpu.s[S_DS].sel;
+	c.callFar(25, 0x06CA, Args().w(dg).w(0xFC5E)); // SYS_CloseText(Input)
+	c.callFar(25, 0x06CA, Args().w(dg).w(0xFD5E)); // SYS_CloseText(Output)
+	Regs r = c.entryRegs();
+	r.ax = c.cpu.ax();
+	r.bx = (uint16_t)c.cpu.r[R_BX];
+	r.cx = (uint16_t)c.cpu.r[R_CX];
+	r.dx = c.cpu.dx();
+	r.es = c.cpu.s[S_ES].sel;
+	uint16_t di = g_savedIntVecs, si = 0x242;
+	for (int k = 0x15; k > 0; k--) {
+		uint16_t w = c.rw(P(cs, si));
+		si += 2;
+		r.bx = (uint16_t)((r.bx & 0xFF00) | (w >> 8));
+		r.ax = (uint16_t)((0x200 | (w & 0xFF)) + 1); // DPMI: set real mode vector
+		r.dx = c.g16(di);
+		r.cx = c.g16((uint16_t)(di + 2));
+		r.si = si;
+		r.di = di;
+		c.intRegs(0x31, r);
+		di += 4;
+	}
+	c.cpu.set16(R_AX, r.ax);
+	c.cpu.set16(R_BX, r.bx);
+	c.cpu.set16(R_CX, 0);
+	c.cpu.set16(R_DX, r.dx);
+	c.cpu.set16(R_SI, si);
+	c.cpu.set16(R_DI, di);
+	c.cpu.loadSeg(S_ES, r.es);
+}
+
+// 25:01A2  the System unit's int 21h handler: the call goes to the
+// previous handler (saved at CS:2) with interrupts enabled; a Ctrl-Break
+// seen meanwhile (the int 23h handler 25:01C8 sets CS:6) ends the program
+// with Halt(255), else the previous handler's registers and flags return
+void SysInt21(Ctx &c) {
+	Regs r = c.entryRegs();
+	uint16_t cs = c.m.segSel[25];
+	c.cpu.flags |= F_IF;
+	c.callRegsPtr(P(c.rw(P(cs, 4)), c.rw(P(cs, 2))), r, Args().w((uint16_t)c.cpu.flags));
+	c.cpu.loadSeg(S_ES, r.es);
+	if (!c.rb(P(cs, 6)))
+		return;
+	uint16_t alias = (uint16_t)(cs + c.g16(g_selectorInc)); // writable alias of the code segment
+	c.wb(P(alias, 6), 0, 0);
+	r.ax = 0xFF;
+	c.callRegs(25, 0x0271, true, r); // SYS_Halt
+}
+
 Register reg({
+	{"SysExitProc", 25, 0x011C, 0, FAR | NO_VERIFY, SysExitProc},
+	{"SysInt21", 25, 0x01A2, 2, FAR | RET_AX | RET_FLAGS, SysInt21},
 	{"AllocDosBlock", 25, 0x0433, 0, NEAR, AllocDosBlock},
 	{"Intr", 9, 0x3F7C, 6, FAR, Intr},
 	{"SysInit", 25, 0x0007, 0, FAR | NO_VERIFY, SysInit},

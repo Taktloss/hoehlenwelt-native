@@ -99,7 +99,7 @@ uint8_t irqVector(Ctx &c) {
 	return (uint8_t)(irq < 8 ? irq + 8 : irq + 0x68);
 }
 
-// procedure SbIsr   (23:2349): the end of a DMA transfer
+// procedure SbIsr; interrupt   (23:2341): the end of a DMA transfer
 // The second part of a split sample; else a looping sample again; else
 // the old vector back.
 void SbIsr(Ctx &c) {
@@ -228,10 +228,65 @@ void SampleFree(Ctx &c) {
 	c.s8(g_sampleSlot, 0);
 }
 
+// 23:2C37  function SbDspReadByte: nested in SbDetect: the byte from the
+// DSP's read port once its "data available" bit is set; after 10000 polls
+// without it the parent's result (detected, [bp-3]) is cleared and the
+// port read anyway. Run in the original's frame (pushed parent bp, return
+// address, enter 4) so that the stack below is the same.
+uint8_t dspReadByte(Ctx &c, uint16_t parentBp) {
+	uint16_t sp = c.cpu.sp(), bp = c.cpu.bp();
+	c.cpu.push16(parentBp);
+	c.cpu.push16(0x2CC3);
+	Ptr f = c.frame(4);
+	c.wb(f + (-2), 0, 0);
+	c.ww(f + (-4), 0, 0);
+	while (!c.rb(f + (-2))) {
+		c.ww(f + (-4), 0, (uint16_t)(c.rw(f + (-4)) + 1));
+		c.wb(f + (-2), 0, (c.in8(sbPort(c, 0xE)) & 0x80) == 0x80);
+		if (c.rw(f + (-4)) == 10000) {
+			c.wb(f + (-2), 0, 1);
+			c.wb(c.ss((uint16_t)(parentBp - 3)), 0, 0);
+		}
+	}
+	uint8_t b = c.in8(sbPort(c, 0xA));
+	c.wb(f + (-1), 0, b);
+	c.cpu.set16(R_SP, sp);
+	c.cpu.set16(R_BP, bp);
+	return b;
+}
+
+// function SbDetect(a, b: Word): Boolean   (23:2C8A; the arguments are
+// unused): the DSP reset (1 to the reset port, a vertical retrace, 0)
+// answers with AAh within 100 reads; then the speaker is switched on
+void SbDetect(Ctx &c) {
+	Ptr f = c.frame(6);
+	uint16_t bp = c.cpu.bp();
+	c.wb(f + (-2), 0, 0);
+	c.ww(f + (-6), 0, 0);
+	c.out8(sbPort(c, 6), 1);
+	c.callFar(5, 0x369B); // WaitVSync
+	c.out8(sbPort(c, 6), 0);
+	c.wb(f + (-3), 0, 1);
+	while (!c.rb(f + (-2))) {
+		c.ww(f + (-6), 0, (uint16_t)(c.rw(f + (-6)) + 1));
+		c.wb(f + (-2), 0, dspReadByte(c, bp) == 0xAA);
+		if (c.rw(f + (-6)) == 100) {
+			c.wb(f + (-2), 0, 1);
+			c.wb(f + (-3), 0, 0);
+		}
+	}
+	if (c.rb(f + (-3)))
+		dspWrite(c, 0xD1); // speaker on
+	uint8_t ok = c.rb(f + (-3));
+	c.wb(f + (-1), 0, ok);
+	c.retB(ok);
+}
+
 Register reg({
+	{"SbDetect", 23, 0x2C8A, 4, FAR | RET_AL, SbDetect},
 	{"SampleApplyVolume", 23, 0x082D, 4, FAR, SampleApplyVolume},
 	{"SamplesApplyVolume", 23, 0x089A, 2, FAR, SamplesApplyVolume},
-	{"SbIsr", 23, 0x2349, 0x24F4, NEAR | EXIT_JUMP | NO_VERIFY, SbIsr},
+	{"SbIsr", 23, 0x2341, 0, INTERRUPT | NO_VERIFY, SbIsr},
 	{"SbHaltDma", 23, 0x2516, 0, FAR, SbHaltDma},
 	{"SampleLoad", 23, 0x2527, 8, FAR, SampleLoad},
 	{"SamplePlay", 23, 0x2789, 4, FAR, SamplePlay},

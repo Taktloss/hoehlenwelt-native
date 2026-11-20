@@ -67,6 +67,11 @@ enum Flags : uint32_t {
 	// behind its register pushes): it ends by jumping to the original
 	// epilogue at offset Fn::pop (pop ...; iret) in the same segment
 	EXIT_JUMP = 1 << 8,
+	// a Pascal interrupt procedure, registered at its prologue: the
+	// registers are pushed (AX BX CX DX SI DI DS ES) as the original does,
+	// the native code is the body, then the registers are popped and the
+	// procedure returns with iret
+	INTERRUPT = 1 << 9,
 };
 
 struct Fn {
@@ -160,6 +165,9 @@ public:
 	// a call with register arguments and results: r is loaded into the CPU
 	// before and read back after the call (including ES)
 	void callRegs(int seg, uint16_t off, bool far, Regs &r, const Args &a = Args());
+	// the same for a far call through a pointer (an interrupt vector, a driver)
+	void callRegsPtr(Ptr t, Regs &r, const Args &a = Args());
+	void callRegsAt(uint16_t sel, uint16_t off, bool far, Regs &r, const Args &a = Args());
 	Regs entryRegs() const;
 	// a software interrupt (DOS, BIOS, DPMI) with the registers in r;
 	// returns the flags afterwards (CF = error for most DOS functions)

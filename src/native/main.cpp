@@ -11,8 +11,8 @@
 namespace native {
 namespace {
 
-// procedure KeyboardIsr   (1:000A), INT 9 (behind the register pushes,
-// ending in the original's epilogue)
+// procedure KeyboardIsr; interrupt   (1:0002), INT 9 (an INTERRUPT entry:
+// the register pushes and pops around it as in the original)
 // The keyboard disabled (KBC command 0xADh) while the scan code is read: a
 // make code of a new key becomes g_key (ESC also sets g_escPressed and ends
 // the frame wait), Shift (0x2A, 0x36) goes to g_shiftKey; a break code is
@@ -69,8 +69,8 @@ void KbcWaitReady(Ctx &c) {
 	} while (n && (status & 2));
 }
 
-// procedure TimerIsr   (1:00AB), INT 8 (behind the register pushes, ending
-// in the original's epilogue)
+// procedure TimerIsr; interrupt   (1:00A3), INT 8 (the register pushes and
+// pops around it as in the original)
 // g_timerTicks counts; the old handler is called when the PIT steps add up
 // to 64K (the BIOS clock keeps its rate), else just EOI. Unless already
 // inside: the music ticks, and the frame counter: at 0 the frame ends if
@@ -421,10 +421,10 @@ void Main(Ctx &c) {
 
 Register reg({
 	{"Main", 1, 0x03C0, 0, FAR | NO_VERIFY, Main},
-	{"KeyboardIsr", 1, 0x000A, 154, NEAR | EXIT_JUMP | NO_VERIFY, KeyboardIsr},
+	{"KeyboardIsr", 1, 0x0002, 0, INTERRUPT | NO_VERIFY, KeyboardIsr},
 	{"KbcWriteCommand", 1, 0x007E, 0, NEAR, KbcWriteCommand},
 	{"KbcWaitReady", 1, 0x0088, 0, NEAR, KbcWaitReady},
-	{"TimerIsr", 1, 0x00AB, 283, NEAR | EXIT_JUMP | NO_VERIFY, TimerIsr},
+	{"TimerIsr", 1, 0x00A3, 0, INTERRUPT | NO_VERIFY, TimerIsr},
 	{"InstallTimer", 1, 0x0124, 0, NEAR, InstallTimer},
 });
 
