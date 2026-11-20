@@ -9814,11 +9814,6 @@ void DefaultResponseNative(Ctx &c) {
 	}
 }
 
-// procedure RoomLoop(n)   (4:1F4A)
-// Runs a room until it is left. Not ported: the hook only marks the end of
-// every room setup for the verifier (BOUNDARY).
-void RoomLoopHook(Ctx &c) { c.callOriginal(); }
-
 // procedure OverviewSetupA   (3:0458), derived by tools/derive_setup.py
 void OverviewSetupA(Ctx &c) {
 	constexpr int SEG = 3;
@@ -13462,7 +13457,6 @@ Register reg({
 	{"Room3CaAction", 1, 0x1BA1, 0, FAR, Room3CaAction},
 	{"Room3CbAction", 8, 0x072C, 0, FAR, Room3CbAction},
 	{"DefaultResponse", 22, 0x4773, 0, FAR, DefaultResponseNative},
-	{"RoomLoop", 4, 0x1F4A, 2, FAR | NO_VERIFY | BOUNDARY, RoomLoopHook},
 	{"OverviewSetupA", 3, 0x0458, 0, FAR, OverviewSetupA},
 	{"OverviewSetupB", 3, 0x23E8, 0, FAR, OverviewSetupB},
 	{"CaveOverviewAction", 13, 0x1A32, 0, FAR, CaveOverviewAction},
