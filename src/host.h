@@ -23,7 +23,7 @@ struct HostOptions {
 	bool fullscreen = false;
 	bool smooth = false; // --smooth: same as --filter linear
 	FilterSpec filter;
-	bool hiresSprites = true; // scaled sprites from the full sprite (hires.h)
+	bool hiresSprites = false; // --hires-sprites: scaled sprites from the full sprite (hires.h)
 	int musicVolume = 100; // percent
 	int sfxVolume = 100;
 	int cdVolume = 100;

@@ -58,7 +58,7 @@ Benutzerverzeichnis entpackt. Die Musik wird direkt aus dem Abbild gelesen.
 | `--filter NAME` | Bildfilter (siehe unten): `nearest` (Standard), `linear`, `xbr`, `crt`, `xbr+crt` |
 | `--smooth` | weiche statt pixelgenauer Skalierung, wie `--filter linear` |
 | `--no-music` | Musik aus |
-| `--no-hires-sprites` | den Helden in der Ferne wie im Original verkleinern (siehe unten) |
+| `--hires-sprites` | den Helden in der Ferne in Fensterauflösung zeichnen (siehe unten) |
 
 ### Bildfilter
 
@@ -78,10 +78,11 @@ Gefiltert wird nur, wenn sich das Bild geändert hat, verteilt auf mehrere Threa
 ### Held in voller Auflösung
 
 Läuft der Held in die Tiefe, verkleinert ihn das Original, indem es Zeilen und Spalten
-weglässt. Ab `--scale 2` zeichnet `hwsaga` ihn stattdessen in Fensterauflösung aus dem
-unverkleinerten Sprite neu: gleichmäßige Proportionen, keine fehlenden Streifen. Was vor ihm
-steht, verdeckt ihn weiterhin genau wie im Spiel. Das gilt für alle so verkleinerten Figuren und
-für jeden Bildfilter. `--no-hires-sprites` schaltet es ab.
+weglässt. Mit `--hires-sprites` (ab `--scale 2`) zeichnet `hwsaga` ihn stattdessen in
+Fensterauflösung aus dem unverkleinerten Sprite neu: gleichmäßige Proportionen, keine fehlenden
+Streifen. Was vor ihm steht, verdeckt ihn weiterhin genau wie im Spiel. Das gilt für alle so
+verkleinerten Figuren und lässt sich mit jedem Bildfilter kombinieren, z. B.
+`--scale 3 --filter xbr --hires-sprites`.
 
 ## Bedienung (wie im Original)
 
