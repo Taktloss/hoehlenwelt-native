@@ -4,20 +4,22 @@
 natives Programm für Linux, macOS und Windows laufen. Spieldaten sind **nicht** enthalten. Du
 brauchst die Original-CD bzw. ein Abbild davon.
 
-Dieses Repository ist der **native Port**. Ausgangspunkt ist die Laufzeitumgebung aus
+Dieses Repository ist der **native Port**. Ausgangspunkt war die Laufzeitumgebung aus
 `hoehlenwelt-saga`: Sie führt die originale `HW.EXE` mit einem eingebauten x86-Interpreter aus
-und bildet DOS und die PC-Hardware nach. Von dort aus wird das Spiel Funktion für Funktion in
-C++ neu geschrieben. Jede neue Funktion wird automatisch gegen das Original geprüft, und das
-Spiel bleibt in jedem Zwischenstand spielbar. Vorgehen und Stand stehen in
-[PORTING.md](PORTING.md). Den Fortschritt zeigt `tools/progress.py`.
+und bildet DOS und die PC-Hardware nach. Von dort aus ist das Spiel Funktion für Funktion in
+C++ neu geschrieben worden, und jede Funktion ist automatisch gegen das Original geprüft.
+Inzwischen ist der ganze Spielcode nativ: Beim Spielen führt der Interpreter keinen einzigen
+Befehl mehr aus (`HWSAGA_NO_INTERP=1` prüft das). Er bleibt im Programm, weil der Verifier
+damit das Original zum Vergleich laufen lässt. Vorgehen und Stand stehen in
+[PORTING.md](PORTING.md).
 
-Noch nicht portierte Teile laufen über die Laufzeitumgebung:
+Weiter über die eingebaute Nachbildung (C++) laufen die Betriebssystem- und Hardwareseite:
 
-* DOS-Extender (DPMI/RTM)
+* DOS-Extender (DPMI/RTM) und Speicherverwaltung
 * Dateizugriffe
 * VESA-Grafik
 * Timer, Tastatur und Maus
-* Sound Blaster
+* Sound Blaster, AdLib, MIDI
 * CD-ROM mit CD-Audio
 
 ## Was du brauchst
