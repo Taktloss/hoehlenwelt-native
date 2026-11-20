@@ -106,30 +106,6 @@ void Host::showError(const std::string &title, const std::string &msg) {
 	SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title.c_str(), msg.c_str(), window_);
 }
 
-void Host::showInfo(const std::string &title, const std::string &msg) {
-	SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, title.c_str(), msg.c_str(), window_);
-}
-
-std::string Host::waitForDrop() {
-	SDL_EventState(SDL_DROPFILE, SDL_ENABLE);
-	std::fill(pixels_.begin(), pixels_.end(), 0xFF000000u);
-	for (;;) {
-		SDL_Event e;
-		while (SDL_PollEvent(&e)) {
-			if (e.type == SDL_QUIT)
-				return "";
-			if (e.type == SDL_DROPFILE) {
-				std::string p = e.drop.file;
-				SDL_free(e.drop.file);
-				return p;
-			}
-		}
-		SDL_RenderClear(renderer_);
-		SDL_RenderPresent(renderer_);
-		SDL_Delay(20);
-	}
-}
-
 void Host::attachAudio(CdAudio *cd, Midi *midi) {
 	if (audioDev_)
 		SDL_LockAudioDevice(audioDev_);

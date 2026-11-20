@@ -41,10 +41,6 @@ public:
 	void sleepMicros(uint32_t us);
 	void warpMouse(int x, int y);
 	void showError(const std::string &title, const std::string &msg);
-	void showInfo(const std::string &title, const std::string &msg);
-	// show an empty window and wait for a file/folder to be dropped on it;
-	// returns "" if the window was closed
-	std::string waitForDrop();
 	void attachAudio(CdAudio *cd, Midi *midi);
 
 	// Sound Blaster PCM (unsigned 8-bit mono)

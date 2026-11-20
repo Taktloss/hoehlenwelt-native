@@ -617,8 +617,11 @@ void paletteFromFile(Ctx &c, uint16_t bp, uint16_t from) {
 	}
 }
 
-// the game's own colours 0..63 (the interface), in percent
-const uint8_t INTERFACE_COLOURS[0xC0] = {
+} // namespace
+
+// the game's own colours 0..63 (the interface), in percent (also used by
+// the launcher)
+extern const uint8_t INTERFACE_COLOURS[0xC0] = {
     0, 0, 0, 17, 36, 14, 23, 47, 16, 34, 58, 14, 48, 70, 13, 70, 83, 8, 39, 17, 17, 45, 22, 20,
     52, 28, 27, 58, 34, 31, 64, 41, 38, 70, 48, 44, 77, 56, 50, 83, 64, 58, 89, 72, 66, 95, 81, 73,
     100, 88, 0, 95, 64, 5, 92, 45, 8, 89, 28, 11, 80, 14, 14, 69, 11, 20, 59, 9, 25, 50, 8, 28,
@@ -628,6 +631,8 @@ const uint8_t INTERFACE_COLOURS[0xC0] = {
     13, 27, 13, 17, 34, 19, 22, 44, 27, 27, 52, 36, 31, 61, 47, 36, 69, 58, 42, 78, 70, 31, 19, 38,
     38, 25, 52, 41, 33, 63, 42, 41, 72, 47, 52, 81, 55, 67, 91, 63, 84, 100, 0, 0, 0, 100, 100, 100,
 };
+
+namespace {
 
 // procedure LoadPalette(name: string; res: Longint)   (5:2ED0)
 // A room's palette: colours 64..255 from the file, 0..63 the interface

@@ -49,6 +49,7 @@ set(HWSAGA_SOURCES
 	src/host.cpp
 	src/filter.cpp
 	src/hires.cpp
+	src/launcher.cpp
 	src/native/native.cpp
 	src/native/sys.cpp
 	src/native/rtl.cpp

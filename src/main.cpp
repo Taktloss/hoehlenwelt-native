@@ -12,6 +12,7 @@
 #include "fileutil.h"
 #include "cdaudio.h"
 #include "host.h"
+#include "launcher.h"
 #include "machine.h"
 #include "native/native.h"
 #include "midi.h"
@@ -24,7 +25,8 @@ static void usage() {
 	       "\n"
 	       "GAME is the CD image (HW.CUE with HW.BIN) or a directory containing\n"
 	       "either the image or the game files (HW.EXE, HW.001 ... HW.015).\n"
-	       "Without GAME the last used game is started.\n"
+	       "Without GAME the start menu chooses the game and the options (the last\n"
+	       "used game, the settings are kept); options on the command line win.\n"
 	       "\n"
 	       "Options:\n"
 	       "  --fullscreen      start in fullscreen (toggle with Alt+Enter)\n"
@@ -36,6 +38,8 @@ static void usage() {
 	       "                    the full sprite (needs --scale 2 or more)\n"
 	       "  --hires-soft      with --hires-sprites: smooth edges (suits xbr)\n"
 	       "  --no-music        disable music\n"
+	       "  --launcher        show the start menu (also with GAME)\n"
+	       "  --no-launcher     start without the start menu\n"
 	       "  --trace           log file accesses\n"
 	       "  --help            this text\n");
 }
@@ -61,31 +65,47 @@ static void writeFile(const fs::path &p, const void *data, size_t n) {
 }
 
 int main(int argc, char **argv) {
-	HostOptions opt;
+	// tests (scripted input, screenshots, virtual time) ignore the settings
+	bool testing = getenv("HWSAGA_SCRIPT") || getenv("HWSAGA_SHOTS") || getenv("HWSAGA_DETERMINISTIC");
+	char *pref = SDL_GetPrefPath("hwsaga", "hoehlenwelt");
+	fs::path prefDir = pref ? fsu::path(pref) : fs::current_path() / "hwsaga-data";
+	SDL_free(pref);
+	fs::path lastFile = prefDir / "lastgame.txt";
+	fs::path settingsFile = prefDir / "settings.ini";
+	Settings set;
+	if (!testing)
+		set.load(fsu::str(settingsFile));
+
 	std::string game;
-	bool noMusic = false, trace = false;
+	bool trace = false, hiresSprites = false, hiresSoft = false, forceLauncher = false, noLauncher = false;
 	for (int i = 1; i < argc; i++) {
 		std::string a = argv[i];
 		if (a == "--help" || a == "-h") {
 			usage();
 			return 0;
 		} else if (a == "--fullscreen") {
-			opt.fullscreen = true;
+			set.fullscreen = true;
 		} else if (a == "--scale" && i + 1 < argc) {
-			opt.scale = std::max(1, atoi(argv[++i]));
+			set.scale = std::max(1, atoi(argv[++i]));
 		} else if (a == "--smooth") {
-			opt.smooth = true;
+			set.filter = "linear";
 		} else if (a == "--filter" && i + 1 < argc) {
-			if (!parseFilter(argv[++i], opt.filter)) {
+			FilterSpec fs;
+			if (!parseFilter(argv[++i], fs)) {
 				fprintf(stderr, "unknown filter %s (nearest, linear, xbr, crt, xbr+crt)\n", argv[i]);
 				return 1;
 			}
+			set.filter = argv[i];
 		} else if (a == "--hires-sprites") {
-			opt.hiresSprites = true;
+			hiresSprites = true;
 		} else if (a == "--hires-soft") {
-			opt.hiresSoft = true;
+			hiresSoft = true;
 		} else if (a == "--no-music") {
-			noMusic = true;
+			set.music = false;
+		} else if (a == "--launcher") {
+			forceLauncher = true;
+		} else if (a == "--no-launcher") {
+			noLauncher = true;
 		} else if (a == "--trace") {
 			trace = true;
 		} else if (!a.empty() && a[0] == '-') {
@@ -97,18 +117,14 @@ int main(int argc, char **argv) {
 		}
 	}
 
-	char *pref = SDL_GetPrefPath("hwsaga", "hoehlenwelt");
-	fs::path prefDir = pref ? fsu::path(pref) : fs::current_path() / "hwsaga-data";
-	SDL_free(pref);
-	fs::path lastFile = prefDir / "lastgame.txt";
+	if (hiresSprites) // --hires-soft alone changes nothing (as before)
+		set.sprites = hiresSoft ? 2 : 1;
 
 	Host host;
 	CdAudio cd;
 	Midi midi;
 	Vfs vfs;
 	std::string error;
-	if (!host.init(opt, nullptr, nullptr))
-		return 1;
 
 	// Locate the game: CD image (cue sheet) or a directory with the files.
 	std::string dataDir, cue;
@@ -177,28 +193,59 @@ int main(int argc, char **argv) {
 		}
 		candidates.push_back(fsu::str(fs::current_path()));
 	}
-	bool found = false;
+	std::string chosen;
 	for (const auto &c : candidates)
-		if ((found = tryGame(c)))
+		if (tryGame(c)) {
+			chosen = c;
 			break;
-	while (!found) {
-		host.showInfo("Die Höhlenwelt-Saga",
-		              "Spieldaten nicht gefunden.\n\nBitte das CD-Image (HW.CUE mit HW.BIN) oder den Ordner "
-		              "mit den Spieldateien in das Fenster ziehen.\n\nAlternativ: hwsaga /pfad/zu/HW.CUE");
-		std::string dropped = host.waitForDrop();
-		if (dropped.empty()) {
-			host.shutdown();
-			return 1;
 		}
-		found = tryGame(dropped);
-		if (!found)
-			host.showError("Die Höhlenwelt-Saga", "Dort wurden keine Spieldaten gefunden:\n" + dropped);
+
+	// the start menu: without a game, or when asked for
+	if (chosen.empty() || (!testing && !noLauncher && (forceLauncher || (game.empty() && set.launcher)))) {
+		auto describe = [&](LauncherGame &g) {
+			g.dataDir = dataDir;
+			fs::path p = fsu::path(cue.empty() ? dataDir : cue);
+			if (p.filename().empty())
+				p = p.parent_path();
+			g.name = fsu::str(p.filename());
+			g.cdAudio = cd.hasAudio();
+		};
+		LauncherGame lg;
+		if (!chosen.empty())
+			describe(lg);
+		auto select = [&](const std::string &path, LauncherGame &g) {
+			if (!tryGame(path)) {
+				if (!chosen.empty()) // back to the game before
+					tryGame(chosen);
+				return false;
+			}
+			chosen = path;
+			describe(g);
+			return true;
+		};
+		if (!runLauncher(set, lg, select))
+			return 0;
+		if (!testing)
+			set.save(fsu::str(settingsFile));
+		if (chosen.empty())
+			return 0;
 	}
+
+	HostOptions opt;
+	opt.scale = set.scale;
+	opt.fullscreen = set.fullscreen;
+	parseFilter(set.filter, opt.filter);
+	opt.hiresSprites = set.sprites > 0;
+	opt.hiresSoft = set.sprites > 1;
+	bool noMusic = !set.music;
+	if (!host.init(opt, nullptr, nullptr))
+		return 1;
+
 	std::error_code ec;
 	{
 		FILE *f = fsu::open(lastFile.u8string(), "wb");
 		if (f) {
-			fs::path abs = fs::absolute(cue.empty() ? fsu::path(dataDir) : fsu::path(cue), ec);
+			fs::path abs = fs::absolute(cue.empty() ? fsu::path(dataDir) : fsu::path(cue), ec).lexically_normal();
 			std::string s = abs.u8string();
 			fwrite(s.data(), 1, s.size(), f);
 			fclose(f);
