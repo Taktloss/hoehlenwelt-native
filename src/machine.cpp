@@ -481,7 +481,7 @@ uint32_t Machine::callGuest(uint16_t sel, uint16_t off, bool far, const std::vec
 // If an interrupt was delivered or the function left elsewhere (EXIT_JUMP,
 // a jump out), the interpreter takes over from there as before.
 bool Machine::directNativeCall(uint16_t sel, uint16_t off, bool far) {
-	if (!directCalls || sel == trapSel || !breakpoints.empty() || profile)
+	if (!directCalls || sel == trapSel || !breakpoints.empty())
 		return false;
 	uint32_t a = selBase(sel) + off;
 	if (read8(a) != 0xF1)
