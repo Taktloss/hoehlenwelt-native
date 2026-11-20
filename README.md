@@ -61,6 +61,7 @@ Benutzerverzeichnis entpackt. Die Musik wird direkt aus dem Abbild gelesen.
 | `--smooth` | weiche statt pixelgenauer Skalierung, wie `--filter linear` |
 | `--no-music` | Musik aus |
 | `--hires-sprites` | den Helden in der Ferne in Fensterauflösung zeichnen (siehe unten) |
+| `--hires-soft` | mit `--hires-sprites`: Figuren mit weichen Kanten im Stil von `xbr` |
 
 ### Bildfilter
 
@@ -85,6 +86,10 @@ Fensterauflösung aus dem unverkleinerten Sprite neu: gleichmäßige Proportione
 Streifen. Was vor ihm steht, verdeckt ihn weiterhin genau wie im Spiel. Das gilt für alle so
 verkleinerten Figuren und lässt sich mit jedem Bildfilter kombinieren, z. B.
 `--scale 3 --filter xbr --hires-sprites`.
+
+Standardmäßig bleiben die Pixel der Figur dabei scharf. Zu `--filter xbr` passt
+`--hires-soft` besser: Die Figur wird dann selbst mit `xbr` geglättet, mit runden statt
+treppenförmigen Kanten wie der Hintergrund.
 
 ## Bedienung (wie im Original)
 

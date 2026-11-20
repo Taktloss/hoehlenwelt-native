@@ -34,6 +34,7 @@ static void usage() {
 	       "  --smooth          same as --filter linear\n"
 	       "  --hires-sprites   draw the shrunken hero at window resolution from\n"
 	       "                    the full sprite (needs --scale 2 or more)\n"
+	       "  --hires-soft      with --hires-sprites: smooth edges (suits xbr)\n"
 	       "  --no-music        disable music\n"
 	       "  --trace           log file accesses\n"
 	       "  --help            this text\n");
@@ -81,6 +82,8 @@ int main(int argc, char **argv) {
 			}
 		} else if (a == "--hires-sprites") {
 			opt.hiresSprites = true;
+		} else if (a == "--hires-soft") {
+			opt.hiresSoft = true;
 		} else if (a == "--no-music") {
 			noMusic = true;
 		} else if (a == "--trace") {

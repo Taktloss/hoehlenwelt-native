@@ -24,6 +24,7 @@ struct HostOptions {
 	bool smooth = false; // --smooth: same as --filter linear
 	FilterSpec filter;
 	bool hiresSprites = false; // --hires-sprites: scaled sprites from the full sprite (hires.h)
+	bool hiresSoft = false;    // --hires-soft: those with smooth edges
 	int musicVolume = 100; // percent
 	int sfxVolume = 100;
 	int cdVolume = 100;
@@ -78,6 +79,7 @@ private:
 	// the palette of the frame
 	bool hires_ = false;
 	std::vector<uint32_t> hiresBase_;
+	std::vector<uint8_t> vramCopy_; // the presented screen (hires sprites)
 	uint32_t pal_[256] = {};
 	const uint8_t *vram_ = nullptr; // the frame's colour indices (machine memory)
 	bool filterValid_ = false;

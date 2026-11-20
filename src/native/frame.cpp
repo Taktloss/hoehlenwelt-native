@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "game.h"
+#include "../hires.h"
 #include "globals.h"
 #include "native.h"
 
@@ -248,6 +249,8 @@ void RenderFrame(Ctx &c) {
 		c.s16(g_objects + 3 * obj::SIZE + obj::CHANCE, c.g16(g_statusSaveInset));
 	}
 	c.callFar(24, 0x2871); // copy the rectangles to the screen
+	if (hires::enabled)
+		hires::commit();
 	{
 		uint16_t off;
 		Ptr p = bandPtr(bandStart(off));

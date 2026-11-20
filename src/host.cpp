@@ -49,6 +49,7 @@ bool Host::init(const HostOptions &opt, CdAudio *cd, Midi *midi) {
 	// unless a filter is chosen)
 	hires_ = opt.hiresSprites && opt.scale >= 2;
 	hires::enabled = hires_;
+	hires::soft = opt.hiresSoft;
 	if (fs.cpu() || hires_) {
 		// filter factor follows --scale (2..6), limited by the texture size
 		int factor = std::clamp(opt.scale, 2, 6);
@@ -159,8 +160,16 @@ void Host::present(const uint8_t *vram, const uint8_t dac[256][3], bool blank) {
 			pixels_[i] = pal[vram[i]];
 	}
 	if (hires_) {
+		// the picture as presented: later filtering (a screenshot) must not
+		// mix it with a newer screen or sprite list
 		memcpy(pal_, pal, sizeof pal_);
-		vram_ = blank ? nullptr : vram;
+		if (blank) {
+			vram_ = nullptr;
+		} else {
+			vramCopy_.assign(vram, vram + 640 * 480);
+			vram_ = vramCopy_.data();
+		}
+		hires::latch();
 	}
 	if (!shotDir.empty() && shotIntervalMs > 0 && nowMs() - lastShotMs_ >= (uint32_t)shotIntervalMs) {
 		lastShotMs_ = nowMs();

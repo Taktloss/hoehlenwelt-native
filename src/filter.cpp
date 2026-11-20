@@ -58,15 +58,20 @@ static inline int colorDist(uint32_t a, uint32_t b) {
 	int db = (int)(a & 0xFF) - (int)(b & 0xFF);
 	int y = (77 * dr + 150 * dg + 29 * db) >> 8;
 	int u = db - y, v = dr - y;
-	return 2 * std::abs(y) + ((std::abs(u) + std::abs(v)) >> 1) + 1;
+	// a different coverage (sprites with transparency, premultiplied) is an
+	// edge as well; the game screen is opaque everywhere
+	int da = (int)(a >> 24) - (int)(b >> 24);
+	return 2 * std::abs(y) + ((std::abs(u) + std::abs(v)) >> 1) + 2 * std::abs(da) + 1;
 }
 
-// a + (b - a) * t / 256 per channel, alpha forced opaque
+// a + (b - a) * t / 256 per channel, alpha included (stays FF for opaque
+// pixels)
 static inline uint32_t mix(uint32_t a, uint32_t b, uint32_t t) {
 	uint32_t s = 256 - t;
 	uint32_t rb = (((a & 0xFF00FFu) * s + (b & 0xFF00FFu) * t) >> 8) & 0xFF00FFu;
 	uint32_t g = (((a & 0x00FF00u) * s + (b & 0x00FF00u) * t) >> 8) & 0x00FF00u;
-	return 0xFF000000u | rb | g;
+	uint32_t al = (((a >> 24) * s + (b >> 24) * t) >> 8) << 24;
+	return al | rb | g;
 }
 
 static constexpr int SIMILAR = 24; // below this two colours count as equal
