@@ -75,10 +75,18 @@ inline float sharpen(float f, float k) {
 	return std::clamp((f - 0.5f) * k + 0.5f, 0.0f, 1.0f);
 }
 
+// source coordinate at screen position u (pixel centres at k + 0.5) and the
+// source pixels per screen pixel there
+inline float mapPos(const std::vector<float> &m, float u, float &step) {
+	float p = u - 0.5f;
+	int n = (int)m.size();
+	int k = std::clamp((int)std::floor(p), 0, n - 2);
+	step = m[k + 1] - m[k];
+	return m[k] + (p - (float)k) * step;
+}
+
 void drawSprite(const Sprite &s, const uint32_t pal[256], uint32_t *out, int n) {
 	const int ow = 640 * n, oh = 480 * n;
-	const float sxPer = (float)s.srcW / (float)s.w, syPer = (float)s.srcH / (float)s.h;
-	const float kx = (float)n / sxPer, ky = (float)n / syPer;
 	int X0 = std::max(0, s.x0 * n), X1 = std::min(ow, (s.x0 + s.w) * n);
 	int Y0 = std::max(0, s.y0 * n), Y1 = std::min(oh, (s.y0 + s.h) * n);
 	auto texel = [&](int x, int y) -> int {
@@ -88,17 +96,19 @@ void drawSprite(const Sprite &s, const uint32_t pal[256], uint32_t *out, int n) 
 	};
 	for (int Y = Y0; Y < Y1; Y++) {
 		int ly = Y / n - s.y0;
-		float t = ((float)(Y + 0.5f) / (float)n - (float)s.y0) * syPer - 0.5f;
+		float stepY;
+		float t = mapPos(s.sy, ((float)Y + 0.5f) / (float)n - (float)s.y0, stepY);
 		int iy = (int)std::floor(t);
-		float fy = sharpen(t - (float)iy, ky);
+		float fy = sharpen(t - (float)iy, (float)n / std::max(stepY, 0.25f));
 		uint32_t *row = out + (size_t)Y * ow;
 		for (int X = X0; X < X1; X++) {
 			int lx = X / n - s.x0;
 			if (!s.vis[(size_t)ly * s.w + lx])
 				continue;
-			float u = ((float)(X + 0.5f) / (float)n - (float)s.x0) * sxPer - 0.5f;
+			float stepX;
+			float u = mapPos(s.sx, ((float)X + 0.5f) / (float)n - (float)s.x0, stepX);
 			int ix = (int)std::floor(u);
-			float fx = sharpen(u - (float)ix, kx);
+			float fx = sharpen(u - (float)ix, (float)n / std::max(stepX, 0.25f));
 			int c[4] = {texel(ix, iy), texel(ix + 1, iy), texel(ix, iy + 1), texel(ix + 1, iy + 1)};
 			float w[4] = {(1 - fx) * (1 - fy), fx * (1 - fy), (1 - fx) * fy, fx * fy};
 			float a = 0, r = 0, g = 0, b = 0;
