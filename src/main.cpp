@@ -32,8 +32,8 @@ static void usage() {
 	       "  --filter NAME     image filter: nearest (default), linear, xbr\n"
 	       "                    (pixel-art scaler), crt (scanlines), xbr+crt\n"
 	       "  --smooth          same as --filter linear\n"
-	       "  --no-hires-sprites  draw the shrunken hero as the original\n"
-	       "                    (leaving out pixels) instead of at window resolution\n"
+	       "  --hires-sprites   draw the shrunken hero at window resolution from\n"
+	       "                    the full sprite (needs --scale 2 or more)\n"
 	       "  --no-music        disable music\n"
 	       "  --trace           log file accesses\n"
 	       "  --help            this text\n");
@@ -79,8 +79,8 @@ int main(int argc, char **argv) {
 				fprintf(stderr, "unknown filter %s (nearest, linear, xbr, crt, xbr+crt)\n", argv[i]);
 				return 1;
 			}
-		} else if (a == "--no-hires-sprites") {
-			opt.hiresSprites = false;
+		} else if (a == "--hires-sprites") {
+			opt.hiresSprites = true;
 		} else if (a == "--no-music") {
 			noMusic = true;
 		} else if (a == "--trace") {
