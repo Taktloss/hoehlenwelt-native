@@ -48,6 +48,22 @@ Ohne Angabe sucht das Programm an diesen Stellen:
 Findet es nichts, kannst du das CD-Abbild oder den Ordner mit den Spieldateien einfach in das
 Fenster ziehen.
 
+### Startmenü
+
+Ohne Spiel auf der Kommandozeile erscheint vor dem Spiel ein Startmenü im Stil des Spiels
+(Titelbild, Steinrahmen und Schrift kommen aus deinen Spieldateien). Dort stellst du ein:
+
+* **Spiel:** ein anderes CD-Abbild oder einen anderen Ordner einfach ins Fenster ziehen
+* **Anzeige / Fenstergröße:** Fenster oder Vollbild, 1- bis 4-fach
+* **Bildfilter:** scharf, weich, xbr, CRT, xbr + CRT (siehe unten)
+* **Figuren:** wie im Original, fein (`--hires-sprites`) oder fein und weich (`--hires-soft`)
+* **Musik:** CD-Musik an oder aus
+* **Startmenü:** zeigen oder überspringen (wieder zeigen mit `--launcher`)
+
+Bedienung mit Maus (Links: weiter, Rechts: zurück, Mausrad) oder Tastatur (Pfeiltasten,
+Enter, Esc). Die Auswahl wird in `settings.ini` gespeichert (siehe unten) und gilt auch für
+spätere Starts ohne Menü. Optionen auf der Kommandozeile haben Vorrang.
+
 Beim ersten Start mit einem CD-Abbild werden die Spieldateien (ca. 63 MB) in das
 Benutzerverzeichnis entpackt. Die Musik wird direkt aus dem Abbild gelesen.
 
@@ -62,6 +78,8 @@ Benutzerverzeichnis entpackt. Die Musik wird direkt aus dem Abbild gelesen.
 | `--no-music` | Musik aus |
 | `--hires-sprites` | den Helden in der Ferne in Fensterauflösung zeichnen (siehe unten) |
 | `--hires-soft` | mit `--hires-sprites`: Figuren mit weichen Kanten im Stil von `xbr` |
+| `--launcher` | Startmenü zeigen, auch wenn ein Spiel angegeben ist oder das Menü abgeschaltet ist |
+| `--no-launcher` | ohne Startmenü starten |
 
 ### Bildfilter
 
@@ -121,6 +139,7 @@ treppenförmigen Kanten wie der Hintergrund.
 | macOS | `~/Library/Application Support/hwsaga/hoehlenwelt/save/` |
 
 Spielstände sind die originalen Dateien `SAVE.NNN` und mit der DOS-Version austauschbar.
+`settings.ini` (eine Ebene höher, neben `save/`) enthält die Auswahl aus dem Startmenü.
 `HW.CFG` enthält Lautstärken und Textgeschwindigkeit. `HW.WSA` erzeugt das Programm selbst.
 Die beiden Dateien legt im Original `INSTALL.EXE` an, das hier nicht gebraucht wird.
 
@@ -168,6 +187,7 @@ Pakete als Artefakte ab. Ein Tag `vX.Y.Z` erzeugt zusätzlich ein Release mit de
 | `src/cdaudio.*` | CUE/BIN-Abbilder, ISO-9660-Entpacker, CD-Audio-Wiedergabe |
 | `src/vfs.*` | Zuordnung der DOS-Dateinamen zu Spieldaten- und Spielstandverzeichnis |
 | `src/host.*` | SDL2: Fenster, Skalierung, Eingabe, Audio-Mischer |
+| `src/launcher.*` | Startmenü und `settings.ini` |
 | `src/filter.*` | Bildfilter `xbr` und `crt` (CPU, mehrere Threads) |
 | `src/hires.*` | verkleinerte Figuren in Fensterauflösung |
 | `src/midi.*` | MIDI-Bytestrom des MPU-401 (Anschluss für einen Software-Synthesizer) |
@@ -186,7 +206,9 @@ Pakete als Artefakte ab. Ein Tag `vX.Y.Z` erzeugt zusätzlich ein Release mit de
 
 ## Hilfen zur Fehlersuche
 
-Diese Umgebungsvariablen sind für automatische Tests gedacht:
+Diese Umgebungsvariablen sind für automatische Tests gedacht: Mit `HWSAGA_SCRIPT`, `HWSAGA_SHOTS` oder
+`HWSAGA_DETERMINISTIC` erscheint kein Startmenü und `settings.ini` wird nicht gelesen, damit
+Testläufe immer gleich ablaufen.
 
 | Variable | Wirkung |
 |---|---|
@@ -198,6 +220,7 @@ Diese Umgebungsvariablen sind für automatische Tests gedacht:
 | `HWSAGA_FILTER_THREADS=N` | Bildfilter mit N Threads (Standard: einer pro Kern, höchstens 8) |
 | `HWSAGA_SHOT_FILTERED=1` | Bildschirmfotos nach dem Bildfilter statt in 640×480 |
 | `HWSAGA_PROFILE=1` | am Ende die meistbenutzten Codestellen ausgeben |
+| `HWSAGA_LAUNCHER_SHOT=FILE` | das Startmenü als BMP speichern und beenden (`HWSAGA_LAUNCHER_SEL=N`: Zeile N ausgewählt) |
 | `--trace` | Dateizugriffe, CD- und Sound-Blaster-Befehle protokollieren |
 | `HWSAGA_NATIVE`, `HWSAGA_VERIFY`, `HWSAGA_DETERMINISTIC` | native Funktionen schalten und prüfen, siehe [PORTING.md](PORTING.md) |
 

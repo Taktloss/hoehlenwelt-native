@@ -1,0 +1,659 @@
+// The start menu, see launcher.h.
+#include "launcher.h"
+
+#include <SDL.h>
+
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+
+#include "fileutil.h"
+#include "filter.h"
+#include "native/resource.h"
+#include "vfs.h"
+
+// ---------------------------------------------------------------------------
+// settings.ini
+
+void Settings::load(const std::string &path) {
+	FILE *f = fsu::open(path, "rb");
+	if (!f)
+		return;
+	char line[1024];
+	while (fgets(line, sizeof(line), f)) {
+		std::string l = line;
+		while (!l.empty() && (l.back() == '\n' || l.back() == '\r' || l.back() == ' '))
+			l.pop_back();
+		size_t eq = l.find('=');
+		if (eq == std::string::npos)
+			continue;
+		std::string k = l.substr(0, eq), v = l.substr(eq + 1);
+		int n = atoi(v.c_str());
+		if (k == "scale")
+			scale = std::clamp(n, 1, 6);
+		else if (k == "fullscreen")
+			fullscreen = n != 0;
+		else if (k == "filter") {
+			FilterSpec fs;
+			if (parseFilter(v, fs))
+				filter = v;
+		} else if (k == "sprites")
+			sprites = std::clamp(n, 0, 2);
+		else if (k == "music")
+			music = n != 0;
+		else if (k == "launcher")
+			launcher = n != 0;
+	}
+	fclose(f);
+}
+
+void Settings::save(const std::string &path) const {
+	FILE *f = fsu::open(path, "wb");
+	if (!f)
+		return;
+	fprintf(f, "scale=%d\nfullscreen=%d\nfilter=%s\nsprites=%d\nmusic=%d\nlauncher=%d\n", scale, fullscreen ? 1 : 0,
+	        filter.c_str(), sprites, music ? 1 : 0, launcher ? 1 : 0);
+	fclose(f);
+}
+
+// ---------------------------------------------------------------------------
+// the game's pictures and font
+
+namespace {
+
+constexpr int W = 640, H = 480;
+
+uint32_t rgb6(uint8_t r, uint8_t g, uint8_t b) { // 6-bit DAC values
+	auto x = [](uint8_t v) { return (uint32_t)((v << 2) | (v >> 4)); };
+	return 0xFF000000u | x(r) << 16 | x(g) << 8 | x(b);
+}
+
+// the part of HW.nnn at `offset`, `n` bytes
+bool readAt(const std::string &dir, int fileNo, uint32_t offset, size_t n, std::vector<uint8_t> &out) {
+	char name[16];
+	snprintf(name, sizeof(name), "HW.%03d", fileNo);
+	std::string p = Vfs::findInDir(dir, name);
+	FILE *f = p.empty() ? nullptr : fsu::open(p, "rb");
+	if (!f)
+		return false;
+	out.resize(n);
+	bool ok = fsu::seek(f, offset, SEEK_SET) == 0 && fread(out.data(), 1, n, f) == n;
+	fclose(f);
+	return ok;
+}
+
+// a 640 x 400 background (u32 size, PackBits RLE)
+bool readPicture(const std::string &dir, int fileNo, uint32_t offset, std::vector<uint8_t> &pix) {
+	std::vector<uint8_t> hdr, d;
+	if (!readAt(dir, fileNo, offset, 4, hdr))
+		return false;
+	uint32_t size = hdr[0] | hdr[1] << 8 | hdr[2] << 16 | (uint32_t)hdr[3] << 24;
+	if (size > 1000000 || !readAt(dir, fileNo, offset + 4, size, d))
+		return false;
+	pix.assign(640 * 400, 0);
+	size_t o = 0, i = 0;
+	while (o < pix.size() && i < d.size()) {
+		uint8_t c = d[i++];
+		if (c <= 0x80) {
+			for (int k = 0; k < c && i < d.size() && o < pix.size(); k++)
+				pix[o++] = d[i++];
+		} else if (i < d.size()) {
+			uint8_t v = d[i++];
+			for (int k = 0; k < 256 - c && o < pix.size(); k++)
+				pix[o++] = v;
+		}
+	}
+	return true;
+}
+
+struct Glyph {
+	int w = 0;
+	std::vector<int> px; // 18 rows of w values: -1 transparent, 0x3F text colour, else palette index
+};
+
+struct Art {
+	std::vector<uint32_t> title;  // 640 x TITLE_H
+	std::vector<uint32_t> stone;  // the game menu, 640 x 400
+	uint32_t ui[64] = {};         // the interface colours
+	std::vector<Glyph> glyphs;    // the font, 1-based glyph n at [n - 1]
+	bool ok = false;
+};
+
+constexpr int TITLE_Y = 95, TITLE_H = 220; // the logo in the title picture
+
+Art loadArt(const std::string &dir) {
+	Art a;
+	for (int k = 0; k < 64; k++)
+		a.ui[k] = 0xFF000000u | (uint32_t)(native::INTERFACE_COLOURS[k * 3] * 255 / 100) << 16 |
+		          (uint32_t)(native::INTERFACE_COLOURS[k * 3 + 1] * 255 / 100) << 8 |
+		          (uint32_t)(native::INTERFACE_COLOURS[k * 3 + 2] * 255 / 100);
+	// font: BE16 width, u8 height, u8 count, {BE16 size, u8 type, data} per glyph
+	std::vector<uint8_t> f;
+	if (!readAt(dir, 1, 38982, 4, f))
+		return a;
+	int count = f[3];
+	if (!readAt(dir, 1, 38982, 4 + count * (3 + 18 * 18 * 2), f) && !readAt(dir, 1, 38982, 30000, f))
+		return a;
+	size_t p = 4;
+	for (int g = 0; g < count && p + 3 <= f.size(); g++) {
+		size_t size = (size_t)(f[p] << 8 | f[p + 1]), i = p + 3;
+		p += 3 + size;
+		Glyph gl;
+		std::vector<std::vector<int>> rows(18);
+		for (auto &row : rows) {
+			for (int col = 1; col <= 18 && i < p && i < f.size();) {
+				uint8_t b = f[i];
+				if (b == 0 && i + 1 < f.size()) {
+					row.insert(row.end(), f[i + 1], -1);
+					col += f[i + 1];
+					i += 2;
+				} else if (b == 1) { // no pixel: a narrower glyph
+					i++;
+					col++;
+				} else {
+					row.push_back(b);
+					i++;
+					col++;
+				}
+			}
+			gl.w = std::max(gl.w, (int)row.size());
+		}
+		for (auto &row : rows) {
+			row.resize(gl.w, -1);
+			gl.px.insert(gl.px.end(), row.begin(), row.end());
+		}
+		a.glyphs.push_back(std::move(gl));
+	}
+	if (a.glyphs.size() < 0x5C)
+		return a;
+
+	std::vector<uint8_t> pix, pal;
+	if (!readPicture(dir, 4, 8532514, pix)) // the game menu: interface colours only
+		return a;
+	a.stone.resize(pix.size());
+	for (size_t i = 0; i < pix.size(); i++)
+		a.stone[i] = a.ui[pix[i] & 63];
+	a.ok = true;
+	// the title picture with its palette (optional)
+	if (readPicture(dir, 12, 1427615, pix) && readAt(dir, 15, 70932 + 4, 768, pal)) {
+		a.title.resize((size_t)W * TITLE_H);
+		for (int y = 0; y < TITLE_H; y++)
+			for (int x = 0; x < W; x++) {
+				uint8_t v = pix[(size_t)(TITLE_Y + y) * 640 + x];
+				a.title[(size_t)y * W + x] = rgb6(pal[v * 3], pal[v * 3 + 1], pal[v * 3 + 2]);
+			}
+	}
+	return a;
+}
+
+// UTF-8 to the font's code page (437) for the characters the menu uses
+std::string cp437(const std::string &s) {
+	std::string out;
+	for (size_t i = 0; i < s.size(); i++) {
+		unsigned char c = (unsigned char)s[i];
+		if (c < 0x80) {
+			out += (char)c;
+			continue;
+		}
+		unsigned cp = 0;
+		int more = 0;
+		if ((c & 0xE0) == 0xC0) {
+			cp = c & 0x1F;
+			more = 1;
+		} else if ((c & 0xF0) == 0xE0) {
+			cp = c & 0x0F;
+			more = 2;
+		} else if ((c & 0xF8) == 0xF0) {
+			cp = c & 0x07;
+			more = 3;
+		}
+		for (; more > 0 && i + 1 < s.size(); more--)
+			cp = cp << 6 | ((unsigned char)s[++i] & 0x3F);
+		switch (cp) {
+		case 0xE4: out += '\x84'; break; // ä
+		case 0xF6: out += '\x94'; break; // ö
+		case 0xFC: out += '\x81'; break; // ü
+		case 0xC4: out += '\x8E'; break; // Ä
+		case 0xD6: out += '\x99'; break; // Ö
+		case 0xDC: out += '\x9A'; break; // Ü
+		case 0xDF: out += '\xE1'; break; // ß
+		default: out += '?';
+		}
+	}
+	return out;
+}
+
+// ---------------------------------------------------------------------------
+// the menu
+
+enum Item { START, GAME, DISPLAY, SIZE, FILTER, SPRITES, MUSIC, MENU, QUIT, ITEMS };
+
+const char *const FILTERS[] = {"nearest", "linear", "xbr", "crt", "xbr+crt"};
+const char *const FILTER_NAMES[] = {"scharf", "weich", "xbr", "CRT", "xbr + CRT"};
+const char *const FILTER_HINTS[] = {"Pixel wie im Original", "Weich vergrößerte Pixel",
+                                    "Glatte Kanten (Pixel-Art-Filter)", "Wie ein alter Röhrenmonitor",
+                                    "Glatte Kanten und Röhrenbild"};
+const char *const SPRITE_NAMES[] = {"wie im Original", "fein", "fein und weich"};
+const char *const SPRITE_HINTS[] = {"Figuren wie im Original", "Kleine Figuren in voller Auflösung",
+                                    "Dazu weiche Kanten (passt zu xbr)"};
+
+constexpr int PANEL_X0 = 40, PANEL_Y0 = 222, PANEL_X1 = 600, PANEL_Y1 = 478;
+constexpr int ROW_Y = 238, ROW_H = 22, LABEL_X = 84, VALUE_X = 300;
+constexpr int ROW_X0 = 62, ROW_X1 = 578;
+
+class Menu {
+public:
+	Menu(Settings &s, LauncherGame &g) : s_(s), g_(g), px_((size_t)W * H) {}
+
+	Art art;
+	int sel = START;
+	std::string error;
+	uint32_t errorUntil = 0;
+
+	int filterIndex() const {
+		for (int k = 0; k < 5; k++)
+			if (s_.filter == FILTERS[k])
+				return k;
+		return 0;
+	}
+
+	// change item `it` by `d` (+1 / -1); false if it has no values
+	bool change(int it, int d) {
+		auto cycle = [d](int v, int n) { return ((v + d) % n + n) % n; };
+		switch (it) {
+		case DISPLAY: s_.fullscreen = !s_.fullscreen; return true;
+		case SIZE: s_.scale = cycle(s_.scale - 1, 4) + 1; return true;
+		case FILTER: s_.filter = FILTERS[cycle(filterIndex(), 5)]; return true;
+		case SPRITES: s_.sprites = cycle(s_.sprites, 3); return true;
+		case MUSIC:
+			if (!g_.cdAudio)
+				return false;
+			s_.music = !s_.music;
+			return true;
+		case MENU: s_.launcher = !s_.launcher; return true;
+		default: return false;
+		}
+	}
+
+	std::string label(int it) const {
+		static const char *const L[] = {"Spiel starten", "Spiel", "Anzeige", "Fenstergröße", "Bildfilter",
+		                                "Figuren", "Musik", "Startmenü", "Beenden"};
+		return L[it];
+	}
+
+	std::string value(int it) const {
+		switch (it) {
+		case GAME: return g_.name;
+		case DISPLAY: return s_.fullscreen ? "Vollbild" : "Fenster";
+		case SIZE: return std::to_string(s_.scale) + "-fach";
+		case FILTER: return FILTER_NAMES[filterIndex()];
+		case SPRITES: return SPRITE_NAMES[s_.sprites];
+		case MUSIC: return !g_.cdAudio ? "keine CD-Musik" : s_.music ? "CD" : "aus";
+		case MENU: return s_.launcher ? "zeigen" : "überspringen";
+		default: return "";
+		}
+	}
+
+	std::string hint(int it) const {
+		switch (it) {
+		case START: return "Enter: Spiel starten   Esc: beenden";
+		case GAME: return "Anderes Spiel: CD-Image hier hineinziehen";
+		case DISPLAY: return "Alt+Enter wechselt auch im Spiel";
+		case SIZE: return "Fenster und Bildfilter in dieser Größe";
+		case FILTER: return FILTER_HINTS[filterIndex()];
+		case SPRITES:
+			return s_.sprites && s_.scale < 2 ? "Braucht Fenstergröße 2-fach oder mehr" : SPRITE_HINTS[s_.sprites];
+		case MUSIC:
+			return !g_.cdAudio ? "Das Spiel hat keine CD-Audiospuren" : s_.music ? "Musik von den CD-Audiospuren" : "Ohne Musik";
+		case MENU: return s_.launcher ? "Dieses Menü vor jedem Start" : "Wieder zeigen: hwsaga --launcher";
+		default: return "Esc: beenden";
+		}
+	}
+
+	// the row under logical position (x, y), or -1
+	int rowAt(int x, int y) const {
+		if (x < ROW_X0 || x >= ROW_X1 || y < ROW_Y - 3)
+			return -1;
+		int k = (y - (ROW_Y - 3)) / ROW_H;
+		return k < ITEMS ? k : -1;
+	}
+
+	const std::vector<uint32_t> &render() {
+		std::fill(px_.begin(), px_.end(), 0xFF000000u);
+		if (!art.title.empty())
+			std::copy(art.title.begin(), art.title.end(), px_.begin());
+		panel(PANEL_X0, PANEL_Y0, PANEL_X1, PANEL_Y1);
+		for (int k = 0; k < ITEMS; k++) {
+			int y = ROW_Y + k * ROW_H;
+			bool on = k == sel;
+			if (on)
+				fill(ROW_X0, y - 3, ROW_X1, y - 3 + ROW_H, art.ui[25]);
+			uint8_t lc = on ? 16 : 17; // yellow / orange as the game's buttons
+			if (k == START || k == QUIT) {
+				std::string t = cp437(label(k));
+				text(W / 2 - width(t) / 2, y, t, lc);
+				continue;
+			}
+			text(LABEL_X, y, cp437(label(k)), lc);
+			std::string v = cp437(value(k));
+			int x = VALUE_X;
+			if (k == GAME) // keep the end of a long name
+				while (v.size() > 4 && width(v) > ROW_X1 - 24 - VALUE_X)
+					v = "..." + v.substr(4);
+			if (on && k != GAME) {
+				text(x - 16, y, "<", 16);
+				x = text(x, y, v, 63);
+				text(x + 6, y, ">", 16);
+			} else {
+				text(x, y, v, k == GAME ? 29 : 63);
+			}
+		}
+		bool showError = !error.empty() && SDL_TICKS_PASSED(errorUntil, SDL_GetTicks()) == 0;
+		std::string h = cp437(showError ? error : hint(sel));
+		while (h.size() > 4 && width(h) > ROW_X1 - ROW_X0 - 8)
+			h = "..." + h.substr(4);
+		text(W / 2 - width(h) / 2, ROW_Y + ITEMS * ROW_H + 2, h, showError ? 19 : 29);
+		return px_;
+	}
+
+private:
+	Settings &s_;
+	LauncherGame &g_;
+	std::vector<uint32_t> px_;
+
+	void fill(int x0, int y0, int x1, int y1, uint32_t c) {
+		for (int y = std::max(0, y0); y < std::min(H, y1); y++)
+			for (int x = std::max(0, x0); x < std::min(W, x1); x++)
+				px_[(size_t)y * W + x] = c;
+	}
+
+	// the source rectangle of the menu picture tiled (mirrored, so that the
+	// stone joins) over the destination rectangle
+	void tile(int sx0, int sy0, int sx1, int sy1, int dx, int dy, int dw, int dh) {
+		int pw = sx1 - sx0, ph = sy1 - sy0;
+		for (int y = 0; y < dh; y++) {
+			int ty = y % ph;
+			if ((y / ph) & 1)
+				ty = ph - 1 - ty;
+			for (int x = 0; x < dw; x++) {
+				int tx = x % pw;
+				if ((x / pw) & 1)
+					tx = pw - 1 - tx;
+				int X = dx + x, Y = dy + y;
+				if (X >= 0 && X < W && Y >= 0 && Y < H)
+					px_[(size_t)Y * W + X] = art.stone[(size_t)(sy0 + ty) * 640 + sx0 + tx];
+			}
+		}
+	}
+
+	// the stone frame of the game menu (x 63..578, y 44..356 in its picture)
+	// around a black field, put together from its corners and edges
+	void panel(int x0, int y0, int x1, int y1) {
+		constexpr int X0 = 63, Y0 = 44, X1 = 579, Y1 = 357, L = 22, R = 22, T = 18, B = 16;
+		int w = x1 - x0, h = y1 - y0;
+		fill(x0, y0, x1, y1, 0xFF000000u);
+		tile(X0 + L, Y0, X1 - R, Y0 + T, x0 + L, y0, w - L - R, T);
+		tile(X0 + L, Y1 - B, X1 - R, Y1, x0 + L, y1 - B, w - L - R, B);
+		tile(X0, Y0 + T + 30, X0 + L, Y1 - B - 30, x0, y0 + T, L, h - T - B);
+		tile(X1 - R, Y0 + T + 30, X1, Y1 - B - 30, x1 - R, y0 + T, R, h - T - B);
+		tile(X0, Y0, X0 + L, Y0 + T, x0, y0, L, T);
+		tile(X1 - R, Y0, X1, Y0 + T, x1 - R, y0, R, T);
+		tile(X0, Y1 - B, X0 + L, Y1, x0, y1 - B, L, B);
+		tile(X1 - R, Y1 - B, X1, Y1, x1 - R, y1 - B, R, B);
+	}
+
+	const Glyph &glyph(char ch) const {
+		int g = native::fontGlyphOfChar((uint8_t)ch);
+		return art.glyphs[std::clamp(g, 1, (int)art.glyphs.size()) - 1];
+	}
+
+	int width(const std::string &s) const {
+		int w = 0;
+		for (char ch : s)
+			w += glyph(ch).w;
+		return w;
+	}
+
+	// returns the x after the text
+	int text(int x, int y, const std::string &s, uint8_t colour) {
+		for (char ch : s) {
+			const Glyph &g = glyph(ch);
+			for (int r = 0; r < 18; r++)
+				for (int c = 0; c < g.w; c++) {
+					int v = g.px[(size_t)r * g.w + c];
+					int X = x + c, Y = y + r;
+					if (v >= 0 && X >= 0 && X < W && Y >= 0 && Y < H)
+						px_[(size_t)Y * W + X] = art.ui[(v == 0x3F ? colour : v) & 63];
+				}
+			x += g.w;
+		}
+		return x;
+	}
+};
+
+struct Window {
+	SDL_Window *win = nullptr;
+	SDL_Renderer *ren = nullptr;
+	SDL_Texture *tex = nullptr;
+
+	// the largest window of at most `scale` x 640 x 480 that fits the screen
+	static int fitScale(int scale) {
+		SDL_Rect r;
+		if (SDL_GetDisplayUsableBounds(0, &r) == 0)
+			while (scale > 1 && (640 * scale > r.w || 480 * scale > r.h))
+				scale--;
+		return scale;
+	}
+
+	bool open(const Settings &s) {
+		SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "nearest");
+		int n = fitScale(s.scale);
+		win = SDL_CreateWindow("Die Höhlenwelt-Saga", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 640 * n, 480 * n,
+		                       SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI |
+		                           (s.fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0));
+		if (!win)
+			return false;
+		ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+		if (!ren)
+			ren = SDL_CreateRenderer(win, -1, 0);
+		if (!ren)
+			return false;
+		SDL_RenderSetLogicalSize(ren, W, H);
+		tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, W, H);
+		return tex != nullptr;
+	}
+
+	void apply(const Settings &s) {
+		bool fs = (SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN_DESKTOP) == SDL_WINDOW_FULLSCREEN_DESKTOP;
+		if (fs != s.fullscreen)
+			SDL_SetWindowFullscreen(win, s.fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+		if (!s.fullscreen) {
+			int n = fitScale(s.scale), w, h;
+			SDL_GetWindowSize(win, &w, &h);
+			if (w != 640 * n || h != 480 * n) {
+				SDL_SetWindowSize(win, 640 * n, 480 * n);
+				SDL_SetWindowPosition(win, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+			}
+		}
+	}
+
+	void show(const std::vector<uint32_t> &px) {
+		SDL_UpdateTexture(tex, nullptr, px.data(), W * 4);
+		SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
+		SDL_RenderClear(ren);
+		SDL_RenderCopy(ren, tex, nullptr, nullptr);
+		SDL_RenderPresent(ren);
+	}
+
+	~Window() {
+		if (tex)
+			SDL_DestroyTexture(tex);
+		if (ren)
+			SDL_DestroyRenderer(ren);
+		if (win)
+			SDL_DestroyWindow(win);
+	}
+};
+
+} // namespace
+
+bool runLauncher(Settings &s, LauncherGame &game,
+                 const std::function<bool(const std::string &path, LauncherGame &game)> &select) {
+	if (SDL_InitSubSystem(SDL_INIT_VIDEO) != 0) {
+		fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
+		return false;
+	}
+	bool result = false;
+	{
+		Window w;
+		if (!w.open(s)) {
+			fprintf(stderr, "launcher: %s\n", SDL_GetError());
+		} else {
+			SDL_EventState(SDL_DROPFILE, SDL_ENABLE);
+			Menu menu(s, game);
+			if (!game.dataDir.empty())
+				menu.art = loadArt(game.dataDir);
+			bool asked = false, redraw = true, done = false;
+			// tests: save the menu as a picture and leave
+			if (const char *shot = getenv("HWSAGA_LAUNCHER_SHOT")) {
+				if (const char *sel = getenv("HWSAGA_LAUNCHER_SEL"))
+					menu.sel = std::clamp(atoi(sel), 0, ITEMS - 1);
+				if (menu.art.ok) {
+					const std::vector<uint32_t> &px = menu.render();
+					if (SDL_Surface *sf = SDL_CreateRGBSurfaceWithFormatFrom((void *)px.data(), W, H, 32, W * 4,
+					                                                         SDL_PIXELFORMAT_ARGB8888)) {
+						SDL_SaveBMP(sf, shot);
+						SDL_FreeSurface(sf);
+					}
+				}
+				done = true;
+			}
+			std::vector<uint32_t> black((size_t)W * H, 0xFF000000u);
+			while (!done) {
+				// no game yet (or its pictures could not be read): ask for one
+				if (!menu.art.ok && !asked) {
+					w.show(black);
+					SDL_ShowSimpleMessageBox(
+					    SDL_MESSAGEBOX_INFORMATION, "Die Höhlenwelt-Saga",
+					    game.dataDir.empty()
+					        ? "Spieldaten nicht gefunden.\n\nBitte das CD-Image (HW.CUE mit HW.BIN) oder den Ordner "
+					          "mit den Spieldateien in das Fenster ziehen.\n\nAlternativ: hwsaga /pfad/zu/HW.CUE"
+					        : "Die Bilder für das Startmenü fehlen in den Spieldaten.\n\nBitte das CD-Image "
+					          "(HW.CUE mit HW.BIN) in das Fenster ziehen.",
+					    w.win);
+					asked = true;
+				}
+				SDL_Event e;
+				if (!SDL_WaitEventTimeout(&e, 250)) {
+					if (menu.art.ok && !menu.error.empty() && SDL_TICKS_PASSED(SDL_GetTicks(), menu.errorUntil)) {
+						menu.error.clear();
+						redraw = true;
+					}
+				} else {
+					do {
+						int before = menu.sel;
+						Settings old = s;
+						switch (e.type) {
+						case SDL_QUIT:
+							done = true;
+							break;
+						case SDL_DROPFILE: {
+							std::string p = e.drop.file;
+							SDL_free(e.drop.file);
+							LauncherGame g;
+							if (select(p, g)) {
+								Art a = loadArt(g.dataDir);
+								game = g;
+								if (a.ok)
+									menu.art = std::move(a);
+								else if (!menu.art.ok)
+									asked = false; // still no pictures: ask again
+								menu.error.clear();
+							} else {
+								menu.error = "Dort sind keine Spieldaten";
+								menu.errorUntil = SDL_GetTicks() + 4000;
+								if (!menu.art.ok)
+									SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Die Höhlenwelt-Saga",
+									                         ("Dort wurden keine Spieldaten gefunden:\n" + p).c_str(),
+									                         w.win);
+							}
+							redraw = true;
+							break;
+						}
+						case SDL_KEYDOWN: {
+							if (!menu.art.ok)
+								break;
+							SDL_Keycode k = e.key.keysym.sym;
+							bool alt = (e.key.keysym.mod & KMOD_ALT) != 0;
+							if (k == SDLK_ESCAPE) {
+								done = true;
+							} else if ((k == SDLK_RETURN || k == SDLK_KP_ENTER) && alt) {
+								menu.change(DISPLAY, 1);
+							} else if (k == SDLK_UP) {
+								menu.sel = (menu.sel + ITEMS - 1) % ITEMS;
+							} else if (k == SDLK_DOWN || k == SDLK_TAB) {
+								menu.sel = (menu.sel + 1) % ITEMS;
+							} else if (k == SDLK_LEFT) {
+								menu.change(menu.sel, -1);
+							} else if (k == SDLK_RIGHT) {
+								menu.change(menu.sel, 1);
+							} else if (k == SDLK_RETURN || k == SDLK_KP_ENTER || k == SDLK_SPACE) {
+								if (menu.sel == START)
+									done = result = true;
+								else if (menu.sel == QUIT)
+									done = true;
+								else
+									menu.change(menu.sel, 1);
+							}
+							break;
+						}
+						case SDL_MOUSEMOTION: {
+							int r = menu.art.ok ? menu.rowAt(e.motion.x, e.motion.y) : -1;
+							if (r >= 0)
+								menu.sel = r;
+							break;
+						}
+						case SDL_MOUSEBUTTONDOWN: {
+							int r = menu.art.ok ? menu.rowAt(e.button.x, e.button.y) : -1;
+							if (r < 0)
+								break;
+							menu.sel = r;
+							if (e.button.button == SDL_BUTTON_LEFT) {
+								if (r == START)
+									done = result = true;
+								else if (r == QUIT)
+									done = true;
+								else
+									menu.change(r, 1);
+							} else if (e.button.button == SDL_BUTTON_RIGHT) {
+								menu.change(r, -1);
+							}
+							break;
+						}
+						case SDL_MOUSEWHEEL:
+							if (menu.art.ok && e.wheel.y)
+								menu.change(menu.sel, e.wheel.y > 0 ? 1 : -1);
+							break;
+						case SDL_WINDOWEVENT:
+							redraw = true;
+							break;
+						}
+						if (menu.sel != before || s.scale != old.scale || s.fullscreen != old.fullscreen ||
+						    s.filter != old.filter || s.sprites != old.sprites || s.music != old.music ||
+						    s.launcher != old.launcher)
+							redraw = true;
+						if (s.scale != old.scale || s.fullscreen != old.fullscreen)
+							w.apply(s);
+					} while (!done && SDL_PollEvent(&e));
+				}
+				if (redraw && !done) {
+					w.show(menu.art.ok ? menu.render() : black);
+					redraw = false;
+				}
+			}
+		}
+	}
+	SDL_QuitSubSystem(SDL_INIT_VIDEO);
+	return result;
+}

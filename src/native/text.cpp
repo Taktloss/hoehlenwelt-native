@@ -12,6 +12,7 @@
 #include "game.h"
 #include "globals.h"
 #include "native.h"
+#include "resource.h"
 #include "rooms.h"
 
 namespace native {
@@ -556,11 +557,11 @@ void TextToObjects(Ctx &c) {
 	c.cpu.loadSeg(S_ES, c.cpu.s[S_SS].sel);
 }
 
-// procedure InitGlyphOfCharTable   (24:571E): g_glyphOfChar[ch] is the
-// font glyph of character ch (code page 437); the characters without their
-// own glyph get glyph 0x20. The original's loop variable is a global byte
-// (g_charLoop), left at 0xFF.
-void InitGlyphOfCharTable(Ctx &c) {
+} // namespace
+
+// the font glyph of character ch (code page 437); the characters without
+// their own glyph get glyph 0x20
+uint8_t fontGlyphOfChar(uint8_t ch) {
 	// ' ' .. 0x84 ('ä')
 	static const uint8_t ascii[] = {
 		0x5A, 0x3E, 0x4F, 0x58, 0x57, 0x5B, 0x5C, 0x50,
@@ -582,13 +583,21 @@ void InitGlyphOfCharTable(Ctx &c) {
 		0x1C, 0x20, 0x20, 0x20, 0x20, 0x20, 0x38, 0x20,
 		0x20, 0x20, 0x20, 0x1B, 0x1D,
 	};
+	if (ch >= 0x20 && ch <= 0x84)
+		return ascii[ch - 0x20];
+	if (ch >= 0x8E && ch <= 0x9A)
+		return upper[ch - 0x8E];
+	return ch == 0xE1 ? 0x3B : 0x20; // 'ß'
+}
+
+namespace {
+
+// procedure InitGlyphOfCharTable   (24:571E): g_glyphOfChar[ch] is the
+// font glyph of character ch. The original's loop variable is a global
+// byte (g_charLoop), left at 0xFF.
+void InitGlyphOfCharTable(Ctx &c) {
 	for (int ch = 0; ch <= 0xFF; ch++)
-		c.s8((uint16_t)(g_glyphOfChar + ch), 0x20);
-	for (int ch = 0x20; ch <= 0x84; ch++)
-		c.s8((uint16_t)(g_glyphOfChar + ch), ascii[ch - 0x20]);
-	for (int ch = 0x8E; ch <= 0x9A; ch++)
-		c.s8((uint16_t)(g_glyphOfChar + ch), upper[ch - 0x8E]);
-	c.s8(g_glyphOfChar + 0xE1, 0x3B); // 'ß'
+		c.s8((uint16_t)(g_glyphOfChar + ch), fontGlyphOfChar((uint8_t)ch));
 	c.s8(g_charLoop, 0xFF);
 }
 
