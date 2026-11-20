@@ -88,7 +88,7 @@ void CrtVideoInt(Ctx &c) {
 // 20:0804  the video mode AL (graphics modes: 3); AH set: the 8x8 font
 // (43/50 lines), with the EGA's cursor emulation fixed for 43 lines
 void setMode(Ctx &c, Regs &r) {
-	Ptr bios = P(c.g16(g_seg0000), 0x487); // the EGA's info byte: cursor emulation
+	Ptr bios = P(c.g16(g_seg0040), 0x87); // the EGA's info byte (0040:0087): cursor emulation
 	c.wb(bios, 0, c.rb(bios) & 0xFE);
 	if ((r.ax & 0xFF) != 7 && (r.ax & 0xFF) >= 4)
 		r.ax = (uint16_t)((r.ax & 0xFF00) | 3);
@@ -177,7 +177,7 @@ void crtInit(Ctx &c, Regs &r) {
 	c.s8(g_crtScanCode, 0);
 	c.s8(g_crtBreakFlag, 0);
 	c.s8(g_crtCheckBreak, 1);
-	r.es = c.g16(g_seg0000);
+	r.es = c.g16(g_seg0040);
 	r.di = 0x6C; // the BIOS tick count
 	uint8_t tick = c.rb(P(r.es, r.di));
 	while (tick == c.rb(P(r.es, r.di)))
@@ -250,6 +250,203 @@ void CrtTextMode(Ctx &c) {
 	c.cpu.set16(R_CX, r.cx);
 }
 
+// ---- the CRT text file driver (AssignCrt's open function and what it
+// installs). Input (CrtInput 20:0B0E, the ReadLn line editor) is opened at
+// start-up but never read by the game, so it stays the original.
+
+constexpr uint16_t CRT_OUTPUT = 0x0BBB, CRT_INPUT = 0x0B0E, CRT_CLOSE = 0x0BEC;
+constexpr uint16_t FM_INPUT = 0xD7B1, FM_OUTPUT = 0xD7B2;
+
+uint8_t windMinX(Ctx &c) { return c.g8(g_crtWindMin); }
+
+// 20:0C51  line feed at the cursor (DH, DL): at the window's last line the
+// window scrolls up one line instead
+void lineFeed(Ctx &c, Regs &r) {
+	r.dx = (uint16_t)(r.dx + 0x100);
+	if ((uint8_t)(r.dx >> 8) <= c.g8(g_crtWindMax + 1))
+		return;
+	r.dx = (uint16_t)(r.dx - 0x100);
+	uint16_t cx = r.cx, dx = r.dx;
+	r.ax = 0x601;
+	r.bx = (uint16_t)((r.bx & 0xFF) | c.g8(g_crtTextAttr) << 8);
+	r.cx = c.g16(g_crtWindMin);
+	r.dx = c.g16(g_crtWindMax);
+	video(c, r);
+	r.dx = dx;
+	r.cx = cx;
+}
+
+// 20:0BF8  one character through the BIOS (cursor from and back to it):
+// bell, backspace, CR, LF, else written with TextAttr, wrapping at the
+// window's right edge. BX, CX, DX, ES kept.
+void writeChar(Ctx &c, Regs &r, uint8_t ch) {
+	uint16_t bx = r.bx, cx = r.cx, dx = r.dx, es = r.es;
+	uint16_t ax = (uint16_t)((r.ax & 0xFF00) | ch);
+	r.ax = (uint16_t)((r.ax & 0xFF) | 0x300); // the cursor
+	r.bx &= 0xFF;
+	video(c, r);
+	r.ax = ax;
+	if (ch == 7) {
+		r.ax = (uint16_t)((r.ax & 0xFF) | 0xE00);
+		video(c, r);
+	} else if (ch == 8) {
+		if ((uint8_t)r.dx != windMinX(c))
+			r.dx = (uint16_t)(r.dx - 1);
+	} else if (ch == 0xD) {
+		r.dx = (uint16_t)((r.dx & 0xFF00) | windMinX(c));
+	} else if (ch == 0xA) {
+		lineFeed(c, r);
+	} else {
+		r.ax = (uint16_t)((r.ax & 0xFF) | 0x900);
+		r.bx = c.g8(g_crtTextAttr);
+		r.cx = 1;
+		uint16_t d = r.dx;
+		video(c, r);
+		r.dx = (uint16_t)((d & 0xFF00) | (uint8_t)(d + 1));
+		if ((uint8_t)r.dx > c.g8(g_crtWindMax)) {
+			r.dx = (uint16_t)((r.dx & 0xFF00) | windMinX(c));
+			lineFeed(c, r);
+		}
+	}
+	r.ax = (uint16_t)((r.ax & 0xFF) | 0x200); // the cursor back
+	r.bx &= 0xFF;
+	video(c, r);
+	r.bx = bx;
+	r.cx = cx;
+	r.dx = dx;
+	r.es = es;
+}
+
+// 20:0D1B  the characters from SI up to DI written straight into the text
+// screen at row BH, column BL with TextAttr (B000 in mode 7, else B800).
+// The CGA snow check (waiting for the retrace per character) is left out.
+void flushRun(Ctx &c, uint16_t si, uint16_t di, uint16_t bx, uint16_t es) {
+	if (si == di)
+		return;
+	Ptr bios = P(c.g16(g_seg0040), 0);
+	uint16_t at = (uint16_t)(((uint8_t)(bx >> 8) * c.rb(bios, 0x4A) + (uint8_t)bx) * 2);
+	uint16_t seg = c.rb(bios, 0x49) == 7 ? c.g16(g_segB000) : c.g16(g_segB800);
+	uint8_t attr = c.g8(g_crtTextAttr);
+	for (uint16_t k = si; k != di; k++, at += 2)
+		c.ww(P(seg, at), 0, (uint16_t)(attr << 8 | c.rb(P(es, k))));
+}
+
+// 20:0C80  DirectVideo output of CX characters at ES:DI: the cursor from
+// the BIOS data area, runs of plain characters written straight into the
+// screen, control characters as in writeChar; the cursor stored and set in
+// the CRT controller
+void directWrite(Ctx &c, Regs &r, uint16_t es, uint16_t di, uint16_t n) {
+	Ptr bios = P(c.g16(g_seg0040), 0);
+	r.dx = c.rw(bios, 0x50);
+	r.bx = r.dx;
+	uint16_t si = di;
+	for (; n; n--) {
+		uint8_t ch = c.rb(P(es, di));
+		if (ch == 7 || ch == 8 || ch == 0xA || ch == 0xD) {
+			flushRun(c, si, di, r.bx, es);
+			if (ch == 7) {
+				uint16_t cx = r.cx, dx = r.dx;
+				r.ax = 0xE07;
+				video(c, r);
+				r.dx = dx;
+				r.cx = cx;
+			} else if (ch == 8) {
+				if ((uint8_t)r.dx != windMinX(c))
+					r.dx = (uint16_t)(r.dx - 1);
+			} else if (ch == 0xA) {
+				lineFeed(c, r);
+			} else {
+				r.dx = (uint16_t)((r.dx & 0xFF00) | windMinX(c));
+			}
+			di++;
+		} else {
+			di++;
+			r.dx = (uint16_t)((r.dx & 0xFF00) | (uint8_t)(r.dx + 1));
+			if ((uint8_t)r.dx <= c.g8(g_crtWindMax))
+				continue;
+			flushRun(c, si, di, r.bx, es);
+			lineFeed(c, r);
+			r.dx = (uint16_t)((r.dx & 0xFF00) | windMinX(c));
+		}
+		si = di;
+		r.bx = r.dx;
+	}
+	flushRun(c, si, di, r.bx, es);
+	c.ww(bios, 0x50, r.dx);
+	uint16_t pos = (uint16_t)((uint8_t)(r.dx >> 8) * c.rb(bios, 0x4A) + (uint8_t)r.dx);
+	uint16_t port = c.rw(bios, 0x63);
+	c.out8(port, 0xE);
+	c.out8((uint16_t)(port + 1), (uint8_t)(pos >> 8));
+	c.out8(port, 0xF);
+	c.out8((uint16_t)(port + 1), (uint8_t)pos);
+}
+
+// 20:08BD  Ctrl-Break seen (the callback set g_crtBreakFlag): the keyboard
+// buffer emptied, "^C" and a new line, then Halt(255)
+void checkBreak(Ctx &c, Regs &r) {
+	if (!c.g8(g_crtBreakFlag))
+		return;
+	c.s8(g_crtBreakFlag, 0);
+	for (;;) {
+		r.ax = 0x100;
+		if (c.intRegs(0x16, r) & F_ZF) // no key waiting
+			break;
+		r.ax = 0;
+		c.intRegs(0x16, r);
+	}
+	for (uint8_t ch : {(uint8_t)'^', (uint8_t)'C', (uint8_t)0xD, (uint8_t)0xA})
+		writeChar(c, r, ch);
+	c.callFar(20, 0x0753); // CrtCtrlBreakHalt
+}
+
+// function CrtOpen(var f: Text): Integer   (20:0AD6), AssignCrt's open
+// function: input (Reset) reads through CrtInput, everything else is made
+// output (Rewrite, Append) through CrtOutput
+void CrtOpen(Ctx &c) {
+	Ptr f = c.argP(6);
+	uint16_t inOut = CRT_INPUT, flush = CRT_CLOSE, close = CRT_CLOSE;
+	if (c.rw(f, 2) != FM_INPUT) {
+		c.ww(f, 2, FM_OUTPUT);
+		inOut = flush = CRT_OUTPUT;
+	}
+	uint16_t cs = c.m.segSel[20];
+	c.ww(f, 0x14, inOut);
+	c.ww(f, 0x16, cs);
+	c.ww(f, 0x18, flush);
+	c.ww(f, 0x1A, cs);
+	c.ww(f, 0x1C, close);
+	c.ww(f, 0x1E, cs);
+	c.cpu.set16(R_BX, flush);
+	c.cpu.set16(R_CX, close);
+	c.cpu.set16(R_DI, f.off);
+	c.retW(0);
+}
+
+// function CrtOutput(var f: Text): Integer   (20:0BBB): the buffered
+// characters to the screen (through the BIOS unless DirectVideo)
+void CrtOutput(Ctx &c) {
+	Regs r = c.entryRegs();
+	Ptr f = c.argP(6);
+	uint16_t n = c.rw(f, 8);
+	c.ww(f, 8, 0);
+	if (n) {
+		Ptr buf = c.rp(f, 0xC);
+		r.es = buf.sel;
+		if (!c.g8(g_crtDirectVideo)) {
+			for (uint16_t k = 0; k < n; k++)
+				writeChar(c, r, c.rb(P(buf.sel, (uint16_t)(buf.off + k))));
+		} else {
+			directWrite(c, r, buf.sel, buf.off, n);
+		}
+	}
+	checkBreak(c, r);
+	c.cpu.loadSeg(S_ES, r.es);
+	c.retW(0);
+}
+
+// function CrtClose(var f: Text): Integer   (20:0BEC)
+void CrtClose(Ctx &c) { c.retW(0); }
+
 Register reg({
 	{"Delay", 20, 0x0A17, 2, FAR | NO_VERIFY, Delay},
 	{"DelayLoop", 20, 0x0A35, 0, NEAR | NO_VERIFY, DelayLoop},
@@ -261,6 +458,9 @@ Register reg({
 	{"CrtTextMode", 20, 0x08E6, 2, FAR, CrtTextMode},
 	{"AssignCrt", 20, 0x0AAB, 4, FAR, AssignCrt},
 	{"CrtVideoInt", 20, 0x0D83, 0, NEAR, CrtVideoInt},
+	{"CrtOpen", 20, 0x0AD6, 4, FAR | RET_AX, CrtOpen},
+	{"CrtOutput", 20, 0x0BBB, 4, FAR | RET_AX, CrtOutput},
+	{"CrtClose", 20, 0x0BEC, 4, FAR | RET_AX, CrtClose},
 });
 
 } // namespace
