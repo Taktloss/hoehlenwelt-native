@@ -155,6 +155,7 @@ public:
 	void dumpState(const char *why);
 	bool profile = false;
 	std::map<uint32_t, uint64_t> profileHits;
+	std::unordered_map<uint32_t, uint64_t> guestHits; // profile: game instructions interpreted (CS:IP)
 	void printProfile();
 
 	// ---- callbacks into guest code (mouse handler)
@@ -174,6 +175,8 @@ public:
 	uint32_t callGuest(uint16_t sel, uint16_t off, bool far, const std::vector<uint16_t> &words);
 	bool directNativeCall(uint16_t sel, uint16_t off, bool far);
 	bool directCalls = true; // HWSAGA_NO_DIRECT=1: every native call through the interpreter
+	bool noInterp = false;   // HWSAGA_NO_INTERP=1: stop when a native call needs the interpreter
+	uint64_t interpFallbacks = 0;
 	int nestDepth = 0;
 	bool nestStop = false;
 	uint64_t nestBudgetEnd = 0; // instruction count limit for nested runs, 0 = none

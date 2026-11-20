@@ -2,8 +2,10 @@
 // text files (Assign, Reset/Rewrite, Close, Write, WriteLn).
 //
 // A text file is a TextRec; its driver functions (open, in/out, flush,
-// close: far procedures taking the record) do the DOS side and stay the
-// original's. The routines work in registers and leave them as the
+// close: far procedures taking the record) do the DOS side: the DOS driver
+// of the System unit is at the end of this file (the game's Input and
+// Output go to the Crt unit's driver right after start-up, so only its open
+// function runs). The routines work in registers and leave them as the
 // original does, so the state is a Regs (the drivers' registers come back
 // into it where the original does not restore them).
 #include "globals.h"
@@ -400,7 +402,208 @@ void SYS_WriteLong(Ctx &c) {
 	setRegs(c, r);
 }
 
+// ---- the DOS driver of text files (what Assign installs). Each leaves the
+// registers as the original does (the callers keep them).
+
+constexpr uint16_t FM_INOUT = 0xD7B3; // Append
+constexpr uint16_t DRV_READ = 0x0717, DRV_WRITE = 0x0747, DRV_WRITE_DEVICE = 0x076C, DRV_CLOSE = 0x078C;
+constexpr uint16_t ERR_DISK_WRITE = 101;
+
+bool carry(uint16_t flags) { return flags & F_CF; }
+
+// 25:11B9  Append: to the file's end, and back before a ^Z in its last 128
+// bytes (truncated there)
+void appendSeek(Ctx &c, Regs &r, Ptr t) {
+	r.dx = 0;
+	r.cx = 0;
+	r.bx = c.rw(t, 0);
+	r.ax = 0x4202;
+	c.intRegs(0x21, r);
+	uint32_t at = ((uint32_t)r.dx << 16 | r.ax);
+	at = at >= 0x80 ? at - 0x80 : 0;
+	r.cx = (uint16_t)(at >> 16);
+	r.dx = (uint16_t)at;
+	r.bx = c.rw(t, 0);
+	r.ax = 0x4200;
+	c.intRegs(0x21, r);
+	r.dx = (uint16_t)(t.off + 0x80);
+	r.cx = 0x80;
+	r.bx = c.rw(t, 0);
+	r.ax = (uint16_t)((r.ax & 0xFF) | 0x3F00);
+	if (carry(c.intRegs(0x21, r)))
+		r.ax = 0;
+	for (r.bx = 0; r.bx != r.ax; r.bx++) {
+		if (c.rb(t, 0x80 + r.bx) != 0x1A)
+			continue;
+		r.dx = (uint16_t)(r.bx - r.ax);
+		r.cx = 0xFFFF;
+		r.bx = c.rw(t, 0);
+		r.ax = 0x4202;
+		c.intRegs(0x21, r);
+		r.cx = 0;
+		r.bx = c.rw(t, 0);
+		r.ax = (uint16_t)((r.ax & 0xFF) | 0x4000);
+		c.intRegs(0x21, r);
+		break;
+	}
+}
+
+void driverExit(Ctx &c, const Regs &r) {
+	c.cpu.set16(R_BX, r.bx);
+	c.cpu.set16(R_CX, r.cx);
+	c.cpu.set16(R_DX, r.dx);
+	c.cpu.set16(R_DI, r.di);
+	c.cpu.loadSeg(S_ES, r.es);
+	c.retW(r.ax);
+}
+
+// function TextOpen(var t: Text): Integer   (25:112C), Assign's open
+// function: the file opened (Reset), created (Rewrite) or opened for
+// writing (Append); no name = standard input/output. Input reads through
+// TextRead, output through TextWrite, or TextWriteDevice (flushed after
+// every Write) on a character device.
+void TextOpen(Ctx &c) {
+	Regs r = c.entryRegs();
+	r.bx = (uint16_t)c.cpu.r[R_SP];
+	Ptr t = c.argP(6);
+	r.ds = t.sel;
+	r.di = t.off;
+	r.cx = 0;
+	c.ww(t, 0, 0);
+	uint16_t mode = c.rw(t, TR_MODE);
+	r.ax = 0x3D00; // open, read only
+	if (mode != FM_INPUT) {
+		r.ax = 0x3D02; // open, read/write
+		c.ww(t, 0, 1); // standard output
+		if (mode != FM_INOUT)
+			r.ax = 0x3C02; // create
+	}
+	if (c.rb(t, 0x30)) {
+		r.dx = (uint16_t)(t.off + 0x30);
+		if (carry(c.intRegs(0x21, r))) {
+			driverExit(c, r);
+			return;
+		}
+		c.ww(t, 0, r.ax);
+	}
+	uint16_t seg = c.m.segSel[25];
+	r.ax = DRV_READ;
+	r.dx = seg;
+	r.cx = 0;
+	r.bx = 0;
+	if (mode != FM_INPUT) {
+		r.bx = c.rw(t, 0);
+		r.ax = 0x4400; // device information
+		c.intRegs(0x21, r);
+		bool device = r.dx & 0x80;
+		r.ax = DRV_WRITE_DEVICE;
+		r.dx = seg;
+		r.cx = r.ax;
+		r.bx = r.dx;
+		if (!device) {
+			if (mode == FM_INOUT)
+				appendSeek(c, r, t);
+			r.ax = DRV_WRITE;
+			r.dx = seg;
+			r.cx = 0;
+			r.bx = 0;
+		}
+		c.ww(t, TR_MODE, FM_OUTPUT);
+	}
+	c.ww(t, TR_INOUT, r.ax);
+	c.ww(t, TR_INOUT + 2, r.dx);
+	c.ww(t, TR_FLUSH, r.cx);
+	c.ww(t, TR_FLUSH + 2, r.bx);
+	c.ww(t, TR_CLOSE, DRV_CLOSE);
+	c.ww(t, TR_CLOSE + 2, seg);
+	r.ax = 0;
+	driverExit(c, r);
+}
+
+// function TextRead(var t: Text): Integer   (25:0717): the buffer filled
+void TextRead(Ctx &c) {
+	Regs r = c.entryRegs();
+	Ptr t = c.argP(6);
+	r.es = t.sel;
+	r.di = t.off;
+	Ptr buf = c.rp(t, TR_BUFPTR);
+	r.ds = buf.sel;
+	r.dx = buf.off;
+	r.cx = c.rw(t, TR_BUFSIZE);
+	r.bx = c.rw(t, 0);
+	r.ax = (uint16_t)((r.ax & 0xFF) | 0x3F00);
+	if (carry(c.intRegs(0x21, r))) {
+		c.ww(t, TR_BUFEND, 0);
+	} else {
+		c.ww(t, TR_BUFEND, r.ax);
+		r.ax = 0;
+	}
+	c.ww(t, TR_BUFPOS, 0);
+	r.es = t.sel;
+	r.di = t.off;
+	driverExit(c, r);
+}
+
+// the buffer written out (TextWrite 25:0747: all of it or error 101;
+// TextWriteDevice 25:076C: no check of the count)
+void textWrite(Ctx &c, bool device) {
+	Regs r = c.entryRegs();
+	Ptr t = c.argP(6);
+	r.es = t.sel;
+	r.di = t.off;
+	Ptr buf = c.rp(t, TR_BUFPTR);
+	r.ds = buf.sel;
+	r.dx = buf.off;
+	r.cx = c.rw(t, TR_BUFPOS);
+	c.ww(t, TR_BUFPOS, 0);
+	r.bx = c.rw(t, 0);
+	r.ax = (uint16_t)((r.ax & 0xFF) | 0x4000);
+	if (!carry(c.intRegs(0x21, r))) {
+		if (device)
+			r.ax = 0;
+		else
+			r.ax = r.ax == r.cx ? 0 : ERR_DISK_WRITE;
+	}
+	r.es = t.sel;
+	r.di = t.off;
+	driverExit(c, r);
+}
+
+// function TextWrite(var t: Text): Integer   (25:0747)
+void TextWrite(Ctx &c) { textWrite(c, false); }
+
+// function TextWriteDevice(var t: Text): Integer   (25:076C)
+void TextWriteDevice(Ctx &c) { textWrite(c, true); }
+
+// function TextClose(var t: Text): Integer   (25:078C): the handle closed
+// unless it is one of DOS's standard handles (0 to 4)
+void TextClose(Ctx &c) {
+	Regs r = c.entryRegs();
+	Ptr t = c.argP(6);
+	r.es = t.sel;
+	r.di = t.off;
+	r.bx = c.rw(t, 0);
+	if (r.bx > 4) {
+		r.ax = (uint16_t)((r.ax & 0xFF) | 0x3E00);
+		if (!carry(c.intRegs(0x21, r)))
+			r.ax = 0;
+	} else {
+		r.ax = 0;
+	}
+	r.es = t.sel;
+	r.di = t.off;
+	c.cpu.set16(R_BX, r.bx);
+	c.cpu.set16(R_DI, r.di);
+	c.cpu.loadSeg(S_ES, r.es);
+	c.retW(r.ax);
+}
+
 Register reg({
+	{"TextOpen", 25, 0x112C, 4, FAR | RET_AX, TextOpen},
+	{"TextRead", 25, 0x0717, 4, FAR | RET_AX, TextRead},
+	{"TextWrite", 25, 0x0747, 4, FAR | RET_AX, TextWrite},
+	{"TextWriteDevice", 25, 0x076C, 4, FAR | RET_AX, TextWriteDevice},
+	{"TextClose", 25, 0x078C, 4, FAR | RET_AX, TextClose},
 	{"SYS_IOResult", 25, 0x058A, 0, FAR, SYS_IOResult},
 	{"SYS_IOCheck", 25, 0x0591, 0, FAR, SYS_IOCheck},
 	{"SYS_RangeCheckLong", 25, 0x059F, 0, FAR, SYS_RangeCheckLong},

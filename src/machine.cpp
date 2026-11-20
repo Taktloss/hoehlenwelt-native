@@ -474,36 +474,81 @@ uint32_t Machine::callGuest(uint16_t sel, uint16_t off, bool far, const std::vec
 	return ((uint32_t)cpu.dx() << 16) | cpu.ax();
 }
 
-// A call from native code to a native function: the entry is a host trap
-// ("F1 id"), so the trap runs directly instead of starting the interpreter
-// for it. Exactly as runSlice would do it: the trap as one instruction,
-// then the interrupts delivered, then the return stub as one instruction.
-// If an interrupt was delivered or the function left elsewhere (EXIT_JUMP,
-// a jump out), the interpreter takes over from there as before.
+// A call from native code that only runs host code: native function
+// entries ("F1 id"), host stubs (KERNEL imports, the int stubs "int n;
+// retf", default handlers "F1 id; retf 2" or "F1 id; iret", the wait loop
+// that rewinds to itself) and the returns between them. These run here
+// instead of in the interpreter, exactly as runNested would run them: the
+// same stack contents and flags, the same instruction count, interrupts
+// delivered every 256 instructions and the host serviced every 20000 (a
+// slice). As soon as anything else is to be executed (game code that is
+// not native), the interpreter takes over from there.
 bool Machine::directNativeCall(uint16_t sel, uint16_t off, bool far) {
-	if (!directCalls || sel == trapSel || !breakpoints.empty())
+	if (!directCalls || !breakpoints.empty())
 		return false;
-	uint32_t a = selBase(sel) + off;
-	if (read8(a) != 0xF1)
-		return false;
-	uint16_t id = read16(a + 1);
-	if (id >= traps.size())
+	uint8_t first = read8(selBase(sel) + off);
+	if (first != 0xF1 && first != 0xCD)
 		return false;
 	uint16_t retSel = far ? trapSel : sel;
 	uint16_t retOff = far ? nestRetFarOff : (uint16_t)segLen[segOfSel(sel)];
-	cpu.curCs = sel;
-	cpu.curIp = off;
-	cpu.icount++;
-	cpu.eip = (uint16_t)(off + 3);
-	traps[id]();
-	if (quit)
-		throw GuestQuit();
-	if (cpu.s[S_CS].sel == retSel && (uint16_t)cpu.eip == retOff) {
-		deliverIrqs();
-		if (cpu.s[S_CS].sel == retSel && (uint16_t)cpu.eip == retOff) {
+	for (int i = 0;;) {
+		uint16_t cs = cpu.s[S_CS].sel, ip = (uint16_t)cpu.eip;
+		if (cs == retSel && ip == retOff) {
 			cpu.icount++; // the return stub
 			return true;
 		}
+		uint32_t a = selBase(cs) + ip;
+		uint8_t op = read8(a);
+		cpu.curCs = cs;
+		cpu.curIp = ip;
+		if (op == 0xF1) {
+			uint16_t id = read16(a + 1);
+			if (id >= traps.size())
+				break;
+			cpu.icount++;
+			cpu.eip = (uint16_t)(ip + 3);
+			traps[id]();
+			if (quit)
+				throw GuestQuit();
+		} else if (op == 0xCD) {
+			cpu.icount++;
+			cpu.eip = (uint16_t)(ip + 2);
+			cpu.doInterrupt(read8(a + 1), true);
+		} else if (op == 0xCA || op == 0xCB) {
+			cpu.icount++;
+			uint16_t n = op == 0xCA ? read16(a + 1) : 0;
+			uint16_t rip = cpu.pop16();
+			uint16_t rcs = cpu.pop16();
+			cpu.set16(R_SP, (uint16_t)(cpu.sp() + n));
+			cpu.loadSeg(S_CS, rcs);
+			cpu.eip = rip;
+		} else if (op == 0xCF) {
+			cpu.icount++;
+			cpu.iret();
+		} else {
+			break;
+		}
+		if ((i & 255) == 0)
+			deliverIrqs();
+		if (++i == 20000) { // the end of a slice (runNested)
+			i = 0;
+			if (nestBudgetEnd && cpu.icount > nestBudgetEnd)
+				throw NestBudgetExceeded();
+			if (!holdInterrupts)
+				service();
+			if (host.quitRequested)
+				quit = true;
+			if (quit)
+				throw GuestQuit();
+		}
+	}
+	interpFallbacks++;
+	if (noInterp && !holdInterrupts) {
+		log("HWSAGA_NO_INTERP: the interpreter is needed at %s:%04X", selName(cpu.s[S_CS].sel).c_str(),
+		    (uint16_t)cpu.eip);
+		quit = true;
+		exitCode = 4;
+		throw GuestQuit();
 	}
 	runNested();
 	return true;
@@ -664,7 +709,16 @@ void Machine::printProfile() {
 		total += p.second;
 	}
 	std::sort(v.rbegin(), v.rend());
-	log("profile: %llu interpreted instructions (sampled every 64th)", (unsigned long long)total * 64);
+	log("profile: %llu interpreted instructions (sampled every 64th), %llu times the interpreter took over a native call",
+	    (unsigned long long)total * 64, (unsigned long long)interpFallbacks);
+	uint64_t g = 0;
+	for (auto &p : guestHits)
+		g += p.second;
+	log("profile: %llu of them game code (not a native entry), at %zu addresses", (unsigned long long)g, guestHits.size());
+	std::map<uint32_t, uint64_t> sorted(guestHits.begin(), guestHits.end());
+	for (auto &p : sorted)
+		log("profile: game code %s:%04X  %llu", selName((uint16_t)(p.first >> 16)).c_str(), p.first & 0xFFFF,
+		    (unsigned long long)p.second);
 	for (size_t i = 0; i < v.size() && i < 200; i++)
 		log("%5.1f%%  %s:%04X", 100.0 * v[i].first / total, selName((uint16_t)(v[i].second >> 16)).c_str(),
 		    v[i].second & 0xFFFF);
@@ -693,8 +747,14 @@ bool Machine::runSlice(int instructions) {
 						dumpState("break");
 					}
 			}
-			if (profile && (i & 63) == 0)
-				profileHits[((uint32_t)cpu.s[S_CS].sel << 16) | (cpu.eip & 0xFFF0)]++;
+			if (profile) {
+				if ((i & 63) == 0)
+					profileHits[((uint32_t)cpu.s[S_CS].sel << 16) | (cpu.eip & 0xFFF0)]++;
+				if (cpu.s[S_CS].sel != trapSel && read8(selBase(cpu.s[S_CS].sel) + cpu.eip) != 0xF1) {
+					uint32_t k = ((uint32_t)cpu.s[S_CS].sel << 16) | (cpu.eip & 0xFFFF);
+					guestHits[k]++;
+				}
+			}
 			cpu.step();
 			if (nestStop) {
 				nestStop = false;

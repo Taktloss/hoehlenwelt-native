@@ -270,11 +270,25 @@ int main(int argc, char **argv) {
 
 	m.profile = getenv("HWSAGA_PROFILE") != nullptr;
 	m.directCalls = getenv("HWSAGA_NO_DIRECT") == nullptr;
+	m.noInterp = getenv("HWSAGA_NO_INTERP") != nullptr;
 	if (const char *bp = getenv("HWSAGA_BREAK"))
 		m.addBreakpoints(bp);
 
 	try {
+		// the program's entry is native (Main): it runs without the
+		// interpreter, as everything it calls (Machine::directNativeCall)
+		uint32_t entry = m.selBase(m.cpu.s[S_CS].sel) + m.cpu.eip;
+		if (m.directCalls && m.breakpoints.empty() && m.read8(entry) == 0xF1) {
+			m.cpu.icount++;
+			m.cpu.eip += 3;
+			m.trap(m.read16(entry + 1));
+		}
 		while (!m.quit) {
+			if (m.noInterp) {
+				m.log("HWSAGA_NO_INTERP: the interpreter is needed at the entry");
+				m.exitCode = 4;
+				break;
+			}
 			bool idle = m.runSlice(20000);
 			m.service();
 			if (idle)

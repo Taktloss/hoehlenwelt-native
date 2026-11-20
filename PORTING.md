@@ -69,6 +69,9 @@ Stand anzeigen:
 | `HWSAGA_VERIFY_MAX=N` | höchstens N geprüfte Aufrufe pro Funktion (Standard 200) |
 | `HWSAGA_DETERMINISTIC=1` | virtuelle Uhr: gleiche Eingabe ergibt gleiche Bilder; läuft schneller als Echtzeit |
 | `HWSAGA_NATIVE_STATUS=1` | Liste der registrierten Funktionen |
+| `HWSAGA_NO_DIRECT=1` | native Aufrufe wieder über den Interpreter |
+| `HWSAGA_NO_INTERP=1` | Abbruch (Exit-Code 4), sobald der Interpreter einen Befehl ausführen müsste |
+| `HWSAGA_PROFILE=1` | interpretierte Befehle: Codestellen, Anzahl, Spielcode-Adressen |
 
 ## Reihenfolge
 
@@ -112,15 +115,25 @@ Bewusst ans Original zurück geben nur noch Fehlerpfade, die das Spiel nicht err
 (überlaufende RLE-Daten, Lesefehler beim Hintergrund, Animationsperiode 0, Skalierung
 außerhalb der Tabelle, Laufzeitfehler).
 
-Phase 3, der Weg ohne Interpreter: Ruft nativer Code eine native Funktion auf, läuft der
-Aufruf direkt (`Machine::directNativeCall`, abschaltbar mit `HWSAGA_NO_DIRECT=1`), mit
-derselben Befehlszählung und Interruptzustellung wie über den Interpreter; deterministische
-Läufe bleiben gleich. `HWSAGA_PROFILE=1` zeigt danach, dass vom Spielcode nur noch die
-Einsprünge über Interrupts (Timer, Maus) interpretiert werden; der Rest sind Host-Stubs
-(Weiterleitung von `int`, `iret`, die Warteschleife `waitStub`). Noch nicht entfallen sind
-Interpreter, NE-Lader und die DOS/DPMI-Nachbildung: Die native Fassung ruft Dateizugriffe,
-Interrupts und die Windows-Importe (`KERNEL`) weiter über die Nachbildung auf, und der
-Spielzustand liegt im Gastspeicher.
+Phase 3, der Weg ohne Interpreter: Ruft nativer Code etwas auf, das nur aus Host-Code
+besteht (native Funktionen, KERNEL-Importe, die `int`-Stubs mit den Standard-Handlern der
+Nachbildung, die Warteschleife, die Rücksprünge `retf`/`iret` dazwischen), führt
+`Machine::directNativeCall` diese Befehle direkt aus, mit derselben Befehlszählung,
+denselben Stapelinhalten und derselben Interruptzustellung wie `runNested` (Interrupts alle
+256, `service()` alle 20000 Befehle); deterministische Läufe bleiben gleich. Abschaltbar mit
+`HWSAGA_NO_DIRECT=1`. Auch der Einsprung `Main` läuft so. Die Interrupt-Prozeduren
+(Tastatur, Timer, Sound Blaster) sind am Prolog registriert (`INTERRUPT`: Register sichern,
+Rumpf, Register zurück, `iret`), ebenso die `int 21h`-Hülle der System-Unit (`SysInt21`),
+ihre Exit-Prozedur und ihr Textdateitreiber, `SbDetect`, und `DrawObject` zeichnet auch den
+überlaufenden RLE-Fall (Spielfehler, s. u.) selbst und rechnet die Befehle des Originals an.
+
+Ergebnis: In allen Szenarien (auch mit AdLib und General MIDI) führt der Interpreter keinen
+einzigen Befehl mehr aus. `HWSAGA_NO_INTERP=1` bricht mit Exit-Code 4 ab, sobald er doch
+gebraucht würde; `HWSAGA_PROFILE=1` meldet interpretierte Befehle und Übernahmen. Den
+Interpreter braucht nur noch der Verifier für den Vergleich mit dem Original.
+Die DOS/DPMI-Nachbildung (`hle.cpp`, C++) bleibt die Betriebssystemschicht: Dateizugriffe,
+VESA, DPMI und die KERNEL-Importe laufen über sie, und der Spielzustand liegt im
+nachgebildeten Speicher mit Selektoren.
 
 Raumskripte erzeugt `tools/derive_room.py SEG:OFF Name` als C++ (switch über Verb und
 Aktion, if über Story-Flags). Unbekannte Befehle brechen mit Adresse ab, statt falsch

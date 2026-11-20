@@ -141,7 +141,7 @@ uint32_t objKey(Ctx &c, Ptr o) { return c.m.selBase(o.sel) + o.off; }
 // of its line. The pixel counter then wraps and the original's loop runs on
 // through the whole segment, scribbling over the back buffer (a bug of the
 // game: text sprites are drawn through an already freed selector, which
-// reads from linear address 0). That case is left to the original code.
+// reads from linear address 0).
 bool rleOverruns(Ctx &c, Ptr frame, uint16_t width, uint8_t height) {
 	Machine &m = c.m;
 	uint32_t base = m.selBase(frame.sel);
@@ -741,10 +741,11 @@ void DrawObject(Ctx &c) {
 		c.callNear(24, 0x0F8F, Args().p(objPtr));
 		return;
 	}
-	if (o.masked && rleOverruns(c, o.frame, o.width, o.height)) {
-		c.callOriginal();
-		return;
-	}
+	// an overrunning skip (see rleOverruns) runs the same 16-bit loop as the
+	// original, through the whole segment; the instructions the original
+	// takes for it are counted, so that the (virtual) time goes on as there
+	bool overrun = o.masked && rleOverruns(c, o.frame, o.width, o.height);
+	uint64_t steps = 0;
 	int32_t rel = (int32_t)(o.pos - o.origin);
 	uint16_t band = (uint16_t)((uint32_t)(rel / BAND_SIZE) << 2); // byte offset into the band tables
 	uint16_t bandOff = (uint16_t)(rel % BAND_SIZE);
@@ -789,13 +790,17 @@ void DrawObject(Ctx &c) {
 					di = (uint16_t)(di + n + 1);
 					cx = (uint16_t)(cx - n);
 					si = (uint16_t)(si + 2);
+					steps += 11;
 				} else if ((m.read8(maskBase + di) & 0x7F) < o.depth) {
 					si++;
 					di++;
+					steps += 9;
 				} else {
-					m.write8(dstBase + di, remapHere() ? m.read8(remapBase + b) : b);
+					bool remap = remapHere();
+					m.write8(dstBase + di, remap ? m.read8(remapBase + b) : b);
 					si++;
 					di++;
+					steps += !remapOn ? 8 : remap ? 17 : 12;
 				}
 			} while (--cx != 0);
 		} else if (remapHere()) {
@@ -812,7 +817,10 @@ void DrawObject(Ctx &c) {
 			}
 		}
 		nextLine();
+		steps += 6;
 	} while (--rows != 0);
+	if (overrun)
+		c.cpu.icount += steps;
 }
 
 // procedure DrawObjectToBackground(var obj)   (24:1A46)
