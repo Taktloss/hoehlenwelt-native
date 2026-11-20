@@ -104,9 +104,23 @@ Originalcode zeigt: der CD-Abspielzustand (`CdMusicRestartIfDone`), die von DPMI
 Interruptvektoren (erstes `SamplePlay`) und die Zeitsteuerung von `tests/dialogs.txt` unter
 General MIDI.
 
-Noch nicht entfallen sind Interpreter, NE-Lader und die DOS/DPMI-Nachbildung: Die native
-Fassung ruft Dateizugriffe, Interrupts und die Windows-Importe (`KERNEL`) weiter über die
-Nachbildung auf.
+Drei Stücke liefen trotz registrierter Einträge noch als Original und sind erst danach
+von Hand geschrieben worden: `RoomLoop` (bis dahin eine Durchreiche ans Original), der
+Schattenmodus 3 von `DrawObjects` und der Textdateitreiber der Crt-Unit (`CrtOpen`,
+`CrtOutput`, `CrtClose`; die Eingabe `CrtInput` wird nie gelesen und bleibt Original).
+Bewusst ans Original zurück geben nur noch Fehlerpfade, die das Spiel nicht erreicht
+(überlaufende RLE-Daten, Lesefehler beim Hintergrund, Animationsperiode 0, Skalierung
+außerhalb der Tabelle, Laufzeitfehler).
+
+Phase 3, der Weg ohne Interpreter: Ruft nativer Code eine native Funktion auf, läuft der
+Aufruf direkt (`Machine::directNativeCall`, abschaltbar mit `HWSAGA_NO_DIRECT=1`), mit
+derselben Befehlszählung und Interruptzustellung wie über den Interpreter; deterministische
+Läufe bleiben gleich. `HWSAGA_PROFILE=1` zeigt danach, dass vom Spielcode nur noch die
+Einsprünge über Interrupts (Timer, Maus) interpretiert werden; der Rest sind Host-Stubs
+(Weiterleitung von `int`, `iret`, die Warteschleife `waitStub`). Noch nicht entfallen sind
+Interpreter, NE-Lader und die DOS/DPMI-Nachbildung: Die native Fassung ruft Dateizugriffe,
+Interrupts und die Windows-Importe (`KERNEL`) weiter über die Nachbildung auf, und der
+Spielzustand liegt im Gastspeicher.
 
 Raumskripte erzeugt `tools/derive_room.py SEG:OFF Name` als C++ (switch über Verb und
 Aktion, if über Story-Flags). Unbekannte Befehle brechen mit Adresse ab, statt falsch
@@ -129,8 +143,8 @@ und gibt `if … else …` mit gemeinsamer Fortsetzung aus. Damit erzeugt sind d
 Höhlenübersicht, OverviewSetupA (3:0458, Positionen bis 0x0F) und OverviewSetupB (3:23E8).
 
 Raum-Setups enden mit `RoomLoop` (4:1F4A), der den Raum bis zum Verlassen laufen lässt und
-auf Eingaben wartet. Damit der Verifier sie trotzdem prüfen kann, ist `RoomLoop` als
-Durchreiche mit dem Flag `BOUNDARY` registriert: Erreicht eine geprüfte Funktion sie, wird
+auf Eingaben wartet. Damit der Verifier sie trotzdem prüfen kann, ist `RoomLoop` mit dem
+Flag `BOUNDARY` registriert: Erreicht eine geprüfte Funktion sie, wird
 der Lauf (Original wie nativ) dort abgebrochen und der Zustand an dieser Stelle verglichen,
 samt den Argumenten von `RoomLoop`. Danach läuft die native Fassung richtig weiter. Der
 Bericht zeigt das als „up to boundary N“. `tests/overview.txt` springt an alle 40 Positionen
