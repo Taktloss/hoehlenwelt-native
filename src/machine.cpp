@@ -461,7 +461,8 @@ uint32_t Machine::callGuest(uint16_t sel, uint16_t off, bool far, const std::vec
 	}
 	cpu.loadSeg(S_CS, sel);
 	cpu.eip = off;
-	runNested();
+	if (!directNativeCall(sel, off, far))
+		runNested();
 	cpu.loadSeg(S_CS, saveCs);
 	cpu.eip = saveIp;
 	cpu.set16(R_SP, saveSp);
@@ -471,6 +472,41 @@ uint32_t Machine::callGuest(uint16_t sel, uint16_t off, bool far, const std::vec
 	if (!keep)
 		cpu.loadSeg(S_ES, saveEs);
 	return ((uint32_t)cpu.dx() << 16) | cpu.ax();
+}
+
+// A call from native code to a native function: the entry is a host trap
+// ("F1 id"), so the trap runs directly instead of starting the interpreter
+// for it. Exactly as runSlice would do it: the trap as one instruction,
+// then the interrupts delivered, then the return stub as one instruction.
+// If an interrupt was delivered or the function left elsewhere (EXIT_JUMP,
+// a jump out), the interpreter takes over from there as before.
+bool Machine::directNativeCall(uint16_t sel, uint16_t off, bool far) {
+	if (!directCalls || sel == trapSel || !breakpoints.empty() || profile)
+		return false;
+	uint32_t a = selBase(sel) + off;
+	if (read8(a) != 0xF1)
+		return false;
+	uint16_t id = read16(a + 1);
+	if (id >= traps.size())
+		return false;
+	uint16_t retSel = far ? trapSel : sel;
+	uint16_t retOff = far ? nestRetFarOff : (uint16_t)segLen[segOfSel(sel)];
+	cpu.curCs = sel;
+	cpu.curIp = off;
+	cpu.icount++;
+	cpu.eip = (uint16_t)(off + 3);
+	traps[id]();
+	if (quit)
+		throw GuestQuit();
+	if (cpu.s[S_CS].sel == retSel && (uint16_t)cpu.eip == retOff) {
+		deliverIrqs();
+		if (cpu.s[S_CS].sel == retSel && (uint16_t)cpu.eip == retOff) {
+			cpu.icount++; // the return stub
+			return true;
+		}
+	}
+	runNested();
+	return true;
 }
 
 void Machine::runNested() {

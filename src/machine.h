@@ -172,6 +172,8 @@ public:
 	// is in a code segment and far == false) and runs the guest until it
 	// returns. Returns DX:AX. BP, DS, ES and SS:SP are restored.
 	uint32_t callGuest(uint16_t sel, uint16_t off, bool far, const std::vector<uint16_t> &words);
+	bool directNativeCall(uint16_t sel, uint16_t off, bool far);
+	bool directCalls = true; // HWSAGA_NO_DIRECT=1: every native call through the interpreter
 	int nestDepth = 0;
 	bool nestStop = false;
 	uint64_t nestBudgetEnd = 0; // instruction count limit for nested runs, 0 = none
