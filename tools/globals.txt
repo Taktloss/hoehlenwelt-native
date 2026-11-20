@@ -394,7 +394,7 @@ DS:011C g_exitCode  # System.ExitCode
 DS:011E g_errorAddr 4  # System.ErrorAddr
 DS:0122 g_prefixSeg  # System.PrefixSeg: the PSP selector
 DS:012A g_selectorInc  # System.SelectorInc (__AHINCR)
-DS:012C g_seg0000  # selector of real mode segment 0000 (__0000H)
+DS:012C g_seg0040  # Seg0040: selector of the BIOS data segment 0040h (KERNEL.193 __0040H)
 DS:0130 g_segB000  # System.SegB000
 DS:0132 g_segB800  # System.SegB800
 DS:0134 g_test8086  # System.Test8086: processor type (DPMI 0400h CL - 1)

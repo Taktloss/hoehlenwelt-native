@@ -105,7 +105,7 @@ void SysInit(Ctx &c) {
 	c.s8(g_test8086, (uint8_t)((uint8_t)r.cx - 1));
 	r.cx = (uint16_t)((r.cx & 0xFF00) | (uint8_t)((uint8_t)r.cx - 1));
 	c.s16(g_selectorInc, fixup(c, 0x39)); // __AHINCR
-	c.s16(g_seg0000, fixup(c, 0x3F)); // __0000H
+	c.s16(g_seg0040, fixup(c, 0x3F)); // __0040H (System.Seg0040)
 	c.s16(g_windowSel, fixup(c, 0x45)); // __A000H
 	c.s16(g_segB000, fixup(c, 0x4B)); // __B000H
 	c.s16(g_segB800, fixup(c, 0x51)); // __B800H
