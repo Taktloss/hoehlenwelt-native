@@ -32,11 +32,19 @@ struct Sprite {
 
 // set by the host when the output is larger than 640x480
 extern bool enabled;
+// --hires-soft: each output pixel averages the sprite area under it (smooth
+// edges like the xbr filter) instead of sharp bilinear texels
+extern bool soft;
 
 // a scaled sprite was drawn (replaces the record of the same object)
 void record(Sprite &&s);
 // the object was drawn some other way
 void forget(uint32_t key);
+// the back buffer was copied to the screen: what was recorded since is
+// shown now (until then the screen shows the previous frame)
+void commit();
+// the host takes a picture of the screen: the sprites shown now go with it
+void latch();
 void clear();
 bool any();
 
