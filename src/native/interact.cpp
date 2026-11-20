@@ -14,6 +14,7 @@
 #include "globals.h"
 #include "native.h"
 #include "rooms.h"
+#include "verbs.h"
 
 namespace native {
 namespace {
@@ -1118,7 +1119,403 @@ void LoadMainHeroSprites(Ctx &c) {
 	}
 }
 
+// ---- the room loop
+
+// one frame's end: EndFrame has shown it, then wait for the timer's frame
+// flag (g_frameDone tells the timer interrupt that the frame is done)
+void waitFrame(Ctx &c) {
+	c.s8(g_frameDone, 1);
+	while (!c.g8(g_frameFlag))
+		c.poll();
+	c.s8(g_frameDone, 0);
+	c.s8(g_frameFlag, 0);
+}
+
+// objects 4..0x10 above y 50 (in the inventory bar's strip) hidden while a
+// full-screen view (game menu, map) is open; their layers are kept in
+// g_savedState
+void hideTopObjects(Ctx &c, uint16_t bp, Regs &r) {
+	Ptr k = c.ss((uint16_t)(bp - 1));
+	c.wb(k, 0, 4);
+	for (;;) {
+		uint8_t n = c.rb(k);
+		Ptr o = c.ds((uint16_t)(g_objects + n * obj::SIZE));
+		r.dx = (uint16_t)((r.dx & 0xFF00) | c.rb(o, obj::LAYER));
+		c.s8((uint16_t)(g_savedState + n), (uint8_t)r.dx);
+		r.ax = n;
+		r.di = (uint16_t)(n * obj::SIZE);
+		if ((int16_t)c.rw(o, obj::Y) < 0x32)
+			c.wb(o, obj::LAYER, 0xFF);
+		if (n == 0x10)
+			break;
+		c.wb(k, 0, (uint8_t)(n + 1));
+	}
+}
+
+// the crosshair as cursor, then the world map
+void openMap(Ctx &c, Regs &r) {
+	r.ax = c.g16(g_crosshairSprite);
+	r.dx = c.g16(g_crosshairSprite + 2);
+	c.s16(g_cursorSprite, r.ax);
+	c.s16(g_cursorSprite + 2, r.dx);
+	c.callRegs(5, 0x0C3C, true, r); // MapScreen
+}
+
+// ShowSayText(line1..line5) with the room loop's frame: the say text
+// (g_sayActive) counts down and is removed
+void showSayText(Ctx &c, uint16_t bp, Regs &r) {
+	r.di = 0xF8AA;
+	c.callRegs(4, 0x0002, true, r,
+	           Args().p(c.ds(g_sayLine1)).p(c.ds(g_sayLine1 + 0x48)).p(c.ds(g_sayLine1 + 0x90)).p(c.ds(g_sayLine1 + 0xD8))
+	               .p(c.ds(g_sayLine1 + 0x120)).w(bp));
+}
+
+// the hero's walk at the room's start (to the entry point, or g_autoWalk*),
+// frame by frame until he stands
+void entryWalk(Ctx &c, Regs &r, bool render) {
+	reloadRegs(c, r, {R_DX, R_BX, R_CX, R_SI});
+	do {
+		c.callRegs(22, 0x33DA, true, r); // AnimateObjects
+		if (render) {
+			c.callFar(22, 0x28BB); // HeroWalkUpdate
+			c.callFar(24, 0x384E); // RenderFrame
+		} else {
+			c.callFar(24, 0x354D); // RestoreObjects
+			c.callFar(22, 0x28BB); // HeroWalkUpdate
+			if (!c.g8(g_heroWalking)) {
+				uint8_t dir = c.g8(g_walkTargetDir);
+				c.s8(g_heroFrame, dir);
+				c.s8(g_arriveFrame, dir);
+				c.s8(g_heroFacing, dir);
+			}
+			c.callFar(24, 0x2832); // SaveUnderObjects
+			c.callFar(24, 0x28B0); // DrawObjects
+			c.callFar(24, 0x2871); // RestoreCursorArea
+		}
+		c.s16(g_frameCounter, (uint16_t)(c.g16(g_frameCounter) + 1));
+		c.callFar(22, 0x339D); // EndFrame
+		reloadRegs(c, r, {R_AX, R_DX, R_BX, R_CX, R_SI, R_DI});
+		waitFrame(c);
+	} while (c.g8(g_heroWalking));
+}
+
+// the left mouse button: walk, or pick the first / second object of a verb
+// ("Benutze X mit Y": g_useState 1 waits for the second object)
+void leftClick(Ctx &c, uint16_t bp, Regs &r) {
+	uint8_t h = c.g8(g_hotspot);
+	bool slot = h >= 2 && h <= 0xD; // an inventory slot
+	if (c.g8(g_useState) != 1) {
+		if (h > LAST_SLOT_HOTSPOT || !h)
+			c.callFar(22, 0x1FCE); // WalkTo
+		h = c.g8(g_hotspot);
+		if (h > LAST_SLOT_HOTSPOT) {
+			c.s8(g_actionPending, 1);
+			c.s16(g_verb, verb::WALK);
+			c.s16(g_object1, h);
+		} else {
+			if (h && !c.g8(g_useState))
+				c.callFar(22, 0x3068); // ClearStatusLine
+			if (!c.g8(g_useState) || !c.g8(g_hotspot)) {
+				c.s8(g_actionPending, 0);
+				c.s16(g_verb, 0);
+				c.s16(g_object1, 0);
+			}
+		}
+		return;
+	}
+	if (h <= LAST_SLOT_HOTSPOT && !slot)
+		return;
+	// the second object
+	c.s16(g_object2, h);
+	if (c.g16(g_verb) >= 0x64 && slot) { // an item with an item
+		c.s16(g_verb, (uint16_t)(c.g16(g_verb) + 0x2710));
+		c.s16(g_object2, c.g8((uint16_t)(c.g8(g_inventoryScroll) + h + g_inventory - 3)));
+	}
+	Ptr tmp = c.ss((uint16_t)(bp - 0x106));
+	c.callFar(25, 0x0DB5, Args().p(tmp).p(c.ds(g_sentence))); // SYS_StrLoad
+	c.callFar(25, 0x0E34, Args().p(tmp).p(c.ds((uint16_t)(h * hsinfo::SIZE + g_hotspotInfo + 0x10)))); // SYS_StrConcat
+	c.callFar(25, 0x0DCF, Args().p(tmp).p(c.ds(g_statusLine)).w(0x46)); // SYS_StrStore
+	reloadRegs(c, r, {R_AX, R_CX});
+	c.callRegs(24, 0x44FD, true, r, Args().p(c.ds(g_statusLine)).w(0x3F)); // DrawStatusLine
+	c.s8(g_useState, 2);
+	c.s8(g_actionPending, 1);
+	c.s8(g_selectedHotspot, c.g8(g_hotspot));
+	c.callFar(22, 0x3BFC, Args().w(0).w(1)); // SetItemCursor
+	c.s8(g_mouseButton, 1);
+	if (c.g8(g_hotspot) > LAST_SLOT_HOTSPOT)
+		c.callFar(22, 0x1FCE); // WalkTo
+}
+
+// a story event a dialogue left behind (flags it set while running)
+void dialogAftermath(Ctx &c, Regs &r) {
+	if (c.g8(g_flags + flag::MAOMI_FAREWELL_DONE)) {
+		c.s8(g_flags + flag::MAOMI_FAREWELL_DONE, 0);
+		startDialog(c, 0x1D, 2, 1, 0, 0, 0, 0);
+		reloadRegs(c, r, {R_AX, R_DX, R_BX, R_CX, R_SI, R_DI});
+	}
+	if (c.g8(g_flags + flag::GUSMAR_APPEARED)) {
+		c.s8(g_flags + flag::GUSMAR_APPEARED, 0);
+		startDialog(c, 0x18, 3, 1, 0, 0, 0, 0);
+		reloadRegs(c, r, {R_AX, R_DX, R_BX, R_CX, R_SI, R_DI});
+	}
+	if (c.g8(g_flags + flag::SEKAMIDOOR_PARTING_TALK_DONE)) {
+		c.s8(g_flags + flag::SEKAMIDOOR_PARTING_TALK_DONE, 0);
+		seqSetup1(c, {0, 0}, resource(9, 1766004), 6, 0, 0, {0, 0}, 0, 0, 0, 0, 0, 0);
+		seqHeroExit(c, {1, 0x162}, 0x55, {0, 0}, 0, 1);
+		reloadRegs(c, r, {R_AX, R_DX, R_BX, R_CX, R_SI, R_DI});
+		c.s8(g_leaveRoom, 1);
+		c.s8(g_room, room::R1F_RUINED_CITY_VIEW);
+	}
+}
+
+// the room's action: object1 alone, or object1 * 100 + object2 (two items:
+// the smaller number first)
+void composeAction(Ctx &c, Regs &r) {
+	uint16_t o1 = c.g16(g_object1), o2 = c.g16(g_object2);
+	if (!o2)
+		r.ax = o1;
+	else if (c.g16(g_verb) >= 0x2710 && o1 >= o2)
+		r.ax = (uint16_t)(o2 * 0x64 + o1);
+	else
+		r.ax = (uint16_t)(o1 * 0x64 + o2);
+	c.s16(g_action, r.ax);
+}
+
+void dispatchAction(Ctx &c, Regs &r) {
+	r.ax = c.g16(g_action);
+	c.s16(g_lastAction, r.ax);
+	c.callRegs(2, 0x34B2, true, r, Args().w(c.g16(g_verb)).w(c.g16(g_action))); // DispatchRoomAction
+	c.s16(g_action, 0);
+	c.s8(g_actionPending, 0);
+	r.ax = 0;
+	c.s16(g_verb, 0);
+}
+
+// procedure RoomLoop(numHotspots: Byte)   (4:1F4A)
+// The room runs: the walk graph from the room's waypoints, the entry walk
+// and say text, then one frame per pass (input, keys F2/F5/F9, mouse
+// buttons, walking, the status line, animation, the composed action to the
+// room script, sequences, dialogues, use animations) until the room is left
+// or the game quits. Its frame (0x106 bytes: [bp-1] a counter, [bp-6/-4]
+// the saved mouse position, [bp-0x106] a string) is shared with the nested
+// procedures it calls (HandleInput, VerbMenu, ShowSayText, ...).
+void RoomLoop(Ctx &c) {
+	Regs r = c.entryRegs();
+	uint16_t bp = c.frame(0x106).off;
+	Ptr k = c.ss((uint16_t)(bp - 1)), last = c.ss((uint16_t)(bp - 7));
+	// the waypoints 1..n-2 also as graph nodes 3..n (after start and end)
+	c.wb(last, 0, (uint8_t)(c.g8(g_numWaypoints) - 2));
+	if (1 <= c.rb(last)) {
+		c.wb(k, 0, 1);
+		for (;;) {
+			uint8_t n = c.rb(k);
+			c.s16((uint16_t)(((n + 2) << 2) + g_roomWaypoints + 0x4C), c.g16((uint16_t)((n << 2) + g_roomWaypoints - 4)));
+			c.s16((uint16_t)(((n + 2) << 2) + g_roomWaypoints + 0x4E), c.g16((uint16_t)((n << 2) + g_roomWaypoints - 2)));
+			if (n == c.rb(last))
+				break;
+			c.wb(k, 0, (uint8_t)(n + 1));
+		}
+	}
+	c.s16(g_pathStartX, 1);
+	c.s16(g_pathEndX, 1);
+	c.s16(g_pathStartY, 0);
+	c.s16(g_pathEndY, 0);
+	c.s8(g_numHotspots, c.argB(6));
+	c.callFar(22, 0x1BC6); // BuildWaypointGraph
+	c.callFar(22, 0x1CBB); // LinkStartEnd
+	c.s8(g_cursorVisible, 1);
+	c.s8(g_unusedFC07, 0);
+	c.callFar(22, 0x0508); // HotspotsEnable
+	reloadRegs(c, r, {R_DX, R_BX, R_CX, R_SI, R_DI});
+	for (uint16_t g : {g_heroWalking, g_hotspotNameShown, g_statusTimerOn, g_freePending})
+		c.s8(g, 0);
+	for (uint16_t g : {g_frameCounter, g_object2, g_object1, g_verb, g_action})
+		c.s16(g, 0);
+	r.ax = 0;
+	c.s16(g_lastAction, 0);
+	for (uint16_t g : {g_hotspot, g_prevHotspot, g_selectedHotspot, g_statusPending, g_leftPressed, g_rightPressed,
+	                   g_useState, g_actionPending, g_sayTextShown})
+		c.s8(g, 0);
+	if (c.g8(g_room) != room::R05_CAVE_OVERVIEW)
+		c.s8(g_sayActive, 0);
+	c.s8(g_justLoaded, 0);
+
+	if (c.g8(g_entryWalkPending)) { // walk in from the entry point
+		c.callFar(5, 0x2DB6); // CursorHide
+		c.callFar(5, 0x2CD6); // CursorBankOffset
+		r.dx = c.g8(g_cursorHotX);
+		c.s16(g_mouseX, (uint16_t)(c.g16(g_walkTargetX) - r.dx));
+		r.dx = c.g8(g_cursorHotX); // (the original takes the X hot spot for Y too)
+		c.s16(g_mouseY, (uint16_t)(c.g16(g_walkTargetY) - r.dx));
+		c.s8(g_hotspot, 0);
+		c.s8(g_mouseButton, 1);
+		c.callFar(22, 0x1FCE); // WalkTo
+		entryWalk(c, r, false);
+		c.s8(g_entryWalkPending, 0);
+		c.callRegs(5, 0x2D83, true, r); // CursorShow
+	}
+	if (c.g8(g_entrySayPending)) {
+		c.s8(g_entrySayPending, 0);
+		c.s8(g_sayActive, 1);
+		showSayText(c, bp, r);
+	}
+	if (c.g8(g_autoWalkPending)) { // a scripted walk, the mouse position kept
+		c.s8(g_cursorVisible, 0);
+		c.s8(g_mouseButton, 1);
+		Ptr mx = c.ss((uint16_t)(bp - 6)), my = c.ss((uint16_t)(bp - 4));
+		c.ww(mx, 0, c.g16(g_mouseX));
+		c.ww(my, 0, c.g16(g_mouseY));
+		c.s16(g_mouseX, c.g16(g_autoWalkX));
+		c.s16(g_mouseY, c.g16(g_autoWalkY));
+		c.s8(g_hotspot, 0);
+		c.callFar(22, 0x1FCE); // WalkTo
+		c.s16(g_mouseX, c.rw(mx));
+		c.s16(g_mouseY, c.rw(my));
+		c.s8(g_mouseButton, 0);
+		c.callFar(22, 0x7546, Args().w(0).w(1)); // ScrollInventory
+		entryWalk(c, r, true);
+		c.s8(g_autoWalkPending, 0);
+	}
+	if (c.g8(g_sequenceActive))
+		c.callRegs(22, 0x8174, true, r); // RunSequence
+
+	for (;;) {
+		r.ax = (uint16_t)c.callFar(22, 0x0423, Args().w(c.g8(g_numHotspots) + 0x11)); // HotspotAtCursor
+		c.s8(g_hotspot, (uint8_t)r.ax);
+		if (c.g8(g_room) == room::R05_CAVE_OVERVIEW && c.g8(g_hotspot) != c.g8(g_prevHotspot))
+			c.callFar(22, 0x7769); // OverviewCursor
+		c.callFar(22, 0x932A, Args().p(c.ds(g_hotspot))); // UpdateStatusLine
+		reloadRegs(c, r, {R_AX, R_DX, R_BX, R_CX, R_SI, R_DI});
+		c.callRegs(4, 0x0C4A, true, r, Args().w(bp)); // HandleInput
+		r.ax = (uint16_t)((r.ax & 0xFF00) | c.g8(g_key));
+		uint8_t key = (uint8_t)r.ax;
+		if (key == 0x3C) { // F2: quick save (not while someone speaks)
+			if (!c.g8(g_sayActive)) {
+				r.di = 0x1F49;
+				Ptr empty = P(c.m.segSel[4], 0x1F49);
+				c.callRegs(22, 0x32CB, true, r,
+				           Args().p(P(c.m.segSel[4], 0x1F32)).p(empty).p(empty).p(empty).p(empty)); // Say "Spielstand gesichert !"
+				r.ax = (uint16_t)((r.ax & 0xFF00) | c.g8(g_hero + obj::LAYER));
+				c.s8(g_savedHeroLayer, (uint8_t)r.ax);
+				c.callRegs(6, 0x0016, true, r); // QuickSave
+			}
+		} else if (key == 0x3F) { // F5: the game menu
+			c.callFar(22, c.g8(g_room) != room::R05_CAVE_OVERVIEW ? 0x39BD : 0x7546,
+			          Args().w(0).w(c.g8(g_room) != room::R05_CAVE_OVERVIEW ? 0 : 1)); // SetCursorShape / ScrollInventory
+			reloadRegs(c, r, {R_DX, R_BX, R_CX, R_SI});
+			hideTopObjects(c, bp, r);
+			c.callRegs(6, 0x3D29, true, r); // GameMenu
+		} else if (key == 0x43 && c.g8(g_flags + flag::HAS_CAVE_MAP)) { // F9: the map
+			c.callFar(22, 0x39BD, Args().w(0).w(0)); // SetCursorShape
+			reloadRegs(c, r, {R_BX, R_CX, R_SI});
+			c.s8(g_itemCursor, 0);
+			hideTopObjects(c, bp, r);
+			openMap(c, r);
+		}
+		if (c.g8(g_seqNoCursor)) { // a sequence ends on the map
+			c.callFar(22, 0x39BD, Args().w(0).w(0)); // SetCursorShape
+			reloadRegs(c, r, {R_BX, R_CX, R_SI, R_DI});
+			c.s8(g_itemCursor, 0);
+			openMap(c, r);
+		}
+		if (c.g8(g_flags + flag::GAME_OVER))
+			c.callRegs(6, 0x3D29, true, r); // GameMenu
+		if (c.g8(g_justLoaded) || c.g8(g_leaveRoom)) {
+			c.cpu.loadSeg(S_ES, r.es);
+			return;
+		}
+		r.ax = (uint16_t)((r.ax & 0xFF00) | c.g8(g_mouseButton));
+		if ((uint8_t)r.ax == 2) { // right button: the verb menu on a room hotspot
+			if (c.g8(g_hotspot) && c.g8(g_hotspot) > LAST_SLOT_HOTSPOT) {
+				r.ax = (uint16_t)((r.ax & 0xFF00) | c.g8(g_hotspot));
+				c.callRegs(4, 0x0447, true, r, Args().w(r.ax).w(bp)); // VerbMenu
+			}
+		} else if ((uint8_t)r.ax == 1) {
+			leftClick(c, bp, r);
+		}
+		if (c.g8(g_hotspot) != c.g8(g_prevHotspot))
+			c.s8(g_prevHotspot, c.g8(g_hotspot));
+		c.callFar(22, 0x28BB); // HeroWalkUpdate
+		reloadRegs(c, r, {R_SI, R_DI});
+		// the hero within 50 lines of the screen top: no name over the bar
+		r.ax = c.g16(g_hero + obj::ORIGIN);
+		r.dx = c.g16(g_hero + obj::ORIGIN + 2);
+		r.cx = 0x280;
+		r.bx = 0;
+		c.callRegs(25, 0x0CDD, true, r); // SYS_LongDivMod: origin div 640
+		int32_t dy = (int32_t)(int16_t)c.g16(g_heroY) - (int32_t)((uint32_t)r.dx << 16 | r.ax);
+		r.cx = r.ax;
+		r.bx = r.dx;
+		r.ax = (uint16_t)dy;
+		r.dx = (uint16_t)((uint32_t)dy >> 16);
+		if (dy <= 0x32 && c.g8(g_barOpen))
+			c.callRegs(22, 0x2CA6, true, r); // HideHotspotName
+		// the status line goes after g_sayFrames frames of standing still
+		if (!c.g8(g_heroWalking) && !c.g8(g_statusTimerOn) && (!c.g8(g_useState) || c.g8(g_useState) == 2)) {
+			c.s8(g_statusTimerOn, 1);
+			c.s16(g_sayTimer, c.g8(g_sayFrames));
+		}
+		if (c.g8(g_statusTimerOn)) {
+			c.s16(g_sayTimer, (uint16_t)(c.g16(g_sayTimer) - 1));
+			if (!c.g16(g_sayTimer)) {
+				c.callFar(22, 0x3068); // ClearStatusLine
+				reloadRegs(c, r, {R_DX, R_BX, R_CX, R_SI});
+			}
+		}
+		c.callRegs(22, 0x33DA, true, r); // AnimateObjects
+		c.callFar(24, 0x384E); // RenderFrame
+		c.s16(g_frameCounter, (uint16_t)(c.g16(g_frameCounter) + 1));
+		c.callFar(22, 0x339D); // EndFrame
+		reloadRegs(c, r, {R_AX, R_DX, R_BX, R_CX, R_SI, R_DI});
+		if (c.g8(g_actionPending))
+			composeAction(c, r);
+		// under water the action goes at once, else when the hero stands
+		if (c.g8(g_room) == room::R37_UNDERWATER_TUNNEL)
+			dispatchAction(c, r);
+		if (!c.g8(g_heroWalking) && c.g16(g_action))
+			dispatchAction(c, r);
+		if (c.g8(g_sequenceActive))
+			c.callRegs(22, 0x8174, true, r); // RunSequence
+		if (c.g8(g_dialogActive)) {
+			if (c.g8(g_dialogId) != 0x18)
+				c.callRegs(19, 0xABBA, true, r); // DialogRun
+			else
+				c.callRegs(19, 0xD62A, true, r); // DialogRun010 (the HW010 dialogue)
+			dialogAftermath(c, r);
+		}
+		if (c.g8(g_sequenceActive))
+			c.callRegs(22, 0x8174, true, r); // RunSequence
+		if (c.g8(g_useAnimPending))
+			c.callRegs(4, 0x1162, true, r, Args().w(bp)); // SceneLampsKey
+		if (c.g8(g_useAnimWithObj))
+			c.callRegs(4, 0x1A2A, true, r, Args().w(bp)); // SceneSpecial2
+		if (c.g8(g_sayActive))
+			showSayText(c, bp, r);
+		if (c.g8(g_musicType) == 4) { // CD: every 15th frame, restart a finished track
+			r.ax = (uint16_t)(c.g16(g_frameCounter) / 0xF);
+			r.cx = 0xF;
+			r.dx = r.ax;
+			if (c.g16(g_frameCounter) % 0xF == 0) {
+				c.callFar(23, 0x2E7F); // CdMusicRestartIfDone
+				reloadRegs(c, r, {R_DX, R_BX, R_CX, R_SI, R_DI});
+			}
+		}
+		waitFrame(c);
+		if (c.g8(g_leaveRoom) || c.g8(g_quit))
+			break;
+	}
+	if (c.g8(g_sayTextShown)) {
+		c.callFar(24, 0x5351); // RemoveSayText
+		reloadRegs(c, r, {R_DX, R_BX, R_CX, R_SI, R_DI});
+	}
+	if (c.g8(g_exitWalkPending))
+		c.callRegs(4, 0x1E85, true, r, Args().w(bp)); // RoomExitWalk
+	c.s8(g_prevRoom, c.g8(g_lastEnteredRoom));
+	c.cpu.loadSeg(S_ES, r.es);
+}
+
 Register reg({
+	{"RoomLoop", 4, 0x1F4A, 2, FAR | NO_VERIFY | BOUNDARY, RoomLoop},
 	{"SeqAfterHide", 22, 0x02CA, 2, FAR, SeqAfterHide},
 	{"LoadMainHeroSprites", 22, 0x9B80, 2, FAR, LoadMainHeroSprites},
 	{"VerbMenu", 4, 0x0447, 4, FAR, VerbMenu},
