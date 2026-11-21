@@ -238,6 +238,7 @@ public:
 	bool deterministic = false;
 	static constexpr uint64_t INSTR_PER_US = 100;
 	uint64_t idleUs = 0;
+	uint64_t pausedUs = 0; // real time the game stood still (settings menu)
 	uint64_t cdFrameAccum = 0;
 	// the guest is waiting: sleep (real time) or skip time (deterministic)
 	void waitIdle(uint32_t us);

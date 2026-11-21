@@ -15,6 +15,8 @@ struct SDL_Renderer;
 struct SDL_Texture;
 
 class Machine;
+class SettingsMenu;
+struct Settings;
 class CdAudio;
 class Midi;
 
@@ -42,6 +44,9 @@ public:
 	void warpMouse(int x, int y);
 	void showError(const std::string &title, const std::string &msg);
 	void attachAudio(CdAudio *cd, Midi *midi);
+	// the settings menu on F10; `save` keeps a change
+	void enableSettingsMenu(std::unique_ptr<SettingsMenu> menu, std::function<void(const Settings &)> save);
+	~Host();
 
 	// Sound Blaster PCM (unsigned 8-bit mono)
 	void playPcm(const uint8_t *data, int len, uint32_t rate);
@@ -113,4 +118,13 @@ private:
 	static void audioCallback(void *user, uint8_t *stream, int len);
 	void mix(int16_t *out, int frames);
 	void toggleFullscreen();
+	void configureVideo();
+
+	// settings menu (F10)
+	std::unique_ptr<SettingsMenu> settingsMenu_;
+	std::function<void(const Settings &)> saveSettings_;
+	bool audioPaused_ = false;
+	void runSettingsMenu(Machine &m);
+	void applySettings(const Settings &s);
+	void pauseAudio(bool p);
 };

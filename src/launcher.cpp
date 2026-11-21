@@ -60,7 +60,7 @@ void Settings::save(const std::string &path) const {
 // ---------------------------------------------------------------------------
 // the game's pictures and font
 
-namespace {
+namespace launcher {
 
 constexpr int W = 640, H = 480;
 
@@ -227,7 +227,7 @@ std::string cp437(const std::string &s) {
 // ---------------------------------------------------------------------------
 // the menu
 
-enum Item { START, GAME, DISPLAY, SIZE, FILTER, SPRITES, MUSIC, MENU, QUIT, ITEMS };
+enum Item { START, GAME, DISPLAY, SIZE, FILTER, SPRITES, MUSIC, MENU, QUIT, RESUME, EXIT };
 
 const char *const FILTERS[] = {"nearest", "linear", "xbr", "crt", "xbr+crt"};
 const char *const FILTER_NAMES[] = {"scharf", "weich", "xbr", "CRT", "xbr + CRT"};
@@ -238,18 +238,149 @@ const char *const SPRITE_NAMES[] = {"wie im Original", "fein", "fein und weich"}
 const char *const SPRITE_HINTS[] = {"Figuren wie im Original", "Kleine Figuren in voller Auflösung",
                                     "Dazu weiche Kanten (passt zu xbr)"};
 
-constexpr int PANEL_X0 = 40, PANEL_Y0 = 222, PANEL_X1 = 600, PANEL_Y1 = 478;
-constexpr int ROW_Y = 238, ROW_H = 22, LABEL_X = 84, VALUE_X = 300;
-constexpr int ROW_X0 = 62, ROW_X1 = 578;
+constexpr int ROW_H = 22, LABEL_X = 84, VALUE_X = 300;
+constexpr int PANEL_X0 = 40, PANEL_X1 = 600, ROW_X0 = 62, ROW_X1 = 578;
 
+
+
+// The rows of the start menu or of the in-game settings (F10) in the stone
+// frame; the start menu has the title picture above it, the in-game
+// settings lie over the dimmed game picture.
 class Menu {
 public:
-	Menu(Settings &s, LauncherGame &g) : s_(s), g_(g), px_((size_t)W * H) {}
+	enum Action { NONE, REDRAW, CHANGED, START_GAME, QUIT_GAME };
+
+	Menu(Settings &s, LauncherGame &g, bool inGame) : s_(s), g_(g), inGame_(inGame), px_((size_t)W * H) {
+		items_ = inGame ? std::vector<int>{RESUME, DISPLAY, SIZE, FILTER, SPRITES, MUSIC, MENU, EXIT}
+		                : std::vector<int>{START, GAME, DISPLAY, SIZE, FILTER, SPRITES, MUSIC, MENU, QUIT};
+		int h = (int)items_.size() * ROW_H + 58;
+		panelY0_ = inGame ? (H - h) / 2 : 222;
+		panelY1_ = panelY0_ + h;
+		rowY_ = panelY0_ + 16;
+	}
 
 	Art art;
-	int sel = START;
+	size_t sel = 0;
 	std::string error;
 	uint32_t errorUntil = 0;
+	bool musicStarted = true; // in the game: CD music was set up at the start
+
+	// keyboard, mouse and wheel; the caller handles quitting, dropped files
+	// and window events
+	Action handle(const SDL_Event &e) {
+		size_t before = sel;
+		Settings old = s_;
+		Action a = NONE;
+		switch (e.type) {
+		case SDL_KEYDOWN: {
+			SDL_Keycode k = e.key.keysym.sym;
+			bool alt = (e.key.keysym.mod & KMOD_ALT) != 0;
+			if (k == SDLK_ESCAPE || (inGame_ && k == SDLK_F10))
+				a = inGame_ ? START_GAME : QUIT_GAME; // in the game: back to it
+			else if ((k == SDLK_RETURN || k == SDLK_KP_ENTER) && alt)
+				change(DISPLAY, 1);
+			else if (k == SDLK_UP)
+				sel = (sel + items_.size() - 1) % items_.size();
+			else if (k == SDLK_DOWN || k == SDLK_TAB)
+				sel = (sel + 1) % items_.size();
+			else if (k == SDLK_LEFT)
+				change(items_[sel], -1);
+			else if (k == SDLK_RIGHT)
+				change(items_[sel], 1);
+			else if (k == SDLK_RETURN || k == SDLK_KP_ENTER || k == SDLK_SPACE)
+				a = activate();
+			break;
+		}
+		case SDL_MOUSEMOTION: {
+			int r = rowAt(e.motion.x, e.motion.y);
+			if (r >= 0)
+				sel = (size_t)r;
+			break;
+		}
+		case SDL_MOUSEBUTTONDOWN: {
+			int r = rowAt(e.button.x, e.button.y);
+			if (r < 0)
+				break;
+			sel = (size_t)r;
+			if (e.button.button == SDL_BUTTON_LEFT)
+				a = activate();
+			else if (e.button.button == SDL_BUTTON_RIGHT)
+				change(items_[sel], -1);
+			break;
+		}
+		case SDL_MOUSEWHEEL:
+			if (e.wheel.y)
+				change(items_[sel], e.wheel.y > 0 ? 1 : -1);
+			break;
+		}
+		if (a != NONE)
+			return a;
+		if (s_.scale != old.scale || s_.fullscreen != old.fullscreen || s_.filter != old.filter ||
+		    s_.sprites != old.sprites || s_.music != old.music || s_.launcher != old.launcher)
+			return CHANGED;
+		return sel != before ? REDRAW : NONE;
+	}
+
+	const std::vector<uint32_t> &render() {
+		if (inGame_) {
+			std::fill(px_.begin(), px_.end(), 0xA0000000u); // the game, dimmed
+		} else {
+			std::fill(px_.begin(), px_.end(), 0xFF000000u);
+			if (!art.title.empty())
+				std::copy(art.title.begin(), art.title.end(), px_.begin());
+		}
+		panel(PANEL_X0, panelY0_, PANEL_X1, panelY1_);
+		for (size_t k = 0; k < items_.size(); k++) {
+			int it = items_[k];
+			int y = rowY_ + (int)k * ROW_H;
+			bool on = k == sel;
+			if (on)
+				fill(ROW_X0, y - 3, ROW_X1, y - 3 + ROW_H, art.ui[25]);
+			uint8_t lc = on ? 16 : 17; // yellow / orange as the game's buttons
+			if (it == START || it == QUIT || it == RESUME || it == EXIT) {
+				std::string t = cp437(label(it));
+				text(W / 2 - width(t) / 2, y, t, lc);
+				continue;
+			}
+			text(LABEL_X, y, cp437(label(it)), lc);
+			std::string v = cp437(value(it));
+			int x = VALUE_X;
+			if (it == GAME) // keep the end of a long name
+				while (v.size() > 4 && width(v) > ROW_X1 - 24 - VALUE_X)
+					v = "..." + v.substr(4);
+			if (on && it != GAME) {
+				text(x - 16, y, "<", 16);
+				x = text(x, y, v, 63);
+				text(x + 6, y, ">", 16);
+			} else {
+				text(x, y, v, it == GAME ? 29 : 63);
+			}
+		}
+		bool showError = !error.empty() && !SDL_TICKS_PASSED(SDL_GetTicks(), errorUntil);
+		std::string h = cp437(showError ? error : hint(items_[sel]));
+		while (h.size() > 4 && width(h) > ROW_X1 - ROW_X0 - 8)
+			h = "..." + h.substr(4);
+		text(W / 2 - width(h) / 2, rowY_ + (int)items_.size() * ROW_H + 2, h, showError ? 19 : 29);
+		return px_;
+	}
+
+private:
+	Settings &s_;
+	LauncherGame &g_;
+	bool inGame_;
+	std::vector<int> items_;
+	int panelY0_, panelY1_, rowY_;
+	std::vector<uint32_t> px_;
+
+	Action activate() {
+		switch (items_[sel]) {
+		case START:
+		case RESUME: return START_GAME;
+		case QUIT:
+		case EXIT: return QUIT_GAME;
+		default: change(items_[sel], 1); return NONE;
+		}
+	}
 
 	int filterIndex() const {
 		for (int k = 0; k < 5; k++)
@@ -258,27 +389,26 @@ public:
 		return 0;
 	}
 
-	// change item `it` by `d` (+1 / -1); false if it has no values
-	bool change(int it, int d) {
+	// change item `it` by `d` (+1 / -1)
+	void change(int it, int d) {
 		auto cycle = [d](int v, int n) { return ((v + d) % n + n) % n; };
 		switch (it) {
-		case DISPLAY: s_.fullscreen = !s_.fullscreen; return true;
-		case SIZE: s_.scale = cycle(s_.scale - 1, 4) + 1; return true;
-		case FILTER: s_.filter = FILTERS[cycle(filterIndex(), 5)]; return true;
-		case SPRITES: s_.sprites = cycle(s_.sprites, 3); return true;
+		case DISPLAY: s_.fullscreen = !s_.fullscreen; break;
+		case SIZE: s_.scale = cycle(s_.scale - 1, 4) + 1; break;
+		case FILTER: s_.filter = FILTERS[cycle(filterIndex(), 5)]; break;
+		case SPRITES: s_.sprites = cycle(s_.sprites, 3); break;
 		case MUSIC:
-			if (!g_.cdAudio)
-				return false;
-			s_.music = !s_.music;
-			return true;
-		case MENU: s_.launcher = !s_.launcher; return true;
-		default: return false;
+			if (g_.cdAudio)
+				s_.music = !s_.music;
+			break;
+		case MENU: s_.launcher = !s_.launcher; break;
+		default: break;
 		}
 	}
 
-	std::string label(int it) const {
-		static const char *const L[] = {"Spiel starten", "Spiel", "Anzeige", "Fenstergröße", "Bildfilter",
-		                                "Figuren", "Musik", "Startmenü", "Beenden"};
+	static std::string label(int it) {
+		static const char *const L[] = {"Spiel starten", "Spiel",   "Anzeige",   "Fenstergröße",  "Bildfilter", "Figuren",
+		                                "Musik",         "Startmenü", "Beenden", "Weiterspielen", "Spiel beenden"};
 		return L[it];
 	}
 
@@ -297,7 +427,7 @@ public:
 
 	std::string hint(int it) const {
 		switch (it) {
-		case START: return "Enter: Spiel starten   Esc: beenden";
+		case START: return "Im Spiel: F10 für diese Einstellungen";
 		case GAME: return "Anderes Spiel: CD-Image hier hineinziehen";
 		case DISPLAY: return "Alt+Enter wechselt auch im Spiel";
 		case SIZE: return "Fenster und Bildfilter in dieser Größe";
@@ -305,62 +435,25 @@ public:
 		case SPRITES:
 			return s_.sprites && s_.scale < 2 ? "Braucht Fenstergröße 2-fach oder mehr" : SPRITE_HINTS[s_.sprites];
 		case MUSIC:
-			return !g_.cdAudio ? "Das Spiel hat keine CD-Audiospuren" : s_.music ? "Musik von den CD-Audiospuren" : "Ohne Musik";
-		case MENU: return s_.launcher ? "Dieses Menü vor jedem Start" : "Wieder zeigen: hwsaga --launcher";
+			if (!g_.cdAudio)
+				return "Das Spiel hat keine CD-Audiospuren";
+			if (inGame_ && s_.music && !musicStarted)
+				return "Musik ab dem nächsten Start";
+			return s_.music ? "Musik von den CD-Audiospuren" : "Ohne Musik";
+		case MENU: return s_.launcher ? "Startmenü vor jedem Start" : "Wieder zeigen: hwsaga --launcher";
+		case RESUME: return "Esc oder F10: weiterspielen";
+		case EXIT: return "Das Spiel ohne Speichern beenden";
 		default: return "Esc: beenden";
 		}
 	}
 
 	// the row under logical position (x, y), or -1
 	int rowAt(int x, int y) const {
-		if (x < ROW_X0 || x >= ROW_X1 || y < ROW_Y - 3)
+		if (x < ROW_X0 || x >= ROW_X1 || y < rowY_ - 3)
 			return -1;
-		int k = (y - (ROW_Y - 3)) / ROW_H;
-		return k < ITEMS ? k : -1;
+		int k = (y - (rowY_ - 3)) / ROW_H;
+		return k < (int)items_.size() ? k : -1;
 	}
-
-	const std::vector<uint32_t> &render() {
-		std::fill(px_.begin(), px_.end(), 0xFF000000u);
-		if (!art.title.empty())
-			std::copy(art.title.begin(), art.title.end(), px_.begin());
-		panel(PANEL_X0, PANEL_Y0, PANEL_X1, PANEL_Y1);
-		for (int k = 0; k < ITEMS; k++) {
-			int y = ROW_Y + k * ROW_H;
-			bool on = k == sel;
-			if (on)
-				fill(ROW_X0, y - 3, ROW_X1, y - 3 + ROW_H, art.ui[25]);
-			uint8_t lc = on ? 16 : 17; // yellow / orange as the game's buttons
-			if (k == START || k == QUIT) {
-				std::string t = cp437(label(k));
-				text(W / 2 - width(t) / 2, y, t, lc);
-				continue;
-			}
-			text(LABEL_X, y, cp437(label(k)), lc);
-			std::string v = cp437(value(k));
-			int x = VALUE_X;
-			if (k == GAME) // keep the end of a long name
-				while (v.size() > 4 && width(v) > ROW_X1 - 24 - VALUE_X)
-					v = "..." + v.substr(4);
-			if (on && k != GAME) {
-				text(x - 16, y, "<", 16);
-				x = text(x, y, v, 63);
-				text(x + 6, y, ">", 16);
-			} else {
-				text(x, y, v, k == GAME ? 29 : 63);
-			}
-		}
-		bool showError = !error.empty() && SDL_TICKS_PASSED(errorUntil, SDL_GetTicks()) == 0;
-		std::string h = cp437(showError ? error : hint(sel));
-		while (h.size() > 4 && width(h) > ROW_X1 - ROW_X0 - 8)
-			h = "..." + h.substr(4);
-		text(W / 2 - width(h) / 2, ROW_Y + ITEMS * ROW_H + 2, h, showError ? 19 : 29);
-		return px_;
-	}
-
-private:
-	Settings &s_;
-	LauncherGame &g_;
-	std::vector<uint32_t> px_;
 
 	void fill(int x0, int y0, int x1, int y1, uint32_t c) {
 		for (int y = std::max(0, y0); y < std::min(H, y1); y++)
@@ -432,19 +525,20 @@ private:
 	}
 };
 
+int fitScale(int scale) {
+	SDL_Rect r;
+	if (SDL_GetDisplayUsableBounds(0, &r) == 0)
+		while (scale > 1 && (640 * scale > r.w || 480 * scale > r.h))
+			scale--;
+	return scale;
+}
+
+
+
 struct Window {
 	SDL_Window *win = nullptr;
 	SDL_Renderer *ren = nullptr;
 	SDL_Texture *tex = nullptr;
-
-	// the largest window of at most `scale` x 640 x 480 that fits the screen
-	static int fitScale(int scale) {
-		SDL_Rect r;
-		if (SDL_GetDisplayUsableBounds(0, &r) == 0)
-			while (scale > 1 && (640 * scale > r.w || 480 * scale > r.h))
-				scale--;
-		return scale;
-	}
 
 	bool open(const Settings &s) {
 		SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "nearest");
@@ -462,20 +556,6 @@ struct Window {
 		SDL_RenderSetLogicalSize(ren, W, H);
 		tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, W, H);
 		return tex != nullptr;
-	}
-
-	void apply(const Settings &s) {
-		bool fs = (SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN_DESKTOP) == SDL_WINDOW_FULLSCREEN_DESKTOP;
-		if (fs != s.fullscreen)
-			SDL_SetWindowFullscreen(win, s.fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
-		if (!s.fullscreen) {
-			int n = fitScale(s.scale), w, h;
-			SDL_GetWindowSize(win, &w, &h);
-			if (w != 640 * n || h != 480 * n) {
-				SDL_SetWindowSize(win, 640 * n, 480 * n);
-				SDL_SetWindowPosition(win, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
-			}
-		}
 	}
 
 	void show(const std::vector<uint32_t> &px) {
@@ -496,7 +576,31 @@ struct Window {
 	}
 };
 
-} // namespace
+void saveBmp(const std::vector<uint32_t> &px, const char *path) {
+	if (SDL_Surface *sf =
+	        SDL_CreateRGBSurfaceWithFormatFrom((void *)px.data(), W, H, 32, W * 4, SDL_PIXELFORMAT_ARGB8888)) {
+		SDL_SaveBMP(sf, path);
+		SDL_FreeSurface(sf);
+	}
+}
+
+} // namespace launcher
+
+using namespace launcher;
+
+static void applyWindowSettings(SDL_Window *win, const Settings &s) {
+	bool fs = (SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN_DESKTOP) == SDL_WINDOW_FULLSCREEN_DESKTOP;
+	if (fs != s.fullscreen)
+		SDL_SetWindowFullscreen(win, s.fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+	if (!s.fullscreen) {
+		int n = fitScale(s.scale), w, h;
+		SDL_GetWindowSize(win, &w, &h);
+		if (w != 640 * n || h != 480 * n) {
+			SDL_SetWindowSize(win, 640 * n, 480 * n);
+			SDL_SetWindowPosition(win, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+		}
+	}
+}
 
 bool runLauncher(Settings &s, LauncherGame &game,
                  const std::function<bool(const std::string &path, LauncherGame &game)> &select) {
@@ -511,22 +615,16 @@ bool runLauncher(Settings &s, LauncherGame &game,
 			fprintf(stderr, "launcher: %s\n", SDL_GetError());
 		} else {
 			SDL_EventState(SDL_DROPFILE, SDL_ENABLE);
-			Menu menu(s, game);
+			Menu menu(s, game, false);
 			if (!game.dataDir.empty())
 				menu.art = loadArt(game.dataDir);
 			bool asked = false, redraw = true, done = false;
 			// tests: save the menu as a picture and leave
 			if (const char *shot = getenv("HWSAGA_LAUNCHER_SHOT")) {
 				if (const char *sel = getenv("HWSAGA_LAUNCHER_SEL"))
-					menu.sel = std::clamp(atoi(sel), 0, ITEMS - 1);
-				if (menu.art.ok) {
-					const std::vector<uint32_t> &px = menu.render();
-					if (SDL_Surface *sf = SDL_CreateRGBSurfaceWithFormatFrom((void *)px.data(), W, H, 32, W * 4,
-					                                                         SDL_PIXELFORMAT_ARGB8888)) {
-						SDL_SaveBMP(sf, shot);
-						SDL_FreeSurface(sf);
-					}
-				}
+					menu.sel = (size_t)std::clamp(atoi(sel), 0, 8);
+				if (menu.art.ok)
+					saveBmp(menu.render(), shot);
 				done = true;
 			}
 			std::vector<uint32_t> black((size_t)W * H, 0xFF000000u);
@@ -552,13 +650,9 @@ bool runLauncher(Settings &s, LauncherGame &game,
 					}
 				} else {
 					do {
-						int before = menu.sel;
-						Settings old = s;
-						switch (e.type) {
-						case SDL_QUIT:
+						if (e.type == SDL_QUIT) {
 							done = true;
-							break;
-						case SDL_DROPFILE: {
+						} else if (e.type == SDL_DROPFILE) {
 							std::string p = e.drop.file;
 							SDL_free(e.drop.file);
 							LauncherGame g;
@@ -579,72 +673,20 @@ bool runLauncher(Settings &s, LauncherGame &game,
 									                         w.win);
 							}
 							redraw = true;
-							break;
-						}
-						case SDL_KEYDOWN: {
-							if (!menu.art.ok)
-								break;
-							SDL_Keycode k = e.key.keysym.sym;
-							bool alt = (e.key.keysym.mod & KMOD_ALT) != 0;
-							if (k == SDLK_ESCAPE) {
-								done = true;
-							} else if ((k == SDLK_RETURN || k == SDLK_KP_ENTER) && alt) {
-								menu.change(DISPLAY, 1);
-							} else if (k == SDLK_UP) {
-								menu.sel = (menu.sel + ITEMS - 1) % ITEMS;
-							} else if (k == SDLK_DOWN || k == SDLK_TAB) {
-								menu.sel = (menu.sel + 1) % ITEMS;
-							} else if (k == SDLK_LEFT) {
-								menu.change(menu.sel, -1);
-							} else if (k == SDLK_RIGHT) {
-								menu.change(menu.sel, 1);
-							} else if (k == SDLK_RETURN || k == SDLK_KP_ENTER || k == SDLK_SPACE) {
-								if (menu.sel == START)
-									done = result = true;
-								else if (menu.sel == QUIT)
-									done = true;
-								else
-									menu.change(menu.sel, 1);
-							}
-							break;
-						}
-						case SDL_MOUSEMOTION: {
-							int r = menu.art.ok ? menu.rowAt(e.motion.x, e.motion.y) : -1;
-							if (r >= 0)
-								menu.sel = r;
-							break;
-						}
-						case SDL_MOUSEBUTTONDOWN: {
-							int r = menu.art.ok ? menu.rowAt(e.button.x, e.button.y) : -1;
-							if (r < 0)
-								break;
-							menu.sel = r;
-							if (e.button.button == SDL_BUTTON_LEFT) {
-								if (r == START)
-									done = result = true;
-								else if (r == QUIT)
-									done = true;
-								else
-									menu.change(r, 1);
-							} else if (e.button.button == SDL_BUTTON_RIGHT) {
-								menu.change(r, -1);
-							}
-							break;
-						}
-						case SDL_MOUSEWHEEL:
-							if (menu.art.ok && e.wheel.y)
-								menu.change(menu.sel, e.wheel.y > 0 ? 1 : -1);
-							break;
-						case SDL_WINDOWEVENT:
+						} else if (e.type == SDL_WINDOWEVENT) {
 							redraw = true;
-							break;
+						} else if (menu.art.ok) {
+							switch (menu.handle(e)) {
+							case Menu::START_GAME: done = result = true; break;
+							case Menu::QUIT_GAME: done = true; break;
+							case Menu::CHANGED:
+								applyWindowSettings(w.win, s);
+								redraw = true;
+								break;
+							case Menu::REDRAW: redraw = true; break;
+							case Menu::NONE: break;
+							}
 						}
-						if (menu.sel != before || s.scale != old.scale || s.fullscreen != old.fullscreen ||
-						    s.filter != old.filter || s.sprites != old.sprites || s.music != old.music ||
-						    s.launcher != old.launcher)
-							redraw = true;
-						if (s.scale != old.scale || s.fullscreen != old.fullscreen)
-							w.apply(s);
 					} while (!done && SDL_PollEvent(&e));
 				}
 				if (redraw && !done) {
@@ -657,3 +699,37 @@ bool runLauncher(Settings &s, LauncherGame &game,
 	SDL_QuitSubSystem(SDL_INIT_VIDEO);
 	return result;
 }
+
+// ---------------------------------------------------------------------------
+// in the game
+
+SettingsMenu::SettingsMenu(const Settings &s, const std::string &dataDir, bool cdAudio, bool musicStarted)
+    : settings(s), dataDir_(dataDir) {
+	game_.dataDir = dataDir;
+	game_.cdAudio = cdAudio;
+	musicStarted_ = musicStarted;
+}
+
+SettingsMenu::~SettingsMenu() = default;
+
+bool SettingsMenu::open() {
+	if (!menu_) {
+		menu_ = std::make_unique<Menu>(settings, game_, true);
+		menu_->art = loadArt(dataDir_);
+		menu_->musicStarted = musicStarted_;
+	}
+	menu_->sel = 0;
+	return menu_->art.ok;
+}
+
+SettingsMenu::Action SettingsMenu::handle(const SDL_Event &e) {
+	switch (menu_->handle(e)) {
+	case Menu::START_GAME: return CLOSE;
+	case Menu::QUIT_GAME: return QUIT;
+	case Menu::CHANGED: return CHANGED;
+	case Menu::REDRAW: return REDRAW;
+	default: return NONE;
+	}
+}
+
+const std::vector<uint32_t> &SettingsMenu::render() { return menu_->render(); }

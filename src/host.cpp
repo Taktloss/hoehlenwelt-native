@@ -11,6 +11,7 @@
 #include <sstream>
 
 #include "cdaudio.h"
+#include "launcher.h"
 #include "machine.h"
 #include "midi.h"
 
@@ -24,11 +25,6 @@ bool Host::init(const HostOptions &opt, CdAudio *cd, Midi *midi) {
 		fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
 		return false;
 	}
-	FilterSpec fs = opt.filter;
-	if (opt.smooth)
-		fs.linear = true;
-	// a CPU-filtered image is already near window size: smooth the rest
-	SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, fs.linear || fs.cpu() ? "linear" : "nearest");
 	Uint32 flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI;
 	window_ = SDL_CreateWindow("Die Höhlenwelt-Saga", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
 	                           640 * opt.scale, 480 * opt.scale, flags);
@@ -45,29 +41,7 @@ bool Host::init(const HostOptions &opt, CdAudio *cd, Midi *midi) {
 	}
 	SDL_RenderSetLogicalSize(renderer_, 640, 480);
 	pixels_.assign(640 * 480, 0xFF000000);
-	// scaled sprites at the output resolution need the CPU path (nearest
-	// unless a filter is chosen)
-	hires_ = opt.hiresSprites && opt.scale >= 2;
-	hires::enabled = hires_;
-	hires::soft = opt.hiresSoft;
-	if (fs.cpu() || hires_) {
-		// filter factor follows --scale (2..6), limited by the texture size
-		int factor = std::clamp(opt.scale, 2, 6);
-		SDL_RendererInfo ri;
-		if (SDL_GetRendererInfo(renderer_, &ri) == 0 && ri.max_texture_width > 0 && ri.max_texture_height > 0)
-			while (factor > 2 && (640 * factor > ri.max_texture_width || 480 * factor > ri.max_texture_height))
-				factor--;
-		const char *ft = getenv("HWSAGA_FILTER_THREADS"); // measurements
-		filter_ = std::make_unique<ImageFilter>(ft ? atoi(ft) : 0);
-		filter_->configure(fs, factor, 640, 480);
-		filtered_.assign((size_t)filter_->outWidth() * filter_->outHeight(), 0xFF000000u);
-		texture_ = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING,
-		                             filter_->outWidth(), filter_->outHeight());
-		filterStats_ = getenv("HWSAGA_FILTER_STATS") != nullptr;
-		shotFiltered_ = getenv("HWSAGA_SHOT_FILTERED") != nullptr;
-	} else {
-		texture_ = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, 640, 480);
-	}
+	configureVideo();
 	SDL_ShowCursor(SDL_DISABLE);
 	if (opt.fullscreen)
 		toggleFullscreen();
@@ -85,6 +59,46 @@ bool Host::init(const HostOptions &opt, CdAudio *cd, Midi *midi) {
 	else
 		fprintf(stderr, "no audio: %s\n", SDL_GetError());
 	return true;
+}
+
+// the texture, filter and scaled sprites for opt_ (again after a change in
+// the settings menu)
+void Host::configureVideo() {
+	FilterSpec fs = opt_.filter;
+	if (opt_.smooth)
+		fs.linear = true;
+	// a CPU-filtered image is already near window size: smooth the rest
+	SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, fs.linear || fs.cpu() ? "linear" : "nearest");
+	if (texture_)
+		SDL_DestroyTexture(texture_);
+	texture_ = nullptr;
+	filter_.reset();
+	filterValid_ = false;
+	// scaled sprites at the output resolution need the CPU path (nearest
+	// unless a filter is chosen)
+	hires_ = opt_.hiresSprites && opt_.scale >= 2;
+	if (!hires_)
+		hires::clear();
+	hires::enabled = hires_;
+	hires::soft = opt_.hiresSoft;
+	if (fs.cpu() || hires_) {
+		// filter factor follows --scale (2..6), limited by the texture size
+		int factor = std::clamp(opt_.scale, 2, 6);
+		SDL_RendererInfo ri;
+		if (SDL_GetRendererInfo(renderer_, &ri) == 0 && ri.max_texture_width > 0 && ri.max_texture_height > 0)
+			while (factor > 2 && (640 * factor > ri.max_texture_width || 480 * factor > ri.max_texture_height))
+				factor--;
+		const char *ft = getenv("HWSAGA_FILTER_THREADS"); // measurements
+		filter_ = std::make_unique<ImageFilter>(ft ? atoi(ft) : 0);
+		filter_->configure(fs, factor, 640, 480);
+		filtered_.assign((size_t)filter_->outWidth() * filter_->outHeight(), 0xFF000000u);
+		texture_ = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING,
+		                             filter_->outWidth(), filter_->outHeight());
+		filterStats_ = getenv("HWSAGA_FILTER_STATS") != nullptr;
+		shotFiltered_ = getenv("HWSAGA_SHOT_FILTERED") != nullptr;
+	} else {
+		texture_ = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, 640, 480);
+	}
 }
 
 void Host::shutdown() {
@@ -118,6 +132,136 @@ void Host::attachAudio(CdAudio *cd, Midi *midi) {
 void Host::toggleFullscreen() {
 	fullscreen_ = !fullscreen_;
 	SDL_SetWindowFullscreen(window_, fullscreen_ ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+	if (settingsMenu_) { // keep the choice; back to the window size of the settings
+		settingsMenu_->settings.fullscreen = fullscreen_;
+		applySettings(settingsMenu_->settings);
+		if (saveSettings_)
+			saveSettings_(settingsMenu_->settings);
+	}
+}
+
+Host::~Host() = default;
+
+void Host::enableSettingsMenu(std::unique_ptr<SettingsMenu> menu, std::function<void(const Settings &)> save) {
+	settingsMenu_ = std::move(menu);
+	saveSettings_ = std::move(save);
+}
+
+void Host::pauseAudio(bool p) {
+	if (audioDev_)
+		SDL_LockAudioDevice(audioDev_);
+	audioPaused_ = p;
+	if (audioDev_)
+		SDL_UnlockAudioDevice(audioDev_);
+}
+
+// window, picture and music as in s (the settings menu changed them)
+void Host::applySettings(const Settings &s) {
+	if (!settingsMenu_)
+		return;
+	if (s.fullscreen != fullscreen_) {
+		fullscreen_ = s.fullscreen;
+		SDL_SetWindowFullscreen(window_, fullscreen_ ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+	}
+	if (!fullscreen_) {
+		int n = launcher::fitScale(s.scale), w, h;
+		SDL_GetWindowSize(window_, &w, &h);
+		if (w != 640 * n || h != 480 * n) {
+			SDL_SetWindowSize(window_, 640 * n, 480 * n);
+			SDL_SetWindowPosition(window_, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+		}
+	}
+	FilterSpec fs;
+	parseFilter(s.filter, fs);
+	bool video = s.scale != opt_.scale || fs.linear != opt_.filter.linear || fs.xbr != opt_.filter.xbr ||
+	             fs.crt != opt_.filter.crt || (s.sprites > 0) != opt_.hiresSprites ||
+	             (s.sprites > 1) != opt_.hiresSoft || opt_.smooth;
+	if (video) {
+		opt_.scale = s.scale;
+		opt_.filter = fs;
+		opt_.smooth = false;
+		opt_.hiresSprites = s.sprites > 0;
+		opt_.hiresSoft = s.sprites > 1;
+		configureVideo();
+	}
+	if (audioDev_)
+		SDL_LockAudioDevice(audioDev_);
+	opt_.cdVolume = s.music ? 100 : 0;
+	if (audioDev_)
+		SDL_UnlockAudioDevice(audioDev_);
+}
+
+// F10: the settings over the game, which stands still meanwhile (no time
+// passes for it, sound paused)
+void Host::runSettingsMenu(Machine &m) {
+	if (!settingsMenu_ || !settingsMenu_->open())
+		return;
+	uint32_t t0 = SDL_GetTicks();
+	pauseAudio(true);
+	SDL_ShowCursor(SDL_ENABLE);
+	SDL_Texture *overlay =
+	    SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, 640, 480);
+	SDL_SetTextureBlendMode(overlay, SDL_BLENDMODE_BLEND);
+	SDL_SetTextureScaleMode(overlay, SDL_ScaleModeNearest); // the menu as pixel art
+	bool redraw = true;
+	for (bool done = false; !done;) {
+		if (redraw) {
+			updateTexture();
+			SDL_UpdateTexture(overlay, nullptr, settingsMenu_->render().data(), 640 * 4);
+			SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255);
+			SDL_RenderClear(renderer_);
+			SDL_RenderCopy(renderer_, texture_, nullptr, nullptr);
+			SDL_RenderCopy(renderer_, overlay, nullptr, nullptr);
+			SDL_RenderPresent(renderer_);
+			redraw = false;
+		}
+		SDL_Event e;
+		if (!SDL_WaitEventTimeout(&e, 250))
+			continue;
+		do {
+			if (e.type == SDL_QUIT) {
+				quitRequested = true;
+				done = true;
+				break;
+			}
+			if (e.type == SDL_WINDOWEVENT) {
+				redraw = true;
+				continue;
+			}
+			if (e.type == SDL_KEYDOWN && e.key.repeat && e.key.keysym.sym == SDLK_F10)
+				continue;
+			switch (settingsMenu_->handle(e)) {
+			case SettingsMenu::CLOSE: done = true; break;
+			case SettingsMenu::QUIT:
+				quitRequested = true;
+				done = true;
+				break;
+			case SettingsMenu::CHANGED:
+				applySettings(settingsMenu_->settings);
+				if (saveSettings_)
+					saveSettings_(settingsMenu_->settings);
+				redraw = true;
+				break;
+			case SettingsMenu::REDRAW: redraw = true; break;
+			case SettingsMenu::NONE: break;
+			}
+		} while (!done && SDL_PollEvent(&e));
+	}
+	SDL_DestroyTexture(overlay);
+	SDL_ShowCursor(SDL_DISABLE);
+	// the game's mouse where the system cursor was
+	int x, y;
+	SDL_GetMouseState(&x, &y);
+	float lx, ly;
+	SDL_RenderWindowToLogical(renderer_, x, y, &lx, &ly);
+	m.mouseMotion(std::clamp((int)lx, 0, 639), std::clamp((int)ly, 0, 479));
+	SDL_FlushEvents(SDL_KEYDOWN, SDL_MOUSEWHEEL);
+	m.pausedUs += (uint64_t)(SDL_GetTicks() - t0) * 1000;
+	pauseAudio(false);
+	// the picture without the menu
+	SDL_RenderClear(renderer_);
+	SDL_RenderCopy(renderer_, texture_, nullptr, nullptr);
+	SDL_RenderPresent(renderer_);
 }
 
 void Host::present(const uint8_t *vram, const uint8_t dac[256][3], bool blank) {
@@ -478,6 +622,11 @@ void Host::pollEvents(Machine &m) {
 				toggleFullscreen();
 				break;
 			}
+			if (k.sym == SDLK_F10 && settingsMenu_) { // the settings, not for the game
+				if (e.type == SDL_KEYDOWN && !e.key.repeat)
+					runSettingsMenu(m);
+				break;
+			}
 			if (e.key.repeat)
 				break;
 			uint8_t sc = xtScancode(k.scancode);
@@ -542,6 +691,8 @@ void Host::audioCallback(void *user, uint8_t *stream, int len) {
 }
 
 void Host::mix(int16_t *out, int frames) {
+	if (audioPaused_)
+		return;
 	if (cd_)
 		cd_->render(out, frames, opt_.cdVolume * 256 / 100);
 	if (midi_)

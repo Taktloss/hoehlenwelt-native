@@ -34,7 +34,7 @@ uint64_t Machine::nowUs() const {
 	if (deterministic)
 		return 1000000 + cpu.icount / INSTR_PER_US + idleUs;
 	using namespace std::chrono;
-	return (uint64_t)duration_cast<microseconds>(steady_clock::now().time_since_epoch()).count();
+	return (uint64_t)duration_cast<microseconds>(steady_clock::now().time_since_epoch()).count() - pausedUs;
 }
 
 void Machine::log(const char *fmt, ...) {

@@ -64,6 +64,11 @@ Bedienung mit Maus (Links: weiter, Rechts: zurück, Mausrad) oder Tastatur (Pfei
 Enter, Esc). Die Auswahl wird in `settings.ini` gespeichert (siehe unten) und gilt auch für
 spätere Starts ohne Menü. Optionen auf der Kommandozeile haben Vorrang.
 
+Im Spiel öffnet **F10** dieselben Einstellungen (ohne die Spielauswahl) über dem Spielbild. Das
+Spiel und die Musik halten an, solange sie offen sind. Änderungen wirken sofort und werden
+gespeichert; Esc oder F10 kehrt ins Spiel zurück. CD-Musik, die beim Start abgeschaltet war,
+kommt erst beim nächsten Start.
+
 Beim ersten Start mit einem CD-Abbild werden die Spieldateien (ca. 63 MB) in das
 Benutzerverzeichnis entpackt. Die Musik wird direkt aus dem Abbild gelesen.
 
@@ -121,6 +126,7 @@ treppenförmigen Kanten wie der Hintergrund.
 | F9 | Weltkarte (sobald im Spiel freigeschaltet) |
 | Esc / Klick | Intro und Zwischensequenzen überspringen |
 | Alt+Enter | Vollbild ein/aus |
+| F10 | Einstellungen (nicht im Original, siehe Startmenü); das Spiel hält solange an |
 
 ### Neuen Spielstand anlegen
 
@@ -187,7 +193,7 @@ Pakete als Artefakte ab. Ein Tag `vX.Y.Z` erzeugt zusätzlich ein Release mit de
 | `src/cdaudio.*` | CUE/BIN-Abbilder, ISO-9660-Entpacker, CD-Audio-Wiedergabe |
 | `src/vfs.*` | Zuordnung der DOS-Dateinamen zu Spieldaten- und Spielstandverzeichnis |
 | `src/host.*` | SDL2: Fenster, Skalierung, Eingabe, Audio-Mischer |
-| `src/launcher.*` | Startmenü und `settings.ini` |
+| `src/launcher.*` | Startmenü, Einstellungen im Spiel (F10) und `settings.ini` |
 | `src/filter.*` | Bildfilter `xbr` und `crt` (CPU, mehrere Threads) |
 | `src/hires.*` | verkleinerte Figuren in Fensterauflösung |
 | `src/midi.*` | MIDI-Bytestrom des MPU-401 (Anschluss für einen Software-Synthesizer) |

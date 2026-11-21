@@ -4,8 +4,13 @@
 // files.
 #pragma once
 
+#include <SDL.h>
+
+#include <cstdint>
 #include <functional>
+#include <memory>
 #include <string>
+#include <vector>
 
 // the player's choices, kept in settings.ini in the program's data directory
 struct Settings {
@@ -31,3 +36,33 @@ struct LauncherGame {
 // to be dropped on it. Returns false if the player quit.
 bool runLauncher(Settings &s, LauncherGame &game,
                  const std::function<bool(const std::string &path, LauncherGame &game)> &select);
+
+namespace launcher {
+class Menu;
+// the largest factor up to `scale` for which 640 x 480 x factor fits the screen
+int fitScale(int scale);
+} // namespace launcher
+
+// The same settings in the game (F10): drawn over the game picture, which
+// the host shows dimmed underneath. Changes take effect at once.
+class SettingsMenu {
+public:
+	SettingsMenu(const Settings &s, const std::string &dataDir, bool cdAudio, bool musicStarted);
+	~SettingsMenu();
+
+	Settings settings;
+
+	// prepares the menu (the game's pictures are read the first time);
+	// false if they are not available
+	bool open();
+	enum Action { NONE, REDRAW, CHANGED, CLOSE, QUIT };
+	Action handle(const SDL_Event &e);
+	// 640 x 480 ARGB, translucent around the stone frame
+	const std::vector<uint32_t> &render();
+
+private:
+	std::string dataDir_;
+	LauncherGame game_;
+	bool musicStarted_ = true;
+	std::unique_ptr<launcher::Menu> menu_;
+};
