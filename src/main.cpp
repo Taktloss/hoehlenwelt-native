@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -287,6 +288,11 @@ int main(int argc, char **argv) {
 		cfg[1] = 1;
 		writeFile(saveDir / "HW.CFG", cfg, sizeof(cfg));
 	}
+
+	// F10 in the game: the settings of the start menu
+	if (!testing)
+		host.enableSettingsMenu(std::make_unique<SettingsMenu>(set, dataDir, cd.hasAudio(), cdMusic),
+		                        [settingsFile](const Settings &s) { s.save(fsu::str(settingsFile)); });
 
 	bool deterministic = getenv("HWSAGA_DETERMINISTIC") != nullptr;
 	if (!deterministic)
