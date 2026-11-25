@@ -16,7 +16,8 @@ public:
 	virtual ~Synth() = default;
 	virtual void shortMessage(uint8_t status, uint8_t d1, uint8_t d2) = 0;
 	virtual void sysex(const uint8_t *data, size_t len) { (void)data; (void)len; }
-	virtual void render(int16_t *out, int frames) = 0; // adds to stereo buffer
+	// adds to the stereo buffer, `gain` 0 .. 1
+	virtual void render(int16_t *out, int frames, float gain) = 0;
 	virtual void reset() {}
 };
 
@@ -25,8 +26,9 @@ public:
 	Midi();
 	~Midi();
 
-	// returns false if no synthesizer could be created
-	bool openSoundFont(const std::string &path, std::string &error);
+	// General MIDI music: the SoundFont synthesizer (sf2.h) plays the MIDI
+	// bytes; false and `error` if the file is no SoundFont
+	bool openSoundFont(const std::string &path, int outRate, std::string &error);
 	bool active() const { return synth_ != nullptr; }
 
 	// AdLib music: the OPL2 synthesizer (opl.h) plays the register writes
@@ -46,6 +48,15 @@ private:
 	int need_ = 0, have_ = 0;
 	bool inSysex_ = false;
 	std::vector<uint8_t> sysex_;
+	// the MIDI messages with their time, played OPL_DELAY_US later like the
+	// AdLib register writes
+	struct MidiMessage {
+		int64_t us;
+		uint8_t status, d1, d2;
+		std::vector<uint8_t> sysex; // status 0xF0
+	};
+	std::deque<MidiMessage> midiQueue_;
+	void queueMidi(MidiMessage m);
 
 	// the register writes with their time, played this much later so that
 	// they keep their spacing within an audio buffer

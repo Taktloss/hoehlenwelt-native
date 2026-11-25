@@ -35,6 +35,7 @@ Die Spieldaten sind **nicht** enthalten: Du brauchst die Original-CD oder ein Ab
   und F11.
 * **Ton wie auf der CD:** CD-Audio-Musik, Erzähler und Sound-Blaster-Effekte. Ohne
   CD-Audiospuren spielt die AdLib-Fassung der Musik über einen eingebauten FM-Synthesizer.
+  Wahlweise auch die General-MIDI-Fassung mit einem SoundFont deiner Wahl.
 
 ## Schnellstart
 
@@ -86,7 +87,7 @@ Ohne Spiel auf der Kommandozeile erscheint vor dem Spiel ein Startmenü im Stil 
 * **Bildfilter:** scharf, weich, xbr, CRT, xbr + CRT (siehe unten)
 * **Figuren:** wie im Original, fein (`--hires-sprites`) oder fein und weich (`--hires-soft`)
 * **Musik:** CD (die Audiospuren), AdLib (FM-Synthese wie mit einer AdLib-Karte, ohne
-  Audiospuren die Vorgabe) oder aus
+  Audiospuren die Vorgabe), MIDI (General MIDI mit einem SoundFont, siehe unten) oder aus
 * **Startmenü:** zeigen oder überspringen (wieder zeigen mit `--launcher`)
 
 Bedienung mit Maus (Links: weiter, Rechts: zurück, Mausrad) oder Tastatur (Pfeiltasten,
@@ -100,7 +101,7 @@ Hinweis oben nennt die neue Einstellung, und sie wird gespeichert.
 Im Spiel öffnet **F10** dieselben Einstellungen (ohne die Spielauswahl) über dem Spielbild. Das
 Spiel und die Musik halten an, solange sie offen sind. Änderungen wirken sofort und werden
 gespeichert; Esc oder F10 kehrt ins Spiel zurück. Musik ausschalten wirkt sofort, eine andere
-Musik (CD oder AdLib) erst beim nächsten Start.
+Musik (CD, AdLib oder MIDI) erst beim nächsten Start.
 
 Beim ersten Start mit einem CD-Abbild werden die Spieldateien (ca. 63 MB) in das
 Benutzerverzeichnis entpackt. Die Musik wird direkt aus dem Abbild gelesen.
@@ -113,13 +114,35 @@ Benutzerverzeichnis entpackt. Die Musik wird direkt aus dem Abbild gelesen.
 | `--scale N` | Fenstergröße N × 640×480 (Standard 2) |
 | `--filter NAME` | Bildfilter (siehe unten): `nearest` (Standard), `linear`, `xbr`, `crt`, `xbr+crt` |
 | `--smooth` | weiche statt pixelgenauer Skalierung, wie `--filter linear` |
-| `--music QUELLE` | `cd` (Standard; ohne Audiospuren `adlib`), `adlib` oder `none` |
+| `--music QUELLE` | `cd` (Standard; ohne Audiospuren `adlib`), `adlib`, `midi` oder `none` |
+| `--soundfont DATEI` | SoundFont (`.sf2`) für die MIDI-Musik, schaltet sie ein |
 | `--no-music` | Musik aus, wie `--music none` |
 | `--hires-sprites` | den Helden in der Ferne in Fensterauflösung zeichnen (siehe unten) |
 | `--hires-soft` | mit `--hires-sprites`: Figuren mit weichen Kanten im Stil von `xbr` |
 | `--launcher` | Startmenü zeigen, auch wenn ein Spiel angegeben ist oder das Menü abgeschaltet ist |
 | `--no-launcher` | ohne Startmenü starten |
 | `--version` | Version ausgeben |
+
+### MIDI-Musik mit SoundFont
+
+Das Spiel hat neben der CD- und der AdLib-Fassung eine eigene General-MIDI-Fassung seiner
+Musik, mit Klavier, Streichern, Flöten und Schlagzeug statt FM-Klängen. Gespielt wird sie mit
+einem eingebauten Sample-Synthesizer, der die Instrumente aus einer **SoundFont-Datei
+(`.sf2`)** nimmt. Eine solche Datei liegt nicht bei; gut geeignet und frei ist zum Beispiel
+*FluidR3_GM.sf2* (ca. 140 MB, unter Linux meist als Paket `fluid-soundfont-gm` bzw.
+`fluidsynth-soundfont-gm`).
+
+So kommt die Musik ins Spiel:
+
+* die `.sf2`-Datei ins **Startmenü ziehen** – damit ist auch gleich „Musik: MIDI“ gewählt,
+* oder sie neben `hwsaga` / `hwsaga.exe` oder in den Ordner mit `settings.ini` legen (siehe
+  unten) und unter **Musik** „MIDI“ wählen,
+* oder `--soundfont DATEI` auf der Kommandozeile.
+
+Unter Linux findet das Programm einen installierten SoundFont aus `/usr/share/soundfonts` oder
+`/usr/share/sounds/sf2` auch von selbst. Der Menüpunkt „MIDI“ erscheint nur, wenn ein
+SoundFont gefunden wurde. Die MT-32-Fassung der Musik ist nicht angeschlossen: Sie klingt nur mit
+einem echten Roland MT-32 (oder dessen ROMs) richtig.
 
 ### Bildfilter
 
@@ -184,15 +207,28 @@ treppenförmigen Kanten wie der Hintergrund.
 | macOS | `~/Library/Application Support/hwsaga/hoehlenwelt/save/` |
 
 Spielstände sind die originalen Dateien `SAVE.NNN` und mit der DOS-Version austauschbar.
-`settings.ini` (eine Ebene höher, neben `save/`) enthält die Auswahl aus dem Startmenü.
+`settings.ini` (eine Ebene höher, neben `save/`) enthält die Auswahl aus dem Startmenü,
+auch den gewählten SoundFont (`soundfont=`).
 `HW.CFG` enthält Lautstärken und Textgeschwindigkeit. `HW.WSA` erzeugt das Programm selbst.
 Die beiden Dateien legt im Original `INSTALL.EXE` an, das hier nicht gebraucht wird.
 
-## Fremdcode und Lizenzen
+## Lizenz
+
+Der Quelltext dieses Ports steht unter der **GNU General Public License, Version 3** (siehe
+[`LICENSE`](LICENSE)).
+
+Das gilt **nicht** für das Spiel selbst: *Die Höhlenwelt-Saga* und alle ihre Daten – Grafiken,
+Musik, Texte, Sprachaufnahmen und `HW.EXE` – gehören ihren Rechteinhabern. Sie sind nicht Teil
+dieses Repositorys und der Pakete; zum Spielen brauchst du eine eigene CD. Die Bildschirmfotos
+in `docs/images/` zeigen Grafiken des Spiels und dienen nur der Beschreibung dieses Ports.
+
+## Fremdcode
 
 Außer SDL2 (zlib-Lizenz) enthält das Programm keinen fremden Code. Der FM-Synthesizer
 (`src/opl.*`) ist nach dem dokumentierten Verhalten des YM3812 selbst geschrieben, ohne Code aus
-DOSBox, MAME oder Nuked OPL. Der Filter `xbr` folgt der
+DOSBox, MAME oder Nuked OPL. Der SoundFont-Synthesizer (`src/sf2.*`) folgt der
+SoundFont-2.01-Spezifikation, ohne Code aus FluidSynth oder TinySoundFont; sein Hall hat den
+Aufbau des gemeinfreien Freeverb (Kamm- und Allpassfilter nach Schroeder). Der Filter `xbr` folgt der
 Idee von Hyllians xBR-Algorithmus (Kantenerkennung über gewichtete Farbabstände entlang der
 Diagonalen), ist aber eine eigene Umsetzung. Code aus xBRZ (GPLv3), HQx (LGPL) oder den
 xBR-Shadern wurde nicht übernommen.
@@ -263,6 +299,7 @@ Weiter über die eingebaute Nachbildung (C++) laufen die Betriebssystem- und Har
 | `src/hires.*` | verkleinerte Figuren in Fensterauflösung |
 | `src/midi.*` | Musikausgabe: MIDI-Bytestrom des MPU-401, zeitgenaue Wiedergabe der AdLib-Register |
 | `src/opl.*` | FM-Synthesizer YM3812 (OPL2, AdLib), eigene Umsetzung |
+| `src/sf2.*` | SoundFont-2-Synthesizer für die General-MIDI-Musik, eigene Umsetzung |
 | `src/native/native.*` | Rahmen für native Funktionen: Hooks, Argumente, Aufrufe ins Original, Verifier |
 | `src/native/*.cpp` | portierte Funktionen, nach Bereichen (System-Unit, Grafik, Animation, Ressourcen) |
 | `docs/functions.tsv` | alle 810 Funktionen von HW.EXE (Adresse, Name, Größe) |
@@ -270,8 +307,9 @@ Weiter über die eingebaute Nachbildung (C++) laufen die Betriebssystem- und Har
 
 ## Bekannte Einschränkungen
 
-* Die General-MIDI- und MT-32-Fassungen der Musik sind nicht angeschlossen (sie bräuchten
-  einen Sample-Synthesizer mit Klangdateien). Gespielt wird die CD- oder die AdLib-Fassung.
+* Die MT-32-Fassung der Musik ist nicht angeschlossen. Die General-MIDI-Fassung braucht einen
+  SoundFont; der Synthesizer kennt keinen Chorus und keine frei definierten Modulatoren der
+  SoundFont-Datei (nur die Standard-Modulatoren).
 * Die Sound-Blaster-Effekte werden vom Spiel per DMA geschickt und mit 44,1 kHz ausgegeben
   (einfache Umrechnung der Abtastrate, wie bei einer echten Karte ohne Filter).
 
@@ -286,6 +324,8 @@ Testläufe immer gleich ablaufen.
 | `HWSAGA_SHOTS=DIR` | Verzeichnis für Bildschirmfotos (BMP) |
 | `HWSAGA_SHOT_MS=N` | alle N ms ein Bildschirmfoto |
 | `HWSAGA_SCRIPT=FILE` | Eingabeskript, Zeilen wie `<ms> click X Y [0/1]`, `<ms> move X Y`, `<ms> key SCANCODE`, `<ms> shot NAME`, `<ms> down/up X Y [0/1]`, `<ms> poke SEG OFF WERT`, `<ms> peek SEG OFF ANZAHL` (Bytes nach stderr, Datensegment ist 26), `<ms> action VERB OBJ1 [OBJ2]` (Aktion direkt auslösen, ohne Verb-Menü), `<ms> quit` |
+| `HWSAGA_MUSIC=N` | Musikart für das Spiel wie in `HW.CFG`: 0 keine, 1 AdLib, 2 General MIDI, 3 MT-32, 4 CD |
+| `HWSAGA_MIDI_DUMP=FILE` | alle MIDI-Bytes, die das Spiel an den MPU-401 schickt, in diese Datei |
 | `HWSAGA_BREAK=21:0D77,…` | Prozessorzustand an diesen Stellen ausgeben (NE-Segment:Offset) |
 | `HWSAGA_FILTER_STATS=1` | Rechenzeit des Bildfilters (ms pro Bild) nach stderr |
 | `HWSAGA_FILTER_THREADS=N` | Bildfilter mit N Threads (Standard: einer pro Kern, höchstens 8) |

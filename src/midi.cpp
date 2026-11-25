@@ -2,8 +2,11 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdio>
+#include <cstdlib>
 
 #include "opl.h"
+#include "sf2.h"
 
 static int64_t steadyUs() {
 	return std::chrono::duration_cast<std::chrono::microseconds>(
@@ -14,10 +17,23 @@ static int64_t steadyUs() {
 Midi::Midi() = default;
 Midi::~Midi() = default;
 
-bool Midi::openSoundFont(const std::string &path, std::string &error) {
-	(void)path;
-	error = "no software synthesizer built in";
-	return false;
+bool Midi::openSoundFont(const std::string &path, int outRate, std::string &error) {
+	std::unique_ptr<Synth> s = createSf2Synth(path, outRate, error);
+	if (!s)
+		return false;
+	std::lock_guard<std::mutex> lk(mtx_);
+	outRate_ = outRate;
+	synth_ = std::move(s);
+	return true;
+}
+
+void Midi::queueMidi(MidiMessage m) {
+	if (!synth_)
+		return;
+	if (midiQueue_.size() > 100000) // not played (no audio): keep the newest
+		midiQueue_.pop_front();
+	m.us = steadyUs();
+	midiQueue_.push_back(std::move(m));
 }
 
 static int dataBytes(uint8_t status) {
@@ -34,11 +50,16 @@ static int dataBytes(uint8_t status) {
 
 void Midi::sendByte(uint8_t b) {
 	std::lock_guard<std::mutex> lk(mtx_);
+	// tests: the bytes as sent
+	static FILE *dump = getenv("HWSAGA_MIDI_DUMP") ? fopen(getenv("HWSAGA_MIDI_DUMP"), "wb") : nullptr;
+	if (dump) {
+		fputc(b, dump);
+		fflush(dump);
+	}
 	if (inSysex_) {
 		if (b == 0xF7) {
 			inSysex_ = false;
-			if (synth_)
-				synth_->sysex(sysex_.data(), sysex_.size());
+			queueMidi({0, 0xF0, 0, 0, sysex_});
 			sysex_.clear();
 		} else if (!(b & 0x80)) {
 			sysex_.push_back(b);
@@ -66,8 +87,7 @@ void Midi::sendByte(uint8_t b) {
 		return;
 	data_[have_++] = b;
 	if (have_ >= need_) {
-		if (synth_)
-			synth_->shortMessage(running_, data_[0], need_ > 1 ? data_[1] : 0);
+		queueMidi({0, running_, data_[0], (uint8_t)(need_ > 1 ? data_[1] : 0), {}});
 		have_ = 0;
 	}
 }
@@ -89,11 +109,25 @@ void Midi::oplWrite(uint8_t reg, uint8_t val) {
 
 void Midi::render(int16_t *out, int frames, int volume) {
 	std::lock_guard<std::mutex> lk(mtx_);
-	if (synth_)
-		synth_->render(out, frames);
+	int64_t now = steadyUs() - OPL_DELAY_US;
+	if (synth_) {
+		// in pieces of 32 frames, the messages due before each
+		constexpr int PIECE = 32;
+		for (int done = 0; done < frames; done += PIECE) {
+			int64_t t = now + (int64_t)done * 1000000 / outRate_;
+			while (!midiQueue_.empty() && midiQueue_.front().us <= t) {
+				MidiMessage &m = midiQueue_.front();
+				if (m.status == 0xF0)
+					synth_->sysex(m.sysex.data(), m.sysex.size());
+				else
+					synth_->shortMessage(m.status, m.d1, m.d2);
+				midiQueue_.pop_front();
+			}
+			synth_->render(out + (size_t)done * 2, std::min(PIECE, frames - done), volume / 100.0f);
+		}
+	}
 	if (!opl_)
 		return;
-	int64_t now = steadyUs() - OPL_DELAY_US;
 	double step = (double)Opl2::RATE / outRate_;
 	for (int i = 0; i < frames; i++) {
 		int64_t t = now + (int64_t)i * 1000000 / outRate_;
