@@ -50,6 +50,7 @@ set(HWSAGA_SOURCES
 	src/filter.cpp
 	src/hires.cpp
 	src/launcher.cpp
+	src/filedialog.cpp
 	src/native/native.cpp
 	src/native/sys.cpp
 	src/native/rtl.cpp
@@ -105,6 +106,11 @@ target_link_libraries(hwsaga PRIVATE ${HWSAGA_SDL_LIBS} Threads::Threads)
 # no console window on Windows (SDL2main provides WinMain); diagnostics are
 # still available with -DHWSAGA_CONSOLE=ON
 option(HWSAGA_CONSOLE "Windows: build as console program" OFF)
+# the file dialog (filedialog.cpp)
+if(WIN32)
+	target_link_libraries(hwsaga PRIVATE comdlg32)
+endif()
+
 if(WIN32 AND NOT HWSAGA_CONSOLE)
 	set_target_properties(hwsaga PROPERTIES WIN32_EXECUTABLE TRUE)
 endif()

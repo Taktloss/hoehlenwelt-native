@@ -6,12 +6,16 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 #include <vector>
 
+#include "filedialog.h"
 #include "fileutil.h"
 #include "filter.h"
 #include "native/resource.h"
 #include "vfs.h"
+
+namespace fs = std::filesystem;
 
 // ---------------------------------------------------------------------------
 // settings.ini
@@ -250,7 +254,7 @@ constexpr int PANEL_X0 = 40, PANEL_X1 = 600, ROW_X0 = 62, ROW_X1 = 578;
 // settings lie over the dimmed game picture.
 class Menu {
 public:
-	enum Action { NONE, REDRAW, CHANGED, START_GAME, QUIT_GAME };
+	enum Action { NONE, REDRAW, CHANGED, START_GAME, QUIT_GAME, CHOOSE_GAME };
 
 	Menu(Settings &s, LauncherGame &g, bool inGame) : s_(s), g_(g), inGame_(inGame), px_((size_t)W * H) {
 		items_ = inGame ? std::vector<int>{RESUME, DISPLAY, SIZE, FILTER, SPRITES, FADES, MUSIC, MENU, EXIT}
@@ -380,6 +384,7 @@ private:
 		case RESUME: return START_GAME;
 		case QUIT:
 		case EXIT: return QUIT_GAME;
+		case GAME: return CHOOSE_GAME;
 		default: change(items_[sel], 1); return NONE;
 		}
 	}
@@ -432,7 +437,7 @@ private:
 	std::string hint(int it) const {
 		switch (it) {
 		case START: return "Im Spiel: F10 für diese Einstellungen";
-		case GAME: return "Anderes Spiel: CD-Image hier hineinziehen";
+		case GAME: return "Enter: CD-Image wählen (oder hineinziehen)";
 		case DISPLAY: return "Alt+Enter wechselt auch im Spiel";
 		case SIZE: return "Fenster und Bildfilter in dieser Größe";
 		case FILTER: return FILTER_HINTS[filterIndex()];
@@ -633,6 +638,50 @@ bool runLauncher(Settings &s, LauncherGame &game,
 				done = true;
 			}
 			std::vector<uint32_t> black((size_t)W * H, 0xFF000000u);
+			// a dropped or chosen CD image, folder or HW.EXE (its folder)
+			auto take = [&](std::string p) {
+				fs::path fp = fsu::path(p);
+				std::string base = fsu::str(fp.filename());
+				for (auto &ch : base)
+					ch = (char)toupper((unsigned char)ch);
+				if (base == "HW.EXE")
+					p = fsu::str(fp.parent_path());
+				LauncherGame g;
+				if (select(p, g)) {
+					Art a = loadArt(g.dataDir);
+					game = g;
+					if (a.ok)
+						menu.art = std::move(a);
+					else if (!menu.art.ok)
+						asked = false; // still no pictures: ask again
+					menu.error.clear();
+				} else {
+					menu.error = "Dort sind keine Spieldaten";
+					menu.errorUntil = SDL_GetTicks() + 4000;
+					if (!menu.art.ok)
+						SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Die Höhlenwelt-Saga",
+						                         ("Dort wurden keine Spieldaten gefunden:\n" + p).c_str(), w.win);
+				}
+				redraw = true;
+			};
+			auto choose = [&]() {
+				std::string dir;
+				if (!game.path.empty()) {
+					std::error_code ec;
+					fs::path gp = fsu::path(game.path);
+					dir = fsu::str(fs::is_directory(gp, ec) ? gp : gp.parent_path());
+				}
+				bool available = true;
+				std::string p = chooseGameFile(w.win, dir, available);
+				SDL_RaiseWindow(w.win);
+				if (!p.empty()) {
+					take(p);
+				} else if (!available) {
+					menu.error = "Kein Dateidialog: CD-Image hineinziehen";
+					menu.errorUntil = SDL_GetTicks() + 5000;
+				}
+				redraw = true;
+			};
 			while (!done) {
 				// no game yet (or its pictures could not be read): ask for one
 				if (!menu.art.ok && !asked) {
@@ -640,12 +689,16 @@ bool runLauncher(Settings &s, LauncherGame &game,
 					SDL_ShowSimpleMessageBox(
 					    SDL_MESSAGEBOX_INFORMATION, "Die Höhlenwelt-Saga",
 					    game.dataDir.empty()
-					        ? "Spieldaten nicht gefunden.\n\nBitte das CD-Image (HW.CUE mit HW.BIN) oder den Ordner "
-					          "mit den Spieldateien in das Fenster ziehen.\n\nAlternativ: hwsaga /pfad/zu/HW.CUE"
+					        ? "Spieldaten nicht gefunden.\n\nBitte im folgenden Dialog das CD-Image (HW.CUE mit "
+					          "HW.BIN) oder HW.EXE im Ordner mit den Spieldateien wählen. Du kannst es auch in "
+					          "das Fenster ziehen.\n\nAlternativ: hwsaga /pfad/zu/HW.CUE"
 					        : "Die Bilder für das Startmenü fehlen in den Spieldaten.\n\nBitte das CD-Image "
 					          "(HW.CUE mit HW.BIN) in das Fenster ziehen.",
 					    w.win);
 					asked = true;
+					if (game.dataDir.empty())
+						choose();
+					continue;
 				}
 				SDL_Event e;
 				if (!SDL_WaitEventTimeout(&e, 250)) {
@@ -660,24 +713,7 @@ bool runLauncher(Settings &s, LauncherGame &game,
 						} else if (e.type == SDL_DROPFILE) {
 							std::string p = e.drop.file;
 							SDL_free(e.drop.file);
-							LauncherGame g;
-							if (select(p, g)) {
-								Art a = loadArt(g.dataDir);
-								game = g;
-								if (a.ok)
-									menu.art = std::move(a);
-								else if (!menu.art.ok)
-									asked = false; // still no pictures: ask again
-								menu.error.clear();
-							} else {
-								menu.error = "Dort sind keine Spieldaten";
-								menu.errorUntil = SDL_GetTicks() + 4000;
-								if (!menu.art.ok)
-									SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Die Höhlenwelt-Saga",
-									                         ("Dort wurden keine Spieldaten gefunden:\n" + p).c_str(),
-									                         w.win);
-							}
-							redraw = true;
+							take(p);
 						} else if (e.type == SDL_WINDOWEVENT) {
 							redraw = true;
 						} else if (menu.art.ok) {
@@ -689,6 +725,7 @@ bool runLauncher(Settings &s, LauncherGame &game,
 								redraw = true;
 								break;
 							case Menu::REDRAW: redraw = true; break;
+							case Menu::CHOOSE_GAME: choose(); break;
 							case Menu::NONE: break;
 							}
 						}
@@ -733,7 +770,7 @@ SettingsMenu::Action SettingsMenu::handle(const SDL_Event &e) {
 	case Menu::QUIT_GAME: return QUIT;
 	case Menu::CHANGED: return CHANGED;
 	case Menu::REDRAW: return REDRAW;
-	default: return NONE;
+	default: return NONE; // no game choice in the game
 	}
 }
 
