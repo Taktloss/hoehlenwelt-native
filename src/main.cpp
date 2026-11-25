@@ -38,7 +38,6 @@ static void usage() {
 	       "  --hires-sprites   draw the shrunken hero at window resolution from\n"
 	       "                    the full sprite (needs --scale 2 or more)\n"
 	       "  --hires-soft      with --hires-sprites: smooth edges (suits xbr)\n"
-	       "  --smooth-fades    fades in full colour depth instead of palette steps\n"
 	       "  --no-music        disable music\n"
 	       "  --launcher        show the start menu (also with GAME)\n"
 	       "  --no-launcher     start without the start menu\n"
@@ -102,8 +101,6 @@ int main(int argc, char **argv) {
 			hiresSprites = true;
 		} else if (a == "--hires-soft") {
 			hiresSoft = true;
-		} else if (a == "--smooth-fades") {
-			set.fades = true;
 		} else if (a == "--no-music") {
 			set.music = false;
 		} else if (a == "--launcher") {
@@ -246,7 +243,6 @@ int main(int argc, char **argv) {
 	bool noMusic = !set.music;
 	if (!host.init(opt, nullptr, nullptr))
 		return 1;
-	host.smoothFades = set.fades;
 
 	std::error_code ec;
 	{

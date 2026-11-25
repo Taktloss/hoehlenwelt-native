@@ -18,7 +18,6 @@ struct Settings {
 	bool fullscreen = false;
 	std::string filter = "nearest"; // as for --filter
 	int sprites = 0;                // 0 as drawn by the game, 1 --hires-sprites, 2 with --hires-soft
-	bool fades = false; // smooth fades (--smooth-fades)
 	bool music = true;
 	bool launcher = true; // show the start menu when no game is given
 
