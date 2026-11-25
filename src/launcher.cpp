@@ -40,6 +40,8 @@ void Settings::load(const std::string &path) {
 				filter = v;
 		} else if (k == "sprites")
 			sprites = std::clamp(n, 0, 2);
+		else if (k == "fades")
+			fades = n != 0;
 		else if (k == "music")
 			music = n != 0;
 		else if (k == "launcher")
@@ -52,8 +54,8 @@ void Settings::save(const std::string &path) const {
 	FILE *f = fsu::open(path, "wb");
 	if (!f)
 		return;
-	fprintf(f, "scale=%d\nfullscreen=%d\nfilter=%s\nsprites=%d\nmusic=%d\nlauncher=%d\n", scale, fullscreen ? 1 : 0,
-	        filter.c_str(), sprites, music ? 1 : 0, launcher ? 1 : 0);
+	fprintf(f, "scale=%d\nfullscreen=%d\nfilter=%s\nsprites=%d\nfades=%d\nmusic=%d\nlauncher=%d\n", scale,
+	        fullscreen ? 1 : 0, filter.c_str(), sprites, fades ? 1 : 0, music ? 1 : 0, launcher ? 1 : 0);
 	fclose(f);
 }
 
@@ -120,7 +122,7 @@ struct Art {
 	bool ok = false;
 };
 
-constexpr int TITLE_Y = 95, TITLE_H = 220; // the logo in the title picture
+constexpr int TITLE_Y = 100, TITLE_H = 210; // the logo in the title picture
 
 Art loadArt(const std::string &dir) {
 	Art a;
@@ -227,7 +229,7 @@ std::string cp437(const std::string &s) {
 // ---------------------------------------------------------------------------
 // the menu
 
-enum Item { START, GAME, DISPLAY, SIZE, FILTER, SPRITES, MUSIC, MENU, QUIT, RESUME, EXIT };
+enum Item { START, GAME, DISPLAY, SIZE, FILTER, SPRITES, FADES, MUSIC, MENU, QUIT, RESUME, EXIT };
 
 const char *const FILTERS[] = {"nearest", "linear", "xbr", "crt", "xbr+crt"};
 const char *const FILTER_NAMES[] = {"scharf", "weich", "xbr", "CRT", "xbr + CRT"};
@@ -238,7 +240,7 @@ const char *const SPRITE_NAMES[] = {"wie im Original", "fein", "fein und weich"}
 const char *const SPRITE_HINTS[] = {"Figuren wie im Original", "Kleine Figuren in voller Auflösung",
                                     "Dazu weiche Kanten (passt zu xbr)"};
 
-constexpr int ROW_H = 22, LABEL_X = 84, VALUE_X = 300;
+constexpr int ROW_H = 21, LABEL_X = 84, VALUE_X = 300;
 constexpr int PANEL_X0 = 40, PANEL_X1 = 600, ROW_X0 = 62, ROW_X1 = 578;
 
 
@@ -251,10 +253,10 @@ public:
 	enum Action { NONE, REDRAW, CHANGED, START_GAME, QUIT_GAME };
 
 	Menu(Settings &s, LauncherGame &g, bool inGame) : s_(s), g_(g), inGame_(inGame), px_((size_t)W * H) {
-		items_ = inGame ? std::vector<int>{RESUME, DISPLAY, SIZE, FILTER, SPRITES, MUSIC, MENU, EXIT}
-		                : std::vector<int>{START, GAME, DISPLAY, SIZE, FILTER, SPRITES, MUSIC, MENU, QUIT};
+		items_ = inGame ? std::vector<int>{RESUME, DISPLAY, SIZE, FILTER, SPRITES, FADES, MUSIC, MENU, EXIT}
+		                : std::vector<int>{START, GAME, DISPLAY, SIZE, FILTER, SPRITES, FADES, MUSIC, MENU, QUIT};
 		int h = (int)items_.size() * ROW_H + 58;
-		panelY0_ = inGame ? (H - h) / 2 : 222;
+		panelY0_ = inGame ? (H - h) / 2 : H - h;
 		panelY1_ = panelY0_ + h;
 		rowY_ = panelY0_ + 16;
 	}
@@ -316,7 +318,7 @@ public:
 		if (a != NONE)
 			return a;
 		if (s_.scale != old.scale || s_.fullscreen != old.fullscreen || s_.filter != old.filter ||
-		    s_.sprites != old.sprites || s_.music != old.music || s_.launcher != old.launcher)
+		    s_.sprites != old.sprites || s_.fades != old.fades || s_.music != old.music || s_.launcher != old.launcher)
 			return CHANGED;
 		return sel != before ? REDRAW : NONE;
 	}
@@ -397,6 +399,7 @@ private:
 		case SIZE: s_.scale = cycle(s_.scale - 1, 4) + 1; break;
 		case FILTER: s_.filter = FILTERS[cycle(filterIndex(), 5)]; break;
 		case SPRITES: s_.sprites = cycle(s_.sprites, 3); break;
+		case FADES: s_.fades = !s_.fades; break;
 		case MUSIC:
 			if (g_.cdAudio)
 				s_.music = !s_.music;
@@ -408,7 +411,7 @@ private:
 
 	static std::string label(int it) {
 		static const char *const L[] = {"Spiel starten", "Spiel",   "Anzeige",   "Fenstergröße",  "Bildfilter", "Figuren",
-		                                "Musik",         "Startmenü", "Beenden", "Weiterspielen", "Spiel beenden"};
+		                                "Überblendungen", "Musik",         "Startmenü", "Beenden", "Weiterspielen", "Spiel beenden"};
 		return L[it];
 	}
 
@@ -419,6 +422,7 @@ private:
 		case SIZE: return std::to_string(s_.scale) + "-fach";
 		case FILTER: return FILTER_NAMES[filterIndex()];
 		case SPRITES: return SPRITE_NAMES[s_.sprites];
+		case FADES: return s_.fades ? "weich" : "wie im Original";
 		case MUSIC: return !g_.cdAudio ? "keine CD-Musik" : s_.music ? "CD" : "aus";
 		case MENU: return s_.launcher ? "zeigen" : "überspringen";
 		default: return "";
@@ -434,6 +438,7 @@ private:
 		case FILTER: return FILTER_HINTS[filterIndex()];
 		case SPRITES:
 			return s_.sprites && s_.scale < 2 ? "Braucht Fenstergröße 2-fach oder mehr" : SPRITE_HINTS[s_.sprites];
+		case FADES: return s_.fades ? "Ein- und Ausblenden in voller Farbtiefe" : "Ein- und Ausblenden in Palettenstufen";
 		case MUSIC:
 			if (!g_.cdAudio)
 				return "Das Spiel hat keine CD-Audiospuren";
@@ -622,7 +627,7 @@ bool runLauncher(Settings &s, LauncherGame &game,
 			// tests: save the menu as a picture and leave
 			if (const char *shot = getenv("HWSAGA_LAUNCHER_SHOT")) {
 				if (const char *sel = getenv("HWSAGA_LAUNCHER_SEL"))
-					menu.sel = (size_t)std::clamp(atoi(sel), 0, 8);
+					menu.sel = (size_t)std::clamp(atoi(sel), 0, 9);
 				if (menu.art.ok)
 					saveBmp(menu.render(), shot);
 				done = true;

@@ -278,6 +278,16 @@ public:
 	void setBank(int bank);
 	void syncWindow(); // copy window memory into vram
 	uint64_t lastPresentUs = 0;
+	// smooth fades: palette and level (0..63) per colour of the game's
+	// last two fade steps; a DAC that matches one is shown with the exact
+	// colours (host.smoothFades) instead of the 6-bit ones
+	struct FadeStep {
+		uint8_t base[768];
+		uint8_t level[256];
+		bool valid = false;
+	};
+	FadeStep fades[2];
+	void noteFade(const uint8_t base[768], const uint8_t level[256]);
 	void present();
 
 	// Sound Blaster
