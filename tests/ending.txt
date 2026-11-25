@@ -1,0 +1,16 @@
+# The game's ending: from the start jump straight into the escape cutscene of
+# room 22 (flag 0x205 ROOM22_ESCAPE_CUTSCENE_PENDING, as dialog 96 sets it),
+# which sets chapter 8 and GAME_OVER: chapter picture with the narrator, the
+# end animation ("ENDE ?" - "NIEMALS !"), then the game menu without "back".
+3000 key 1
+6000 key 1
+9000 key 1
+11000 poke 26 0x25C7 1
+11000 poke 26 0xFC0C 0x22
+11000 poke 26 0xFBD9 1
+30000 shot t1
+58000 shot t2
+62000 shot t3
+80000 shot ende
+80000 peek 26 0x23DE 1
+81000 quit
