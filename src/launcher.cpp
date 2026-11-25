@@ -325,6 +325,26 @@ public:
 		return sel != before ? REDRAW : NONE;
 	}
 
+	// a hotkey in the game: item `it` one step on; "Label: value"
+	std::string step(int it, int d) {
+		change(it, d);
+		std::string t = label(it) + ": " + value(it);
+		if (it == SPRITES && s_.sprites && s_.scale < 2)
+			t += " (ab 2-fach)";
+		return t;
+	}
+
+	// a short notice at the top of the picture in a small stone frame,
+	// transparent elsewhere
+	const std::vector<uint32_t> &renderNotice(const std::string &utf8) {
+		std::fill(px_.begin(), px_.end(), 0u);
+		std::string t = cp437(utf8);
+		int w = std::min(W - 16, width(t) + 64), x0 = (W - w) / 2;
+		panel(x0, 8, x0 + w, 64);
+		text(W / 2 - width(t) / 2, 27, t, 16);
+		return px_;
+	}
+
 	const std::vector<uint32_t> &render() {
 		if (inGame_) {
 			std::fill(px_.begin(), px_.end(), 0xA0000000u); // the game, dimmed
@@ -432,7 +452,7 @@ private:
 
 	std::string hint(int it) const {
 		switch (it) {
-		case START: return "Im Spiel: F10 für diese Einstellungen";
+		case START: return "Im Spiel: F10 Einstellungen, F6-F8 Schnelltasten";
 		case GAME: return "Enter: CD-Image wählen (oder hineinziehen)";
 		case DISPLAY: return "Alt+Enter wechselt auch im Spiel";
 		case SIZE: return "Fenster und Bildfilter in dieser Größe";
@@ -446,7 +466,7 @@ private:
 				return "Musik ab dem nächsten Start";
 			return s_.music ? "Musik von den CD-Audiospuren" : "Ohne Musik";
 		case MENU: return s_.launcher ? "Startmenü vor jedem Start" : "Wieder zeigen: hwsaga --launcher";
-		case RESUME: return "Esc oder F10: weiterspielen";
+		case RESUME: return "F6 Filter  F7 Figuren  F8 Größe  F11 Vollbild";
 		case EXIT: return "Das Spiel ohne Speichern beenden";
 		default: return "Esc: beenden";
 		}
@@ -770,3 +790,21 @@ SettingsMenu::Action SettingsMenu::handle(const SDL_Event &e) {
 }
 
 const std::vector<uint32_t> &SettingsMenu::render() { return menu_->render(); }
+
+std::string SettingsMenu::hotkey(int key, bool shift) {
+	int it;
+	switch (key) {
+	case SDLK_F6: it = FILTER; break;
+	case SDLK_F7: it = SPRITES; break;
+	case SDLK_F8: it = SIZE; break;
+	case SDLK_F11: it = DISPLAY; break;
+	default: return "";
+	}
+	if (!open())
+		return "";
+	return menu_->step(it, shift ? -1 : 1);
+}
+
+const std::vector<uint32_t> &SettingsMenu::renderNotice(const std::string &text) {
+	return menu_->renderNotice(text);
+}

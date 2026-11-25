@@ -60,6 +60,12 @@ public:
 	Action handle(const SDL_Event &e);
 	// 640 x 480 ARGB, translucent around the stone frame
 	const std::vector<uint32_t> &render();
+	// hotkeys in the game: F6 image filter, F7 sprites, F8 window size, F11
+	// fullscreen (Shift: backwards); changes the settings and returns the
+	// notice to show ("Bildfilter: xbr"), "" if `key` is none of them
+	std::string hotkey(int key, bool shift);
+	// that notice in a small stone frame at the top, transparent elsewhere
+	const std::vector<uint32_t> &renderNotice(const std::string &text);
 
 private:
 	std::string dataDir_;
