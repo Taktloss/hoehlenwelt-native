@@ -27,6 +27,7 @@ cmake -S "$src" -B "$work/win" -G Ninja -DCMAKE_BUILD_TYPE=Release -DHWSAGA_BUND
 cmake --build "$work/win"
 mkdir -p "$work/pkg-win/hwsaga"
 cp "$work/win/hwsaga.exe" "$src/README.md" "$work/pkg-win/hwsaga/"
+[ -d "$src/docs/images" ] && mkdir -p "$work/pkg-win/hwsaga/docs" && cp -r "$src/docs/images" "$work/pkg-win/hwsaga/docs/"
 x86_64-w64-mingw32-strip "$work/pkg-win/hwsaga/hwsaga.exe"
 rm -f "$out/hwsaga-windows-x64.zip"
 (cd "$work/pkg-win" && zip -qr "$out/hwsaga-windows-x64.zip" hwsaga)
@@ -41,6 +42,7 @@ podman run --rm -v "$work:$work:Z" -w "$work" "$img" sh -c "
 	cmake --build '$work/linux'"
 mkdir -p "$work/pkg-linux/hwsaga"
 cp "$work/linux/hwsaga" "$src/README.md" "$work/pkg-linux/hwsaga/"
+[ -d "$src/docs/images" ] && mkdir -p "$work/pkg-linux/hwsaga/docs" && cp -r "$src/docs/images" "$work/pkg-linux/hwsaga/docs/"
 strip "$work/pkg-linux/hwsaga/hwsaga"
 tar -C "$work/pkg-linux" -czf "$out/hwsaga-linux-x86_64.tar.gz" hwsaga
 
