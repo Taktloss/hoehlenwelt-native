@@ -45,15 +45,15 @@ Ohne Angabe sucht das Programm an diesen Stellen:
 3. bei macOS der Ordner, in dem die `.app` liegt,
 4. das aktuelle Verzeichnis.
 
-Findet es nichts, kannst du das CD-Abbild oder den Ordner mit den Spieldateien einfach in das
-Fenster ziehen.
+Findet es nichts, öffnet sich ein Dateidialog für das CD-Abbild oder `HW.EXE`; du kannst es auch
+in das Fenster ziehen.
 
 ### Startmenü
 
 Ohne Spiel auf der Kommandozeile erscheint vor dem Spiel ein Startmenü im Stil des Spiels
 (Titelbild, Steinrahmen und Schrift kommen aus deinen Spieldateien). Dort stellst du ein:
 
-* **Spiel:** ein anderes CD-Abbild oder einen anderen Ordner einfach ins Fenster ziehen
+* **Spiel:** Enter oder Klick öffnet einen Dateidialog für das CD-Abbild (`HW.CUE`) oder `HW.EXE` im Ordner mit den Spieldateien; Hineinziehen ins Fenster geht auch. Unter Linux braucht der Dialog `kdialog` oder `zenity`.
 * **Anzeige / Fenstergröße:** Fenster oder Vollbild, 1- bis 4-fach
 * **Bildfilter:** scharf, weich, xbr, CRT, xbr + CRT (siehe unten)
 * **Überblendungen:** wie im Original oder weich (`--smooth-fades`)
@@ -196,6 +196,7 @@ Pakete als Artefakte ab. Ein Tag `vX.Y.Z` erzeugt zusätzlich ein Release mit de
 | `src/vfs.*` | Zuordnung der DOS-Dateinamen zu Spieldaten- und Spielstandverzeichnis |
 | `src/host.*` | SDL2: Fenster, Skalierung, Eingabe, Audio-Mischer |
 | `src/launcher.*` | Startmenü, Einstellungen im Spiel (F10) und `settings.ini` |
+| `src/filedialog.*` | Dateidialog für das Spiel (Windows-Standarddialog, kdialog/zenity, osascript) |
 | `src/filter.*` | Bildfilter `xbr` und `crt` (CPU, mehrere Threads) |
 | `src/hires.*` | verkleinerte Figuren in Fensterauflösung |
 | `src/midi.*` | MIDI-Bytestrom des MPU-401 (Anschluss für einen Software-Synthesizer) |

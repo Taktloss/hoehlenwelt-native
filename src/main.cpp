@@ -140,6 +140,7 @@ int main(int argc, char **argv) {
 		if (fs::is_directory(fsu::path(path), ec)) {
 			if (!Vfs::findInDir(path, "HW.EXE").empty() && !Vfs::findInDir(path, "HW.001").empty()) {
 				dataDir = path;
+				cue.clear(); // not an earlier CD image
 				if (!cd.openTrackDir(path)) {
 					std::string c2 = findCue(path);
 					if (!c2.empty())
@@ -212,6 +213,7 @@ int main(int argc, char **argv) {
 			if (p.filename().empty())
 				p = p.parent_path();
 			g.name = fsu::str(p.filename());
+			g.path = cue.empty() ? dataDir : cue;
 			g.cdAudio = cd.hasAudio();
 		};
 		LauncherGame lg;

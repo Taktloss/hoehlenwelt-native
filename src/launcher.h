@@ -29,6 +29,7 @@ struct Settings {
 struct LauncherGame {
 	std::string dataDir; // the game files (HW.001 ...); empty: none found yet
 	std::string name;    // shown in the menu
+	std::string path;    // the CD image or folder chosen
 	bool cdAudio = false;
 };
 
