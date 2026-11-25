@@ -34,6 +34,8 @@ struct HostOptions {
 
 class Host {
 public:
+	static constexpr int AUDIO_RATE = 44100; // the mixer's sample rate
+
 	bool init(const HostOptions &opt, CdAudio *cd, Midi *midi);
 	void shutdown();
 

@@ -33,7 +33,8 @@ Die Spieldaten sind **nicht** enthalten: Du brauchst die Original-CD oder ein Ab
 * **Moderne Darstellung, alles optional:** 1- bis 4-fache Fenstergröße, Vollbild, Bildfilter
   (scharf, weich, xbr, Röhrenmonitor) und Figuren in voller Auflösung, umschaltbar mit F6–F8
   und F11.
-* **Ton wie auf der CD:** CD-Audio-Musik, Erzähler und Sound-Blaster-Effekte.
+* **Ton wie auf der CD:** CD-Audio-Musik, Erzähler und Sound-Blaster-Effekte. Ohne
+  CD-Audiospuren spielt die AdLib-Fassung der Musik über einen eingebauten FM-Synthesizer.
 
 ## Schnellstart
 
@@ -50,12 +51,13 @@ Danach merkt sich das Programm das Spiel und deine Einstellungen.
 
 ## Was du brauchst
 
-Am besten ein Abbild der Spiel-CD als **`HW.CUE` + `HW.BIN`**. Nur damit bekommst du Musik,
-Intro-Ton und Erzähler. Die Abbild-Dateien können auch anders heißen, es zählt die `.cue`-Datei.
+Am besten ein Abbild der Spiel-CD als **`HW.CUE` + `HW.BIN`**. Nur damit bekommst du die
+CD-Musik, den Intro-Ton und den Erzähler. Die Abbild-Dateien können auch anders heißen, es
+zählt die `.cue`-Datei.
 
 Alternativ geht ein Ordner mit den Dateien der CD (`HW.EXE`, `HW.001` … `HW.015`, `SAVE.001`).
 Liegen die CD-Audiospuren als `track02.wav` … `track28.wav` (oder `trackNN.cdr` von `bchunk`)
-im selben Ordner, gibt es auch Musik und Sprache.
+im selben Ordner, gibt es auch CD-Musik und Sprache. Sonst spielt die AdLib-Musik des Spiels.
 
 ## Starten im Detail
 
@@ -83,7 +85,8 @@ Ohne Spiel auf der Kommandozeile erscheint vor dem Spiel ein Startmenü im Stil 
 * **Anzeige / Fenstergröße:** Fenster oder Vollbild, 1- bis 4-fach
 * **Bildfilter:** scharf, weich, xbr, CRT, xbr + CRT (siehe unten)
 * **Figuren:** wie im Original, fein (`--hires-sprites`) oder fein und weich (`--hires-soft`)
-* **Musik:** CD-Musik an oder aus
+* **Musik:** CD (die Audiospuren), AdLib (FM-Synthese wie mit einer AdLib-Karte, ohne
+  Audiospuren die Vorgabe) oder aus
 * **Startmenü:** zeigen oder überspringen (wieder zeigen mit `--launcher`)
 
 Bedienung mit Maus (Links: weiter, Rechts: zurück, Mausrad) oder Tastatur (Pfeiltasten,
@@ -96,8 +99,8 @@ Hinweis oben nennt die neue Einstellung, und sie wird gespeichert.
 
 Im Spiel öffnet **F10** dieselben Einstellungen (ohne die Spielauswahl) über dem Spielbild. Das
 Spiel und die Musik halten an, solange sie offen sind. Änderungen wirken sofort und werden
-gespeichert; Esc oder F10 kehrt ins Spiel zurück. CD-Musik, die beim Start abgeschaltet war,
-kommt erst beim nächsten Start.
+gespeichert; Esc oder F10 kehrt ins Spiel zurück. Musik ausschalten wirkt sofort, eine andere
+Musik (CD oder AdLib) erst beim nächsten Start.
 
 Beim ersten Start mit einem CD-Abbild werden die Spieldateien (ca. 63 MB) in das
 Benutzerverzeichnis entpackt. Die Musik wird direkt aus dem Abbild gelesen.
@@ -110,7 +113,8 @@ Benutzerverzeichnis entpackt. Die Musik wird direkt aus dem Abbild gelesen.
 | `--scale N` | Fenstergröße N × 640×480 (Standard 2) |
 | `--filter NAME` | Bildfilter (siehe unten): `nearest` (Standard), `linear`, `xbr`, `crt`, `xbr+crt` |
 | `--smooth` | weiche statt pixelgenauer Skalierung, wie `--filter linear` |
-| `--no-music` | Musik aus |
+| `--music QUELLE` | `cd` (Standard; ohne Audiospuren `adlib`), `adlib` oder `none` |
+| `--no-music` | Musik aus, wie `--music none` |
 | `--hires-sprites` | den Helden in der Ferne in Fensterauflösung zeichnen (siehe unten) |
 | `--hires-soft` | mit `--hires-sprites`: Figuren mit weichen Kanten im Stil von `xbr` |
 | `--launcher` | Startmenü zeigen, auch wenn ein Spiel angegeben ist oder das Menü abgeschaltet ist |
@@ -186,7 +190,9 @@ Die beiden Dateien legt im Original `INSTALL.EXE` an, das hier nicht gebraucht w
 
 ## Fremdcode und Lizenzen
 
-Außer SDL2 (zlib-Lizenz) enthält das Programm keinen fremden Code. Der Filter `xbr` folgt der
+Außer SDL2 (zlib-Lizenz) enthält das Programm keinen fremden Code. Der FM-Synthesizer
+(`src/opl.*`) ist nach dem dokumentierten Verhalten des YM3812 selbst geschrieben, ohne Code aus
+DOSBox, MAME oder Nuked OPL. Der Filter `xbr` folgt der
 Idee von Hyllians xBR-Algorithmus (Kantenerkennung über gewichtete Farbabstände entlang der
 Diagonalen), ist aber eine eigene Umsetzung. Code aus xBRZ (GPLv3), HQx (LGPL) oder den
 xBR-Shadern wurde nicht übernommen.
@@ -255,7 +261,8 @@ Weiter über die eingebaute Nachbildung (C++) laufen die Betriebssystem- und Har
 | `src/filedialog.*` | Dateidialog für das Spiel (Windows-Standarddialog, kdialog/zenity, osascript) |
 | `src/filter.*` | Bildfilter `xbr` und `crt` (CPU, mehrere Threads) |
 | `src/hires.*` | verkleinerte Figuren in Fensterauflösung |
-| `src/midi.*` | MIDI-Bytestrom des MPU-401 (Anschluss für einen Software-Synthesizer) |
+| `src/midi.*` | Musikausgabe: MIDI-Bytestrom des MPU-401, zeitgenaue Wiedergabe der AdLib-Register |
+| `src/opl.*` | FM-Synthesizer YM3812 (OPL2, AdLib), eigene Umsetzung |
 | `src/native/native.*` | Rahmen für native Funktionen: Hooks, Argumente, Aufrufe ins Original, Verifier |
 | `src/native/*.cpp` | portierte Funktionen, nach Bereichen (System-Unit, Grafik, Animation, Ressourcen) |
 | `docs/functions.tsv` | alle 810 Funktionen von HW.EXE (Adresse, Name, Größe) |
@@ -263,9 +270,8 @@ Weiter über die eingebaute Nachbildung (C++) laufen die Betriebssystem- und Har
 
 ## Bekannte Einschränkungen
 
-* Musik gibt es nur mit den CD-Audiospuren. Das Spiel nutzt für alle Stücke CD-Audio, sobald
-  eine CD mit Audiospuren da ist. MIDI- und AdLib-Ausgabe sind noch nicht an einen Synthesizer
-  angeschlossen.
+* Die General-MIDI- und MT-32-Fassungen der Musik sind nicht angeschlossen (sie bräuchten
+  einen Sample-Synthesizer mit Klangdateien). Gespielt wird die CD- oder die AdLib-Fassung.
 * Die Sound-Blaster-Effekte werden vom Spiel per DMA geschickt und mit 44,1 kHz ausgegeben
   (einfache Umrechnung der Abtastrate, wie bei einer echten Karte ohne Filter).
 

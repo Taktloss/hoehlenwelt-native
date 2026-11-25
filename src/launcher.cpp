@@ -45,7 +45,7 @@ void Settings::load(const std::string &path) {
 		} else if (k == "sprites")
 			sprites = std::clamp(n, 0, 2);
 		else if (k == "music")
-			music = n != 0;
+			music = std::clamp(n, 0, 2);
 		else if (k == "launcher")
 			launcher = n != 0;
 	}
@@ -57,7 +57,7 @@ void Settings::save(const std::string &path) const {
 	if (!f)
 		return;
 	fprintf(f, "scale=%d\nfullscreen=%d\nfilter=%s\nsprites=%d\nmusic=%d\nlauncher=%d\n", scale, fullscreen ? 1 : 0,
-	        filter.c_str(), sprites, music ? 1 : 0, launcher ? 1 : 0);
+	        filter.c_str(), sprites, music, launcher ? 1 : 0);
 	fclose(f);
 }
 
@@ -267,7 +267,7 @@ public:
 	size_t sel = 0;
 	std::string error;
 	uint32_t errorUntil = 0;
-	bool musicStarted = true; // in the game: CD music was set up at the start
+	int musicAtStart = -1; // in the game: the music set up at the start (musicSource)
 
 	// keyboard, mouse and wheel; the caller handles quitting, dropped files
 	// and window events
@@ -422,10 +422,17 @@ private:
 		case SIZE: s_.scale = cycle(s_.scale - 1, 4) + 1; break;
 		case FILTER: s_.filter = FILTERS[cycle(filterIndex(), 5)]; break;
 		case SPRITES: s_.sprites = cycle(s_.sprites, 3); break;
-		case MUSIC:
-			if (g_.cdAudio)
-				s_.music = !s_.music;
+		case MUSIC: {
+			// with audio tracks CD, AdLib, none; without AdLib (1) or none
+			static const int WITH_CD[] = {1, 2, 0}, WITHOUT[] = {1, 0};
+			const int *opts = g_.cdAudio ? WITH_CD : WITHOUT;
+			int n = g_.cdAudio ? 3 : 2, cur = 0, src = musicSource(s_.music, g_.cdAudio);
+			for (int k = 0; k < n; k++)
+				if (musicSource(opts[k], g_.cdAudio) == src)
+					cur = k;
+			s_.music = opts[cycle(cur, n)];
 			break;
+		}
 		case MENU: s_.launcher = !s_.launcher; break;
 		default: break;
 		}
@@ -444,7 +451,10 @@ private:
 		case SIZE: return std::to_string(s_.scale) + "-fach";
 		case FILTER: return FILTER_NAMES[filterIndex()];
 		case SPRITES: return SPRITE_NAMES[s_.sprites];
-		case MUSIC: return !g_.cdAudio ? "keine CD-Musik" : s_.music ? "CD" : "aus";
+		case MUSIC: {
+			static const char *const M[] = {"aus", "CD", "AdLib"};
+			return M[musicSource(s_.music, g_.cdAudio)];
+		}
 		case MENU: return s_.launcher ? "zeigen" : "überspringen";
 		default: return "";
 		}
@@ -459,12 +469,16 @@ private:
 		case FILTER: return FILTER_HINTS[filterIndex()];
 		case SPRITES:
 			return s_.sprites && s_.scale < 2 ? "Braucht Fenstergröße 2-fach oder mehr" : SPRITE_HINTS[s_.sprites];
-		case MUSIC:
-			if (!g_.cdAudio)
-				return "Das Spiel hat keine CD-Audiospuren";
-			if (inGame_ && s_.music && !musicStarted)
-				return "Musik ab dem nächsten Start";
-			return s_.music ? "Musik von den CD-Audiospuren" : "Ohne Musik";
+		case MUSIC: {
+			int src = musicSource(s_.music, g_.cdAudio);
+			if (inGame_ && src && src != musicAtStart)
+				return "Diese Musik ab dem nächsten Start";
+			if (src == 1)
+				return "Musik von den CD-Audiospuren";
+			if (src == 2)
+				return g_.cdAudio ? "FM-Synthese wie mit einer AdLib-Karte" : "Ohne CD-Audiospuren: FM-Musik wie AdLib";
+			return "Ohne Musik";
+		}
 		case MENU: return s_.launcher ? "Startmenü vor jedem Start" : "Wieder zeigen: hwsaga --launcher";
 		case RESUME: return "F6 Filter  F7 Figuren  F8 Größe  F11 Vollbild";
 		case EXIT: return "Das Spiel ohne Speichern beenden";
@@ -760,11 +774,11 @@ bool runLauncher(Settings &s, LauncherGame &game,
 // ---------------------------------------------------------------------------
 // in the game
 
-SettingsMenu::SettingsMenu(const Settings &s, const std::string &dataDir, bool cdAudio, bool musicStarted)
+SettingsMenu::SettingsMenu(const Settings &s, const std::string &dataDir, bool cdAudio, int musicAtStart)
     : settings(s), dataDir_(dataDir) {
 	game_.dataDir = dataDir;
 	game_.cdAudio = cdAudio;
-	musicStarted_ = musicStarted;
+	musicAtStart_ = musicAtStart;
 }
 
 SettingsMenu::~SettingsMenu() = default;
@@ -773,7 +787,7 @@ bool SettingsMenu::open() {
 	if (!menu_) {
 		menu_ = std::make_unique<Menu>(settings, game_, true);
 		menu_->art = loadArt(dataDir_);
-		menu_->musicStarted = musicStarted_;
+		menu_->musicAtStart = musicAtStart_;
 	}
 	menu_->sel = 0;
 	return menu_->art.ok;

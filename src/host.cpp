@@ -15,7 +15,7 @@
 #include "machine.h"
 #include "midi.h"
 
-static constexpr int OUT_RATE = 44100;
+static constexpr int OUT_RATE = Host::AUDIO_RATE;
 
 bool Host::init(const HostOptions &opt, CdAudio *cd, Midi *midi) {
 	opt_ = opt;
@@ -742,7 +742,7 @@ void Host::mix(int16_t *out, int frames) {
 	if (cd_)
 		cd_->render(out, frames, opt_.cdVolume * 256 / 100);
 	if (midi_)
-		midi_->render(out, frames);
+		midi_->render(out, frames, opt_.cdVolume); // the music volume, also for AdLib
 	if (!pcm_.empty() && !pcmPaused_) {
 		size_t n = pcm_.size();
 		for (int i = 0; i < frames; i++) {
