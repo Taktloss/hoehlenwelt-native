@@ -220,7 +220,7 @@ angeben.
 `.github/workflows/build.yml` baut alle drei Plattformen in GitHub Actions und legt fertige
 Pakete als Artefakte ab. Ein Tag `vX.Y.Z` erzeugt zusätzlich ein Release mit den drei Paketen:
 
-    git tag v1.0.0 && git push origin v1.0.0
+    git tag v1.1.0 && git push origin v1.1.0
 
 Lokal (Windows per MinGW-w64, Linux in einem Ubuntu-22.04-Container) baut
 `tools/release.sh vX.Y.Z` dieselben Pakete und veröffentlicht sie.
