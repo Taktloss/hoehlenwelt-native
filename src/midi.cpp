@@ -1,5 +1,16 @@
 #include "midi.h"
 
+#include <algorithm>
+#include <chrono>
+
+#include "opl.h"
+
+static int64_t steadyUs() {
+	return std::chrono::duration_cast<std::chrono::microseconds>(
+	           std::chrono::steady_clock::now().time_since_epoch())
+	    .count();
+}
+
 Midi::Midi() = default;
 Midi::~Midi() = default;
 
@@ -61,13 +72,43 @@ void Midi::sendByte(uint8_t b) {
 	}
 }
 
-void Midi::oplWrite(uint8_t reg, uint8_t val) {
-	(void)reg;
-	(void)val;
+void Midi::enableOpl(int outRate) {
+	std::lock_guard<std::mutex> lk(mtx_);
+	outRate_ = outRate;
+	opl_ = std::make_unique<Opl2>();
 }
 
-void Midi::render(int16_t *out, int frames) {
+void Midi::oplWrite(uint8_t reg, uint8_t val) {
+	std::lock_guard<std::mutex> lk(mtx_);
+	if (!opl_)
+		return;
+	if (oplQueue_.size() > 100000) // not played (no audio): keep the newest
+		oplQueue_.pop_front();
+	oplQueue_.push_back({steadyUs(), reg, val});
+}
+
+void Midi::render(int16_t *out, int frames, int volume) {
 	std::lock_guard<std::mutex> lk(mtx_);
 	if (synth_)
 		synth_->render(out, frames);
+	if (!opl_)
+		return;
+	int64_t now = steadyUs() - OPL_DELAY_US;
+	double step = (double)Opl2::RATE / outRate_;
+	for (int i = 0; i < frames; i++) {
+		int64_t t = now + (int64_t)i * 1000000 / outRate_;
+		while (!oplQueue_.empty() && oplQueue_.front().us <= t) {
+			opl_->write(oplQueue_.front().reg, oplQueue_.front().val);
+			oplQueue_.pop_front();
+		}
+		oplPos_ += step;
+		while (oplPos_ >= 1) {
+			oplPrev_ = oplCur_;
+			oplCur_ = opl_->sample();
+			oplPos_ -= 1;
+		}
+		int s = (int)(oplPrev_ + (oplCur_ - oplPrev_) * oplPos_) * OPL_GAIN * volume / 100;
+		out[i * 2] = (int16_t)std::clamp(out[i * 2] + s, -32768, 32767);
+		out[i * 2 + 1] = (int16_t)std::clamp(out[i * 2 + 1] + s, -32768, 32767);
+	}
 }

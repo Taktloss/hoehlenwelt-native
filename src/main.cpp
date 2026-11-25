@@ -44,7 +44,9 @@ static void usage() {
 	       "  --hires-sprites   draw the shrunken hero at window resolution from\n"
 	       "                    the full sprite (needs --scale 2 or more)\n"
 	       "  --hires-soft      with --hires-sprites: smooth edges (suits xbr)\n"
-	       "  --no-music        disable music\n"
+	       "  --music SOURCE    cd (default; adlib without CD audio tracks),\n"
+	       "                    adlib (FM synthesis) or none\n"
+	       "  --no-music        same as --music none\n"
 	       "  --launcher        show the start menu (also with GAME)\n"
 	       "  --no-launcher     start without the start menu\n"
 	       "  --trace           log file accesses\n"
@@ -112,7 +114,19 @@ int main(int argc, char **argv) {
 		} else if (a == "--hires-soft") {
 			hiresSoft = true;
 		} else if (a == "--no-music") {
-			set.music = false;
+			set.music = 0;
+		} else if (a == "--music" && i + 1 < argc) {
+			std::string v = argv[++i];
+			if (v == "cd")
+				set.music = 1;
+			else if (v == "adlib")
+				set.music = 2;
+			else if (v == "none")
+				set.music = 0;
+			else {
+				fprintf(stderr, "unknown music %s (cd, adlib, none)\n", v.c_str());
+				return 1;
+			}
 		} else if (a == "--launcher") {
 			forceLauncher = true;
 		} else if (a == "--no-launcher") {
@@ -250,7 +264,6 @@ int main(int argc, char **argv) {
 	parseFilter(set.filter, opt.filter);
 	opt.hiresSprites = set.sprites > 0;
 	opt.hiresSoft = set.sprites > 1;
-	bool noMusic = !set.music;
 	if (!host.init(opt, nullptr, nullptr))
 		return 1;
 
@@ -271,7 +284,8 @@ int main(int argc, char **argv) {
 	vfs.setDirs(dataDir, saveDir.u8string());
 
 	// configuration normally written by INSTALL.EXE
-	bool cdMusic = cd.hasAudio() && !noMusic;
+	uint8_t cfg0 = 0; // the music type written
+	int music = musicSource(set.music, cd.hasAudio()); // 0 none, 1 CD, 2 AdLib
 	{
 		const uint8_t wsa[6] = {0xFF, 0xFF, 0x07, 0x00, 0x00, 0x00};
 		writeFile(saveDir / "HW.WSA", wsa, sizeof(wsa));
@@ -294,21 +308,25 @@ int main(int argc, char **argv) {
 				fclose(f);
 			}
 		}
-		cfg[0] = cdMusic ? 4 : 0;
+		cfg[0] = music == 1 ? 4 : music == 2 ? 1 : 0; // HW.CFG: 4 CD audio, 1 AdLib
 		if (const char *mt = getenv("HWSAGA_MUSIC")) // tests: 1 AdLib, 2 General MIDI, 3 MT-32, 5 Sound Canvas
 			cfg[0] = (uint8_t)atoi(mt);
 		cfg[1] = 1;
 		writeFile(saveDir / "HW.CFG", cfg, sizeof(cfg));
+		cfg0 = cfg[0];
 	}
 
 	// F10 in the game: the settings of the start menu
 	if (!testing)
-		host.enableSettingsMenu(std::make_unique<SettingsMenu>(set, dataDir, cd.hasAudio(), cdMusic),
+		host.enableSettingsMenu(std::make_unique<SettingsMenu>(set, dataDir, cd.hasAudio(), music),
 		                        [settingsFile](const Settings &s) { s.save(fsu::str(settingsFile)); });
 
 	bool deterministic = getenv("HWSAGA_DETERMINISTIC") != nullptr;
-	if (!deterministic)
+	if (!deterministic) {
 		host.attachAudio(&cd, &midi);
+		if (cfg0 == 1) // AdLib music
+			midi.enableOpl(Host::AUDIO_RATE);
+	}
 
 	if (const char *d = getenv("HWSAGA_SHOTS")) {
 		host.shotDir = d;

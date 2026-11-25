@@ -46,6 +46,7 @@ set(HWSAGA_SOURCES
 	src/vfs.cpp
 	src/cdaudio.cpp
 	src/midi.cpp
+	src/opl.cpp
 	src/host.cpp
 	src/filter.cpp
 	src/hires.cpp

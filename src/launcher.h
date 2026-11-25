@@ -18,12 +18,16 @@ struct Settings {
 	bool fullscreen = false;
 	std::string filter = "nearest"; // as for --filter
 	int sprites = 0;                // 0 as drawn by the game, 1 --hires-sprites, 2 with --hires-soft
-	bool music = true;
+	// 0 none, 1 CD audio (AdLib if the game has no audio tracks), 2 AdLib
+	int music = 1;
 	bool launcher = true; // show the start menu when no game is given
 
 	void load(const std::string &path);
 	void save(const std::string &path) const;
 };
+
+// the music actually played: 0 none, 1 CD audio, 2 AdLib
+inline int musicSource(int music, bool cdAudio) { return music == 1 && !cdAudio ? 2 : music; }
 
 struct LauncherGame {
 	std::string dataDir; // the game files (HW.001 ...); empty: none found yet
@@ -48,7 +52,8 @@ int fitScale(int scale);
 // the host shows dimmed underneath. Changes take effect at once.
 class SettingsMenu {
 public:
-	SettingsMenu(const Settings &s, const std::string &dataDir, bool cdAudio, bool musicStarted);
+	// `musicAtStart`: the music the game was started with (musicSource)
+	SettingsMenu(const Settings &s, const std::string &dataDir, bool cdAudio, int musicAtStart);
 	~SettingsMenu();
 
 	Settings settings;
@@ -70,6 +75,6 @@ public:
 private:
 	std::string dataDir_;
 	LauncherGame game_;
-	bool musicStarted_ = true;
+	int musicAtStart_ = 1;
 	std::unique_ptr<launcher::Menu> menu_;
 };
