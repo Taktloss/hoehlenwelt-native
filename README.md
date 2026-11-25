@@ -1,26 +1,52 @@
-# hwsaga – nativer Port von „Die Höhlenwelt-Saga“
+<div align="center">
 
-`hwsaga` lässt „Die Höhlenwelt-Saga – Das leuchtende Kristall“ (Software 2000, 1994) als
-natives Programm für Linux, macOS und Windows laufen. Spieldaten sind **nicht** enthalten. Du
-brauchst die Original-CD bzw. ein Abbild davon.
+# Die Höhlenwelt-Saga – nativ
 
-Dieses Repository ist der **native Port**. Ausgangspunkt war die Laufzeitumgebung aus
-`hoehlenwelt-saga`: Sie führt die originale `HW.EXE` mit einem eingebauten x86-Interpreter aus
-und bildet DOS und die PC-Hardware nach. Von dort aus ist das Spiel Funktion für Funktion in
-C++ neu geschrieben worden, und jede Funktion ist automatisch gegen das Original geprüft.
-Inzwischen ist der ganze Spielcode nativ: Beim Spielen führt der Interpreter keinen einzigen
-Befehl mehr aus (`HWSAGA_NO_INTERP=1` prüft das). Er bleibt im Programm, weil der Verifier
-damit das Original zum Vergleich laufen lässt. Vorgehen und Stand stehen in
-[PORTING.md](PORTING.md).
+**„Die Höhlenwelt-Saga – Der leuchtende Kristall“ (Software 2000, 1994)
+als echtes Programm für Windows, Linux und macOS – ohne DOSBox.**
 
-Weiter über die eingebaute Nachbildung (C++) laufen die Betriebssystem- und Hardwareseite:
+![Startmenü](docs/images/startmenue.png)
 
-* DOS-Extender (DPMI/RTM) und Speicherverwaltung
-* Dateizugriffe
-* VESA-Grafik
-* Timer, Tastatur und Maus
-* Sound Blaster, AdLib, MIDI
-* CD-ROM mit CD-Audio
+</div>
+
+`hwsaga` ist ein vollständiger Nachbau des Spielprogramms `HW.EXE` in C++. Du spielst das
+Original mit allen Räumen, Dialogen, Zwischensequenzen, der CD-Musik und dem Erzähler, vom Intro
+bis zum Ende. Dazu kommen ein Startmenü im Stil des Spiels, Fenster- und Vollbildmodus in
+beliebiger Größe und optionale Bildfilter.
+
+Die Spieldaten sind **nicht** enthalten: Du brauchst die Original-CD oder ein Abbild davon.
+
+<p align="center">
+  <img src="docs/images/raumschiff.png" width="49%" alt="Ein Raum im Spiel">
+  <img src="docs/images/gericht.png" width="49%" alt="Ein Dialog">
+</p>
+
+## Auf einen Blick
+
+* **Das ganze Spiel, nativ:** Der gesamte Code von `HW.EXE` (810 Funktionen) ist in C++ neu
+  geschrieben und beim Portieren automatisch gegen das Original geprüft. Spielstände sind mit
+  der DOS-Version austauschbar.
+* **Einfach starten:** CD-Abbild (`HW.CUE`) auf das Programm ziehen oder im Startmenü wählen.
+  Keine Installation, kein `INSTALL.EXE`, kein DOS.
+* **Startmenü und Einstellungen im Spiel (F10)**, gezeichnet mit den Bildern und der Schrift
+  des Spiels.
+* **Moderne Darstellung, alles optional:** 1- bis 4-fache Fenstergröße, Vollbild, Bildfilter
+  (scharf, weich, xbr, Röhrenmonitor) und Figuren in voller Auflösung, umschaltbar mit F6–F8
+  und F11.
+* **Ton wie auf der CD:** CD-Audio-Musik, Erzähler und Sound-Blaster-Effekte.
+
+## Schnellstart
+
+1. Paket für dein System von der [Release-Seite](../../releases/latest) laden und entpacken.
+2. Starten:
+   * **Windows:** `hwsaga.exe` doppelklicken, oder `HW.CUE` auf `hwsaga.exe` ziehen.
+   * **Linux:** `./hwsaga/hwsaga`, oder `./hwsaga/hwsaga /pfad/zu/HW.CUE`
+     (läuft ab Ubuntu 22.04 bzw. glibc 2.35).
+   * **macOS:** selbst bauen (siehe unten), dann `Hoehlenwelt-Saga.app` starten.
+3. Im Startmenü unter **Spiel** dein CD-Abbild wählen und **Spiel starten**.
+
+Beim ersten Start werden die Spieldateien (ca. 63 MB) einmal ins Benutzerverzeichnis entpackt.
+Danach merkt sich das Programm das Spiel und deine Einstellungen.
 
 ## Was du brauchst
 
@@ -31,7 +57,7 @@ Alternativ geht ein Ordner mit den Dateien der CD (`HW.EXE`, `HW.001` … `HW.01
 Liegen die CD-Audiospuren als `track02.wav` … `track28.wav` (oder `trackNN.cdr` von `bchunk`)
 im selben Ordner, gibt es auch Musik und Sprache.
 
-## Starten
+## Starten im Detail
 
 * **Linux:** `./hwsaga /pfad/zu/HW.CUE`
 * **Windows:** `HW.CUE` auf `hwsaga.exe` ziehen, oder `hwsaga.exe C:\Spiele\Hoehlenwelt\HW.CUE`
@@ -89,6 +115,7 @@ Benutzerverzeichnis entpackt. Die Musik wird direkt aus dem Abbild gelesen.
 | `--hires-soft` | mit `--hires-sprites`: Figuren mit weichen Kanten im Stil von `xbr` |
 | `--launcher` | Startmenü zeigen, auch wenn ein Spiel angegeben ist oder das Menü abgeschaltet ist |
 | `--no-launcher` | ohne Startmenü starten |
+| `--version` | Version ausgeben |
 
 ### Bildfilter
 
@@ -187,7 +214,30 @@ angeben.
 `.github/workflows/build.yml` baut alle drei Plattformen in GitHub Actions und legt fertige
 Pakete als Artefakte ab. Ein Tag `vX.Y.Z` erzeugt zusätzlich ein Release mit den drei Paketen:
 
-    git tag v0.1.0 && git push origin v0.1.0
+    git tag v1.0.0 && git push origin v1.0.0
+
+Lokal (Windows per MinGW-w64, Linux in einem Ubuntu-22.04-Container) baut
+`tools/release.sh vX.Y.Z` dieselben Pakete und veröffentlicht sie.
+
+## Wie der Port entstanden ist
+
+Ausgangspunkt war eine Laufzeitumgebung, die die originale `HW.EXE` mit einem eingebauten
+x86-Interpreter ausführt und DOS und die PC-Hardware nachbildet. Von dort aus wurde das Spiel
+Funktion für Funktion in C++ neu geschrieben. Jede neue Funktion lief zunächst parallel zum
+Original, und ein Verifier verglich Speicher, Register und Bildschirm danach. Heute ist der
+ganze Spielcode nativ: Beim Spielen führt der Interpreter keinen einzigen Befehl mehr aus
+(`HWSAGA_NO_INTERP=1` prüft das). Er bleibt im Programm, damit die Regressionstests das Original
+zum Vergleich laufen lassen können, vom Betreten jedes Raums bis zum Finale. Vorgehen und
+Stand stehen in [PORTING.md](PORTING.md).
+
+Weiter über die eingebaute Nachbildung (C++) laufen die Betriebssystem- und Hardwareseite:
+
+* DOS-Extender (DPMI/RTM) und Speicherverwaltung
+* Dateizugriffe
+* VESA-Grafik
+* Timer, Tastatur und Maus
+* Sound Blaster, AdLib, MIDI
+* CD-ROM mit CD-Audio
 
 ## Aufbau des Quelltexts
 

@@ -21,8 +21,14 @@
 
 namespace fs = std::filesystem;
 
+#ifndef HWSAGA_VERSION
+#define HWSAGA_VERSION "dev"
+#endif
+
 static void usage() {
-	printf("Usage: hwsaga [options] [GAME]\n"
+	printf("hwsaga " HWSAGA_VERSION " - Die Höhlenwelt-Saga, native port\n"
+	       "\n"
+	       "Usage: hwsaga [options] [GAME]\n"
 	       "\n"
 	       "GAME is the CD image (HW.CUE with HW.BIN) or a directory containing\n"
 	       "either the image or the game files (HW.EXE, HW.001 ... HW.015).\n"
@@ -42,6 +48,7 @@ static void usage() {
 	       "  --launcher        show the start menu (also with GAME)\n"
 	       "  --no-launcher     start without the start menu\n"
 	       "  --trace           log file accesses\n"
+	       "  --version         the version\n"
 	       "  --help            this text\n");
 }
 
@@ -83,6 +90,9 @@ int main(int argc, char **argv) {
 		std::string a = argv[i];
 		if (a == "--help" || a == "-h") {
 			usage();
+			return 0;
+		} else if (a == "--version") {
+			printf("hwsaga %s\n", HWSAGA_VERSION);
 			return 0;
 		} else if (a == "--fullscreen") {
 			set.fullscreen = true;

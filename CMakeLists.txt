@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(hwsaga VERSION 0.1.0 LANGUAGES C CXX)
+project(hwsaga VERSION 1.0.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -102,6 +102,7 @@ endif()
 # std::thread for the image filters
 find_package(Threads REQUIRED)
 target_link_libraries(hwsaga PRIVATE ${HWSAGA_SDL_LIBS} Threads::Threads)
+target_compile_definitions(hwsaga PRIVATE HWSAGA_VERSION="${PROJECT_VERSION}")
 
 # no console window on Windows (SDL2main provides WinMain); diagnostics are
 # still available with -DHWSAGA_CONSOLE=ON
