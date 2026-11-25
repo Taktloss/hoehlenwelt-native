@@ -100,20 +100,9 @@ void LoadBackground(Ctx &c) {
 // step. Byte DS:0B1A remembers that the screen is faded out.
 
 
-// for smooth fades (Machine::noteFade): the palette and the level per colour
-void noteFade(Ctx &c, uint8_t level, int colour = -1) {
-	uint8_t base[768], levels[256];
-	for (int i = 0; i < 768; i++)
-		base[i] = c.g8((uint16_t)(g_palette + i));
-	for (int i = 0; i < 256; i++)
-		levels[i] = colour < 0 || i == colour ? level : 63;
-	c.m.noteFade(base, levels);
-}
-
 void fadeStep(Ctx &c, uint8_t level, uint8_t vsyncs) {
 	for (int i = 0; i < 0x300; i++)
 		c.s8((uint16_t)(g_fadePal + i), (uint8_t)((c.g8((uint16_t)(g_palette + i)) * level) / 63));
-	noteFade(c, level);
 	c.callFar(5, 0x36A9, Args().p(c.ds(g_fadePal)));
 	for (int i = 1; i <= vsyncs; i++)
 		c.callFar(5, 0x369B);
@@ -717,7 +706,6 @@ void FadeTo(Ctx &c) {
 			uint16_t k = (uint16_t)(colour * 3 + j);
 			c.s8((uint16_t)(g_fadePal + k), (uint8_t)(c.g8((uint16_t)(g_palette + k)) * level / 63));
 		}
-		noteFade(c, level, colour);
 		c.callFar(5, 0x36A9, Args().p(c.ds(g_fadePal))); // SetDacPalette
 		for (int i = 1; i <= vsyncs; i++)
 			c.callFar(5, 0x369B); // WaitVSync

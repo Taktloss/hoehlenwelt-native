@@ -187,7 +187,6 @@ void Host::applySettings(const Settings &s) {
 	if (audioDev_)
 		SDL_LockAudioDevice(audioDev_);
 	opt_.cdVolume = s.music ? 100 : 0;
-	smoothFades = s.fades;
 	if (audioDev_)
 		SDL_UnlockAudioDevice(audioDev_);
 }
@@ -265,11 +264,9 @@ void Host::runSettingsMenu(Machine &m) {
 	SDL_RenderPresent(renderer_);
 }
 
-void Host::present(const uint8_t *vram, const uint8_t dac[256][3], bool blank, const uint32_t *exact) {
+void Host::present(const uint8_t *vram, const uint8_t dac[256][3], bool blank) {
 	uint32_t pal[256];
-	for (int i = 0; i < 256 && exact; i++)
-		pal[i] = exact[i];
-	for (int i = 0; i < 256 && !exact; i++) {
+	for (int i = 0; i < 256; i++) {
 		uint32_t r = dac[i][0], g = dac[i][1], b = dac[i][2];
 		r = (r << 2) | (r >> 4);
 		g = (g << 2) | (g >> 4);

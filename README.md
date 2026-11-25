@@ -56,7 +56,6 @@ Ohne Spiel auf der Kommandozeile erscheint vor dem Spiel ein Startmenü im Stil 
 * **Spiel:** Enter oder Klick öffnet einen Dateidialog für das CD-Abbild (`HW.CUE`) oder `HW.EXE` im Ordner mit den Spieldateien; Hineinziehen ins Fenster geht auch. Unter Linux braucht der Dialog `kdialog` oder `zenity`.
 * **Anzeige / Fenstergröße:** Fenster oder Vollbild, 1- bis 4-fach
 * **Bildfilter:** scharf, weich, xbr, CRT, xbr + CRT (siehe unten)
-* **Überblendungen:** wie im Original oder weich (`--smooth-fades`)
 * **Figuren:** wie im Original, fein (`--hires-sprites`) oder fein und weich (`--hires-soft`)
 * **Musik:** CD-Musik an oder aus
 * **Startmenü:** zeigen oder überspringen (wieder zeigen mit `--launcher`)
@@ -81,7 +80,6 @@ Benutzerverzeichnis entpackt. Die Musik wird direkt aus dem Abbild gelesen.
 | `--scale N` | Fenstergröße N × 640×480 (Standard 2) |
 | `--filter NAME` | Bildfilter (siehe unten): `nearest` (Standard), `linear`, `xbr`, `crt`, `xbr+crt` |
 | `--smooth` | weiche statt pixelgenauer Skalierung, wie `--filter linear` |
-| `--smooth-fades` | Ein- und Ausblenden in voller Farbtiefe statt in den 6-Bit-Stufen der VGA-Palette |
 | `--no-music` | Musik aus |
 | `--hires-sprites` | den Helden in der Ferne in Fensterauflösung zeichnen (siehe unten) |
 | `--hires-soft` | mit `--hires-sprites`: Figuren mit weichen Kanten im Stil von `xbr` |
