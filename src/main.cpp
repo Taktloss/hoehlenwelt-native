@@ -45,7 +45,10 @@ static void usage() {
 	       "                    the full sprite (needs --scale 2 or more)\n"
 	       "  --hires-soft      with --hires-sprites: smooth edges (suits xbr)\n"
 	       "  --music SOURCE    cd (default; adlib without CD audio tracks),\n"
-	       "                    adlib (FM synthesis) or none\n"
+	       "                    adlib (FM synthesis), midi (General MIDI with a\n"
+	       "                    SoundFont) or none\n"
+	       "  --soundfont FILE  the SoundFont (.sf2) for --music midi (default:\n"
+	       "                    an .sf2 in the data folder or the system's)\n"
 	       "  --no-music        same as --music none\n"
 	       "  --launcher        show the start menu (also with GAME)\n"
 	       "  --no-launcher     start without the start menu\n"
@@ -121,12 +124,21 @@ int main(int argc, char **argv) {
 				set.music = 1;
 			else if (v == "adlib")
 				set.music = 2;
+			else if (v == "midi")
+				set.music = 3;
 			else if (v == "none")
 				set.music = 0;
 			else {
-				fprintf(stderr, "unknown music %s (cd, adlib, none)\n", v.c_str());
+				fprintf(stderr, "unknown music %s (cd, adlib, midi, none)\n", v.c_str());
 				return 1;
 			}
+		} else if (a == "--soundfont" && i + 1 < argc) {
+			set.soundfont = argv[++i];
+			if (!isSoundFont(set.soundfont)) {
+				fprintf(stderr, "no SoundFont 2 file: %s\n", set.soundfont.c_str());
+				return 1;
+			}
+			set.music = 3;
 		} else if (a == "--launcher") {
 			forceLauncher = true;
 		} else if (a == "--no-launcher") {
@@ -285,7 +297,15 @@ int main(int argc, char **argv) {
 
 	// configuration normally written by INSTALL.EXE
 	uint8_t cfg0 = 0; // the music type written
-	int music = musicSource(set.music, cd.hasAudio()); // 0 none, 1 CD, 2 AdLib
+	std::string soundfont = set.music == 3 ? findSoundFont(set) : "";
+	int music = musicSource(set.music, cd.hasAudio(), !soundfont.empty()); // 0 none, 1 CD, 2 AdLib, 3 MIDI
+	if (music == 3) {
+		std::string err;
+		if (!midi.openSoundFont(soundfont, Host::AUDIO_RATE, err)) {
+			fprintf(stderr, "%s\n", err.c_str());
+			music = musicSource(1, cd.hasAudio(), false);
+		}
+	}
 	{
 		const uint8_t wsa[6] = {0xFF, 0xFF, 0x07, 0x00, 0x00, 0x00};
 		writeFile(saveDir / "HW.WSA", wsa, sizeof(wsa));
@@ -308,7 +328,8 @@ int main(int argc, char **argv) {
 				fclose(f);
 			}
 		}
-		cfg[0] = music == 1 ? 4 : music == 2 ? 1 : 0; // HW.CFG: 4 CD audio, 1 AdLib
+		static const uint8_t TYPE[] = {0, 4, 1, 2}; // HW.CFG: 4 CD audio, 1 AdLib, 2 General MIDI
+		cfg[0] = TYPE[music];
 		if (const char *mt = getenv("HWSAGA_MUSIC")) // tests: 1 AdLib, 2 General MIDI, 3 MT-32, 5 Sound Canvas
 			cfg[0] = (uint8_t)atoi(mt);
 		cfg[1] = 1;

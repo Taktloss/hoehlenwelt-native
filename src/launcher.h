@@ -18,16 +18,30 @@ struct Settings {
 	bool fullscreen = false;
 	std::string filter = "nearest"; // as for --filter
 	int sprites = 0;                // 0 as drawn by the game, 1 --hires-sprites, 2 with --hires-soft
-	// 0 none, 1 CD audio (AdLib if the game has no audio tracks), 2 AdLib
+	// 0 none, 1 CD audio (AdLib if the game has no audio tracks), 2 AdLib,
+	// 3 General MIDI with a SoundFont
 	int music = 1;
+	std::string soundfont; // the .sf2 file chosen (UTF-8); empty: searched for
 	bool launcher = true; // show the start menu when no game is given
 
 	void load(const std::string &path);
 	void save(const std::string &path) const;
 };
 
-// the music actually played: 0 none, 1 CD audio, 2 AdLib
-inline int musicSource(int music, bool cdAudio) { return music == 1 && !cdAudio ? 2 : music; }
+// the music actually played: 0 none, 1 CD audio, 2 AdLib, 3 General MIDI
+// (`midi`: a SoundFont was found)
+inline int musicSource(int music, bool cdAudio, bool midi) {
+	if (music == 3 && !midi)
+		music = 1;
+	return music == 1 && !cdAudio ? 2 : music;
+}
+
+// the SoundFont for the MIDI music: the one chosen if it still exists, else
+// the first .sf2 file in the program's data directory or next to the
+// program, else a system one (Linux); "" if there is none
+std::string findSoundFont(const Settings &s);
+// whether `path` is a SoundFont 2 file
+bool isSoundFont(const std::string &path);
 
 struct LauncherGame {
 	std::string dataDir; // the game files (HW.001 ...); empty: none found yet

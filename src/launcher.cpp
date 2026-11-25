@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <vector>
 
@@ -45,7 +46,9 @@ void Settings::load(const std::string &path) {
 		} else if (k == "sprites")
 			sprites = std::clamp(n, 0, 2);
 		else if (k == "music")
-			music = std::clamp(n, 0, 2);
+			music = std::clamp(n, 0, 3);
+		else if (k == "soundfont")
+			soundfont = v;
 		else if (k == "launcher")
 			launcher = n != 0;
 	}
@@ -58,7 +61,62 @@ void Settings::save(const std::string &path) const {
 		return;
 	fprintf(f, "scale=%d\nfullscreen=%d\nfilter=%s\nsprites=%d\nmusic=%d\nlauncher=%d\n", scale, fullscreen ? 1 : 0,
 	        filter.c_str(), sprites, music, launcher ? 1 : 0);
+	if (!soundfont.empty())
+		fprintf(f, "soundfont=%s\n", soundfont.c_str());
 	fclose(f);
+}
+
+bool isSoundFont(const std::string &path) {
+	FILE *f = fsu::open(path, "rb");
+	if (!f)
+		return false;
+	char h[12];
+	bool ok = fread(h, 1, 12, f) == 12 && !memcmp(h, "RIFF", 4) && !memcmp(h + 8, "sfbk", 4);
+	fclose(f);
+	return ok;
+}
+
+std::string findSoundFont(const Settings &s) {
+	if (!s.soundfont.empty() && isSoundFont(s.soundfont))
+		return s.soundfont;
+	std::vector<fs::path> dirs;
+	if (char *pref = SDL_GetPrefPath("hwsaga", "hoehlenwelt")) {
+		dirs.push_back(fsu::path(pref));
+		SDL_free(pref);
+	}
+	if (char *base = SDL_GetBasePath()) {
+		dirs.push_back(fsu::path(base));
+		dirs.push_back(fsu::path(base) / "soundfonts");
+		SDL_free(base);
+	}
+#if !defined(_WIN32) && !defined(__APPLE__)
+	dirs.push_back("/usr/share/soundfonts");
+	dirs.push_back("/usr/share/sounds/sf2");
+	dirs.push_back("/usr/local/share/soundfonts");
+#endif
+	for (const fs::path &d : dirs) {
+		std::error_code ec;
+		std::vector<std::string> found;
+		for (fs::directory_iterator it(d, ec), end; !ec && it != end; it.increment(ec)) {
+			std::string ext = fsu::str(it->path().extension());
+			for (char &c : ext)
+				c = (char)tolower((unsigned char)c);
+			if (ext == ".sf2")
+				found.push_back(fsu::str(it->path()));
+		}
+		std::sort(found.begin(), found.end());
+		// a General MIDI set first (default.sf2 is a link to one)
+		std::stable_partition(found.begin(), found.end(), [](const std::string &p) {
+			std::string n = fsu::str(fsu::path(p).filename());
+			for (char &c : n)
+				c = (char)tolower((unsigned char)c);
+			return n.find("gm") != std::string::npos || n.find("default") != std::string::npos;
+		});
+		for (const std::string &p : found)
+			if (isSoundFont(p))
+				return p;
+	}
+	return "";
 }
 
 // ---------------------------------------------------------------------------
@@ -268,6 +326,9 @@ public:
 	std::string error;
 	uint32_t errorUntil = 0;
 	int musicAtStart = -1; // in the game: the music set up at the start (musicSource)
+	std::string soundfont; // findSoundFont: "" without
+
+	int music() const { return musicSource(s_.music, g_.cdAudio, !soundfont.empty()); }
 
 	// keyboard, mouse and wheel; the caller handles quitting, dropped files
 	// and window events
@@ -320,7 +381,8 @@ public:
 		if (a != NONE)
 			return a;
 		if (s_.scale != old.scale || s_.fullscreen != old.fullscreen || s_.filter != old.filter ||
-		    s_.sprites != old.sprites || s_.music != old.music || s_.launcher != old.launcher)
+		    s_.sprites != old.sprites || s_.music != old.music || s_.launcher != old.launcher ||
+		    s_.soundfont != old.soundfont)
 			return CHANGED;
 		return sel != before ? REDRAW : NONE;
 	}
@@ -423,12 +485,17 @@ private:
 		case FILTER: s_.filter = FILTERS[cycle(filterIndex(), 5)]; break;
 		case SPRITES: s_.sprites = cycle(s_.sprites, 3); break;
 		case MUSIC: {
-			// with audio tracks CD, AdLib, none; without AdLib (1) or none
-			static const int WITH_CD[] = {1, 2, 0}, WITHOUT[] = {1, 0};
-			const int *opts = g_.cdAudio ? WITH_CD : WITHOUT;
-			int n = g_.cdAudio ? 3 : 2, cur = 0, src = musicSource(s_.music, g_.cdAudio);
+			// CD (only with audio tracks, else 1 is AdLib), AdLib, MIDI (with a
+			// SoundFont), none
+			std::vector<int> opts{1};
+			if (g_.cdAudio)
+				opts.push_back(2);
+			if (!soundfont.empty())
+				opts.push_back(3);
+			opts.push_back(0);
+			int n = (int)opts.size(), cur = 0, src = music();
 			for (int k = 0; k < n; k++)
-				if (musicSource(opts[k], g_.cdAudio) == src)
+				if (musicSource(opts[k], g_.cdAudio, !soundfont.empty()) == src)
 					cur = k;
 			s_.music = opts[cycle(cur, n)];
 			break;
@@ -452,8 +519,8 @@ private:
 		case FILTER: return FILTER_NAMES[filterIndex()];
 		case SPRITES: return SPRITE_NAMES[s_.sprites];
 		case MUSIC: {
-			static const char *const M[] = {"aus", "CD", "AdLib"};
-			return M[musicSource(s_.music, g_.cdAudio)];
+			static const char *const M[] = {"aus", "CD", "AdLib", "MIDI"};
+			return M[music()];
 		}
 		case MENU: return s_.launcher ? "zeigen" : "überspringen";
 		default: return "";
@@ -470,13 +537,23 @@ private:
 		case SPRITES:
 			return s_.sprites && s_.scale < 2 ? "Braucht Fenstergröße 2-fach oder mehr" : SPRITE_HINTS[s_.sprites];
 		case MUSIC: {
-			int src = musicSource(s_.music, g_.cdAudio);
+			int src = music();
 			if (inGame_ && src && src != musicAtStart)
 				return "Diese Musik ab dem nächsten Start";
 			if (src == 1)
 				return "Musik von den CD-Audiospuren";
-			if (src == 2)
+			if (src == 2) {
+				if (soundfont.empty() && !inGame_)
+					return "Für MIDI: eine .sf2-SoundFont hineinziehen";
 				return g_.cdAudio ? "FM-Synthese wie mit einer AdLib-Karte" : "Ohne CD-Audiospuren: FM-Musik wie AdLib";
+			}
+			if (src == 3) {
+				std::string n = fsu::str(fsu::path(soundfont).filename());
+				std::replace(n.begin(), n.end(), '_', ' '); // not in the game's font
+				if (n.size() > 28)
+					n = n.substr(0, 25) + "...";
+				return "General MIDI: " + n;
+			}
 			return "Ohne Musik";
 		}
 		case MENU: return s_.launcher ? "Startmenü vor jedem Start" : "Wieder zeigen: hwsaga --launcher";
@@ -655,6 +732,7 @@ bool runLauncher(Settings &s, LauncherGame &game,
 		} else {
 			SDL_EventState(SDL_DROPFILE, SDL_ENABLE);
 			Menu menu(s, game, false);
+			menu.soundfont = findSoundFont(s);
 			if (!game.dataDir.empty())
 				menu.art = loadArt(game.dataDir);
 			bool asked = false, redraw = true, done = false;
@@ -670,6 +748,12 @@ bool runLauncher(Settings &s, LauncherGame &game,
 			// a dropped or chosen CD image, folder or HW.EXE (its folder)
 			auto take = [&](std::string p) {
 				fs::path fp = fsu::path(p);
+				if (isSoundFont(p)) { // a SoundFont: MIDI music with it
+					s.soundfont = menu.soundfont = p;
+					s.music = 3;
+					redraw = true;
+					return;
+				}
 				std::string base = fsu::str(fp.filename());
 				for (auto &ch : base)
 					ch = (char)toupper((unsigned char)ch);
@@ -788,6 +872,7 @@ bool SettingsMenu::open() {
 		menu_ = std::make_unique<Menu>(settings, game_, true);
 		menu_->art = loadArt(dataDir_);
 		menu_->musicAtStart = musicAtStart_;
+		menu_->soundfont = findSoundFont(settings);
 	}
 	menu_->sel = 0;
 	return menu_->art.ok;
