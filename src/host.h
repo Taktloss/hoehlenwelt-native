@@ -37,7 +37,9 @@ public:
 	bool init(const HostOptions &opt, CdAudio *cd, Midi *midi);
 	void shutdown();
 
-	void present(const uint8_t *vram, const uint8_t dac[256][3], bool blank);
+	// `exact`: the colours in 8 bits per channel instead of the DAC's (smooth fades)
+	void present(const uint8_t *vram, const uint8_t dac[256][3], bool blank, const uint32_t *exact = nullptr);
+	bool smoothFades = false; // --smooth-fades
 	void presentText(const uint8_t *textMem);
 	void pollEvents(Machine &m);
 	void sleepMicros(uint32_t us);

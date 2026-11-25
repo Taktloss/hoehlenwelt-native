@@ -853,7 +853,39 @@ void Machine::present() {
 		return;
 	}
 	syncWindow();
+	if (host.smoothFades && !screenOff) {
+		for (const FadeStep &f : fades) {
+			if (!f.valid)
+				continue;
+			bool match = true, partial = false;
+			for (int i = 0; i < 256 && match; i++) {
+				partial |= f.level[i] < 63;
+				for (int j = 0; j < 3; j++)
+					match &= dac[i][j] == f.base[i * 3 + j] * f.level[i] / 63;
+			}
+			if (!match || !partial)
+				continue;
+			uint32_t exact[256];
+			for (int i = 0; i < 256; i++) {
+				uint32_t c[3];
+				for (int j = 0; j < 3; j++) {
+					uint32_t v = f.base[i * 3 + j] & 63;
+					c[j] = (((v << 2) | (v >> 4)) * f.level[i] * 2 + 63) / 126; // rounded
+				}
+				exact[i] = 0xFF000000u | c[0] << 16 | c[1] << 8 | c[2];
+			}
+			host.present(vram.data(), dac, false, exact);
+			return;
+		}
+	}
 	host.present(vram.data(), dac, screenOff);
+}
+
+void Machine::noteFade(const uint8_t base[768], const uint8_t level[256]) {
+	fades[0] = fades[1];
+	memcpy(fades[1].base, base, 768);
+	memcpy(fades[1].level, level, 256);
+	fades[1].valid = true;
 }
 
 // ------------------------------------------------------------------ input
