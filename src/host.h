@@ -127,4 +127,11 @@ private:
 	void runSettingsMenu(Machine &m);
 	void applySettings(const Settings &s);
 	void pauseAudio(bool p);
+	// hotkeys F6/F7/F8/F11 and the notice they show for a moment
+	bool hotkey(int key, bool shift);
+	SDL_Texture *noticeTex_ = nullptr;
+	std::string notice_;
+	uint32_t noticeUntil_ = 0;
+	bool noticeDirty_ = false;
+	void drawNotice();
 };

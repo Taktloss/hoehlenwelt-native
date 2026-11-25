@@ -309,7 +309,47 @@ void Host::present(const uint8_t *vram, const uint8_t dac[256][3], bool blank) {
 	SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255);
 	SDL_RenderClear(renderer_);
 	SDL_RenderCopy(renderer_, texture_, nullptr, nullptr);
+	drawNotice();
 	SDL_RenderPresent(renderer_);
+}
+
+// F6 image filter, F7 sprites, F8 window size, F11 fullscreen: changed at
+// once, saved, and named for a moment at the top of the picture
+bool Host::hotkey(int key, bool shift) {
+	if (!settingsMenu_)
+		return false;
+	std::string t = settingsMenu_->hotkey(key, shift);
+	if (t.empty())
+		return false;
+	applySettings(settingsMenu_->settings);
+	if (saveSettings_)
+		saveSettings_(settingsMenu_->settings);
+	notice_ = t;
+	noticeUntil_ = SDL_GetTicks() + 1500;
+	noticeDirty_ = true;
+	return true;
+}
+
+void Host::drawNotice() {
+	if (notice_.empty())
+		return;
+	if (SDL_TICKS_PASSED(SDL_GetTicks(), noticeUntil_)) {
+		notice_.clear();
+		return;
+	}
+	if (!noticeTex_) {
+		noticeTex_ = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, 640, 480);
+		if (!noticeTex_)
+			return;
+		SDL_SetTextureBlendMode(noticeTex_, SDL_BLENDMODE_BLEND);
+		SDL_SetTextureScaleMode(noticeTex_, SDL_ScaleModeNearest);
+		noticeDirty_ = true;
+	}
+	if (noticeDirty_) {
+		SDL_UpdateTexture(noticeTex_, nullptr, settingsMenu_->renderNotice(notice_).data(), 640 * 4);
+		noticeDirty_ = false;
+	}
+	SDL_RenderCopy(renderer_, noticeTex_, nullptr, nullptr);
 }
 
 // filter pixels_ into filtered_ (only if the picture changed)
@@ -619,12 +659,18 @@ void Host::pollEvents(Machine &m) {
 		case SDL_KEYUP: {
 			const SDL_Keysym &k = e.key.keysym;
 			if (e.type == SDL_KEYDOWN && k.sym == SDLK_RETURN && (k.mod & KMOD_ALT)) {
-				toggleFullscreen();
+				if (!hotkey(SDLK_F11, false)) // with the notice where there are settings
+					toggleFullscreen();
 				break;
 			}
 			if (k.sym == SDLK_F10 && settingsMenu_) { // the settings, not for the game
 				if (e.type == SDL_KEYDOWN && !e.key.repeat)
 					runSettingsMenu(m);
+				break;
+			}
+			if (settingsMenu_ && (k.sym == SDLK_F6 || k.sym == SDLK_F7 || k.sym == SDLK_F8 || k.sym == SDLK_F11)) {
+				if (e.type == SDL_KEYDOWN && !e.key.repeat)
+					hotkey(k.sym, (k.mod & KMOD_SHIFT) != 0);
 				break;
 			}
 			if (e.key.repeat)

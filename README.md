@@ -64,6 +64,10 @@ Bedienung mit Maus (Links: weiter, Rechts: zurück, Mausrad) oder Tastatur (Pfei
 Enter, Esc). Die Auswahl wird in `settings.ini` gespeichert (siehe unten) und gilt auch für
 spätere Starts ohne Menü. Optionen auf der Kommandozeile haben Vorrang.
 
+Schneller geht es mit den Schnelltasten **F6** (Bildfilter), **F7** (Figuren), **F8**
+(Fenstergröße) und **F11** (Vollbild): Die Änderung ist sofort im Bild zu sehen, ein kleiner
+Hinweis oben nennt die neue Einstellung, und sie wird gespeichert.
+
 Im Spiel öffnet **F10** dieselben Einstellungen (ohne die Spielauswahl) über dem Spielbild. Das
 Spiel und die Musik halten an, solange sie offen sind. Änderungen wirken sofort und werden
 gespeichert; Esc oder F10 kehrt ins Spiel zurück. CD-Musik, die beim Start abgeschaltet war,
@@ -127,6 +131,10 @@ treppenförmigen Kanten wie der Hintergrund.
 | Esc / Klick | Intro und Zwischensequenzen überspringen |
 | Alt+Enter | Vollbild ein/aus |
 | F10 | Einstellungen (nicht im Original, siehe Startmenü); das Spiel hält solange an |
+| F6 / Shift+F6 | Bildfilter weiter / zurück, sofort sichtbar (nicht im Original) |
+| F7 | Figuren: wie im Original, fein, fein und weich |
+| F8 | Fenstergröße 1- bis 4-fach |
+| F11 | Vollbild ein/aus (wie Alt+Enter) |
 
 ### Neuen Spielstand anlegen
 
