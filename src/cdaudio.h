@@ -17,7 +17,9 @@ public:
 	bool openCue(const std::string &cuePath, std::string &error);
 	// directory with trackNN.wav / trackNN.cdr (big-endian raw) / trackNN.raw files
 	bool openTrackDir(const std::string &dir);
-	// extract all files of the ISO data track (track 1) into dir
+	// all files of the ISO data track (track 1) are in dir with their size
+	bool dataComplete(const std::string &dir);
+	// extract them into dir
 	bool extractData(const std::string &dir, std::string &error);
 
 	bool present() const { return !tracks_.empty(); }
@@ -40,8 +42,13 @@ public:
 	uint32_t lastEnd() const { return playEnd_; }
 	void setVolume(int v) { volume_ = v; } // 0..255, set by the game
 
-	// mix 44.1 kHz stereo into out (adds)
-	void render(int16_t *out, int frames, int volume);
+	// the tracks with the music of the rooms (CD_TRACK_PIECES in
+	// native/engine.cpp); the later ones are the intro and the narrator
+	static constexpr int FIRST_MUSIC_TRACK = 2, LAST_MUSIC_TRACK = 12;
+
+	// mix 44.1 kHz stereo into out (adds); without `music` those tracks
+	// play silently
+	void render(int16_t *out, int frames, int volume, bool music = true);
 	// advance playback without output (deterministic runs)
 	void advance(int frames);
 
@@ -65,5 +72,11 @@ private:
 	uint64_t posFrames_ = 0; // audio frames since playStart_
 	std::atomic<int> volume_{255};
 
+	struct DataFile {
+		std::string name;
+		uint32_t lba, size;
+	};
+	bool listData(std::vector<DataFile> &out, std::string &error);
+	void reset();
 	bool readSector(uint32_t lba, uint8_t *out2048);
 };

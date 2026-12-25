@@ -385,6 +385,9 @@ bool Sf2Synth::load(const std::string &path, int outRate, std::string &error) {
 		error = std::string(e) + ": " + path;
 		return false;
 	};
+	fsu::seek(f, 0, SEEK_END);
+	int64_t fileSize = fsu::tell(f);
+	fsu::seek(f, 0, SEEK_SET);
 	uint8_t h[12];
 	if (fread(h, 1, 12, f) != 12 || memcmp(h, "RIFF", 4) || memcmp(h + 8, "sfbk", 4))
 		return fail("no SoundFont 2");
@@ -409,6 +412,8 @@ bool Sf2Synth::load(const std::string &path, int outRate, std::string &error) {
 					break;
 				uint32_t ss = rd32(sh + 4);
 				std::string id((const char *)sh, 4);
+				if (sub + 8 + (int64_t)ss > fileSize)
+					return fail("SoundFont truncated");
 				if (sdta && id == "smpl") {
 					data_.resize(ss / 2 + 64); // a little silence after the last sample
 					if (fread(data_.data(), 2, ss / 2, f) != ss / 2)
@@ -752,6 +757,7 @@ void Sf2Synth::renderVoice(Voice &v, float *l, float *r, float *rev, int n) {
 	float modEnv = v.mod.value, modLfo = v.modLfo.value(), vibLfo = v.vibLfo.value();
 	float cents = v.baseCents + (ch.bend - 8192) / 8192.0f * ch.bendRange * 100 + modEnv * v.modEnvToPitch +
 	              modLfo * v.modLfoToPitch + vibLfo * (v.vibLfoToPitch + ch.modWheel * 50 / 127.0f);
+	cents = std::clamp(cents, -24000.0f, 24000.0f); // broken fonts
 	double step = std::pow(2.0, cents / 1200.0) * v.rateRatio;
 
 	float b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0;
@@ -797,8 +803,8 @@ void Sf2Synth::renderVoice(Voice &v, float *l, float *r, float *rev, int n) {
 		rev[i] += s * send;
 		v.pos += step;
 		if (loop) {
-			while (v.pos >= v.loopEnd)
-				v.pos -= v.loopEnd - v.loopStart;
+			if (v.pos >= v.loopEnd)
+				v.pos = v.loopStart + std::fmod(v.pos - v.loopStart, (double)(v.loopEnd - v.loopStart));
 		} else if (v.pos >= v.end) {
 			v.active = false;
 			break;
@@ -813,11 +819,20 @@ void Sf2Synth::renderVoice(Voice &v, float *l, float *r, float *rev, int n) {
 		v.active = false;
 }
 
+// loud chords bent towards full scale instead of cut off (1 = full scale)
+static float softLimit(float x) {
+	constexpr float KNEE = 0.8f;
+	float a = std::fabs(x);
+	if (a <= KNEE)
+		return x;
+	return std::copysign(KNEE + (1 - KNEE) * std::tanh((a - KNEE) / (1 - KNEE)), x);
+}
+
 void Sf2Synth::render(int16_t *out, int frames, float gain) {
 	constexpr int BLOCK = 64;
 	float l[BLOCK], r[BLOCK], rev[BLOCK];
 	// the overall level: about that of the CD music
-	float scale = gain * 0.7f * 32768;
+	float scale = gain * 0.7f;
 	for (int done = 0; done < frames; done += BLOCK) {
 		int n = std::min(BLOCK, frames - done);
 		std::fill(l, l + n, 0.0f);
@@ -829,8 +844,8 @@ void Sf2Synth::render(int16_t *out, int frames, float gain) {
 		for (int i = 0; i < n; i++) {
 			reverb_.process(rev[i], l[i], r[i]);
 			int16_t *o = out + (size_t)(done + i) * 2;
-			o[0] = (int16_t)std::clamp(o[0] + (int)std::lrint(l[i] * scale), -32768, 32767);
-			o[1] = (int16_t)std::clamp(o[1] + (int)std::lrint(r[i] * scale), -32768, 32767);
+			o[0] = (int16_t)std::clamp(o[0] + (int)std::lrint(softLimit(l[i] * scale) * 32767), -32768, 32767);
+			o[1] = (int16_t)std::clamp(o[1] + (int)std::lrint(softLimit(r[i] * scale) * 32767), -32768, 32767);
 		}
 	}
 }

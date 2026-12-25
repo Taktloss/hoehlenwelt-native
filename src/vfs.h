@@ -14,7 +14,11 @@ class Vfs {
 public:
 	void setDirs(const std::string &dataDir, const std::string &saveDir);
 
-	FILE *openHost(const std::string &dosName, bool write, bool create, std::string &hostPath);
+	// create with finalPath: opened under a temporary name (hostPath), which
+	// finishCreate changes to finalPath, or deletes
+	FILE *openHost(const std::string &dosName, bool write, bool create, std::string &hostPath,
+	               std::string *finalPath = nullptr);
+	bool finishCreate(const std::string &hostPath, const std::string &finalPath, bool good);
 	bool readWhole(const std::string &dosName, std::vector<uint8_t> &out);
 	bool exists(const std::string &dosName);
 	bool remove(const std::string &dosName);

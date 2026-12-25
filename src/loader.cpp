@@ -36,6 +36,8 @@ bool Machine::loadNE(const std::string &path) {
 	for (int i = 0; i < nmod; i++) {
 		uint16_t o = rd16(d, ne + modref + i * 2);
 		size_t p = ne + impname + o;
+		if (p >= d.size() || p + 1 + d[p] > d.size())
+			return false;
 		mods.emplace_back((const char *)&d[p + 1], d[p]);
 	}
 
@@ -71,6 +73,10 @@ bool Machine::loadNE(const std::string &path) {
 		setDescriptor(sel, s.linear, data ? 0xFFFF : size - 1, !data, name);
 		snprintf(name, sizeof(name), "seg%d'", i);
 		setDescriptor((uint16_t)(sel + 8), s.linear, data ? 0xFFFF : size - 1, false, name);
+		if (off && s.len && (size_t)s.fileOff + s.len > d.size()) {
+			log("%s is truncated", path.c_str());
+			return false;
+		}
 		if (off && s.len)
 			memcpy(&mem[s.linear], &d[s.fileOff], std::min<size_t>(s.len, d.size() - s.fileOff));
 	}
@@ -87,6 +93,10 @@ bool Machine::loadNE(const std::string &path) {
 		size_t p = s.fileOff + s.len;
 		uint16_t cnt = rd16(d, p);
 		p += 2;
+		if (p + cnt * 8u > d.size()) {
+			log("%s is truncated", path.c_str());
+			return false;
+		}
 		for (int r = 0; r < cnt; r++, p += 8) {
 			uint8_t stype = d[p], rflags = d[p + 1];
 			uint16_t srcOff = rd16(d, p + 2);

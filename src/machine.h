@@ -39,6 +39,7 @@ struct DosFile {
 	FILE *fp = nullptr;
 	std::string path;
 	bool writable = false;
+	std::string finalPath; // created: gets this name when closed without error
 };
 
 class Machine {
@@ -138,6 +139,9 @@ public:
 	int numSegs = 0;
 	uint16_t pspSel = 0, envSel = 0;
 	std::vector<uint8_t> exeImage;
+	// a file the game creates (a saved game) replaces the old one only when
+	// it is complete
+	bool safeWrites = false;
 
 	// ---- execution
 	Cpu cpu;
@@ -316,6 +320,7 @@ public:
 
 	// DOS state
 	std::map<int, DosFile> files;
+	bool closeFile(DosFile &f);
 	uint32_t dtaLinear = 0;
 	std::string findPattern;
 	std::vector<std::string> findResults;
