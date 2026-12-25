@@ -157,7 +157,7 @@ struct Snapshot {
 				FILE *fp = fsu::open(f.second.path, f.second.writable ? "r+b" : "rb");
 				if (!fp)
 					continue;
-				it = m.files.emplace(f.first, DosFile{fp, f.second.path, f.second.writable}).first;
+				it = m.files.emplace(f.first, DosFile{fp, f.second.path, f.second.writable, {}}).first;
 			}
 			fseek(it->second.fp, f.second.pos, SEEK_SET);
 		}

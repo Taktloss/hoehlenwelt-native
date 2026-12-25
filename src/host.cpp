@@ -32,7 +32,11 @@ bool Host::init(const HostOptions &opt, CdAudio *cd, Midi *midi) {
 		fprintf(stderr, "SDL_CreateWindow: %s\n", SDL_GetError());
 		return false;
 	}
-	renderer_ = SDL_CreateRenderer(window_, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+	windowScale_ = opt.scale;
+	// without vsync: Machine::service presents 60 times a second from the
+	// thread that also runs the game's timer, and must not wait there (timer
+	// ticks were lost on a 60 Hz display, the AdLib and MIDI music dragged)
+	renderer_ = SDL_CreateRenderer(window_, -1, SDL_RENDERER_ACCELERATED);
 	if (!renderer_)
 		renderer_ = SDL_CreateRenderer(window_, -1, 0);
 	if (!renderer_) {
@@ -163,13 +167,13 @@ void Host::applySettings(const Settings &s) {
 		fullscreen_ = s.fullscreen;
 		SDL_SetWindowFullscreen(window_, fullscreen_ ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
 	}
-	if (!fullscreen_) {
-		int n = launcher::fitScale(s.scale), w, h;
-		SDL_GetWindowSize(window_, &w, &h);
-		if (w != 640 * n || h != 480 * n) {
-			SDL_SetWindowSize(window_, 640 * n, 480 * n);
-			SDL_SetWindowPosition(window_, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
-		}
+	// only for another size: the player may have resized the window
+	if (!fullscreen_ && s.scale != windowScale_) {
+		windowScale_ = s.scale;
+		int n = launcher::fitScale(s.scale);
+		SDL_RestoreWindow(window_);
+		SDL_SetWindowSize(window_, 640 * n, 480 * n);
+		SDL_SetWindowPosition(window_, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
 	}
 	FilterSpec fs;
 	parseFilter(s.filter, fs);
@@ -186,7 +190,7 @@ void Host::applySettings(const Settings &s) {
 	}
 	if (audioDev_)
 		SDL_LockAudioDevice(audioDev_);
-	opt_.cdVolume = s.music ? 100 : 0;
+	opt_.musicVolume = s.music ? 100 : 0;
 	if (audioDev_)
 		SDL_UnlockAudioDevice(audioDev_);
 }
@@ -405,11 +409,6 @@ void Host::presentText(const uint8_t *textMem) {
 	SDL_RenderClear(renderer_);
 	SDL_RenderCopy(renderer_, texture_, nullptr, nullptr);
 	SDL_RenderPresent(renderer_);
-}
-
-void Host::setVsync(bool on) {
-	if (renderer_)
-		SDL_RenderSetVSync(renderer_, on ? 1 : 0);
 }
 
 uint32_t Host::nowMs() const {
@@ -740,9 +739,9 @@ void Host::mix(int16_t *out, int frames) {
 	if (audioPaused_)
 		return;
 	if (cd_)
-		cd_->render(out, frames, opt_.cdVolume * 256 / 100);
+		cd_->render(out, frames, opt_.cdVolume * 256 / 100, opt_.musicVolume > 0);
 	if (midi_)
-		midi_->render(out, frames, opt_.cdVolume); // the music volume, also for AdLib
+		midi_->render(out, frames, opt_.musicVolume); // also AdLib
 	if (!pcm_.empty() && !pcmPaused_) {
 		size_t n = pcm_.size();
 		for (int i = 0; i < frames; i++) {

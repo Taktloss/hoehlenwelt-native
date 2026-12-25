@@ -211,15 +211,29 @@ static std::string upper(std::string s) {
 bool Machine::dosOpen(const std::string &name, int mode, bool create, int &handle) {
 	bool write = create || (mode & 3) != 0;
 	std::string path;
-	FILE *fp = vfs.openHost(name, write, create, path);
+	std::string finalPath;
+	FILE *fp = vfs.openHost(name, write, create, path, create && safeWrites ? &finalPath : nullptr);
 	if (!fp)
 		return false;
 	int h = 5;
 	while (files.count(h))
 		h++;
-	files[h] = {fp, path, write};
+	files[h] = {fp, path, write, finalPath};
 	handle = h;
 	return true;
+}
+
+// closes f; false if what was written did not reach the disk. A created file
+// takes its name now, or is dropped and the old one kept.
+bool Machine::closeFile(DosFile &f) {
+	if (!f.fp)
+		return true;
+	bool good = !f.writable || (fflush(f.fp) == 0 && !ferror(f.fp));
+	good = fclose(f.fp) == 0 && good;
+	f.fp = nullptr;
+	if (!f.finalPath.empty())
+		good = vfs.finishCreate(f.path, f.finalPath, good);
+	return good;
 }
 
 // local time; a deterministic run starts at a fixed date and follows the
@@ -342,9 +356,12 @@ void Machine::int21() {
 	case 0x3E: {
 		auto it = files.find(cpu.bx());
 		if (it != files.end()) {
-			fclose(it->second.fp);
+			bool good = closeFile(it->second);
 			files.erase(it);
 			ok();
+			if (!good) // the game does not check
+				host.showError("Die Höhlenwelt-Saga", "Der Spielstand konnte nicht gespeichert werden.\n"
+				                                      "Ist der Datenträger voll?\n\n" + vfs.saveDir());
 		} else if (cpu.bx() < 5) {
 			ok();
 		} else {

@@ -23,7 +23,7 @@ jobs:
       - name: Package
         run: |
           mkdir -p dist/hwsaga
-          cp build/hwsaga README.md dist/hwsaga/
+          cp build/hwsaga README.md LICENSE dist/hwsaga/
           tar -C dist -czf hwsaga-linux-x86_64.tar.gz hwsaga
       - uses: actions/upload-artifact@v4
         with:
@@ -43,7 +43,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory dist/hwsaga | Out-Null
-          Copy-Item build/Release/hwsaga.exe, README.md dist/hwsaga/
+          Copy-Item build/Release/hwsaga.exe, README.md, LICENSE dist/hwsaga/
           Compress-Archive -Path dist/hwsaga -DestinationPath hwsaga-windows-x64.zip
       - uses: actions/upload-artifact@v4
         with:
@@ -64,7 +64,7 @@ jobs:
         run: |
           mkdir -p dist
           cp -R "build/Hoehlenwelt-Saga.app" dist/
-          cp README.md dist/
+          cp README.md LICENSE dist/
           codesign --force --deep -s - "dist/Hoehlenwelt-Saga.app"
           ditto -c -k --keepParent dist hwsaga-macos-universal.zip
       - uses: actions/upload-artifact@v4

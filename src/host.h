@@ -61,7 +61,7 @@ public:
 	// own clock so that a deterministic run uses virtual time
 	std::function<uint32_t()> clockMs;
 	uint32_t nowMs() const;
-	void setVsync(bool on);
+	bool hasAudio() const { return audioDev_ != 0; }
 
 	// testing aids: periodic screenshots and scripted input
 	std::string shotDir;
@@ -97,6 +97,7 @@ private:
 	Midi *midi_ = nullptr;
 	uint32_t audioDev_ = 0;
 	bool fullscreen_ = false;
+	int windowScale_ = 0; // the size setting the window was last given
 
 	// PCM voice
 	std::vector<uint8_t> pcm_;

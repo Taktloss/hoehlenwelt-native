@@ -26,8 +26,7 @@ Machine::Machine(Host &h, Vfs &v, CdAudio &c, Midi &mi)
 
 Machine::~Machine() {
 	for (auto &f : files)
-		if (f.second.fp)
-			fclose(f.second.fp);
+		closeFile(f.second);
 }
 
 uint64_t Machine::nowUs() const {
@@ -628,7 +627,6 @@ void Machine::setDeterministic(bool on) {
 	lastServiceUs = startUs;
 	lastPresentUs = startUs;
 	host.clockMs = [this]() { return (uint32_t)((nowUs() - startUs) / 1000); };
-	host.setVsync(!on);
 }
 
 // ------------------------------------------------------------------ PIC / IRQ
@@ -791,7 +789,7 @@ void Machine::service() {
 	double div = pitDivisor[0] ? pitDivisor[0] : 65536.0;
 	double rate = 1193182.0 / div;
 	pitAccum += dt * rate / 1e6;
-	if (pitAccum >= 1.0) {
+	if (pitAccum >= 1.0 && !(picIrr[0] & 1)) { // the one before is still waiting: later
 		raiseIrq(0);
 		pitAccum -= 1.0;
 		if (pitAccum > 4.0)
@@ -799,7 +797,7 @@ void Machine::service() {
 	}
 
 	// without an audio device the CD position follows the virtual clock
-	if (deterministic) {
+	if (deterministic || !host.hasAudio()) {
 		cdFrameAccum += dt * 44100;
 		int frames = (int)(cdFrameAccum / 1000000);
 		cdFrameAccum %= 1000000;

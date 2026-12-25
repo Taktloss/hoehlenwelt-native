@@ -33,6 +33,15 @@ bool CdAudio::openCue(const std::string &cuePath, std::string &error) {
 		return false;
 	}
 	fs::path base = fsu::path(cuePath).parent_path();
+	// a disc opened before stays as it is if this one cannot be read
+	std::vector<Track> tracks;
+	std::vector<FILE *> files;
+	auto fail = [&](const std::string &e) {
+		for (FILE *f : files)
+			fclose(f);
+		error = e;
+		return false;
+	};
 	std::string line;
 	int curFile = -1;
 	uint32_t pregapTotal = 0;
@@ -52,23 +61,21 @@ bool CdAudio::openCue(const std::string &cuePath, std::string &error) {
 			else
 				ls >> name;
 			std::string p = Vfs::findInDir(base.u8string(), fsu::path(name).filename().u8string());
-			if (p.empty()) {
-				error = "file from cue sheet not found: " + name;
-				return false;
-			}
+			if (p.empty())
+				return fail("file from cue sheet not found: " + name);
 			FILE *f = fsu::open(p, "rb");
-			if (!f) {
-				error = "cannot open " + p;
-				return false;
-			}
-			files_.push_back(f);
-			curFile = (int)files_.size() - 1;
+			if (!f)
+				return fail("cannot open " + p);
+			files.push_back(f);
+			curFile = (int)files.size() - 1;
 		} else if (kw == "TRACK") {
 			int num;
 			std::string type;
 			ls >> num >> type;
-			tracks_.emplace_back();
-			cur = &tracks_.back();
+			if (curFile < 0)
+				return fail("track without a file in cue sheet");
+			tracks.emplace_back();
+			cur = &tracks.back();
 			cur->audio = type == "AUDIO";
 			cur->file = curFile;
 			cur->sectorSize = 2352;
@@ -91,29 +98,41 @@ bool CdAudio::openCue(const std::string &cuePath, std::string &error) {
 			}
 		}
 	}
-	if (tracks_.empty()) {
-		error = "no tracks in cue sheet";
-		return false;
-	}
+	if (tracks.empty())
+		return fail("no tracks in cue sheet");
 	// lengths: up to next track start within the same file, last track to file end
-	for (size_t i = 0; i < tracks_.size(); i++) {
-		Track &t = tracks_[i];
-		if (i + 1 < tracks_.size() && tracks_[i + 1].file == t.file) {
-			t.length = (uint32_t)(fileIndex[i + 1] - fileIndex[i]);
+	for (size_t i = 0; i < tracks.size(); i++) {
+		Track &t = tracks[i];
+		if (i + 1 < tracks.size() && tracks[i + 1].file == t.file) {
+			if (fileIndex[i + 1] < fileIndex[i])
+				return fail("tracks out of order in cue sheet");
+			t.length = fileIndex[i + 1] - fileIndex[i];
 		} else {
-			FILE *f = files_[t.file];
+			FILE *f = files[t.file];
 			fsu::seek(f, 0, SEEK_END);
 			uint64_t sz = (uint64_t)fsu::tell(f);
-			t.length = (uint32_t)((sz - t.fileOffset) / t.sectorSize);
+			t.length = sz > t.fileOffset ? (uint32_t)((sz - t.fileOffset) / t.sectorSize) : 0;
 		}
 	}
+	reset();
+	tracks_ = std::move(tracks);
+	files_ = std::move(files);
 	leadOut_ = tracks_.back().start + tracks_.back().length;
 	return true;
 }
 
+// no disc
+void CdAudio::reset() {
+	for (FILE *f : files_)
+		fclose(f);
+	files_.clear();
+	tracks_.clear();
+	leadOut_ = 0;
+}
+
 bool CdAudio::openTrackDir(const std::string &dir) {
 	// track 1 is the (absent) data track; audio tracks follow with 2 s gaps
-	tracks_.clear();
+	reset();
 	Track data;
 	data.audio = false;
 	data.start = 0;
@@ -175,7 +194,7 @@ bool CdAudio::openTrackDir(const std::string &dir) {
 		lba += t.length + 150;
 	}
 	if (tracks_.size() <= 1) {
-		tracks_.clear();
+		reset();
 		return false;
 	}
 	leadOut_ = lba;
@@ -199,14 +218,16 @@ bool CdAudio::readSector(uint32_t lba, uint8_t *out) {
 	return fread(out, 1, 2048, f) == 2048;
 }
 
-bool CdAudio::extractData(const std::string &dir, std::string &error) {
+bool CdAudio::listData(std::vector<DataFile> &out, std::string &error) {
 	uint8_t pvd[2048];
+	if (tracks_.empty()) {
+		error = "no CD";
+		return false;
+	}
 	if (!readSector(16, pvd) || memcmp(pvd + 1, "CD001", 5) != 0) {
 		error = "track 1 is not an ISO 9660 data track";
 		return false;
 	}
-	std::error_code ec;
-	fs::create_directories(fsu::path(dir), ec);
 	const uint8_t *root = pvd + 156;
 	uint32_t dirLba = root[2] | (root[3] << 8) | (root[4] << 16) | ((uint32_t)root[5] << 24);
 	uint32_t dirLen = root[10] | (root[11] << 8) | (root[12] << 16) | ((uint32_t)root[13] << 24);
@@ -217,8 +238,6 @@ bool CdAudio::extractData(const std::string &dir, std::string &error) {
 			return false;
 		}
 	size_t p = 0;
-	int count = 0;
-	std::vector<uint8_t> sec(2048);
 	while (p < dirLen) {
 		uint8_t len = d[p];
 		if (len == 0) {
@@ -239,28 +258,68 @@ bool CdAudio::extractData(const std::string &dir, std::string &error) {
 			name = name.substr(0, semi);
 		if (!name.empty() && name.back() == '.')
 			name.pop_back();
-		FILE *out = fsu::open((fsu::path(dir) / name).u8string(), "wb");
+		out.push_back({name, lba, size});
+	}
+	if (std::none_of(out.begin(), out.end(), [](const DataFile &f) { return f.name == "HW.EXE"; })) {
+		error = "the CD image is not the game (no HW.EXE)";
+		return false;
+	}
+	return true;
+}
+
+bool CdAudio::dataComplete(const std::string &dir) {
+	std::vector<DataFile> list;
+	std::string error;
+	if (!listData(list, error))
+		return false;
+	for (const DataFile &d : list) {
+		std::string p = Vfs::findInDir(dir, d.name);
+		std::error_code ec;
+		if (p.empty() || fs::file_size(fsu::path(p), ec) != d.size || ec)
+			return false;
+	}
+	return true;
+}
+
+bool CdAudio::extractData(const std::string &dir, std::string &error) {
+	std::vector<DataFile> list;
+	if (!listData(list, error))
+		return false;
+	std::error_code ec;
+	fs::create_directories(fsu::path(dir), ec);
+	std::vector<uint8_t> sec(2048);
+	for (const DataFile &d : list) {
+		// written under another name first: an interrupted run leaves no
+		// half file behind
+		fs::path to = fsu::path(dir) / fsu::path(d.name), part = to;
+		part += ".part";
+		FILE *out = fsu::open(part.u8string(), "wb");
 		if (!out) {
-			error = "cannot write " + name;
+			error = "cannot write " + d.name;
 			return false;
 		}
-		uint32_t left = size;
-		for (uint32_t s = 0; left > 0; s++) {
-			if (!readSector(lba + s, sec.data())) {
-				fclose(out);
-				error = "read error in " + name;
-				return false;
-			}
+		const char *what = nullptr;
+		uint32_t left = d.size;
+		for (uint32_t s = 0; left > 0 && !what; s++) {
 			uint32_t n = std::min<uint32_t>(left, 2048);
-			fwrite(sec.data(), 1, n, out);
+			if (!readSector(d.lba + s, sec.data()))
+				what = "read error in ";
+			else if (fwrite(sec.data(), 1, n, out) != n)
+				what = "cannot write ";
 			left -= n;
 		}
-		fclose(out);
-		count++;
-	}
-	if (count == 0) {
-		error = "no files on the CD";
-		return false;
+		if (fclose(out) != 0 && !what)
+			what = "cannot write ";
+		if (!what) {
+			fs::rename(part, to, ec);
+			if (ec)
+				what = "cannot write ";
+		}
+		if (what) {
+			fs::remove(part, ec);
+			error = what + d.name;
+			return false;
+		}
 	}
 	return true;
 }
@@ -329,7 +388,7 @@ uint32_t CdAudio::position() {
 	return playStart_ + (uint32_t)(posFrames_ / FRAMES_PER_SECTOR);
 }
 
-void CdAudio::render(int16_t *out, int frames, int volume) {
+void CdAudio::render(int16_t *out, int frames, int volume, bool music) {
 	std::lock_guard<std::mutex> lk(mtx_);
 	if (!playing_)
 		return;
@@ -348,7 +407,8 @@ void CdAudio::render(int16_t *out, int frames, int volume) {
 			posFrames_ += FRAMES_PER_SECTOR;
 			continue;
 		}
-		uint64_t frameInTrack = posFrames_ + (uint64_t)(playStart_ - t.start) * FRAMES_PER_SECTOR;
+		// playStart_ may lie in an earlier track
+		uint64_t frameInTrack = (uint64_t)playStart_ * FRAMES_PER_SECTOR + posFrames_ - (uint64_t)t.start * FRAMES_PER_SECTOR;
 		uint64_t trackFrames = (uint64_t)t.length * FRAMES_PER_SECTOR;
 		uint64_t endFrames = (uint64_t)(playEnd_ - t.start) * FRAMES_PER_SECTOR;
 		uint64_t limit = std::min(trackFrames, endFrames);
@@ -361,10 +421,11 @@ void CdAudio::render(int16_t *out, int frames, int volume) {
 		FILE *f = files_[t.file];
 		fsu::seek(f, (int64_t)(t.fileOffset + frameInTrack * 4), SEEK_SET);
 		size_t got = fread(buf.data(), 4, (size_t)n, f);
+		bool mute = !music && ti + 1 >= FIRST_MUSIC_TRACK && ti + 1 <= LAST_MUSIC_TRACK;
 		for (size_t i = 0; i < got * 2; i++) {
 			int16_t s = t.bigEndian ? (int16_t)((buf[i * 2] << 8) | buf[i * 2 + 1])
 			                        : (int16_t)(buf[i * 2] | (buf[i * 2 + 1] << 8));
-			int v = out[done * 2 + i] + s * volume / 256 * volume_ / 255;
+			int v = out[done * 2 + i] + (mute ? 0 : s * volume / 256 * volume_ / 255);
 			out[done * 2 + i] = (int16_t)std::clamp(v, -32768, 32767);
 		}
 		if (got < (size_t)n) {

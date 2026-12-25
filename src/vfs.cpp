@@ -43,13 +43,19 @@ std::string Vfs::findInDir(const std::string &dir, const std::string &name) {
 	return "";
 }
 
-FILE *Vfs::openHost(const std::string &dosName, bool write, bool create, std::string &hostPath) {
+FILE *Vfs::openHost(const std::string &dosName, bool write, bool create, std::string &hostPath,
+                    std::string *finalPath) {
 	std::string b = baseName(dosName);
 	if (b.empty())
 		return nullptr;
 	std::string inSave = findInDir(save_, b);
 	if (create) {
 		hostPath = inSave.empty() ? (fsu::path(save_) / upper(b)).u8string() : inSave;
+		if (finalPath) {
+			*finalPath = hostPath;
+			// the prefix: not found as a saved game (SAVE.*)
+			hostPath = (fsu::path(save_) / fsu::path("~" + upper(b))).u8string();
+		}
 		return fsu::open(hostPath, "w+b");
 	}
 	if (!inSave.empty()) {
@@ -70,6 +76,17 @@ FILE *Vfs::openHost(const std::string &dosName, bool write, bool create, std::st
 	if (ec)
 		return nullptr;
 	return fsu::open(hostPath, "r+b");
+}
+
+bool Vfs::finishCreate(const std::string &hostPath, const std::string &finalPath, bool good) {
+	std::error_code ec;
+	if (good) {
+		fs::rename(fsu::path(hostPath), fsu::path(finalPath), ec);
+		if (!ec)
+			return true;
+	}
+	fs::remove(fsu::path(hostPath), ec);
+	return false;
 }
 
 bool Vfs::readWhole(const std::string &dosName, std::vector<uint8_t> &out) {

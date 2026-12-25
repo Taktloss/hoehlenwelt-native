@@ -2,6 +2,7 @@
 // (Software 2000, 1994). Runs the original HW.EXE supplied by the user.
 #include <SDL.h>
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -102,7 +103,7 @@ int main(int argc, char **argv) {
 		} else if (a == "--fullscreen") {
 			set.fullscreen = true;
 		} else if (a == "--scale" && i + 1 < argc) {
-			set.scale = std::max(1, atoi(argv[++i]));
+			set.scale = std::clamp(atoi(argv[++i]), 1, 6);
 		} else if (a == "--smooth") {
 			set.filter = "linear";
 		} else if (a == "--filter" && i + 1 < argc) {
@@ -192,7 +193,7 @@ int main(int argc, char **argv) {
 			return false;
 		}
 		fs::path extracted = prefDir / "data";
-		if (Vfs::findInDir(extracted.u8string(), "HW.EXE").empty()) {
+		if (!cd.dataComplete(extracted.u8string())) { // also after an interrupted extraction
 			fprintf(stderr, "extracting game files from %s ...\n", c.c_str());
 			if (!cd.extractData(extracted.u8string(), error)) {
 				fprintf(stderr, "%s\n", error.c_str());
@@ -276,6 +277,7 @@ int main(int argc, char **argv) {
 	parseFilter(set.filter, opt.filter);
 	opt.hiresSprites = set.sprites > 0;
 	opt.hiresSoft = set.sprites > 1;
+	opt.musicVolume = set.music ? 100 : 0;
 	if (!host.init(opt, nullptr, nullptr))
 		return 1;
 
@@ -375,6 +377,8 @@ int main(int argc, char **argv) {
 			native::printStatus(m);
 	}
 
+	// the verifier replays file accesses: it needs the files under their names
+	m.safeWrites = getenv("HWSAGA_VERIFY") == nullptr;
 	m.profile = getenv("HWSAGA_PROFILE") != nullptr;
 	m.directCalls = getenv("HWSAGA_NO_DIRECT") == nullptr;
 	m.noInterp = getenv("HWSAGA_NO_INTERP") != nullptr;
