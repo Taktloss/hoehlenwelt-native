@@ -10,6 +10,8 @@
 #include "flags.h"
 #include "native.h"
 #include "rooms.h"
+#include "../host.h"
+#include "../machine.h"
 
 namespace native {
 namespace {
@@ -449,6 +451,44 @@ void MenuCountSaveFiles(Ctx &c) {
 	c.cpu.loadSeg(S_ES, r.es);
 }
 
+// A save record (0x4D22 bytes, in the buffer at GameMenu's [-0x7FD4]):
+//   +0x000 name (String[130])        +0x083 its character widths (word[130])
+//   +0x187 97 random Real48 values   +0x3CD palette     +0x6CD preview
+//   +0x4551 flags (956 bytes)        +0x490D inventory scroll
+//   +0x490E hero object              +0x4C85, +0x4C87 hero x, y
+//   +0x4C89 previous room            +0x4C8A, +0x4CBE overview position/from
+//   +0x4C8B room                     +0x4C8C inventory items (50)
+//   +0x4CBF hero layer saved by the overview
+namespace rec {
+constexpr uint16_t WIDTHS = 0x81, NOISE = 0x181, PALETTE = 0x3CD, PREVIEW = 0x6CD, FLAGS = 0x4551;
+constexpr uint16_t INV_SCROLL = 0x490D, HERO = 0x490E, HERO_X = 0x4C85, HERO_Y = 0x4C87, PREV_ROOM = 0x4C89;
+constexpr uint16_t OVERVIEW_POS = 0x4C8A, ROOM = 0x4C8B, ITEMS = 0x4C8B, OVERVIEW_FROM = 0x4CBE, HERO_LAYER = 0x4CBF;
+} // namespace rec
+
+// Not in the original, which ends with runtime error 100 at a save cut short:
+// such a save is shown under this name (CP437) and not loaded.
+const char DAMAGED_NAME[] = "- besch\x84" "digt -";
+
+// After SYS_ReadRec: whether the record is a whole save. Takes the error away.
+bool saveRecordGood(Ctx &c, Ptr buf) {
+	if (c.g16(g_inOutRes)) {
+		c.callFar(25, 0x058A); // SYS_IOResult
+		return false;
+	}
+	uint8_t room = c.rb(buf, rec::ROOM);
+	return c.rb(buf) <= 0x82 && room >= room::R01_SPACESHIP_COCKPIT && room <= room::R3E_SHIP_HOLD;
+}
+
+// a record for the list in place of a damaged one: the current game's
+// palette (at GameMenu's [-0x7E2E]), a black preview
+void damagedRecord(Ctx &c, uint16_t menuBp, Ptr buf) {
+	for (uint16_t i = 0; i < SAVE_RECORD_SIZE; i++)
+		c.wb(buf, i, 0);
+	c.setPstr(buf, DAMAGED_NAME, 0x82);
+	for (uint16_t i = 0; i < 768; i++)
+		c.wb(buf, (uint16_t)(rec::PALETTE + i), c.rb(c.ss((uint16_t)(menuBp - 0x7E2E + i))));
+}
+
 // The save list: GameMenu's word [+0x7FAA] is the first save shown, the five
 // names (String[130]) at [+0x6BC6 + i*0x83], their drawn widths at
 // [+0x6BBC + 2i]; [-0x7FD4] points to a buffer for one save record, [-0x114A]
@@ -512,6 +552,8 @@ void saveList(Ctx &c, bool headers) {
 		if (r.ax == 0) {
 			Ptr buf{c.rw(at((uint16_t)-0x7FD4)), c.rw(at((uint16_t)-0x7FD2))};
 			c.callFar(25, 0x0BBA, Args().p(file).p(buf)); // SYS_ReadRec
+			if (!saveRecordGood(c, buf))
+				damagedRecord(c, menuBp, buf);
 			if (headers) {
 				copyWidths(buf);
 				c.callFar(25, 0x0DCF, Args().p(buf).p(name).w(0x82)); // SYS_StrStore
@@ -637,6 +679,8 @@ void SaveNameInput(Ctx &c) {
 	uint8_t lastKey = c.g8(g_key);
 	c.ww(at(NAME_SHOWN_W), 0, selWidth);
 	c.ww(at(NAME_TOTAL_W), 0, selWidth);
+	if (selWidth && c.pstr(at(NAME)) == DAMAGED_NAME)
+		c.callNear(6, 0x1378, Args().w(0x53).w(menuBp)); // SaveNameHandleKey: Del, a new name
 	Ptr repeat = at(-0x7ECB);
 	c.wb(repeat, 0, 0);
 	c.wb(at(NAME_REDRAW), 0, 0);
@@ -693,20 +737,6 @@ void SaveNameInput(Ctx &c) {
 	        P(back, (uint16_t)(c.g16(g_backBands + 8) + ROW)), 0x19D, 20);
 	c.cpu.loadSeg(S_ES, back);
 }
-
-// A save record (0x4D22 bytes, in the buffer at GameMenu's [-0x7FD4]):
-//   +0x000 name (String[130])        +0x083 its character widths (word[130])
-//   +0x187 97 random Real48 values   +0x3CD palette     +0x6CD preview
-//   +0x4551 flags (956 bytes)        +0x490D inventory scroll
-//   +0x490E hero object              +0x4C85, +0x4C87 hero x, y
-//   +0x4C89 previous room            +0x4C8A, +0x4CBE overview position/from
-//   +0x4C8B room                     +0x4C8C inventory items (50)
-//   +0x4CBF hero layer saved by the overview
-namespace rec {
-constexpr uint16_t WIDTHS = 0x81, NOISE = 0x181, PALETTE = 0x3CD, PREVIEW = 0x6CD, FLAGS = 0x4551;
-constexpr uint16_t INV_SCROLL = 0x490D, HERO = 0x490E, HERO_X = 0x4C85, HERO_Y = 0x4C87, PREV_ROOM = 0x4C89;
-constexpr uint16_t OVERVIEW_POS = 0x4C8A, ROOM = 0x4C8B, ITEMS = 0x4C8B, OVERVIEW_FROM = 0x4CBE, HERO_LAYER = 0x4CBF;
-} // namespace rec
 
 // The selected save (first shown + 2) assigned; a new one past the last
 // counts (GameMenu's word [+0x6BBA]).
@@ -847,14 +877,23 @@ void QuickSave(Ctx &c) {
 	c.cpu.loadSeg(S_ES, r.es);
 }
 
+// the current game's palette back (g_palIndex as the loop variable)
+void menuRestorePalette(Ctx &c, uint16_t menuBp) {
+	for (uint16_t i = 0; i < 768; i++)
+		c.s8((uint16_t)(g_palette + i), c.rb(c.ss((uint16_t)(menuBp - 0x7E2E + i))));
+	c.s16(g_palIndex, 0xFF);
+}
+
 // procedure LoadGame   (6:2A5C), nested
 // Reads the selected save back (the hero only outside the overview, placed
 // facing his direction); sets GameMenu's [-0x7561] when the breathing mask
-// changed, [-0x7562], g_leaveRoom and g_justLoaded.
+// changed, [-0x7562], g_leaveRoom and g_justLoaded. A damaged save is
+// refused with a message, the menu goes on as after No.
 void LoadGame(Ctx &c) {
 	Regs r = c.entryRegs();
 	uint16_t menuBp = c.argW(4), bp = c.frame(0x312).off;
 	auto at = [&](uint16_t off) { return c.ss((uint16_t)(menuBp + off)); };
+	uint16_t count = c.rw(at(MENU_SAVE_COUNT));
 	assignSelectedSave(c, menuBp, bp, P(c.m.segSel[6], 0x2A56));
 	Ptr file = at(MENU_SAVE_FILE);
 	r.bx = (uint16_t)c.cpu.r[R_BX];
@@ -864,6 +903,15 @@ void LoadGame(Ctx &c) {
 	c.callFar(25, 0x0591);                                               // SYS_IOCheck
 	Ptr buf{c.rw(at((uint16_t)-0x7FD4)), c.rw(at((uint16_t)-0x7FD2))};
 	c.callFar(25, 0x0BBA, Args().p(file).p(buf)); // SYS_ReadRec
+	if (!saveRecordGood(c, buf)) {
+		c.callFar(25, 0x0B86, Args().p(file)); // SYS_Close
+		c.ww(at(MENU_SAVE_COUNT), 0, count);
+		menuRestorePalette(c, menuBp);
+		c.m.host.showError("Die Höhlenwelt-Saga", "Dieser Spielstand ist beschädigt und kann nicht geladen werden.\n"
+		                                          "Das laufende Spiel geht weiter.");
+		c.cpu.loadSeg(S_ES, r.es);
+		return;
+	}
 	c.callFar(25, 0x0591);                        // SYS_IOCheck
 	c.callFar(25, 0x0DCF, Args().p(buf).p(at(NAME)).w(0x82)); // SYS_StrStore
 	c.s8(g_room, c.rb(buf, rec::ROOM));
@@ -944,13 +992,6 @@ bool menuPress(Ctx &c, uint16_t menuBp, int k) {
 	c.wb(o, obj::FRAME, 1);
 	c.callFar(24, 0x3B16, Args().p(o).w(3)); // DrawUiSprite
 	return c.g8(g_hotspot) == at;
-}
-
-// the current game's palette back (g_palIndex as the loop variable)
-void menuRestorePalette(Ctx &c, uint16_t menuBp) {
-	for (uint16_t i = 0; i < 768; i++)
-		c.s8((uint16_t)(g_palette + i), c.rb(c.ss((uint16_t)(menuBp - 0x7E2E + i))));
-	c.s16(g_palIndex, 0xFF);
 }
 
 // Buttons of the save and load lists: 19 (object 9) up, 20 (10) ok,
