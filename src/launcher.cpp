@@ -476,12 +476,22 @@ private:
 		return 0;
 	}
 
+	// The largest size offered: in a window what fits the screen; the full
+	// screen only takes the picture filter's resolution from it.
+	int maxScale() const { return s_.fullscreen ? 6 : fitScale(6); }
+	int shownScale() const { return std::min(s_.scale, maxScale()); }
+
 	// change item `it` by `d` (+1 / -1)
 	void change(int it, int d) {
 		auto cycle = [d](int v, int n) { return ((v + d) % n + n) % n; };
 		switch (it) {
 		case DISPLAY: s_.fullscreen = !s_.fullscreen; break;
-		case SIZE: s_.scale = cycle(s_.scale - 1, 4) + 1; break;
+		case SIZE: {
+			int n = std::min(maxScale(), 4);
+			if (n > 1) // else keep it: the filter and the sprites use it too
+				s_.scale = cycle(std::min(s_.scale, n) - 1, n) + 1;
+			break;
+		}
 		case FILTER: s_.filter = FILTERS[cycle(filterIndex(), 5)]; break;
 		case SPRITES: s_.sprites = cycle(s_.sprites, 3); break;
 		case MUSIC: {
@@ -515,7 +525,7 @@ private:
 		switch (it) {
 		case GAME: return g_.name;
 		case DISPLAY: return s_.fullscreen ? "Vollbild" : "Fenster";
-		case SIZE: return std::to_string(s_.scale) + "-fach";
+		case SIZE: return std::to_string(shownScale()) + "-fach";
 		case FILTER: return FILTER_NAMES[filterIndex()];
 		case SPRITES: return SPRITE_NAMES[s_.sprites];
 		case MUSIC: {
@@ -532,7 +542,9 @@ private:
 		case START: return "Im Spiel: F10 Einstellungen, F6-F8 Schnelltasten";
 		case GAME: return "Enter: CD-Image wählen (oder hineinziehen)";
 		case DISPLAY: return "Alt+Enter wechselt auch im Spiel";
-		case SIZE: return "Fenster und Bildfilter in dieser Größe";
+		case SIZE:
+			return maxScale() < 4 && shownScale() == maxScale() ? "Größer passt nicht auf den Bildschirm"
+			                                                    : "Fenster und Bildfilter in dieser Größe";
 		case FILTER: return FILTER_HINTS[filterIndex()];
 		case SPRITES:
 			return s_.sprites && s_.scale < 2 ? "Braucht Fenstergröße 2-fach oder mehr" : SPRITE_HINTS[s_.sprites];

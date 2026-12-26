@@ -83,7 +83,7 @@ Ohne Spiel auf der Kommandozeile erscheint vor dem Spiel ein Startmenü im Stil 
 (Titelbild, Steinrahmen und Schrift kommen aus deinen Spieldateien). Dort stellst du ein:
 
 * **Spiel:** Enter oder Klick öffnet einen Dateidialog für das CD-Abbild (`HW.CUE`) oder `HW.EXE` im Ordner mit den Spieldateien; Hineinziehen ins Fenster geht auch. Unter Linux braucht der Dialog `kdialog` oder `zenity`.
-* **Anzeige / Fenstergröße:** Fenster oder Vollbild, 1- bis 4-fach
+* **Anzeige / Fenstergröße:** Fenster oder Vollbild, 1- bis 4-fach (im Fenster nur, was auf den Bildschirm passt)
 * **Bildfilter:** scharf, weich, xbr, CRT, xbr + CRT (siehe unten)
 * **Figuren:** wie im Original, fein (`--hires-sprites`) oder fein und weich (`--hires-soft`)
 * **Musik:** CD (die Audiospuren), AdLib (FM-Synthese wie mit einer AdLib-Karte, ohne
@@ -303,6 +303,7 @@ Weiter über die eingebaute Nachbildung (C++) laufen die Betriebssystem- und Har
 | `src/native/*.cpp` | portierte Funktionen, nach Bereichen (System-Unit, Grafik, Animation, Ressourcen) |
 | `docs/functions.tsv` | alle 810 Funktionen von HW.EXE (Adresse, Name, Größe) |
 | `tests/regress.sh` | Vergleich Original gegen nativen Code (Verifier und Bildschirmfotos) |
+| `tests/badsave/badsave.sh` | Beschädigte Spielstände werden abgelehnt und lassen sich überschreiben |
 
 ## Bekannte Einschränkungen
 
