@@ -396,7 +396,7 @@ void Host::showSpots(SpotScene &&scene) {
 }
 
 void Host::drawSpots() {
-	if (!opt_.spots || !spotsAt_ || SDL_GetTicks() - spotsAt_ > 300)
+	if (!wantSpots() || !spotsAt_ || SDL_GetTicks() - spotsAt_ > 300)
 		return;
 	if (!spotTex_) {
 		SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear"); // also with sharp pixels
@@ -777,7 +777,18 @@ void Host::pollEvents(Machine &m) {
 					runSettingsMenu(m);
 				break;
 			}
-			if (settingsMenu_ && (k.sym == SDLK_F6 || k.sym == SDLK_F7 || k.sym == SDLK_F8 || k.sym == SDLK_F11 || k.sym == SDLK_F12)) {
+			if (settingsMenu_ && k.sym == SDLK_F12) {
+				if (e.type == SDL_KEYUP) {
+					if (spotsHeld_ && e.key.timestamp - spotsHeldAt_ < 400)
+						hotkey(SDLK_F12, false);
+					spotsHeld_ = false;
+				} else if (!e.key.repeat) {
+					spotsHeld_ = true;
+					spotsHeldAt_ = e.key.timestamp;
+				}
+				break;
+			}
+			if (settingsMenu_ && (k.sym == SDLK_F6 || k.sym == SDLK_F7 || k.sym == SDLK_F8 || k.sym == SDLK_F11)) {
 				if (e.type == SDL_KEYDOWN && !e.key.repeat)
 					hotkey(k.sym, (k.mod & KMOD_SHIFT) != 0);
 				break;
@@ -807,6 +818,9 @@ void Host::pollEvents(Machine &m) {
 			break;
 		}
 	}
+	// released while the settings were open
+	if (spotsHeld_ && !SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_F12])
+		spotsHeld_ = false;
 }
 
 // ------------------------------------------------------------------ audio

@@ -33,7 +33,8 @@ Die Spieldaten sind **nicht** enthalten: Du brauchst die Original-CD oder ein Ab
 * **Moderne Darstellung, alles optional:** 1- bis 4-fache Fenstergröße, Vollbild, Bildfilter
   (aus, weich, xbr, Röhrenmonitor) und Figuren in voller Auflösung, umschaltbar mit F6–F8
   und F11.
-* **Klickbare Stellen zeigen (F12)**: hebt hervor, was du in einem Raum anklicken kannst.
+* **Klickbare Stellen zeigen (F12)**: hebt hervor, was du in einem Raum anklicken
+  kannst, solange du die Taste hältst oder dauerhaft.
 * **Ton wie auf der CD:** CD-Audio-Musik, Erzähler und Sound-Blaster-Effekte. Ohne
   CD-Audiospuren spielt die AdLib-Fassung der Musik über einen eingebauten FM-Synthesizer.
   Wahlweise auch die General-MIDI-Fassung mit einem SoundFont deiner Wahl.
@@ -203,7 +204,7 @@ treppenförmigen Kanten wie der Hintergrund.
 | F7 | Figuren: wie im Original, fein, fein und weich |
 | F8 | Fenstergröße 1- bis 4-fach |
 | F11 | Vollbild ein/aus (wie Alt+Enter) |
-| F12 | Klickbare Stellen zeigen ein/aus (nicht im Original) |
+| F12 | Klickbare Stellen: gedrückt halten zeigt sie kurz, antippen schaltet sie ein/aus (nicht im Original) |
 
 ### Neuen Spielstand anlegen
 

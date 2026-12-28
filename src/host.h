@@ -69,7 +69,7 @@ public:
 	void saved(bool ok);
 	// the clickable places: the main loop tells them on every round while the
 	// player can click; they are shown until it stops (a dialogue, a menu)
-	bool wantSpots() const { return opt_.spots; }
+	bool wantSpots() const { return opt_.spots || spotsHeld_; }
 	void showSpots(SpotScene &&scene);
 
 	// time base for scripts and screenshots (ms); the machine installs its
@@ -163,5 +163,8 @@ private:
 	SpotScene spotScene_, spotDrawn_;
 	SDL_Texture *spotTex_ = nullptr;
 	uint32_t spotsAt_ = 0; // the last showSpots()
+	// F12: shown while held down; a short press turns the option on or off
+	bool spotsHeld_ = false;
+	uint32_t spotsHeldAt_ = 0;
 	void drawSpots();
 };

@@ -277,7 +277,7 @@ const char *const KEYS[][2] = {{"Linksklick", "hingehen, benutzen"},
                                {"F6 / F7 / F8", "Bildfilter / Figuren / Fenstergröße"},
                                {"F10", "Einstellungen"},
                                {"F11 oder Alt+Enter", "Vollbild an oder aus"},
-                               {"F12", "zeigen, was du anklicken kannst"},
+                               {"F12", "halten oder antippen: Klickbares zeigen"},
                                {"Esc", "Zwischensequenz überspringen"}};
 
 const char *const FILTERS[] = {"nearest", "linear", "xbr", "crt", "xbr+crt"};
@@ -633,7 +633,7 @@ private:
 				return "Instrumente aus " + fsu::str(fsu::path(soundfont).filename());
 			return "Geräusche und Sprache bleiben an.";
 		}
-		case SPOTS: return "Hebt hervor, was du in einem Raum anklicken kannst. Im Spiel auch mit F12.";
+		case SPOTS: return "Hebt hervor, was du in einem Raum anklicken kannst. Im Spiel: F12 halten oder antippen.";
 		case MENU:
 			return s_.launcher ? "Dieses Menü erscheint vor jedem Start."
 			                   : "Das Spiel startet direkt. Das Menü kommt wieder mit: hwsaga --launcher";
