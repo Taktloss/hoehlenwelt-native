@@ -1,7 +1,7 @@
 // The start menu: chooses the game and the display and sound options before
-// the game starts. It is drawn with the game's own pictures and font (title
-// picture, the stone frame of the game menu), read from the player's game
-// files.
+// the game starts, always in a window. Its logo, background and stone frame
+// are the game's own pictures, read from the player's game files; without
+// them it works in plain colours. Drawn with canvas.h.
 #pragma once
 
 #include <SDL.h>
@@ -11,6 +11,8 @@
 #include <memory>
 #include <string>
 #include <vector>
+
+class Canvas;
 
 // the player's choices, kept in settings.ini in the program's data directory
 struct Settings {
@@ -50,9 +52,9 @@ struct LauncherGame {
 	bool cdAudio = false;
 };
 
-// Shows the start menu in its own window. `select` tries a dropped file or
-// folder and fills in the game. Without a game the window first asks for one
-// to be dropped on it. Returns false if the player quit.
+// Shows the start menu in its own window. `select` tries a chosen or dropped
+// file or folder and fills in the game; without a game there is no "Spielen".
+// Returns false if the player quit.
 bool runLauncher(Settings &s, LauncherGame &game,
                  const std::function<bool(const std::string &path, LauncherGame &game)> &select);
 
@@ -72,19 +74,19 @@ public:
 
 	Settings settings;
 
-	// prepares the menu (the game's pictures are read the first time);
-	// false if they are not available
-	bool open();
+	// prepares the menu (the game's pictures are read the first time)
+	void open();
 	enum Action { NONE, REDRAW, CHANGED, CLOSE, QUIT };
-	Action handle(const SDL_Event &e);
-	// 640 x 480 ARGB, translucent around the stone frame
-	const std::vector<uint32_t> &render();
+	// `mouseScale`: from window to picture coordinates
+	Action handle(const SDL_Event &e, float mouseScale);
+	// w x h ARGB, translucent around the stone frame
+	const Canvas &render(int w, int h);
 	// hotkeys in the game: F6 image filter, F7 sprites, F8 window size, F11
 	// fullscreen (Shift: backwards); changes the settings and returns the
 	// notice to show ("Bildfilter: xbr"), "" if `key` is none of them
 	std::string hotkey(int key, bool shift);
 	// that notice in a small stone frame at the top, transparent elsewhere
-	const std::vector<uint32_t> &renderNotice(const std::string &text);
+	const Canvas &renderNotice(const std::string &text, int w, int h);
 
 private:
 	std::string dataDir_;

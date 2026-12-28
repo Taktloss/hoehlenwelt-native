@@ -4,12 +4,16 @@
 #include <SDL.h>
 
 #include <algorithm>
+#include <array>
+#include <cctype>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <sstream>
 #include <vector>
 
+#include "canvas.h"
 #include "filedialog.h"
 #include "fileutil.h"
 #include "filter.h"
@@ -120,16 +124,9 @@ std::string findSoundFont(const Settings &s) {
 }
 
 // ---------------------------------------------------------------------------
-// the game's pictures and font
+// the game's pictures
 
 namespace launcher {
-
-constexpr int W = 640, H = 480;
-
-uint32_t rgb6(uint8_t r, uint8_t g, uint8_t b) { // 6-bit DAC values
-	auto x = [](uint8_t v) { return (uint32_t)((v << 2) | (v >> 4)); };
-	return 0xFF000000u | x(r) << 16 | x(g) << 8 | x(b);
-}
 
 // the part of HW.nnn at `offset`, `n` bytes
 bool readAt(const std::string &dir, int fileNo, uint32_t offset, size_t n, std::vector<uint8_t> &out) {
@@ -169,213 +166,194 @@ bool readPicture(const std::string &dir, int fileNo, uint32_t offset, std::vecto
 	return true;
 }
 
-struct Glyph {
-	int w = 0;
-	std::vector<int> px; // 18 rows of w values: -1 transparent, 0x3F text colour, else palette index
-};
+constexpr int ART_SCALE = 3; // the pictures enlarged with the xbr filter
 
+// All optional: without the game's files the menu has plain colours.
 struct Art {
-	std::vector<uint32_t> title;  // 640 x TITLE_H
-	std::vector<uint32_t> stone;  // the game menu, 640 x 400
-	uint32_t ui[64] = {};         // the interface colours
-	std::vector<Glyph> glyphs;    // the font, 1-based glyph n at [n - 1]
-	bool ok = false;
+	Image title; // the logo in the title picture, 640 x TITLE_H, cut out
+	Image cave;  // the background, 640 x 400
+	Image stone; // the frame of the game menu, 640 x 400
 };
 
-constexpr int TITLE_Y = 95, TITLE_H = 220; // the logo in the title picture
+constexpr int TITLE_Y = 80, TITLE_H = 260;
+
+Image enlarge(const std::vector<uint8_t> &pix, const uint32_t *pal, int y0, int h) {
+	std::vector<uint32_t> src((size_t)640 * h);
+	for (size_t i = 0; i < src.size(); i++)
+		src[i] = pal[pix[(size_t)y0 * 640 + i]];
+	FilterSpec xbr;
+	xbr.xbr = true;
+	ImageFilter f;
+	f.configure(xbr, ART_SCALE, 640, h);
+	Image im;
+	im.w = f.outWidth();
+	im.h = f.outHeight();
+	im.px.resize((size_t)im.w * im.h);
+	f.run(src.data(), im.px.data());
+	for (uint32_t &p : im.px)
+		p |= 0xFF000000u;
+	return im;
+}
+
+// takes the black out of the title picture: the brighter, the more opaque;
+// the picture's edges fade, or its glow would end in a straight line
+void cutOut(Image &im) {
+	const float edge = 80.0f * ART_SCALE;
+	for (int y = 0; y < im.h; y++)
+		for (int x = 0; x < im.w; x++) {
+			uint32_t &p = im.px[(size_t)y * im.w + x];
+			uint32_t m = std::max({p >> 16 & 255, p >> 8 & 255, p & 255});
+			if (m == 0) {
+				p = 0;
+				continue;
+			}
+			float a = std::clamp(((float)m - 12) / 90, 0.0f, 1.0f);
+			float dx = std::min(1.0f, std::min(x, im.w - 1 - x) / edge), dy = std::min(1.0f, std::min(y, im.h - 1 - y) / (edge / 4));
+			a *= dx * dx * (3 - 2 * dx) * dy;
+			// the colour as it looked on black
+			float k = std::min(255.0f / m, a > 0 ? std::max(1.0f, 1 / (a * 1.6f)) : 1.0f);
+			uint32_t out = (uint32_t)(a * 255 + 0.5f) << 24;
+			for (int s = 0; s < 24; s += 8)
+				out |= (uint32_t)((p >> s & 255) * k) << s;
+			p = out;
+		}
+}
 
 Art loadArt(const std::string &dir) {
 	Art a;
+	if (dir.empty())
+		return a;
+	uint32_t ui[256] = {};
 	for (int k = 0; k < 64; k++)
-		a.ui[k] = 0xFF000000u | (uint32_t)(native::INTERFACE_COLOURS[k * 3] * 255 / 100) << 16 |
-		          (uint32_t)(native::INTERFACE_COLOURS[k * 3 + 1] * 255 / 100) << 8 |
-		          (uint32_t)(native::INTERFACE_COLOURS[k * 3 + 2] * 255 / 100);
-	// font: BE16 width, u8 height, u8 count, {BE16 size, u8 type, data} per glyph
-	std::vector<uint8_t> f;
-	if (!readAt(dir, 1, 38982, 4, f))
-		return a;
-	int count = f[3];
-	if (!readAt(dir, 1, 38982, 4 + count * (3 + 18 * 18 * 2), f) && !readAt(dir, 1, 38982, 30000, f))
-		return a;
-	size_t p = 4;
-	for (int g = 0; g < count && p + 3 <= f.size(); g++) {
-		size_t size = (size_t)(f[p] << 8 | f[p + 1]), i = p + 3;
-		p += 3 + size;
-		Glyph gl;
-		std::vector<std::vector<int>> rows(18);
-		for (auto &row : rows) {
-			for (int col = 1; col <= 18 && i < p && i < f.size();) {
-				uint8_t b = f[i];
-				if (b == 0 && i + 1 < f.size()) {
-					row.insert(row.end(), f[i + 1], -1);
-					col += f[i + 1];
-					i += 2;
-				} else if (b == 1) { // no pixel: a narrower glyph
-					i++;
-					col++;
-				} else {
-					row.push_back(b);
-					i++;
-					col++;
-				}
-			}
-			gl.w = std::max(gl.w, (int)row.size());
+		ui[k] = (uint32_t)(native::INTERFACE_COLOURS[k * 3] * 255 / 100) << 16 |
+		        (uint32_t)(native::INTERFACE_COLOURS[k * 3 + 1] * 255 / 100) << 8 |
+		        (uint32_t)(native::INTERFACE_COLOURS[k * 3 + 2] * 255 / 100);
+	// a palette of HW.015 (6-bit); `game`: its first 64 are the interface colours
+	auto palette = [&](uint32_t offset, bool game, uint32_t *out) {
+		std::vector<uint8_t> d;
+		if (!readAt(dir, 15, offset + 4, 768, d))
+			return false;
+		for (int k = 0; k < 256; k++) {
+			auto x = [&](int c) { return (uint32_t)((d[k * 3 + c] << 2 | d[k * 3 + c] >> 4) & 255); };
+			out[k] = game && k < 64 ? ui[k] : x(0) << 16 | x(1) << 8 | x(2);
 		}
-		for (auto &row : rows) {
-			row.resize(gl.w, -1);
-			gl.px.insert(gl.px.end(), row.begin(), row.end());
-		}
-		a.glyphs.push_back(std::move(gl));
+		return true;
+	};
+	std::vector<uint8_t> pix;
+	uint32_t pal[256];
+	if (readPicture(dir, 4, 8532514, pix)) // the game menu: interface colours only
+		a.stone = enlarge(pix, ui, 0, 400);
+	if (readPicture(dir, 12, 1427615, pix) && palette(70932, false, pal)) {
+		a.title = enlarge(pix, pal, TITLE_Y, TITLE_H);
+		cutOut(a.title);
 	}
-	if (a.glyphs.size() < 0x5C)
-		return a;
-
-	std::vector<uint8_t> pix, pal;
-	if (!readPicture(dir, 4, 8532514, pix)) // the game menu: interface colours only
-		return a;
-	a.stone.resize(pix.size());
-	for (size_t i = 0; i < pix.size(); i++)
-		a.stone[i] = a.ui[pix[i] & 63];
-	a.ok = true;
-	// the title picture with its palette (optional)
-	if (readPicture(dir, 12, 1427615, pix) && readAt(dir, 15, 70932 + 4, 768, pal)) {
-		a.title.resize((size_t)W * TITLE_H);
-		for (int y = 0; y < TITLE_H; y++)
-			for (int x = 0; x < W; x++) {
-				uint8_t v = pix[(size_t)(TITLE_Y + y) * 640 + x];
-				a.title[(size_t)y * W + x] = rgb6(pal[v * 3], pal[v * 3 + 1], pal[v * 3 + 2]);
-			}
-	}
+	if (readPicture(dir, 8, 2930579, pix) && palette(48316, true, pal)) // room 37h, the underwater tunnel
+		a.cave = enlarge(pix, pal, 0, 400);
 	return a;
-}
-
-// UTF-8 to the font's code page (437) for the characters the menu uses
-std::string cp437(const std::string &s) {
-	std::string out;
-	for (size_t i = 0; i < s.size(); i++) {
-		unsigned char c = (unsigned char)s[i];
-		if (c < 0x80) {
-			out += (char)c;
-			continue;
-		}
-		unsigned cp = 0;
-		int more = 0;
-		if ((c & 0xE0) == 0xC0) {
-			cp = c & 0x1F;
-			more = 1;
-		} else if ((c & 0xF0) == 0xE0) {
-			cp = c & 0x0F;
-			more = 2;
-		} else if ((c & 0xF8) == 0xF0) {
-			cp = c & 0x07;
-			more = 3;
-		}
-		for (; more > 0 && i + 1 < s.size(); more--)
-			cp = cp << 6 | ((unsigned char)s[++i] & 0x3F);
-		switch (cp) {
-		case 0xE4: out += '\x84'; break; // ä
-		case 0xF6: out += '\x94'; break; // ö
-		case 0xFC: out += '\x81'; break; // ü
-		case 0xC4: out += '\x8E'; break; // Ä
-		case 0xD6: out += '\x99'; break; // Ö
-		case 0xDC: out += '\x9A'; break; // Ü
-		case 0xDF: out += '\xE1'; break; // ß
-		default: out += '?';
-		}
-	}
-	return out;
 }
 
 // ---------------------------------------------------------------------------
 // the menu
 
-enum Item { START, GAME, DISPLAY, SIZE, FILTER, SPRITES, MUSIC, MENU, QUIT, RESUME, EXIT };
+enum Item {
+	PLAY, CHOOSE, SETTINGS, DATA, QUIT, // the start page
+	DISPLAY, SIZE, FILTER, SPRITES,     // Bild
+	MUSIC, MENU, EXIT,                  // Spiel
+	SAVES, BACK, RESUME
+};
+enum Page { PAGE_START, PAGE_SETTINGS, PAGE_DATA };
+
+const char *const TABS[] = {"Bild", "Spiel", "Tasten"};
+const char *const KEYS[][2] = {{"Linksklick", "hingehen, benutzen"},
+                               {"Rechtsklick auf etwas", "auswählen, was du damit machst"},
+                               {"Maus an den oberen Rand", "Inventar, Karte, Hauptmenü"},
+                               {"F2", "schnell speichern"},
+                               {"F5", "Spielmenü: laden, speichern, Lautstärke"},
+                               {"F9", "Weltkarte, sobald du sie hast"},
+                               {"F6 / F7 / F8", "Bildfilter / Figuren / Fenstergröße"},
+                               {"F10", "Einstellungen"},
+                               {"F11 oder Alt+Enter", "Vollbild an oder aus"},
+                               {"Esc", "Zwischensequenz überspringen"}};
 
 const char *const FILTERS[] = {"nearest", "linear", "xbr", "crt", "xbr+crt"};
-const char *const FILTER_NAMES[] = {"scharf", "weich", "xbr", "CRT", "xbr + CRT"};
-const char *const FILTER_HINTS[] = {"Pixel wie im Original", "Weich vergrößerte Pixel",
-                                    "Glatte Kanten (Pixel-Art-Filter)", "Wie ein alter Röhrenmonitor",
-                                    "Glatte Kanten und Röhrenbild"};
+const char *const FILTER_NAMES[] = {"scharf", "weich", "glatte Kanten", "Röhrenmonitor", "glatt und Röhre"};
+const char *const FILTER_HINTS[] = {"Jeder Pixel wie im Original.", "Die Pixel verlaufen weich ineinander.",
+                                    "Schräge Kanten und Rundungen werden geglättet (xbr).",
+                                    "Mit Bildzeilen wie auf einem alten Monitor.",
+                                    "Glatte Kanten, dazu Bildzeilen wie auf einem alten Monitor."};
 const char *const SPRITE_NAMES[] = {"wie im Original", "fein", "fein und weich"};
-const char *const SPRITE_HINTS[] = {"Figuren wie im Original", "Kleine Figuren in voller Auflösung",
-                                    "Dazu weiche Kanten (passt zu xbr)"};
+const char *const SPRITE_HINTS[] = {"Entfernte Figuren werden grob verkleinert, wie 1994.",
+                                    "Entfernte Figuren behalten alle Einzelheiten.",
+                                    "Dazu weiche Kanten, passt zu den glatten Bildfiltern."};
 
-constexpr int ROW_H = 22, LABEL_X = 84, VALUE_X = 300;
-constexpr int PANEL_X0 = 40, PANEL_X1 = 600, ROW_X0 = 62, ROW_X1 = 578;
+// colours: ice for the text, the logo's gold for the marked entry
+constexpr uint32_t ICE = 0xFFC6DEE6, DIM = 0xFF8FB0BC, GOLD = 0xFFFFD75E, CRYSTAL = 0xFF5FE6F5, RED = 0xFFFF8A70;
 
-
-
-// The rows of the start menu or of the in-game settings (F10) in the stone
-// frame; the start menu has the title picture above it, the in-game
-// settings lie over the dimmed game picture.
+// The start menu and the settings in the game (F10). All measures are in
+// 1/480 of the picture height, in a box at least 640 and at most 854 wide.
 class Menu {
 public:
-	enum Action { NONE, REDRAW, CHANGED, START_GAME, QUIT_GAME, CHOOSE_GAME };
+	enum Action { NONE, REDRAW, CHANGED, START_GAME, QUIT_GAME, CHOOSE_GAME, OPEN_SAVES };
 
-	Menu(Settings &s, LauncherGame &g, bool inGame) : s_(s), g_(g), inGame_(inGame), px_((size_t)W * H) {
-		items_ = inGame ? std::vector<int>{RESUME, DISPLAY, SIZE, FILTER, SPRITES, MUSIC, MENU, EXIT}
-		                : std::vector<int>{START, GAME, DISPLAY, SIZE, FILTER, SPRITES, MUSIC, MENU, QUIT};
-		int h = (int)items_.size() * ROW_H + 58;
-		panelY0_ = inGame ? (H - h) / 2 : 222;
-		panelY1_ = panelY0_ + h;
-		rowY_ = panelY0_ + 16;
+	Menu(Settings &s, LauncherGame &g, bool inGame) : s_(s), g_(g), inGame_(inGame) { reset(); }
+
+	void reset() {
+		page_ = inGame_ ? PAGE_SETTINGS : PAGE_START;
+		tab_ = 0;
+		std::fill(std::begin(focus_), std::end(focus_), 0);
+	}
+	void setArt(Art a) {
+		art_ = std::move(a);
+		back_.resize(0, 0); // draw the background again
+	}
+	void gameChosen() { // back to the start, "Spielen" marked
+		page_ = PAGE_START;
+		focus_[key()] = 0;
 	}
 
-	Art art;
-	size_t sel = 0;
-	std::string error;
-	uint32_t errorUntil = 0;
+	std::string error;     // shown instead of the status
+	std::string busy;      // work in progress, likewise
 	int musicAtStart = -1; // in the game: the music set up at the start (musicSource)
 	std::string soundfont; // findSoundFont: "" without
+	float mouseScale = 1;  // from window to canvas coordinates
 
 	int music() const { return musicSource(s_.music, g_.cdAudio, !soundfont.empty()); }
 
-	// keyboard, mouse and wheel; the caller handles quitting, dropped files
-	// and window events
+	// keyboard and mouse; the caller handles quitting, dropped files and
+	// window events
 	Action handle(const SDL_Event &e) {
-		size_t before = sel;
+		int before = state();
 		Settings old = s_;
 		Action a = NONE;
+		if (e.type == SDL_KEYDOWN || e.type == SDL_MOUSEBUTTONDOWN)
+			error.clear();
 		switch (e.type) {
-		case SDL_KEYDOWN: {
-			SDL_Keycode k = e.key.keysym.sym;
-			bool alt = (e.key.keysym.mod & KMOD_ALT) != 0;
-			if (k == SDLK_ESCAPE || (inGame_ && k == SDLK_F10))
-				a = inGame_ ? START_GAME : QUIT_GAME; // in the game: back to it
-			else if ((k == SDLK_RETURN || k == SDLK_KP_ENTER) && alt)
-				change(DISPLAY, 1);
-			else if (k == SDLK_UP)
-				sel = (sel + items_.size() - 1) % items_.size();
-			else if (k == SDLK_DOWN || k == SDLK_TAB)
-				sel = (sel + 1) % items_.size();
-			else if (k == SDLK_LEFT)
-				change(items_[sel], -1);
-			else if (k == SDLK_RIGHT)
-				change(items_[sel], 1);
-			else if (k == SDLK_RETURN || k == SDLK_KP_ENTER || k == SDLK_SPACE)
-				a = activate();
-			break;
-		}
-		case SDL_MOUSEMOTION: {
-			int r = rowAt(e.motion.x, e.motion.y);
+		case SDL_KEYDOWN: a = keyDown(e.key); break;
+		case SDL_MOUSEMOTION: { // only a moving mouse takes the mark
+			int r = rowAt(e.motion.x * mouseScale, e.motion.y * mouseScale);
 			if (r >= 0)
-				sel = (size_t)r;
+				focus_[key()] = r;
 			break;
 		}
 		case SDL_MOUSEBUTTONDOWN: {
-			int r = rowAt(e.button.x, e.button.y);
-			if (r < 0)
-				break;
-			sel = (size_t)r;
-			if (e.button.button == SDL_BUTTON_LEFT)
-				a = activate();
-			else if (e.button.button == SDL_BUTTON_RIGHT)
-				change(items_[sel], -1);
+			float x = e.button.x * mouseScale, y = e.button.y * mouseScale;
+			int t = tabAt(x, y), r = rowAt(x, y);
+			if (t >= 0) {
+				tab_ = t;
+			} else if (r >= 0) {
+				focus_[key()] = r;
+				int it = rows()[(size_t)r];
+				bool left = e.button.button == SDL_BUTTON_LEFT;
+				if (left && !isValue(it))
+					a = activate(it);
+				else if (isValue(it))
+					change(it, !left || (arrowL_ >= 0 && x >= arrowL_ - 12 * u_ && x < arrowL_ + 14 * u_) ? -1 : 1);
+			}
 			break;
 		}
-		case SDL_MOUSEWHEEL:
+		case SDL_MOUSEWHEEL: // moves the mark, never changes a value
 			if (e.wheel.y)
-				change(items_[sel], e.wheel.y > 0 ? 1 : -1);
+				move(e.wheel.y > 0 ? -1 : 1);
 			break;
 		}
 		if (a != NONE)
@@ -384,7 +362,7 @@ public:
 		    s_.sprites != old.sprites || s_.music != old.music || s_.launcher != old.launcher ||
 		    s_.soundfont != old.soundfont)
 			return CHANGED;
-		return sel != before ? REDRAW : NONE;
+		return state() != before || e.type == SDL_KEYDOWN || e.type == SDL_MOUSEBUTTONDOWN ? REDRAW : NONE;
 	}
 
 	// a hotkey in the game: item `it` one step on; "Label: value"
@@ -396,77 +374,125 @@ public:
 		return t;
 	}
 
-	// a short notice at the top of the picture in a small stone frame,
-	// transparent elsewhere
-	const std::vector<uint32_t> &renderNotice(const std::string &utf8) {
-		std::fill(px_.begin(), px_.end(), 0u);
-		std::string t = cp437(utf8);
-		int w = std::min(W - 16, width(t) + 64), x0 = (W - w) / 2;
-		panel(x0, 8, x0 + w, 64);
-		text(W / 2 - width(t) / 2, 27, t, 16);
-		return px_;
+	// a short notice at the top of the picture, transparent elsewhere
+	const Canvas &renderNotice(const std::string &t, int w, int h) {
+		layout(w, h);
+		c_.clear(0);
+		float tw = Canvas::textWidth(Face::Text, 17 * u_, t) / u_, bw = tw + 70, x = (bw_ - bw) / 2;
+		frame(x, 8, bw, 58);
+		c_.text(Face::Text, X(x + 35), Y(43), 17 * u_, t, GOLD);
+		return c_;
 	}
 
-	const std::vector<uint32_t> &render() {
-		if (inGame_) {
-			std::fill(px_.begin(), px_.end(), 0xA0000000u); // the game, dimmed
-		} else {
-			std::fill(px_.begin(), px_.end(), 0xFF000000u);
-			if (!art.title.empty())
-				std::copy(art.title.begin(), art.title.end(), px_.begin());
-		}
-		panel(PANEL_X0, panelY0_, PANEL_X1, panelY1_);
-		for (size_t k = 0; k < items_.size(); k++) {
-			int it = items_[k];
-			int y = rowY_ + (int)k * ROW_H;
-			bool on = k == sel;
-			if (on)
-				fill(ROW_X0, y - 3, ROW_X1, y - 3 + ROW_H, art.ui[25]);
-			uint8_t lc = on ? 16 : 17; // yellow / orange as the game's buttons
-			if (it == START || it == QUIT || it == RESUME || it == EXIT) {
-				std::string t = cp437(label(it));
-				text(W / 2 - width(t) / 2, y, t, lc);
-				continue;
-			}
-			text(LABEL_X, y, cp437(label(it)), lc);
-			std::string v = cp437(value(it));
-			int x = VALUE_X;
-			if (it == GAME) // keep the end of a long name
-				while (v.size() > 4 && width(v) > ROW_X1 - 24 - VALUE_X)
-					v = "..." + v.substr(4);
-			if (on && it != GAME) {
-				text(x - 16, y, "<", 16);
-				x = text(x, y, v, 63);
-				text(x + 6, y, ">", 16);
-			} else {
-				text(x, y, v, it == GAME ? 29 : 63);
-			}
-		}
-		bool showError = !error.empty() && !SDL_TICKS_PASSED(SDL_GetTicks(), errorUntil);
-		std::string h = cp437(showError ? error : hint(items_[sel]));
-		while (h.size() > 4 && width(h) > ROW_X1 - ROW_X0 - 8)
-			h = "..." + h.substr(4);
-		text(W / 2 - width(h) / 2, rowY_ + (int)items_.size() * ROW_H + 2, h, showError ? 19 : 29);
-		return px_;
+	const Canvas &render(int w, int h) {
+		layout(w, h);
+		if (inGame_)
+			c_.clear(0xB0030A10u); // the game, dimmed
+		else
+			background();
+		arrowL_ = -1;
+		if (page_ == PAGE_START)
+			drawStart();
+		else
+			drawCard();
+		// the status and the keys at the bottom
+		std::string st = !error.empty() ? error : !busy.empty() ? busy : page_ == PAGE_START ? status() : "";
+		std::string keys = keyHints();
+		float kw = Canvas::textWidth(Face::Text, 13 * u_, keys) / u_;
+		label(24, 464, 13, Canvas::fit(Face::Text, 13 * u_, st, (bw_ - 72 - kw) * u_), error.empty() ? DIM : RED);
+		label(bw_ - 24 - kw, 464, 13, keys, DIM);
+		return c_;
 	}
 
 private:
 	Settings &s_;
 	LauncherGame &g_;
 	bool inGame_;
-	std::vector<int> items_;
-	int panelY0_, panelY1_, rowY_;
-	std::vector<uint32_t> px_;
+	Page page_ = PAGE_START;
+	int tab_ = 0;
+	int focus_[8] = {}; // the marked row of every page and tab
+	Art art_;
+	Canvas c_, back_;
+	float u_ = 1, ox_ = 0, oy_ = 0, bw_ = 640; // the layout: unit, box
+	float arrowL_ = -1;                        // the marked value's left arrow
 
-	Action activate() {
-		switch (items_[sel]) {
-		case START:
+	static constexpr float CARD_W = 580, CARD_Y = 116, CARD_H = 262, ROW_H = 32, START_Y = 196, START_H = 42;
+
+	int key() const { return page_ == PAGE_SETTINGS ? 2 + tab_ : page_ == PAGE_DATA ? 1 : 0; }
+	int state() const { return page_ * 1000 + tab_ * 100 + focus_[key()]; }
+
+	std::vector<int> rows() const {
+		if (page_ == PAGE_START)
+			return g_.dataDir.empty() ? std::vector<int>{CHOOSE, SETTINGS, QUIT}
+			                          : std::vector<int>{PLAY, SETTINGS, DATA, QUIT};
+		if (page_ == PAGE_DATA)
+			return {CHOOSE, SAVES, BACK};
+		int back = inGame_ ? RESUME : BACK;
+		if (tab_ == 0)
+			return {DISPLAY, SIZE, FILTER, SPRITES, back};
+		if (tab_ == 1)
+			return inGame_ ? std::vector<int>{MUSIC, MENU, EXIT, back} : std::vector<int>{MUSIC, MENU, back};
+		return {back};
+	}
+	static bool isValue(int it) { return it >= DISPLAY && it <= MENU; }
+
+	void move(int d) {
+		int n = (int)rows().size();
+		focus_[key()] = (focus_[key()] + d + n) % n;
+	}
+
+	Action keyDown(const SDL_KeyboardEvent &e) {
+		SDL_Keycode k = e.keysym.sym;
+		bool enter = k == SDLK_RETURN || k == SDLK_KP_ENTER;
+		int it = rows()[(size_t)focus_[key()]];
+		if (e.repeat && k != SDLK_UP && k != SDLK_DOWN)
+			return NONE; // a key held down acts once
+		if (enter && (e.keysym.mod & KMOD_ALT)) {
+			if (inGame_)
+				change(DISPLAY, 1);
+		} else if (k == SDLK_ESCAPE || k == SDLK_BACKSPACE || (inGame_ && k == SDLK_F10)) {
+			return back(k == SDLK_BACKSPACE);
+		} else if (k == SDLK_UP) {
+			move(-1);
+		} else if (k == SDLK_DOWN) {
+			move(1);
+		} else if (k == SDLK_LEFT || k == SDLK_RIGHT) {
+			if (isValue(it))
+				change(it, k == SDLK_LEFT ? -1 : 1);
+		} else if (enter || k == SDLK_SPACE) {
+			if (!isValue(it))
+				return activate(it);
+			change(it, 1);
+		} else if (page_ == PAGE_SETTINGS && (k == SDLK_q || k == SDLK_e || k == SDLK_TAB)) {
+			bool left = k == SDLK_q || (k == SDLK_TAB && (e.keysym.mod & KMOD_SHIFT));
+			tab_ = (tab_ + (left ? 2 : 1)) % 3;
+		}
+		return NONE;
+	}
+
+	Action back(bool stay) {
+		if (inGame_)
+			return START_GAME; // back to the game
+		if (page_ == PAGE_START)
+			return stay ? NONE : QUIT_GAME;
+		page_ = PAGE_START;
+		return NONE;
+	}
+
+	Action activate(int it) {
+		switch (it) {
+		case PLAY:
 		case RESUME: return START_GAME;
 		case QUIT:
 		case EXIT: return QUIT_GAME;
-		case GAME: return CHOOSE_GAME;
-		default: change(items_[sel], 1); return NONE;
+		case CHOOSE: return CHOOSE_GAME;
+		case SAVES: return OPEN_SAVES;
+		case SETTINGS: page_ = PAGE_SETTINGS; break;
+		case DATA: page_ = PAGE_DATA; break;
+		case BACK: return back(true);
+		default: break;
 		}
+		return NONE;
 	}
 
 	int filterIndex() const {
@@ -515,141 +541,307 @@ private:
 		}
 	}
 
-	static std::string label(int it) {
-		static const char *const L[] = {"Spiel starten", "Spiel",   "Anzeige",   "Fenstergröße",  "Bildfilter", "Figuren",
-		                                "Musik",         "Startmenü", "Beenden", "Weiterspielen", "Spiel beenden"};
-		return L[it];
+	std::string label(int it) const {
+		switch (it) {
+		case PLAY: return "Spielen";
+		case CHOOSE: return page_ == PAGE_DATA ? "Andere Spieldaten wählen" : "Spieldaten wählen";
+		case SETTINGS: return "Einstellungen";
+		case DATA: return "Spieldaten";
+		case QUIT: return "Beenden";
+		case DISPLAY: return inGame_ ? "Vollbild" : "Im Vollbild spielen";
+		case SIZE: return "Fenstergröße";
+		case FILTER: return "Bildfilter";
+		case SPRITES: return "Figuren";
+		case MUSIC: return "Musik";
+		case MENU: return "Startmenü zeigen";
+		case EXIT: return "Spiel beenden";
+		case SAVES: return "Spielstände öffnen";
+		case BACK: return "Zurück";
+		case RESUME: return "Zurück zum Spiel";
+		default: return "";
+		}
 	}
 
 	std::string value(int it) const {
+		static const char *const M[] = {"aus", "von der CD", "AdLib", "MIDI"};
 		switch (it) {
-		case GAME: return g_.name;
-		case DISPLAY: return s_.fullscreen ? "Vollbild" : "Fenster";
+		case DISPLAY: return s_.fullscreen ? "an" : "aus";
 		case SIZE: return std::to_string(shownScale()) + "-fach";
 		case FILTER: return FILTER_NAMES[filterIndex()];
 		case SPRITES: return SPRITE_NAMES[s_.sprites];
-		case MUSIC: {
-			static const char *const M[] = {"aus", "CD", "AdLib", "MIDI"};
-			return M[music()];
-		}
-		case MENU: return s_.launcher ? "zeigen" : "überspringen";
+		case MUSIC: return M[music()];
+		case MENU: return s_.launcher ? "an" : "aus";
 		default: return "";
 		}
 	}
 
 	std::string hint(int it) const {
 		switch (it) {
-		case START: return "Im Spiel: F10 Einstellungen, F6-F8 Schnelltasten";
-		case GAME: return "Enter: CD-Image wählen (oder hineinziehen)";
-		case DISPLAY: return "Alt+Enter wechselt auch im Spiel";
+		case DISPLAY: return inGame_ ? "Geht auch mit F11 oder Alt+Enter." : "Dieses Menü bleibt immer im Fenster.";
 		case SIZE:
-			return maxScale() < 4 && shownScale() == maxScale() ? "Größer passt nicht auf den Bildschirm"
-			                                                    : "Fenster und Bildfilter in dieser Größe";
+			return maxScale() < 4 && shownScale() == maxScale() ? "Größer passt nicht auf den Bildschirm."
+			                                                    : "So groß ist das Spiel, die Bildfilter richten sich danach.";
 		case FILTER: return FILTER_HINTS[filterIndex()];
 		case SPRITES:
-			return s_.sprites && s_.scale < 2 ? "Braucht Fenstergröße 2-fach oder mehr" : SPRITE_HINTS[s_.sprites];
+			return s_.sprites && s_.scale < 2 ? "Wirkt erst ab Fenstergröße 2-fach." : SPRITE_HINTS[s_.sprites];
 		case MUSIC: {
 			int src = music();
 			if (inGame_ && src && src != musicAtStart)
-				return "Diese Musik ab dem nächsten Start";
+				return "Diese Musik spielt ab dem nächsten Start.";
 			if (src == 1)
-				return "Musik von den CD-Audiospuren";
+				return "Die Musik der Original-CD.";
 			if (src == 2) {
 				if (soundfont.empty() && !inGame_)
-					return "Für MIDI: eine .sf2-SoundFont hineinziehen";
-				return g_.cdAudio ? "FM-Synthese wie mit einer AdLib-Karte" : "Ohne CD-Audiospuren: FM-Musik wie AdLib";
+					return "Klingt wie eine alte Soundkarte. Für MIDI eine .sf2-Datei ins Fenster ziehen.";
+				return g_.cdAudio ? "Klingt wie eine alte Soundkarte."
+				                  : "Klingt wie eine alte Soundkarte. Für CD-Musik braucht es das CD-Abbild.";
 			}
-			if (src == 3) {
-				std::string n = fsu::str(fsu::path(soundfont).filename());
-				std::replace(n.begin(), n.end(), '_', ' '); // not in the game's font
-				if (n.size() > 28)
-					n = n.substr(0, 25) + "...";
-				return "General MIDI: " + n;
-			}
-			return "Ohne Musik";
+			if (src == 3)
+				return "Instrumente aus " + fsu::str(fsu::path(soundfont).filename());
+			return "Geräusche und Sprache bleiben an.";
 		}
-		case MENU: return s_.launcher ? "Startmenü vor jedem Start" : "Wieder zeigen: hwsaga --launcher";
-		case RESUME: return "F6 Filter  F7 Figuren  F8 Größe  F11 Vollbild";
-		case EXIT: return "Das Spiel ohne Speichern beenden";
-		default: return "Esc: beenden";
+		case MENU:
+			return s_.launcher ? "Dieses Menü erscheint vor jedem Start."
+			                   : "Das Spiel startet direkt. Das Menü kommt wieder mit: hwsaga --launcher";
+		case EXIT: return "Beendet ohne zu speichern.";
+		case CHOOSE: return "HW.CUE oder HW.EXE wählen. Du kannst sie auch ins Fenster ziehen.";
+		case SAVES: return "Öffnet den Ordner mit deinen Spielständen.";
+		default: return "";
 		}
 	}
 
-	// the row under logical position (x, y), or -1
-	int rowAt(int x, int y) const {
-		if (x < ROW_X0 || x >= ROW_X1 || y < rowY_ - 3)
+	std::string status() const {
+		if (g_.dataDir.empty())
+			return "Du brauchst deine Original-CD, als Abbild oder als Ordner.";
+		return g_.cdAudio ? "Spieldaten bereit, mit CD-Musik" : "Spieldaten bereit, ohne CD-Musik";
+	}
+	std::string keyHints() const {
+		if (page_ == PAGE_START)
+			return "Pfeiltasten: wählen    Enter: nehmen    Esc: beenden";
+		std::string esc = inGame_ ? "F10 / Esc: zurück zum Spiel" : "Esc: zurück";
+		if (page_ == PAGE_DATA)
+			return "Pfeiltasten: wählen    Enter: nehmen    " + esc;
+		return "Pfeiltasten: wählen und ändern    Q / E: Seite    " + esc;
+	}
+
+	// --- layout
+
+	float X(float x) const { return ox_ + x * u_; }
+	float Y(float y) const { return oy_ + y * u_; }
+
+	void layout(int w, int h) {
+		c_.resize(w, h);
+		u_ = std::min(h / 480.0f, w / 640.0f);
+		bw_ = std::min(w / u_, 854.0f);
+		ox_ = (w - bw_ * u_) / 2;
+		oy_ = (h - 480 * u_) / 2;
+	}
+	float cardX() const { return (bw_ - CARD_W) / 2; }
+	// the first row in the card; the keys and the data have text above it
+	float rowsY() const {
+		if (page_ == PAGE_DATA)
+			return CARD_Y + 128;
+		return CARD_Y + (tab_ == 2 ? CARD_H - 24 - ROW_H : 30);
+	}
+
+	int rowAt(float px, float py) const {
+		float x = (px - ox_) / u_, y = (py - oy_) / u_;
+		float x0 = 24, x1 = 330, y0 = START_Y, rh = START_H;
+		if (page_ != PAGE_START) {
+			x0 = cardX() + 26;
+			x1 = cardX() + CARD_W - 26;
+			y0 = rowsY();
+			rh = ROW_H;
+		}
+		if (x < x0 || x >= x1 || y < y0)
 			return -1;
-		int k = (y - (rowY_ - 3)) / ROW_H;
-		return k < (int)items_.size() ? k : -1;
+		int k = (int)((y - y0) / rh);
+		return k < (int)rows().size() ? k : -1;
+	}
+	float tabX(int t) const {
+		float x = cardX() + 26;
+		for (int k = 0; k < t; k++)
+			x += Canvas::textWidth(Face::Title, 18, TABS[k]) + 34;
+		return x;
+	}
+	int tabAt(float px, float py) const {
+		float x = (px - ox_) / u_, y = (py - oy_) / u_;
+		if (page_ != PAGE_SETTINGS || y < 78 || y >= CARD_Y)
+			return -1;
+		for (int t = 0; t < 3; t++)
+			if (x >= tabX(t) - 14 && x < tabX(t + 1) - 14)
+				return t;
+		return -1;
 	}
 
-	void fill(int x0, int y0, int x1, int y1, uint32_t c) {
-		for (int y = std::max(0, y0); y < std::min(H, y1); y++)
-			for (int x = std::max(0, x0); x < std::min(W, x1); x++)
-				px_[(size_t)y * W + x] = c;
+	// --- drawing
+
+	float label(float x, float y, float size, const std::string &t, uint32_t colour, Face f = Face::Text) {
+		return (c_.text(f, X(x), Y(y), size * u_, t, colour) - ox_) / u_;
+	}
+	// with a dark edge, for text on the picture
+	void bigLabel(float x, float y, float size, const std::string &t, uint32_t colour) {
+		c_.text(Face::Title, X(x) + 1.6f * u_, Y(y) + 1.8f * u_, size * u_, t, 0xC0000810);
+		c_.text(Face::Title, X(x), Y(y), size * u_, t, colour);
 	}
 
-	// the source rectangle of the menu picture tiled (mirrored, so that the
-	// stone joins) over the destination rectangle
-	void tile(int sx0, int sy0, int sx1, int sy1, int dx, int dy, int dw, int dh) {
-		int pw = sx1 - sx0, ph = sy1 - sy0;
-		for (int y = 0; y < dh; y++) {
-			int ty = y % ph;
-			if ((y / ph) & 1)
-				ty = ph - 1 - ty;
-			for (int x = 0; x < dw; x++) {
-				int tx = x % pw;
-				if ((x / pw) & 1)
-					tx = pw - 1 - tx;
-				int X = dx + x, Y = dy + y;
-				if (X >= 0 && X < W && Y >= 0 && Y < H)
-					px_[(size_t)Y * W + X] = art.stone[(size_t)(sy0 + ty) * 640 + sx0 + tx];
+	// the mark: a glowing crystal, `h` high, centred at (x, y)
+	void crystal(float x, float y, float h, bool lit = true) {
+		float cx = X(x), cy = Y(y), r = h * u_ / 2, w = r * 0.52f;
+		auto poly = [&](std::vector<std::pair<float, float>> p, uint32_t col) {
+			for (auto &q : p) // leaning a little
+				q = {cx + q.first * w - q.second * r * 0.12f, cy + q.second * r};
+			c_.polygon(p, col);
+		};
+		if (lit)
+			c_.glow(cx, cy, r * 2.4f, r * 2.0f, 0x8030D8F0);
+		poly({{0, -1.08f}, {1.08f, -0.42f}, {1.08f, 0.5f}, {0, 1.08f}, {-1.08f, 0.5f}, {-1.08f, -0.42f}}, 0xFF04222C);
+		poly({{0, -1}, {-1, -0.4f}, {-1, 0.46f}, {-0.3f, 0.62f}, {-0.3f, -0.3f}}, lit ? 0xFFB9FAFF : 0xFF44606A);
+		poly({{0, -1}, {-0.3f, -0.3f}, {0.42f, -0.3f}, {1, -0.4f}}, lit ? 0xFFEBFFFF : 0xFF58747E);
+		poly({{-0.3f, -0.3f}, {0.42f, -0.3f}, {0.42f, 0.62f}, {-0.3f, 0.62f}}, lit ? CRYSTAL : 0xFF334B54);
+		poly({{0.42f, -0.3f}, {1, -0.4f}, {1, 0.46f}, {0.42f, 0.62f}}, lit ? 0xFF1C9DB8 : 0xFF22363E);
+		poly({{-1, 0.46f}, {-0.3f, 0.62f}, {0.42f, 0.62f}, {1, 0.46f}, {0, 1}}, lit ? 0xFF137A96 : 0xFF1A2B32);
+	}
+
+	void background() {
+		if (back_.width() != c_.width() || back_.height() != c_.height()) {
+			int w = c_.width(), h = c_.height();
+			back_.resize(w, h);
+			back_.clear(0xFF04141B);
+			if (!art_.cave.empty()) { // fills the window, darker to the left
+				float k = std::max((float)w / art_.cave.w, (float)h / art_.cave.h);
+				float iw = art_.cave.w * k, ih = art_.cave.h * k;
+				back_.image(art_.cave, 0, 0, (float)art_.cave.w, (float)art_.cave.h, (w - iw) / 2, (h - ih) / 2, iw, ih);
+				back_.fill(0, 0, (float)w, (float)h, 0x50000A10);
+				back_.gradientH(0, 0, w * 0.75f, (float)h, 0xD0000A10, 0x00000A10);
+				back_.glow(X(240), Y(90), 420 * u_, 210 * u_, 0xB0000609); // behind the logo
+			} else {
+				back_.glow(w * 0.72f, h * 0.45f, w * 0.7f, h * 0.9f, 0xA0127086);
+			}
+			for (int y = (int)Y(400); y < h; y++) // and to the bottom, for the status
+				back_.fill(0, (float)y, (float)w, y + 1.0f,
+				           (uint32_t)(std::clamp((y - Y(400)) / (80 * u_), 0.0f, 1.0f) * 190) << 24);
+		}
+		c_.copyFrom(back_);
+	}
+
+	void drawStart() {
+		if (!art_.title.empty()) {
+			c_.image(art_.title, 0, 0, (float)art_.title.w, (float)art_.title.h, X(-6), Y(0), 480 * u_, 195 * u_);
+		} else {
+			bigLabel(40, 88, 42, "Die Höhlenwelt-Saga", GOLD);
+			label(43, 116, 18, "Der leuchtende Kristall", CRYSTAL);
+		}
+		auto rs = rows();
+		for (size_t k = 0; k < rs.size(); k++) {
+			bool on = (int)k == focus_[key()];
+			float y = START_Y + k * START_H;
+			if (on) {
+				c_.gradientH(X(38), Y(y + 3), X(330), Y(y + START_H - 3), 0x7018A8C4, 0x0018A8C4);
+				crystal(38, y + START_H / 2, 34);
+			}
+			bigLabel(60, y + 30, 26, label(rs[k]), on ? GOLD : ICE);
+		}
+	}
+
+	void drawCard() {
+		float x0 = cardX(), x1 = x0 + CARD_W;
+		bigLabel(x0 + 26, 62, 30, page_ == PAGE_DATA ? "Spieldaten" : "Einstellungen", GOLD);
+		if (page_ == PAGE_SETTINGS)
+			for (int t = 0; t < 3; t++) {
+				bool on = t == tab_;
+				float x = tabX(t), e = label(x, 99, 18, TABS[t], on ? 0xFFFFFFFF : DIM, Face::Title);
+				if (on)
+					c_.fill(X(x), Y(105), X(e), Y(108), CRYSTAL);
+			}
+		frame(x0, CARD_Y, CARD_W, CARD_H);
+
+		float lx = x0 + 58;
+		if (page_ == PAGE_DATA) {
+			auto info = [&](float y, const char *name, const std::string &v) {
+				label(lx, y, 16, name, DIM);
+				label(lx + 90, y, 16, Canvas::fit(Face::Text, 16 * u_, v, (CARD_W - 58 - 90 - 40) * u_), ICE);
+			};
+			info(CARD_Y + 46, "Spiel", g_.path);
+			info(CARD_Y + 72, "Musik", g_.cdAudio ? "CD-Musik gefunden" : "keine CD-Musik, es spielt die AdLib-Fassung");
+			c_.fill(X(lx), Y(CARD_Y + 98), X(x1 - 58), Y(CARD_Y + 99), 0x508FB0BC);
+		} else if (tab_ == 2) {
+			for (size_t k = 0; k < std::size(KEYS); k++) {
+				label(lx, CARD_Y + 37 + k * 17.4f, 14, KEYS[k][0], ICE);
+				label(lx + 196, CARD_Y + 37 + k * 17.4f, 14, KEYS[k][1], DIM);
 			}
 		}
+
+		auto rs = rows();
+		int f = focus_[key()];
+		for (size_t k = 0; k < rs.size(); k++) {
+			int it = rs[k];
+			bool on = (int)k == f;
+			float y = rowsY() + k * ROW_H, base = y + 22;
+			if (on) {
+				c_.gradientH(X(x0 + 38), Y(y + 1), X(x1 - 26), Y(y + ROW_H - 1), 0x7018A8C4, 0x1818A8C4);
+				crystal(x0 + 38, y + ROW_H / 2, 25);
+			}
+			label(lx, base, 17, label(it), on ? GOLD : ICE);
+			if (!isValue(it))
+				continue;
+			std::string v = value(it);
+			float mid = x1 - 150, vw = Canvas::textWidth(Face::Text, 17 * u_, v) / u_;
+			label(mid - vw / 2, base, 17, v, on ? 0xFFFFFFFF : ICE);
+			if (on) {
+				float l = mid - 92, r = mid + 92, m = y + ROW_H / 2;
+				arrowL_ = X(l);
+				c_.polygon({{X(l), Y(m)}, {X(l + 9), Y(m - 6)}, {X(l + 9), Y(m + 6)}}, CRYSTAL);
+				c_.polygon({{X(r), Y(m)}, {X(r - 9), Y(m - 6)}, {X(r - 9), Y(m + 6)}}, CRYSTAL);
+			}
+		}
+		std::string h = hint(rs[(size_t)f]);
+		float hs = std::min(15.0f, 15.0f * CARD_W / std::max(1.0f, Canvas::textWidth(Face::Text, 15, h)));
+		label(x0 + 26, CARD_Y + CARD_H + 26, std::max(hs, 13.0f), h, ICE);
 	}
 
 	// the stone frame of the game menu (x 63..578, y 44..356 in its picture)
-	// around a black field, put together from its corners and edges
-	void panel(int x0, int y0, int x1, int y1) {
-		constexpr int X0 = 63, Y0 = 44, X1 = 579, Y1 = 357, L = 22, R = 22, T = 18, B = 16;
-		int w = x1 - x0, h = y1 - y0;
-		fill(x0, y0, x1, y1, 0xFF000000u);
-		tile(X0 + L, Y0, X1 - R, Y0 + T, x0 + L, y0, w - L - R, T);
-		tile(X0 + L, Y1 - B, X1 - R, Y1, x0 + L, y1 - B, w - L - R, B);
-		tile(X0, Y0 + T + 30, X0 + L, Y1 - B - 30, x0, y0 + T, L, h - T - B);
-		tile(X1 - R, Y0 + T + 30, X1, Y1 - B - 30, x1 - R, y0 + T, R, h - T - B);
-		tile(X0, Y0, X0 + L, Y0 + T, x0, y0, L, T);
-		tile(X1 - R, Y0, X1, Y0 + T, x1 - R, y0, R, T);
-		tile(X0, Y1 - B, X0 + L, Y1, x0, y1 - B, L, B);
-		tile(X1 - R, Y1 - B, X1, Y1, x1 - R, y1 - B, R, B);
-	}
-
-	const Glyph &glyph(char ch) const {
-		int g = native::fontGlyphOfChar((uint8_t)ch);
-		return art.glyphs[std::clamp(g, 1, (int)art.glyphs.size()) - 1];
-	}
-
-	int width(const std::string &s) const {
-		int w = 0;
-		for (char ch : s)
-			w += glyph(ch).w;
-		return w;
-	}
-
-	// returns the x after the text
-	int text(int x, int y, const std::string &s, uint8_t colour) {
-		for (char ch : s) {
-			const Glyph &g = glyph(ch);
-			for (int r = 0; r < 18; r++)
-				for (int c = 0; c < g.w; c++) {
-					int v = g.px[(size_t)r * g.w + c];
-					int X = x + c, Y = y + r;
-					if (v >= 0 && X >= 0 && X < W && Y >= 0 && Y < H)
-						px_[(size_t)Y * W + X] = art.ui[(v == 0x3F ? colour : v) & 63];
-				}
-			x += g.w;
+	// around a dark field, put together from its corners and edges
+	void frame(float x, float y, float w, float h) {
+		c_.fill(X(x + 8), Y(y + 8), X(x + w - 8), Y(y + h - 8), 0xD8020A0F);
+		if (art_.stone.empty()) {
+			for (auto [a, b, c, d] : {std::array<float, 4>{x + 6, y + 6, x + w - 6, y + 8},
+			                          {x + 6, y + h - 8, x + w - 6, y + h - 6},
+			                          {x + 6, y + 8, x + 8, y + h - 8},
+			                          {x + w - 8, y + 8, x + w - 6, y + h - 8}})
+				c_.fill(X(a), Y(b), X(c), Y(d), 0xFF2C6675);
+			return;
 		}
-		return x;
+		constexpr float X0 = 63, Y0 = 44, X1 = 579, Y1 = 357, L = 22, T = 18, B = 16;
+		auto piece = [&](float sx, float sy, float sw, float sh, float dx, float dy, float dw, float dh) {
+			constexpr float S = ART_SCALE;
+			c_.image(art_.stone, sx * S, sy * S, sw * S, sh * S, X(dx), Y(dy), dw * u_, dh * u_);
+		};
+		// the edges, every second piece mirrored so that the stone joins
+		auto across = [&](float sy, float sh, float dy) {
+			float n = X1 - X0 - 2 * L, end = x + w - L;
+			int k = 0;
+			for (float dx = x + L; dx < end; dx += n, k++) {
+				float part = std::min(n, end - dx);
+				piece(k & 1 ? X1 - L : X0 + L, sy, k & 1 ? -part : part, sh, dx, dy, part, sh);
+			}
+		};
+		auto down = [&](float sx, float dx) {
+			float a = Y0 + T + 30, n = Y1 - B - 30 - a, end = y + h - B;
+			int k = 0;
+			for (float dy = y + T; dy < end; dy += n, k++) {
+				float part = std::min(n, end - dy);
+				piece(sx, k & 1 ? a + n : a, L, k & 1 ? -part : part, dx, dy, L, part);
+			}
+		};
+		across(Y0, T, y);
+		across(Y1 - B, B, y + h - B);
+		down(X0, x);
+		down(X1 - L, x + w - L);
+		piece(X0, Y0, L, T, x, y, L, T);
+		piece(X1 - L, Y0, L, T, x + w - L, y, L, T);
+		piece(X0, Y1 - B, L, B, x, y + h - B, L, B);
+		piece(X1 - L, Y1 - B, L, B, x + w - L, y + h - B, L, B);
 	}
 };
 
@@ -661,37 +853,57 @@ int fitScale(int scale) {
 	return scale;
 }
 
-
-
+// the start menu's window: always a window, the full screen comes with the game
 struct Window {
 	SDL_Window *win = nullptr;
 	SDL_Renderer *ren = nullptr;
 	SDL_Texture *tex = nullptr;
+	int tw = 0, th = 0;
 
-	bool open(const Settings &s) {
-		SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "nearest");
-		int n = fitScale(s.scale);
-		win = SDL_CreateWindow("Die Höhlenwelt-Saga", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 640 * n, 480 * n,
-		                       SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI |
-		                           (s.fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0));
+	bool open() {
+		int w = 1280, h = 720;
+		SDL_Rect r;
+		if (SDL_GetDisplayUsableBounds(0, &r) == 0)
+			while (w > 640 && (w > r.w || h + 40 > r.h)) { // 40: the title bar
+				w -= 160;
+				h -= 90;
+			}
+		if (const char *s = getenv("HWSAGA_MENU_SIZE")) // tests
+			sscanf(s, "%dx%d", &w, &h);
+		win = SDL_CreateWindow("Die Höhlenwelt-Saga", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, w, h,
+		                       SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
 		if (!win)
 			return false;
+		SDL_SetWindowMinimumSize(win, 640, 360);
 		ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
 		if (!ren)
 			ren = SDL_CreateRenderer(win, -1, 0);
-		if (!ren)
-			return false;
-		SDL_RenderSetLogicalSize(ren, W, H);
-		tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, W, H);
-		return tex != nullptr;
+		return ren != nullptr;
 	}
 
-	void show(const std::vector<uint32_t> &px) {
-		SDL_UpdateTexture(tex, nullptr, px.data(), W * 4);
-		SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
+	void show(Menu &menu, const char *shot = nullptr) {
+		int w, h, ww, wh;
+		SDL_GetRendererOutputSize(ren, &w, &h);
+		SDL_GetWindowSize(win, &ww, &wh);
+		menu.mouseScale = ww > 0 ? (float)w / ww : 1;
+		if (w <= 0 || h <= 0)
+			return;
+		const Canvas &c = menu.render(w, h);
+		if (!tex || tw != w || th != h) {
+			if (tex)
+				SDL_DestroyTexture(tex);
+			tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, tw = w, th = h);
+		}
+		SDL_UpdateTexture(tex, nullptr, c.pixels().data(), w * 4);
 		SDL_RenderClear(ren);
 		SDL_RenderCopy(ren, tex, nullptr, nullptr);
 		SDL_RenderPresent(ren);
+		if (shot)
+			if (SDL_Surface *sf = SDL_CreateRGBSurfaceWithFormatFrom((void *)c.pixels().data(), w, h, 32, w * 4,
+			                                                         SDL_PIXELFORMAT_ARGB8888)) {
+				SDL_SaveBMP(sf, shot);
+				SDL_FreeSurface(sf);
+			}
 	}
 
 	~Window() {
@@ -704,31 +916,67 @@ struct Window {
 	}
 };
 
-void saveBmp(const std::vector<uint32_t> &px, const char *path) {
-	if (SDL_Surface *sf =
-	        SDL_CreateRGBSurfaceWithFormatFrom((void *)px.data(), W, H, 32, W * 4, SDL_PIXELFORMAT_ARGB8888)) {
-		SDL_SaveBMP(sf, path);
-		SDL_FreeSurface(sf);
+// Tests: HWSAGA_MENU="down enter shot:page.bmp mouse:400,300 click esc" works
+// the start menu, one step per picture; the window closes after the last.
+struct MenuScript {
+	std::vector<std::string> steps;
+	size_t next = 0;
+	int x = 0, y = 0;
+
+	MenuScript() {
+		if (const char *s = getenv("HWSAGA_MENU")) {
+			std::istringstream in(s);
+			for (std::string t; in >> t;)
+				steps.push_back(t);
+		}
 	}
-}
+	bool active() const { return !steps.empty(); }
+	bool done() const { return next >= steps.size(); }
+	// performs a step; returns the file for a picture of the menu, or in
+	// `drop` the file dropped on it (SDL takes no such events from a program)
+	std::string step(std::string &drop) {
+		const std::string &s = steps[next++];
+		static const struct {
+			const char *name;
+			SDL_Keycode key;
+		} KEY[] = {{"up", SDLK_UP},       {"down", SDLK_DOWN},  {"left", SDLK_LEFT}, {"right", SDLK_RIGHT},
+		           {"enter", SDLK_RETURN}, {"esc", SDLK_ESCAPE}, {"q", SDLK_q},       {"e", SDLK_e}};
+		SDL_Event e{};
+		for (auto &k : KEY)
+			if (s == k.name) {
+				e.type = SDL_KEYDOWN;
+				e.key.keysym.sym = k.key;
+				SDL_PushEvent(&e);
+				return "";
+			}
+		if (s.rfind("shot:", 0) == 0)
+			return s.substr(5);
+		if (s.rfind("drop:", 0) == 0) {
+			drop = s.substr(5);
+			return "";
+		}
+		if (s.rfind("mouse:", 0) == 0) {
+			sscanf(s.c_str() + 6, "%d,%d", &x, &y);
+			e.type = SDL_MOUSEMOTION;
+			e.motion.x = x;
+			e.motion.y = y;
+			SDL_PushEvent(&e);
+		} else if (s == "click" || s == "rclick") {
+			e.type = SDL_MOUSEBUTTONDOWN;
+			e.button.button = s == "click" ? SDL_BUTTON_LEFT : SDL_BUTTON_RIGHT;
+			e.button.x = x;
+			e.button.y = y;
+			SDL_PushEvent(&e);
+		} else {
+			fprintf(stderr, "HWSAGA_MENU: unknown step %s\n", s.c_str());
+		}
+		return "";
+	}
+};
 
 } // namespace launcher
 
 using namespace launcher;
-
-static void applyWindowSettings(SDL_Window *win, const Settings &s) {
-	bool fs = (SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN_DESKTOP) == SDL_WINDOW_FULLSCREEN_DESKTOP;
-	if (fs != s.fullscreen)
-		SDL_SetWindowFullscreen(win, s.fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
-	if (!s.fullscreen) {
-		int n = fitScale(s.scale), w, h;
-		SDL_GetWindowSize(win, &w, &h);
-		if (w != 640 * n || h != 480 * n) {
-			SDL_SetWindowSize(win, 640 * n, 480 * n);
-			SDL_SetWindowPosition(win, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
-		}
-	}
-}
 
 bool runLauncher(Settings &s, LauncherGame &game,
                  const std::function<bool(const std::string &path, LauncherGame &game)> &select) {
@@ -739,31 +987,22 @@ bool runLauncher(Settings &s, LauncherGame &game,
 	bool result = false;
 	{
 		Window w;
-		if (!w.open(s)) {
+		if (!w.open()) {
 			fprintf(stderr, "launcher: %s\n", SDL_GetError());
 		} else {
 			SDL_EventState(SDL_DROPFILE, SDL_ENABLE);
 			Menu menu(s, game, false);
 			menu.soundfont = findSoundFont(s);
-			if (!game.dataDir.empty())
-				menu.art = loadArt(game.dataDir);
-			bool asked = false, redraw = true, done = false;
-			// tests: save the menu as a picture and leave
-			if (const char *shot = getenv("HWSAGA_LAUNCHER_SHOT")) {
-				if (const char *sel = getenv("HWSAGA_LAUNCHER_SEL"))
-					menu.sel = (size_t)std::clamp(atoi(sel), 0, 8);
-				if (menu.art.ok)
-					saveBmp(menu.render(), shot);
-				done = true;
-			}
-			std::vector<uint32_t> black((size_t)W * H, 0xFF000000u);
+			menu.setArt(loadArt(game.dataDir));
+			MenuScript script;
+			bool redraw = true, done = false;
 			// a dropped or chosen CD image, folder or HW.EXE (its folder)
 			auto take = [&](std::string p) {
+				redraw = true;
 				fs::path fp = fsu::path(p);
 				if (isSoundFont(p)) { // a SoundFont: MIDI music with it
 					s.soundfont = menu.soundfont = p;
 					s.music = 3;
-					redraw = true;
 					return;
 				}
 				std::string base = fsu::str(fp.filename());
@@ -771,23 +1010,18 @@ bool runLauncher(Settings &s, LauncherGame &game,
 					ch = (char)toupper((unsigned char)ch);
 				if (base == "HW.EXE")
 					p = fsu::str(fp.parent_path());
+				menu.error.clear();
+				menu.busy = "Die Spieldaten werden gelesen …";
+				w.show(menu);
 				LauncherGame g;
 				if (select(p, g)) {
-					Art a = loadArt(g.dataDir);
 					game = g;
-					if (a.ok)
-						menu.art = std::move(a);
-					else if (!menu.art.ok)
-						asked = false; // still no pictures: ask again
-					menu.error.clear();
+					menu.setArt(loadArt(g.dataDir));
+					menu.gameChosen();
 				} else {
-					menu.error = "Dort sind keine Spieldaten";
-					menu.errorUntil = SDL_GetTicks() + 4000;
-					if (!menu.art.ok)
-						SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Die Höhlenwelt-Saga",
-						                         ("Dort wurden keine Spieldaten gefunden:\n" + p).c_str(), w.win);
+					menu.error = "Dort sind keine Spieldaten: " + fsu::str(fp.filename());
 				}
-				redraw = true;
+				menu.busy.clear();
 			};
 			auto choose = [&]() {
 				std::string dir;
@@ -799,67 +1033,70 @@ bool runLauncher(Settings &s, LauncherGame &game,
 				bool available = true;
 				std::string p = chooseGameFile(w.win, dir, available);
 				SDL_RaiseWindow(w.win);
-				if (!p.empty()) {
+				if (!p.empty())
 					take(p);
-				} else if (!available) {
-					menu.error = "Kein Dateidialog: CD-Image hineinziehen";
-					menu.errorUntil = SDL_GetTicks() + 5000;
+				else if (!available)
+					menu.error = "Kein Dateidialog gefunden. Zieh das CD-Abbild ins Fenster.";
+				redraw = true;
+			};
+			auto openSaves = [&]() {
+				if (char *pref = SDL_GetPrefPath("hwsaga", "hoehlenwelt")) {
+					fs::path dir = fsu::path(pref) / "save";
+					SDL_free(pref);
+					std::error_code ec;
+					fs::create_directories(dir, ec);
+					std::string url = "file://";
+#ifdef _WIN32
+					url += "/";
+#endif
+					for (unsigned char ch : dir.generic_u8string()) { // percent-encoded where needed
+						char x[4];
+						snprintf(x, sizeof(x), "%%%02X", ch);
+						url += isalnum(ch) || strchr("/:._-~", ch) ? std::string(1, (char)ch) : x;
+					}
+					if (SDL_OpenURL(url.c_str()) != 0)
+						menu.error = "Der Ordner lässt sich nicht öffnen: " + fsu::str(dir);
 				}
 				redraw = true;
 			};
 			while (!done) {
-				// no game yet (or its pictures could not be read): ask for one
-				if (!menu.art.ok && !asked) {
-					w.show(black);
-					SDL_ShowSimpleMessageBox(
-					    SDL_MESSAGEBOX_INFORMATION, "Die Höhlenwelt-Saga",
-					    game.dataDir.empty()
-					        ? "Spieldaten nicht gefunden.\n\nBitte im folgenden Dialog das CD-Image (HW.CUE mit "
-					          "HW.BIN) oder HW.EXE im Ordner mit den Spieldateien wählen. Du kannst es auch in "
-					          "das Fenster ziehen.\n\nAlternativ: hwsaga /pfad/zu/HW.CUE"
-					        : "Die Bilder für das Startmenü fehlen in den Spieldaten.\n\nBitte das CD-Image "
-					          "(HW.CUE mit HW.BIN) in das Fenster ziehen.",
-					    w.win);
-					asked = true;
-					if (game.dataDir.empty())
-						choose();
-					continue;
-				}
-				SDL_Event e;
-				if (!SDL_WaitEventTimeout(&e, 250)) {
-					if (menu.art.ok && !menu.error.empty() && SDL_TICKS_PASSED(SDL_GetTicks(), menu.errorUntil)) {
-						menu.error.clear();
-						redraw = true;
-					}
-				} else {
-					do {
-						if (e.type == SDL_QUIT) {
-							done = true;
-						} else if (e.type == SDL_DROPFILE) {
-							std::string p = e.drop.file;
-							SDL_free(e.drop.file);
-							take(p);
-						} else if (e.type == SDL_WINDOWEVENT) {
-							redraw = true;
-						} else if (menu.art.ok) {
-							switch (menu.handle(e)) {
-							case Menu::START_GAME: done = result = true; break;
-							case Menu::QUIT_GAME: done = true; break;
-							case Menu::CHANGED:
-								applyWindowSettings(w.win, s);
-								redraw = true;
-								break;
-							case Menu::REDRAW: redraw = true; break;
-							case Menu::CHOOSE_GAME: choose(); break;
-							case Menu::NONE: break;
-							}
-						}
-					} while (!done && SDL_PollEvent(&e));
-				}
-				if (redraw && !done) {
-					w.show(menu.art.ok ? menu.render() : black);
+				if (redraw) {
+					w.show(menu);
 					redraw = false;
 				}
+				if (script.active()) {
+					if (script.done())
+						break;
+					std::string drop, shot = script.step(drop);
+					if (!drop.empty())
+						take(drop);
+					if (!shot.empty())
+						w.show(menu, shot.c_str());
+				}
+				SDL_Event e;
+				if (!SDL_WaitEventTimeout(&e, script.active() ? 1 : 250))
+					continue;
+				do {
+					if (e.type == SDL_QUIT) {
+						done = true;
+					} else if (e.type == SDL_DROPFILE) {
+						std::string p = e.drop.file;
+						SDL_free(e.drop.file);
+						take(p);
+					} else if (e.type == SDL_WINDOWEVENT) {
+						redraw = true;
+					} else {
+						switch (menu.handle(e)) {
+						case Menu::START_GAME: done = result = true; break;
+						case Menu::QUIT_GAME: done = true; break;
+						case Menu::CHANGED:
+						case Menu::REDRAW: redraw = true; break;
+						case Menu::CHOOSE_GAME: choose(); break;
+						case Menu::OPEN_SAVES: openSaves(); break;
+						case Menu::NONE: break;
+						}
+					}
+				} while (!done && SDL_PollEvent(&e));
 			}
 		}
 	}
@@ -879,18 +1116,18 @@ SettingsMenu::SettingsMenu(const Settings &s, const std::string &dataDir, bool c
 
 SettingsMenu::~SettingsMenu() = default;
 
-bool SettingsMenu::open() {
+void SettingsMenu::open() {
 	if (!menu_) {
 		menu_ = std::make_unique<Menu>(settings, game_, true);
-		menu_->art = loadArt(dataDir_);
+		menu_->setArt(loadArt(dataDir_));
 		menu_->musicAtStart = musicAtStart_;
 		menu_->soundfont = findSoundFont(settings);
 	}
-	menu_->sel = 0;
-	return menu_->art.ok;
+	menu_->reset();
 }
 
-SettingsMenu::Action SettingsMenu::handle(const SDL_Event &e) {
+SettingsMenu::Action SettingsMenu::handle(const SDL_Event &e, float mouseScale) {
+	menu_->mouseScale = mouseScale;
 	switch (menu_->handle(e)) {
 	case Menu::START_GAME: return CLOSE;
 	case Menu::QUIT_GAME: return QUIT;
@@ -900,7 +1137,7 @@ SettingsMenu::Action SettingsMenu::handle(const SDL_Event &e) {
 	}
 }
 
-const std::vector<uint32_t> &SettingsMenu::render() { return menu_->render(); }
+const Canvas &SettingsMenu::render(int w, int h) { return menu_->render(w, h); }
 
 std::string SettingsMenu::hotkey(int key, bool shift) {
 	int it;
@@ -911,11 +1148,10 @@ std::string SettingsMenu::hotkey(int key, bool shift) {
 	case SDLK_F11: it = DISPLAY; break;
 	default: return "";
 	}
-	if (!open())
-		return "";
+	open();
 	return menu_->step(it, shift ? -1 : 1);
 }
 
-const std::vector<uint32_t> &SettingsMenu::renderNotice(const std::string &text) {
-	return menu_->renderNotice(text);
+const Canvas &SettingsMenu::renderNotice(const std::string &text, int w, int h) {
+	return menu_->renderNotice(text, w, h);
 }

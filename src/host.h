@@ -136,5 +136,7 @@ private:
 	std::string notice_;
 	uint32_t noticeUntil_ = 0;
 	bool noticeDirty_ = false;
+	bool sentKeys_[512] = {}; // by SDL_Scancode: what the game holds down
+	bool sentButtons_[3] = {};
 	void drawNotice();
 };

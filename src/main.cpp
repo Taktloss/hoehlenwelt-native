@@ -263,11 +263,10 @@ int main(int argc, char **argv) {
 			describe(g);
 			return true;
 		};
-		if (!runLauncher(set, lg, select))
-			return 0;
-		if (!testing)
+		bool play = runLauncher(set, lg, select);
+		if (!testing) // also when leaving without playing
 			set.save(fsu::str(settingsFile));
-		if (chosen.empty())
+		if (!play || chosen.empty())
 			return 0;
 	}
 

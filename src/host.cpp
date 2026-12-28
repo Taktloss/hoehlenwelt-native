@@ -10,12 +10,15 @@
 #include <fstream>
 #include <sstream>
 
+#include "canvas.h"
 #include "cdaudio.h"
 #include "launcher.h"
 #include "machine.h"
 #include "midi.h"
 
 static constexpr int OUT_RATE = Host::AUDIO_RATE;
+
+static uint8_t xtScancode(SDL_Scancode sc);
 
 bool Host::init(const HostOptions &opt, CdAudio *cd, Midi *midi) {
 	opt_ = opt;
@@ -198,23 +201,37 @@ void Host::applySettings(const Settings &s) {
 // F10: the settings over the game, which stands still meanwhile (no time
 // passes for it, sound paused)
 void Host::runSettingsMenu(Machine &m) {
-	if (!settingsMenu_ || !settingsMenu_->open())
+	if (!settingsMenu_)
 		return;
+	settingsMenu_->open();
 	uint32_t t0 = SDL_GetTicks();
 	pauseAudio(true);
 	SDL_ShowCursor(SDL_ENABLE);
-	SDL_Texture *overlay =
-	    SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, 640, 480);
-	SDL_SetTextureBlendMode(overlay, SDL_BLENDMODE_BLEND);
-	SDL_SetTextureScaleMode(overlay, SDL_ScaleModeNearest); // the menu as pixel art
+	// the menu is drawn at the window's resolution, not in 640 x 480
+	SDL_RenderSetLogicalSize(renderer_, 0, 0);
+	SDL_Texture *overlay = nullptr;
+	int ow = 0, oh = 0;
+	float mouseScale = 1;
 	bool redraw = true;
 	for (bool done = false; !done;) {
 		if (redraw) {
 			updateTexture();
-			SDL_UpdateTexture(overlay, nullptr, settingsMenu_->render().data(), 640 * 4);
+			int w, h, ww, wh;
+			SDL_GetRendererOutputSize(renderer_, &w, &h);
+			SDL_GetWindowSize(window_, &ww, &wh);
+			mouseScale = ww > 0 ? (float)w / ww : 1;
+			if (!overlay || w != ow || h != oh) {
+				if (overlay)
+					SDL_DestroyTexture(overlay);
+				overlay = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, ow = w, oh = h);
+				SDL_SetTextureBlendMode(overlay, SDL_BLENDMODE_BLEND);
+			}
+			SDL_UpdateTexture(overlay, nullptr, settingsMenu_->render(w, h).pixels().data(), w * 4);
 			SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255);
 			SDL_RenderClear(renderer_);
-			SDL_RenderCopy(renderer_, texture_, nullptr, nullptr);
+			float k = std::min(w / 640.0f, h / 480.0f);
+			SDL_FRect game{(w - 640 * k) / 2, (h - 480 * k) / 2, 640 * k, 480 * k};
+			SDL_RenderCopyF(renderer_, texture_, nullptr, &game);
 			SDL_RenderCopy(renderer_, overlay, nullptr, nullptr);
 			SDL_RenderPresent(renderer_);
 			redraw = false;
@@ -234,7 +251,7 @@ void Host::runSettingsMenu(Machine &m) {
 			}
 			if (e.type == SDL_KEYDOWN && e.key.repeat && e.key.keysym.sym == SDLK_F10)
 				continue;
-			switch (settingsMenu_->handle(e)) {
+			switch (settingsMenu_->handle(e, mouseScale)) {
 			case SettingsMenu::CLOSE: done = true; break;
 			case SettingsMenu::QUIT:
 				quitRequested = true;
@@ -252,6 +269,7 @@ void Host::runSettingsMenu(Machine &m) {
 		} while (!done && SDL_PollEvent(&e));
 	}
 	SDL_DestroyTexture(overlay);
+	SDL_RenderSetLogicalSize(renderer_, 640, 480);
 	SDL_ShowCursor(SDL_DISABLE);
 	// the game's mouse where the system cursor was
 	int x, y;
@@ -260,6 +278,21 @@ void Host::runSettingsMenu(Machine &m) {
 	SDL_RenderWindowToLogical(renderer_, x, y, &lx, &ly);
 	m.mouseMotion(std::clamp((int)lx, 0, 639), std::clamp((int)ly, 0, 479));
 	SDL_FlushEvents(SDL_KEYDOWN, SDL_MOUSEWHEEL);
+	// what the game holds down but was released in the meantime
+	static_assert(SDL_NUM_SCANCODES == 512, "sentKeys_");
+	const Uint8 *keys = SDL_GetKeyboardState(nullptr);
+	for (int k = 0; k < SDL_NUM_SCANCODES; k++)
+		if (sentKeys_[k] && !keys[k]) {
+			sentKeys_[k] = false;
+			m.keyEvent(xtScancode((SDL_Scancode)k), false, 0);
+		}
+	Uint32 buttons = SDL_GetMouseState(nullptr, nullptr);
+	const int BUTTON[] = {SDL_BUTTON_LEFT, SDL_BUTTON_RIGHT, SDL_BUTTON_MIDDLE};
+	for (int b = 0; b < 3; b++)
+		if (sentButtons_[b] && !(buttons & SDL_BUTTON(BUTTON[b]))) {
+			sentButtons_[b] = false;
+			m.mouseButton(b, false);
+		}
 	m.pausedUs += (uint64_t)(SDL_GetTicks() - t0) * 1000;
 	pauseAudio(false);
 	// the picture without the menu
@@ -341,16 +374,26 @@ void Host::drawNotice() {
 		notice_.clear();
 		return;
 	}
-	if (!noticeTex_) {
-		noticeTex_ = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, 640, 480);
+	// at the resolution of the game's picture in the window
+	int w, h;
+	SDL_GetRendererOutputSize(renderer_, &w, &h);
+	float k = std::min(w / 640.0f, h / 480.0f);
+	w = std::max(320, (int)(640 * k));
+	h = std::max(240, (int)(480 * k));
+	int tw = 0, th = 0;
+	if (noticeTex_)
+		SDL_QueryTexture(noticeTex_, nullptr, nullptr, &tw, &th);
+	if (tw != w || th != h) {
+		if (noticeTex_)
+			SDL_DestroyTexture(noticeTex_);
+		noticeTex_ = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, w, h);
 		if (!noticeTex_)
 			return;
 		SDL_SetTextureBlendMode(noticeTex_, SDL_BLENDMODE_BLEND);
-		SDL_SetTextureScaleMode(noticeTex_, SDL_ScaleModeNearest);
 		noticeDirty_ = true;
 	}
 	if (noticeDirty_) {
-		SDL_UpdateTexture(noticeTex_, nullptr, settingsMenu_->renderNotice(notice_).data(), 640 * 4);
+		SDL_UpdateTexture(noticeTex_, nullptr, settingsMenu_->renderNotice(notice_, w, h).pixels().data(), w * 4);
 		noticeDirty_ = false;
 	}
 	SDL_RenderCopy(renderer_, noticeTex_, nullptr, nullptr);
@@ -678,6 +721,7 @@ void Host::pollEvents(Machine &m) {
 			if (!sc)
 				break;
 			uint16_t bios = (uint16_t)(((sc & 0x7F) << 8) | asciiFor(k));
+			sentKeys_[k.scancode] = e.type == SDL_KEYDOWN;
 			m.keyEvent(sc, e.type == SDL_KEYDOWN, bios);
 			break;
 		}
@@ -688,6 +732,7 @@ void Host::pollEvents(Machine &m) {
 		case SDL_MOUSEBUTTONUP: {
 			int b = e.button.button == SDL_BUTTON_LEFT ? 0 : e.button.button == SDL_BUTTON_RIGHT ? 1 : 2;
 			m.mouseMotion(std::clamp(e.button.x, 0, 639), std::clamp(e.button.y, 0, 479));
+			sentButtons_[b] = e.type == SDL_MOUSEBUTTONDOWN;
 			m.mouseButton(b, e.type == SDL_MOUSEBUTTONDOWN);
 			break;
 		}
