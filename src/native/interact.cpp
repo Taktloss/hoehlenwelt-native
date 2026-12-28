@@ -8,6 +8,7 @@
 // to 0x11 are the inventory slots (their verb numbers count * 100).
 #include <initializer_list>
 
+#include "../host.h"
 #include "calls.h"
 #include "flags.h"
 #include "game.h"
@@ -1389,6 +1390,8 @@ void RoomLoop(Ctx &c) {
 		c.callRegs(4, 0x0C4A, true, r, Args().w(bp)); // HandleInput
 		r.ax = (uint16_t)((r.ax & 0xFF00) | c.g8(g_key));
 		uint8_t key = (uint8_t)r.ax;
+		if (c.m.host.playing() && !c.g8(g_sayActive)) // "Speichern und beenden"
+			key = 0x3C;
 		if (key == 0x3C) { // F2: quick save (not while someone speaks)
 			if (!c.g8(g_sayActive)) {
 				r.di = 0x1F49;

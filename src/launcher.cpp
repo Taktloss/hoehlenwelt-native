@@ -260,10 +260,11 @@ Art loadArt(const std::string &dir) {
 enum Item {
 	PLAY, CHOOSE, SETTINGS, DATA, QUIT, // the start page
 	DISPLAY, SIZE, STRIP, FILTER, SPRITES, // Bild
-	MUSIC, MENU, EXIT,                  // Spiel
+	MUSIC, MENU,                           // Spiel
+	EXIT, SAVE_EXIT, EXIT_NOW,             // leaving the game
 	SAVES, BACK, RESUME
 };
-enum Page { PAGE_START, PAGE_SETTINGS, PAGE_DATA };
+enum Page { PAGE_START, PAGE_SETTINGS, PAGE_DATA, PAGE_EXIT };
 
 const char *const TABS[] = {"Bild", "Spiel", "Tasten"};
 const char *const KEYS[][2] = {{"Linksklick", "hingehen, benutzen"},
@@ -278,8 +279,8 @@ const char *const KEYS[][2] = {{"Linksklick", "hingehen, benutzen"},
                                {"Esc", "Zwischensequenz überspringen"}};
 
 const char *const FILTERS[] = {"nearest", "linear", "xbr", "crt", "xbr+crt"};
-const char *const FILTER_NAMES[] = {"scharf", "weich", "glatte Kanten", "Röhrenmonitor", "glatt und Röhre"};
-const char *const FILTER_HINTS[] = {"Jeder Pixel wie im Original.", "Die Pixel verlaufen weich ineinander.",
+const char *const FILTER_NAMES[] = {"aus", "weich", "glatte Kanten", "Röhrenmonitor", "glatt und Röhre"};
+const char *const FILTER_HINTS[] = {"Kein Filter: jeder Pixel scharf wie im Original.", "Die Pixel verlaufen weich ineinander.",
                                     "Schräge Kanten und Rundungen werden geglättet (xbr).",
                                     "Mit Bildzeilen wie auf einem alten Monitor.",
                                     "Glatte Kanten, dazu Bildzeilen wie auf einem alten Monitor."};
@@ -295,7 +296,7 @@ constexpr uint32_t ICE = 0xFFC6DEE6, DIM = 0xFF8FB0BC, GOLD = 0xFFFFD75E, CRYSTA
 // 1/480 of the picture height, in a box at least 640 and at most 854 wide.
 class Menu {
 public:
-	enum Action { NONE, REDRAW, CHANGED, START_GAME, QUIT_GAME, CHOOSE_GAME, OPEN_SAVES };
+	enum Action { NONE, REDRAW, CHANGED, START_GAME, QUIT_GAME, SAVE_QUIT_GAME, CHOOSE_GAME, OPEN_SAVES };
 
 	Menu(Settings &s, LauncherGame &g, bool inGame) : s_(s), g_(g), inGame_(inGame) { reset(); }
 
@@ -317,6 +318,7 @@ public:
 	std::string busy;      // work in progress, likewise
 	int musicAtStart = -1; // in the game: the music set up at the start (musicSource)
 	std::string soundfont; // findSoundFont: "" without
+	bool canSave = false;  // in the game: "Speichern und beenden" is possible
 	float mouseScale = 1;  // from window to canvas coordinates
 
 	int music() const { return musicSource(s_.music, g_.cdAudio, !soundfont.empty()); }
@@ -418,9 +420,9 @@ private:
 	float u_ = 1, ox_ = 0, oy_ = 0, bw_ = 640; // the layout: unit, box
 	float arrowL_ = -1;                        // the marked value's left arrow
 
-	static constexpr float CARD_W = 580, CARD_Y = 116, CARD_H = 262, ROW_H = 32, START_Y = 196, START_H = 42;
+	static constexpr float CARD_W = 580, CARD_Y = 116, CARD_H = 284, ROW_H = 30, START_Y = 196, START_H = 42;
 
-	int key() const { return page_ == PAGE_SETTINGS ? 2 + tab_ : page_ == PAGE_DATA ? 1 : 0; }
+	int key() const { return page_ == PAGE_SETTINGS ? 2 + tab_ : page_ == PAGE_DATA ? 1 : page_ == PAGE_EXIT ? 5 : 0; }
 	int state() const { return page_ * 1000 + tab_ * 100 + focus_[key()]; }
 
 	std::vector<int> rows() const {
@@ -429,12 +431,17 @@ private:
 			                          : std::vector<int>{PLAY, SETTINGS, DATA, QUIT};
 		if (page_ == PAGE_DATA)
 			return {CHOOSE, SAVES, BACK};
-		int back = inGame_ ? RESUME : BACK;
+		if (page_ == PAGE_EXIT)
+			return canSave ? std::vector<int>{SAVE_EXIT, EXIT_NOW, BACK} : std::vector<int>{EXIT_NOW, BACK};
+		std::vector<int> r;
 		if (tab_ == 0)
-			return {DISPLAY, SIZE, STRIP, FILTER, SPRITES, back};
-		if (tab_ == 1)
-			return inGame_ ? std::vector<int>{MUSIC, MENU, EXIT, back} : std::vector<int>{MUSIC, MENU, back};
-		return {back};
+			r = {DISPLAY, SIZE, STRIP, FILTER, SPRITES};
+		else if (tab_ == 1)
+			r = {MUSIC, MENU};
+		r.push_back(inGame_ ? RESUME : BACK);
+		if (inGame_)
+			r.push_back(EXIT);
+		return r;
 	}
 	static bool isValue(int it) { return it >= DISPLAY && it <= MENU; }
 
@@ -453,6 +460,8 @@ private:
 			if (inGame_)
 				change(DISPLAY, 1);
 		} else if (k == SDLK_ESCAPE || k == SDLK_BACKSPACE || (inGame_ && k == SDLK_F10)) {
+			if (k == SDLK_F10)
+				return START_GAME;
 			return back(k == SDLK_BACKSPACE);
 		} else if (k == SDLK_UP) {
 			move(-1);
@@ -473,6 +482,10 @@ private:
 	}
 
 	Action back(bool stay) {
+		if (page_ == PAGE_EXIT) {
+			page_ = PAGE_SETTINGS;
+			return NONE;
+		}
 		if (inGame_)
 			return START_GAME; // back to the game
 		if (page_ == PAGE_START)
@@ -486,7 +499,12 @@ private:
 		case PLAY:
 		case RESUME: return START_GAME;
 		case QUIT:
-		case EXIT: return QUIT_GAME;
+		case EXIT_NOW: return QUIT_GAME;
+		case SAVE_EXIT: return SAVE_QUIT_GAME;
+		case EXIT:
+			page_ = PAGE_EXIT;
+			focus_[key()] = 0;
+			break;
 		case CHOOSE: return CHOOSE_GAME;
 		case SAVES: return OPEN_SAVES;
 		case SETTINGS: page_ = PAGE_SETTINGS; break;
@@ -559,6 +577,8 @@ private:
 		case MUSIC: return "Musik";
 		case MENU: return "Startmenü zeigen";
 		case EXIT: return "Spiel beenden";
+		case SAVE_EXIT: return "Speichern und beenden";
+		case EXIT_NOW: return "Ohne Speichern beenden";
 		case SAVES: return "Spielstände öffnen";
 		case BACK: return "Zurück";
 		case RESUME: return "Zurück zum Spiel";
@@ -611,7 +631,11 @@ private:
 		case MENU:
 			return s_.launcher ? "Dieses Menü erscheint vor jedem Start."
 			                   : "Das Spiel startet direkt. Das Menü kommt wieder mit: hwsaga --launcher";
-		case EXIT: return "Beendet ohne zu speichern.";
+		case EXIT: return canSave ? "Auf Wunsch mit Speichern." : "Speichern geht an dieser Stelle gerade nicht.";
+		case SAVE_EXIT: return "Weiter geht es später mit F5 und dem Spielstand QUICK-SAVE.";
+		case EXIT_NOW:
+			return canSave ? "Alles seit dem letzten Speichern geht verloren."
+			               : "Speichern geht an dieser Stelle gerade nicht.";
 		case CHOOSE: return "HW.CUE oder HW.EXE wählen. Du kannst sie auch ins Fenster ziehen.";
 		case SAVES: return "Öffnet den Ordner mit deinen Spielständen.";
 		default: return "";
@@ -626,8 +650,8 @@ private:
 	std::string keyHints() const {
 		if (page_ == PAGE_START)
 			return "Pfeiltasten: wählen    Enter: nehmen    Esc: beenden";
-		std::string esc = inGame_ ? "F10 / Esc: zurück zum Spiel" : "Esc: zurück";
-		if (page_ == PAGE_DATA)
+		std::string esc = inGame_ && page_ != PAGE_EXIT ? "F10 / Esc: zurück zum Spiel" : "Esc: zurück";
+		if (page_ == PAGE_DATA || page_ == PAGE_EXIT)
 			return "Pfeiltasten: wählen    Enter: nehmen    " + esc;
 		return "Pfeiltasten: wählen und ändern    Q / E: Seite    " + esc;
 	}
@@ -649,7 +673,7 @@ private:
 	float rowsY() const {
 		if (page_ == PAGE_DATA)
 			return CARD_Y + 128;
-		return CARD_Y + (tab_ == 2 ? CARD_H - 24 - ROW_H : 30);
+		return CARD_Y + (page_ == PAGE_SETTINGS && tab_ == 2 ? CARD_H - 20 - (float)rows().size() * ROW_H : 26);
 	}
 
 	int rowAt(float px, float py) const {
@@ -754,7 +778,7 @@ private:
 
 	void drawCard() {
 		float x0 = cardX(), x1 = x0 + CARD_W;
-		bigLabel(x0 + 26, 62, 30, page_ == PAGE_DATA ? "Spieldaten" : "Einstellungen", GOLD);
+		bigLabel(x0 + 26, 62, 30, page_ == PAGE_DATA ? "Spieldaten" : page_ == PAGE_EXIT ? "Spiel beenden" : "Einstellungen", GOLD);
 		if (page_ == PAGE_SETTINGS)
 			for (int t = 0; t < 3; t++) {
 				bool on = t == tab_;
@@ -773,7 +797,7 @@ private:
 			info(CARD_Y + 46, "Spiel", g_.path);
 			info(CARD_Y + 72, "Musik", g_.cdAudio ? "CD-Musik gefunden" : "keine CD-Musik, es spielt die AdLib-Fassung");
 			c_.fill(X(lx), Y(CARD_Y + 98), X(x1 - 58), Y(CARD_Y + 99), 0x508FB0BC);
-		} else if (tab_ == 2) {
+		} else if (page_ == PAGE_SETTINGS && tab_ == 2) {
 			for (size_t k = 0; k < std::size(KEYS); k++) {
 				label(lx, CARD_Y + 37 + k * 17.4f, 14, KEYS[k][0], ICE);
 				label(lx + 196, CARD_Y + 37 + k * 17.4f, 14, KEYS[k][1], DIM);
@@ -785,7 +809,7 @@ private:
 		for (size_t k = 0; k < rs.size(); k++) {
 			int it = rs[k];
 			bool on = (int)k == f;
-			float y = rowsY() + k * ROW_H, base = y + 22;
+			float y = rowsY() + k * ROW_H, base = y + 21;
 			if (on) {
 				c_.gradientH(X(x0 + 38), Y(y + 1), X(x1 - 26), Y(y + ROW_H - 1), 0x7018A8C4, 0x1818A8C4);
 				crystal(x0 + 38, y + ROW_H / 2, 25);
@@ -1101,6 +1125,7 @@ bool runLauncher(Settings &s, LauncherGame &game,
 						case Menu::REDRAW: redraw = true; break;
 						case Menu::CHOOSE_GAME: choose(); break;
 						case Menu::OPEN_SAVES: openSaves(); break;
+						case Menu::SAVE_QUIT_GAME:
 						case Menu::NONE: break;
 						}
 					}
@@ -1124,13 +1149,14 @@ SettingsMenu::SettingsMenu(const Settings &s, const std::string &dataDir, bool c
 
 SettingsMenu::~SettingsMenu() = default;
 
-void SettingsMenu::open() {
+void SettingsMenu::open(bool canSave) {
 	if (!menu_) {
 		menu_ = std::make_unique<Menu>(settings, game_, true);
 		menu_->setArt(loadArt(dataDir_));
 		menu_->musicAtStart = musicAtStart_;
 		menu_->soundfont = findSoundFont(settings);
 	}
+	menu_->canSave = canSave;
 	menu_->reset();
 }
 
@@ -1139,6 +1165,7 @@ SettingsMenu::Action SettingsMenu::handle(const SDL_Event &e, float mouseScale) 
 	switch (menu_->handle(e)) {
 	case Menu::START_GAME: return CLOSE;
 	case Menu::QUIT_GAME: return QUIT;
+	case Menu::SAVE_QUIT_GAME: return SAVE_QUIT;
 	case Menu::CHANGED: return CHANGED;
 	case Menu::REDRAW: return REDRAW;
 	default: return NONE; // no game choice in the game

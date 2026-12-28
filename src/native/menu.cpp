@@ -11,6 +11,7 @@
 #include "native.h"
 #include "rooms.h"
 #include "../host.h"
+#include "../vfs.h"
 #include "../machine.h"
 
 namespace native {
@@ -875,6 +876,14 @@ void QuickSave(Ctx &c) {
 	c.callFar(25, 0x0B86, Args().p(file));                                // SYS_Close
 	c.cpu.set16(R_AX, (uint16_t)c.callFar(25, 0x0358, Args().p(buf).w(SAVE_RECORD_SIZE))); // SYS_FreeMem
 	c.cpu.loadSeg(S_ES, r.es);
+	// is the file really there?
+	std::string path;
+	bool ok = false;
+	if (FILE *f = c.m.vfs.openHost("save.001", false, false, path)) {
+		ok = fseek(f, 0, SEEK_END) == 0 && ftell(f) == (long)SAVE_RECORD_SIZE;
+		fclose(f);
+	}
+	c.m.host.saved(ok);
 }
 
 // the current game's palette back (g_palIndex as the loop variable)

@@ -205,7 +205,7 @@ void Host::applySettings(const Settings &s) {
 void Host::runSettingsMenu(Machine &m) {
 	if (!settingsMenu_)
 		return;
-	settingsMenu_->open();
+	settingsMenu_->open(playingAt_ && SDL_GetTicks() - playingAt_ < 1000);
 	uint32_t t0 = SDL_GetTicks();
 	pauseAudio(true);
 	SDL_ShowCursor(SDL_ENABLE);
@@ -255,6 +255,10 @@ void Host::runSettingsMenu(Machine &m) {
 				continue;
 			switch (settingsMenu_->handle(e, mouseScale)) {
 			case SettingsMenu::CLOSE: done = true; break;
+			case SettingsMenu::SAVE_QUIT:
+				saveQuitUntil_ = SDL_GetTicks() + 5000;
+				done = true;
+				break;
 			case SettingsMenu::QUIT:
 				quitRequested = true;
 				done = true;
@@ -374,10 +378,29 @@ bool Host::hotkey(int key, bool shift) {
 	applySettings(settingsMenu_->settings);
 	if (saveSettings_)
 		saveSettings_(settingsMenu_->settings);
-	notice_ = t;
-	noticeUntil_ = SDL_GetTicks() + 1500;
-	noticeDirty_ = true;
+	showNotice(t, 1500);
 	return true;
+}
+
+void Host::showNotice(const std::string &text, uint32_t ms) {
+	notice_ = text;
+	noticeUntil_ = SDL_GetTicks() + ms;
+	noticeDirty_ = true;
+}
+
+bool Host::playing() {
+	playingAt_ = std::max(1u, SDL_GetTicks());
+	return saveQuitUntil_ != 0;
+}
+
+void Host::saved(bool ok) {
+	if (!saveQuitUntil_)
+		return; // F2
+	saveQuitUntil_ = 0;
+	if (ok)
+		quitRequested = true;
+	else
+		showNotice("Speichern fehlgeschlagen, das Spiel läuft weiter", 4000);
 }
 
 void Host::drawNotice() {
@@ -704,6 +727,10 @@ void Host::runScript(Machine &m) {
 void Host::pollEvents(Machine &m) {
 	if (!script_.empty())
 		runScript(m);
+	if (saveQuitUntil_ && SDL_TICKS_PASSED(SDL_GetTicks(), saveQuitUntil_)) {
+		saveQuitUntil_ = 0;
+		showNotice("Speichern geht hier gerade nicht", 4000);
+	}
 	SDL_Event e;
 	while (SDL_PollEvent(&e)) {
 		switch (e.type) {

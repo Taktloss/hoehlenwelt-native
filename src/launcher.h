@@ -76,8 +76,9 @@ public:
 	Settings settings;
 
 	// prepares the menu (the game's pictures are read the first time)
-	void open();
-	enum Action { NONE, REDRAW, CHANGED, CLOSE, QUIT };
+	// `canSave`: offer to save before leaving the game
+	void open(bool canSave = false);
+	enum Action { NONE, REDRAW, CHANGED, CLOSE, QUIT, SAVE_QUIT };
 	// `mouseScale`: from window to picture coordinates
 	Action handle(const SDL_Event &e, float mouseScale);
 	// w x h ARGB, translucent around the stone frame

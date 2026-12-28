@@ -61,6 +61,10 @@ public:
 	void pausePcm(bool p);
 
 	bool quitRequested = false;
+	// "Speichern und beenden": the game's main loop calls playing() on every
+	// round; true asks it for a quick save, which reports back with saved()
+	bool playing();
+	void saved(bool ok);
 
 	// time base for scripts and screenshots (ms); the machine installs its
 	// own clock so that a deterministic run uses virtual time
@@ -141,6 +145,9 @@ private:
 	std::string notice_;
 	uint32_t noticeUntil_ = 0;
 	bool noticeDirty_ = false;
+	void showNotice(const std::string &text, uint32_t ms);
+	uint32_t playingAt_ = 0;     // the last playing()
+	uint32_t saveQuitUntil_ = 0; // waiting for the save, 0: not
 	int pictureHeight() const { return opt_.strip ? 480 : 400; }
 	void drawPicture(const SDL_FRect *dst = nullptr);
 	bool sentKeys_[512] = {}; // by SDL_Scancode: what the game holds down

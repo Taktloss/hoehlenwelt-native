@@ -31,7 +31,7 @@ Die Spieldaten sind **nicht** enthalten: Du brauchst die Original-CD oder ein Ab
 * **Startmenü und Einstellungen im Spiel (F10)**, mit Maus oder Tasten und mit den Bildern des
   Spiels.
 * **Moderne Darstellung, alles optional:** 1- bis 4-fache Fenstergröße, Vollbild, Bildfilter
-  (scharf, weich, xbr, Röhrenmonitor) und Figuren in voller Auflösung, umschaltbar mit F6–F8
+  (aus, weich, xbr, Röhrenmonitor) und Figuren in voller Auflösung, umschaltbar mit F6–F8
   und F11.
 * **Ton wie auf der CD:** CD-Audio-Musik, Erzähler und Sound-Blaster-Effekte. Ohne
   CD-Audiospuren spielt die AdLib-Fassung der Musik über einen eingebauten FM-Synthesizer.
@@ -89,7 +89,7 @@ Hintergrund und Steinrahmen kommen aus deinen Spieldateien; ohne sie ist es schl
 * **Einstellungen**
   * *Bild:* im Vollbild spielen, Fenstergröße (1- bis 4-fach, nur was auf den Bildschirm passt),
     leerer Streifen unten (weg, oder wie im Original = `--keep-strip`),
-    Bildfilter (scharf, glatte Kanten = `xbr`, Röhrenmonitor = `crt`, siehe unten) und Figuren
+    Bildfilter (aus, weich, glatte Kanten = `xbr`, Röhrenmonitor = `crt`, siehe unten) und Figuren
     (wie im Original, fein = `--hires-sprites`, fein und weich = `--hires-soft`)
   * *Spiel:* Musik (von der CD, AdLib, MIDI mit einem SoundFont, siehe unten, oder aus) und ob
     das Startmenü erscheint (wieder zeigen mit `--launcher`)
@@ -110,7 +110,8 @@ Hinweis oben nennt die neue Einstellung, und sie wird gespeichert.
 
 Im Spiel öffnet **F10** dieselben Einstellungen (ohne die Spielauswahl) über dem Spielbild. Das
 Spiel und die Musik halten an, solange sie offen sind. Änderungen wirken sofort und werden
-gespeichert; Esc oder F10 kehrt ins Spiel zurück. Musik ausschalten wirkt sofort, eine andere
+gespeichert; Esc oder F10 kehrt ins Spiel zurück. **Spiel beenden** bietet an,
+vorher zu speichern (als QUICK-SAVE, wie F2). Musik ausschalten wirkt sofort, eine andere
 Musik (CD, AdLib oder MIDI) erst beim nächsten Start.
 
 Beim ersten Start mit einem CD-Abbild werden die Spieldateien (ca. 63 MB) in das
@@ -159,7 +160,7 @@ einem echten Roland MT-32 (oder dessen ROMs) richtig.
 
 | Filter | Wirkung |
 |---|---|
-| `nearest` | scharfe Pixel, das Bild wird nur vergrößert (Standard) |
+| `nearest` | kein Filter: scharfe Pixel, das Bild wird nur vergrößert (Standard) |
 | `linear` | weich gezeichnete Vergrößerung |
 | `xbr` | Kantenglättung für Pixelgrafik: schräge Kanten und Rundungen werden geglättet, Flächen bleiben scharf |
 | `crt` | Röhrenmonitor: Scanlines und eine leichte RGB-Maske |
