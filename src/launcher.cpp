@@ -47,7 +47,9 @@ void Settings::load(const std::string &path) {
 			FilterSpec fs;
 			if (parseFilter(v, fs))
 				filter = v;
-		} else if (k == "sprites")
+		} else if (k == "strip")
+			strip = n != 0;
+		else if (k == "sprites")
 			sprites = std::clamp(n, 0, 2);
 		else if (k == "music")
 			music = std::clamp(n, 0, 3);
@@ -63,8 +65,8 @@ void Settings::save(const std::string &path) const {
 	FILE *f = fsu::open(path, "wb");
 	if (!f)
 		return;
-	fprintf(f, "scale=%d\nfullscreen=%d\nfilter=%s\nsprites=%d\nmusic=%d\nlauncher=%d\n", scale, fullscreen ? 1 : 0,
-	        filter.c_str(), sprites, music, launcher ? 1 : 0);
+	fprintf(f, "scale=%d\nfullscreen=%d\nfilter=%s\nstrip=%d\nsprites=%d\nmusic=%d\nlauncher=%d\n", scale, fullscreen ? 1 : 0,
+	        filter.c_str(), strip ? 1 : 0, sprites, music, launcher ? 1 : 0);
 	if (!soundfont.empty())
 		fprintf(f, "soundfont=%s\n", soundfont.c_str());
 	fclose(f);
@@ -257,7 +259,7 @@ Art loadArt(const std::string &dir) {
 
 enum Item {
 	PLAY, CHOOSE, SETTINGS, DATA, QUIT, // the start page
-	DISPLAY, SIZE, FILTER, SPRITES,     // Bild
+	DISPLAY, SIZE, STRIP, FILTER, SPRITES, // Bild
 	MUSIC, MENU, EXIT,                  // Spiel
 	SAVES, BACK, RESUME
 };
@@ -359,7 +361,7 @@ public:
 		if (a != NONE)
 			return a;
 		if (s_.scale != old.scale || s_.fullscreen != old.fullscreen || s_.filter != old.filter ||
-		    s_.sprites != old.sprites || s_.music != old.music || s_.launcher != old.launcher ||
+		    s_.sprites != old.sprites || s_.strip != old.strip || s_.music != old.music || s_.launcher != old.launcher ||
 		    s_.soundfont != old.soundfont)
 			return CHANGED;
 		return state() != before || e.type == SDL_KEYDOWN || e.type == SDL_MOUSEBUTTONDOWN ? REDRAW : NONE;
@@ -429,7 +431,7 @@ private:
 			return {CHOOSE, SAVES, BACK};
 		int back = inGame_ ? RESUME : BACK;
 		if (tab_ == 0)
-			return {DISPLAY, SIZE, FILTER, SPRITES, back};
+			return {DISPLAY, SIZE, STRIP, FILTER, SPRITES, back};
 		if (tab_ == 1)
 			return inGame_ ? std::vector<int>{MUSIC, MENU, EXIT, back} : std::vector<int>{MUSIC, MENU, back};
 		return {back};
@@ -504,7 +506,7 @@ private:
 
 	// The largest size offered: in a window what fits the screen; the full
 	// screen only takes the picture filter's resolution from it.
-	int maxScale() const { return s_.fullscreen ? 6 : fitScale(6); }
+	int maxScale() const { return s_.fullscreen ? 6 : fitScale(6, s_.strip); }
 	int shownScale() const { return std::min(s_.scale, maxScale()); }
 
 	// change item `it` by `d` (+1 / -1)
@@ -518,6 +520,7 @@ private:
 				s_.scale = cycle(std::min(s_.scale, n) - 1, n) + 1;
 			break;
 		}
+		case STRIP: s_.strip = !s_.strip; break;
 		case FILTER: s_.filter = FILTERS[cycle(filterIndex(), 5)]; break;
 		case SPRITES: s_.sprites = cycle(s_.sprites, 3); break;
 		case MUSIC: {
@@ -550,6 +553,7 @@ private:
 		case QUIT: return "Beenden";
 		case DISPLAY: return inGame_ ? "Vollbild" : "Im Vollbild spielen";
 		case SIZE: return "Fenstergröße";
+		case STRIP: return "Leerer Streifen unten";
 		case FILTER: return "Bildfilter";
 		case SPRITES: return "Figuren";
 		case MUSIC: return "Musik";
@@ -567,6 +571,7 @@ private:
 		switch (it) {
 		case DISPLAY: return s_.fullscreen ? "an" : "aus";
 		case SIZE: return std::to_string(shownScale()) + "-fach";
+		case STRIP: return s_.strip ? "wie im Original" : "weg";
 		case FILTER: return FILTER_NAMES[filterIndex()];
 		case SPRITES: return SPRITE_NAMES[s_.sprites];
 		case MUSIC: return M[music()];
@@ -581,6 +586,9 @@ private:
 		case SIZE:
 			return maxScale() < 4 && shownScale() == maxScale() ? "Größer passt nicht auf den Bildschirm."
 			                                                    : "So groß ist das Spiel, die Bildfilter richten sich danach.";
+		case STRIP:
+			return s_.strip ? "Unter dem Bild bleibt ein leerer Streifen, wie 1994."
+			                : "Das Bild füllt die ganze Höhe. In dem Streifen zeigt das Spiel nie etwas.";
 		case FILTER: return FILTER_HINTS[filterIndex()];
 		case SPRITES:
 			return s_.sprites && s_.scale < 2 ? "Wirkt erst ab Fenstergröße 2-fach." : SPRITE_HINTS[s_.sprites];
@@ -845,10 +853,10 @@ private:
 	}
 };
 
-int fitScale(int scale) {
+int fitScale(int scale, bool strip) {
 	SDL_Rect r;
 	if (SDL_GetDisplayUsableBounds(0, &r) == 0)
-		while (scale > 1 && (640 * scale > r.w || 480 * scale > r.h))
+		while (scale > 1 && (640 * scale > r.w || (strip ? 480 : 400) * scale > r.h))
 			scale--;
 	return scale;
 }

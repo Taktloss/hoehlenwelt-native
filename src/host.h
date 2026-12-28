@@ -13,6 +13,7 @@
 struct SDL_Window;
 struct SDL_Renderer;
 struct SDL_Texture;
+struct SDL_FRect;
 
 class Machine;
 class SettingsMenu;
@@ -23,6 +24,10 @@ class Midi;
 struct HostOptions {
 	int scale = 2;
 	bool fullscreen = false;
+	// The game runs in 640 x 480 but only draws the upper 400 lines; the
+	// strip below stays empty (some palettes of the intro even make it
+	// white). false: show only the picture.
+	bool strip = false;
 	bool smooth = false; // --smooth: same as --filter linear
 	FilterSpec filter;
 	bool hiresSprites = false; // --hires-sprites: scaled sprites from the full sprite (hires.h)
@@ -136,6 +141,8 @@ private:
 	std::string notice_;
 	uint32_t noticeUntil_ = 0;
 	bool noticeDirty_ = false;
+	int pictureHeight() const { return opt_.strip ? 480 : 400; }
+	void drawPicture(const SDL_FRect *dst = nullptr);
 	bool sentKeys_[512] = {}; // by SDL_Scancode: what the game holds down
 	bool sentButtons_[3] = {};
 	void drawNotice();

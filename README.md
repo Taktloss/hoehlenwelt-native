@@ -88,6 +88,7 @@ Hintergrund und Steinrahmen kommen aus deinen Spieldateien; ohne sie ist es schl
   oder `zenity`.
 * **Einstellungen**
   * *Bild:* im Vollbild spielen, Fenstergröße (1- bis 4-fach, nur was auf den Bildschirm passt),
+    leerer Streifen unten (weg, oder wie im Original = `--keep-strip`),
     Bildfilter (scharf, glatte Kanten = `xbr`, Röhrenmonitor = `crt`, siehe unten) und Figuren
     (wie im Original, fein = `--hires-sprites`, fein und weich = `--hires-soft`)
   * *Spiel:* Musik (von der CD, AdLib, MIDI mit einem SoundFont, siehe unten, oder aus) und ob
@@ -120,7 +121,8 @@ Benutzerverzeichnis entpackt. Die Musik wird direkt aus dem Abbild gelesen.
 | Option | Wirkung |
 |---|---|
 | `--fullscreen` | Vollbild (umschalten mit Alt+Enter) |
-| `--scale N` | Fenstergröße N × 640×480 (Standard 2) |
+| `--scale N` | Fenstergröße N × 640×400 (Standard 2), mit `--keep-strip` N × 640×480 |
+| `--keep-strip` | den leeren Streifen unter dem Bild behalten. Das Spiel läuft in 640×480, zeichnet aber nur die oberen 400 Zeilen; ohne die Option füllt das Bild die ganze Höhe |
 | `--filter NAME` | Bildfilter (siehe unten): `nearest` (Standard), `linear`, `xbr`, `crt`, `xbr+crt` |
 | `--smooth` | weiche statt pixelgenauer Skalierung, wie `--filter linear` |
 | `--music QUELLE` | `cd` (Standard; ohne Audiospuren `adlib`), `adlib`, `midi` oder `none` |
@@ -165,7 +167,7 @@ einem echten Roland MT-32 (oder dessen ROMs) richtig.
 
 `xbr` und `crt` rechnen das Bild auf der CPU um das `--scale`-Fache (2 bis 6) hoch. Den Rest bis
 zur Fenstergröße skaliert die Grafikkarte weich. Am schönsten wirkt es, wenn das Fenster genau
-`--scale`-mal so groß ist wie 640×480, also z. B. `--scale 3 --filter xbr` ohne Vollbild.
+`--scale`-mal so groß ist wie das Spielbild, also z. B. `--scale 3 --filter xbr` ohne Vollbild.
 Gefiltert wird nur, wenn sich das Bild geändert hat, verteilt auf mehrere Threads.
 
 ### Held in voller Auflösung

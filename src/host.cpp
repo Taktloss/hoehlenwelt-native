@@ -30,7 +30,7 @@ bool Host::init(const HostOptions &opt, CdAudio *cd, Midi *midi) {
 	}
 	Uint32 flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI;
 	window_ = SDL_CreateWindow("Die Höhlenwelt-Saga", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-	                           640 * opt.scale, 480 * opt.scale, flags);
+	                           640 * opt.scale, pictureHeight() * opt.scale, flags);
 	if (!window_) {
 		fprintf(stderr, "SDL_CreateWindow: %s\n", SDL_GetError());
 		return false;
@@ -46,7 +46,7 @@ bool Host::init(const HostOptions &opt, CdAudio *cd, Midi *midi) {
 		fprintf(stderr, "SDL_CreateRenderer: %s\n", SDL_GetError());
 		return false;
 	}
-	SDL_RenderSetLogicalSize(renderer_, 640, 480);
+	SDL_RenderSetLogicalSize(renderer_, 640, pictureHeight());
 	pixels_.assign(640 * 480, 0xFF000000);
 	configureVideo();
 	SDL_ShowCursor(SDL_DISABLE);
@@ -171,11 +171,13 @@ void Host::applySettings(const Settings &s) {
 		SDL_SetWindowFullscreen(window_, fullscreen_ ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
 	}
 	// only for another size: the player may have resized the window
-	if (!fullscreen_ && s.scale != windowScale_) {
+	bool strip = s.strip != opt_.strip;
+	opt_.strip = s.strip;
+	if (!fullscreen_ && (s.scale != windowScale_ || strip)) {
 		windowScale_ = s.scale;
-		int n = launcher::fitScale(s.scale);
+		int n = launcher::fitScale(s.scale, s.strip);
 		SDL_RestoreWindow(window_);
-		SDL_SetWindowSize(window_, 640 * n, 480 * n);
+		SDL_SetWindowSize(window_, 640 * n, pictureHeight() * n);
 		SDL_SetWindowPosition(window_, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
 	}
 	FilterSpec fs;
@@ -229,9 +231,9 @@ void Host::runSettingsMenu(Machine &m) {
 			SDL_UpdateTexture(overlay, nullptr, settingsMenu_->render(w, h).pixels().data(), w * 4);
 			SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255);
 			SDL_RenderClear(renderer_);
-			float k = std::min(w / 640.0f, h / 480.0f);
-			SDL_FRect game{(w - 640 * k) / 2, (h - 480 * k) / 2, 640 * k, 480 * k};
-			SDL_RenderCopyF(renderer_, texture_, nullptr, &game);
+			float ph = (float)pictureHeight(), k = std::min(w / 640.0f, h / ph);
+			SDL_FRect game{(w - 640 * k) / 2, (h - ph * k) / 2, 640 * k, ph * k};
+			drawPicture(&game);
 			SDL_RenderCopy(renderer_, overlay, nullptr, nullptr);
 			SDL_RenderPresent(renderer_);
 			redraw = false;
@@ -269,14 +271,14 @@ void Host::runSettingsMenu(Machine &m) {
 		} while (!done && SDL_PollEvent(&e));
 	}
 	SDL_DestroyTexture(overlay);
-	SDL_RenderSetLogicalSize(renderer_, 640, 480);
+	SDL_RenderSetLogicalSize(renderer_, 640, pictureHeight());
 	SDL_ShowCursor(SDL_DISABLE);
 	// the game's mouse where the system cursor was
 	int x, y;
 	SDL_GetMouseState(&x, &y);
 	float lx, ly;
 	SDL_RenderWindowToLogical(renderer_, x, y, &lx, &ly);
-	m.mouseMotion(std::clamp((int)lx, 0, 639), std::clamp((int)ly, 0, 479));
+	m.mouseMotion(std::clamp((int)lx, 0, 639), std::clamp((int)ly, 0, pictureHeight() - 1));
 	SDL_FlushEvents(SDL_KEYDOWN, SDL_MOUSEWHEEL);
 	// what the game holds down but was released in the meantime
 	static_assert(SDL_NUM_SCANCODES == 512, "sentKeys_");
@@ -297,8 +299,16 @@ void Host::runSettingsMenu(Machine &m) {
 	pauseAudio(false);
 	// the picture without the menu
 	SDL_RenderClear(renderer_);
-	SDL_RenderCopy(renderer_, texture_, nullptr, nullptr);
+	drawPicture();
 	SDL_RenderPresent(renderer_);
+}
+
+// the game's picture in the window, with or without the strip below it
+void Host::drawPicture(const SDL_FRect *dst) {
+	int w = 0, h = 0;
+	SDL_QueryTexture(texture_, nullptr, nullptr, &w, &h);
+	SDL_Rect src{0, 0, w, h * pictureHeight() / 480};
+	SDL_RenderCopyF(renderer_, texture_, &src, dst);
 }
 
 void Host::present(const uint8_t *vram, const uint8_t dac[256][3], bool blank) {
@@ -334,6 +344,9 @@ void Host::present(const uint8_t *vram, const uint8_t dac[256][3], bool blank) {
 		snprintf(name, sizeof(name), "/shot%04d.bmp", shotCount_++);
 		saveShot(shotDir + name);
 	}
+	if (!opt_.strip) // else a filter would mix the strip into the last line
+		for (int y = 400; y < 408; y++)
+			std::copy_n(&pixels_[399 * 640], 640, &pixels_[(size_t)y * 640]);
 	// with a virtual clock the machine may run faster than real time: show
 	// at most 60 frames per real second instead of blocking on vsync
 	if (clockMs) {
@@ -345,7 +358,7 @@ void Host::present(const uint8_t *vram, const uint8_t dac[256][3], bool blank) {
 	updateTexture();
 	SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255);
 	SDL_RenderClear(renderer_);
-	SDL_RenderCopy(renderer_, texture_, nullptr, nullptr);
+	drawPicture();
 	drawNotice();
 	SDL_RenderPresent(renderer_);
 }
@@ -377,9 +390,9 @@ void Host::drawNotice() {
 	// at the resolution of the game's picture in the window
 	int w, h;
 	SDL_GetRendererOutputSize(renderer_, &w, &h);
-	float k = std::min(w / 640.0f, h / 480.0f);
+	float k = std::min(w / 640.0f, h / (float)pictureHeight());
 	w = std::max(320, (int)(640 * k));
-	h = std::max(240, (int)(480 * k));
+	h = std::max(200, (int)(pictureHeight() * k));
 	int tw = 0, th = 0;
 	if (noticeTex_)
 		SDL_QueryTexture(noticeTex_, nullptr, nullptr, &tw, &th);
@@ -450,7 +463,7 @@ void Host::presentText(const uint8_t *textMem) {
 	std::fill(pixels_.begin(), pixels_.end(), 0xFF000000u);
 	updateTexture();
 	SDL_RenderClear(renderer_);
-	SDL_RenderCopy(renderer_, texture_, nullptr, nullptr);
+	drawPicture();
 	SDL_RenderPresent(renderer_);
 }
 
@@ -726,12 +739,12 @@ void Host::pollEvents(Machine &m) {
 			break;
 		}
 		case SDL_MOUSEMOTION:
-			m.mouseMotion(std::clamp(e.motion.x, 0, 639), std::clamp(e.motion.y, 0, 479));
+			m.mouseMotion(std::clamp(e.motion.x, 0, 639), std::clamp(e.motion.y, 0, pictureHeight() - 1));
 			break;
 		case SDL_MOUSEBUTTONDOWN:
 		case SDL_MOUSEBUTTONUP: {
 			int b = e.button.button == SDL_BUTTON_LEFT ? 0 : e.button.button == SDL_BUTTON_RIGHT ? 1 : 2;
-			m.mouseMotion(std::clamp(e.button.x, 0, 639), std::clamp(e.button.y, 0, 479));
+			m.mouseMotion(std::clamp(e.button.x, 0, 639), std::clamp(e.button.y, 0, pictureHeight() - 1));
 			sentButtons_[b] = e.type == SDL_MOUSEBUTTONDOWN;
 			m.mouseButton(b, e.type == SDL_MOUSEBUTTONDOWN);
 			break;

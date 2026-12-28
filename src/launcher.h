@@ -19,6 +19,7 @@ struct Settings {
 	int scale = 2;
 	bool fullscreen = false;
 	std::string filter = "nearest"; // as for --filter
+	bool strip = false;             // keep the empty strip below the picture (see HostOptions)
 	int sprites = 0;                // 0 as drawn by the game, 1 --hires-sprites, 2 with --hires-soft
 	// 0 none, 1 CD audio (AdLib if the game has no audio tracks), 2 AdLib,
 	// 3 General MIDI with a SoundFont
@@ -61,7 +62,7 @@ bool runLauncher(Settings &s, LauncherGame &game,
 namespace launcher {
 class Menu;
 // the largest factor up to `scale` for which 640 x 480 x factor fits the screen
-int fitScale(int scale);
+int fitScale(int scale, bool strip);
 } // namespace launcher
 
 // The same settings in the game (F10): drawn over the game picture, which
