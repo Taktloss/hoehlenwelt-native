@@ -28,8 +28,8 @@ Die Spieldaten sind **nicht** enthalten: Du brauchst die Original-CD oder ein Ab
   der DOS-Version austauschbar.
 * **Einfach starten:** CD-Abbild (`HW.CUE`) auf das Programm ziehen oder im Startmenü wählen.
   Keine Installation, kein `INSTALL.EXE`, kein DOS.
-* **Startmenü und Einstellungen im Spiel (F10)**, gezeichnet mit den Bildern und der Schrift
-  des Spiels.
+* **Startmenü und Einstellungen im Spiel (F10)**, mit Maus oder Tasten und mit den Bildern des
+  Spiels.
 * **Moderne Darstellung, alles optional:** 1- bis 4-fache Fenstergröße, Vollbild, Bildfilter
   (scharf, weich, xbr, Röhrenmonitor) und Figuren in voller Auflösung, umschaltbar mit F6–F8
   und F11.
@@ -45,7 +45,7 @@ Die Spieldaten sind **nicht** enthalten: Du brauchst die Original-CD oder ein Ab
    * **Linux:** `./hwsaga/hwsaga`, oder `./hwsaga/hwsaga /pfad/zu/HW.CUE`
      (läuft ab Ubuntu 22.04 bzw. glibc 2.35).
    * **macOS:** selbst bauen (siehe unten), dann `Hoehlenwelt-Saga.app` starten.
-3. Im Startmenü unter **Spiel** dein CD-Abbild wählen und **Spiel starten**.
+3. Im Startmenü **Spieldaten wählen**, dein CD-Abbild angeben und dann **Spielen**.
 
 Beim ersten Start werden die Spieldateien (ca. 63 MB) einmal ins Benutzerverzeichnis entpackt.
 Danach merkt sich das Programm das Spiel und deine Einstellungen.
@@ -74,25 +74,34 @@ Ohne Angabe sucht das Programm an diesen Stellen:
 3. bei macOS der Ordner, in dem die `.app` liegt,
 4. das aktuelle Verzeichnis.
 
-Findet es nichts, öffnet sich ein Dateidialog für das CD-Abbild oder `HW.EXE`; du kannst es auch
-in das Fenster ziehen.
+Findet es nichts, bietet das Startmenü **Spieldaten wählen** an; du kannst das CD-Abbild oder
+`HW.EXE` auch in das Fenster ziehen.
 
 ### Startmenü
 
-Ohne Spiel auf der Kommandozeile erscheint vor dem Spiel ein Startmenü im Stil des Spiels
-(Titelbild, Steinrahmen und Schrift kommen aus deinen Spieldateien). Dort stellst du ein:
+Ohne Spiel auf der Kommandozeile erscheint zuerst das Startmenü, immer im Fenster. Logo,
+Hintergrund und Steinrahmen kommen aus deinen Spieldateien; ohne sie ist es schlicht blau.
 
-* **Spiel:** Enter oder Klick öffnet einen Dateidialog für das CD-Abbild (`HW.CUE`) oder `HW.EXE` im Ordner mit den Spieldateien; Hineinziehen ins Fenster geht auch. Unter Linux braucht der Dialog `kdialog` oder `zenity`.
-* **Anzeige / Fenstergröße:** Fenster oder Vollbild, 1- bis 4-fach (im Fenster nur, was auf den Bildschirm passt)
-* **Bildfilter:** scharf, weich, xbr, CRT, xbr + CRT (siehe unten)
-* **Figuren:** wie im Original, fein (`--hires-sprites`) oder fein und weich (`--hires-soft`)
-* **Musik:** CD (die Audiospuren), AdLib (FM-Synthese wie mit einer AdLib-Karte, ohne
-  Audiospuren die Vorgabe), MIDI (General MIDI mit einem SoundFont, siehe unten) oder aus
-* **Startmenü:** zeigen oder überspringen (wieder zeigen mit `--launcher`)
+* **Spielen** startet das Spiel. Solange keine Spieldaten da sind, steht dort **Spieldaten
+  wählen**: ein Dateidialog für das CD-Abbild (`HW.CUE`) oder `HW.EXE` im Ordner mit den
+  Spieldateien. Hineinziehen ins Fenster geht auch. Unter Linux braucht der Dialog `kdialog`
+  oder `zenity`.
+* **Einstellungen**
+  * *Bild:* im Vollbild spielen, Fenstergröße (1- bis 4-fach, nur was auf den Bildschirm passt),
+    Bildfilter (scharf, glatte Kanten = `xbr`, Röhrenmonitor = `crt`, siehe unten) und Figuren
+    (wie im Original, fein = `--hires-sprites`, fein und weich = `--hires-soft`)
+  * *Spiel:* Musik (von der CD, AdLib, MIDI mit einem SoundFont, siehe unten, oder aus) und ob
+    das Startmenü erscheint (wieder zeigen mit `--launcher`)
+  * *Tasten:* die Tasten im Spiel
 
-Bedienung mit Maus (Links: weiter, Rechts: zurück, Mausrad) oder Tastatur (Pfeiltasten,
-Enter, Esc). Die Auswahl wird in `settings.ini` gespeichert (siehe unten) und gilt auch für
-spätere Starts ohne Menü. Optionen auf der Kommandozeile haben Vorrang.
+  ![Einstellungen](docs/images/einstellungen.png)
+
+* **Spieldaten** zeigt, welches Spiel gewählt ist, wechselt es und öffnet den Ordner mit den
+  Spielständen.
+
+Bedienung mit der Maus (Rechtsklick auf eine Einstellung: ein Wert zurück) oder mit Pfeiltasten,
+Enter, Esc und Q/E für die Seiten. Die Auswahl steht in `settings.ini` (siehe unten) und gilt
+auch für spätere Starts ohne Menü. Optionen auf der Kommandozeile haben Vorrang.
 
 Schneller geht es mit den Schnelltasten **F6** (Bildfilter), **F7** (Figuren), **F8**
 (Fenstergröße) und **F11** (Vollbild): Die Änderung ist sofort im Bild zu sehen, ein kleiner
@@ -224,7 +233,9 @@ in `docs/images/` zeigen Grafiken des Spiels und dienen nur der Beschreibung die
 
 ## Fremdcode
 
-Außer SDL2 (zlib-Lizenz) enthält das Programm keinen fremden Code. Der FM-Synthesizer
+Außer SDL2 (zlib-Lizenz) enthält das Programm keinen fremden Code. Die Schrift der Menüs ist
+*Noto Serif* (SIL Open Font License 1.1, `src/menufont-OFL.txt`), als Bilder eingebettet mit
+`tools/make_font.py`. Der FM-Synthesizer
 (`src/opl.*`) ist nach dem dokumentierten Verhalten des YM3812 selbst geschrieben, ohne Code aus
 DOSBox, MAME oder Nuked OPL. Der SoundFont-Synthesizer (`src/sf2.*`) folgt der
 SoundFont-2.01-Spezifikation, ohne Code aus FluidSynth oder TinySoundFont; sein Hall hat den
@@ -293,6 +304,7 @@ Weiter über die eingebaute Nachbildung (C++) laufen die Betriebssystem- und Har
 | `src/vfs.*` | Zuordnung der DOS-Dateinamen zu Spieldaten- und Spielstandverzeichnis |
 | `src/host.*` | SDL2: Fenster, Skalierung, Eingabe, Audio-Mischer |
 | `src/launcher.*` | Startmenü, Einstellungen im Spiel (F10) und `settings.ini` |
+| `src/canvas.*` | Zeichenfläche der Menüs: Bilder, Schrift und Formen in Fensterauflösung |
 | `src/filedialog.*` | Dateidialog für das Spiel (Windows-Standarddialog, kdialog/zenity, osascript) |
 | `src/filter.*` | Bildfilter `xbr` und `crt` (CPU, mehrere Threads) |
 | `src/hires.*` | verkleinerte Figuren in Fensterauflösung |
@@ -331,7 +343,8 @@ Testläufe immer gleich ablaufen.
 | `HWSAGA_FILTER_THREADS=N` | Bildfilter mit N Threads (Standard: einer pro Kern, höchstens 8) |
 | `HWSAGA_SHOT_FILTERED=1` | Bildschirmfotos nach dem Bildfilter statt in 640×480 |
 | `HWSAGA_PROFILE=1` | am Ende die meistbenutzten Codestellen ausgeben |
-| `HWSAGA_LAUNCHER_SHOT=FILE` | das Startmenü als BMP speichern und beenden (`HWSAGA_LAUNCHER_SEL=N`: Zeile N ausgewählt) |
+| `HWSAGA_MENU="down enter shot:a.bmp"` | das Startmenü bedienen, danach beenden: `up`, `down`, `left`, `right`, `enter`, `esc`, `q`, `e`, `mouse:X,Y`, `click`, `rclick`, `drop:DATEI`, `shot:DATEI` |
+| `HWSAGA_MENU_SIZE=BxH` | Fenstergröße des Startmenüs |
 | `--trace` | Dateizugriffe, CD- und Sound-Blaster-Befehle protokollieren |
 | `HWSAGA_NATIVE`, `HWSAGA_VERIFY`, `HWSAGA_DETERMINISTIC` | native Funktionen schalten und prüfen, siehe [PORTING.md](PORTING.md) |
 
