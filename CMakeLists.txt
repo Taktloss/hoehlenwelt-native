@@ -53,6 +53,7 @@ set(HWSAGA_SOURCES
 	src/hires.cpp
 	src/launcher.cpp
 	src/canvas.cpp
+	src/spots.cpp
 	src/filedialog.cpp
 	src/native/native.cpp
 	src/native/sys.cpp

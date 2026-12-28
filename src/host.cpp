@@ -173,6 +173,7 @@ void Host::applySettings(const Settings &s) {
 	// only for another size: the player may have resized the window
 	bool strip = s.strip != opt_.strip;
 	opt_.strip = s.strip;
+	opt_.spots = s.spots;
 	if (!fullscreen_ && (s.scale != windowScale_ || strip)) {
 		windowScale_ = s.scale;
 		int n = launcher::fitScale(s.scale, s.strip);
@@ -363,11 +364,12 @@ void Host::present(const uint8_t *vram, const uint8_t dac[256][3], bool blank) {
 	SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255);
 	SDL_RenderClear(renderer_);
 	drawPicture();
+	drawSpots();
 	drawNotice();
 	SDL_RenderPresent(renderer_);
 }
 
-// F6 image filter, F7 sprites, F8 window size, F11 fullscreen: changed at
+// F6 image filter, F7 sprites, F8 window size, F11 fullscreen, F12 clickable places: changed at
 // once, saved, and named for a moment at the top of the picture
 bool Host::hotkey(int key, bool shift) {
 	if (!settingsMenu_)
@@ -386,6 +388,31 @@ void Host::showNotice(const std::string &text, uint32_t ms) {
 	notice_ = text;
 	noticeUntil_ = SDL_GetTicks() + ms;
 	noticeDirty_ = true;
+}
+
+void Host::showSpots(SpotScene &&scene) {
+	spotScene_ = std::move(scene);
+	spotsAt_ = std::max(1u, SDL_GetTicks());
+}
+
+void Host::drawSpots() {
+	if (!opt_.spots || !spotsAt_ || SDL_GetTicks() - spotsAt_ > 300)
+		return;
+	if (!spotTex_) {
+		SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear"); // also with sharp pixels
+		spotTex_ = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, SpotLayer::W,
+		                             SpotLayer::H);
+		if (!spotTex_)
+			return;
+		SDL_SetTextureBlendMode(spotTex_, SDL_BLENDMODE_BLEND);
+		spotDrawn_.top = -1; // not drawn yet
+	}
+	if (!(spotDrawn_ == spotScene_)) {
+		SDL_UpdateTexture(spotTex_, nullptr, spotLayer_.render(spotScene_).data(), SpotLayer::W * 4);
+		spotDrawn_ = spotScene_;
+	}
+	SDL_Rect dst{0, 0, SpotLayer::W, SpotLayer::H};
+	SDL_RenderCopy(renderer_, spotTex_, nullptr, &dst);
 }
 
 bool Host::playing() {
@@ -750,7 +777,7 @@ void Host::pollEvents(Machine &m) {
 					runSettingsMenu(m);
 				break;
 			}
-			if (settingsMenu_ && (k.sym == SDLK_F6 || k.sym == SDLK_F7 || k.sym == SDLK_F8 || k.sym == SDLK_F11)) {
+			if (settingsMenu_ && (k.sym == SDLK_F6 || k.sym == SDLK_F7 || k.sym == SDLK_F8 || k.sym == SDLK_F11 || k.sym == SDLK_F12)) {
 				if (e.type == SDL_KEYDOWN && !e.key.repeat)
 					hotkey(k.sym, (k.mod & KMOD_SHIFT) != 0);
 				break;

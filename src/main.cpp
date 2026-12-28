@@ -43,6 +43,7 @@ static void usage() {
 	       "                    (pixel-art scaler), crt (scanlines), xbr+crt\n"
 	       "  --keep-strip      keep the empty strip below the picture (640x480\n"
 	       "                    as in 1994 instead of 640x400)\n"
+	       "  --show-spots      show what can be clicked (toggle with F12)\n"
 	       "  --smooth          same as --filter linear\n"
 	       "  --hires-sprites   draw the shrunken hero at window resolution from\n"
 	       "                    the full sprite (needs --scale 2 or more)\n"
@@ -108,6 +109,8 @@ int main(int argc, char **argv) {
 			set.scale = std::clamp(atoi(argv[++i]), 1, 6);
 		} else if (a == "--keep-strip") {
 			set.strip = true;
+		} else if (a == "--show-spots") {
+			set.spots = true;
 		} else if (a == "--smooth") {
 			set.filter = "linear";
 		} else if (a == "--filter" && i + 1 < argc) {
@@ -278,6 +281,7 @@ int main(int argc, char **argv) {
 	opt.scale = set.scale;
 	opt.fullscreen = set.fullscreen;
 	opt.strip = set.strip || testing; // tests compare the whole screen
+	opt.spots = set.spots;
 	parseFilter(set.filter, opt.filter);
 	opt.hiresSprites = set.sprites > 0;
 	opt.hiresSoft = set.sprites > 1;

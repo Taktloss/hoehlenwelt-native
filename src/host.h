@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "filter.h"
+#include "spots.h"
 
 struct SDL_Window;
 struct SDL_Renderer;
@@ -28,6 +29,7 @@ struct HostOptions {
 	// strip below stays empty (some palettes of the intro even make it
 	// white). false: show only the picture.
 	bool strip = false;
+	bool spots = false;  // show what can be clicked
 	bool smooth = false; // --smooth: same as --filter linear
 	FilterSpec filter;
 	bool hiresSprites = false; // --hires-sprites: scaled sprites from the full sprite (hires.h)
@@ -65,6 +67,10 @@ public:
 	// round; true asks it for a quick save, which reports back with saved()
 	bool playing();
 	void saved(bool ok);
+	// the clickable places: the main loop tells them on every round while the
+	// player can click; they are shown until it stops (a dialogue, a menu)
+	bool wantSpots() const { return opt_.spots; }
+	void showSpots(SpotScene &&scene);
 
 	// time base for scripts and screenshots (ms); the machine installs its
 	// own clock so that a deterministic run uses virtual time
@@ -153,4 +159,9 @@ private:
 	bool sentKeys_[512] = {}; // by SDL_Scancode: what the game holds down
 	bool sentButtons_[3] = {};
 	void drawNotice();
+	SpotLayer spotLayer_;
+	SpotScene spotScene_, spotDrawn_;
+	SDL_Texture *spotTex_ = nullptr;
+	uint32_t spotsAt_ = 0; // the last showSpots()
+	void drawSpots();
 };

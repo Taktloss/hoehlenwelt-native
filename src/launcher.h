@@ -25,6 +25,7 @@ struct Settings {
 	// 3 General MIDI with a SoundFont
 	int music = 1;
 	std::string soundfont; // the .sf2 file chosen (UTF-8); empty: searched for
+	bool spots = false;    // show what can be clicked (F12)
 	bool launcher = true; // show the start menu when no game is given
 
 	void load(const std::string &path);
@@ -84,7 +85,7 @@ public:
 	// w x h ARGB, translucent around the stone frame
 	const Canvas &render(int w, int h);
 	// hotkeys in the game: F6 image filter, F7 sprites, F8 window size, F11
-	// fullscreen (Shift: backwards); changes the settings and returns the
+	// fullscreen, F12 clickable places (Shift: backwards); changes the settings and returns the
 	// notice to show ("Bildfilter: xbr"), "" if `key` is none of them
 	std::string hotkey(int key, bool shift);
 	// that notice in a small stone frame at the top, transparent elsewhere

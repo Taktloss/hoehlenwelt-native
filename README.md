@@ -33,6 +33,7 @@ Die Spieldaten sind **nicht** enthalten: Du brauchst die Original-CD oder ein Ab
 * **Moderne Darstellung, alles optional:** 1- bis 4-fache Fenstergröße, Vollbild, Bildfilter
   (aus, weich, xbr, Röhrenmonitor) und Figuren in voller Auflösung, umschaltbar mit F6–F8
   und F11.
+* **Klickbare Stellen zeigen (F12)**: hebt hervor, was du in einem Raum anklicken kannst.
 * **Ton wie auf der CD:** CD-Audio-Musik, Erzähler und Sound-Blaster-Effekte. Ohne
   CD-Audiospuren spielt die AdLib-Fassung der Musik über einen eingebauten FM-Synthesizer.
   Wahlweise auch die General-MIDI-Fassung mit einem SoundFont deiner Wahl.
@@ -91,8 +92,8 @@ Hintergrund und Steinrahmen kommen aus deinen Spieldateien; ohne sie ist es schl
     leerer Streifen unten (weg, oder wie im Original = `--keep-strip`),
     Bildfilter (aus, weich, glatte Kanten = `xbr`, Röhrenmonitor = `crt`, siehe unten) und Figuren
     (wie im Original, fein = `--hires-sprites`, fein und weich = `--hires-soft`)
-  * *Spiel:* Musik (von der CD, AdLib, MIDI mit einem SoundFont, siehe unten, oder aus) und ob
-    das Startmenü erscheint (wieder zeigen mit `--launcher`)
+  * *Spiel:* Musik (von der CD, AdLib, MIDI mit einem SoundFont, siehe unten, oder aus),
+    klickbare Stellen zeigen (= `--show-spots`) und ob das Startmenü erscheint (wieder zeigen mit `--launcher`)
   * *Tasten:* die Tasten im Spiel
 
   ![Einstellungen](docs/images/einstellungen.png)
@@ -105,7 +106,7 @@ Enter, Esc und Q/E für die Seiten. Die Auswahl steht in `settings.ini` (siehe u
 auch für spätere Starts ohne Menü. Optionen auf der Kommandozeile haben Vorrang.
 
 Schneller geht es mit den Schnelltasten **F6** (Bildfilter), **F7** (Figuren), **F8**
-(Fenstergröße) und **F11** (Vollbild): Die Änderung ist sofort im Bild zu sehen, ein kleiner
+(Fenstergröße), **F11** (Vollbild) und **F12** (klickbare Stellen): Die Änderung ist sofort im Bild zu sehen, ein kleiner
 Hinweis oben nennt die neue Einstellung, und sie wird gespeichert.
 
 Im Spiel öffnet **F10** dieselben Einstellungen (ohne die Spielauswahl) über dem Spielbild. Das
@@ -124,6 +125,7 @@ Benutzerverzeichnis entpackt. Die Musik wird direkt aus dem Abbild gelesen.
 | `--fullscreen` | Vollbild (umschalten mit Alt+Enter) |
 | `--scale N` | Fenstergröße N × 640×400 (Standard 2), mit `--keep-strip` N × 640×480 |
 | `--keep-strip` | den leeren Streifen unter dem Bild behalten. Das Spiel läuft in 640×480, zeichnet aber nur die oberen 400 Zeilen; ohne die Option füllt das Bild die ganze Höhe |
+| `--show-spots` | klickbare Stellen zeigen (im Spiel mit F12 umschalten) |
 | `--filter NAME` | Bildfilter (siehe unten): `nearest` (Standard), `linear`, `xbr`, `crt`, `xbr+crt` |
 | `--smooth` | weiche statt pixelgenauer Skalierung, wie `--filter linear` |
 | `--music QUELLE` | `cd` (Standard; ohne Audiospuren `adlib`), `adlib`, `midi` oder `none` |
@@ -201,6 +203,7 @@ treppenförmigen Kanten wie der Hintergrund.
 | F7 | Figuren: wie im Original, fein, fein und weich |
 | F8 | Fenstergröße 1- bis 4-fach |
 | F11 | Vollbild ein/aus (wie Alt+Enter) |
+| F12 | Klickbare Stellen zeigen ein/aus (nicht im Original) |
 
 ### Neuen Spielstand anlegen
 
@@ -310,6 +313,7 @@ Weiter über die eingebaute Nachbildung (C++) laufen die Betriebssystem- und Har
 | `src/canvas.*` | Zeichenfläche der Menüs: Bilder, Schrift und Formen in Fensterauflösung |
 | `src/filedialog.*` | Dateidialog für das Spiel (Windows-Standarddialog, kdialog/zenity, osascript) |
 | `src/filter.*` | Bildfilter `xbr` und `crt` (CPU, mehrere Threads) |
+| `src/spots.*` | klickbare Stellen hervorheben (F12) |
 | `src/hires.*` | verkleinerte Figuren in Fensterauflösung |
 | `src/midi.*` | Musikausgabe: MIDI-Bytestrom des MPU-401, zeitgenaue Wiedergabe der AdLib-Register |
 | `src/opl.*` | FM-Synthesizer YM3812 (OPL2, AdLib), eigene Umsetzung |

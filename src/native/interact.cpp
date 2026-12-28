@@ -1292,6 +1292,30 @@ void dispatchAction(Ctx &c, Regs &r) {
 	c.s16(g_verb, 0);
 }
 
+// "Klickbare Stellen zeigen": the enabled hotspots of the room for the host
+// (only reads the game's data)
+void tellSpots(Ctx &c) {
+	if (!c.m.host.wantSpots())
+		return;
+	SpotScene s;
+	if (c.g8(g_cursorVisible) && !c.g8(g_sayActive) && !c.g8(g_dialogActive) && !c.g8(g_sequenceActive)) {
+		for (int i = LAST_SLOT_HOTSPOT + 1; i <= c.g8(g_numHotspots) + LAST_SLOT_HOTSPOT; i++) {
+			uint16_t h = (uint16_t)(g_hotspotGeom + i * 15);
+			if (c.g8(h))
+				s.spots.push_back({i, (int16_t)c.g16((uint16_t)(h + 2)), (int16_t)c.g16((uint16_t)(h + 4)),
+				                   (int16_t)c.g16((uint16_t)(h + 6)), (int16_t)c.g16((uint16_t)(h + 8))});
+		}
+		s.hover = c.g8(g_hotspot);
+	} else {
+		return;
+	}
+	if (c.g8(g_barOpen))
+		s.top = 48; // the inventory
+	if (c.g8(g_statusDrawn))
+		s.bottom = 379; // the status line
+	c.m.host.showSpots(std::move(s));
+}
+
 // procedure RoomLoop(numHotspots: Byte)   (4:1F4A)
 // The room runs: the walk graph from the room's waypoints, the entry walk
 // and say text, then one frame per pass (input, keys F2/F5/F9, mouse
@@ -1385,6 +1409,7 @@ void RoomLoop(Ctx &c) {
 		c.s8(g_hotspot, (uint8_t)r.ax);
 		if (c.g8(g_room) == room::R05_CAVE_OVERVIEW && c.g8(g_hotspot) != c.g8(g_prevHotspot))
 			c.callFar(22, 0x7769); // OverviewCursor
+		tellSpots(c);
 		c.callFar(22, 0x932A, Args().p(c.ds(g_hotspot))); // UpdateStatusLine
 		reloadRegs(c, r, {R_AX, R_DX, R_BX, R_CX, R_SI, R_DI});
 		c.callRegs(4, 0x0C4A, true, r, Args().w(bp)); // HandleInput

@@ -55,6 +55,8 @@ void Settings::load(const std::string &path) {
 			music = std::clamp(n, 0, 3);
 		else if (k == "soundfont")
 			soundfont = v;
+		else if (k == "spots")
+			spots = n != 0;
 		else if (k == "launcher")
 			launcher = n != 0;
 	}
@@ -65,8 +67,8 @@ void Settings::save(const std::string &path) const {
 	FILE *f = fsu::open(path, "wb");
 	if (!f)
 		return;
-	fprintf(f, "scale=%d\nfullscreen=%d\nfilter=%s\nstrip=%d\nsprites=%d\nmusic=%d\nlauncher=%d\n", scale, fullscreen ? 1 : 0,
-	        filter.c_str(), strip ? 1 : 0, sprites, music, launcher ? 1 : 0);
+	fprintf(f, "scale=%d\nfullscreen=%d\nfilter=%s\nstrip=%d\nsprites=%d\nmusic=%d\nspots=%d\nlauncher=%d\n", scale, fullscreen ? 1 : 0,
+	        filter.c_str(), strip ? 1 : 0, sprites, music, spots ? 1 : 0, launcher ? 1 : 0);
 	if (!soundfont.empty())
 		fprintf(f, "soundfont=%s\n", soundfont.c_str());
 	fclose(f);
@@ -260,7 +262,7 @@ Art loadArt(const std::string &dir) {
 enum Item {
 	PLAY, CHOOSE, SETTINGS, DATA, QUIT, // the start page
 	DISPLAY, SIZE, STRIP, FILTER, SPRITES, // Bild
-	MUSIC, MENU,                           // Spiel
+	MUSIC, SPOTS, MENU,                    // Spiel
 	EXIT, SAVE_EXIT, EXIT_NOW,             // leaving the game
 	SAVES, BACK, RESUME
 };
@@ -270,12 +272,12 @@ const char *const TABS[] = {"Bild", "Spiel", "Tasten"};
 const char *const KEYS[][2] = {{"Linksklick", "hingehen, benutzen"},
                                {"Rechtsklick auf etwas", "auswählen, was du damit machst"},
                                {"Maus an den oberen Rand", "Inventar, Karte, Hauptmenü"},
-                               {"F2", "schnell speichern"},
-                               {"F5", "Spielmenü: laden, speichern, Lautstärke"},
+                               {"F2 / F5", "schnell speichern / laden und speichern"},
                                {"F9", "Weltkarte, sobald du sie hast"},
                                {"F6 / F7 / F8", "Bildfilter / Figuren / Fenstergröße"},
                                {"F10", "Einstellungen"},
                                {"F11 oder Alt+Enter", "Vollbild an oder aus"},
+                               {"F12", "zeigen, was du anklicken kannst"},
                                {"Esc", "Zwischensequenz überspringen"}};
 
 const char *const FILTERS[] = {"nearest", "linear", "xbr", "crt", "xbr+crt"};
@@ -364,7 +366,7 @@ public:
 			return a;
 		if (s_.scale != old.scale || s_.fullscreen != old.fullscreen || s_.filter != old.filter ||
 		    s_.sprites != old.sprites || s_.strip != old.strip || s_.music != old.music || s_.launcher != old.launcher ||
-		    s_.soundfont != old.soundfont)
+		    s_.soundfont != old.soundfont || s_.spots != old.spots)
 			return CHANGED;
 		return state() != before || e.type == SDL_KEYDOWN || e.type == SDL_MOUSEBUTTONDOWN ? REDRAW : NONE;
 	}
@@ -437,7 +439,7 @@ private:
 		if (tab_ == 0)
 			r = {DISPLAY, SIZE, STRIP, FILTER, SPRITES};
 		else if (tab_ == 1)
-			r = {MUSIC, MENU};
+			r = {MUSIC, SPOTS, MENU};
 		r.push_back(inGame_ ? RESUME : BACK);
 		if (inGame_)
 			r.push_back(EXIT);
@@ -557,6 +559,7 @@ private:
 			s_.music = opts[cycle(cur, n)];
 			break;
 		}
+		case SPOTS: s_.spots = !s_.spots; break;
 		case MENU: s_.launcher = !s_.launcher; break;
 		default: break;
 		}
@@ -575,6 +578,7 @@ private:
 		case FILTER: return "Bildfilter";
 		case SPRITES: return "Figuren";
 		case MUSIC: return "Musik";
+		case SPOTS: return "Klickbare Stellen zeigen";
 		case MENU: return "Startmenü zeigen";
 		case EXIT: return "Spiel beenden";
 		case SAVE_EXIT: return "Speichern und beenden";
@@ -595,6 +599,7 @@ private:
 		case FILTER: return FILTER_NAMES[filterIndex()];
 		case SPRITES: return SPRITE_NAMES[s_.sprites];
 		case MUSIC: return M[music()];
+		case SPOTS: return s_.spots ? "an" : "aus";
 		case MENU: return s_.launcher ? "an" : "aus";
 		default: return "";
 		}
@@ -628,6 +633,7 @@ private:
 				return "Instrumente aus " + fsu::str(fsu::path(soundfont).filename());
 			return "Geräusche und Sprache bleiben an.";
 		}
+		case SPOTS: return "Hebt hervor, was du in einem Raum anklicken kannst. Im Spiel auch mit F12.";
 		case MENU:
 			return s_.launcher ? "Dieses Menü erscheint vor jedem Start."
 			                   : "Das Spiel startet direkt. Das Menü kommt wieder mit: hwsaga --launcher";
@@ -1181,6 +1187,7 @@ std::string SettingsMenu::hotkey(int key, bool shift) {
 	case SDLK_F7: it = SPRITES; break;
 	case SDLK_F8: it = SIZE; break;
 	case SDLK_F11: it = DISPLAY; break;
+	case SDLK_F12: it = SPOTS; break;
 	default: return "";
 	}
 	open();
